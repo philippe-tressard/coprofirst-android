@@ -57,7 +57,8 @@ import fr.coprofirst.app.commun.onglets.ContexteOnglet
  * dessous, puis le parc, rangé par porteur.
  *
  * Consultation seule, comme l'iOS : enregistrer, corriger, exporter et retirer un accès se
- * font sur le site (le descriptif de l'onglet le dit).
+ * font sur le site. Le descriptif du site, qui promet de les tenir à jour et de les exporter,
+ * se tait (`DescriptifsRelus`, #418).
  */
 @Composable
 fun OngletBadges(contexte: ContexteOnglet) {

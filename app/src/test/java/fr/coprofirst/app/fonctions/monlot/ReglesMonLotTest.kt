@@ -5,6 +5,7 @@ package fr.coprofirst.app.fonctions.monlot
 
 import fr.coprofirst.app.commun.LibelleTeinte
 import fr.coprofirst.app.commun.acces.LibellesAcces
+import fr.coprofirst.app.commun.onglets.DescriptifsRelus
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.OngletsDuSite
 import fr.coprofirst.app.navigation.RegistreDesMenus
@@ -65,11 +66,12 @@ class ReglesMonLotTest {
         assertEquals(listOf("lots", "badges", "telecommandes", "location"), droits("copropriétaire_bailleur").onglets(0).map { it.id })
     }
 
-    /** Les descriptifs générés et les onglets générés lisent le même `pages` : aucun orphelin. */
+    /** Les onglets d'accès décrivent la page web : leur descriptif se tait, celui des lots reste (#418). */
     @Test
-    fun chaqueOngletASonDescriptif() {
-        val ids = OngletsDuSite.parPage.getValue(DroitsMonLot.PAGE).map { it.id }.toSet()
-        assertEquals(ids, TablesMonLot.descriptifs.keys)
+    fun lesDescriptifsDesAccesSeTaisent() {
+        assertEquals(null, DescriptifsRelus.affiche(DroitsMonLot.PAGE, DroitsMonLot.ONGLET_BADGES))
+        assertEquals(null, DescriptifsRelus.affiche(DroitsMonLot.PAGE, DroitsMonLot.ONGLET_TELECOMMANDES))
+        assertEquals(OngletsDuSite.descriptifs.getValue(DroitsMonLot.PAGE)[DroitsMonLot.ONGLET_LOTS], DescriptifsRelus.affiche(DroitsMonLot.PAGE, DroitsMonLot.ONGLET_LOTS))
     }
 
     @Test

@@ -49,6 +49,7 @@ import fr.coprofirst.app.commun.LigneFiche
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.onglets.BarreOnglets
+import fr.coprofirst.app.commun.onglets.DescriptifsRelus
 import fr.coprofirst.app.commun.texte.TexteDuSite
 import fr.coprofirst.app.navigation.ActionsDeBarre
 import fr.coprofirst.app.navigation.BarreDuHaut
@@ -148,10 +149,9 @@ private fun Page(
     ouvrir: (FeuilleAcces) -> Unit,
 ) {
     val acces = onglet == DroitsMonLot.ONGLET_BADGES || onglet == DroitsMonLot.ONGLET_TELECOMMANDES
-    // Les descriptifs des deux onglets d'accès décrivent la page web (« bouton … en haut à
-    // droite », un lien de la FAQ) : ils égareraient dans l'app — comme l'iOS.
-    val descriptif = TablesMonLot.descriptifs[onglet]
-    if (!acces && descriptif != null) {
+    // Relu (#418) : ceux des deux onglets d'accès décrivent la page web, ils se taisent.
+    val descriptif = DescriptifsRelus.affiche(DroitsMonLot.PAGE, onglet)
+    if (descriptif != null) {
         Text(TexteDuSite.apercu(descriptif), style = MaterialTheme.typography.bodyMedium, color = LocalCouleurs.current.textMuted)
     }
     val erreur = donnees.erreurLots

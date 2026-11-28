@@ -53,6 +53,8 @@ data class ContexteOnglet(
  * par son adresse du site. Sinon, un onglet non inscrit dit « Bientôt ».
  *
  * Les descriptifs et les adresses des onglets sont ceux du site (`OngletsDuSite`, générés).
+ * `descriptifs` ne sert qu'aux onglets RESTÉS au site (« Sur le site ») : l'onglet affiché
+ * lit le sien par `DescriptifsRelus.affiche`, relu (#418).
  */
 class PageAOnglets(
     val id: String,

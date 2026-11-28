@@ -4,11 +4,12 @@
 """Les tables de « Mes lots & accès » (#18), générées au build depuis
 `contrat/tables-clients.json` — comme l'iOS (`scripts/generateurs/acces_prestataires.py`).
 
+Les onglets de la page `mon-lot` et leurs descriptifs sont dans `OngletsDuSite`
+(scripts/generer_tables.py) ; l'app les lit par `DescriptifsRelus` (#418).
+
 Le contrat d'API ne sert que des CODES (`StatutAcces`, `StatutBail`) : les libellés et
 les teintes vivent dans le front du site, qui les publie dans `tables-clients.json` :
 
-- le descriptif de chaque onglet de la page `mon-lot` (`pages`) — les onglets
-  eux-mêmes sont dans `OngletsDuSite` (scripts/generer_tables.py) ;
 - l'état d'un bail (`etatsBail`, `ETATS_BAIL` de `bail.ts`) ;
 - le type et le statut d'un objet remis au locataire (`typesObjetBail`,
   `statutsObjetBail`, `bail.ts`) ;
@@ -44,27 +45,20 @@ def table_teintes(tables: dict, nom: str) -> list[tuple[str, str, str]]:
 
 
 def kotlin(tables: dict, source: str) -> str:
-    page = next((p for p in valeur(tables, "pages") if p.get("id") == "mon-lot"), None)
-    if not page or not page.get("onglets"):
-        raise TableInattendue("la page mon-lot et ses onglets sont absents")
     etats, statuts_objet, gravites = (table_teintes(tables, n) for n in ("etatsBail", "statutsObjetBail", "gravitesConstat"))
     objets = valeur(tables, "typesObjetBail")
     if not isinstance(objets, list) or not objets:
         raise TableInattendue("typesObjetBail n'est pas une liste")
     l = [
         "// GÉNÉRÉ par scripts/generer_tables_mon_lot.py — NE PAS MODIFIER À LA MAIN.",
-        f"// Source : {source} (pages, etatsBail, typesObjetBail, statutsObjetBail, gravitesConstat).",
+        f"// Source : {source} (etatsBail, typesObjetBail, statutsObjetBail, gravitesConstat).",
         f"package {PAQUET}",
         "",
         "import fr.coprofirst.app.commun.LibelleTeinte",
         "",
         "/** Ce que le site écrit de « Mes lots & accès » et que le contrat ne sert pas. */",
         "object TablesMonLot {",
-        "    /** Le descriptif de chaque onglet de la page `mon-lot` (texte du site, parfois HTML). */",
-        "    val descriptifs: Map<String, String> = mapOf(",
     ]
-    l += [f"        {chaine(texte(o, 'id', 'pages'))} to {chaine(o.get('descriptif', ''))}," for o in page["onglets"]]
-    l += ["    )", ""]
     l += teintes("statutsBail", etats, "L'état d'un bail (`ETATS_BAIL`).")
     l += ["    /** Le type d'un objet remis au locataire (`TYPES_OBJET_BAIL`) : code → libellé. */",
           "    val typesObjet: Map<String, String> = mapOf("]
