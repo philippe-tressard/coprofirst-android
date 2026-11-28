@@ -18,7 +18,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -31,6 +33,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -99,6 +102,86 @@ class GestesInterfaceTest {
         }
         ecran.toucherTag("envoyer")
         ecran.waitForIdle()
+        assertEquals("touché clavier fermé", 0, encartAuToucher)
+    }
+
+    /**
+     * #426 : un champ qui garde le focus ROUVRE le clavier après que le geste l'a fermé, et le
+     * clavier arrive alors que le geste attend le bouton immobile. La page rétrécit (`imePadding`)
+     * et le bouton repasse sous lui : à la CI tablette, « non affiché », clavier ouvert (736 px),
+     * sans que le geste l'ait revu (trois fois le 28/11/2026). Le geste fermait le clavier deux
+     * fois (avant de chercher, avant de toucher) et ne le relisait plus ensuite.
+     *
+     * Ici, sans dépendre de la vitesse du poste : après chacune de ses deux premières fermetures,
+     * le clavier se rouvre 600 ms plus tard (au-delà des trois lectures « fermé » du geste), et le
+     * bouton bouge de la fermeture jusqu'au clavier rouvert — le geste, qui attend un bouton
+     * immobile, ne peut pas toucher avant. Il doit relire le clavier, le refermer, et toucher.
+     */
+    @Test
+    fun leClavierRouvertApresLaFermetureSeRefermeAvantLeToucher() {
+        var touche = false
+        var encartAuToucher = -1
+        var reouvertures = 0
+        lateinit var vue: View
+        ecran.setContent {
+            vue = LocalView.current
+            var texte by remember { mutableStateOf("") }
+            var bouge by remember { mutableIntStateOf(0) }
+            DisposableEffect(Unit) {
+                // En temps réel, sur le fil de la vue (pas l'horloge des tests), toutes les 25 ms.
+                val debut = System.nanoTime()
+                var etaitOuvert = false
+                var rouvrirA = -1L
+                var demande = false
+                val sonde = object : Runnable {
+                    override fun run() {
+                        val maintenant = System.nanoTime()
+                        val ouvert = vue.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true
+                        if (etaitOuvert && !ouvert && reouvertures < 2) {
+                            reouvertures++
+                            rouvrirA = maintenant + 600_000_000
+                        }
+                        if (rouvrirA > 0) {
+                            bouge = (bouge + 1) % 40
+                            if (!demande && maintenant >= rouvrirA) {
+                                demande = true
+                                vue.windowInsetsController?.show(WindowInsets.Type.ime())
+                            }
+                            if (demande && ouvert) {
+                                rouvrirA = -1L
+                                demande = false
+                            }
+                        }
+                        etaitOuvert = ouvert
+                        if (maintenant - debut < 30_000_000_000) vue.postDelayed(this, 25)
+                    }
+                }
+                vue.post(sonde)
+                onDispose { vue.removeCallbacks(sonde) }
+            }
+            Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState())) {
+                TextField(texte, { texte = it }, Modifier.testTag("champ"))
+                Spacer(Modifier.height(900.dp + bouge.dp))
+                Text(
+                    "Envoyer",
+                    Modifier.padding(16.dp).testTag("envoyer").clickable {
+                        touche = true
+                        encartAuToucher = vue.rootWindowInsets.getInsets(WindowInsets.Type.ime()).bottom
+                    },
+                )
+            }
+        }
+        ecran.onNodeWithTag("champ").performTextInput("Interphone muet")
+        ecran.attendreQue("le clavier ouvert pour l'app") {
+            val ouvert = vue.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true
+            if (!ouvert) vue.post { vue.windowInsetsController?.show(WindowInsets.Type.ime()) }
+            ouvert
+        }
+        ecran.toucherTag("envoyer")
+        ecran.waitForIdle()
+        // Sans ce constat, le test passerait sans avoir rien éprouvé.
+        assertEquals("le clavier s'est rouvert après chacune des deux fermetures", 2, reouvertures)
+        assertTrue("le bouton n'a pas été touché", touche)
         assertEquals("touché clavier fermé", 0, encartAuToucher)
     }
 }
