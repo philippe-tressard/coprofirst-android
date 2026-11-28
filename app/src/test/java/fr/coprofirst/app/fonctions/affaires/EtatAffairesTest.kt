@@ -50,6 +50,7 @@ class EtatAffairesTest {
         override suspend fun enregistrer(id: Int, edition: EditionAffaire) = Unit
         override suspend fun corrigerSuite(id: Int, suite: Int, correction: CorrectionSuite): IssueCorrection? = null
         override suspend fun supprimerSuite(id: Int, suite: Int) = Unit
+        override suspend fun agenda(id: Int): RendezVous = error("l'agenda n'est pas du ressort de la liste")
         override suspend fun corrigerMessage(id: Int, message: Int, texte: String) = Unit
         override suspend fun supprimerMessage(id: Int, message: Int) = Unit
         override suspend fun signalerAuConseil(cible: CibleSignalement, motif: String) = Unit

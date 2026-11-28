@@ -11,6 +11,7 @@ import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
+import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
@@ -242,6 +243,42 @@ class ServiceAffairesApiTest {
         val fiche = service.affaire(4)
         assertTrue(fiche.estActualite)
         assertTrue(recues.none { it.contains("/messages") })
+    }
+
+    /**
+     * #412 : `agenda_propose`, greffé au-dessus du plancher, se lit à son défaut (faux) chez une
+     * installation qui ne le sert pas ; le rendez-vous garde ses instants UTC, suffixés `Z` (ce
+     * que la v3.128.0 sert) ou sans fuseau.
+     */
+    @Test
+    fun lAgendaProposeSeLitEtLeRendezVousGardeSesInstants() = runTest {
+        val fiche = { corps: String ->
+            routes(
+                "GET /api/tickets/4" to (200 to corps),
+                "GET /api/tickets/4/evolutions" to (200 to "[]"),
+                "GET /api/tickets/4/messages" to (200 to "[]"),
+                "GET /api/tickets/referentiels" to (200 to REFERENTIELS),
+                "GET /api/points-conseil/affaires/4" to (200 to "[]"),
+            )
+        }
+        fiche(ticket(4))
+        assertEquals(false, service.affaire(4).agendaPropose)
+        fiche(ticket(4).trimEnd().removeSuffix("}") + ", \"agenda_propose\": true}")
+        assertEquals(true, service.affaire(4).agendaPropose)
+
+        listOf("2027-01-14T17:30:00Z" to "2027-01-14T18:30:00Z", "2027-01-14T17:30:00" to "2027-01-14T18:30:00").forEach { (debut, fin) ->
+            routes(
+                "GET /api/tickets/4/agenda" to (
+                    200 to """{"uid": "affaire-4@residence.exemple.test", "titre": "AG", "debut": "$debut", "fin": "$fin",
+                    "lieu": "1 rue des Glycines", "description": "", "lien": "https://residence.exemple.test/tickets/4",
+                    "liens": {"google": "g", "outlook": "o", "microsoft365": "m", "yahoo": "y"}}"""
+                    ),
+            )
+            val rdv = service.agenda(4)
+            assertEquals(Instant.parse("2027-01-14T17:30:00Z"), rdv.debut)
+            assertEquals(Instant.parse("2027-01-14T18:30:00Z"), rdv.fin)
+            assertEquals("https://residence.exemple.test/tickets/4", rdv.notes)
+        }
     }
 
     /** Un champ du corps JSON d'une requête reçue : `null` s'il est absent. */

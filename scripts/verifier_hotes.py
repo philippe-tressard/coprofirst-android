@@ -39,6 +39,7 @@ VRAIS = (
     "github.com",                               # le dépôt de l'app, ceux que cite la vitrine
     "schemas.android.com",                      # espaces de noms XML d'Android
     "chat.whatsapp.com",                        # l'indication du champ « URL communauté WhatsApp »
+    "outlook.com",                              # le nom de l'agenda « Outlook.com » d'« Autre agenda… » (libellé du site, coprofirst#3164, #412)
 )
 #: Des mots du CODE qui ont la forme d'un domaine (casse exacte) → leur raison.
 PAS_DES_HOTES = {

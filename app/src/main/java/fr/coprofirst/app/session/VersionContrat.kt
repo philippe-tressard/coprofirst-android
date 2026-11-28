@@ -32,5 +32,8 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * relais des push (2.10.0) y sont depuis v3.121.2 (#311) : `Installation.sertLePlancher`.
          */
         val PLANCHER: VersionContrat = requireNotNull(lire(VERSION_CONTRAT_PLANCHER))
+
+        /** L'agenda d'une affaire datée (coprofirst#3164, v3.128.0) : `agenda_propose` et `GET /tickets/{id}/agenda` (#412). */
+        val AGENDA = VersionContrat(2, 15, 0)
     }
 }

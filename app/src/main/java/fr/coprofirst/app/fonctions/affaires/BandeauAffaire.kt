@@ -3,26 +3,20 @@
 
 package fr.coprofirst.app.fonctions.affaires
 
-import android.content.ClipData
-import android.content.Intent
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Flag
-import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
@@ -35,21 +29,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.ClipEntry
-import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
@@ -58,7 +44,6 @@ import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.CibleSignalement
 import fr.coprofirst.app.commun.SignalementAuConseil
 import fr.coprofirst.app.commun.gesteEnLigne
-import kotlinx.coroutines.launch
 
 /** Une feuille ouverte depuis le bandeau. */
 private enum class FeuilleGeste { Repondre, Suite, Modifier }
@@ -74,7 +59,6 @@ fun repereGeste(geste: GesteAffaire) = "affaire.${geste.name.replaceFirstChar { 
  *
  * Les gestes d'une entrée de la suite sont dans le fil (`GestesHistorique`).
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun BandeauAffaire(
     affaire: DetailAffaire,
@@ -86,19 +70,18 @@ internal fun BandeauAffaire(
     modifier: Modifier = Modifier,
     /** L'installation sert-elle la modération (`Installation.sertLePlancher`, #311) : 🚩. */
     moderation: Boolean,
+    /** « Ajouter à mon agenda » dans « Partager » (`agendaOffert`, #412). */
+    agenda: Boolean = false,
 ) {
     val c = LocalCouleurs.current
     val ressources = LocalResources.current
-    val presse = LocalClipboard.current
-    val contexte = LocalContext.current
-    val portee = rememberCoroutineScope()
     var feuille by remember { mutableStateOf<FeuilleGeste?>(null) }
     var partage by remember { mutableStateOf(false) }
     var options by remember { mutableStateOf(false) }
     var aSignaler by remember { mutableStateOf(false) }
     val annonce = rememberGesteAnnonce(avis, recharger)
     val enCours = annonce.envoi.enCours
-    val gestes = GesteAffaire.offerts(affaire, conseil, moderation).filter { it != GesteAffaire.Lien || lien != null }
+    val gestes = GesteAffaire.offerts(affaire, conseil, moderation).filter { it != GesteAffaire.Partager || lien != null || agenda }
 
     Row(
         modifier.fillMaxWidth().background(c.surface).navigationBarsPadding().padding(horizontal = Mise.marge, vertical = 4.dp),
@@ -108,29 +91,13 @@ internal fun BandeauAffaire(
         gestes.forEach { g ->
             val libelle = stringResource(libelleGeste(g))
             when (g) {
-                // Un toucher COPIE, comme le site (`BoutonLien`) ; l'appui long offre le partage.
-                GesteAffaire.Lien -> Box {
-                    Box(
-                        Modifier.size(Mise.cible).clip(CircleShape)
-                            .combinedClickable(
-                                role = Role.Button,
-                                onLongClickLabel = stringResource(R.string.geste_partager),
-                                onLongClick = { partage = true },
-                            ) {
-                                portee.launch { presse.setClipEntry(ClipEntry(ClipData.newPlainText(affaire.numero, lien))) }
-                                avis.dire(ressources.getString(R.string.geste_lien_copie))
-                            }
-                            .semantics { contentDescription = libelle }
-                            .testTag(repereGeste(g)),
-                        contentAlignment = Alignment.Center,
-                    ) { Icon(icone(g), contentDescription = null, tint = c.primary) }
-                    DropdownMenu(partage, { partage = false }) {
-                        DropdownMenuItem(text = { Text(stringResource(R.string.geste_partager)) }, onClick = {
-                            partage = false
-                            val envoi = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, lien)
-                            contexte.startActivity(Intent.createChooser(envoi, null))
-                        })
+                // « Partager » ouvre son menu, comme le site depuis coprofirst#3164 (maquette H,
+                // arbitrage n° 5 révisé : copier le lien passe à deux touchers) — `MenuPartage`.
+                GesteAffaire.Partager -> Box {
+                    IconButton({ partage = true }, Modifier.testTag(repereGeste(g))) {
+                        Icon(icone(g), contentDescription = libelle, tint = c.primary)
                     }
+                    MenuPartage(partage, { partage = false }, affaire, lien, agenda, service, avis)
                 }
                 GesteAffaire.Options -> Box {
                     val geste = gesteEnLigne(!enCours)
@@ -218,7 +185,7 @@ internal fun BandeauAffaire(
 }
 
 private fun libelleGeste(g: GesteAffaire) = when (g) {
-    GesteAffaire.Lien -> R.string.geste_lien
+    GesteAffaire.Partager -> R.string.geste_partage
     GesteAffaire.Signaler -> R.string.signalement_titre
     GesteAffaire.Repondre -> R.string.geste_repondre
     GesteAffaire.Suite -> R.string.geste_suite
@@ -229,7 +196,7 @@ private fun libelleGeste(g: GesteAffaire) = when (g) {
 
 /** L'icône de Material la plus proche de celle du site (`IconeAction`, Lucide). */
 private fun icone(g: GesteAffaire): ImageVector = when (g) {
-    GesteAffaire.Lien -> Icons.Outlined.Link
+    GesteAffaire.Partager -> Icons.Outlined.Share
     GesteAffaire.Signaler -> Icons.Outlined.Flag
     GesteAffaire.Repondre -> Icons.AutoMirrored.Outlined.Chat
     GesteAffaire.Suite -> Icons.Outlined.Sync

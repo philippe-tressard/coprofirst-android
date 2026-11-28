@@ -135,6 +135,18 @@ internal class AffairesSimulees : ServiceAffaires {
     override suspend fun demasquer(auteurId: Int) {
         masquesPoses.removeAll { it.id == auteurId }
     }
+    /** Les affaires dont le serveur propose l'agenda (`agenda_propose`, #412), et les rendez-vous demandés. */
+    var agendaProposes = emptySet<Int>()
+    val agendasDemandes = mutableListOf<Int>()
+    override suspend fun agenda(id: Int): RendezVous {
+        synchronized(agendasDemandes) { agendasDemandes += id }
+        val a = affaires.first { it.id == id }
+        return RendezVous(
+            a.titre, RENDEZ_VOUS, RENDEZ_VOUS.plusSeconds(3600), "1 rue des Glycines — Bâtiment B",
+            "Le détail de « ${a.titre} ».", "https://residence.exemple.test/tickets/$id",
+            AgendaEnLigne.entries.associateWith { "https://agenda.exemple.test/${it.name.lowercase()}?affaire=$id" },
+        )
+    }
     override suspend fun affaire(id: Int): DetailAffaire {
         val a = affaires.firstOrNull { it.id == id } ?: throw ErreurService.Introuvable
         return DetailAffaire(
@@ -151,11 +163,14 @@ internal class AffairesSimulees : ServiceAffaires {
             droits = DroitsServisAffaire(repondre = true, changerEtat = true, modifier = true, corriger = true, changerPrestataires = true),
             perimetres = listOf("copro"),
             prestataires = listOf(ASCENSEURS),
+            agendaPropose = a.id in agendaProposes,
         )
     }
 
     companion object {
         val ASCENSEURS = PrestataireAffaire(3, "Ascenseurs du Parc")
         val PLOMBERIE = PrestataireAffaire(5, "Plomberie Martin")
+        /** Le début du rendez-vous simulé, en UTC comme le serveur le sert. */
+        val RENDEZ_VOUS: Instant = Instant.parse("2027-01-14T17:30:00Z")
     }
 }

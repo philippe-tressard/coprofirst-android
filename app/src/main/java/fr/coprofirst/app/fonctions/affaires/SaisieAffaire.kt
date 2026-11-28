@@ -120,7 +120,7 @@ data class SaisieSuite(val statutActuel: String, val statut: String = statutActu
  * (`ActionsTicket.svelte`) : 🔗 · 🚩 · 💬 · 🔄 · ✏️ · options · 📦, comme l'iOS (`GesteAffaire`).
  */
 enum class GesteAffaire {
-    Lien, Signaler, Repondre, Suite, Modifier, Options, Archiver;
+    Partager, Signaler, Repondre, Suite, Modifier, Options, Archiver;
 
     companion object {
         /**
@@ -133,7 +133,7 @@ enum class GesteAffaire {
          */
         fun offerts(affaire: DetailAffaire, conseil: Boolean, moderation: Boolean): List<GesteAffaire> = entries.filter { geste ->
             when (geste) {
-                Lien -> true
+                Partager -> true
                 Signaler -> moderation && !affaire.droits.corriger && !affaire.archivee
                 Repondre -> affaire.droits.repondre && !conseil && !affaire.estActualite && !affaire.fusionnee
                 Suite -> affaire.droits.changerEtat
