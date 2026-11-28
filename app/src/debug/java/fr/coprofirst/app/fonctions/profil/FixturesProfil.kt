@@ -7,8 +7,8 @@ package fr.coprofirst.app.fonctions.profil
  * Ce qu'une résidence sert à l'écran Profil, en JSON, à la forme des routes — pour les
  * tests JVM et d'interface (variante de mise au point seulement, jamais livrée). Les dates
  * sont SANS fuseau, comme le serveur les sert (#44). Les
- * conséquences sont celles du serveur (`CONSEQUENCES` de `utils/demande_suppression`,
- * coprofirst v3.89.0), reprises de l'iOS (`FixturesSuppressionCompte`). Identité fictive.
+ * conséquences sont celles que la démo sert en v3.126.10 (réécrites par coprofirst#3134),
+ * relevées à l'écran le 28/11/2026 (#394), comme l'iOS (coprofirst-ios#407). Identité fictive.
  */
 object FixturesProfil {
     /** GET /auth/me → `UserRead`. */
@@ -27,8 +27,9 @@ object FixturesProfil {
     const val ETAT_SANS_DEMANDE = """{
       "delai_annonce_jours": 30,
       "consequences": [
-        "Votre compte et vos données personnelles sont effacés : profil, liens à vos lots, badges et demandes, notifications, sessions, petites annonces, avis, délégations et mandats.",
-        "Ce que vous avez écrit dans la vie collective de la résidence — affaires et leurs messages, votes, soutiens, réponses dans les échanges, documents publiés — reste, sans votre nom : il est attribué à « Ancien résident ».",
+        "Votre compte et vos données personnelles sont effacés : profil, liens à vos lots, demandes de badge et de modification, notifications, sessions et appareils, petites annonces, avis, délégations et mandats, baux de vos lots, signalements et masques, historique de navigation.",
+        "Les badges d'accès restent attachés à leur lot : seul le lien à votre nom est retiré.",
+        "Ce que vous avez écrit ou publié dans la vie collective de la résidence — affaires et leurs messages, consultations et votes, idées et soutiens, réponses dans les échanges, documents et rapports, règles de la résidence, annonces du hall, questions au règlement, évaluations des prestataires — reste, sans votre nom : il est attribué à « Ancien résident ».",
         "L'effacement est définitif. Vous pouvez retirer votre demande tant que l'administration ne l'a pas traitée.",
         "L'administration de la résidence la traite sous 30 jours au plus."
       ]
