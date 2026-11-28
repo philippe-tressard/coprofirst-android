@@ -30,10 +30,11 @@ RACINE = pathlib.Path(__file__).resolve().parent.parent
 PORTE = RACINE / "scripts" / "pret-a-envoyer.sh"
 RELEASE = RACINE / "scripts" / "construire-release.sh"
 GUIDE = RACINE / "docs" / "play-store" / "guide-philippe.md"
-# « publié » et « étiquette » (ou `git tag`) dans la même phrase, sans négation entre les deux (#410).
+# « publié » et « étiquette » (ou `git tag`) dans la même phrase (un point suivi d'un blanc la finit), sans
+# « jamais » entre les deux (#410). Seul « jamais » neutralise : écrire « en ligne » plutôt que « pas publiée ».
 PUBLIE_AUX_ETIQUETTES = re.compile(
-    r"(?i)(publi[ée]e?s?|état publié)(?:(?!jamais|\.\s|\n\n)[^.]){0,80}?(étiquette|git tag)"
-    r"|(étiquette|git tag)(?:(?!jamais|\.\s|\n\n)[^.]){0,80}?(état publié|publi[ée]e?s?\b)")
+    r"(?i)(publi[ée]e?s?|état publié)(?:(?!jamais|\.\s|\n\n).){0,80}?(étiquette|git tag)"
+    r"|(étiquette|git tag)(?:(?!jamais|\.\s|\n\n).){0,80}?(état publié|publi[ée]e?s?\b)", re.S)
 # Joué par le pre-commit, git exporte GIT_DIR, GIT_INDEX_FILE… : le dépôt jetable ne doit pas les hériter.
 SANS_GIT = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
 
@@ -100,7 +101,7 @@ def textes_versionnes() -> list[pathlib.Path]:
                             text=True, check=True, env=SANS_GIT).stdout.split()
     if not sortie:
         raise AssertionError("git ls-files n'a rien rendu : le contrôle ne prouverait rien (INCONNU)")
-    return [RACINE / f for f in sortie if not f.startswith("contrat/")]
+    return [RACINE / f for f in sortie if not f.startswith("contrat/") and (RACINE / f).exists()]
 
 
 class PublicationConstatee(unittest.TestCase):
@@ -109,7 +110,8 @@ class PublicationConstatee(unittest.TestCase):
     def test_le_motif_refuse_la_phrase_fautive_et_laisse_la_vraie(self):
         fautives = ["L'état publié se lit dans les étiquettes : `git tag -l 'v*'`",
                     "l'état publié : git tag -l 'v*'",
-                    "Les étiquettes `v<version>` sont les versions publiées"]
+                    "Les étiquettes `v<version>` sont les versions publiées",
+                    "L'état publié se lit, voir guide-philippe.md, dans les étiquettes v0.8.N"]
         justes = ["Une étiquette dit « contrôlée et soumise », jamais publiée : la publication se constate.",
                   "Les étiquettes `v<version>` sont les versions soumises, les seules que ces scripts lisent ;"]
         for f in fautives:

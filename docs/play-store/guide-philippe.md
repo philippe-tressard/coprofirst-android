@@ -131,7 +131,7 @@ C'est la condition des nouveaux comptes personnels pour obtenir la production.
    versions. La version y porte le code (`versionCode`) et le nom de l'étiquette (`0.8.N`
    pour `v0.8.N`), et son état dit qu'elle est **disponible pour les testeurs**, plus « en
    cours d'examen » ; la Vue d'ensemble de la publication n'a plus de modification en
-   attente. Noter la date : les 14 jours ne courent qu'à partir d'elle. Tant que ce constat manque, la version
+   attente (libellés à confirmer à la première lecture). Noter la date : les 14 jours ne courent qu'à partir d'elle. Tant que ce constat manque, la version
    n'est pas en ligne, quoi que dise l'étiquette — le dire nommément à Claude (« la piste de
    test fermé sert 0.8.N depuis le JJ/MM ») plutôt que « c'est envoyé ».
 
