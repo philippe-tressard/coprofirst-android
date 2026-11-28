@@ -94,7 +94,8 @@ private fun Contenu(
 ) {
     val avis = remember { AvisDuGeste() }
     var actualisation by rememberSaveable { mutableIntStateOf(0) }
-    val descriptif = page.descriptifs[actif.id]
+    // Relu : un descriptif qui promet un geste resté au site se tait (#418).
+    val descriptif = DescriptifsRelus.affiche(page.id, actif.id)
         ?: stringResource(R.string.onglets_sur_le_site_descriptif).takeIf { actif.id == OngletsSurLeSite.ID }
     AvisEphemere(avis, modifier) {
         Actualisable(enCours = false, actualiser = { actualisation += 1 }, modifier = Modifier.fillMaxSize()) {
