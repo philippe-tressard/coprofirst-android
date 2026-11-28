@@ -124,11 +124,28 @@ private fun ecart(cible: Rect, vue: Rect): Pair<Float, Float> {
     return axe(cible.left, cible.right, vue.left, vue.right) to axe(cible.top, cible.bottom, vue.top, vue.bottom)
 }
 
-/** Le geste unique : le clavier fermé, amené à l'écran, vérifié affiché, puis touché. */
+/**
+ * Le geste unique : le clavier fermé, amené à l'écran, vérifié affiché, puis touché.
+ *
+ * Le clavier se RELIT une fois le nœud immobile, juste avant de toucher : un champ qui garde le
+ * focus le rouvre après la fermeture, ou il arrive en retard sur la frappe d'un émulateur lent,
+ * pendant que le geste attend le nœud immobile — la page rétrécit, le bouton repasse sous lui
+ * (« non affiché » à la CI tablette, clavier ouvert, #426). Ouvert : on le referme et on recommence,
+ * [ESSAIS_CLAVIER] fois au plus ; au-delà, l'échec dit où était le nœud et l'état du clavier.
+ */
 fun SemanticsNodeInteraction.toucher(): SemanticsNodeInteraction {
-    fermerLeClavier()
-    return amener().attendreImmobile().afficheOuDitOu().performClick()
+    repeat(ESSAIS_CLAVIER) {
+        fermerLeClavier()
+        amener().attendreImmobile()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || etatDuClavier(InstrumentationRegistry.getInstrumentation().uiAutomation) == null) {
+            return afficheOuDitOu().performClick()
+        }
+    }
+    return afficheOuDitOu().performClick()
 }
+
+/** Combien de fois le geste referme un clavier rouvert avant de toucher (#426). */
+private const val ESSAIS_CLAVIER = 4
 
 /**
  * `assertIsDisplayed`, qui en cas d'échec dit OÙ était le nœud (sa place, celle de ses
