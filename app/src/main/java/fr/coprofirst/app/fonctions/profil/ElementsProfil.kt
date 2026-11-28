@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -86,8 +87,12 @@ fun LigneAction(
 
 /**
  * Une feuille plein écran, pour un formulaire du Profil — comme la feuille de l'iOS
- * (`NavigationStack` dans une `sheet`) : son titre, « Annuler », et son geste en haut à
- * droite. ⚠️ Divergence déclarée : l'iOS POUSSE « Mot de passe » et « Demande de
+ * (`NavigationStack` dans une `sheet`) : « Annuler » et son geste en haut, puis son titre en
+ * tête du contenu (`EnTeteDeFormulaire`, #419). ⚠️ Divergence déclarée : l'iOS ne descend dans
+ * le contenu que les titres que sa barre tronque au texte par défaut (coprofirst-ios#437) ; le
+ * titre d'une `TopAppBar` grandit avec la taille du texte, et en grand texte même « Ce que
+ * j'affiche » se couperait entre la croix et « Enregistrer » : ici, toutes les feuilles.
+ * ⚠️ Divergence déclarée : l'iOS POUSSE « Mot de passe » et « Demande de
  * modification » dans sa pile ; ici la barre de la résidence porte le titre de la page,
  * et un formulaire s'ouvre en feuille, avec le sien.
  */
@@ -96,6 +101,7 @@ fun LigneAction(
 fun FeuilleProfil(
     titre: String,
     fermer: () -> Unit,
+    repereTitre: String? = null,
     geste: GesteDeFeuille? = null,
     contenu: @Composable ColumnScope.() -> Unit,
 ) {
@@ -110,7 +116,7 @@ fun FeuilleProfil(
             containerColor = couleurs.bg,
             topBar = {
                 TopAppBar(
-                    title = { Text(titre, style = Typo.titre(MaterialTheme.typography.titleLarge)) },
+                    title = {},
                     navigationIcon = {
                         IconButton(onClick = fermer, enabled = !enCours) {
                             Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.annuler))
@@ -137,10 +143,28 @@ fun FeuilleProfil(
                 Modifier.padding(marges).fillMaxSize().imePadding().verticalScroll(rememberScrollState())
                     .background(couleurs.bg).padding(vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
-                content = contenu,
-            )
+            ) {
+                EnTeteDeFormulaire(titre, repereTitre)
+                contenu()
+            }
         }
     }
+}
+
+/**
+ * Le titre d'un formulaire que la barre couperait (#413, #419 ; `EnTeteDeFormulaire` de l'iOS,
+ * coprofirst-ios#437) : en tête du contenu, comme le site, en serif, annoncé comme titre ; il
+ * passe à la ligne à toute taille. La barre n'a alors pas de titre. Le repère est celui de l'iOS.
+ */
+@Composable
+fun EnTeteDeFormulaire(titre: String, repere: String? = null) {
+    Text(
+        titre,
+        style = Typo.titre(MaterialTheme.typography.headlineMedium),
+        color = LocalCouleurs.current.text,
+        modifier = Modifier.padding(horizontal = Mise.marge + 4.dp).semantics { heading() }
+            .let { if (repere != null) it.testTag(repere) else it },
+    )
 }
 
 /** Le geste d'une feuille : « Enregistrer », « Confirmer la demande »… */

@@ -8,7 +8,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasTestTag
@@ -16,11 +15,11 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
+import fr.coprofirst.app.commun.lignesDuTexteEntier
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.fonctions.profil.FixturesProfil
@@ -172,17 +171,7 @@ class MotDePasseTemporaireInterfaceTest {
         ecran.waitForIdle() // la transition de l'entrée finie : la mesure est celle de l'écran posé
         val titre = ecran.onNode(hasText(TITRE) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
         titre.assertExists("« $TITRE » annoncé comme titre")
-        val mises = mutableListOf<TextLayoutResult>()
-        titre.fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(mises)
-        val mise = mises.single()
-        // Entier : aucune ligne ellipsée, la dernière finit au dernier caractère, rien coupé en hauteur.
-        // (`hasVisualOverflow` ne convient pas : un texte plus court que sa ligne le lève à tort.)
-        val derniere = mise.lineCount - 1
-        val detail = "texte ×${echelle ?: 1f}, ${mise.lineCount} ligne(s), fin ${mise.getLineEnd(derniere)}/${TITRE.length}"
-        assertFalse("« $TITRE » jamais ellipsé ($detail)", (0..derniere).any { mise.isLineEllipsized(it) })
-        assertEquals("« $TITRE » entier ($detail)", TITRE.length, mise.getLineEnd(derniere))
-        assertFalse("« $TITRE » jamais coupé en hauteur ($detail)", mise.didOverflowHeight)
-        return mise.lineCount
+        return titre.lignesDuTexteEntier(TITRE, "texte ×${echelle ?: 1f}")
     }
 
     @Test

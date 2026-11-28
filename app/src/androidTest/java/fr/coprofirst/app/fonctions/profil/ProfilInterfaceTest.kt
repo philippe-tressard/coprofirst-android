@@ -3,6 +3,8 @@
 
 package fr.coprofirst.app.fonctions.profil
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
@@ -17,6 +19,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.commun.Roles
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreTexte
+import fr.coprofirst.app.commun.lignesDuTexteEntier
+import fr.coprofirst.app.commun.toucherDescription
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.entree.NavigationEntree
@@ -33,6 +37,7 @@ import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.RecordedRequest
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -306,6 +311,26 @@ class ProfilInterfaceTest {
         ecran.toucherTag("sortie.confirmer")
         ecran.waitUntil(DELAI_MS) { ecran.onAllNodes(hasTestTag(REPERE_AVIS_SORTIE)).fetchSemanticsNodes().isNotEmpty() }
         ecran.attendreTexte("Le serveur n'a pas répondu")
+    }
+
+    /**
+     * #419, comme coprofirst-ios#437 : le titre d'une feuille du Profil est dans le contenu
+     * (`EnTeteDeFormulaire`), annoncé comme titre, et se lit en entier ; la barre n'en a plus.
+     * Le plus grand texte ne se pose pas ici : une feuille (`Dialog`) a sa propre fenêtre, qui
+     * tient sa densité de l'appareil. Le passage à la ligne de `EnTeteDeFormulaire` à ×2 se
+     * prouve par la porte du mot de passe temporaire (`MotDePasseTemporaireInterfaceTest`).
+     */
+    @Test
+    fun lesTitresDesFeuillesSeLisentEnEntier() {
+        for ((ouvrir, titre) in listOf("profil.modifierIdentite" to "Informations personnelles", "profil.demandeModification" to "Demande de modification")) {
+            ecran.toucherTag(ouvrir)
+            ecran.waitForIdle()
+            val enTete = hasText(titre) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
+            ecran.onNode(enTete).apply { assertExists("« $titre » annoncé comme titre") }.lignesDuTexteEntier(titre, "texte par défaut")
+            ecran.toucherDescription("Annuler")
+            ecran.waitForIdle()
+            assertEquals("la feuille fermée", 0, ecran.onAllNodes(enTete).fetchSemanticsNodes().size)
+        }
     }
 
     private companion object {
