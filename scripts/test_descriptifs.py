@@ -47,7 +47,8 @@ LECTEURS = {
     "PageAOnglets.kt": "le défaut de `PageAOnglets.descriptifs`, la table du site entière",
     "OngletSurLeSite.kt": "les onglets RESTÉS au site : leur descriptif décrit la page web, à juste titre",
 }
-LECTURE_BRUTE = re.compile(r"\bdescriptifs\s*\[|\bdescriptifs\.get\(|OngletsDuSite\.descriptifs|TablesMonLot\.descriptifs")
+LECTURE_BRUTE = re.compile(r"\bdescriptifs\s*\[|\bdescriptifs\.(?:get|getValue|getOrDefault|getOrElse|entries|values|keys|forEach|map)\b"
+                           r"|OngletsDuSite\.descriptifs|TablesMonLot\.descriptifs")
 CADRE_DIT_SUR_LE_SITE = "CadreAOnglets.kt"  # passe `page.descriptifs` à OngletSurLeSite, sans indexer
 
 
@@ -127,10 +128,13 @@ def onglets_portes(fichiers: dict[str, str], droits_mon_lot: str) -> tuple[dict[
     fautes: list[str] = []
     for chemin, brut in fichiers.items():
         texte = sans_commentaires(brut)
+        # Les parenthèses se comptent sur le texte aux chaînes vidées (même longueur : les positions valent).
+        vide = re.sub(r'"(?:[^"\\]|\\.)*"', lambda c: '"' + " " * (len(c.group(0)) - 2) + '"', texte)
         for m in re.finditer(r"\bPageAOnglets\s*\(", texte):
             if re.search(r"class\s+$", texte[:m.start()]):
                 continue  # la déclaration de la classe
-            corps = appel(texte, m.end() - 1)
+            fin = len(appel(vide, m.end() - 1))
+            corps = texte[m.end():m.end() + fin]
             premier = corps.split(",", 1)[0].strip()
             if premier.startswith("id ="):
                 premier = premier[4:].strip()
@@ -226,6 +230,7 @@ def autotest() -> bool:
         ("ligne qui ne sert plus", juger(site, portes, {"p.a": "x", "q.c": "y"}, ok, {}), True),
         ("tu sans raison", juger(site, portes, {"p.a": " "}, ok, {}), True),
         ("lecture brute", juger(site, portes, {"p.a": "x"}, ok, {"X/Ecran.kt": "val d = page.descriptifs[id]"}), True),
+        ("lecture brute par getValue", juger(site, portes, {"p.a": "x"}, ok, {"X/E.kt": "page.descriptifs.getValue(id)"}), True),
         ("lecteur nommé permis", juger(site, portes, {"p.a": "x"}, ok, {"X/OngletSurLeSite.kt": "descriptifs[o.id]"}), False),
         ("rien de porté : INCONNU", juger(site, {}, {}, {}, {}), True),
         ("rien au site : INCONNU", juger({}, portes, {}, {}, {}), True),
@@ -233,13 +238,13 @@ def autotest() -> bool:
     fichiers = {
         "A.kt": 'object EcranA {\n    const val PAGE = "admin"\n    fun page() = PageAOnglets(\n        PAGE,\n'
                 '        mapOf("a" to { x -> Un(x) }, "b" to { x -> Deux(x) }),\n    )\n}\n',
-        "B.kt": '/** PageAOnglets("faux", mapOf("z" to { })) */\nval P = PageAOnglets("espace-cs", mapOf("v" to { o -> V(o) }))\n',
+        "B.kt": '/** PageAOnglets("faux", mapOf("z" to { })) */\nval P = PageAOnglets("espace-cs", mapOf("v" to { o -> V(o, ")") }, "w" to { o -> W(o) }))\n',
         "C.kt": "class PageAOnglets(\n    val id: String,\n)\n",        "D.kt": 'sealed interface Acces {\n    data class F(val m: String) : Acces\n\n    companion object {\n'
                 '        const val PAGE = "communaute"\n    }\n}\nval Q = PageAOnglets(Acces.PAGE, mapOf("s" to { o -> S(o) }))\n',
     }
     lus, fautes = onglets_portes(fichiers, 'const val ONGLET_LOTS = "lots"\n')
     cas.append(("lecture des appels (constante, littéral, commentaire ignoré)",
-                [] if lus == {"admin": {"a", "b"}, "espace-cs": {"v"}, "communaute": {"s"}, "mon-lot": {"lots"}} and not fautes else ["écart"], False))
+                [] if lus == {"admin": {"a", "b"}, "espace-cs": {"v", "w"}, "communaute": {"s"}, "mon-lot": {"lots"}} and not fautes else ["écart"], False))
     tus, gardes = table_relue('val tus: Map<String, String> = mapOf(\n    "p.a" to "promet \\"X\\"",\n)\n'
                               'val gardes: Map<String, String> = mapOf(\n    "p.b" to "1234abcd",\n)\n')
     cas.append(("lecture de la table", [] if tus == {"p.a": 'promet \\"X\\"'} and gardes == {"p.b": "1234abcd"} else ["écart"], False))
