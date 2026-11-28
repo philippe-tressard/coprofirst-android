@@ -84,6 +84,7 @@ fun FormulaireIdentite(compte: UserRead, service: ServiceProfil, fermer: () -> U
     FeuilleProfil(
         titre = stringResource(R.string.profil_informations),
         fermer = fermer,
+        repereTitre = "profil.identite.titre",
         geste = GesteDeFeuille(stringResource(R.string.profil_enregistrer), "profil.identite.enregistrer", saisie.complete(compte.email), envoi.enCours) {
             envoi.lancer {
                 val lien = service.modifierIdentite(saisie, compte.email)
