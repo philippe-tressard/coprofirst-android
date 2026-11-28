@@ -27,6 +27,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
@@ -54,11 +56,14 @@ object ReperesPorteMotDePasse {
  * — celui du Profil, à ses libellés — et la déconnexion, confirmée comme ailleurs. Le mot de
  * passe choisi, le compte se relit (`relire`) : le drapeau tombe et la résidence s'ouvre.
  * Si la relecture échoue, une phrase le dit, et tirer vers le bas relit le compte.
+ * Le titre est dans le contenu, comme l'iOS et le site (#413, coprofirst-ios#411) : dans la barre,
+ * à côté de « Se déconnecter », il était coupé ; ici il passe à la ligne au plus grand texte.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PorteMotDePasseTemporaire(session: SessionOuverte, sortie: GestesDeSortie, relire: suspend () -> Boolean) {
     val couleurs = LocalCouleurs.current
+    val marge = Mise.marge + 4.dp // celle des notes du Profil (DemandeModification)
     val service = remember(session) { ServiceProfilApi(session) }
     val portee = rememberCoroutineScope()
     var change by rememberSaveable { mutableStateOf(false) }
@@ -73,7 +78,7 @@ fun PorteMotDePasseTemporaire(session: SessionOuverte, sortie: GestesDeSortie, r
         containerColor = couleurs.bg,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.profil_temporaire_titre), style = Typo.titre(MaterialTheme.typography.titleLarge)) },
+                title = {},
                 navigationIcon = {
                     TextButton(
                         onClick = { sortir = GesteDeSortie.Deconnecter(session.installation.nom) },
@@ -89,9 +94,15 @@ fun PorteMotDePasseTemporaire(session: SessionOuverte, sortie: GestesDeSortie, r
                 Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).background(couleurs.bg).padding(vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
+                Text(
+                    stringResource(R.string.profil_temporaire_titre),
+                    style = Typo.titre(MaterialTheme.typography.headlineMedium),
+                    color = couleurs.text,
+                    modifier = Modifier.padding(horizontal = marge).semantics { heading() },
+                )
                 if (change) {
                     // Le mot de passe temporaire ne vaut plus : rien à ressaisir, seulement la relecture.
-                    Note(stringResource(R.string.profil_temporaire_relecture_echouee), Modifier.padding(horizontal = Mise.marge + 4.dp))
+                    Note(stringResource(R.string.profil_temporaire_relecture_echouee), Modifier.padding(horizontal = marge))
                 } else {
                     // Relu d'abord : le formulaire quitté plus tôt annulerait la relecture. Le drapeau
                     // tombé, la porte se lève ; sinon la phrase remplace le formulaire.
