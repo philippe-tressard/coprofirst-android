@@ -10,13 +10,17 @@ l'étiquette `v<version>` que seul un contrôle vert pose. Ce test :
 
 - joue `pret-a-envoyer.sh` dans un dépôt jetable : sans l'étiquette, refus et AAB retirés ;
   avec, AAB gardés ;
-- lit l'ordre de `construire-release.sh` : le build, puis le contrôle `--taguer`, puis la porte.
+- lit l'ordre de `construire-release.sh` : le build, puis le contrôle `--taguer`, puis la porte ;
+- refuse qu'un texte versionné dise l'état PUBLIÉ lisible aux étiquettes (#410) : une étiquette
+  dit « contrôlée et soumise » ; la publication se constate sur la piste, dans la Play Console
+  (le pas « Constater la publication » du guide), que ce test exige aussi.
 """
 
 from __future__ import annotations
 
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import tempfile
@@ -25,6 +29,11 @@ import unittest
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 PORTE = RACINE / "scripts" / "pret-a-envoyer.sh"
 RELEASE = RACINE / "scripts" / "construire-release.sh"
+GUIDE = RACINE / "docs" / "play-store" / "guide-philippe.md"
+# « publié » et « étiquette » (ou `git tag`) dans la même phrase, sans négation entre les deux (#410).
+PUBLIE_AUX_ETIQUETTES = re.compile(
+    r"(?i)(publi[ée]e?s?|état publié)(?:(?!jamais|\.\s|\n\n)[^.]){0,80}?(étiquette|git tag)"
+    r"|(étiquette|git tag)(?:(?!jamais|\.\s|\n\n)[^.]){0,80}?(état publié|publi[ée]e?s?\b)")
 # Joué par le pre-commit, git exporte GIT_DIR, GIT_INDEX_FILE… : le dépôt jetable ne doit pas les hériter.
 SANS_GIT = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
 
@@ -83,6 +92,38 @@ class OrdreDeLaRelease(unittest.TestCase):
         positions = [texte.find(r) for r in reperes]
         self.assertNotIn(-1, positions, f"construire-release.sh ne porte pas {reperes}")
         self.assertEqual(positions, sorted(positions), "l'ordre doit être : build, contrôle --taguer, porte")
+
+
+
+def textes_versionnes() -> list[pathlib.Path]:
+    sortie = subprocess.run(["git", "ls-files", "*.md", ".claude/*.md"], cwd=RACINE, capture_output=True,
+                            text=True, check=True, env=SANS_GIT).stdout.split()
+    if not sortie:
+        raise AssertionError("git ls-files n'a rien rendu : le contrôle ne prouverait rien (INCONNU)")
+    return [RACINE / f for f in sortie if not f.startswith("contrat/")]
+
+
+class PublicationConstatee(unittest.TestCase):
+    """Une étiquette dit « soumise », jamais « publiée » (#410, pendant de coprofirst-ios#426)."""
+
+    def test_le_motif_refuse_la_phrase_fautive_et_laisse_la_vraie(self):
+        fautives = ["L'état publié se lit dans les étiquettes : `git tag -l 'v*'`",
+                    "l'état publié : git tag -l 'v*'",
+                    "Les étiquettes `v<version>` sont les versions publiées"]
+        justes = ["Une étiquette dit « contrôlée et soumise », jamais publiée : la publication se constate.",
+                  "Les étiquettes `v<version>` sont les versions soumises, les seules que ces scripts lisent ;"]
+        for f in fautives:
+            self.assertRegex(f, PUBLIE_AUX_ETIQUETTES)
+        for j in justes:
+            self.assertNotRegex(j, PUBLIE_AUX_ETIQUETTES)
+
+    def test_aucun_texte_ne_lit_la_publication_aux_etiquettes(self):
+        fautes = [f"{f.relative_to(RACINE)}: {m.group(0)!r}" for f in textes_versionnes()
+                  for m in PUBLIE_AUX_ETIQUETTES.finditer(f.read_text(encoding="utf-8"))]
+        self.assertEqual(fautes, [], "une étiquette dit « soumise » ; la publication se constate (#410)")
+
+    def test_le_guide_porte_le_pas_qui_constate(self):
+        self.assertIn("**Constater la publication**", GUIDE.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
