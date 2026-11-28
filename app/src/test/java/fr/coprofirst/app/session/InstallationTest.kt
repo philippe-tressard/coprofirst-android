@@ -111,6 +111,17 @@ class InstallationTest {
         assertFalse(servi(VERSION_CONTRAT_PLANCHER).sert(VersionContrat.AGENDA))
     }
 
+    /** #423 : la porte du registre servi du Fil ne vit qu'au-dessus du plancher ; le plancher qui l'atteint la rend morte (#282). */
+    @Test
+    fun laPorteDuRegistreEstAuDessusDuPlancher() {
+        assertTrue(
+            "le plancher sert le registre : retirer VersionContrat.REGISTRE, FluxItem.registre de CHAMPS et la règle locale (ElementDuFil.urgentSelonLApp)",
+            plancher < VersionContrat.REGISTRE,
+        )
+        assertTrue(servi(VersionContrat.REGISTRE.toString()).sert(VersionContrat.REGISTRE))
+        assertFalse(servi(VERSION_CONTRAT_PLANCHER).sert(VersionContrat.REGISTRE))
+    }
+
     /** #233 : `installation_suspendue` est une CHAÎNE ; « 1 » seul suspend ; absente, rien. */
     @Test
     fun laSuspensionSeLitDansLaChaineServie() {

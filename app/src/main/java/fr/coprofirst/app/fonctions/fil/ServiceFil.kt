@@ -5,12 +5,14 @@ package fr.coprofirst.app.fonctions.fil
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import fr.coprofirst.api.modeles.FluxResponse
 import fr.coprofirst.api.routes.FluxApi
 import fr.coprofirst.app.commun.fil.Chronologie
 import fr.coprofirst.app.commun.fil.ElementDuFil
 import fr.coprofirst.app.commun.fil.JourDuFil
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
+import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -32,10 +34,16 @@ interface ServiceFil {
 
 class ServiceFilApi(private val session: SessionOuverte) : ServiceFil {
     override suspend fun fil(): List<ElementDuFil> =
-        session.appeler { base, client -> FluxApi(base, client).getFlux() }.items.orEmpty().map(ElementDuFil::depuis)
+        lire(session.appeler { base, client -> FluxApi(base, client).getFlux() })
 
     override suspend fun periode(du: LocalDate, au: LocalDate): List<ElementDuFil> =
-        session.appeler { base, client -> FluxApi(base, client).getFlux(du = du, au = au) }.items.orEmpty().map(ElementDuFil::depuis)
+        lire(session.appeler { base, client -> FluxApi(base, client).getFlux(du = du, au = au) })
+
+    /** Le registre servi (#423) ne se lit que d'une installation qui le sert : au-dessous, son défaut « fil » mentirait. */
+    private fun lire(reponse: FluxResponse): List<ElementDuFil> {
+        val servi = session.installation.sert(VersionContrat.REGISTRE)
+        return reponse.items.orEmpty().map { ElementDuFil.depuis(it, servi) }
+    }
 }
 
 /** Ce que montre le fil. */

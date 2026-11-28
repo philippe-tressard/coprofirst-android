@@ -35,5 +35,8 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
 
         /** L'agenda d'une affaire datée (coprofirst#3164, v3.128.0) : `agenda_propose` et `GET /tickets/{id}/agenda` (#412). */
         val AGENDA = VersionContrat(2, 15, 0)
+
+        /** Le registre servi de chaque carte du Fil (coprofirst#3169, v3.130.0) : `FluxItem.registre` (#423). */
+        val REGISTRE = VersionContrat(2, 17, 0)
     }
 }

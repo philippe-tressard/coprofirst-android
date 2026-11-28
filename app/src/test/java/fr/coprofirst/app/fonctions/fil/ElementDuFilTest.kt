@@ -23,11 +23,14 @@ import org.junit.Test
  * décodées par le client généré — comme le service les lit. Tout est inventé.
  */
 class ElementDuFilTest {
-    private fun lire(items: String): List<ElementDuFil> =
+    private fun lire(items: String, registreServi: Boolean = false): List<ElementDuFil> =
         Serializer.kotlinxSerializationJson.decodeFromString(FluxResponse.serializer(), """{"delai_recent_jours": 7, "items": [$items]}""")
-            .items.orEmpty().map(ElementDuFil::depuis)
+            .items.orEmpty().map { ElementDuFil.depuis(it, registreServi) }
 
     private fun un(item: String) = lire(item).single()
+
+    /** Lu d'une installation qui sert le registre (contrat 2.17.0, #423). */
+    private fun servi(item: String) = lire(item, registreServi = true).single()
 
     private fun item(type: String, id: String = "1", meta: String = "{}", extra: String = "") =
         """{"type": "$type", "id": "$id", "date": "2026-11-15T08:30:00Z", "titre": "T", "meta": $meta $extra}"""
@@ -65,6 +68,48 @@ class ElementDuFilTest {
         assertTrue(un(item("publication", meta = """{"urgente": true, "statut": "ouvert"}""")).urgent)
         assertFalse(un(item("publication", meta = """{"urgente": true, "statut": "resolu"}""")).urgent)
         assertTrue(un(item("ticket_ouvert", extra = """, "me_concerne": true""")).meConcerne)
+    }
+
+    /**
+     * #423 : le registre SERVI prime sur la règle locale — y compris quand elle dirait l'inverse
+     * (une affaire neuve « urgent » à laquelle une suite a répondu ; une actualité urgente close).
+     */
+    @Test
+    fun leRegistreServiPrimeSurLaRegleLocale() {
+        val repondue = servi(item("ticket_ouvert", extra = """, "badges": ["urgent"], "registre": "fil""""))
+        assertFalse(repondue.urgent)
+        assertFalse(repondue.lisere)
+        val neuve = servi(item("ticket_ouvert", extra = """, "registre": "urgent""""))
+        assertTrue(neuve.urgent)
+        assertTrue(neuve.lisere)
+        val close = servi(item("publication", meta = """{"urgente": true, "statut": "résolu"}""", extra = """, "registre": "fil""""))
+        assertFalse(close.urgent)
+        // Le liseré ne marque que la carte d'une affaire, comme le site : une actualité urgente se dit « Urgent », sans lui.
+        val actualite = servi(item("publication", meta = """{"urgente": true}""", extra = """, "registre": "urgent""""))
+        assertTrue(actualite.urgent)
+        assertFalse(actualite.lisere)
+        // Épinglé : l'app n'a pas de rubrique « Épinglé » ; la carte se lit comme le fil.
+        val epinglee = servi(item("publication", meta = """{"urgente": true}""", extra = """, "registre": "epingle""""))
+        assertFalse(epinglee.urgent)
+    }
+
+    /**
+     * #423 : d'une installation qui ne sert pas le registre (contrat antérieur à 2.17.0), le champ
+     * absent prend le défaut « fil » du client généré — il ne se lit pas, la règle locale reste,
+     * liseré compris, et rien ne change.
+     */
+    @Test
+    fun sansRegistreServiLaRegleLocaleReste() {
+        val neuve = item("ticket_ouvert", extra = """, "badges": ["urgent"]""")
+        assertTrue(un(neuve).urgent)
+        assertTrue(un(neuve).lisere)
+        // Même un registre présent ne se lit pas sous la porte : la porte décide, pas le champ.
+        assertTrue(un(item("ticket_ouvert", extra = """, "badges": ["urgent"], "registre": "fil"""")).urgent)
+        val actualite = un(item("publication", meta = """{"urgente": true, "statut": "ouvert"}"""))
+        assertTrue(actualite.urgent)
+        assertTrue("le repli garde le liseré d'avant", actualite.lisere)
+        // Servi mais absent (un serveur qui se dirait 2.17.0 sans le champ) : le défaut « fil ».
+        assertFalse(servi(neuve).urgent)
     }
 
     @Test
