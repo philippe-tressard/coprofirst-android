@@ -84,7 +84,12 @@ class SecuriteDesDonnees(unittest.TestCase):
         ecritures = v.ecritures_du_contrat(contrat)
         self.assertIn("postMasquages", ecritures)
         self.assertIn("deleteMasquagesAuteurId", ecritures)
-        self.assertEqual(v.greffees(RACINE), {"paths": {}})
+        self.assertNotIn("/masquages", v.greffees(RACINE)["paths"])
+
+    def test_la_greffe_de_l_agenda_n_ecrit_rien(self):
+        # #412 : l'agenda d'une affaire (contrat 2.15.0) se greffe au-dessus du plancher ; il ne
+        # fait que LIRE (GET) — rien de plus à déclarer dans « Sécurité des données ».
+        self.assertEqual(v.ecritures_du_contrat(v.greffees(RACINE)), set())
 
     def test_le_depot_est_conforme(self):
         self.assertEqual(v.main(["x", str(RACINE)]), 0)

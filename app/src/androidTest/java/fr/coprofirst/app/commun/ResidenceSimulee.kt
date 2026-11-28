@@ -17,4 +17,6 @@ fun residenceSimulee(
     url: String = "https://residence.exemple.test",
     nom: String = "Les Glycines",
     suspendue: Boolean = false,
-): Installation = Installation(url, nom, versionContrat = VERSION_CONTRAT_PLANCHER, suspendue = suspendue)
+    /** Le contrat servi : le plancher, ou au-dessus pour ouvrir une porte (`VersionContrat`, #412). */
+    contrat: String = VERSION_CONTRAT_PLANCHER,
+): Installation = Installation(url, nom, versionContrat = contrat, suspendue = suspendue)

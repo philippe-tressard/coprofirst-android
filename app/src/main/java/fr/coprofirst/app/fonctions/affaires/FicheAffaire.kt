@@ -88,7 +88,10 @@ internal fun FicheAffaire(id: Int, ctx: ContexteFiche) {
             Actualisable(enCours = false, actualiser = recharger, modifier = Modifier.weight(1f)) {
                 ContenuAffaire(affaire, ctx.session, choix, choixMessage::choisir)
             }
-            BandeauAffaire(affaire, ctx.conseil, ctx.service, ctx.lienSite(affaire.id), ctx.avis, recharger, moderation = moderation)
+            BandeauAffaire(
+                affaire, ctx.conseil, ctx.service, ctx.lienSite(affaire.id), ctx.avis, recharger, moderation = moderation,
+                agenda = agendaOffert(affaire, ctx.session.installation.contrat),
+            )
         }
         GestesHistorique(affaire, choix, ctx.service, ctx.avis, recharger)
         GestesDesMessages(affaire, choixMessage, ctx.service, ctx.avis, recharger)

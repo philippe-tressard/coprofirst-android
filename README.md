@@ -157,7 +157,12 @@ L'app suit les écrans et les choix de l'[app iOS](https://github.com/philippe-t
   vers… » change l'état — clore prévient quand des affaires liées pourraient être
   fusionnées, ce qui se fait sur le site. Les Archives se rangent par année. La fiche montre le fil de l'affaire (la
   demande, la suite, les comptes rendus, la synthèse) et ses messages ; en bas, ses gestes
-  selon ce que le serveur ouvre au compte : copier ou partager le lien, Répondre, Ajouter
+  selon ce que le serveur ouvre au compte : « Partager » (copier le lien, le partager et,
+  pour une affaire datée à venir que le serveur propose, « Ajouter à mon agenda » — l'agenda
+  de l'appareil s'ouvre sur l'évènement prérempli : titre, dates, lieu, description et lien ;
+  jamais la description d'une affaire réservée au conseil, que le serveur ne sert pas — et
+  « Autre agenda… » : Google Agenda, Outlook.com, Outlook — Microsoft 365, Yahoo Agenda, par
+  leur page préremplie ; à partir du contrat 2.15.0, coprofirst v3.128.0), Répondre, Ajouter
   une suite (un commentaire ou un nouvel état), Modifier (seuls les champs changés
   partent), épingler ou marquer urgente, archiver.
   Chaque entrée de la suite se corrige ou se supprime (« ⋯ »), si le serveur le permet ;

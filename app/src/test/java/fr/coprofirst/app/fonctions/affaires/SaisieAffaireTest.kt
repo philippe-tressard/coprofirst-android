@@ -57,7 +57,7 @@ class SaisieAffaireTest {
         assertFalse(GesteAffaire.Repondre in GesteAffaire.offerts(fiche(tout, fusionnee = true), conseil = false, moderation = true))
         assertFalse(GesteAffaire.Archiver in GesteAffaire.offerts(fiche(tout, archivee = true), conseil = false, moderation = true))
         // Sans aucun droit, l'affaire d'un autre se signale (#311) : avant, la porte fermée le cachait.
-        assertEquals(listOf(GesteAffaire.Lien, GesteAffaire.Signaler), GesteAffaire.offerts(fiche(DroitsServisAffaire()), conseil = false, moderation = true))
+        assertEquals(listOf(GesteAffaire.Partager, GesteAffaire.Signaler), GesteAffaire.offerts(fiche(DroitsServisAffaire()), conseil = false, moderation = true))
     }
 
     @Test

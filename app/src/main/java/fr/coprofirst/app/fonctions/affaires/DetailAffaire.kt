@@ -63,6 +63,8 @@ data class DetailAffaire(
     val synthese: SyntheseAffaire? = null,
     /** « Qui la lit », servie (`lecture`). */
     val lecture: Lecture? = null,
+    /** « Ajouter à mon agenda » a-t-il un sens (`agenda_propose`, greffé au-dessus du plancher, #412) ? Absent : non. */
+    val agendaPropose: Boolean = false,
 ) {
     val estActualite: Boolean get() = categorie == TablesAffaires.CATEGORIE_ACTUALITE
 
@@ -106,7 +108,7 @@ data class DetailAffaire(
             suiviActualiteLibelle = t.suiviActualiteLibelle,
             prestataires = t.prestataires.orEmpty().map { PrestataireAffaire(it.id, it.nom) },
             rythme = t.contrat?.frequenceLibelle ?: t.frequenceLibelle, close = t.close,
-            lecture = t.lecture?.let(Lecture::depuis),
+            lecture = t.lecture?.let(Lecture::depuis), agendaPropose = t.agendaPropose ?: false,
         )
     }
 }

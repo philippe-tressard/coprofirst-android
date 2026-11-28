@@ -71,9 +71,9 @@ if [ -n "${AU_DESSUS:-}" ]; then
 fi
 for licence in "${LICENCES[@]}"; do cp "$TMP/$licence.txt" "LICENSES/$licence.txt"; done
 if [ -n "${AU_DESSUS:-}" ]; then
-  GREFFE="\`au-dessus/openapi.json\` : la pièce de $AU_DESSUS ; seuls ses chemins \`$GREFFES\` (et leurs schémas) sont greffés au client, derrière une porte de version"
+  GREFFE="\`au-dessus/openapi.json\` : la pièce de $AU_DESSUS ; seuls ses chemins \`$GREFFES\` (et leurs schémas) et ses champs \`${CHAMPS:-}\` sont greffés au client, derrière une porte de version"
 else
-  GREFFE="aucune greffe : \`AU_DESSUS\` et \`GREFFES\` vides (\`plancher.env\`)"
+  GREFFE="aucune greffe : \`AU_DESSUS\`, \`GREFFES\` et \`CHAMPS\` vides (\`plancher.env\`)"
 fi
 cat > contrat/PROVENANCE.md <<FIN
 <!--

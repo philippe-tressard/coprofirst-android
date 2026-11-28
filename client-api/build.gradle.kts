@@ -17,9 +17,11 @@ val genere = layout.buildDirectory.dir("generated/openapi")
 
 // AU-DESSUS du plancher (#282) : le contrat du plancher, plus les chemins de GREFFES
 // (contrat/plancher.env) pris dans contrat/au-dessus/openapi.json, avec les schémas qu'ils
-// citent. Comme l'iOS (« Au-dessus du plancher »). Refusé : un chemin greffé déjà au
-// plancher (la greffe est morte : retirer la ligne), un schéma cité qui a changé entre les
-// deux (la greffe ne réécrit jamais le plancher), un dossier au-dessus/ sans greffe.
+// citent, et les champs de CHAMPS (`Schéma.champ`, #412). Comme l'iOS (« Au-dessus du
+// plancher »). Refusé : un chemin ou un champ greffé déjà au plancher (la greffe est morte :
+// retirer la ligne), un champ requis (une installation plus ancienne ne le sert pas), un
+// schéma cité qui a changé entre les deux hors de ses champs greffés (la greffe ne réécrit
+// jamais le plancher, elle n'y AJOUTE que des champs facultatifs), un dossier au-dessus/ sans greffe.
 val greffe = layout.buildDirectory.file("generated/greffe/openapi.json")
 val greffer by tasks.registering {
     val plancher = rootProject.file("contrat/openapi.json")
@@ -33,13 +35,14 @@ val greffer by tasks.registering {
         val cles = env.readLines().filter { '=' in it && !it.trimStart().startsWith("#") }
             .associate { it.substringBefore('=').trim() to it.substringAfter('=').trim().removeSurrounding("\"") }
         val chemins = cles["GREFFES"].orEmpty().split(' ').filter { it.isNotBlank() }
+        val champs = cles["CHAMPS"].orEmpty().split(' ').filter { it.isNotBlank() }
         val lecteur = groovy.json.JsonSlurper()
         @Suppress("UNCHECKED_CAST")
         val contrat = lecteur.parse(plancher) as MutableMap<String, Any?>
-        if (chemins.isEmpty()) {
-            require(!auDessus.exists()) { "contrat/au-dessus/ sans GREFFES : la greffe est morte, retirer le dossier" }
+        if (chemins.isEmpty() && champs.isEmpty()) {
+            require(!auDessus.exists()) { "contrat/au-dessus/ sans GREFFES ni CHAMPS : la greffe est morte, retirer le dossier" }
         } else {
-            require(auDessus.exists()) { "GREFFES sans contrat/au-dessus/openapi.json : bash scripts/importer-contrat.sh" }
+            require(auDessus.exists()) { "GREFFES ou CHAMPS sans contrat/au-dessus/openapi.json : bash scripts/importer-contrat.sh" }
             @Suppress("UNCHECKED_CAST")
             val haut = lecteur.parse(auDessus) as Map<String, Any?>
             @Suppress("UNCHECKED_CAST")
@@ -55,6 +58,26 @@ val greffer by tasks.registering {
                 else -> emptyList()
             }
             val aGreffer = ArrayDeque<String>()
+            // Un champ facultatif AJOUTÉ à un schéma du plancher (#412) : le schéma d'en haut,
+            // moins ses champs greffés, doit être celui du plancher, à l'octet près.
+            val greffesParSchema = champs.groupBy({ it.substringBefore('.') }, { it.substringAfter('.') })
+            greffesParSchema.forEach { (nom, noms) ->
+                @Suppress("UNCHECKED_CAST")
+                val bas = schemas[nom] as? MutableMap<String, Any?> ?: error("CHAMPS : schéma $nom absent du plancher")
+                val haute = schemasHaut[nom] as? Map<*, *> ?: error("CHAMPS : schéma $nom absent de contrat/au-dessus/openapi.json")
+                @Suppress("UNCHECKED_CAST")
+                val proprietes = bas["properties"] as MutableMap<String, Any?>
+                val hautes = haute["properties"] as Map<*, *>
+                noms.forEach { champ ->
+                    require(champ !in proprietes) { "greffe morte : $nom.$champ est au plancher — le retirer de CHAMPS" }
+                    require(champ in hautes) { "CHAMPS : $nom.$champ absent de contrat/au-dessus/openapi.json" }
+                    require(champ !in (haute["required"] as? List<*>).orEmpty()) { "CHAMPS : $nom.$champ est requis — une installation plus ancienne ne le sert pas" }
+                }
+                val sansGreffes = haute.toMutableMap().apply { put("properties", hautes.filterKeys { it !in noms }) }
+                require(sansGreffes == bas) { "schéma $nom changé au-dessus du plancher hors de CHAMPS : la greffe ne réécrit pas le plancher" }
+                schemas[nom] = haute
+                aGreffer += noms.flatMap { cites(hautes[it]) }
+            }
             chemins.forEach { chemin ->
                 require(chemin !in routes) { "greffe morte : $chemin est au plancher — le retirer de GREFFES" }
                 val route = (haut["paths"] as Map<*, *>)[chemin] ?: error("$chemin absent de contrat/au-dessus/openapi.json")
