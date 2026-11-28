@@ -16,5 +16,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
   • signature, Play Console, fiche du magasin   → rien sans demande explicite de Philippe ;
     la marche : docs/play-store/guide-philippe.md (« Avant CHAQUE envoi » : construire-release.sh
     finit par le contrôle et l'étiquette v<version>), docs/signature-android.md ;
-    l'état publié : git tag -l 'v*'
+    une étiquette v* dit « soumise » ; ce que la piste sert se constate dans la
+    Play Console (guide, §4 « Constater la publication », #410)
 ────────────────────────────────────────────────────────────────────────────

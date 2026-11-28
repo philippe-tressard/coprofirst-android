@@ -328,7 +328,8 @@ et l'étiquette `v<version>` (sans elle, les AAB sont retirés), puis dit la dé
 version à ouvrir dans coprofirst, dont la CI lit ces étiquettes (#332) — la marche à suivre est dans
 `docs/play-store/guide-philippe.md` (« Avant CHAQUE envoi »), la clé, son rangement et Play
 App Signing dans `docs/signature-android.md`.
-Les étiquettes `v<version>` sont les versions soumises, les seules que ces scripts lisent ;
+Les étiquettes `v<version>` sont les versions soumises, les seules que ces scripts lisent (ce que la
+piste sert se constate dans la Play Console : le guide, « Constater la publication », #410) ;
 les `archive/*` gardent les copies de travail des sessions archivées (essais compris) —
 gardées, jamais construites ni soumises (#340).
 

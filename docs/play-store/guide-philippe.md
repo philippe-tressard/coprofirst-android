@@ -78,13 +78,16 @@ sinon — rouge, ou INCONNU (réseau, `gh`) — les AAB sont retirés (`scripts/
 commande. Un tag posé mais pas poussé (le rapport le dit) : `git tag -d v<version>`, puis relancer. Le rapport (`build/controle-soumission.md`) se colle dans la note
 de publication.
 
-L'état publié se lit dans les étiquettes : `git tag -l 'v*'` (chacune posée par un contrôle
-vert, sur le commit envoyé).
+Une étiquette `v*` (`git tag -l 'v*'`, chacune posée par un contrôle vert, sur le commit
+envoyé) dit **contrôlée et soumise**, jamais en ligne : restent l'envoi de l'AAB, l'examen
+de Google et la mise à disposition sur la piste. Ce qui est servi se constate dans la Play
+Console (§4, **Constater la publication**) ; aucun script de ce dépôt ne le lit encore (#410).
 
 **Après le tag, la déclaration au serveur (#332).** Le rapport se termine par la ligne
 « → À déclarer dans philippe-tressard/coprofirst : contrat figé de coprofirst-android
-`<version>` au plancher `<vX.Y.Z>` ». Une piste de test fermé compte comme publiée. La CI
-du serveur (`check_versions_en_circulation.py`) lit les tags `v*` de ce dépôt : tant que la
+`<version>` au plancher `<vX.Y.Z>` ». Pour le serveur, une version envoyée sur la piste de test
+fermé est en circulation. La CI du serveur (`check_versions_en_circulation.py`) lit les tags
+`v*` de ce dépôt : tant que la
 version n'a pas son entrée en circulation et son contrat figé, toute PR du serveur rougit.
 Ouvrir ce ticket dans coprofirst (ou le confier à une session) le jour même de l'envoi.
 
@@ -124,6 +127,13 @@ C'est la condition des nouveaux comptes personnels pour obtenir la production.
    ne monte pas, le lien d'inscription redevient une étape pour tous.
 4. Envoyer la version en examen (la première passe par l'examen de Google, quelques
    jours).
+5. **Constater la publication** (#410) : Tests › **Test fermé** › la piste › onglet des
+   versions. La version y porte le code (`versionCode`) et le nom de l'étiquette (`0.8.N`
+   pour `v0.8.N`), et son état dit qu'elle est **disponible pour les testeurs**, plus « en
+   cours d'examen » ; la Vue d'ensemble de la publication n'a plus de modification en
+   attente (libellés à confirmer à la première lecture). Noter la date : les 14 jours ne courent qu'à partir d'elle. Tant que ce constat manque, la version
+   n'est pas en ligne, quoi que dise l'étiquette — le dire nommément à Claude (« la piste de
+   test fermé sert 0.8.N depuis le JJ/MM ») plutôt que « c'est envoyé ».
 
 **Ce qui compte pour les 14 jours** :
 
