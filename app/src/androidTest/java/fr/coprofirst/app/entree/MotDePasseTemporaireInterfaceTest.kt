@@ -6,12 +6,18 @@ package fr.coprofirst.app.entree
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
@@ -35,7 +41,9 @@ import java.util.concurrent.TimeUnit
  * « Choisir votre mot de passe » et la déconnexion ; le mot de passe choisi, le compte relu,
  * la résidence s'ouvre. #391, comme `testUneConnexionFraicheMeneDroitALaPorteDuMotDePasseTemporaire`
  * (coprofirst-ios#405) : la connexion lit le compte AVANT d'ouvrir — la porte vient seule, jamais
- * le fil refusé avant elle, ni « Garder la session ? » par-dessus ; le succès se sent.
+ * le fil refusé avant elle, ni « Garder la session ? » par-dessus ; le succès se sent. #413, comme
+ * coprofirst-ios#411 : le titre « Choisir votre mot de passe » est dans le contenu, annoncé comme
+ * titre, et passe à la ligne au plus grand texte — dans la barre, il était coupé.
  */
 @RunWith(AndroidJUnit4::class)
 class MotDePasseTemporaireInterfaceTest {
@@ -46,15 +54,19 @@ class MotDePasseTemporaireInterfaceTest {
     /** Les retours haptiques joués, dans l'ordre. */
     private val retours = mutableListOf<HapticFeedbackType>()
 
-    /** L'entrée, sur un appareil qui garde les sessions s'il le faut (« Garder la session ? »). */
-    private fun ouvrir(parcours: ParcoursEntree = serveur.parcours()) {
+    /** L'entrée, sur un appareil qui garde les sessions s'il le faut (« Garder la session ? »), au texte `echelle`. */
+    private fun ouvrir(parcours: ParcoursEntree = serveur.parcours(), echelle: Float? = null) {
         val haptique = object : HapticFeedback {
             override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
                 retours += hapticFeedbackType
             }
         }
         ecran.setContent {
-            CompositionLocalProvider(LocalHapticFeedback provides haptique) { NavigationEntree(serveur.apparence(), parcours) }
+            val densite = LocalDensity.current
+            CompositionLocalProvider(
+                LocalHapticFeedback provides haptique,
+                LocalDensity provides Density(densite.density, fontScale = echelle ?: densite.fontScale),
+            ) { NavigationEntree(serveur.apparence(), parcours) }
         }
         ecran.toucherTexte("Entrer dans ma résidence")
     }
@@ -149,7 +161,43 @@ class MotDePasseTemporaireInterfaceTest {
         assertFalse("le fil ne s'est pas lu avant la porte : $apres", "/api/flux" in apres.take(changement))
     }
 
+    /** Le titre de la porte, au texte `echelle` : annoncé comme titre, entier, et ses lignes. */
+    private fun titreDeLaPorte(echelle: Float?): Int {
+        ouvrir(echelle = echelle)
+        jusquALaConfirmation()
+        serveur.repondre(200) // POST /auth/login
+        serveur.repondre(200, moi(temporaire = true)) // GET /auth/me : le drapeau
+        ecran.toucherTexte("Me connecter à cette adresse")
+        ecran.attendreTag("profil.motDePasse.actuel")
+        ecran.waitForIdle() // la transition de l'entrée finie : la mesure est celle de l'écran posé
+        val titre = ecran.onNode(hasText(TITRE) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+        titre.assertExists("« $TITRE » annoncé comme titre")
+        val mises = mutableListOf<TextLayoutResult>()
+        titre.fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(mises)
+        val mise = mises.single()
+        // Entier : aucune ligne ellipsée, la dernière finit au dernier caractère, rien coupé en hauteur.
+        // (`hasVisualOverflow` ne convient pas : un texte plus court que sa ligne le lève à tort.)
+        val derniere = mise.lineCount - 1
+        val detail = "texte ×${echelle ?: 1f}, ${mise.lineCount} ligne(s), fin ${mise.getLineEnd(derniere)}/${TITRE.length}"
+        assertFalse("« $TITRE » jamais ellipsé ($detail)", (0..derniere).any { mise.isLineEllipsized(it) })
+        assertEquals("« $TITRE » entier ($detail)", TITRE.length, mise.getLineEnd(derniere))
+        assertFalse("« $TITRE » jamais coupé en hauteur ($detail)", mise.didOverflowHeight)
+        return mise.lineCount
+    }
+
+    @Test
+    fun leTitreDeLaPorteSeLitEnEntier() {
+        titreDeLaPorte(echelle = null)
+    }
+
+    @Test
+    fun leTitreDeLaPortePasseALaLigneAuPlusGrandTexte() {
+        assertTrue("au plus grand texte, le titre passe à la ligne", titreDeLaPorte(PLUS_GRAND_TEXTE) > 1)
+    }
+
     private companion object {
         const val DELAI_MS = 10_000L
+        const val TITRE = "Choisir votre mot de passe"
+        const val PLUS_GRAND_TEXTE = 2f
     }
 }
