@@ -51,7 +51,7 @@ class AgendaInterfaceTest {
         }
         ecran.attendreTag(repereGeste(GesteAffaire.Partager))
         ecran.toucherTag(repereGeste(GesteAffaire.Partager))
-        ecran.attendreTexte("Partager cette affaire")
+        ecran.attendreTag(ReperesPartage.COPIER, useUnmergedTree = true)
         return service
     }
 
@@ -75,6 +75,19 @@ class AgendaInterfaceTest {
             "Le détail de « Ascenseur du bâtiment B en panne ».\n\nhttps://residence.exemple.test/tickets/2",
             intention.getStringExtra(CalendarContract.Events.DESCRIPTION),
         )
+    }
+
+    /** Le rendez-vous se relit à chaque ouverture : une affaire modifiée part à jour (revue du 28/11). */
+    @Test
+    fun leRendezVousSeRelitACHaqueOuverture() {
+        val service = ouvrir(VersionContrat.AGENDA.toString(), setOf(2))
+        ecran.attendreQue("la première lecture") { synchronized(service.agendasDemandes) { service.agendasDemandes.isNotEmpty() } }
+        ecran.toucherTag(ReperesPartage.COPIER, useUnmergedTree = true)
+        service.affaires = service.affaires.map { if (it.id == 2) it.copy(titre = "Ascenseur réparé") else it }
+        ecran.toucherTag(repereGeste(GesteAffaire.Partager))
+        ecran.toucherTag(ReperesPartage.AGENDA, useUnmergedTree = true)
+        ecran.attendreQue("l'Intent d'insertion") { synchronized(intentions) { intentions.isNotEmpty() } }
+        assertEquals("Ascenseur réparé", intentions.single().getStringExtra(CalendarContract.Events.TITLE))
     }
 
     @Test

@@ -35,8 +35,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import fr.coprofirst.app.LocalCouleurs
@@ -68,7 +66,7 @@ private sealed interface EtatRendezVous {
  * H, arbitrage n° 89 de coprofirst#3164) et de l'iOS — « Copier le lien », « Partager… » et,
  * pour une affaire datée à venir que le serveur propose (`agendaOffert`), « Ajouter à mon
  * agenda » (l'agenda de l'appareil, `intentionAgenda`) puis « Autre agenda… » (les pages de
- * saisie servies). Le rendez-vous se lit à l'ouverture du menu, comme le site : « Autre
+ * saisie servies). Le rendez-vous se lit à chaque ouverture du menu, comme le site : « Autre
  * agenda… » a ses pages sans attendre ; « Ajouter » relit s'il manque, et un échec se DIT.
  *
  * ⚠️ Divergence déclarée (définitive, comme l'iOS) : « Envoyer par courriel » du site
@@ -98,7 +96,8 @@ internal fun MenuPartage(
 
     LaunchedEffect(ouvert, agenda) {
         if (!ouvert) autres = false
-        if (ouvert && agenda && etat !is EtatRendezVous.Lu) {
+        // Relu à CHAQUE ouverture : l'affaire a pu changer depuis (Modifier, une suite).
+        if (ouvert && agenda) {
             etat = EtatRendezVous.Attente
             etat = try {
                 EtatRendezVous.Lu(service.agenda(affaire.id))
@@ -115,13 +114,8 @@ internal fun MenuPartage(
         avis.dire(ressources.getString(R.string.partage_agenda_absent), TonAvis.Erreur)
     }
 
+    // Sans titre, comme le menu du système de l'iOS ; le lecteur d'écran dit « Partager » (le bandeau).
     DropdownMenu(ouvert, fermer) {
-        Text(
-            stringResource(if (affaire.estActualite) R.string.partage_titre_actualite else R.string.partage_titre_affaire),
-            style = MaterialTheme.typography.labelLarge,
-            color = c.textMuted,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).semantics { heading() },
-        )
         if (lien != null) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.geste_lien)) },

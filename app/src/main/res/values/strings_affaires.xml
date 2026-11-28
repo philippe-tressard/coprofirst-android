@@ -148,8 +148,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="geste_archivee">Affaire archivée — elle rejoint l\'onglet Archives</string>
 
     <!-- Le menu « Partager » d'une affaire (PartageAffaire, coprofirst#3164) -->
-    <string name="partage_titre_affaire">Partager cette affaire</string>
-    <string name="partage_titre_actualite">Partager cette actualité</string>
     <string name="partage_agenda">Ajouter à mon agenda</string>
     <string name="partage_agenda_appareil">cet appareil</string>
     <string name="partage_autre_agenda">Autre agenda…</string>

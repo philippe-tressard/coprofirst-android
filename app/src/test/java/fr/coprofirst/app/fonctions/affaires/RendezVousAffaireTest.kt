@@ -28,12 +28,6 @@ class RendezVousAffaireTest {
         assertFalse("non proposé", agendaOffert(fiche, VersionContrat.AGENDA))
     }
 
-    /** La porte ne vit qu'au-dessus du plancher : le plancher qui l'atteint la rend morte (#282). */
-    @Test
-    fun laPorteDeLAgendaEstAuDessusDuPlancher() {
-        assertTrue("le plancher sert l'agenda : retirer VersionContrat.AGENDA et la greffe", VersionContrat.PLANCHER < VersionContrat.AGENDA)
-    }
-
     @Test
     fun leRendezVousGardeLesInstantsServisEtComposeSesNotes() {
         val debut = OffsetDateTime.of(2027, 1, 14, 17, 30, 0, 0, ZoneOffset.UTC)

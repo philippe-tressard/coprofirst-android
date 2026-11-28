@@ -103,6 +103,14 @@ class InstallationTest {
         assertFalse("contrat illisible", servi("2.10").sertLePlancher)
     }
 
+    /** #412 : la porte de l'agenda ne vit qu'au-dessus du plancher ; le plancher qui l'atteint la rend morte (#282). */
+    @Test
+    fun laPorteDeLAgendaEstAuDessusDuPlancher() {
+        assertTrue("le plancher sert l'agenda : retirer VersionContrat.AGENDA, la greffe et ses CHAMPS", plancher < VersionContrat.AGENDA)
+        assertTrue(servi(VersionContrat.AGENDA.toString()).sert(VersionContrat.AGENDA))
+        assertFalse(servi(VERSION_CONTRAT_PLANCHER).sert(VersionContrat.AGENDA))
+    }
+
     /** #233 : `installation_suspendue` est une CHAÎNE ; « 1 » seul suspend ; absente, rien. */
     @Test
     fun laSuspensionSeLitDansLaChaineServie() {
