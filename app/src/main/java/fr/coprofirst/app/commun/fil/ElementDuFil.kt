@@ -61,13 +61,35 @@ data class ElementDuFil(
      * (décision du 17/11/2026, `jourServi` de l'iOS). `null` hors d'une période.
      */
     val jour: String? = null,
+    /**
+     * Le registre SERVI de la carte (`FluxItem.registre`, coprofirst#3169, contrat 2.17.0) :
+     * urgent, épinglé ou fil, par la règle unique du serveur. `null` d'une installation plus
+     * ancienne (`VersionContrat.REGISTRE`) : la règle du site d'avant le remplace (#423).
+     * L'app n'a pas de rubrique « Épinglé » (l'iOS non plus) : épinglé se lit comme le fil.
+     */
+    val registre: FluxItem.Registre? = null,
 ) {
     val nature: NatureDuFil get() = NatureDuFil.de(type)
     val echeance: EcheanceDuFil? get() = meta.echeance
     val pieces: PiecesJointes get() = meta.pieces
 
-    /** La règle du site (`estUrgent`) : une affaire ouverte de priorité haute, ou une actualité urgente non résolue. */
-    val urgent: Boolean
+    /** Urgente : le registre servi ; sans lui, la règle locale (`urgentSelonLApp`). La rubrique « Urgent » et sa teinte. */
+    val urgent: Boolean get() = registre?.let { it == FluxItem.Registre.URGENT } ?: urgentSelonLApp
+
+    /**
+     * Le liseré rouge : servi, il ne marque que la carte d'une affaire neuve (`ticket_ouvert`)
+     * au registre urgent, comme la carte du site (#423) ; sans registre servi, toute urgence,
+     * comme avant — une installation plus ancienne ne voit rien changer.
+     */
+    val lisere: Boolean get() = urgent && (registre == null || type == "ticket_ouvert")
+
+    /**
+     * La règle d'avant le registre servi (`estUrgent` du site jusqu'à coprofirst#3169) : une
+     * affaire ouverte de priorité haute, ou une actualité urgente non résolue. Le repli d'une
+     * installation qui sert un contrat antérieur à 2.17.0 ; elle disparaît quand le plancher
+     * l'atteint (`InstallationTest`, `VersionContrat.REGISTRE`).
+     */
+    private val urgentSelonLApp: Boolean
         get() = (type == "ticket_ouvert" && "urgent" in badges) ||
             (type == "publication" && meta.urgente && meta.statut != "resolu")
 
@@ -92,7 +114,8 @@ data class ElementDuFil(
         }
 
     companion object {
-        fun depuis(item: FluxItem): ElementDuFil {
+        /** `registreServi` : l'installation sert le registre (`Installation.sert(VersionContrat.REGISTRE)`) — sinon le défaut « fil » du client généré mentirait. */
+        fun depuis(item: FluxItem, registreServi: Boolean): ElementDuFil {
             val meta = MetaDuFil.lire(item.meta)
             val cle = item.id?.takeIf { it.isNotEmpty() } ?: item.date.toEpochSecond().toString()
             return ElementDuFil(
@@ -106,6 +129,7 @@ data class ElementDuFil(
                 cible = CibleDuFil.pour(item.type, meta, item.lien),
                 meta = meta,
                 jour = item.jour?.toString(),
+                registre = item.registre.takeIf { registreServi },
             )
         }
     }

@@ -58,7 +58,7 @@ fun repereCarte(element: ElementDuFil) = "fil.${element.id}"
  * rubrique, l'heure et la nature ; l'échéance d'une affaire datée sous ce classement
  * (`VignetteEcheance`) ; le titre, une ou deux lignes de texte ; qui la lit et son lieu. Ses
  * pièces jointes, une vignette à droite (`VignettePieces`) — lue par la session, absente sans
- * elle (le squelette). Une urgence porte le liseré rouge à gauche. `ouvrir` : le toucher et le
+ * elle (le squelette). Une urgence porte le liseré rouge à gauche (`ElementDuFil.lisere`). `ouvrir` : le toucher et le
  * chevron ; `null`, la carte ne s'ouvre pas (`DestinationDuFil`).
  */
 @Composable
@@ -73,7 +73,7 @@ fun CarteDuFil(
     val couleurs = LocalCouleurs.current
     val vocal = TextesFil.carte(element)
     val rouge = couleurs.danger
-    val urgent = element.urgent
+    val lisere = element.lisere
     Carte(
         modifier
             .testTag(repereCarte(element))
@@ -81,12 +81,12 @@ fun CarteDuFil(
             .clip(RoundedCornerShape(Mise.rayon))
             .drawWithContent {
                 drawContent()
-                if (urgent) drawRect(rouge, size = Size(LISERE.toPx(), size.height))
+                if (lisere) drawRect(rouge, size = Size(LISERE.toPx(), size.height))
             },
         ouvrir = ouvrir,
         action = action,
     ) {
-        val disposition = Modifier.fillMaxWidth().padding(start = if (urgent) LISERE else 0.dp).clearAndSetSemantics { contentDescription = vocal }
+        val disposition = Modifier.fillMaxWidth().padding(start = if (lisere) LISERE else 0.dp).clearAndSetSemantics { contentDescription = vocal }
         // Au très grand texte, la carte s'EMPILE (#295, comme l'iOS #266) : la gouttière, les
         // pièces et le chevron sur une rangée, puis le texte sur toute la largeur. En ligne,
         // ils lui laissaient une colonne où « Urgent » se coupait en syllabes.

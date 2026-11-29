@@ -93,7 +93,11 @@ L'app suit les écrans et les choix de l'[app iOS](https://github.com/philippe-t
   jour (« Aujourd'hui », « Hier », puis la date), le plus récent en tête. Chaque carte
   dit sa rubrique dans sa teinte, l'heure, la nature d'une affaire, le délai et les dates
   d'une affaire datée, le titre et le début du texte, qui la lit et son lieu, ses pièces
-  jointes ; une urgence porte un liseré rouge. Un toucher ouvre le résumé (avec « Voir
+  jointes ; une urgence se dit « Urgent », en rouge. Ce qui est urgent, la résidence le
+  sert (à partir du contrat 2.17.0, coprofirst v3.130.0) : une affaire neuve de priorité
+  haute, jusqu'à sa première suite, ou une actualité urgente qui n'est pas close ; le liseré
+  rouge ne marque que l'affaire, comme sur le site (une résidence plus ancienne : la règle
+  d'avant, liseré compris). Un toucher ouvre le résumé (avec « Voir
   sur le site » quand le site a une page), le document (dans l'app, comme ceux de Ma
   résidence), la fiche d'une affaire (celle de Mes affaires), ou la fiche d'un sondage : voter
   (une réponse, sa précision si elle en demande une, un commentaire, sous la charte de
