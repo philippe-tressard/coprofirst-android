@@ -49,7 +49,15 @@ class LiaisonsMontre(
         )
     }
 
-    /** La montre peut-elle mesurer ? Le choix du compte ne se lit qu'au-dessus de la porte. */
+    /**
+     * La montre peut-elle mesurer ? Le choix du compte ne se lit qu'au-dessus de la porte.
+     *
+     * ⚠️ Divergence déclarée : l'iPhone transmet sa liaison avant d'avoir lu le compte, et y
+     * permet la mesure tant qu'aucun refus n'est CONNU. Ici, la liaison lit elle-même le choix
+     * (`GET /auth/me`) : un choix illisible ou non dit ferme la mesure, comme celle du téléphone
+     * (`MesureAudience.mesurable`). Le défaut fermé l'emporte, et un compte qui n'a pas refusé
+     * est mesuré de même sur les deux montres.
+     */
     private suspend fun mesurePermise(session: SessionOuverte): Boolean {
         if (!session.installation.sert(VersionContrat.MESURE_PAR_JETON)) return false
         return try {
