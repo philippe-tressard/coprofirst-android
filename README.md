@@ -281,6 +281,10 @@ L'app suit les écrans et les choix de l'[app iOS](https://github.com/philippe-t
   jeton de montre qui ne lit qu'elle, gardé chiffré ; il se retire à la déconnexion. La tuile dit
   « 2 nouvelles alertes · dont 1 urgente », sans titre ni résidence, et ouvre la cloche ;
   la complication du cadran montre le logo, avec un point s'il y a du non lu, sans nombre.
+  La cloche vue se compte à la mesure d'audience de la résidence, comme au téléphone (page
+  `/notifications`, classe « montre », par le jeton de montre), à son ouverture et à chaque
+  retour au premier plan — seulement si le téléphone l'a permis : l'installation sert le
+  contrat 2.19.0, qui rattache le lot au compte, et le compte ne l'a pas refusée (#434).
   Sans réseau, l'app, la tuile et la complication lisent la dernière lecture gardée,
   chiffrée, datée (« Hors ligne — à jour au … à … »), comme le téléphone.
   Ce que la montre partage avec le téléphone vit dans
