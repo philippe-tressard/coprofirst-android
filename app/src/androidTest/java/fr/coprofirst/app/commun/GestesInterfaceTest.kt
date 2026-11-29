@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.commun
 
+import android.os.ParcelFileDescriptor
 import android.view.View
 import android.view.WindowInsets
 import androidx.compose.foundation.clickable
@@ -32,6 +33,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -92,14 +94,8 @@ class GestesInterfaceTest {
             }
         }
         ecran.onNodeWithTag("champ").performTextInput("Interphone muet")
-        // Le clavier est ouvert pour l'app (son encart), comme à la CI au moment de l'échec. Il se
-        // redemande tant qu'il ne l'est pas : une demande faite avant que la fenêtre ait le focus
-        // est ignorée, et le clavier ne venait jamais (#403, deux fois à la CI le 26/11/2026).
-        ecran.attendreQue("le clavier ouvert pour l'app", contexte = { "focus de la fenêtre : ${vue.hasWindowFocus()}" }) {
-            val ouvert = vue.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true
-            if (!ouvert) vue.post { vue.windowInsetsController?.show(WindowInsets.Type.ime()) }
-            ouvert
-        }
+        // Le clavier est ouvert pour l'app (son encart), comme à la CI au moment de l'échec.
+        ouvrirLeClavier(vue)
         ecran.toucherTag("envoyer")
         ecran.waitForIdle()
         assertEquals("touché clavier fermé", 0, encartAuToucher)
@@ -172,16 +168,41 @@ class GestesInterfaceTest {
             }
         }
         ecran.onNodeWithTag("champ").performTextInput("Interphone muet")
-        ecran.attendreQue("le clavier ouvert pour l'app") {
-            val ouvert = vue.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true
-            if (!ouvert) vue.post { vue.windowInsetsController?.show(WindowInsets.Type.ime()) }
-            ouvert
-        }
+        ouvrirLeClavier(vue)
         ecran.toucherTag("envoyer")
         ecran.waitForIdle()
         // Sans ce constat, le test passerait sans avoir rien éprouvé.
         assertEquals("le clavier s'est rouvert après chacune des deux fermetures", 2, reouvertures)
         assertTrue("le bouton n'a pas été touché", touche)
         assertEquals("touché clavier fermé", 0, encartAuToucher)
+    }
+
+    /**
+     * La précondition des tests du VRAI clavier (#403, #426) : la fenêtre du test au focus, puis
+     * le clavier ouvert pour l'app (son encart). Le clavier se redemande tant qu'il ne l'est pas :
+     * une demande faite avant que la fenêtre ait le focus est ignorée (#403, 26/11/2026).
+     *
+     * Le 28/11/2026, à la CI, la fenêtre n'a jamais eu le focus en 10 s : chaque demande échouait
+     * côté client (`ImeTracker … onFailed at PHASE_CLIENT_REQUEST_IME_SHOW`), l'arbre présent, le
+     * champ au focus de Compose. Ni l'écran éteint ni le verrouillage ne donnent ce symptôme (au
+     * poste : « No compose hierarchies »). Les deux échecs se disent donc à part — sans focus de
+     * fenêtre, ou focus présent et clavier absent — et le premier NOMME la fenêtre qui tient le
+     * focus (`dumpsys window`). Aucun contournement tant que ce nom manque.
+     */
+    private fun ouvrirLeClavier(vue: View) {
+        ecran.attendreQue("la fenêtre du test au focus", contexte = { quiTientLeFocus() }) { vue.hasWindowFocus() }
+        ecran.attendreQue("le clavier ouvert pour l'app", contexte = { "focus de la fenêtre : ${vue.hasWindowFocus()} ; ${quiTientLeFocus()}" }) {
+            val ouvert = vue.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true
+            if (!ouvert) vue.post { vue.windowInsetsController?.show(WindowInsets.Type.ime()) }
+            ouvert
+        }
+    }
+
+    /** La fenêtre et l'activité qui ont le focus, selon le gestionnaire de fenêtres (`mCurrentFocus`, `mFocusedApp`). */
+    private fun quiTientLeFocus(): String {
+        val sortie = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("dumpsys window")
+        val lignes = ParcelFileDescriptor.AutoCloseInputStream(sortie).bufferedReader().use { it.readLines() }
+        return lignes.map { it.trim() }.filter { it.startsWith("mCurrentFocus=") || it.startsWith("mFocusedApp=") }.distinct()
+            .joinToString(" ; ").ifEmpty { "dumpsys window : focus illisible" }
     }
 }
