@@ -9,9 +9,12 @@ import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
 import fr.coprofirst.app.session.ClientHttp
+import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 
@@ -26,7 +29,12 @@ class LiaisonsMontreTest {
         override suspend fun transmettre(message: MessageLiaison) { transmis += message }
     }
 
-    private inner class Service(var renouvelable: Boolean = true, var retraitEchoue: Boolean = false) : ServiceMontres {
+    private inner class Service(
+        var renouvelable: Boolean = true,
+        var retraitEchoue: Boolean = false,
+        var refus: Boolean? = false,
+        var refusIllisible: Boolean = false,
+    ) : ServiceMontres {
         val gestes = mutableListOf<String>()
         override suspend fun emettre(session: SessionOuverte) = JetonDeMontre(7, "neuf", expire).also { gestes += "emettre" }
         override suspend fun renouveler(id: Int, session: SessionOuverte): JetonDeMontre {
@@ -37,6 +45,11 @@ class LiaisonsMontreTest {
         override suspend fun retirer(id: Int, session: SessionOuverte) {
             gestes += "retirer $id"
             if (retraitEchoue) throw ErreurService.SessionExpiree
+        }
+        override suspend fun refusMesure(session: SessionOuverte): Boolean? {
+            gestes += "refus"
+            if (refusIllisible) throw ErreurService.Injoignable
+            return refus
         }
     }
 
@@ -130,5 +143,34 @@ class LiaisonsMontreTest {
         liaisons().residenceFermee(session)
         assertEquals(emptyList<String>(), service.gestes)
         assertEquals(emptyList<MessageLiaison>(), canal.transmis)
+    }
+
+    /**
+     * #434 : sous la porte (coprofirst#3195), la montre ne mesure pas, et le choix du compte ne
+     * se demande même pas ; au-dessus, elle mesure si le compte ne l'a pas refusée — un choix
+     * illisible vaut non.
+     */
+    @Test
+    fun laMesureDeLaMontre_seulementAuDessusDeLaPorteEtSansRefus() = runTest {
+        liaisons().residenceOuverte(session)
+        assertFalse((canal.transmis.last() as MessageLiaison.Liaison).mesure)
+        assertEquals(listOf("emettre"), service.gestes)
+
+        val servie = SessionOuverte(
+            Installation(adresse, "Les Tilleuls", versionContrat = VersionContrat.MESURE_PAR_JETON.toString()),
+            SessionsParHote(ClientHttp.partage),
+        )
+        liaisons().residenceOuverte(servie)
+        assertTrue((canal.transmis.last() as MessageLiaison.Liaison).mesure)
+        service.refus = true
+        liaisons().residenceOuverte(servie)
+        assertFalse((canal.transmis.last() as MessageLiaison.Liaison).mesure)
+        service.refus = null
+        liaisons().residenceOuverte(servie)
+        assertFalse((canal.transmis.last() as MessageLiaison.Liaison).mesure)
+        service.refus = false
+        service.refusIllisible = true
+        liaisons().residenceOuverte(servie)
+        assertFalse((canal.transmis.last() as MessageLiaison.Liaison).mesure)
     }
 }

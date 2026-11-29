@@ -111,6 +111,17 @@ class InstallationTest {
         assertFalse(servi(VERSION_CONTRAT_PLANCHER).sert(VersionContrat.AGENDA))
     }
 
+    /** #434 : la porte de la mesure par jeton (coprofirst#3195) ne vit qu'au-dessus du plancher (#282). */
+    @Test
+    fun laPorteDeLaMesureParJetonEstAuDessusDuPlancher() {
+        assertTrue(
+            "le plancher sert la mesure par jeton : retirer VersionContrat.MESURE_PAR_JETON, la montre mesure sans porte",
+            plancher < VersionContrat.MESURE_PAR_JETON,
+        )
+        assertTrue(servi(VersionContrat.MESURE_PAR_JETON.toString()).sert(VersionContrat.MESURE_PAR_JETON))
+        assertFalse(servi(VERSION_CONTRAT_PLANCHER).sert(VersionContrat.MESURE_PAR_JETON))
+    }
+
     /** #423 : la porte du registre servi du Fil ne vit qu'au-dessus du plancher ; le plancher qui l'atteint la rend morte (#282). */
     @Test
     fun laPorteDuRegistreEstAuDessusDuPlancher() {

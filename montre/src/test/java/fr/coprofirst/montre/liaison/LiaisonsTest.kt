@@ -5,7 +5,9 @@ package fr.coprofirst.montre.liaison
 
 import fr.coprofirst.app.fonctions.notifications.montre.MessageLiaison
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 
@@ -30,6 +32,14 @@ class LiaisonsTest {
         assertEquals("Les Tilleuls", gardee.residence)
         assertEquals("jeton-de-montre", gardee.jeton)
         assertEquals(Instant.parse("2026-12-17T10:00:00Z"), gardee.expireLe)
+        assertFalse(gardee.mesure)
+    }
+
+    /** #434 : la mesure permise par le téléphone se garde avec la liaison. */
+    @Test
+    fun `la mesure permise se garde`() {
+        Liaisons.recevoir(liaison().copy(mesure = true), coffre)
+        assertTrue(coffre.gardee!!.mesure)
     }
 
     @Test

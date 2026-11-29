@@ -12,9 +12,18 @@ import java.time.Instant
 import java.time.format.DateTimeParseException
 import java.util.Base64
 
-/** La liaison que le téléphone a donnée : la résidence et son jeton de montre (coprofirst#2771). */
-class LiaisonGardee(val adresse: String, val residence: String, val jeton: String, val expireLe: Instant) {
-    override fun toString() = "LiaisonGardee(adresse=$adresse, residence=$residence, jeton=•••, expireLe=$expireLe)"
+/**
+ * La liaison que le téléphone a donnée : la résidence et son jeton de montre (coprofirst#2771),
+ * et si la montre peut envoyer ses pages vues (`mesure`, #434 : le téléphone seul le sait).
+ */
+class LiaisonGardee(
+    val adresse: String,
+    val residence: String,
+    val jeton: String,
+    val expireLe: Instant,
+    val mesure: Boolean = false,
+) {
+    override fun toString() = "LiaisonGardee(adresse=$adresse, residence=$residence, jeton=•••, expireLe=$expireLe, mesure=$mesure)"
 }
 
 /** Où la montre garde sa liaison : une seule, celle de la dernière résidence ouverte au téléphone. */
@@ -37,7 +46,7 @@ object Liaisons {
             is MessageLiaison.Liaison -> {
                 val adresse = AdresseInstallation.relire(message.adresse) ?: return
                 val expireLe = try { Instant.parse(message.expireLe) } catch (_: DateTimeParseException) { return }
-                coffre.garder(LiaisonGardee(adresse.url, message.residence, message.jeton, expireLe))
+                coffre.garder(LiaisonGardee(adresse.url, message.residence, message.jeton, expireLe, message.mesure))
             }
             is MessageLiaison.Effacement -> if (coffre.lire()?.adresse == message.adresse) coffre.effacer()
         }
@@ -63,6 +72,7 @@ class CoffrePreferences(contexte: Context, private val chiffrement: Chiffrement)
             preferences.getString(RESIDENCE, null) ?: return null,
             String(chiffrement.dechiffrer(Base64.getDecoder().decode(chiffre)), Charsets.UTF_8),
             Instant.ofEpochSecond(preferences.getLong(EXPIRE_LE, 0)),
+            preferences.getBoolean(MESURE, false),
         )
     }.getOrNull()
 
@@ -71,6 +81,7 @@ class CoffrePreferences(contexte: Context, private val chiffrement: Chiffrement)
         putString(RESIDENCE, liaison.residence)
         putString(JETON, Base64.getEncoder().encodeToString(chiffrement.chiffrer(liaison.jeton.toByteArray(Charsets.UTF_8))))
         putLong(EXPIRE_LE, liaison.expireLe.epochSecond)
+        putBoolean(MESURE, liaison.mesure)
     }
 
     override fun effacer() = preferences.edit { clear() }
@@ -83,5 +94,6 @@ class CoffrePreferences(contexte: Context, private val chiffrement: Chiffrement)
         private const val RESIDENCE = "residence"
         private const val JETON = "jeton"
         private const val EXPIRE_LE = "expire_le"
+        private const val MESURE = "mesure"
     }
 }

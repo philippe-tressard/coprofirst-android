@@ -51,6 +51,8 @@ dependencies {
     implementation(libs.wear.compose.material3)
     implementation(libs.wear.compose.foundation)
     implementation(libs.wear.compose.navigation)
+    // `LifecycleStartEffect` : la cloche vue se note à chaque retour au premier plan (#434).
+    implementation(libs.androidx.lifecycle.runtime.compose)
     // La tuile (#207, lot 4) : Tiles et ProtoLayout (AndroidX, Apache-2.0), et le futur
     // qu'attend TileService, sans Guava.
     implementation(libs.wear.tiles)
@@ -70,6 +72,8 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
+    // Le corps du lot de mesure d'audience, relu par le test (#434).
+    testImplementation(libs.kotlinx.serialization.json)
     // Le geste commun des tests d'interface (tests-interface-communs, #216) se compile ici aussi.
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)
