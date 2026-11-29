@@ -24,7 +24,9 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-andro
   openapi-generator (Kotlin, kotlinx.serialization) depuis `contrat/openapi.json`,
   la pièce jointe de la release de coprofirst au **plancher** (`contrat/plancher.env`),
   recopiée à l'octet par `bash scripts/importer-contrat.sh` ; la CI rejoue
-  `--verifier`. Rien de généré n'est versionné. Les chemins s'entendent sous `/api`.
+  `--verifier`. Rien de généré n'est versionné. Les chemins s'entendent sous `/api`. Une valeur
+  d'énumération qu'une installation plus récente ajoute se lit `UNKNOWN_DEFAULT_OPEN_API`, jamais une
+  réponse qui tombe (#424, `EnumerationsInconnuesTest`) : un `when` sur une énumération générée la traite.
   **Au-dessus du plancher** (#282, comme l'iOS) : `AU_DESSUS`, `GREFFES` et `CHAMPS` de
   `contrat/plancher.env` greffent au client des chemins nommés et des champs facultatifs (#412) d'une release plus récente
   (recopiée dans contrat/au-dessus/, qui n'existe que tant que `AU_DESSUS` est posé), appelés derrière une porte (`VersionContrat`, `Installation.sert`) ;

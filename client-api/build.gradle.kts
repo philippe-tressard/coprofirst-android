@@ -132,6 +132,10 @@ openApiGenerate {
         mapOf(
             "serializationLibrary" to "kotlinx_serialization",
             "enumPropertyNaming" to "UPPERCASE",
+            // Une valeur d'énumération qu'une installation plus récente ajoute se lit comme la
+            // valeur de repli `UNKNOWN_DEFAULT_OPEN_API` : sans elle, toute la réponse échouait
+            // au décodage (le Fil entier pour un registre neuf, #424). EnumerationsInconnuesTest.
+            "enumUnknownDefaultCase" to "true",
             "sourceFolder" to "src/main/kotlin",
         ),
     )
