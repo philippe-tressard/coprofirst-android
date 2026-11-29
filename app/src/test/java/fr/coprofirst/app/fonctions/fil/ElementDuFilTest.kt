@@ -112,6 +112,19 @@ class ElementDuFilTest {
         assertFalse(servi(neuve).urgent)
     }
 
+    /**
+     * #424 : un registre que l'app ne connaît pas encore (une installation plus récente en ajoute
+     * un) ne fait pas tomber le Fil — avant, toute la réponse de GET /flux échouait au décodage.
+     * Inconnu, il se lit comme non servi : la règle locale dit l'urgence.
+     */
+    @Test
+    fun unRegistreInconnuNeFaitPasTomberLeFil() {
+        val inconnu = servi(item("ticket_ouvert", extra = """, "badges": ["urgent"], "registre": "consigne""""))
+        assertNull(inconnu.registre)
+        assertTrue(inconnu.urgent)
+        assertFalse(servi(item("ticket_ouvert", extra = """, "registre": "consigne"""")).urgent)
+    }
+
     @Test
     fun lEcheanceEstServieJamaisComptee() {
         val datee = un(item("ticket_mis_a_jour", meta = AFFAIRE_DATEE)).echeance

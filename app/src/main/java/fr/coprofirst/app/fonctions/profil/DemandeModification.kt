@@ -158,6 +158,8 @@ private fun StatutDemandeProfil.libelle(): Int = when (this) {
     StatutDemandeProfil.EN_ATTENTE -> R.string.profil_etat_en_attente
     StatutDemandeProfil.APPROUVEE -> R.string.profil_etat_approuvee
     StatutDemandeProfil.REJETEE -> R.string.profil_etat_rejetee
+    // Un état qu'une installation plus récente sert, que l'app ne connaît pas encore (#424).
+    StatutDemandeProfil.UNKNOWN_DEFAULT_OPEN_API -> R.string.profil_etat_autre
 }
 
 /** « Changement de type vers « Locataire » + déménagement vers Bât. B », comme le site. */

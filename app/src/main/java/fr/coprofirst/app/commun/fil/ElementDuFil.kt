@@ -129,7 +129,8 @@ data class ElementDuFil(
                 cible = CibleDuFil.pour(item.type, meta, item.lien),
                 meta = meta,
                 jour = item.jour?.toString(),
-                registre = item.registre.takeIf { registreServi },
+                // Un registre que l'app ne connaît pas encore (#424) se lit comme non servi : la règle locale.
+                registre = item.registre.takeIf { registreServi && it != FluxItem.Registre.UNKNOWN_DEFAULT_OPEN_API },
             )
         }
     }
