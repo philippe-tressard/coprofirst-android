@@ -15,7 +15,7 @@ La convention du build donne `contrat/tables-clients.json` ; les bornes se lisen
 `openapi.json`, À CÔTÉ — les deux pièces jointes de la même release, recopiées ensemble
 par `scripts/importer-contrat.sh`. Une forme inattendue : la génération s'arrête.
 
-Usage : generer_tables_audience.py <tables-clients.json> <dossier de sortie>
+Usage : generer_limites_audience.py <tables-clients.json> <dossier de sortie>
 """
 
 from __future__ import annotations
@@ -63,7 +63,7 @@ def bornes(schema: dict) -> dict[str, int]:
 def kotlin(schema: dict, source: str) -> str:
     b = bornes(schema)
     return "\n".join([
-        "// GÉNÉRÉ par scripts/generer_tables_audience.py — NE PAS MODIFIER À LA MAIN.",
+        "// GÉNÉRÉ par scripts/generer_limites_audience.py — NE PAS MODIFIER À LA MAIN.",
         f"// Source : {source} ({LOT}, {EVENEMENT}).",
         f"package {PAQUET}",
         "",

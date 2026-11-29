@@ -10,11 +10,21 @@ package fr.coprofirst.app.fonctions.notifications.montre
  * déconnexion. Écrit UNE fois pour les deux côtés : le téléphone l'écrit, la montre le lit.
  *
  * Le transport (Data Layer de Wear OS) ne connaît que des chaînes : `versDonnees`/`depuis`.
+ *
+ * `mesure` (#434, coprofirst#3195) : la montre peut-elle envoyer ses pages vues ? Le téléphone
+ * seul le sait — l'installation honore le jeton à la mesure, et le compte ne l'a pas refusée.
+ * Absente (un téléphone plus ancien), elle vaut NON : défaut fermé.
  */
 sealed interface MessageLiaison {
-    data class Liaison(val adresse: String, val residence: String, val jeton: String, val expireLe: String) : MessageLiaison {
+    data class Liaison(
+        val adresse: String,
+        val residence: String,
+        val jeton: String,
+        val expireLe: String,
+        val mesure: Boolean = false,
+    ) : MessageLiaison {
         /** Le jeton n'apparaît dans aucune trace. */
-        override fun toString() = "Liaison(adresse=$adresse, residence=$residence, jeton=•••, expireLe=$expireLe)"
+        override fun toString() = "Liaison(adresse=$adresse, residence=$residence, jeton=•••, expireLe=$expireLe, mesure=$mesure)"
     }
 
     /** La résidence se ferme sur le téléphone : la montre oublie la liaison de cette adresse. */
@@ -34,12 +44,14 @@ sealed interface MessageLiaison {
         private const val RESIDENCE = "residence"
         private const val JETON = "jeton"
         private const val EXPIRE_LE = "expire_le"
+        private const val MESURE = "mesure"
+        private const val OUI = "oui"
 
         fun versDonnees(message: MessageLiaison): Map<String, String> = when (message) {
             is Liaison -> mapOf(
                 GESTE to LIAISON, ADRESSE to message.adresse, RESIDENCE to message.residence,
                 JETON to message.jeton, EXPIRE_LE to message.expireLe,
-            )
+            ) + (if (message.mesure) mapOf(MESURE to OUI) else emptyMap())
             is Effacement -> mapOf(GESTE to EFFACEMENT, ADRESSE to message.adresse)
         }
 
@@ -52,6 +64,7 @@ sealed interface MessageLiaison {
                     donnees[RESIDENCE]?.takeIf { it.isNotBlank() } ?: return null,
                     donnees[JETON]?.takeIf { it.isNotBlank() } ?: return null,
                     donnees[EXPIRE_LE]?.takeIf { it.isNotBlank() } ?: return null,
+                    mesure = donnees[MESURE] == OUI,
                 )
                 EFFACEMENT -> Effacement(adresse)
                 else -> null

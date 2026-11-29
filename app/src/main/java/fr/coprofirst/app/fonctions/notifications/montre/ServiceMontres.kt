@@ -5,6 +5,7 @@ package fr.coprofirst.app.fonctions.notifications.montre
 
 import fr.coprofirst.api.modeles.MontreDemandee
 import fr.coprofirst.api.modeles.MontreEmise
+import fr.coprofirst.api.routes.AuthApi
 import fr.coprofirst.api.routes.MontresApi
 import fr.coprofirst.app.session.SessionOuverte
 import java.time.Instant
@@ -29,6 +30,9 @@ interface ServiceMontres {
 
     /** DELETE /montres/{id} : la montre ne lit plus rien. */
     suspend fun retirer(id: Int, session: SessionOuverte)
+
+    /** GET /auth/me : le compte a-t-il refusé la mesure d'audience (`opt_out_telemetrie`, #434) ? `null` : il ne le dit pas. */
+    suspend fun refusMesure(session: SessionOuverte): Boolean?
 }
 
 /** Par le client généré, sur la session de la résidence. */
@@ -43,5 +47,9 @@ object ServiceMontresApi : ServiceMontres {
 
     override suspend fun retirer(id: Int, session: SessionOuverte) {
         session.appeler { base, client -> MontresApi(base, client).deleteMontresMontreId(id) }
+    }
+
+    override suspend fun refusMesure(session: SessionOuverte) = session.appeler { base, client ->
+        AuthApi(base, client).getAuthMe().optOutTelemetrie
     }
 }

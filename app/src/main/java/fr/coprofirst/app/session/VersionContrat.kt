@@ -38,5 +38,15 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
 
         /** Le registre servi de chaque carte du Fil (coprofirst#3169, v3.130.0) : `FluxItem.registre` (#423). */
         val REGISTRE = VersionContrat(2, 17, 0)
+
+        /**
+         * La mesure par jeton d'appareil (coprofirst#3195, #434) : `POST /telemetry/collect`
+         * rattache le lot de la montre à son compte et y applique le refus du profil. En dessous,
+         * le serveur ignore le jeton et compterait la montre en ANONYME, refus compris : la montre
+         * n'envoie rien (`MessageLiaison.Liaison.mesure`). Le contrat 2.19.0 inventorie
+         * l'admission de `JetonAppareil` sur la collecte (coprofirst#3196), comme la porte de
+         * l'iOS ; tant qu'aucune installation ne le sert, la porte reste FERMÉE.
+         */
+        val MESURE_PAR_JETON = VersionContrat(2, 19, 0)
     }
 }

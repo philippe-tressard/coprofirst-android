@@ -62,8 +62,12 @@ le transmet à la montre avec l'adresse et le nom de la résidence, par le Data 
 Play services, que seule une app de même identifiant et de même signature lit. La montre
 efface l'élément de données dès qu'elle l'a gardé.
 La montre garde le jeton chiffré par une clé du Keystore et ne s'en sert que pour **lire**
-la cloche de la résidence (`GET /notifications`, seule route que ce jeton ouvre) : elle
-n'envoie rien d'autre.
+la cloche de la résidence (`GET /notifications`, seule lecture que ce jeton ouvre) et pour
+poster la **mesure d'audience** de la cloche vue (`postTelemetryCollect`, #434,
+coprofirst#3195 : la page `/notifications`, le canal « android », la classe `montre` — les
+mêmes `Interactions` que le téléphone, rattachées au compte, refus du Profil compris). Elle ne
+mesure que si le téléphone le lui a permis à la liaison : l'installation honore le jeton à la
+mesure (contrat 2.19.0) et le compte ne l'a pas refusée. Elle n'envoie rien d'autre.
 **Lecture prudente** : Google Play services peut acheminer par ses serveurs, et pas
 seulement de proche en proche. Ce dépôt déclare donc ce jeton comme un `ID appareil`
 **partagé avec Google**, pour l'acheminement seulement, comme le jeton FCM. Lecture retenue le 17/11/2026

@@ -18,12 +18,12 @@ import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import fr.coprofirst.montre.cloche.LectureCloche
 
-/** L'écran de la montre selon son état : pas reliée, ou la cloche de la résidence reliée. */
+/** L'écran de la montre selon son état : pas reliée, ou la cloche de la résidence reliée (`vue` : elle est vue). */
 @Composable
-fun EcranMontre(etat: EtatMontre, lecture: LectureCloche) {
+fun EcranMontre(etat: EtatMontre, lecture: LectureCloche, vue: () -> Unit = {}) {
     when (etat) {
         EtatMontre.NonReliee -> NonReliee()
-        is EtatMontre.Reliee -> NavigationMontre(etat, lecture)
+        is EtatMontre.Reliee -> NavigationMontre(etat, lecture, vue)
     }
 }
 

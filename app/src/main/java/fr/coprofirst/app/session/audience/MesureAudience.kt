@@ -67,7 +67,7 @@ class MesureAudience(
             return
         }
         // Une page vide ou trop longue ferait refuser le lot entier : elle ne s'y met pas.
-        if (chemin.isNullOrEmpty() || chemin.codePointCount(0, chemin.length) > LimitesAudience.PAGE) return
+        if (chemin == null || !LotDeVues.admise(chemin)) return
         val quittee = destinataire
         if (quittee != null && quittee.adresse != residence.adresse && _file.isNotEmpty()) {
             // Ce qui reste de la résidence quittée part chez elle, pris AVANT la note neuve.
@@ -145,9 +145,6 @@ class MesureAudience(
     }
 
     companion object {
-        /** L'action d'une page vue — celle du site (`trackPageView`). */
-        const val ACTION = "view"
-
         /** La file part au plus tard au bout de ce délai (`FLUSH_INTERVAL` du site). */
         val INTERVALLE: Duration = 30.seconds
 

@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
 """Tests du générateur des bornes de la mesure d'audience :
-`python3 -I scripts/test_generer_tables_audience.py`."""
+`python3 -I scripts/test_generer_limites_audience.py`."""
 
 import copy
 import json
@@ -12,7 +12,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-import generer_tables_audience as g  # noqa: E402
+import generer_limites_audience as g  # noqa: E402
 from generer_tables import TableInattendue  # noqa: E402
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent

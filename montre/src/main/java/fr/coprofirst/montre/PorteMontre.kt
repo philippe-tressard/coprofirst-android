@@ -16,14 +16,14 @@ data class Vue(val etat: EtatMontre, val lecture: LectureCloche)
  * La montre à son ouverture : d'abord la liaison gardée (`depart`, la cloche se charge), puis
  * ce que la lecture rapporte (`LectureMontre`) — la cloche, la dernière gardée hors ligne,
  * ou le retour à « relier la montre » quand le jeton n'ouvre plus rien. Rien ne se marque
- * comme lu.
+ * comme lu. `noterLaVue` : la cloche est vue (la mesure d'audience, #434).
  */
 @Composable
-fun PorteMontre(depart: EtatMontre, lire: suspend () -> EtatLecture) {
+fun PorteMontre(depart: EtatMontre, noterLaVue: () -> Unit = {}, lire: suspend () -> EtatLecture) {
     val vue by produceState(Vue(depart, LectureCloche.EnCours)) {
         if (depart is EtatMontre.Reliee) value = vueDe(lire())
     }
-    EcranMontre(vue.etat, vue.lecture)
+    EcranMontre(vue.etat, vue.lecture, vue = noterLaVue)
 }
 
 /** Ce que la lecture rapporte, en ce que l'écran montre. */

@@ -47,11 +47,15 @@ val genererTraces = generation(
 // La liste blanche du texte riche ; sa forme s'écrit dans generer_tables.py, qu'il charge
 // (un module voisin : entrée de toute génération, #330).
 val genererBalises = generation("genererBalises", "contrat/tables-clients.json", "scripts/generer_balises.py")
+// Les bornes d'un lot de mesure d'audience (`LimitesAudience`, #29), lues dans openapi.json : le
+// téléphone et la montre envoient le même lot (`LotDeVues`, #434).
+val genererLimitesAudience = generation("genererLimitesAudience", "contrat/tables-clients.json", "scripts/generer_limites_audience.py")
 
 androidComponents {
     onVariants { variante ->
         variante.sources.kotlin?.addGeneratedSourceDirectory(genererConstantes, GenererDepuisPython::sortie)
         variante.sources.kotlin?.addGeneratedSourceDirectory(genererBalises, GenererDepuisPython::sortie)
+        variante.sources.kotlin?.addGeneratedSourceDirectory(genererLimitesAudience, GenererDepuisPython::sortie)
         variante.sources.kotlin?.addGeneratedSourceDirectory(genererCharte, GenererDepuisPython::sortie)
         variante.sources.kotlin?.addGeneratedSourceDirectory(genererTraces, GenererDepuisPython::sortie)
         variante.sources.res?.addGeneratedSourceDirectory(genererLogo, GenererDepuisPython::sortie)

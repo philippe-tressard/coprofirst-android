@@ -6,11 +6,14 @@ package fr.coprofirst.montre
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.lifecycle.lifecycleScope
 import androidx.wear.compose.material3.AppScaffold
 import fr.coprofirst.app.session.ChiffrementKeystore
+import fr.coprofirst.montre.audience.VuesDeLaMontre
 import fr.coprofirst.montre.liaison.CoffrePreferences
 import fr.coprofirst.montre.liaison.LectureMontre
 import fr.coprofirst.montre.liaison.Liaisons
+import kotlinx.coroutines.launch
 
 /** L'unique activité de la montre. */
 class ActiviteMontre : ComponentActivity() {
@@ -21,10 +24,13 @@ class ActiviteMontre : ComponentActivity() {
         val coffre = CoffrePreferences(this, ChiffrementKeystore(CoffrePreferences.ALIAS))
         val lecture = LectureMontre.de(this)
         val depart = EtatMontre.auLancement(Liaisons.valide(coffre)?.let { EtatMontre.Reliee(it.adresse, it.residence) })
+        // La cloche vue part à la mesure d'audience, si le téléphone l'a permise (#434).
+        val vues = VuesDeLaMontre.de(this)
+        val noterLaVue = { lifecycleScope.launch { vues.noter(VuesDeLaMontre.CLOCHE) }; Unit }
         setContent {
             ThemeMontre {
                 AppScaffold {
-                    PorteMontre(depart) {
+                    PorteMontre(depart, noterLaVue) {
                         lecture.lire().also { MiseAJourDesSurfaces.demander(this@ActiviteMontre) }
                     }
                 }
