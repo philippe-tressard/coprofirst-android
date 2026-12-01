@@ -52,6 +52,11 @@ data class ContexteOnglet(
  * n'offre que les onglets inscrits, puis « Sur le site », qui renvoie à chacun des autres
  * par son adresse du site. Sinon, un onglet non inscrit dit « Bientôt ».
  *
+ * `retires` : les onglets du site que l'app RETIRE exprès (#437), comme `OngletsEspaceCS.retires`
+ * de l'iOS — ni dans la barre, ni « Bientôt », ni « Sur le site ». Chacun dit pourquoi là où la
+ * page se déclare ; un onglet retiré n'est pas aussi porté (`ecrans`), et la ligne part quand le
+ * site ne sert plus l'onglet (`OngletsDeLaPageTest`).
+ *
  * Les descriptifs et les adresses des onglets sont ceux du site (`OngletsDuSite`, générés).
  * `descriptifs` ne sert qu'aux onglets RESTÉS au site (« Sur le site ») : l'onglet affiché
  * lit le sien par `DescriptifsRelus.affiche`, relu (#418).
@@ -63,7 +68,12 @@ class PageAOnglets(
     val renvoieAuSite: Boolean = false,
     val descriptifs: Map<String, String> = OngletsDuSite.descriptifs[id].orEmpty(),
     val routes: Map<String, String> = OngletsDuSite.routes[id].orEmpty(),
-)
+    val retires: Set<String> = emptySet(),
+) {
+    init {
+        require(retires.none { it in ecrans }) { "onglet à la fois porté et retiré (page $id) : ${retires.filter { it in ecrans }}" }
+    }
+}
 
 /**
  * La barre d'une page à onglets pour un compte, comme `CadreAOnglets` de l'iOS l'établit :
@@ -77,9 +87,10 @@ class OngletsDeLaPage(
     renvoieAuSite: Boolean,
     droits: DroitsOnglet,
     surLeSite: OngletDuSite,
+    retires: Set<String> = emptySet(),
 ) {
     private val ouverts: List<OngletDuSite> =
-        if (PagesOuvertes.ouverte(page, droits)) OngletsDuSite.ouverts(page, droits) else emptyList()
+        if (PagesOuvertes.ouverte(page, droits)) OngletsDuSite.ouverts(page, droits).filter { it.id !in retires } else emptyList()
 
     /** Les onglets ouverts que l'app ne porte pas, sur une page qui renvoie au site. */
     val ailleurs: List<OngletDuSite> = if (renvoieAuSite) ouverts.filter { it.id !in portes } else emptyList()

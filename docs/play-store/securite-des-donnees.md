@@ -184,8 +184,6 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `patchAnnoncesHallAnnonceId` | — |
 | `deleteAnnoncesHallAnnonceId` | — |
 | `postAnnoncesHallAnnonceIdRenvoyerEmail` | — |
-| `postEcrans` | `Contenu utilisateur` |
-| `deleteEcransEcranId` | — |
 | `postTelevisions` | `Contenu utilisateur` |
 | `deleteTelevisionsTelevisionId` | — |
 | `postIdees` | `Contenu utilisateur` |

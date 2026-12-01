@@ -6,7 +6,6 @@ package fr.coprofirst.app.fonctions.profil
 import fr.coprofirst.api.modeles.TelevisionDemandee
 import fr.coprofirst.api.modeles.TelevisionLue
 import fr.coprofirst.api.routes.TelevisionsApi
-import fr.coprofirst.app.fonctions.espacecs.CodeCourt
 import fr.coprofirst.app.session.SessionOuverte
 import java.time.Instant
 

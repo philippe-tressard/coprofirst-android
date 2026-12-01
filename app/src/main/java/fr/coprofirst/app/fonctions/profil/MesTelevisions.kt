@@ -29,21 +29,15 @@ import fr.coprofirst.app.commun.AvisEphemere
 import fr.coprofirst.app.commun.BoutonPlein
 import fr.coprofirst.app.commun.FeuillePleine
 import fr.coprofirst.app.commun.gesteEnLigne
-import fr.coprofirst.app.fonctions.espacecs.CarteAppareil
 import fr.coprofirst.app.fonctions.espacecs.Champ
-import fr.coprofirst.app.fonctions.espacecs.ChampCodeCourt
-import fr.coprofirst.app.fonctions.espacecs.ChampNomAppareil
 import fr.coprofirst.app.fonctions.espacecs.FeuilleAnnuaire
-import fr.coprofirst.app.fonctions.espacecs.ListeDesAppareils
-import fr.coprofirst.app.fonctions.espacecs.RetraitAppareil
-import fr.coprofirst.app.fonctions.espacecs.rememberRelectureApresAppairage
 
 /**
  * Profil › Mes TV (#431), comme l'iOS (`MesTelevisionsView`, coprofirst-ios#443) et le site
  * (`MesTelevisions.svelte`) : « Appairer une TV » avec le code qu'elle affiche et un nom, la
  * liste des TV du compte (dernière lecture, date d'appairage), le retrait confirmé en rouge.
  * Ouvert à TOUT profil, derrière `Installation.sert(VersionContrat.TELEVISIONS)` (Profil).
- * L'appairage, la carte et le retrait sont ceux de l'écran du hall (`AppareilsAppaires`).
+ * L'appairage, la carte et le retrait : `AppareilsAppaires`.
  *
  * ⚠️ Divergence déclarée (celle de `FeuilleProfil`) : l'iOS pousse la vue dans sa pile ; ici
  * elle s'ouvre en feuille, comme « Personnes masquées ».
