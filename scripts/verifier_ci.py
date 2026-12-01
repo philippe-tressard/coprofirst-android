@@ -15,6 +15,10 @@ ne protège que les jobs qui l'appellent, et que l'image qu'on lui nomme. Ce jug
 - un job d'émulateur qui ne demande pas l'image (`emulateur: oui`), ne la nomme pas dans son
   environnement (IMAGE_API, IMAGE_CIBLE), ou donne à l'émulateur une autre image que
   `${{ env.IMAGE_… }}` — l'émulateur la retéléchargerait, sans cache ni réessai ;
+- deux actions d'un même dépôt (`github/codeql-action/init` et `/analyze`) épinglées à deux
+  références, dans les workflows ou l'action commune, ou sans groupe Dependabot qui les monte
+  ensemble : Dependabot ouvre une PR par action, et CodeQL refuse un `init` et un `analyze`
+  de versions différentes (« configuration error », #432, #433) ;
 - une plateforme de compileSdk installée autre que celle de `build.gradle.kts` ;
 - le déclencheur `merge_group:` : aucune file de fusion n'est activée sur `main`, la règle
   est l'inverse (`standards/09` §8 bis : checks requis sans être à jour, chaque commit de
@@ -56,6 +60,9 @@ GARDE_ALERTE = "(failure() || cancelled()) && github.event_name != 'pull_request
 # Le script de chaque émulateur : la commande, puis l'arrêt borné de l'émulateur (#315).
 ARRET = "python3 -I scripts/arreter_emulateur.py --"
 PIPELINE = "scripts/pipeline.sh"
+DEPENDABOT = ".github/dependabot.yml"
+# Une action prise dans un sous-dossier d'un dépôt : `uses: <dépôt>/<chemin>@<référence>`.
+FAMILLE = re.compile(r"^\s*-?\s*uses: (\w[\w.-]*/[\w.-]+)/([\w./-]+)@(\S+)", re.M)
 # Un pas du job « Dépôt » que le poste rejoue AUTREMENT : son nom → ce que pipeline.sh porte.
 EXCEPTIONS_POSTE = {
     # La CI installe reuse à sa version épinglée dans un venv ; le poste lit l'outil installé,
@@ -178,6 +185,25 @@ def plateforme_du_build(texte: str) -> str | None:
     return f"android-{m.group(1)}" if m else None
 
 
+def juger_familles(textes: list[str], dependabot: str | None) -> list[str]:
+    """Les actions d'un même dépôt voyagent ensemble : une seule référence, un groupe Dependabot."""
+    refs: dict[str, set[str]] = {}
+    chemins: dict[str, set[str]] = {}
+    for texte in textes:
+        for depot, chemin, ref in FAMILLE.findall(texte):
+            refs.setdefault(depot, set()).add(ref)
+            chemins.setdefault(depot, set()).add(chemin)
+    fautes = []
+    for depot in sorted(refs):
+        if len(refs[depot]) > 1:
+            fautes.append(f"{depot}/… épinglé à {len(refs[depot])} références ({', '.join(sorted(refs[depot]))}) :"
+                          " ses actions se montent ensemble (#432, #433)")
+        if len(chemins[depot]) > 1 and not re.search(rf'patterns: \[[^\]]*"{re.escape(depot)}/?\*"', dependabot or ""):
+            fautes.append(f"{DEPENDABOT} : aucun groupe « {depot}* » — Dependabot monterait"
+                          f" {', '.join(sorted(chemins[depot]))} chacun dans sa PR (#432, #433)")
+    return fautes
+
+
 def juger(racine: pathlib.Path) -> list[str]:
     action = racine / ACTION
     if not action.is_file():
@@ -199,6 +225,10 @@ def juger(racine: pathlib.Path) -> list[str]:
         fautes += juger_workflow(w.relative_to(racine).as_posix(), texte)
         if re.search(r"^  merge_group:", texte, re.M):
             fautes.append(f"{w.relative_to(racine).as_posix()} : « merge_group: » sans file de fusion sur main (standards/09 §8 bis, #328)")
+    actions = sorted((racine / ".github" / "actions").glob("*/action.yml"))
+    dependabot = racine / DEPENDABOT
+    fautes += juger_familles([f.read_text(encoding="utf-8") for f in workflows + actions],
+                             dependabot.read_text(encoding="utf-8") if dependabot.is_file() else None)
     ci, pipeline = racine / CI, racine / PIPELINE
     if not ci.is_file() or not pipeline.is_file():
         return fautes + [f"{CI} ou {PIPELINE} absent"]
@@ -314,6 +344,21 @@ def autotest() -> bool:
         pipeline.write_text(PIPELINE_BON, encoding="utf-8")
         (racine / ACTION).write_text(action.replace("37.2", "36"), encoding="utf-8")
         ok &= len(juger(racine)) == 1
+        # #432, #433 : init et analyze de CodeQL, une référence et un groupe Dependabot.
+        init, analyse = "      - uses: github/codeql-action/init@a\n", "      - uses: github/codeql-action/analyze@a\n"
+        groupe = '    groups:\n      codeql:\n        patterns: ["github/codeql-action*"]\n'
+        familles = {
+            "propre": (init + analyse, groupe, 0),
+            "références désaccordées": (init + analyse.replace("@a", "@b"), groupe, 1),
+            "sans groupe Dependabot": (init + analyse, "    groups: {}\n", 1),
+            "une seule action, sans groupe": (init, "", 0),
+        }
+        for nom, (texte, dependabot, attendu) in familles.items():
+            (racine / ACTION).write_text(action + texte, encoding="utf-8")
+            (racine / DEPENDABOT).write_text(dependabot, encoding="utf-8")
+            if len(juger(racine)) != attendu:
+                print(f"autotest : famille « {nom} » : {attendu} faute(s) attendue(s), vu {juger(racine)}")
+                ok = False
     return ok
 
 
