@@ -23,3 +23,11 @@ updates:
     directories: ["/", "/.github/actions/*"]
     schedule:
       interval: weekly
+    groups:
+      # Les actions d'un même dépôt montent ensemble : CodeQL refuse un `init` et un `analyze`
+      # de versions différentes (#432, #433). `scripts/verifier_ci.py` exige un groupe par dépôt
+      # dont la CI prend plusieurs actions.
+      codeql-action:
+        patterns: ["github/codeql-action*"]
+      cache:
+        patterns: ["actions/cache*"]
