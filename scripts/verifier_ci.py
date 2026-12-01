@@ -193,12 +193,15 @@ def juger_familles(textes: list[str], dependabot: str | None) -> list[str]:
         for depot, chemin, ref in FAMILLE.findall(texte):
             refs.setdefault(depot, set()).add(ref)
             chemins.setdefault(depot, set()).add(chemin)
+    # Le groupe se cherche dans l'entrée github-actions seule, en ligne ou en bloc.
+    entree = re.search(r"^  - package-ecosystem: github-actions\n(?:(?!  - package-ecosystem:).*\n?)*",
+                       dependabot or "", re.M)
     fautes = []
     for depot in sorted(refs):
         if len(refs[depot]) > 1:
             fautes.append(f"{depot}/… épinglé à {len(refs[depot])} références ({', '.join(sorted(refs[depot]))}) :"
                           " ses actions se montent ensemble (#432, #433)")
-        if len(chemins[depot]) > 1 and not re.search(rf'patterns: \[[^\]]*"{re.escape(depot)}/?\*"', dependabot or ""):
+        if len(chemins[depot]) > 1 and not (entree and re.search(rf'["\']{re.escape(depot)}/?\*["\']', entree.group(0))):
             fautes.append(f"{DEPENDABOT} : aucun groupe « {depot}* » — Dependabot monterait"
                           f" {', '.join(sorted(chemins[depot]))} chacun dans sa PR (#432, #433)")
     return fautes
@@ -225,7 +228,7 @@ def juger(racine: pathlib.Path) -> list[str]:
         fautes += juger_workflow(w.relative_to(racine).as_posix(), texte)
         if re.search(r"^  merge_group:", texte, re.M):
             fautes.append(f"{w.relative_to(racine).as_posix()} : « merge_group: » sans file de fusion sur main (standards/09 §8 bis, #328)")
-    actions = sorted((racine / ".github" / "actions").glob("*/action.yml"))
+    actions = sorted((racine / ".github" / "actions").glob("*/action.y*ml"))
     dependabot = racine / DEPENDABOT
     fautes += juger_familles([f.read_text(encoding="utf-8") for f in workflows + actions],
                              dependabot.read_text(encoding="utf-8") if dependabot.is_file() else None)
@@ -346,11 +349,15 @@ def autotest() -> bool:
         ok &= len(juger(racine)) == 1
         # #432, #433 : init et analyze de CodeQL, une référence et un groupe Dependabot.
         init, analyse = "      - uses: github/codeql-action/init@a\n", "      - uses: github/codeql-action/analyze@a\n"
-        groupe = '    groups:\n      codeql:\n        patterns: ["github/codeql-action*"]\n'
+        entree = "  - package-ecosystem: github-actions\n"
+        groupe = entree + '    groups:\n      codeql:\n        patterns: ["github/codeql-action*"]\n'
+        ailleurs = "  - package-ecosystem: pip\n" + groupe.split("\n", 1)[1] + entree
         familles = {
             "propre": (init + analyse, groupe, 0),
             "références désaccordées": (init + analyse.replace("@a", "@b"), groupe, 1),
             "sans groupe Dependabot": (init + analyse, "    groups: {}\n", 1),
+            "groupe en bloc": (init + analyse, entree + "    groups:\n      codeql:\n        patterns:\n          - \"github/codeql-action*\"\n", 0),
+            "groupe hors de github-actions": (init + analyse, ailleurs, 1),
             "une seule action, sans groupe": (init, "", 0),
         }
         for nom, (texte, dependabot, attendu) in familles.items():
