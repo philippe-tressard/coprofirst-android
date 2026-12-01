@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
 
-package fr.coprofirst.app.fonctions.espacecs
+package fr.coprofirst.app.fonctions.profil
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -52,14 +52,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /*
- * Ce que partagent les appareils qu'on APPAIRE par le code court qu'ils affichent — l'écran du
- * hall (Espace CS, #283) et la TV du compte (Profil, #431), comme le site (`OngletEcrans.svelte`,
- * `MesTelevisions.svelte`) : le code, la carte avec sa dernière lecture, le retrait confirmé en
- * rouge, la relecture après appairage. Le Profil les emploie d'ici (`fonctions.espacecs`), comme
- * la Résidence emploie l'Annuaire : ce n'est pas une API de la couche commune.
+ * Les pièces d'un appareil qu'on APPAIRE par le code court qu'il affiche — la TV du compte
+ * (Profil › Mes TV, #431), comme le site (`MesTelevisions.svelte`) : le code, la carte avec sa
+ * dernière lecture, le retrait confirmé en rouge, la relecture après appairage. Nées partagées
+ * avec l'écran du hall (#283), retiré le 01/12/2026 (#437) : leur seul usage est ici.
  */
 
-/** Le code court d'appairage (`appairage_ecran` du serveur, que le site lit aussi). */
+/** Le code court d'appairage (`appairage` du serveur, que le site lit aussi). */
 object CodeCourt {
     /**
      * Sa longueur (`LONGUEUR_CODE` du serveur et du site).
@@ -78,7 +77,7 @@ internal fun ChampCodeCourt(code: String, changer: (String) -> Unit, repere: Str
     OutlinedTextField(
         code, changer,
         Modifier.fillMaxWidth().testTag(repere),
-        placeholder = { Text(stringResource(R.string.ecrans_code_exemple)) },
+        placeholder = { Text(stringResource(R.string.televisions_code_exemple)) },
         textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
         singleLine = true,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii),
@@ -134,8 +133,8 @@ internal fun CarteAppareil(
     pastilles: @Composable RowScope.() -> Unit = {},
 ) {
     val c = LocalCouleurs.current
-    val lu = vuLe?.let { stringResource(R.string.ecrans_derniere_lecture, FormatsDuSite.dateHeure(it)) }
-        ?: stringResource(R.string.ecrans_aucune_lecture)
+    val lu = vuLe?.let { stringResource(R.string.televisions_derniere_lecture, FormatsDuSite.dateHeure(it)) }
+        ?: stringResource(R.string.televisions_aucune_lecture)
     Carte(Modifier.testTag(repere)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -152,7 +151,7 @@ internal fun CarteAppareil(
                 onClick = retirer,
                 enabled = geste.actif,
                 modifier = geste.modifier.heightIn(min = Mise.cible).semantics { contentDescription = libelle }.testTag(repereRetirer),
-            ) { Text(stringResource(R.string.ecrans_retirer), color = if (geste.actif) c.danger else c.textMuted) }
+            ) { Text(stringResource(R.string.televisions_retirer), color = if (geste.actif) c.danger else c.textMuted) }
         }
     }
 }
@@ -230,7 +229,7 @@ private fun ConfirmationRetrait(titre: String, message: String, repere: String, 
         text = { Text(message) },
         confirmButton = {
             TextButton(onClick = confirmer, modifier = Modifier.testTag(repere)) {
-                Text(stringResource(R.string.ecrans_retirer), color = LocalCouleurs.current.danger)
+                Text(stringResource(R.string.televisions_retirer), color = LocalCouleurs.current.danger)
             }
         },
         dismissButton = { TextButton(onClick = annuler) { Text(stringResource(R.string.espacecs_annuler)) } },

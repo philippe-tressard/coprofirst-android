@@ -35,13 +35,16 @@ val PageEspaceCS = PageAOnglets(
 
         "annonces-hall" to { onglet -> OngletAnnoncesHall(onglet) },
 
-        "ecrans" to { onglet -> OngletEcransCS(onglet) },
-
         "annuaire" to { onglet -> OngletAnnuaireCS(onglet) },
 
         "courriels" to { onglet -> OngletCourriels(onglet) },
     ),
     reserve = R.string.espacecs_reserve,
+    // « Écrans du hall » (#283) retiré le 01/12/2026 (#437), comme l'iOS (coprofirst-ios#443) : la TV
+    // s'appaire depuis Profil › Mes TV (#431), le contrat 2.18.0 déprécie `/ecrans` et le site
+    // retire la page avec la coupure des écrans de hall (coprofirst#3185). La ligne part quand le
+    // site ne sert plus l'onglet (`OngletsDeLaPageTest`).
+    retires = setOf("ecrans"),
 )
 
 /** Les repères des tests d'interface : les identifiants d'accessibilité de l'iOS (ceux de la file : `ReperesValidations`). */

@@ -3,6 +3,8 @@
 
 package fr.coprofirst.app.commun.onglets
 
+import androidx.compose.runtime.Composable
+import fr.coprofirst.app.fonctions.espacecs.PageEspaceCS
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.OngletDuSite
 import fr.coprofirst.app.navigation.OngletsDuSite
@@ -20,8 +22,33 @@ class OngletsDeLaPageTest {
     private val admin = DroitsOnglet.depuis(listOf("propriétaire", "admin"), null, "copropriétaire_résident", estModerateur = true, accesMenu = AccesSimules.ADMINISTRATEUR)
     private val operateur = DroitsOnglet.depuis(listOf("operateur"), null, "admin_technique", estModerateur = false, accesMenu = AccesSimules.TECHNIQUE)
 
-    private fun page(id: String, portes: Set<String>, droits: DroitsOnglet, renvoieAuSite: Boolean = false) =
-        OngletsDeLaPage(id, portes, renvoieAuSite, droits, surLeSite)
+    private fun page(id: String, portes: Set<String>, droits: DroitsOnglet, renvoieAuSite: Boolean = false, retires: Set<String> = emptySet()) =
+        OngletsDeLaPage(id, portes, renvoieAuSite, droits, surLeSite, retires)
+
+    /** #437 : un onglet RETIRÉ exprès n'est ni dans la barre, ni « Bientôt », ni « Sur le site ». */
+    @Test
+    fun unOngletRetireNeParaitNullePart() {
+        val avec = page("espace-cs", emptySet(), conseil)
+        val retire = avec.barre.last().id
+        val sans = page("espace-cs", emptySet(), conseil, retires = setOf(retire))
+        assertEquals(avec.barre.map { it.id } - retire, sans.barre.map { it.id })
+        val parametrage = page("admin", setOf("a_traiter"), admin, renvoieAuSite = true, retires = setOf("imports"))
+        assertTrue("retiré, il ne renvoie pas au site", parametrage.ailleurs.none { it.id == "imports" })
+    }
+
+    /** #437 : un onglet ne se porte pas et ne se retire pas à la fois. */
+    @Test(expected = IllegalArgumentException::class)
+    fun unOngletPorteNeSeRetirePas() {
+        PageAOnglets("espace-cs", mapOf<String, @Composable (ContexteOnglet) -> Unit>("ecrans" to {}), reserve = 0, retires = setOf("ecrans"))
+    }
+
+    /** #437 : chaque onglet que l'Espace CS retire est encore servi par le site ; sinon, la ligne part. */
+    @Test
+    fun lesOngletsRetiresSontEncoreServis() {
+        val servis = OngletsDuSite.ouverts("espace-cs", conseil).map { it.id }
+        assertEquals(setOf("ecrans"), PageEspaceCS.retires)
+        assertTrue("le site ne sert plus un onglet retiré : retirer sa ligne de PageEspaceCS.retires", servis.containsAll(PageEspaceCS.retires))
+    }
 
     @Test
     fun lesOngletsOuvertsDansLOrdreDuSite() {

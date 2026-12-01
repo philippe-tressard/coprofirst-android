@@ -20,5 +20,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="televisions_appairee">« %1$s » est appairée : la TV reçoit son accès dans quelques secondes.</string>
     <string name="televisions_appairee_le">appairée le %1$s</string>
     <string name="televisions_retirer_message">« %1$s » cessera aussitôt d\'afficher vos alertes, le Fil et la Communauté. Pour la remettre en service, il faudra l\'appairer de nouveau.</string>
+    <string name="televisions_code_exemple">BCDF-GHJK</string>
+    <string name="televisions_aucune_lecture">Aucune lecture pour le moment</string>
+    <string name="televisions_derniere_lecture">Dernière lecture : %1$s</string>
+    <string name="televisions_retirer">Retirer</string>
     <string name="televisions_retirer_libelle">Retirer la TV %1$s</string>
 </resources>
