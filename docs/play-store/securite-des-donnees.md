@@ -239,6 +239,9 @@ Les libellés peuvent avoir changé.
 | Traitée de façon éphémère ? | **Non** |
 | Obligatoire ou facultative | la colonne du §3 |
 | Finalités | la colonne du §3 |
+| Méthode de création de compte | **Nom d'utilisateur et mot de passe** : le compte se crée sur le site de la résidence, que le bouton « Demander l'accès » de l'écran de connexion ouvre (`/auth/inscription`) ; l'app ne crée aucun compte |
+| URL de suppression du compte et des données | `https://coprofirst.fr/supprimer-compte.html` (coprofirst-site#109) ; elle remplace `confidentialite.html#t-droits`, saisie le 17/11/2026 faute de mieux |
+| Suppression d'une partie des données sans supprimer le compte | **Oui** : ses annonces, ses réponses, ses commentaires, ses notations de prestataires, et sa mesure d'audience (Profil › Vos droits (RGPD) : « Refuser la collecte de statistiques de navigation », « Effacer mes données de navigation ») |
 
 Puis Contenu de l'app › **Règles de confidentialité** :
 `https://coprofirst.fr/confidentialite.html`.
