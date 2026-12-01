@@ -35,7 +35,9 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.After
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,6 +47,30 @@ import org.junit.runner.RunWith
 class GestesInterfaceTest {
     @get:Rule
     val ecran = createComposeRule()
+
+    /** La valeur de `hide_error_dialogs` avant le test, remise après : l'AVD du poste est partagé. */
+    private var dialoguesMasques: String? = null
+
+    /**
+     * Le 01/12/2026, à la CI, le lanceur de l'émulateur était en ANR : sa boîte « Application Not
+     * Responding » tenait le focus, et le vrai clavier ne s'ouvrait pas (#403, nommé par #428).
+     * Le système ne montre plus ses dialogues d'erreur le temps du test (un ANR tue alors l'app
+     * fautive sans boîte), et une boîte déjà ouverte se ferme avec l'app qui la porte.
+     */
+    @Before
+    fun masquerLesDialoguesDErreur() {
+        dialoguesMasques = shell("settings get global hide_error_dialogs").trim()
+        shell("settings put global hide_error_dialogs 1")
+        val enAnr = Regex("Application Not Responding: ([\\w.]+)").find(quiTientLeFocus())?.groupValues?.get(1)
+        val app = InstrumentationRegistry.getInstrumentation().targetContext.packageName
+        if (enAnr != null && enAnr != app) shell("am force-stop $enAnr")
+    }
+
+    @After
+    fun remettreLesDialoguesDErreur() {
+        val avant = dialoguesMasques ?: return
+        shell(if (avant == "null" || avant.isEmpty()) "settings delete global hide_error_dialogs" else "settings put global hide_error_dialogs $avant")
+    }
 
     /**
      * Une pastille au bout d'une rangée horizontale, elle-même sous le pli d'une page verticale
@@ -187,7 +213,7 @@ class GestesInterfaceTest {
      * champ au focus de Compose. Ni l'écran éteint ni le verrouillage ne donnent ce symptôme (au
      * poste : « No compose hierarchies »). Les deux échecs se disent donc à part — sans focus de
      * fenêtre, ou focus présent et clavier absent — et le premier NOMME la fenêtre qui tient le
-     * focus (`dumpsys window`). Aucun contournement tant que ce nom manque.
+     * focus (`dumpsys window`) : le 01/12/2026, l'ANR du lanceur, que `masquerLesDialoguesDErreur` écarte.
      */
     private fun ouvrirLeClavier(vue: View) {
         ecran.attendreQue("la fenêtre du test au focus", contexte = { quiTientLeFocus() }) { vue.hasWindowFocus() }
@@ -200,9 +226,14 @@ class GestesInterfaceTest {
 
     /** La fenêtre et l'activité qui ont le focus, selon le gestionnaire de fenêtres (`mCurrentFocus`, `mFocusedApp`). */
     private fun quiTientLeFocus(): String {
-        val sortie = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("dumpsys window")
-        val lignes = ParcelFileDescriptor.AutoCloseInputStream(sortie).bufferedReader().use { it.readLines() }
+        val lignes = shell("dumpsys window").lines()
         return lignes.map { it.trim() }.filter { it.startsWith("mCurrentFocus=") || it.startsWith("mFocusedApp=") }.distinct()
             .joinToString(" ; ").ifEmpty { "dumpsys window : focus illisible" }
+    }
+
+    /** Une commande du shell de l'appareil, par l'automate de l'instrumentation ; sa sortie. */
+    private fun shell(commande: String): String {
+        val sortie = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(commande)
+        return ParcelFileDescriptor.AutoCloseInputStream(sortie).bufferedReader().use { it.readText() }
     }
 }
