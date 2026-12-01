@@ -10,6 +10,7 @@ import fr.coprofirst.api.routes.AdminApi
 import fr.coprofirst.api.routes.DlgationsAidantApi
 import fr.coprofirst.app.commun.LibelleTeinte
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.texte.ReplisServis
 import fr.coprofirst.app.session.SessionOuverte
 import java.time.LocalDate
 
@@ -76,7 +77,7 @@ data class Delegation(
     val peutRevoquer: Boolean = false,
 ) {
     /** Le libellé et la teinte de l'état ; un état inconnu s'affiche brut, en gris. */
-    val libelleStatut: LibelleTeinte get() = TablesDelegations.statuts[statut] ?: LibelleTeinte.brut(statut)
+    val libelleStatut: LibelleTeinte get() = TablesDelegations.statuts[statut] ?: LibelleTeinte.brut(ReplisServis.ETAT)
 }
 
 internal fun DelegationRead.lue() = Delegation(

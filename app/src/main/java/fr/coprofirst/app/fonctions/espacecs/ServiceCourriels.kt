@@ -6,6 +6,7 @@ package fr.coprofirst.app.fonctions.espacecs
 import fr.coprofirst.api.modeles.JournalCourriels
 import fr.coprofirst.api.routes.CourrielsAffairesApi
 import fr.coprofirst.app.commun.LibelleTeinte
+import fr.coprofirst.app.commun.texte.ReplisServis
 import fr.coprofirst.app.session.SessionOuverte
 import java.time.Instant
 
@@ -40,7 +41,7 @@ data class CourrielReleve(
     /** Le numéro de l'affaire (`TK-E00066`), quand le message en a rejoint une. */
     val affaire: String? = null,
 ) {
-    val verdict: LibelleTeinte get() = TablesEspaceCS.verdicts[decision] ?: LibelleTeinte.brut(decision)
+    val verdict: LibelleTeinte get() = TablesEspaceCS.verdicts[decision] ?: LibelleTeinte.brut(ReplisServis.ETAT)
 }
 
 internal fun JournalCourriels.lu() = JournalDeReleve(

@@ -6,6 +6,7 @@ package fr.coprofirst.app.fonctions.prestataires
 import fr.coprofirst.api.modeles.ExerciceInterventions
 import fr.coprofirst.api.modeles.NotationRead
 import fr.coprofirst.app.commun.LibelleTeinte
+import fr.coprofirst.app.commun.texte.ReplisServis
 import java.time.Instant
 
 /**
@@ -64,7 +65,7 @@ data class LigneIntervention(
  * seuil. Un état inconnu se montre brut, en gris (`LibelleTeinte.brut`).
  */
 object EtatAvis {
-    fun teinte(etat: String): LibelleTeinte = TablesNotations.parEtat[etat] ?: LibelleTeinte.brut(etat)
+    fun teinte(etat: String): LibelleTeinte = TablesNotations.parEtat[etat] ?: LibelleTeinte.brut(ReplisServis.ETAT)
 
     /** `etatDeMoyenne` du site : sous la première borne franchie, son état ; au-delà, le dernier. */
     fun deMoyenne(moyenne: Double): String =

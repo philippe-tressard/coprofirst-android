@@ -6,6 +6,7 @@ package fr.coprofirst.app.fonctions.monlot
 import fr.coprofirst.app.commun.LibelleTeinte
 import fr.coprofirst.app.commun.acces.LibellesAcces
 import fr.coprofirst.app.commun.onglets.DescriptifsRelus
+import fr.coprofirst.app.commun.texte.ReplisServis
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.OngletsDuSite
 import fr.coprofirst.app.navigation.RegistreDesMenus
@@ -79,9 +80,11 @@ class ReglesMonLotTest {
         assertEquals(LibelleTeinte("Perdu", "badge-red"), LibellesAcces.statutAcces("perdu"))
         assertEquals("En cours de sortie", LibellesMonLot.statutBail("en_cours_sortie").libelle)
         assertEquals("📡 Télécommande parking", LibellesAcces.typeAcces("telecommande"))
-        // Une valeur inconnue s'affiche brute : un libellé manquant doit se voir.
-        assertEquals(LibelleTeinte("inconnu", "badge-gray"), LibellesAcces.statutAcces("inconnu"))
-        assertEquals("badge_rfid", LibellesAcces.typeAcces("badge_rfid"))
+        // #430 : une valeur inconnue se dit par la phrase de sa nature, jamais par son code.
+        assertEquals(LibelleTeinte(ReplisServis.ETAT, "badge-gray"), LibellesAcces.statutAcces("inconnu"))
+        assertEquals(ReplisServis.TYPE, LibellesAcces.typeAcces("inconnu"))
+        assertEquals(ReplisServis.TYPE, LibellesMonLot.typeObjet("inconnu"))
+        assertEquals(LibelleTeinte.brut(ReplisServis.VALEUR), LibellesMonLot.gravite("inconnue"))
     }
 
     /** `lotTypeLabel`, `etageLabel` ne sont pas recopiés : le libellé servi, sinon la donnée brute. */

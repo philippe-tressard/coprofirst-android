@@ -44,6 +44,7 @@ import fr.coprofirst.app.commun.lecture.EtiquetteLieu
 import fr.coprofirst.app.commun.lecture.Lecture
 import fr.coprofirst.app.commun.lecture.LieuServi
 import fr.coprofirst.app.commun.lecture.PastilleLecture
+import fr.coprofirst.app.commun.texte.ReplisServis
 import fr.coprofirst.app.commun.texte.TexteDuSite
 
 /**
@@ -92,13 +93,13 @@ private fun Annonces(annonces: List<AnnonceRead>, contexte: ContexteOnglet, serv
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             val toutes = stringResource(R.string.annonces_toutes_categories)
             ChoixDansUnMenu(
-                categorie?.let { ReglesCommunaute.libelle(it, TablesCommunaute.categoriesAnnonce) } ?: toutes,
+                categorie?.let { ReglesCommunaute.libelle(it, TablesCommunaute.categoriesAnnonce, ReplisServis.CATEGORIE) } ?: toutes,
                 TablesCommunaute.categoriesAnnonce,
                 aucun = toutes,
                 icone = Icons.Outlined.FilterList,
             ) { categorie = it }
             ChoixDansUnMenu(
-                ReglesCommunaute.libelle(tri, TablesCommunaute.trisAnnonce),
+                ReglesCommunaute.libelle(tri, TablesCommunaute.trisAnnonce, ReplisServis.VALEUR),
                 TablesCommunaute.trisAnnonce,
                 aucun = null,
                 icone = Icons.AutoMirrored.Filled.Sort,
@@ -142,7 +143,7 @@ private fun LigneAnnonce(annonce: AnnonceRead, ouvrir: () -> Unit) {
 @Composable
 fun TypeAnnonce(annonce: AnnonceRead) {
     Text(
-        ReglesCommunaute.libelle(annonce.typeAnnonce.value, TablesCommunaute.typesAnnonce),
+        ReglesCommunaute.libelle(annonce.typeAnnonce.value, TablesCommunaute.typesAnnonce, ReplisServis.TYPE),
         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
         color = LocalCouleurs.current.textMuted,
     )
@@ -154,7 +155,7 @@ fun EtiquettesAnnonce(annonce: AnnonceRead) {
     val couleurs = LocalCouleurs.current
     FlowCapsules {
         PastilleTeinte(ReglesCommunaute.teinte(annonce.statut.value, TablesCommunaute.statutsAnnonce), compacte = true)
-        PastilleTeinte(LibelleTeinte.brut(ReglesCommunaute.libelle(annonce.categorie.value, TablesCommunaute.categoriesAnnonce)), compacte = true)
+        PastilleTeinte(LibelleTeinte.brut(ReglesCommunaute.libelle(annonce.categorie.value, TablesCommunaute.categoriesAnnonce, ReplisServis.CATEGORIE)), compacte = true)
         annonce.prixCentimes?.let { centimes ->
             Text(
                 // Des centimes entiers servis (#370) : l'euro qu'ils font est le décimal exact, sans arrondi.

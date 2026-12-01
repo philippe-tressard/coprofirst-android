@@ -8,6 +8,7 @@ import fr.coprofirst.api.modeles.TicketRead
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.lecture.Lecture
 import fr.coprofirst.app.commun.lecture.LieuServi
+import fr.coprofirst.app.commun.texte.ReplisServis
 import java.time.Instant
 import java.time.ZonedDateTime
 
@@ -120,9 +121,9 @@ data class ReferentielsAffaires(
     /** Ce compte pose-t-il ce que le serveur réserve au conseil ? Lu des catégories servies. */
     val poseLesReservees: Boolean get() = categories.any { it.reservee && it.permise }
 
-    /** Un état en clair : celui servi avec l'objet d'abord, puis celui des référentiels, puis le code. */
+    /** Un état en clair : celui servi avec l'objet d'abord, puis celui des référentiels, puis la phrase de repli (#430). */
     fun libelle(code: String, servi: String? = null): String =
-        servi?.takeIf { it.isNotBlank() } ?: statuts.firstOrNull { it.code == code }?.libelle ?: code
+        servi?.takeIf { it.isNotBlank() } ?: statuts.firstOrNull { it.code == code }?.libelle ?: ReplisServis.ETAT
 
     companion object {
         /** Avant toute lecture : rien de servi, donc rien d'offert. */

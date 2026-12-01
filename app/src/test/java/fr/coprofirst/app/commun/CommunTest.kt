@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.commun
 
+import fr.coprofirst.app.commun.texte.ReplisServis
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -17,7 +18,9 @@ class CommunTest {
         // Un libellé hérité, puis l'autre table, puis la clé brute, en gris.
         assertEquals(LibelleTeinte.brut("Copropriétaire bailleur"), Roles.statut("bailleur"))
         assertEquals("Admin", Roles.statut("admin").libelle)
-        assertEquals(LibelleTeinte.brut("statut_inconnu"), Roles.statut("statut_inconnu"))
+        // #430 : une clé inconnue se dit par la phrase de sa nature, jamais par son code.
+        assertEquals(LibelleTeinte.brut(ReplisServis.STATUT), Roles.statut("statut_inconnu"))
+        assertEquals(LibelleTeinte.brut(ReplisServis.ROLE), Roles.role("role_inconnu"))
         assertEquals("Copro. résident", Roles.statutAbrege("copropriétaire_résident"))
     }
 

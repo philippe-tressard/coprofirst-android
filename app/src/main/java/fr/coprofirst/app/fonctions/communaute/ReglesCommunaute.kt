@@ -7,6 +7,7 @@ import fr.coprofirst.api.modeles.AnnonceRead
 import fr.coprofirst.api.modeles.IdeeRead
 import fr.coprofirst.app.commun.ConstantesDuServeur
 import fr.coprofirst.app.commun.LibelleTeinte
+import fr.coprofirst.app.commun.texte.ReplisServis
 import fr.coprofirst.app.commun.texte.TexteDuSite
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.OngletsDuSite
@@ -49,12 +50,12 @@ sealed interface AccesCommunaute {
 
 /** Les règles de la Communauté que le contrat ne sert pas — sur les tables GÉNÉRÉES. */
 object ReglesCommunaute {
-    /** Un code connu → son libellé ; un code inconnu se lit tel quel (un manque doit se voir). */
-    fun libelle(code: String, table: List<Pair<String, String>>): String = table.firstOrNull { it.first == code }?.second ?: code
+    /** Un code connu → son libellé ; un code inconnu → `repli`, la phrase de sa nature (`ReplisServis`, #430). */
+    fun libelle(code: String, table: List<Pair<String, String>>, repli: String): String = table.firstOrNull { it.first == code }?.second ?: repli
 
-    /** Un code connu → sa pastille ; inconnu, il s'affiche brut, en gris. */
+    /** Un code connu → sa pastille ; inconnu, « État à voir sur le site », en gris (#430). */
     fun teinte(code: String, table: List<Pair<String, LibelleTeinte>>): LibelleTeinte =
-        table.firstOrNull { it.first == code }?.second ?: LibelleTeinte.brut(code)
+        table.firstOrNull { it.first == code }?.second ?: LibelleTeinte.brut(ReplisServis.ETAT)
 
     /** Sous le seuil du serveur, l'avis dit ce qui a manqué. */
     fun demandeRemarque(note: Int) = note in ConstantesDuServeur.NOTE_MIN until ConstantesDuServeur.NOTE_REMARQUE

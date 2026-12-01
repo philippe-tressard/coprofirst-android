@@ -100,7 +100,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="profil_etat_approuvee">Approuvée</string>
     <string name="profil_etat_rejetee">Rejetée</string>
     <!-- Un état qu'une installation plus récente sert et que l'app ne connaît pas encore (#424). -->
-    <string name="profil_etat_autre">État à voir sur le site</string>
     <string name="profil_resume_statut">changement de type vers « %1$s »</string>
     <string name="profil_resume_batiment">déménagement vers %1$s</string>
 

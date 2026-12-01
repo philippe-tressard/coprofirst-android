@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.prestataires
 
+import fr.coprofirst.app.commun.texte.ReplisServis
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -50,7 +51,7 @@ class ReglesPrestatairesTest {
     fun lesCategoriesSuiventLOrdreDuSiteEtLInconnueVaALaFin() {
         val groupes = ReglesPrestataires.parCategorie(listOf(controles, inconnu, ascenseurs))
         assertEquals(listOf("maintenance_depannage", "reglementaire", null), groupes.map { it.first?.code })
-        assertEquals("une catégorie inconnue s'affiche brute", "categorie_future", ReglesPrestataires.type("categorie_future"))
+        assertEquals("une catégorie inconnue se dit par la phrase de repli (#430)", ReplisServis.TYPE, ReglesPrestataires.type("categorie_future"))
         assertEquals("—", ReglesPrestataires.type(null))
     }
 

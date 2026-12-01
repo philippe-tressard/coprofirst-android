@@ -5,6 +5,7 @@ package fr.coprofirst.app.fonctions.prestataires
 
 import fr.coprofirst.api.modeles.NotationCreate
 import fr.coprofirst.app.commun.LibelleTeinte
+import fr.coprofirst.app.commun.texte.ReplisServis
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -16,7 +17,7 @@ class EtatAvisTest {
     fun chaqueEtatSeDitParLeSite() {
         SaisieAvis.etats.forEach { assertNotEquals("le libellé du site, pas le code", it, EtatAvis.teinte(it).libelle) }
         assertEquals(LibelleTeinte("Excellent", "badge-green"), EtatAvis.teinte("excellent"))
-        assertEquals(LibelleTeinte.brut("inconnu"), EtatAvis.teinte("inconnu"))
+        assertEquals(LibelleTeinte.brut(ReplisServis.ETAT), EtatAvis.teinte("inconnu"))
     }
 
     @Test

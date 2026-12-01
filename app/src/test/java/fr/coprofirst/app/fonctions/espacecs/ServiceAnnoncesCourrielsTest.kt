@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
+import fr.coprofirst.app.commun.texte.ReplisServis
 import fr.coprofirst.app.session.ErreurService
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -34,7 +35,7 @@ class ServiceAnnoncesCourrielsTest {
         assertEquals("badge-green", journal.messages[0].verdict.badge)
         assertEquals("badge-orange", journal.messages[1].verdict.badge)
         // Un verdict que l'app ne connaît pas s'affiche brut : un libellé manquant doit se voir.
-        assertEquals("nouveau_verdict", journal.messages[0].copy(decision = "nouveau_verdict").verdict.libelle)
+        assertEquals(ReplisServis.ETAT, journal.messages[0].copy(decision = "nouveau_verdict").verdict.libelle)
     }
 
     @Test
