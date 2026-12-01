@@ -5,6 +5,7 @@ package fr.coprofirst.app.fonctions.delegations
 
 import fr.coprofirst.app.commun.LibelleTeinte
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.texte.ReplisServis
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
@@ -125,7 +126,7 @@ class ServiceDelegationsApiTest {
     fun lEtatSeLitDansLaTableDuSite() {
         val active = Delegation(1, "A", "B", "active", "", "2026-01-01", null)
         assertEquals(LibelleTeinte("Active", "badge-green"), active.libelleStatut)
-        assertEquals("un état inconnu s'affiche brut", LibelleTeinte.brut("suspendue"), active.copy(statut = "suspendue").libelleStatut)
+        assertEquals("un état inconnu se dit par la phrase de repli (#430)", LibelleTeinte.brut(ReplisServis.ETAT), active.copy(statut = "suspendue").libelleStatut)
     }
 
     private companion object {

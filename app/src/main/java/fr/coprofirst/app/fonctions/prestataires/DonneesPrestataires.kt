@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.prestataires
 
+import fr.coprofirst.app.commun.texte.ReplisServis
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.texte.Recherche
@@ -79,9 +80,9 @@ class DepotPrestataires(private val service: ServicePrestataires) {
  * la donnée servie ou rien.
  */
 object ReglesPrestataires {
-    /** Le libellé d'une catégorie ; une catégorie inconnue s'affiche brute. */
+    /** Le libellé d'une catégorie ; inconnue, « Type à voir sur le site » (#430). */
     fun type(code: String?): String =
-        if (code == null) FormatsDuSite.TIRET else TablesPrestataires.types.firstOrNull { it.code == code }?.libelle ?: code
+        if (code == null) FormatsDuSite.TIRET else TablesPrestataires.types.firstOrNull { it.code == code }?.libelle ?: ReplisServis.TYPE
 
     /** La recherche : tous les mots, sans accents ni casse, sur ce que la fiche affiche. */
     fun correspond(prestataire: Prestataire, equipement: String, recherche: String): Boolean {

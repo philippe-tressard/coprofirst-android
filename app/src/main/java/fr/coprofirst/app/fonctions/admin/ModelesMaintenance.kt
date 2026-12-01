@@ -9,6 +9,7 @@ import fr.coprofirst.api.modeles.SanteMaintenance
 import fr.coprofirst.api.modeles.SanteTache
 import fr.coprofirst.app.commun.LibelleTeinte
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.texte.ReplisServis
 import fr.coprofirst.app.commun.texte.Separateur
 import java.time.Instant
 
@@ -45,12 +46,12 @@ data class DernierExport(
 
 /** Ce que l'onglet « Maintenance » dit d'une tâche : les noms et statuts GÉNÉRÉS du site (`TablesAdmin`). */
 object LibellesMaintenance {
-    /** Le nom d'une tâche servie ; son code s'il est inconnu. */
-    fun tache(code: String): String = TablesAdmin.libellesTache[code] ?: code
+    /** Le nom d'une tâche servie ; inconnu, la phrase de repli (#430). */
+    fun tache(code: String): String = TablesAdmin.libellesTache[code] ?: ReplisServis.VALEUR
 
-    /** Le statut d'une tâche, en pastille ; un statut inconnu s'affiche brut, en gris. */
+    /** Le statut d'une tâche, en pastille ; un statut inconnu se dit par la phrase de repli, en gris. */
     fun statut(code: String): LibelleTeinte =
-        TablesAdmin.statutsTache[code]?.let { LibelleTeinte(it.libelle, it.badge) } ?: LibelleTeinte.brut(code)
+        TablesAdmin.statutsTache[code]?.let { LibelleTeinte(it.libelle, it.badge) } ?: LibelleTeinte.brut(ReplisServis.ETAT)
 
     /** Ce que veut dire un statut qui n'est pas « à jour » ; rien pour « à jour » ou un statut inconnu. */
     fun aide(code: String): String? = TablesAdmin.statutsTache[code]?.aide?.takeIf { code != STATUT_OK }

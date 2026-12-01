@@ -4,12 +4,14 @@
 package fr.coprofirst.app.fonctions.communaute
 
 import fr.coprofirst.api.modeles.AnnonceRead
+import fr.coprofirst.app.commun.LibelleTeinte
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.api.modeles.CategorieAnnonce
 import fr.coprofirst.api.modeles.IdeeRead
 import fr.coprofirst.api.modeles.StatutAnnonce
 import fr.coprofirst.api.modeles.TypeAnnonce
 import fr.coprofirst.app.commun.ConstantesDuServeur
+import fr.coprofirst.app.commun.texte.ReplisServis
 import fr.coprofirst.app.navigation.DroitsOnglet
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -106,9 +108,9 @@ class ReglesCommunauteTest {
 
     @Test
     fun unCodeInconnuSeLitTelQuel() {
-        assertEquals("🎁 Don", ReglesCommunaute.libelle("don", TablesCommunaute.typesAnnonce))
-        assertEquals("troc", ReglesCommunaute.libelle("troc", TablesCommunaute.typesAnnonce))
-        assertEquals("badge-gray", ReglesCommunaute.teinte("mystere", TablesCommunaute.statutsIdee).badge)
+        assertEquals("🎁 Don", ReglesCommunaute.libelle("don", TablesCommunaute.typesAnnonce, ReplisServis.TYPE))
+        assertEquals(ReplisServis.TYPE, ReglesCommunaute.libelle("troc", TablesCommunaute.typesAnnonce, ReplisServis.TYPE))
+        assertEquals(LibelleTeinte.brut(ReplisServis.ETAT), ReglesCommunaute.teinte("mystere", TablesCommunaute.statutsIdee))
         assertEquals("recent", ReglesCommunaute.triParDefaut)
     }
 

@@ -12,6 +12,7 @@ import fr.coprofirst.api.modeles.SuiviAffairesRead
 import fr.coprofirst.api.routes.ReportingApi
 import fr.coprofirst.api.routes.SuiviAffairesApi
 import fr.coprofirst.app.commun.LibelleTeinte
+import fr.coprofirst.app.commun.texte.ReplisServis
 import fr.coprofirst.app.session.SessionOuverte
 
 /**
@@ -90,7 +91,7 @@ data class AffaireSuivie(
     val teinteAge: String get() = TablesEspaceCS.teintesAge[anciennete] ?: "badge-gray"
     val evolution: String
         get() = motifEvolution?.let { TablesEspaceCS.motifsEvolution[it] } ?: TablesEspaceCS.MOTIF_EVOLUTION_PAR_DEFAUT
-    val visite: LibelleTeinte? get() = etatVisite?.let { TablesEspaceCS.etatsVisite[it] ?: LibelleTeinte.brut(it) }
+    val visite: LibelleTeinte? get() = etatVisite?.let { TablesEspaceCS.etatsVisite[it] ?: LibelleTeinte.brut(ReplisServis.ETAT) }
 }
 
 /**

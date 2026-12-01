@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.affaires
 
+import fr.coprofirst.app.commun.texte.ReplisServis
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -102,7 +103,7 @@ class ReglesAffairesTest {
         val r = ReferentielsAffaires(emptyList(), servis, emptyList())
         assertEquals("Chez le syndic !", r.libelle("en_cours", "Chez le syndic !"))
         assertEquals("Chez le syndic", r.libelle("en_cours", ""))
-        assertEquals("inconnu", r.libelle("inconnu"))
+        assertEquals(ReplisServis.ETAT, r.libelle("inconnu"))
         assertNull(r.statutPourColonne("fournisseur"))
     }
 

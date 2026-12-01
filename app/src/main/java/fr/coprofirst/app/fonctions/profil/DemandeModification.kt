@@ -44,6 +44,7 @@ import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.phrase
 import fr.coprofirst.app.commun.rememberEnvoi
+import fr.coprofirst.app.commun.texte.ReplisServis
 import fr.coprofirst.app.session.ErreurService
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -134,7 +135,7 @@ private fun Historique(demandes: List<DemandeModifRead>) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(FormatsDuSite.dateCourte(demande.creeLe.toInstant()), style = MaterialTheme.typography.labelMedium, color = couleurs.textMuted)
                     Text(
-                        stringResource(demande.statutDemande.libelle()),
+                        demande.statutDemande.libelle(),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = couleurs.textMuted,
@@ -154,12 +155,13 @@ private suspend fun <T> ouVide(lire: suspend () -> List<T>): List<T> = try {
     emptyList()
 }
 
-private fun StatutDemandeProfil.libelle(): Int = when (this) {
-    StatutDemandeProfil.EN_ATTENTE -> R.string.profil_etat_en_attente
-    StatutDemandeProfil.APPROUVEE -> R.string.profil_etat_approuvee
-    StatutDemandeProfil.REJETEE -> R.string.profil_etat_rejetee
-    // Un état qu'une installation plus récente sert, que l'app ne connaît pas encore (#424).
-    StatutDemandeProfil.UNKNOWN_DEFAULT_OPEN_API -> R.string.profil_etat_autre
+@Composable
+private fun StatutDemandeProfil.libelle(): String = when (this) {
+    StatutDemandeProfil.EN_ATTENTE -> stringResource(R.string.profil_etat_en_attente)
+    StatutDemandeProfil.APPROUVEE -> stringResource(R.string.profil_etat_approuvee)
+    StatutDemandeProfil.REJETEE -> stringResource(R.string.profil_etat_rejetee)
+    // Un état qu'une installation plus récente sert, que l'app ne connaît pas encore (#424, #430).
+    StatutDemandeProfil.UNKNOWN_DEFAULT_OPEN_API -> ReplisServis.ETAT
 }
 
 /** « Changement de type vers « Locataire » + déménagement vers Bât. B », comme le site. */

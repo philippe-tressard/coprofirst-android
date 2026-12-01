@@ -8,6 +8,7 @@ import fr.coprofirst.api.modeles.Record
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.LibelleTeinte
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.texte.ReplisServis
 import fr.coprofirst.app.session.ErreurService
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -23,9 +24,9 @@ class ReglesAdminTest {
     @Test
     fun lesTachesSeNommentParLesTablesDuSite() {
         assertEquals("Sauvegarde quotidienne", LibellesMaintenance.tache("backup"))
-        assertEquals("une tâche inconnue garde son code", "nouvelle_tache", LibellesMaintenance.tache("nouvelle_tache"))
+        assertEquals("une tâche inconnue se dit par la phrase de repli (#430)", ReplisServis.VALEUR, LibellesMaintenance.tache("nouvelle_tache"))
         assertEquals(LibelleTeinte("Exécution manquante", "badge-red"), LibellesMaintenance.statut("manquante"))
-        assertEquals("badge-gray", LibellesMaintenance.statut("inconnu").badge)
+        assertEquals(LibelleTeinte.brut(ReplisServis.ETAT), LibellesMaintenance.statut("inconnu"))
         assertNull("« à jour » n'a pas d'aide", LibellesMaintenance.aide("ok"))
         assertTrue(LibellesMaintenance.aide("erreur").orEmpty().isNotBlank())
         assertEquals("NŒUD-B", LibellesMaintenance.noeud("nœud-b"))

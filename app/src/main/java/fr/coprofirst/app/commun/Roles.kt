@@ -3,6 +3,8 @@
 
 package fr.coprofirst.app.commun
 
+import fr.coprofirst.app.commun.texte.ReplisServis
+
 /** Le libellé et la pastille d'un statut ou d'un rôle (`ATTRIBUTS_STATUT`, `ATTRIBUTS_ROLE`, générés). */
 data class AttributRole(val libelle: String, val badge: String, val abrege: String? = null)
 
@@ -12,14 +14,14 @@ data class OptionTheme(val valeur: String, val libelle: String, val description:
 /**
  * Le libellé d'un statut ou d'un rôle servi, comme l'iOS (`RolesUtilisateur.libelleStatut`,
  * `libelleRole`) : sa table, puis les libellés hérités, puis l'autre table ; une clé
- * inconnue est rendue telle quelle, en gris — un libellé manquant doit se voir.
+ * inconnue se dit par la phrase de repli (`ReplisServis`, #430), en gris — jamais le code.
  */
 object Roles {
     fun statut(valeur: String): LibelleTeinte =
-        teinte(valeur, TablesCommunes.statuts, TablesCommunes.roles)
+        teinte(valeur, TablesCommunes.statuts, TablesCommunes.roles, ReplisServis.STATUT)
 
     fun role(valeur: String): LibelleTeinte =
-        teinte(valeur, TablesCommunes.roles, TablesCommunes.statuts)
+        teinte(valeur, TablesCommunes.roles, TablesCommunes.statuts, ReplisServis.ROLE)
 
     /** Le libellé court d'un statut (`abrege`), sinon son libellé. */
     fun statutAbrege(valeur: String): String = TablesCommunes.statuts[valeur]?.let { it.abrege ?: it.libelle } ?: statut(valeur).libelle
@@ -40,10 +42,10 @@ object Roles {
     val demandables: List<Pair<String, LibelleTeinte>>
         get() = TablesCommunes.statutsDemandables.map { it to statut(it) }
 
-    private fun teinte(valeur: String, table: Map<String, AttributRole>, autre: Map<String, AttributRole>): LibelleTeinte {
+    private fun teinte(valeur: String, table: Map<String, AttributRole>, autre: Map<String, AttributRole>, repli: String): LibelleTeinte {
         table[valeur]?.let { return LibelleTeinte(it.libelle, it.badge) }
         TablesCommunes.libellesHerites[valeur]?.let { return LibelleTeinte.brut(it) }
         autre[valeur]?.let { return LibelleTeinte(it.libelle, it.badge) }
-        return LibelleTeinte.brut(valeur)
+        return LibelleTeinte.brut(repli)
     }
 }

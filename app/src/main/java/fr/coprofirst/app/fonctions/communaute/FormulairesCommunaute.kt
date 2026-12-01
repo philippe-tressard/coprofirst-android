@@ -37,6 +37,7 @@ import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.Pastille
+import fr.coprofirst.app.commun.texte.ReplisServis
 import fr.coprofirst.app.commun.texte.TexteDuSite
 
 /** « Nouvelle idée » : un titre et une description, tous deux obligatoires. */
@@ -76,7 +77,7 @@ fun FormulaireAnnonce(avis: AvisDuGeste, service: ServiceCommunaute, fermer: () 
             }
         }
         ChoixDansUnMenu(
-            stringResource(R.string.annonces_categorie) + " : " + ReglesCommunaute.libelle(saisie.categorie, TablesCommunaute.categoriesAnnonce),
+            stringResource(R.string.annonces_categorie) + " : " + ReglesCommunaute.libelle(saisie.categorie, TablesCommunaute.categoriesAnnonce, ReplisServis.CATEGORIE),
             TablesCommunaute.categoriesAnnonce,
             null,
         ) { code -> if (code != null) saisie = saisie.copy(categorie = code) }
