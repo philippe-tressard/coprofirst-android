@@ -29,15 +29,10 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * Le contrat sur lequel le client est généré : le plancher (client-api). Une PORTE de
          * version (une constante ici, lue par `Installation.sert`) ne vit qu'au-dessus de lui :
          * le plancher qui l'atteint la rend morte, on la retire. La modération (2.9.0) et le
-         * relais des push (2.10.0) y sont depuis v3.121.2 (#311) : `Installation.sertLePlancher`.
+         * relais des push (2.10.0) y sont depuis v3.121.2 (#311) : `Installation.sertLePlancher` ;
+         * l'agenda d'une affaire (2.15.0) et le registre du Fil (2.17.0), depuis v3.130.1 (#409).
          */
         val PLANCHER: VersionContrat = requireNotNull(lire(VERSION_CONTRAT_PLANCHER))
-
-        /** L'agenda d'une affaire datée (coprofirst#3164, v3.128.0) : `agenda_propose` et `GET /tickets/{id}/agenda` (#412). */
-        val AGENDA = VersionContrat(2, 15, 0)
-
-        /** Le registre servi de chaque carte du Fil (coprofirst#3169, v3.130.0) : `FluxItem.registre` (#423). */
-        val REGISTRE = VersionContrat(2, 17, 0)
 
         /**
          * La mesure par jeton d'appareil (coprofirst#3195, #434) : `POST /telemetry/collect`

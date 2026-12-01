@@ -88,7 +88,7 @@ interface ServiceAffaires : ServicePerimetres, ServiceLectures, ServiceSignaleme
     /** DELETE /tickets/{id}/evolutions/{evol_id} : effacer une entrée de la suite. */
     suspend fun supprimerSuite(id: Int, suite: Int)
 
-    /** GET /tickets/{id}/agenda : le rendez-vous que le serveur compose (au-dessus du plancher, `VersionContrat.AGENDA`, #412). */
+    /** GET /tickets/{id}/agenda : le rendez-vous que le serveur compose (#412, au plancher depuis #409). */
     suspend fun agenda(id: Int): RendezVous
 }
 

@@ -94,10 +94,9 @@ L'app suit les écrans et les choix de l'[app iOS](https://github.com/philippe-t
   dit sa rubrique dans sa teinte, l'heure, la nature d'une affaire, le délai et les dates
   d'une affaire datée, le titre et le début du texte, qui la lit et son lieu, ses pièces
   jointes ; une urgence se dit « Urgent », en rouge. Ce qui est urgent, la résidence le
-  sert (à partir du contrat 2.17.0, coprofirst v3.130.0) : une affaire neuve de priorité
-  haute, jusqu'à sa première suite, ou une actualité urgente qui n'est pas close ; le liseré
-  rouge ne marque que l'affaire, comme sur le site (une résidence plus ancienne : la règle
-  d'avant, liseré compris). Un toucher ouvre le résumé (avec « Voir
+  sert : une affaire neuve de priorité haute, jusqu'à sa première suite, ou une actualité
+  urgente qui n'est pas close ; le liseré rouge ne marque que l'affaire, comme sur le site.
+  Un toucher ouvre le résumé (avec « Voir
   sur le site » quand le site a une page), le document (dans l'app, comme ceux de Ma
   résidence), la fiche d'une affaire (celle de Mes affaires), ou la fiche d'un sondage : voter
   (une réponse, sa précision si elle en demande une, un commentaire, sous la charte de
@@ -166,7 +165,7 @@ L'app suit les écrans et les choix de l'[app iOS](https://github.com/philippe-t
   de l'appareil s'ouvre sur l'évènement prérempli : titre, dates, lieu, description et lien ;
   jamais la description d'une affaire réservée au conseil, que le serveur ne sert pas — et
   « Autre agenda… » : Google Agenda, Outlook.com, Outlook — Microsoft 365, Yahoo Agenda, par
-  leur page préremplie ; à partir du contrat 2.15.0, coprofirst v3.128.0), Répondre, Ajouter
+  leur page préremplie), Répondre, Ajouter
   une suite (un commentaire ou un nouvel état), Modifier (seuls les champs changés
   partent), épingler ou marquer urgente, archiver.
   Chaque entrée de la suite se corrige ou se supprime (« ⋯ »), si le serveur le permet ;

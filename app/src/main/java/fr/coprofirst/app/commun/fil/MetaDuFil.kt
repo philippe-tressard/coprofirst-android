@@ -30,9 +30,6 @@ data class MetaDuFil(
     val sondageId: Int? = null,
     val documentId: Int? = null,
     val fichierNom: String? = null,
-    /** `meta.urgente` d'une actualité, et son `meta.statut`. */
-    val urgente: Boolean = false,
-    val statut: String? = null,
     val echeance: EcheanceDuFil? = null,
     /** Les natures que le serveur DÉRIVE (`utils/nature_affaire`) — jamais redérivées ici. */
     val natures: List<String> = emptyList(),
@@ -51,8 +48,6 @@ data class MetaDuFil(
                 sondageId = meta.entier("sondage_id"),
                 documentId = meta.entier("document_id"),
                 fichierNom = meta.texte("fichier_nom"),
-                urgente = (meta["urgente"] as? JsonPrimitive)?.booleanOrNull ?: false,
-                statut = meta.texte("statut"),
                 echeance = affaire?.let(EcheanceDuFil::lire),
                 natures = affaire?.textes("natures").orEmpty(),
                 lecture = Lecture.lire(affaire?.get("lecture")),

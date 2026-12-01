@@ -246,8 +246,8 @@ class ServiceAffairesApiTest {
     }
 
     /**
-     * #412 : `agenda_propose`, greffé au-dessus du plancher, se lit à son défaut (faux) chez une
-     * installation qui ne le sert pas ; le rendez-vous garde ses instants UTC, suffixés `Z` (ce
+     * #412 : `agenda_propose` (au plancher depuis #409) se lit à son défaut (faux) quand il est
+     * absent ; le rendez-vous garde ses instants UTC, suffixés `Z` (ce
      * que la v3.128.0 sert) ou sans fuseau.
      */
     @Test

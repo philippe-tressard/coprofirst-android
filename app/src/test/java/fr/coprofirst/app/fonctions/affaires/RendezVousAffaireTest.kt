@@ -5,7 +5,6 @@ package fr.coprofirst.app.fonctions.affaires
 
 import fr.coprofirst.api.modeles.AgendaServi
 import fr.coprofirst.api.modeles.LiensAgenda
-import fr.coprofirst.app.session.VersionContrat
 import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
@@ -19,13 +18,9 @@ class RendezVousAffaireTest {
     private val fiche = DetailAffaire(id = 2, numero = "A-0002", titre = "AG", description = "", categorie = "evenement", statut = "ouvert", creeLe = Instant.EPOCH)
 
     @Test
-    fun lAgendaSOffreSeulementSiLeServeurLeProposeAuContrat215() {
-        val proposee = fiche.copy(agendaPropose = true)
-        assertTrue(agendaOffert(proposee, VersionContrat.AGENDA))
-        assertTrue(agendaOffert(proposee, VersionContrat(3, 0, 0)))
-        assertFalse("sous le contrat 2.15.0", agendaOffert(proposee, VersionContrat(2, 14, 9)))
-        assertFalse("contrat illisible", agendaOffert(proposee, null))
-        assertFalse("non proposé", agendaOffert(fiche, VersionContrat.AGENDA))
+    fun lAgendaSOffreSeulementSiLeServeurLePropose() {
+        assertTrue(agendaOffert(fiche.copy(agendaPropose = true)))
+        assertFalse("non proposé", agendaOffert(fiche))
     }
 
     @Test

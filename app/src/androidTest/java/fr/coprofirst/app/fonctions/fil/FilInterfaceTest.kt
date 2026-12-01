@@ -109,7 +109,7 @@ class FilInterfaceTest {
             val plusTot = maintenant.minusSeconds(120)
             return """{"delai_recent_jours": 7, "items": [
                 {"type": "ticket_ouvert", "id": "41", "date": "$tot", "titre": "Fuite d'eau au plafond du parking",
-                 "detail": "<p>Niveau -1, place 12.</p>", "badges": ["urgent"], "lien": "/tickets/41",
+                 "detail": "<p>Niveau -1, place 12.</p>", "badges": ["urgent"], "registre": "urgent", "lien": "/tickets/41",
                  "meta": {"ticket_id": 41, "affaire": {"natures": ["activite"], "perimetre_libelle": "Parking"}}},
                 {"type": "point_conseil", "id": "2", "date": "$plusTot", "titre": "Point avec le syndic",
                  "detail": "<p>Ordre du jour : ascenseur, ravalement.</p>", "lien": "/points-conseil", "meta": {}},
