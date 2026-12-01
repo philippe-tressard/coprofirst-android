@@ -74,20 +74,11 @@ data class SaisieAppairage(
     val nom: String = "",
     val perimetres: ChoixDePerimetres = ChoixDePerimetres(unique = true),
 ) {
-    /** Les huit lettres du code, comme le site les lit — le serveur normalise de nouveau, et refuse ce qui ne désigne aucune demande. */
-    val lettres: String get() = code.uppercase().filter { it in 'A'..'Z' }
+    /** Les huit lettres du code, comme le site les lit (`CodeCourt`). */
+    val lettres: String get() = CodeCourt.lettres(code)
 
     val nomSaisi: String get() = nom.trim()
 
     /** La règle `complet` du site : huit lettres, un nom, un périmètre. */
-    val complete: Boolean get() = lettres.length == LONGUEUR_CODE && nomSaisi.isNotEmpty() && perimetres.codes.size == 1
-
-    companion object {
-        /**
-         * La longueur du code court (`appairage_ecran.LONGUEUR_CODE` du serveur), que le site attend aussi.
-         * ⚠️ Divergence déclarée : elle n'est pas publiée avec la release (le contrat ne borne
-         * `code_court` qu'à 32) ; écrite ici comme l'iOS, le serveur refuse un code faux de toute façon.
-         */
-        const val LONGUEUR_CODE = 8
-    }
+    val complete: Boolean get() = lettres.length == CodeCourt.LONGUEUR && nomSaisi.isNotEmpty() && perimetres.codes.size == 1
 }

@@ -113,7 +113,10 @@ L'app suit les écrans et les choix de l'[app iOS](https://github.com/philippe-t
   compte** — ce qui sera effacé est dit d'abord, le mot de passe la confirme,
   l'administration de la résidence la traite, et elle se retire tant qu'elle n'est pas
   traitée. Le thème de l'appareil (Automatique, Clair, Sombre) ; « Se déconnecter » et « Oublier
-  toutes les résidences », au bas du Profil. La saisie d'une affaire, Essentielle ou
+  toutes les résidences », au bas du Profil. Mes appareils › Mes TV, à tout profil (à
+  partir du contrat 2.18.0, coprofirst v3.131.0) : appairer une Apple TV avec le code de
+  huit lettres qu'elle affiche et un nom, la liste des TV du compte (dernière lecture, date
+  d'appairage), le retrait confirmé ; se déconnecter du téléphone ne retire pas la TV. La saisie d'une affaire, Essentielle ou
   Complète, sur le compte ; « Ce que j'affiche » : n'afficher que les contenus de mon ou
   mes bâtiments, et les notifications par e-mail et dans l'application, de mon ou mes
   bâtiments et des autres — une case jamais réglée prend le défaut du serveur et le dit.

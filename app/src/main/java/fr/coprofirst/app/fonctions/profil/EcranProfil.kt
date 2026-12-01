@@ -55,6 +55,7 @@ import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.session.Installation
+import fr.coprofirst.app.session.VersionContrat
 
 /** Plus › Profil : l'écran du registre (`RegistreDesMenus`). */
 @Composable
@@ -64,13 +65,17 @@ fun EcranProfil(contexte: ContexteDeMenu) {
     val masquages = remember(contexte.session) {
         ServiceMasquagesApi(contexte.session).takeIf { contexte.session.installation.sertLePlancher }
     }
+    // Mes TV (#431) : à tout profil, si l'installation sert la TV du compte (contrat 2.18.0).
+    val televisions = remember(contexte.session) {
+        ServiceTelevisionsApi(contexte.session).takeIf { contexte.session.installation.sert(VersionContrat.TELEVISIONS) }
+    }
     PageHorsLigne {
-        EcranProfil(service, contexte.session.installation, contexte.sortie, contexte.apparence, contexte.relireDroits, masquages)
+        EcranProfil(service, contexte.session.installation, contexte.sortie, contexte.apparence, contexte.relireDroits, masquages, televisions)
     }
 }
 
 /** Les formulaires du Profil, chacun dans sa feuille. */
-private enum class Feuille { Identite, MotDePasse, DemandeModification, Preferences, Masquees }
+private enum class Feuille { Identite, MotDePasse, DemandeModification, Preferences, Masquees, Televisions }
 
 /**
  * Plus › Profil, comme l'iOS (`ProfilView`), dans l'ordre du site : la résidence et le
@@ -91,6 +96,8 @@ fun EcranProfil(
     relireDroits: suspend () -> Unit = {},
     /** Les masquages (#282) ; `null` : l'installation ne les sert pas, l'entrée ne paraît pas. */
     masquages: ServiceMasquages? = null,
+    /** Les TV du compte (#431) ; `null` : l'installation ne les sert pas, « Mes appareils » ne paraît pas. */
+    televisions: ServiceTelevisions? = null,
 ) {
     var feuille by rememberSaveable { mutableStateOf<Feuille?>(null) }
     var phrase by remember { mutableStateOf<Phrase?>(null) }
@@ -118,6 +125,12 @@ fun EcranProfil(
                                 LigneAction(stringResource(R.string.masquage_titre_liste), ReperesMasquage.PROFIL) { feuille = Feuille.Masquees }
                             }
                         }
+                        // Mes appareils › Mes TV (#431), comme l'iOS.
+                        if (televisions != null) {
+                            Section(stringResource(R.string.televisions_section)) {
+                                LigneAction(stringResource(R.string.televisions_titre), ReperesTelevisions.PROFIL) { feuille = Feuille.Televisions }
+                            }
+                        }
                         SectionDroits(compte, installation, service, relireDroits) { compte = it }
                         SectionSuppressionCompte(service)
                     }
@@ -130,6 +143,7 @@ fun EcranProfil(
                         Feuille.DemandeModification -> FeuilleDemandeModification(service) { feuille = null }
                         Feuille.Preferences -> FeuillePreferences(compte, service, fermer = { feuille = null }) { compte = it }
                         Feuille.Masquees -> masquages?.let { FeuillePersonnesMasquees(it) { feuille = null } }
+                        Feuille.Televisions -> televisions?.let { FeuilleMesTelevisions(it) { feuille = null } }
                         null -> Unit
                     }
                 }
