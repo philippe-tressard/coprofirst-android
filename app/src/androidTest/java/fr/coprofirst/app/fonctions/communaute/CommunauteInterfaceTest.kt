@@ -36,6 +36,7 @@ import fr.coprofirst.app.commun.GestesDeSortie
 import fr.coprofirst.app.commun.StockageApparence
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
+import fr.coprofirst.app.commun.onglets.DescriptifsRelus
 import fr.coprofirst.app.commun.miseenpage.EnFenetreLarge
 import fr.coprofirst.app.commun.onglets.ReperesOnglets
 import fr.coprofirst.app.commun.residenceSimulee
@@ -184,9 +185,12 @@ class CommunauteInterfaceTest {
         val service = ouvrir()
         ecran.attendreTag(ReperesCommunaute.sondage(12))
         el(ReperesCommunaute.SONDAGES_CREATION).assertIsDisplayed()
+        // #420 : le descriptif du site en tête de chaque rubrique, relu — comme l'iOS (coprofirst-ios#480).
+        ecran.attendreTexte(requireNotNull(DescriptifsRelus.affiche("communaute", "sondages")))
 
         rubrique("idees")
         ecran.attendreTag(ReperesCommunaute.voter(5))
+        ecran.attendreTexte(requireNotNull(DescriptifsRelus.affiche("communaute", "idees")))
         el(ReperesCommunaute.voter(5)).assert(hasContentDescription("Voter pour cette idée", substring = true))
         ecran.toucherTag(ReperesCommunaute.voter(5))
         ecran.waitUntil(DELAI_MS) {
