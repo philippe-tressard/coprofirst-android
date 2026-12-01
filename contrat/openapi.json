@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "2.14.0"
+  "version": "2.17.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -4240,6 +4240,117 @@
         }
        }
       }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/tickets/{ticket_id}/agenda": {
+   "get": {
+    "tags": [
+     "tickets",
+     "tickets"
+    ],
+    "summary": "Agenda De L Affaire",
+    "operationId": "get_tickets_ticket_id_agenda",
+    "parameters": [
+     {
+      "name": "ticket_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Ticket Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AgendaServi"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/tickets/{ticket_id}/agenda.ics": {
+   "get": {
+    "tags": [
+     "tickets",
+     "tickets"
+    ],
+    "summary": "Agenda Ics De L Affaire",
+    "operationId": "get_tickets_ticket_id_agenda_ics",
+    "parameters": [
+     {
+      "name": "ticket_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Ticket Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
      },
      "422": {
       "description": "Validation Error",
@@ -10024,6 +10135,180 @@
       "schema": {
        "type": "integer",
        "title": "Affiche Id"
+      }
+     },
+     {
+      "name": "rang",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Rang"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Le fichier, avec son type",
+      "content": {
+       "application/octet-stream": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ecrans/moi/fil": {
+   "get": {
+    "tags": [
+     "ecrans"
+    ],
+    "summary": "Fil De Mon Ecran",
+    "description": "Le Fil public de son périmètre (#3159) : ce que tout résident y lit, dans l'ordre\nservi — urgences, épinglés, puis le reste —, sans auteur, destinataires ni gestes.",
+    "operationId": "get_ecrans_moi_fil",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ElementFilEcran"
+         },
+         "type": "array",
+         "title": "Response Get Ecrans Moi Fil"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "JetonAppareil": []
+     }
+    ]
+   }
+  },
+  "/ecrans/moi/fil/{element_id}/photos/{rang}": {
+   "get": {
+    "tags": [
+     "ecrans"
+    ],
+    "summary": "Photo D Un Element Du Fil",
+    "description": "Une photo d'un élément que le Fil de l'écran sert — 404 pour toute autre.",
+    "operationId": "get_ecrans_moi_fil_element_id_photos_rang",
+    "security": [
+     {
+      "JetonAppareil": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "element_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Element Id"
+      }
+     },
+     {
+      "name": "rang",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Rang"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Le fichier, avec son type",
+      "content": {
+       "application/octet-stream": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ecrans/moi/communaute": {
+   "get": {
+    "tags": [
+     "ecrans"
+    ],
+    "summary": "Communaute De Mon Ecran",
+    "description": "La communauté à la une (#3160) : un sondage, une idée, une petite annonce — sans\nauteur, contact ni réponse. Une tuile sans contenu est `null`.",
+    "operationId": "get_ecrans_moi_communaute",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CommunauteEcran"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "JetonAppareil": []
+     }
+    ]
+   }
+  },
+  "/ecrans/moi/communaute/annonces/{annonce_id}/photos/{rang}": {
+   "get": {
+    "tags": [
+     "ecrans"
+    ],
+    "summary": "Photo De L Annonce A La Une",
+    "description": "Une photo de l'annonce que l'écran met à la une — 404 pour toute autre.",
+    "operationId": "get_ecrans_moi_communaute_annonces_annonce_id_photos_rang",
+    "security": [
+     {
+      "JetonAppareil": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "annonce_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Annonce Id"
       }
      },
      {
@@ -27152,6 +27437,56 @@
     "title": "AfficheEcran",
     "description": "Une affiche telle que la montre un écran de hall — rien d'autre ne sort."
    },
+   "AgendaServi": {
+    "properties": {
+     "uid": {
+      "type": "string",
+      "title": "Uid"
+     },
+     "titre": {
+      "type": "string",
+      "title": "Titre"
+     },
+     "debut": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Debut"
+     },
+     "fin": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Fin"
+     },
+     "lieu": {
+      "type": "string",
+      "title": "Lieu"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "lien": {
+      "type": "string",
+      "title": "Lien"
+     },
+     "liens": {
+      "$ref": "#/components/schemas/LiensAgenda"
+     }
+    },
+    "type": "object",
+    "required": [
+     "uid",
+     "titre",
+     "debut",
+     "fin",
+     "lieu",
+     "description",
+     "lien",
+     "liens"
+    ],
+    "title": "AgendaServi",
+    "description": "`GET /tickets/{id}/agenda` : le rendez-vous, et ses liens en ligne."
+   },
    "AlerteLue": {
     "properties": {
      "code": {
@@ -27271,6 +27606,65 @@
      "description"
     ],
     "title": "AnnonceCreate"
+   },
+   "AnnonceEcran": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "titre": {
+      "type": "string",
+      "title": "Titre"
+     },
+     "type_annonce": {
+      "type": "string",
+      "title": "Type Annonce"
+     },
+     "prix": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prix"
+     },
+     "gratuit": {
+      "type": "boolean",
+      "title": "Gratuit"
+     },
+     "negociable": {
+      "type": "boolean",
+      "title": "Negociable"
+     },
+     "photos": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Photos"
+     },
+     "lien": {
+      "type": "string",
+      "title": "Lien"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "id",
+     "titre",
+     "type_annonce",
+     "prix",
+     "gratuit",
+     "negociable",
+     "photos",
+     "lien"
+    ],
+    "title": "AnnonceEcran"
    },
    "AnnonceHallArchive": {
     "properties": {
@@ -31103,6 +31497,49 @@
      "cree_le"
     ],
     "title": "CommentaireRead"
+   },
+   "CommunauteEcran": {
+    "properties": {
+     "sondage": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SondageEcran"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "idee": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/IdeeEcran"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "annonce": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AnnonceEcran"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "sondage",
+     "idee",
+     "annonce"
+    ],
+    "title": "CommunauteEcran",
+    "description": "Les trois tuiles ; une tuile sans contenu est `None`, et l'écran se recompose sans elle."
    },
    "CompositionCSIn": {
     "properties": {
@@ -35289,6 +35726,62 @@
     "title": "EcartFusion",
     "description": "Une section d'accès qui diffère entre les deux affaires."
    },
+   "EcheanceEcran": {
+    "properties": {
+     "etat": {
+      "type": "string",
+      "title": "Etat"
+     },
+     "jours": {
+      "type": "integer",
+      "title": "Jours"
+     },
+     "libelle": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Libelle"
+     },
+     "plusieurs_jours": {
+      "type": "boolean",
+      "title": "Plusieurs Jours"
+     },
+     "debut": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Debut"
+     },
+     "fin": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fin"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "etat",
+     "jours",
+     "libelle",
+     "plusieurs_jours",
+     "debut",
+     "fin"
+    ],
+    "title": "EcheanceEcran",
+    "description": "L'échéance d'une affaire datée (`utils/echeance_affaire`), et ses dates."
+   },
    "EcheanceLue": {
     "properties": {
      "type": {
@@ -35411,6 +35904,103 @@
     ],
     "title": "EcranLu",
     "description": "Un écran, tel que le conseil le voit — jamais son jeton."
+   },
+   "ElementFilEcran": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "rubrique": {
+      "type": "string",
+      "enum": [
+       "affaire",
+       "actualite"
+      ],
+      "title": "Rubrique"
+     },
+     "rubrique_libelle": {
+      "type": "string",
+      "title": "Rubrique Libelle"
+     },
+     "registre": {
+      "type": "string",
+      "enum": [
+       "urgent",
+       "epingle",
+       "fil"
+      ],
+      "title": "Registre"
+     },
+     "titre": {
+      "type": "string",
+      "title": "Titre"
+     },
+     "detail": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Detail"
+     },
+     "date": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Date"
+     },
+     "jour": {
+      "type": "string",
+      "format": "date",
+      "title": "Jour"
+     },
+     "echeance": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EcheanceEcran"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "perimetre_libelle": {
+      "type": "string",
+      "title": "Perimetre Libelle"
+     },
+     "photos": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Photos"
+     },
+     "lien": {
+      "type": "string",
+      "title": "Lien"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "id",
+     "rubrique",
+     "rubrique_libelle",
+     "registre",
+     "titre",
+     "detail",
+     "date",
+     "jour",
+     "echeance",
+     "perimetre_libelle",
+     "photos",
+     "lien"
+    ],
+    "title": "ElementFilEcran",
+    "description": "Une carte du Fil telle que la montre un écran de hall — rien d'autre ne sort."
    },
    "EntreeCarnetLue": {
     "properties": {
@@ -36985,6 +37575,16 @@
        }
       ],
       "title": "Rattachement"
+     },
+     "registre": {
+      "type": "string",
+      "enum": [
+       "urgent",
+       "epingle",
+       "fil"
+      ],
+      "title": "Registre",
+      "default": "fil"
      }
     },
     "type": "object",
@@ -37521,6 +38121,45 @@
      "description"
     ],
     "title": "IdeeCreate"
+   },
+   "IdeeEcran": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "titre": {
+      "type": "string",
+      "title": "Titre"
+     },
+     "statut": {
+      "type": "string",
+      "title": "Statut"
+     },
+     "statut_libelle": {
+      "type": "string",
+      "title": "Statut Libelle"
+     },
+     "nb_votes": {
+      "type": "integer",
+      "title": "Nb Votes"
+     },
+     "lien": {
+      "type": "string",
+      "title": "Lien"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "id",
+     "titre",
+     "statut",
+     "statut_libelle",
+     "nb_votes",
+     "lien"
+    ],
+    "title": "IdeeEcran"
    },
    "IdeeRead": {
     "properties": {
@@ -38307,6 +38946,35 @@
     ],
     "title": "LienRead",
     "description": "Ce que le porteur du lien lit : le CR entier — « CS et présents » compris (#2082)."
+   },
+   "LiensAgenda": {
+    "properties": {
+     "google": {
+      "type": "string",
+      "title": "Google"
+     },
+     "outlook": {
+      "type": "string",
+      "title": "Outlook"
+     },
+     "microsoft365": {
+      "type": "string",
+      "title": "Microsoft365"
+     },
+     "yahoo": {
+      "type": "string",
+      "title": "Yahoo"
+     }
+    },
+    "type": "object",
+    "required": [
+     "google",
+     "outlook",
+     "microsoft365",
+     "yahoo"
+    ],
+    "title": "LiensAgenda",
+    "description": "Les pages de saisie des agendas en ligne, préremplies."
    },
    "LieuRead": {
     "properties": {
@@ -40846,6 +41514,25 @@
      "libelle"
     ],
     "title": "OptionCreate"
+   },
+   "OptionEcran": {
+    "properties": {
+     "libelle": {
+      "type": "string",
+      "title": "Libelle"
+     },
+     "nb_votes": {
+      "type": "integer",
+      "title": "Nb Votes"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "libelle",
+     "nb_votes"
+    ],
+    "title": "OptionEcran"
    },
    "OptionFiche": {
     "properties": {
@@ -45829,6 +46516,63 @@
     "title": "SondageDetail",
     "description": "La FICHE d'un sondage — `GET /sondages/{id}` (#2506).\n\n🔴 Ce schéma existait sans qu'aucune route le déclare, et il ne disait pas ce\nque la fiche rend : elle ne porte ni `nb_votants`, ni `archivee`, ni\n`assiste_ia` de la liste, et ajoute ses options, ses commentaires et la\ndécision d'afficher les résultats. Le contrat la déclarait `{}`."
    },
+   "SondageEcran": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "question": {
+      "type": "string",
+      "title": "Question"
+     },
+     "cloture_le": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cloture Le"
+     },
+     "nb_votants": {
+      "type": "integer",
+      "title": "Nb Votants"
+     },
+     "options": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/OptionEcran"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Options"
+     },
+     "lien": {
+      "type": "string",
+      "title": "Lien"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "id",
+     "question",
+     "cloture_le",
+     "nb_votants",
+     "options",
+     "lien"
+    ],
+    "title": "SondageEcran"
+   },
    "SondageRead": {
     "properties": {
      "assiste_ia": {
@@ -48012,6 +48756,11 @@
      "peut_changer_prestataires": {
       "type": "boolean",
       "title": "Peut Changer Prestataires",
+      "default": false
+     },
+     "agenda_propose": {
+      "type": "boolean",
+      "title": "Agenda Propose",
       "default": false
      },
      "prestataire_id": {

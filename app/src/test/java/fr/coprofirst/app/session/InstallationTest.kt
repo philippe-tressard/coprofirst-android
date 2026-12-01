@@ -77,7 +77,7 @@ class InstallationTest {
 
     /**
      * #282 : une porte au-dessus du plancher s'ouvre au contrat servi qui l'atteint, jamais sans
-     * contrat lisible. Aucune n'est ouverte depuis #311 : une porte fictive éprouve le mécanisme.
+     * contrat lisible. Une porte fictive éprouve le mécanisme.
      */
     @Test
     fun unePorteSOuvreAuContratQuiLAtteint() {
@@ -103,12 +103,15 @@ class InstallationTest {
         assertFalse("contrat illisible", servi("2.10").sertLePlancher)
     }
 
-    /** #412 : la porte de l'agenda ne vit qu'au-dessus du plancher ; le plancher qui l'atteint la rend morte (#282). */
+    /**
+     * #409 : l'agenda d'une affaire (contrat 2.15.0, #412) et le registre du Fil (2.17.0, #423)
+     * sont AU PLANCHER v3.130.1 — leurs portes, leur greffe et la règle locale de l'urgence sont
+     * retirées ; « Ajouter à mon agenda » ne suit que `agenda_propose`, l'urgence que le registre.
+     */
     @Test
-    fun laPorteDeLAgendaEstAuDessusDuPlancher() {
-        assertTrue("le plancher sert l'agenda : retirer VersionContrat.AGENDA, la greffe et ses CHAMPS", plancher < VersionContrat.AGENDA)
-        assertTrue(servi(VersionContrat.AGENDA.toString()).sert(VersionContrat.AGENDA))
-        assertFalse(servi(VERSION_CONTRAT_PLANCHER).sert(VersionContrat.AGENDA))
+    fun lAgendaEtLeRegistreSontAuPlancher() {
+        assertTrue("le plancher ne sert plus l'agenda : lui remettre une porte", plancher >= VersionContrat(2, 15, 0))
+        assertTrue("le plancher ne sert plus le registre du Fil : lui remettre une porte et la règle locale", plancher >= VersionContrat(2, 17, 0))
     }
 
     /** #434 : la porte de la mesure par jeton (coprofirst#3195) ne vit qu'au-dessus du plancher (#282). */
@@ -120,17 +123,6 @@ class InstallationTest {
         )
         assertTrue(servi(VersionContrat.MESURE_PAR_JETON.toString()).sert(VersionContrat.MESURE_PAR_JETON))
         assertFalse(servi(VERSION_CONTRAT_PLANCHER).sert(VersionContrat.MESURE_PAR_JETON))
-    }
-
-    /** #423 : la porte du registre servi du Fil ne vit qu'au-dessus du plancher ; le plancher qui l'atteint la rend morte (#282). */
-    @Test
-    fun laPorteDuRegistreEstAuDessusDuPlancher() {
-        assertTrue(
-            "le plancher sert le registre : retirer VersionContrat.REGISTRE, FluxItem.registre de CHAMPS et la règle locale (ElementDuFil.urgentSelonLApp)",
-            plancher < VersionContrat.REGISTRE,
-        )
-        assertTrue(servi(VersionContrat.REGISTRE.toString()).sert(VersionContrat.REGISTRE))
-        assertFalse(servi(VERSION_CONTRAT_PLANCHER).sert(VersionContrat.REGISTRE))
     }
 
     /** #233 : `installation_suspendue` est une CHAÎNE ; « 1 » seul suspend ; absente, rien. */

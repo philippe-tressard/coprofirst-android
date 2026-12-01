@@ -62,36 +62,23 @@ data class ElementDuFil(
      */
     val jour: String? = null,
     /**
-     * Le registre SERVI de la carte (`FluxItem.registre`, coprofirst#3169, contrat 2.17.0) :
-     * urgent, épinglé ou fil, par la règle unique du serveur. `null` d'une installation plus
-     * ancienne (`VersionContrat.REGISTRE`) : la règle du site d'avant le remplace (#423).
+     * Le registre SERVI de la carte (`FluxItem.registre`, coprofirst#3169, contrat 2.17.0, au
+     * plancher depuis #409) : urgent, épinglé ou fil, par la règle unique du serveur. L'app le
+     * lit, elle ne le recompose jamais (ni des badges, ni de l'état) ; absent ou inconnu (#424),
+     * la carte reste au fil : l'app n'invente pas une urgence, comme l'iOS (`RegistreDuFil`).
      * L'app n'a pas de rubrique « Épinglé » (l'iOS non plus) : épinglé se lit comme le fil.
      */
-    val registre: FluxItem.Registre? = null,
+    val registre: FluxItem.Registre = FluxItem.Registre.FIL,
 ) {
     val nature: NatureDuFil get() = NatureDuFil.de(type)
     val echeance: EcheanceDuFil? get() = meta.echeance
     val pieces: PiecesJointes get() = meta.pieces
 
-    /** Urgente : le registre servi ; sans lui, la règle locale (`urgentSelonLApp`). La rubrique « Urgent » et sa teinte. */
-    val urgent: Boolean get() = registre?.let { it == FluxItem.Registre.URGENT } ?: urgentSelonLApp
+    /** Au registre urgent : la rubrique « Urgent » et sa teinte. */
+    val urgent: Boolean get() = registre == FluxItem.Registre.URGENT
 
-    /**
-     * Le liseré rouge : servi, il ne marque que la carte d'une affaire neuve (`ticket_ouvert`)
-     * au registre urgent, comme la carte du site (#423) ; sans registre servi, toute urgence,
-     * comme avant — une installation plus ancienne ne voit rien changer.
-     */
-    val lisere: Boolean get() = urgent && (registre == null || type == "ticket_ouvert")
-
-    /**
-     * La règle d'avant le registre servi (`estUrgent` du site jusqu'à coprofirst#3169) : une
-     * affaire ouverte de priorité haute, ou une actualité urgente non résolue. Le repli d'une
-     * installation qui sert un contrat antérieur à 2.17.0 ; elle disparaît quand le plancher
-     * l'atteint (`InstallationTest`, `VersionContrat.REGISTRE`).
-     */
-    private val urgentSelonLApp: Boolean
-        get() = (type == "ticket_ouvert" && "urgent" in badges) ||
-            (type == "publication" && meta.urgente && meta.statut != "resolu")
+    /** Le liseré rouge : la carte d'une affaire neuve (`ticket_ouvert`) au registre urgent, comme la carte du site (#423). */
+    val lisere: Boolean get() = urgent && type == "ticket_ouvert"
 
     /**
      * La NATURE de l'affaire que porte la carte (`natureDe` du site, #78) : l'actualité prime,
@@ -114,8 +101,7 @@ data class ElementDuFil(
         }
 
     companion object {
-        /** `registreServi` : l'installation sert le registre (`Installation.sert(VersionContrat.REGISTRE)`) — sinon le défaut « fil » du client généré mentirait. */
-        fun depuis(item: FluxItem, registreServi: Boolean): ElementDuFil {
+        fun depuis(item: FluxItem): ElementDuFil {
             val meta = MetaDuFil.lire(item.meta)
             val cle = item.id?.takeIf { it.isNotEmpty() } ?: item.date.toEpochSecond().toString()
             return ElementDuFil(
@@ -129,8 +115,8 @@ data class ElementDuFil(
                 cible = CibleDuFil.pour(item.type, meta, item.lien),
                 meta = meta,
                 jour = item.jour?.toString(),
-                // Un registre que l'app ne connaît pas encore (#424) se lit comme non servi : la règle locale.
-                registre = item.registre.takeIf { registreServi && it != FluxItem.Registre.UNKNOWN_DEFAULT_OPEN_API },
+                // Absent ou inconnu de l'app (#424) : au fil.
+                registre = item.registre?.takeUnless { it == FluxItem.Registre.UNKNOWN_DEFAULT_OPEN_API } ?: FluxItem.Registre.FIL,
             )
         }
     }

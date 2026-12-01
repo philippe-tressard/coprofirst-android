@@ -19,7 +19,6 @@ import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -28,9 +27,8 @@ import org.junit.runner.RunWith
 
 /**
  * #412 (coprofirst#3164) : « Partager » d'une affaire ouvre son menu ; « Ajouter à mon agenda »
- * n'y est que si le serveur le propose (`agenda_propose`) ET sert le contrat 2.15.0 — face à une
- * installation au plancher, rien ne change. L'Intent d'insertion se capture : aucun agenda
- * n'est requis sur l'émulateur.
+ * n'y est que si le serveur le propose (`agenda_propose`, au plancher depuis #409). L'Intent
+ * d'insertion se capture : aucun agenda n'est requis sur l'émulateur.
  */
 @RunWith(AndroidJUnit4::class)
 class AgendaInterfaceTest {
@@ -39,9 +37,9 @@ class AgendaInterfaceTest {
 
     private val intentions = mutableListOf<Intent>()
 
-    private fun ouvrir(contrat: String, proposes: Set<Int>): AffairesSimulees {
+    private fun ouvrir(proposes: Set<Int>): AffairesSimulees {
         val service = AffairesSimulees().apply { agendaProposes = proposes }
-        val session = SessionOuverte(residenceSimulee(contrat = contrat), SessionsParHote())
+        val session = SessionOuverte(residenceSimulee(), SessionsParHote())
         val avis = AvisDuGeste()
         val fiche = ContexteFiche(service, session, false, avis, null, moi = 7) { "https://residence.exemple.test/tickets/$it" }
         ecran.setContent {
@@ -59,7 +57,7 @@ class AgendaInterfaceTest {
 
     @Test
     fun lAgendaProposeSAjouteALAgendaDeLAppareil() {
-        val service = ouvrir(VersionContrat.AGENDA.toString(), setOf(2))
+        val service = ouvrir(setOf(2))
         assertTrue("copier le lien", present(ReperesPartage.COPIER))
         ecran.toucherTag(ReperesPartage.AGENDA, useUnmergedTree = true)
         ecran.attendreQue("l'Intent d'insertion") { synchronized(intentions) { intentions.isNotEmpty() } }
@@ -80,7 +78,7 @@ class AgendaInterfaceTest {
     /** Le rendez-vous se relit à chaque ouverture : une affaire modifiée part à jour (revue du 28/11). */
     @Test
     fun leRendezVousSeRelitACHaqueOuverture() {
-        val service = ouvrir(VersionContrat.AGENDA.toString(), setOf(2))
+        val service = ouvrir(setOf(2))
         ecran.attendreQue("la première lecture") { synchronized(service.agendasDemandes) { service.agendasDemandes.isNotEmpty() } }
         ecran.toucherTag(ReperesPartage.COPIER, useUnmergedTree = true)
         service.affaires = service.affaires.map { if (it.id == 2) it.copy(titre = "Ascenseur réparé") else it }
@@ -92,7 +90,7 @@ class AgendaInterfaceTest {
 
     @Test
     fun autreAgendaOuvreLaPageServie() {
-        ouvrir(VersionContrat.AGENDA.toString(), setOf(2))
+        ouvrir(setOf(2))
         ecran.toucherTag(ReperesPartage.AUTRES, useUnmergedTree = true)
         ecran.attendreTag(ReperesPartage.enLigne(AgendaEnLigne.Yahoo), useUnmergedTree = true)
         ecran.attendreTexte("Outlook — Microsoft 365")
@@ -105,15 +103,8 @@ class AgendaInterfaceTest {
 
     @Test
     fun uneAffaireSansAgendaProposeNeLOffrePas() {
-        ouvrir(VersionContrat.AGENDA.toString(), emptySet())
+        ouvrir(emptySet())
         assertTrue("copier le lien", present(ReperesPartage.COPIER))
         assertTrue("agenda offert sans agenda_propose", !present(ReperesPartage.AGENDA) && !present(ReperesPartage.AUTRES))
-    }
-
-    @Test
-    fun uneInstallationAuPlancherNOffreRienDePlus() {
-        ouvrir(VersionContrat.PLANCHER.toString(), setOf(2))
-        assertTrue("copier le lien", present(ReperesPartage.COPIER))
-        assertTrue("agenda offert sous le contrat 2.15.0", !present(ReperesPartage.AGENDA) && !present(ReperesPartage.AUTRES))
     }
 }

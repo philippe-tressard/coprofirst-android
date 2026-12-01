@@ -11,7 +11,6 @@ import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
@@ -50,7 +49,7 @@ class ServiceFilApiTest {
             200,
             """{"delai_recent_jours": 7, "items": [
                  {"type": "ticket_ouvert", "id": "41", "date": "2026-11-15T08:30:00Z", "titre": "Fuite au parking",
-                  "detail": "<p>Niveau -1</p>", "badges": ["urgent"], "icon": "", "lien": "/tickets/41",
+                  "detail": "<p>Niveau -1</p>", "badges": ["urgent"], "registre": "urgent", "icon": "", "lien": "/tickets/41",
                   "meta": {"ticket_id": 41, "affaire": {"natures": ["activite"]}}, "me_concerne": true},
                  {"type": "point_conseil", "id": "2", "date": "2026-11-14T17:00:00Z", "titre": "Point avec le syndic"}
                ], "sante": null}""",
@@ -64,22 +63,22 @@ class ServiceFilApiTest {
     }
 
     /**
-     * #423 : le registre servi ne se lit que d'une installation qui sert le contrat 2.17.0
-     * (`VersionContrat.REGISTRE`) — au fil comme à la semaine du carnet ; au-dessous, la règle locale.
+     * #423, #409 : le registre SERVI (au plancher) dit l'urgence, au fil comme à la semaine du
+     * carnet ; le badge « urgent » d'une affaire ne la recompose jamais.
      */
     @Test
-    fun leRegistreSeLitDerriereSaPorte() = runTest {
+    fun leRegistreServiDitLUrgence() = runTest {
         val corps = """{"delai_recent_jours": 7, "items": [
              {"type": "ticket_ouvert", "id": "41", "date": "2026-11-15T08:30:00Z", "titre": "Fuite au parking",
               "badges": ["urgent"], "registre": "fil", "meta": {"ticket_id": 41}}
            ]}"""
-        val servi = ServiceFilApi(session(VersionContrat.REGISTRE.toString()))
+        val service = ServiceFilApi(session(VERSION_CONTRAT_PLANCHER))
         repondre(200, corps)
-        assertFalse(servi.fil().single().urgent)
+        assertFalse(service.fil().single().urgent)
         repondre(200, corps)
-        assertFalse(servi.periode(LocalDate.parse("2026-11-16"), LocalDate.parse("2026-11-22")).single().urgent)
-        repondre(200, corps)
-        assertTrue(ServiceFilApi(session(VERSION_CONTRAT_PLANCHER)).fil().single().urgent)
+        assertFalse(service.periode(LocalDate.parse("2026-11-16"), LocalDate.parse("2026-11-22")).single().urgent)
+        repondre(200, corps.replace("\"registre\": \"fil\"", "\"registre\": \"urgent\""))
+        assertTrue(service.fil().single().urgent)
     }
 
     /** #286 : la semaine du carnet part en jours de Paris (`du`, `au`), et chaque carte garde son jour SERVI. */

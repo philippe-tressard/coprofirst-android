@@ -8,7 +8,6 @@ import android.content.Intent
 import android.provider.CalendarContract
 import androidx.compose.runtime.staticCompositionLocalOf
 import fr.coprofirst.api.modeles.AgendaServi
-import fr.coprofirst.app.session.VersionContrat
 import java.time.Instant
 
 /**
@@ -75,10 +74,7 @@ internal val LocalOuvrirAgenda = staticCompositionLocalOf<(Context, Intent) -> U
 }
 
 /**
- * « Ajouter à mon agenda » : SERVI (`agenda_propose` — datée, ni close ni annulée, pas finie),
- * à l'installation qui sert le contrat 2.15.0 (`VersionContrat.AGENDA`), comme l'iOS
- * (`MenuPartage.agendaOffert`) ; jamais recalculé ici. Une installation plus ancienne ne sert
- * pas le champ : lu à son défaut, rien ne s'offre.
+ * « Ajouter à mon agenda » : SERVI (`agenda_propose` — datée, ni close ni annulée, pas finie,
+ * au plancher depuis #409), comme l'iOS (`MenuPartage.agendaOffert`) ; jamais recalculé ici.
  */
-internal fun agendaOffert(affaire: DetailAffaire, contrat: VersionContrat?): Boolean =
-    affaire.agendaPropose && contrat != null && contrat >= VersionContrat.AGENDA
+internal fun agendaOffert(affaire: DetailAffaire): Boolean = affaire.agendaPropose

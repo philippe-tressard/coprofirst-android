@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.commun.fil
 
+import fr.coprofirst.api.modeles.FluxItem
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import java.time.Instant
@@ -23,12 +24,12 @@ object ApercuDuFil {
         fun le(jours: Long, heure: Int): Instant = aujourdhui.plusDays(jours).atTime(heure, 0).atZone(PARIS).toInstant()
         fun element(
             id: Int, type: String, date: Instant, titre: String, detail: String, meta: String,
-            badges: List<String> = emptyList(), meConcerne: Boolean = false,
+            badges: List<String> = emptyList(), meConcerne: Boolean = false, registre: FluxItem.Registre = FluxItem.Registre.FIL,
         ) =
             MetaDuFil.lire(Json.parseToJsonElement(meta).jsonObject).let { lu ->
                 ElementDuFil(
                     id = "$type:$id", type = type, date = date, titre = titre, detail = detail, badges = badges,
-                    meConcerne = meConcerne, cible = CibleDuFil.Affaire(id), meta = lu,
+                    meConcerne = meConcerne, cible = CibleDuFil.Affaire(id), meta = lu, registre = registre,
                 )
             }
         return listOf(
@@ -36,7 +37,7 @@ object ApercuDuFil {
                 41, "ticket_ouvert", le(0, 9), "Fuite d'eau au plafond du parking",
                 "<p>Niveau -1, place 12. Le plombier passe dans la <em>matinée</em>.</p>",
                 """{"ticket_id": 41, "affaire": {"natures": ["activite"], "lecture": null, "perimetre_libelle": "Parking"}}""",
-                badges = listOf("urgent"), meConcerne = true,
+                badges = listOf("urgent"), meConcerne = true, registre = FluxItem.Registre.URGENT,
             ),
             element(
                 12, "publication", le(0, 8), "Coupure d'eau jeudi de 9 h à 12 h",

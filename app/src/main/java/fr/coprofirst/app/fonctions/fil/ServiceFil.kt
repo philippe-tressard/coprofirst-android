@@ -12,7 +12,6 @@ import fr.coprofirst.app.commun.fil.ElementDuFil
 import fr.coprofirst.app.commun.fil.JourDuFil
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,11 +38,7 @@ class ServiceFilApi(private val session: SessionOuverte) : ServiceFil {
     override suspend fun periode(du: LocalDate, au: LocalDate): List<ElementDuFil> =
         lire(session.appeler { base, client -> FluxApi(base, client).getFlux(du = du, au = au) })
 
-    /** Le registre servi (#423) ne se lit que d'une installation qui le sert : au-dessous, son défaut « fil » mentirait. */
-    private fun lire(reponse: FluxResponse): List<ElementDuFil> {
-        val servi = session.installation.sert(VersionContrat.REGISTRE)
-        return reponse.items.orEmpty().map { ElementDuFil.depuis(it, servi) }
-    }
+    private fun lire(reponse: FluxResponse): List<ElementDuFil> = reponse.items.orEmpty().map(ElementDuFil::depuis)
 }
 
 /** Ce que montre le fil. */

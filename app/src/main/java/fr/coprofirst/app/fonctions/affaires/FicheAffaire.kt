@@ -90,7 +90,7 @@ internal fun FicheAffaire(id: Int, ctx: ContexteFiche) {
             }
             BandeauAffaire(
                 affaire, ctx.conseil, ctx.service, ctx.lienSite(affaire.id), ctx.avis, recharger, moderation = moderation,
-                agenda = agendaOffert(affaire, ctx.session.installation.contrat),
+                agenda = agendaOffert(affaire),
             )
         }
         GestesHistorique(affaire, choix, ctx.service, ctx.avis, recharger)
