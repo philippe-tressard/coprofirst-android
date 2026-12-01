@@ -16,9 +16,8 @@ import fr.coprofirst.app.navigation.OngletsDuSite
  * Le juge, `scripts/test_descriptifs.py`, refuse un onglet porté non classé, un texte gardé que
  * le site a changé, une ligne qui ne sert plus et une lecture de la table brute ailleurs.
  *
- * ⚠️ Divergence déclarée : la Communauté affiche les descriptifs de ses quatre onglets, gardés
- * ci-dessous ; l'iOS n'en montre aucun, sa Communauté n'est pas sur le cadre à onglets. D'ici à
- * l'arbitrage (#420), ils restent : relus, ils ne promettent rien que l'écran n'offre.
+ * La Communauté affiche les descriptifs de ses quatre onglets, gardés ci-dessous, comme l'iOS
+ * depuis coprofirst-ios#480 (#420) : relus, ils ne promettent rien que l'écran n'offre.
  */
 object DescriptifsRelus {
     /** « page.onglet » → la raison de le taire : le geste que le texte promet reste au site. */
