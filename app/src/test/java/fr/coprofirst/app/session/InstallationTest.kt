@@ -114,6 +114,17 @@ class InstallationTest {
         assertTrue("le plancher ne sert plus le registre du Fil : lui remettre une porte et la règle locale", plancher >= VersionContrat(2, 17, 0))
     }
 
+    /** #431 : la porte de la TV du compte (coprofirst#3182) ne vit qu'au-dessus du plancher (#282). */
+    @Test
+    fun laPorteDesTelevisionsEstAuDessusDuPlancher() {
+        assertTrue(
+            "le plancher sert les TV : retirer VersionContrat.TELEVISIONS et la greffe de /televisions",
+            plancher < VersionContrat.TELEVISIONS,
+        )
+        assertTrue(servi(VersionContrat.TELEVISIONS.toString()).sert(VersionContrat.TELEVISIONS))
+        assertFalse(servi(VERSION_CONTRAT_PLANCHER).sert(VersionContrat.TELEVISIONS))
+    }
+
     /** #434 : la porte de la mesure par jeton (coprofirst#3195) ne vit qu'au-dessus du plancher (#282). */
     @Test
     fun laPorteDeLaMesureParJetonEstAuDessusDuPlancher() {

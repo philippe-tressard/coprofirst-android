@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+-->
+<!-- Profil › Mes TV (#431) : les mots de l'iOS (TextesTelevisions, coprofirst-ios#443), repris du site (MesTelevisions.svelte, v3.131.0). -->
+<resources>
+    <string name="televisions_section">Mes appareils</string>
+    <string name="televisions_titre">Mes TV</string>
+    <string name="televisions_aide">Votre Apple TV affiche vos alertes, le Fil et la Communauté, tels que vous les voyez dans CoproFirst. Elle ne peut rien modifier, et reste en service tant qu\'elle s\'allume au moins une fois par mois.</string>
+    <string name="televisions_appairer">Appairer une TV</string>
+    <string name="televisions_aide_code">Sur votre Apple TV, ouvrez l\'application CoproFirst : elle affiche un code de huit lettres, valable dix minutes. Saisissez-le ici.</string>
+    <string name="televisions_code">Code affiché par la TV</string>
+    <string name="televisions_nom">Nom de la TV</string>
+    <string name="televisions_nom_exemple">Salon</string>
+    <string name="televisions_mise_en_garde">Toute personne devant l\'écran verra ce que vous voyez. N\'appairez que la TV que vous avez sous les yeux : un code transmis par quelqu\'un d\'autre lui ouvrirait votre compte en lecture.</string>
+    <string name="televisions_vide">Aucune TV appairée pour le moment.</string>
+    <string name="televisions_retirer_titre">Retirer cette TV</string>
+    <string name="televisions_retiree">TV retirée</string>
+    <string name="televisions_appairee">« %1$s » est appairée : la TV reçoit son accès dans quelques secondes.</string>
+    <string name="televisions_appairee_le">appairée le %1$s</string>
+    <string name="televisions_retirer_message">« %1$s » cessera aussitôt d\'afficher vos alertes, le Fil et la Communauté. Pour la remettre en service, il faudra l\'appairer de nouveau.</string>
+    <string name="televisions_retirer_libelle">Retirer la TV %1$s</string>
+</resources>

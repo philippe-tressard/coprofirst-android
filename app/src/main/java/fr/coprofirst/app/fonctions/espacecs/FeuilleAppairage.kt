@@ -3,23 +3,13 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.perimetres.ArbreDesPerimetres
 import fr.coprofirst.app.commun.perimetres.ChoixPerimetres
@@ -53,22 +43,10 @@ internal fun FeuilleAppairage(service: ServiceEcransCS, perimetres: ServicePerim
         complete = saisie.complete,
     ) {
         Champ(R.string.ecrans_code, aide = R.string.ecrans_aide_code) {
-            OutlinedTextField(
-                saisie.code, { saisie = saisie.copy(code = it) },
-                Modifier.fillMaxWidth().testTag(ReperesEcrans.FEUILLE_CODE),
-                placeholder = { Text(stringResource(R.string.ecrans_code_exemple)) },
-                textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii),
-            )
+            ChampCodeCourt(saisie.code, { saisie = saisie.copy(code = it) }, ReperesEcrans.FEUILLE_CODE)
         }
         Champ(R.string.ecrans_nom) {
-            OutlinedTextField(
-                saisie.nom, { saisie = saisie.copy(nom = it) },
-                Modifier.fillMaxWidth().testTag(ReperesEcrans.FEUILLE_NOM),
-                placeholder = { Text(stringResource(R.string.ecrans_nom_exemple)) },
-                singleLine = true,
-            )
+            ChampNomAppareil(saisie.nom, { saisie = saisie.copy(nom = it) }, R.string.ecrans_nom_exemple, ReperesEcrans.FEUILLE_NOM)
         }
         if (arbre.noeuds.isNotEmpty()) {
             Champ(R.string.ecrans_perimetre, aide = R.string.ecrans_aide_perimetre) {

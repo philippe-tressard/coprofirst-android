@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.commun.Roles
 import fr.coprofirst.app.commun.amenerTag
+import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.lignesDuTexteEntier
 import fr.coprofirst.app.commun.toucherDescription
@@ -145,6 +146,19 @@ class ProfilInterfaceTest {
         ecran.attendreTexte("Bât. A, T3, 2ème")
         ecran.attendreTexte("Copropriétaire résident")
         ecran.attendreTexte("Conseil syndical")
+    }
+
+    /**
+     * #431 : « Mes appareils › Mes TV » ne paraît qu'à une installation qui sert la TV du compte
+     * (contrat 2.18.0) ; celle-ci ne dit pas son contrat : rien ne s'offre.
+     */
+    @Test
+    fun sansLeContratDesTVMesTVNeParaitPas() {
+        ecran.attendreTag("profil.theme")
+        assertTrue(
+            "Mes TV offert sans le contrat 2.18.0",
+            ecran.onAllNodes(hasTestTag(ReperesTelevisions.PROFIL), useUnmergedTree = true).fetchSemanticsNodes().isEmpty(),
+        )
     }
 
     /** Le thème de l'appareil se choisit au Profil ; la sortie y est, et se confirme. */

@@ -34,6 +34,9 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          */
         val PLANCHER: VersionContrat = requireNotNull(lire(VERSION_CONTRAT_PLANCHER))
 
+        /** La TV du compte, appairée depuis le profil (coprofirst#3182, v3.131.0) : `/televisions` (#431). */
+        val TELEVISIONS = VersionContrat(2, 18, 0)
+
         /**
          * La mesure par jeton d'appareil (coprofirst#3195, #434) : `POST /telemetry/collect`
          * rattache le lot de la montre à son compte et y applique le refus du profil. En dessous,
