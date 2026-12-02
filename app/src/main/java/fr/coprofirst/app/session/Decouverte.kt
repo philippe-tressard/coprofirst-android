@@ -6,6 +6,8 @@ package fr.coprofirst.app.session
 import fr.coprofirst.api.routes.ConfigApi
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import okhttp3.Call
 
@@ -37,12 +39,19 @@ class Decouverte(
      * AUJOURD'HUI — sans quoi une porte qu'il a passée depuis resterait fermée (#451, comme
      * l'iOS, coprofirst-ios#512). Le reste (nom, logo, palette, pages) attend la découverte.
      * Un échec (réseau, refus, contrat sous le plancher) garde ce qui est connu.
+     *
+     * ⚠️ Divergence déclarée : l'iOS ouvre d'abord et relit en tâche de fond. Ici, la relecture
+     * passe entre la reprise et l'ouverture (`ParcoursEntree.ouvrirSessionGardee`), et la
+     * résidence s'ouvre déjà à jour. La raison : relue après, elle changerait de session sous
+     * les écrans déjà ouverts, et sa requête croiserait GET /auth/me. Le prix est une requête
+     * d'attente de plus à la reprise.
      */
     suspend fun relire(installation: Installation): Installation {
         val adresse = installation.adresse ?: return installation
         val servie = try {
             decouvrir(adresse)
         } catch (_: ErreurService) {
+            currentCoroutineContext().ensureActive() // `decouvrir` range aussi l'annulation en ErreurService
             return installation
         }
         return installation.copy(suspendue = servie.suspendue, versionContrat = servie.versionContrat)
