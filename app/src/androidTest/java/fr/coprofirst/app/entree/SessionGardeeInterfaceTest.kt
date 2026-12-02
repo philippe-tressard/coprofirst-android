@@ -46,6 +46,7 @@ class SessionGardeeInterfaceTest {
         val gardees = SessionsGardeesEnMemoire()
         val connues = passagePrecedent(gardees)
         serveur.repondre(200) // POST /auth/refresh
+        serveur.residence("Les Glycines") // GET /config, relu à la reprise (#451)
         serveur.repondre(404) // GET /auth/me : sans profil, la barre reste celle de tous
         val parcours = serveur.parcours(gardees = gardees, connues = connues)
         ecran.setContent { NavigationEntree(serveur.apparence(), parcours) }

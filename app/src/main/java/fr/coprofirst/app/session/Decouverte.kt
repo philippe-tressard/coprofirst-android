@@ -30,4 +30,21 @@ class Decouverte(
         }
         Installation.depuisConfig(adresse, cles)
     }
+
+    /**
+     * Une résidence retenue, rouverte sans repasser par la découverte (la biométrie) : GET
+     * /config relu, elle prend la suspension (R6) et le contrat que son serveur sert
+     * AUJOURD'HUI — sans quoi une porte qu'il a passée depuis resterait fermée (#451, comme
+     * l'iOS, coprofirst-ios#512). Le reste (nom, logo, palette, pages) attend la découverte.
+     * Un échec (réseau, refus, contrat sous le plancher) garde ce qui est connu.
+     */
+    suspend fun relire(installation: Installation): Installation {
+        val adresse = installation.adresse ?: return installation
+        val servie = try {
+            decouvrir(adresse)
+        } catch (_: ErreurService) {
+            return installation
+        }
+        return installation.copy(suspendue = servie.suspendue, versionContrat = servie.versionContrat)
+    }
 }

@@ -61,7 +61,8 @@ L'app suit les écrans et les choix de l'[app iOS](https://github.com/philippe-t
   votre empreinte ? » propose de garder la session sur l'appareil ; la feuille dit ce qui
   la protège vraiment (biométrie, verrouillage de l'appareil, ou rien). Au lancement
   suivant, l'écran de retour rouvre la dernière résidence par la biométrie, le mot de
-  passe à côté. Une session expirée se renouvelle d'elle-même (POST /auth/refresh, un
+  passe à côté ; elle s'ouvre avec la suspension et le contrat que son serveur sert ce
+  jour-là (GET /config relu, #451). Une session expirée se renouvelle d'elle-même (POST /auth/refresh, un
   seul à la fois par hôte) ; si le serveur refuse aussi le renouvellement, l'app quitte la
   résidence une fois et ouvre la connexion pré-remplie, « Votre session a expiré.
   Connectez-vous de nouveau. », la session gardée effacée. Se déconnecter ferme la session sur le serveur et efface la session
