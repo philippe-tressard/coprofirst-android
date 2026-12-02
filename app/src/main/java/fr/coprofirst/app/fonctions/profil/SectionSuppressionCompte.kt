@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -30,6 +31,7 @@ import fr.coprofirst.app.commun.Section
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.phrase
 import fr.coprofirst.app.commun.rememberEnvoi
+import fr.coprofirst.app.commun.texte.ReplisServis
 import fr.coprofirst.app.session.ErreurService
 
 /**
@@ -60,6 +62,8 @@ fun SectionSuppressionCompte(service: ServiceProfil) {
         val demande = lu?.demande
         when {
             erreur != null -> Note(stringResource(R.string.profil_suppression_illisible, erreur!!.phrase()))
+            // Un statut inconnu de l'app (#446) : la demande se dit, sans geste à offrir.
+            demande != null && demande.inconnue -> Note(demandeEnvoyee(demande) + " ${ReplisServis.ETAT}.", Modifier.testTag("profil.suppression.inconnue"))
             demande != null -> {
                 Note(demandeEnvoyee(demande))
                 LigneAction(stringResource(R.string.profil_retirer_demande), "profil.suppression.retirer", actif = !retrait.enCours) {

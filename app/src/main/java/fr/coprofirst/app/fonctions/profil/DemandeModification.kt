@@ -71,9 +71,12 @@ fun FeuilleDemandeModification(service: ServiceProfil, fermer: () -> Unit) {
         charge = true
     }
     FeuilleProfil(titre = stringResource(R.string.profil_titre_demande_modification), fermer = fermer) {
-        val attente = demandes.firstOrNull { it.statutDemande == StatutDemandeProfil.EN_ATTENTE }
+        val ouverte = demandeOuverte(demandes)
         when {
-            attente != null -> Section(stringResource(R.string.profil_demande_en_attente)) { Text(resume(attente)) }
+            // Un état que l'app ne connaît pas (#424) se dit sur la demande, comme l'iOS (#446).
+            ouverte != null -> Section(
+                if (ouverte.statutDemande == StatutDemandeProfil.EN_ATTENTE) stringResource(R.string.profil_demande_en_attente) else ReplisServis.ETAT,
+            ) { Text(resume(ouverte)) }
             charge -> FormulaireDemande(service, batiments) { lecture++ }
         }
         if (demandes.isNotEmpty()) Historique(demandes)
@@ -147,6 +150,17 @@ private fun Historique(demandes: List<DemandeModifRead>) {
         }
     }
 }
+
+/**
+ * La demande qui tient le formulaire fermé : celle en attente, sinon une demande d'un état que
+ * l'app ne connaît pas — seule une demande approuvée ou rejetée le rouvre (#446).
+ */
+internal fun demandeOuverte(demandes: List<DemandeModifRead>): DemandeModifRead? =
+    demandes.firstOrNull { it.statutDemande == StatutDemandeProfil.EN_ATTENTE }
+        ?: demandes.firstOrNull { it.statutDemande !in DEMANDES_CLOSES }
+
+/** Les états d'une demande close : seuls ils rouvrent le formulaire. */
+private val DEMANDES_CLOSES = setOf(StatutDemandeProfil.APPROUVEE, StatutDemandeProfil.REJETEE)
 
 /** Une lecture, ou rien si elle échoue. */
 private suspend fun <T> ouVide(lire: suspend () -> List<T>): List<T> = try {

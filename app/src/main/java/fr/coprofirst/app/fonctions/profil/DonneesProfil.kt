@@ -75,8 +75,12 @@ fun attenteMotDePasse(actuel: String, nouveau: String, confirmation: String): At
     else -> null
 }
 
-/** Ma demande de suppression ouverte (`DemandeSuppressionRead`, coprofirst#2699). */
-data class DemandeSuppressionCompte(val creeLe: Instant, val delaiJours: Int?)
+/**
+ * Ma demande de suppression ouverte (`DemandeSuppressionRead`, coprofirst#2699). `inconnue` : un
+ * statut que l'app ne connaît pas (#424), ni ouvert ni clos — il se dit « à voir sur le site »,
+ * sans geste offert, jamais comme aucune demande, qui rouvrirait le formulaire (#446).
+ */
+data class DemandeSuppressionCompte(val creeLe: Instant, val delaiJours: Int?, val inconnue: Boolean = false)
 
 /**
  * GET /auth/demande-suppression, comme l'iOS (`EtatSuppressionCompte`) : ma demande
@@ -90,12 +94,14 @@ data class EtatSuppressionCompte(
 ) {
     companion object {
         fun depuis(lu: EtatDemandeSuppression) = EtatSuppressionCompte(
-            demande = lu.demande?.takeIf { it.statut == StatutDemandeSuppression.OUVERTE }?.let(::demande),
+            demande = lu.demande?.takeIf { it.statut == StatutDemandeSuppression.OUVERTE || it.statut == StatutDemandeSuppression.UNKNOWN_DEFAULT_OPEN_API }
+                ?.let(::demande),
             delaiJours = lu.delaiAnnonceJours,
             consequences = lu.consequences,
         )
 
-        private fun demande(lu: DemandeSuppressionRead) = DemandeSuppressionCompte(lu.creeLe.toInstant(), lu.delaiAnnonceJours)
+        private fun demande(lu: DemandeSuppressionRead) =
+            DemandeSuppressionCompte(lu.creeLe.toInstant(), lu.delaiAnnonceJours, lu.statut == StatutDemandeSuppression.UNKNOWN_DEFAULT_OPEN_API)
     }
 }
 

@@ -55,6 +55,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="residence_nature_contrat">CONTRAT</string>
     <string name="residence_nature_intervention">INTERV.</string>
     <string name="residence_nature_affaire">AFF.</string>
+    <string name="residence_nature_autre">AUTRE</string>
 
     <!-- Carnet d'entretien -->
     <string name="carnet_aide">Ce que la copropriété a fait entretenir, réparer et contrôler. Il est constitué automatiquement à partir des contrats, des entretiens terminés et des affaires résolues du bâti, rangées sous l\'équipement que le conseil syndical désigne — rien n\'y est saisi à la main. Une question ou une nuisance n\'y figure pas.</string>

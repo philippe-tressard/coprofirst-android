@@ -184,6 +184,7 @@ strings_validations.xml.
     <string name="espacecs_annuaire_nom_syndic_absent">Nom du syndic non renseigné</string>
     <string name="espacecs_annuaire_nom_du_contrat">Vient du contrat de syndic — se change dans Prestataires →\u00A0Contrats.</string>
     <string name="espacecs_annuaire_nom_saisi">Aucun contrat désigné : cette saisie s\'affiche.</string>
+    <string name="espacecs_annuaire_nom_source_inconnue">Origine du nom à voir sur le site : il ne se change pas ici.</string>
     <string name="espacecs_annuaire_adresse">Adresse</string>
     <string name="espacecs_annuaire_adresse_indication">ex. 12 rue des Lilas, 75015 Paris</string>
     <string name="espacecs_annuaire_site_web">Espace client (site web)</string>
