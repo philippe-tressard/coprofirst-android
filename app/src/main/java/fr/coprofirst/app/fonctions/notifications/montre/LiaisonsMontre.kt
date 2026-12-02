@@ -27,7 +27,8 @@ import fr.coprofirst.app.session.SessionOuverte
  *
  * La liaison dit aussi si la montre peut envoyer ses pages vues (#434, comme l'iPhone) : oui
  * seulement si l'installation honore le jeton à la mesure (coprofirst#3195, contrat 2.19.0, au
- * plancher depuis #447 : `Installation.sertLePlancher`) ET que le compte ne l'a pas refusée ; un choix illisible vaut non.
+ * plancher depuis #447 : `Installation.sertLePlancher`) ET que le compte ne l'a pas refusée ;
+ * un choix illisible vaut non.
  */
 class LiaisonsMontre(
     fabriqueCanal: () -> CanalMontre,
