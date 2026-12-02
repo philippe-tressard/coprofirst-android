@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.AttachFile
@@ -65,14 +66,21 @@ enum class Nature(val icone: ImageVector, @param:StringRes val abrege: Int) {
     Contrat(Icons.Outlined.Description, R.string.residence_nature_contrat),
     Intervention(Icons.Outlined.Build, R.string.residence_nature_intervention),
     Affaire(Icons.Outlined.Construction, R.string.residence_nature_affaire),
+
+    /** Une origine servie que l'app ne connaît pas encore (#446) : ni affaire ni contrat, rien d'affirmé. */
+    Autre(Icons.AutoMirrored.Outlined.Article, R.string.residence_nature_autre),
     ;
 
     companion object {
-        /** Où mène une entrée du carnet (`ORIGINES` du site). */
+        /**
+         * Où mène une entrée du carnet (`ORIGINES` du site). Une origine que l'app ne connaît pas
+         * (#424) n'est pas rangée en affaire : « AUTRE », et son lien s'ouvre sur le site (#446).
+         */
         fun duCarnet(origine: String) = when (origine) {
             "contrat" -> Contrat
             "intervention" -> Intervention
-            else -> Affaire
+            "affaire" -> Affaire
+            else -> Autre
         }
     }
 }

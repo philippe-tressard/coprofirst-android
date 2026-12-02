@@ -13,6 +13,7 @@ import fr.coprofirst.app.commun.GestesParElement
 import fr.coprofirst.app.commun.PhraseAvis
 import fr.coprofirst.app.commun.Roles
 import fr.coprofirst.app.commun.gestesParElement
+import fr.coprofirst.app.commun.texte.ReplisServis
 import fr.coprofirst.app.session.ErreurService
 
 /**
@@ -137,6 +138,9 @@ object TextesRoles {
 
     /** Le libellé du rôle, en entier (« Ajouter le rôle Administrateur »). */
     fun libelle(role: String): String = Roles.role(role).libelle
+
+    /** Un rôle dont le geste servi est inconnu de l'app (#446) : « Opérateur : À voir sur le site ». */
+    fun gesteInconnu(role: String): String = "${libelle(role)} : ${ReplisServis.VALEUR}"
 
     @StringRes
     fun action(offert: GesteDeRole): Int =

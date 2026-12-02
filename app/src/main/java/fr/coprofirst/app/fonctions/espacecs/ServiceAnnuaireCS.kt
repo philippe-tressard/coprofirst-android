@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.espacecs
 
 import fr.coprofirst.api.modeles.CompositionCSIn
+import fr.coprofirst.api.modeles.InfoSyndicAdmin
 import fr.coprofirst.api.modeles.MembreCSIn
 import fr.coprofirst.api.modeles.MembreConseilAdmin
 import fr.coprofirst.api.modeles.MembreSyndicAdmin
@@ -52,9 +53,7 @@ class ServiceAnnuaireCSApi(private val session: SessionOuverte) : ServiceAnnuair
     }
 
     override suspend fun syndic() = session.appeler { b, c ->
-        AdminApi(b, c).getAdminAnnuaireSyndic().let {
-            SyndicCS(it.nomSyndic.nonVide(), it.nomSyndicSource.value, it.adresse.nonVide(), it.siteWeb, it.membres.map { m -> m.lu() })
-        }
+        AdminApi(b, c).getAdminAnnuaireSyndic().lu()
     }
 
     override suspend fun enregistrer(syndic: SyndicCS) = session.appeler { b, c ->
@@ -124,6 +123,12 @@ data class SyndicCS(
     /** Le nom vient du contrat de syndic : il ne se saisit pas ici (`utils/syndic.py`). */
     val nomDuContrat: Boolean get() = nomSyndicSource == "contrat"
 
+    /**
+     * Le nom se saisit ici : la source dit une saisie, ou aucun contrat. Une source que l'app
+     * ne connaît pas (#424) n'est pas prise pour une saisie : le champ reste fermé (#446).
+     */
+    val nomSaisissable: Boolean get() = nomSyndicSource == null || nomSyndicSource in setOf("saisie", "aucune")
+
     /** Désigne l'interlocuteur principal — un seul (`designer`). */
     fun avecPrincipal(rang: Int?) = copy(membres = membres.mapIndexed { i, m -> m.copy(estPrincipal = i == rang) })
 
@@ -188,6 +193,10 @@ object AnnuaireCS {
 }
 
 private fun String?.nonVide(): String? = this?.trim()?.takeIf { it.isNotEmpty() }
+
+/** Le syndic lu (GET /admin/annuaire/syndic). */
+internal fun InfoSyndicAdmin.lu() =
+    SyndicCS(nomSyndic.nonVide(), nomSyndicSource.value, adresse.nonVide(), siteWeb, membres.map { m -> m.lu() })
 
 internal fun MembreConseilAdmin.lu() = MembreConseil(
     id, genre.nonVide(), prenom, nom, batimentId, batimentNom.nonVide(), etage, etageLibelle.nonVide(), estGestionnaireSite,

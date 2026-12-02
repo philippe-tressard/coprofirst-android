@@ -27,10 +27,12 @@ import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.Chiffre
 import fr.coprofirst.app.commun.EtatVide
 import fr.coprofirst.app.commun.Libelle
+import fr.coprofirst.app.commun.LibelleTeinte
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.RangeeDeChiffres
 import fr.coprofirst.app.commun.TitreDeBloc
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.texte.ReplisServis
 import fr.coprofirst.app.commun.texte.Separateur
 
 /**
@@ -177,6 +179,8 @@ private fun EtatDiagnostic(diagnostic: DiagnosticAEcheanceLu, annee: Int) {
         diagnostic.permanent -> PastilleTeinte(stringResource(R.string.espacecs_renouvellements_permanent_badge), "badge-green", compacte = true)
         diagnostic.urgence == "depasse" -> PastilleTeinte(stringResource(R.string.espacecs_renouvellements_depasse), "badge-red", compacte = true)
         diagnostic.urgence == "annee" -> PastilleTeinte(stringResource(R.string.espacecs_renouvellements_a_faire_en, annee.toString()), "badge-orange", compacte = true)
+        // Une urgence que l'app ne connaît pas (#424) ne prend pas le bleu de `futur` (#446).
+        !diagnostic.urgenceConnue -> PastilleTeinte(LibelleTeinte.brut(ReplisServis.ETAT), compacte = true)
         diagnostic.prochaineEcheance != null -> PastilleTeinte(diagnostic.prochaineEcheance.take(4), "badge-blue", compacte = true)
     }
 }

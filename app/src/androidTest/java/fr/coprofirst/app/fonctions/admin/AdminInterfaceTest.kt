@@ -45,6 +45,7 @@ import fr.coprofirst.app.fonctions.profil.AccesSimules
 import java.time.Instant
 import java.util.concurrent.CopyOnWriteArrayList
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -172,6 +173,17 @@ class AdminInterfaceTest {
         ecran.waitUntil(DELAI_MS) { service.lectures.contains("role-11-conseil_syndical") }
     }
 
+    /** Un geste de rôle que l'app ne connaît pas se dit, sans bouton (#446). */
+    @Test
+    fun unGesteInconnuSeDitSansSOffrir() {
+        ouvrir(administrateur)
+        ecran.onNodeWithTag(ReperesOnglets.onglet("utilisateurs")).toucher()
+        ecran.waitUntil(DELAI_MS) { service.lectures.contains("utilisateurs") }
+        ecran.onNodeWithTag(ReperesAdmin.utilisateur(12)).toucher()
+        ecran.onNodeWithTag(ReperesAdmin.roleInconnu("operateur")).performScrollTo().assertIsDisplayed()
+        assertFalse(existe(ReperesAdmin.role("operateur")))
+    }
+
     @Test
     fun lesDemandesDeProfilSeTraitent() {
         ouvrir(administrateur)
@@ -266,7 +278,7 @@ class AdminInterfaceTest {
                 UtilisateurAdmin(
                     12, "Dominique", "Fictif", "dominique@exemple.test", "locataire", listOf("résident"),
                     actif = true, emailVerifie = true, aDesLots = true, gestesRoles = listOf(GesteDeRole("conseil_syndical", GesteRole.Ajouter)),
-                    nomServi = "Dominique FICTIF",
+                    gestesInconnus = listOf("operateur"), nomServi = "Dominique FICTIF",
                 ),
             )
         }

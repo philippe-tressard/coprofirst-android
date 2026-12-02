@@ -102,6 +102,9 @@ object ReperesAdmin {
     const val FICHE_CONFIRMER = "admin.fiche.confirmer"
     const val FICHE_EXPLOITANT = "admin.fiche.operateur-exploitant"
     fun role(role: String) = "admin.fiche.role.$role"
+
+    /** Un rôle au geste servi inconnu de l'app (#446), comme l'iOS. */
+    fun roleInconnu(role: String) = "admin.fiche.role.$role.inconnu"
     fun demande(id: Int) = "admin.demande.$id"
     const val DEMANDE_MOTIF = "admin.demande.motif"
     const val DEMANDE_REJETER = "admin.demande.rejeter"

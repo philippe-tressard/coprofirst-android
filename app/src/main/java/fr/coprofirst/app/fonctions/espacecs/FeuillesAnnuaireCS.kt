@@ -153,9 +153,15 @@ internal fun FeuilleEnteteSyndic(syndic: SyndicCS, fermer: () -> Unit, enregistr
     FeuilleAnnuaire(stringResource(R.string.annuaire_syndic), ReperesEspaceCS.FEUILLE_ENTETE_SYNDIC, fermer, envoyer = {
         enregistrer(syndic.avecPrincipal(principal).copy(nomSyndic = nom.trim(), adresse = adresse.trim(), siteWeb = site.trim().ifEmpty { null }))
     }) {
-        Champ(nom, { nom = it }, R.string.espacecs_annuaire_nom_syndic, R.string.espacecs_annuaire_nom_syndic_indication, actif = !syndic.nomDuContrat)
+        Champ(nom, { nom = it }, R.string.espacecs_annuaire_nom_syndic, R.string.espacecs_annuaire_nom_syndic_indication, actif = syndic.nomSaisissable)
         Text(
-            stringResource(if (syndic.nomDuContrat) R.string.espacecs_annuaire_nom_du_contrat else R.string.espacecs_annuaire_nom_saisi),
+            stringResource(
+                when {
+                    syndic.nomDuContrat -> R.string.espacecs_annuaire_nom_du_contrat
+                    syndic.nomSaisissable -> R.string.espacecs_annuaire_nom_saisi
+                    else -> R.string.espacecs_annuaire_nom_source_inconnue
+                },
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = LocalCouleurs.current.textMuted,
         )
