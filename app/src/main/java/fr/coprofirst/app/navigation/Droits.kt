@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.navigation
 
+import fr.coprofirst.api.modeles.StatutUtilisateur
 import fr.coprofirst.api.modeles.UserRead
 
 /** Un onglet d'une page du site (`OngletsDuSite`, générée). */
@@ -34,6 +35,12 @@ data class DroitsOnglet(
     val accesMenu: Set<String> = setOf(PagesOuvertes.TOUS),
     /** Le compte lui-même (`id` de GET /auth/me) : on ne signale ni ne masque ce qu'on a écrit (#282). */
     val compte: Int? = null,
+    /**
+     * Un statut servi que l'app ne connaît pas (#424) : il ne se lit pas « ni locataire ni
+     * gestionnaire » — les onglets réservés à ceux-là restent fermés, le serveur tranche (#446).
+     * Rien d'autre ne s'en déduit : il n'est pas lu comme locataire ni comme gestionnaire.
+     */
+    val statutInconnu: Boolean = false,
 ) {
     companion object {
         /** Depuis le compte servi par GET /auth/me : `roles` (ou `role` seul), `statut`, `est_moderateur`, `acces_menu`. */
@@ -62,6 +69,7 @@ data class DroitsOnglet(
                 gestionnaire = s in OngletsDuSite.statutsGestionnaire,
                 cs = estModerateur == true,
                 accesMenu = accesMenu,
+                statutInconnu = s.isNotEmpty() && StatutUtilisateur.entries.none { it != StatutUtilisateur.UNKNOWN_DEFAULT_OPEN_API && it.value == s },
             )
         }
     }
@@ -96,7 +104,7 @@ fun OngletsDuSite.ouverts(page: String, droits: DroitsOnglet): List<OngletDuSite
 private fun admise(reserve: ReserveOnglet?, droits: DroitsOnglet): Boolean = when (reserve) {
     null -> true
     ReserveOnglet.ProprioOuCS -> droits.proprioOuCS
-    ReserveOnglet.NonLocataire -> !droits.locataire
+    ReserveOnglet.NonLocataire -> !droits.locataire && !droits.statutInconnu
     ReserveOnglet.Operateur -> droits.operateur
-    ReserveOnglet.NonGestionnaire -> !droits.gestionnaire
+    ReserveOnglet.NonGestionnaire -> !droits.gestionnaire && !droits.statutInconnu
 }

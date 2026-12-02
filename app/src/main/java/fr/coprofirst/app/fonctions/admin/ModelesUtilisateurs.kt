@@ -32,6 +32,8 @@ data class UtilisateurAdmin(
     val ban: BanCommunaute = BanCommunaute(),
     /** Les gestes de rôle SERVIS (`gestes_roles`) : l'app ne recompose pas la règle. */
     val gestesRoles: List<GesteDeRole> = emptyList(),
+    /** Les rôles dont le geste servi est inconnu de l'app (#446) : dits « à voir sur le site ». */
+    val gestesInconnus: List<String> = emptyList(),
     /** Averti de sa suppression pour inactivité ; s'efface à la reconnexion. */
     val purgeAvertieLe: Instant? = null,
     val derniereConnexion: Instant? = null,
@@ -45,10 +47,12 @@ data class UtilisateurAdmin(
     /**
      * « Opérateur désigné par l'exploitant » (`GestesRolesCompte.svelte`) : ce que l'écran
      * DIT, pas ce qu'il offre — sur une instance commune, un compte actif qui porte le rôle
-     * et dont le serveur n'offre aucun geste d'opérateur.
+     * et dont le serveur n'offre aucun geste d'opérateur. Un geste servi que l'app ne connaît
+     * pas est un geste : il ne le fait pas dire (#446).
      */
     fun operateurDesigneParLExploitant(instanceCommune: Boolean): Boolean =
-        instanceCommune && actif && ROLE_OPERATEUR in roles && gestesRoles.none { it.role == ROLE_OPERATEUR }
+        instanceCommune && actif && ROLE_OPERATEUR in roles && gestesRoles.none { it.role == ROLE_OPERATEUR } &&
+            ROLE_OPERATEUR !in gestesInconnus
 
     companion object {
         const val ROLE_ADMIN = "admin"
@@ -151,6 +155,7 @@ internal fun UtilisateurAdminRead.lu(): UtilisateurAdmin {
         etiquettes = mapOf("loti" to etiquettes.loti, "tc" to etiquettes.tc, "vigik" to etiquettes.vigik, "bail" to etiquettes.bail),
         ban = BanCommunaute(communauteInterdit ?: false, communauteBanJusquAu?.toInstant(), communauteBanni ?: false),
         gestesRoles = gestesRoles.servis(),
+        gestesInconnus = gestesRoles.inconnus(),
         purgeAvertieLe = purgeAvertieLe?.toInstant(),
         derniereConnexion = derniereConnexion?.toInstant(),
         creeLe = creeLe.toInstant(),
@@ -161,18 +166,29 @@ internal fun UtilisateurAdminRead.lu(): UtilisateurAdmin {
 /** L'état que rend un geste sur la communauté (`UserRead`). */
 internal fun UserRead.ban() = BanCommunaute(communauteInterdit ?: false, communauteBanJusquAu?.toInstant(), communauteBanni ?: false)
 
-/** Les gestes servis, dans l'ordre du site (`GestesRolesCompte.svelte`) ; un rôle sans geste n'offre rien. */
-internal fun GestesRoles.servis(): List<GesteDeRole> = listOfNotNull(
+/** Chaque rôle et son geste servi, dans l'ordre du site (`GestesRolesCompte.svelte`) ; un rôle sans geste n'y est pas. */
+private fun GestesRoles.parRole(): List<Pair<String, String>> = listOfNotNull(
     conseilSyndical?.value?.let { UtilisateurAdmin.ROLE_CONSEIL to it },
     admin?.value?.let { UtilisateurAdmin.ROLE_ADMIN to it },
     operateur?.value?.let { UtilisateurAdmin.ROLE_OPERATEUR to it },
-).mapNotNull { (role, geste) ->
-    when (geste) {
-        "ajouter" -> GesteDeRole(role, GesteRole.Ajouter)
-        "retirer" -> GesteDeRole(role, GesteRole.Retirer)
-        else -> null
-    }
+)
+
+private fun geste(code: String): GesteRole? = when (code) {
+    "ajouter" -> GesteRole.Ajouter
+    "retirer" -> GesteRole.Retirer
+    else -> null
 }
+
+/** Les gestes servis que l'app sait offrir. */
+internal fun GestesRoles.servis(): List<GesteDeRole> =
+    parRole().mapNotNull { (role, code) -> geste(code)?.let { GesteDeRole(role, it) } }
+
+/**
+ * Les rôles dont le geste servi est INCONNU de l'app (une installation plus récente, #424) :
+ * rien à offrir, mais le rôle n'est pas « sans geste » — sinon la fiche dirait à tort
+ * l'opérateur « désigné par l'exploitant » (#446).
+ */
+internal fun GestesRoles.inconnus(): List<String> = parRole().filter { (_, code) -> geste(code) == null }.map { it.first }
 
 /** Une demande de modification de profil en attente, et ce que la liste y ajoute (le demandeur, son statut et son bâtiment actuels). */
 data class DemandeProfil(

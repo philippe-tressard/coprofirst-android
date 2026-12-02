@@ -197,7 +197,7 @@ private fun GestesDuCompte(
         }
     }
     val parExploitant = compte.operateurDesigneParLExploitant(etat.lecteur.instanceCommune)
-    if (compte.gestesRoles.isNotEmpty() || parExploitant) {
+    if (compte.gestesRoles.isNotEmpty() || compte.gestesInconnus.isNotEmpty() || parExploitant) {
         Section(stringResource(R.string.admin_fiche_roles)) {
             compte.gestesRoles.forEach { offert ->
                 val dit = stringResource(TextesRoles.action(offert), TextesRoles.libelle(offert.role))
@@ -209,6 +209,15 @@ private fun GestesDuCompte(
                     actif,
                     dit,
                 ) { roleAConfirmer = offert }
+            }
+            // Un geste que l'app ne connaît pas (#424) est dit, rien n'est offert (#446).
+            compte.gestesInconnus.forEach { role ->
+                Text(
+                    TextesRoles.gesteInconnu(role),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = couleurs.textMuted,
+                    modifier = Modifier.testTag(ReperesAdmin.roleInconnu(role)),
+                )
             }
             if (parExploitant) {
                 Text(

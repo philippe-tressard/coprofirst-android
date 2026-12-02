@@ -9,6 +9,7 @@ import fr.coprofirst.api.modeles.BailLocataireOut
 import fr.coprofirst.api.modeles.BailOut
 import fr.coprofirst.api.modeles.LotRead
 import fr.coprofirst.api.modeles.ObjetOut
+import fr.coprofirst.api.modeles.StatutBail
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 
@@ -90,8 +91,13 @@ data class Bail(
     /** `locataire_nom_affiche` servi. */
     val locataireNomServi: String? = null,
 ) {
-    /** `bailEnCours`, `front/src/lib/bail.ts`. */
-    val enCours: Boolean get() = statut == "actif" || statut == "en_cours_sortie"
+    /**
+     * `bailEnCours`, `front/src/lib/bail.ts`. Un statut que l'app ne connaît pas (#424) reste avec
+     * les baux en cours : il ne sort ni des lots loués ni de la vue par locataire (#446).
+     */
+    val enCours: Boolean
+        get() = statut == "actif" || statut == "en_cours_sortie" ||
+            StatutBail.entries.none { it != StatutBail.UNKNOWN_DEFAULT_OPEN_API && it.value == statut }
     val termine: Boolean get() = statut == "termine"
     val nomLocataire: String get() = FormatsDuSite.nomServi(locataireNomServi)
 

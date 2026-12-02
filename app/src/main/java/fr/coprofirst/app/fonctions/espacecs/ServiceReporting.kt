@@ -150,7 +150,10 @@ data class DiagnosticAEcheanceLu(
     val permanent: Boolean = false,
     /** `depasse`, `annee` ou `futur`, tel que servi ; `null` sans échéance connue. */
     val urgence: String? = null,
-)
+) {
+    /** L'urgence est absente ou de celles que l'app connaît ; sinon elle se dit « à voir sur le site », sans la teinte d'une autre (#446). */
+    val urgenceConnue: Boolean get() = urgence == null || urgence in setOf("depasse", "annee", "futur")
+}
 
 internal fun SuiviAffairesRead.lu() = SuiviAffaires(
     total, anciennes, delaiJours, fusionnees ?: 0, parCategorie.map { it.lu() }, parBatiment.map { it.lu() },
