@@ -11,6 +11,7 @@ import fr.coprofirst.api.modeles.DiagnosticAEcheance
 import fr.coprofirst.api.modeles.EntreeCarnetLue
 import fr.coprofirst.api.modeles.EtatDemandeSuppression
 import fr.coprofirst.api.modeles.InfoSyndicAdmin
+import fr.coprofirst.api.modeles.ReleveRenouvellements
 import fr.coprofirst.api.modeles.StatutUtilisateur
 import fr.coprofirst.api.modeles.UtilisateurAdminRead
 import fr.coprofirst.app.commun.Roles
@@ -22,6 +23,7 @@ import fr.coprofirst.app.fonctions.admin.GesteRole
 import fr.coprofirst.app.fonctions.admin.ListeUtilisateurs
 import fr.coprofirst.app.fonctions.admin.TextesRoles
 import fr.coprofirst.app.fonctions.admin.lu
+import fr.coprofirst.app.fonctions.espacecs.Renouvellements
 import fr.coprofirst.app.fonctions.espacecs.SyndicCS
 import fr.coprofirst.app.fonctions.espacecs.lu
 import fr.coprofirst.app.fonctions.monlot.lu
@@ -119,6 +121,41 @@ class ValeursInconnuesTest {
         assertTrue(diagnostic("annee").urgenceConnue)
         assertTrue(diagnostic(null).urgenceConnue)
         assertFalse(diagnostic("imminent").urgenceConnue)
+    }
+
+    private fun releve(urgence: String?): Renouvellements {
+        val contrats = listOf(true, false).flatMap { dansLAnnee -> listOf("\"2028-03-31\"", "null").map { dansLAnnee to it } }
+            .mapIndexed { id, (dansLAnnee, dateFin) ->
+                """{"id": $id, "copropriete_id": 1, "prestataire_id": 1, "type_equipement": "ascenseur", "libelle": "Contrat",
+                   "date_debut": "2024-01-01", "actif": true, "prestataire_nom": "Prestataire", "date_fin": $dateFin,
+                   "urgence_echeance": ${urgence?.let { "\"$it\"" } ?: "null"}, "echeance_dans_l_annee": $dansLAnnee}"""
+            }
+        return lire(
+            ReleveRenouvellements.serializer(),
+            """{"annee": 2026, "preavis_mois": 3, "compteurs": {"contrats_en_preavis": 0, "echeances_contrats_annee": 0,
+               "audits_a_planifier": 0}, "contrats": [${contrats.joinToString()}], "diagnostics": []}""",
+        ).lu()
+    }
+
+    /**
+     * Renouvellements (#448, pendant de coprofirst-ios#511) : aucun contrat servi ne disparaît du
+     * relevé — dans l'année ou non, avec ou sans date de fin, quelle que soit son urgence ; ce que
+     * les trois listes du site ne rangent pas va dans « Autres échéances ».
+     */
+    @Test
+    fun renouvellementsAucunContratNeDisparait() {
+        for (urgence in listOf(null, "preavis", "annee", "futur", "imminent")) {
+            val r = releve(urgence)
+            val ranges = r.contratsDeLAnnee + r.contratsFuturs + r.contratsSansDate + r.contratsAutres
+            assertEquals("urgence ${urgence ?: "absente"}", r.contrats.map { it.id }.toSet(), ranges.map { it.id }.toSet())
+        }
+    }
+
+    /** Renouvellements : une urgence de contrat inconnue se dit « à voir sur le site », sans la teinte d'une autre. */
+    @Test
+    fun renouvellementsUneUrgenceInconnueDeContratNEstPasTeintee() {
+        listOf(null, "preavis", "annee", "futur").forEach { assertTrue("$it", releve(it).contrats.all { c -> c.urgenceConnue }) }
+        assertFalse(releve("imminent").contrats.any { it.urgenceConnue })
     }
 
     private fun droits(statut: String?) =

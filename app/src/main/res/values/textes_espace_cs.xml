@@ -131,6 +131,8 @@ strings_validations.xml.
     <string name="espacecs_renouvellements_reconduit">♻ Reconduit</string>
     <string name="espacecs_renouvellements_dates_manquantes">Dates manquantes</string>
     <string name="espacecs_renouvellements_echeances_futures">Échéances futures</string>
+    <!-- Ce que les trois groupes du site ne rangent pas (#448, coprofirst-ios#511) : rien n'y affirme la date. -->
+    <string name="espacecs_renouvellements_autres_echeances">Autres échéances</string>
     <string name="espacecs_renouvellements_diagnostics_intro">Échéances issues de Résidence / Diagnostics et Contrôles Réglementaires, calculées depuis le dernier rapport + fréquence légale.</string>
     <string name="espacecs_renouvellements_aucun_diagnostic">Aucun diagnostic applicable</string>
     <string name="espacecs_renouvellements_aucun_diagnostic_detail">Tous les diagnostics sont non applicables.</string>

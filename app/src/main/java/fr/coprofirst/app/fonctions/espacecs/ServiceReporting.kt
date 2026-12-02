@@ -116,6 +116,17 @@ data class Renouvellements(
 
     val contratsSansDate: List<ContratAEcheance> get() = contrats.filter { it.urgence == null }
 
+    /**
+     * Ce que les trois listes ci-dessus ne rangent pas (#448, comme l'iOS, coprofirst-ios#511) :
+     * hors de l'année, une urgence qu'une installation plus récente a ajoutée, ou `futur` sans
+     * date de fin. Aucun contrat servi ne disparaît du relevé, et ce groupe n'affirme rien de sa date.
+     */
+    val contratsAutres: List<ContratAEcheance>
+        get() {
+            val ranges = (contratsDeLAnnee + contratsFuturs + contratsSansDate).map { it.id }.toSet()
+            return contrats.filterNot { it.id in ranges }
+        }
+
     /** Les diagnostics à échéance, rangés par l'année de leur échéance servie, dans l'ordre servi ; les permanents à part. */
     val diagnosticsParAnnee: List<Pair<String, List<DiagnosticAEcheanceLu>>>
         get() = diagnostics.filterNot { it.permanent }.groupBy { it.prochaineEcheance.orEmpty().take(4) }.toList()
@@ -138,7 +149,10 @@ data class ContratAEcheance(
     /** `preavis`, `annee`, `futur`… tel que le serveur la classe ; `null` : dates manquantes. */
     val urgence: String? = null,
     val reconduit: Boolean = false,
-)
+) {
+    /** L'urgence est absente ou de celles que l'app connaît ; sinon « à voir sur le site », neutre (#448). */
+    val urgenceConnue: Boolean get() = urgenceServieConnue(urgence, setOf("preavis", "annee", "futur"))
+}
 
 data class DiagnosticAEcheanceLu(
     val id: Int,
@@ -152,8 +166,14 @@ data class DiagnosticAEcheanceLu(
     val urgence: String? = null,
 ) {
     /** L'urgence est absente ou de celles que l'app connaît ; sinon elle se dit « à voir sur le site », sans la teinte d'une autre (#446). */
-    val urgenceConnue: Boolean get() = urgence == null || urgence in setOf("depasse", "annee", "futur")
+    val urgenceConnue: Boolean get() = urgenceServieConnue(urgence, setOf("depasse", "annee", "futur"))
 }
+
+/**
+ * Une urgence servie (`urgence_echeance`, chaîne libre du contrat) est absente ou parmi celles
+ * que l'app connaît : le même jugement pour un contrat et un diagnostic, écrit une fois.
+ */
+private fun urgenceServieConnue(urgence: String?, connues: Set<String>) = urgence == null || urgence in connues
 
 internal fun SuiviAffairesRead.lu() = SuiviAffaires(
     total, anciennes, delaiJours, fusionnees ?: 0, parCategorie.map { it.lu() }, parBatiment.map { it.lu() },
