@@ -102,6 +102,7 @@ class ParcoursSessionRefuseeTest {
     private suspend fun TestScope.ouvrir(): ParcoursEntree {
         val parcours = lancer()
         repondre(200, "Set-Cookie" to "refresh_token=r2; Path=/; HttpOnly")
+        repondre(200) // GET /config, relu à la reprise (#451) : sans nom, la résidence connue reste
         parcours.ouvrirSessionGardee()
         advanceUntilIdle()
         assertEquals(EcranEntree.Espace, parcours.etat.value.ecran)
@@ -190,7 +191,7 @@ class ParcoursSessionRefuseeTest {
         repondre(401)
         parcours.lire()
         advanceUntilIdle()
-        assertEquals(listOf("ouverte https://connue.exemple.test", "fermée https://connue.exemple.test après 3"), prevenus)
+        assertEquals(listOf("ouverte https://connue.exemple.test", "fermée https://connue.exemple.test après 4"), prevenus) // la reprise, sa relecture (#451), la lecture, le refresh
     }
 
     /** #150 : à la déconnexion, les abonnés sont prévenus AVANT POST /auth/logout — leur retrait part authentifié. */

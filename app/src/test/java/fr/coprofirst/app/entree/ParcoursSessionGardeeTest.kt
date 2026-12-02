@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.entree
 
+import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.session.CoffreEnMemoire
 import fr.coprofirst.app.session.Connexion
 import fr.coprofirst.app.session.Decouverte
@@ -15,6 +16,7 @@ import fr.coprofirst.app.session.ProtectionSession
 import fr.coprofirst.app.session.SessionsGardeesEnMemoire
 import fr.coprofirst.app.session.SessionsParHote
 import fr.coprofirst.app.session.StockageResidences
+import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -51,6 +53,8 @@ class ParcoursSessionGardeeTest {
     private val gardees = SessionsGardeesEnMemoire(ProtectionSession.Biometrie)
     private val residence = Installation("https://connue.exemple.test", "Connue")
     private val hote = "connue.exemple.test"
+    /** Le contrat d'une résidence retenue avant que son serveur ne monte (#451) : plus ancien que le plancher. */
+    private val ancienne = VersionContrat(VersionContrat.PLANCHER.majeure - 1, 0, 0).toString()
 
     @Before
     fun preparer() {
@@ -91,14 +95,15 @@ class ParcoursSessionGardeeTest {
         val parcours = lancer()
         assertEquals(EcranEntree.Retour, parcours.etat.value.ecran)
         repondre(200, "{}", "Set-Cookie" to "refresh_token=r2; Path=/; HttpOnly")
+        repondre(200, """{"site_nom": "Connue"}""") // GET /config, relu à la reprise (#451)
         parcours.ouvrirDOffice()
         advanceUntilIdle()
         assertEquals(EcranEntree.Espace, parcours.etat.value.ecran)
         assertEquals(residence, parcours.etat.value.ouverte)
-        // Demandée d'office une seule fois.
+        // Demandée d'office une seule fois : une reprise, et sa relecture.
         parcours.ouvrirDOffice()
         advanceUntilIdle()
-        assertEquals(1, serveur.requestCount)
+        assertEquals(2, serveur.requestCount)
     }
 
     /**
@@ -111,16 +116,56 @@ class ParcoursSessionGardeeTest {
         gardees.garder(hote, "r1")
         val parcours = lancer()
         repondre(200, "{}", "Set-Cookie" to "refresh_token=r2; Path=/; HttpOnly")
+        repondre(200, """{"site_nom": "Connue"}""") // GET /config, relu à la reprise (#451)
         parcours.ouvrirDOffice()
         advanceUntilIdle()
         val premiere = parcours.etat.value.ouverture
         assertTrue("une ouverture, sans compte lu : la résidence le lira", premiere != null && premiere.compte == null)
         repondre(200, """{"site_nom": "Connue"}""")
         repondre(200, "{}", "Set-Cookie" to "refresh_token=r3; Path=/; HttpOnly")
+        repondre(200, """{"site_nom": "Connue"}""") // GET /config, relu à la reprise (#451)
         parcours.changerDeResidence(residence)
         advanceUntilIdle()
         assertEquals(EcranEntree.Espace, parcours.etat.value.ecran)
         assertTrue("une résidence neuve", parcours.etat.value.ouverture?.id != premiere?.id)
+    }
+
+    /**
+     * #451 (coprofirst-ios#512) : rouverte par la biométrie, la résidence ne repasse pas par la
+     * découverte ; GET /config se relit à la reprise, et elle s'ouvre avec la suspension et le
+     * contrat servis AUJOURD'HUI — gardés d'un lancement à l'autre. Le reste (le nom) attend la
+     * découverte. Sans cela, une porte que le serveur a passée depuis resterait fermée.
+     */
+    @Test
+    fun laRepriseRelitLaSuspensionEtLeContratServis() = test {
+        val gardee = residence.copy(versionContrat = ancienne)
+        connues.retenir(gardee)
+        gardees.garder(hote, "r1")
+        val parcours = lancer()
+        repondre(200, "{}", "Set-Cookie" to "refresh_token=r2; Path=/; HttpOnly")
+        repondre(200, """{"site_nom": "Autre nom", "version_contrat": "$VERSION_CONTRAT_PLANCHER", "installation_suspendue": "1"}""")
+        parcours.ouvrirDOffice()
+        advanceUntilIdle()
+        val servie = gardee.copy(versionContrat = VERSION_CONTRAT_PLANCHER, suspendue = true)
+        assertEquals(EcranEntree.Espace, parcours.etat.value.ecran)
+        assertEquals("le nom attend la découverte", servie, parcours.etat.value.ouverte)
+        assertEquals("gardée d'un lancement à l'autre", servie, InstallationsConnues(stockage, CoffreEnMemoire()).derniere)
+    }
+
+    /** #451 : une relecture en échec (ici, le serveur en 503) garde ce qui est connu. */
+    @Test
+    fun uneRelectureEnEchecGardeCeQuiEstConnu() = test {
+        val gardee = residence.copy(versionContrat = ancienne, suspendue = true)
+        connues.retenir(gardee)
+        gardees.garder(hote, "r1")
+        val parcours = lancer()
+        repondre(200, "{}", "Set-Cookie" to "refresh_token=r2; Path=/; HttpOnly")
+        repondre(503)
+        parcours.ouvrirDOffice()
+        advanceUntilIdle()
+        assertEquals(EcranEntree.Espace, parcours.etat.value.ecran)
+        assertEquals(gardee, parcours.etat.value.ouverte)
+        assertEquals(gardee, connues.derniere)
     }
 
     @Test

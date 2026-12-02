@@ -212,8 +212,9 @@ class ParcoursEntree(
         viewModelScope.launch {
             try {
                 connexion.reprendre(installation, deverrouillage)
-                connues.retenir(installation)
-                _etat.update { it.ouvrir(installation).copy(repriseEnCours = false) }
+                val servie = decouverte.relire(installation) // sa suspension et son contrat d'aujourd'hui (#451)
+                connues.retenir(servie)
+                _etat.update { it.ouvrir(servie).copy(repriseEnCours = false) }
             } catch (_: RepriseAnnulee) {
                 // Une annulation ne se commente pas : la session reste gardée.
                 _etat.update { it.copy(repriseEnCours = false) }
