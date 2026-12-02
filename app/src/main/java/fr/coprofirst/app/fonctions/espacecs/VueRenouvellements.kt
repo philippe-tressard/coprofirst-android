@@ -76,6 +76,7 @@ private fun SectionContrats(releve: Renouvellements) {
         releve.contratsDeLAnnee.forEach { LigneContrat(it, dansLAnnee = true) }
         Groupe(R.string.espacecs_renouvellements_echeances_futures, releve.contratsFuturs)
         Groupe(R.string.espacecs_renouvellements_dates_manquantes, releve.contratsSansDate)
+        Groupe(R.string.espacecs_renouvellements_autres_echeances, releve.contratsAutres)
     }
 }
 
@@ -99,7 +100,10 @@ private fun LigneContrat(contrat: ContratAEcheance, dansLAnnee: Boolean) {
             val numero = contrat.numeroContrat?.let { stringResource(R.string.espacecs_renouvellements_numero, it) }
             Text(listOfNotNull(contrat.prestataireNom, numero, note).joinToString(Separateur.point), style = MaterialTheme.typography.bodyMedium, color = c.textMuted)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (dansLAnnee && contrat.urgence == "preavis") {
+                if (!contrat.urgenceConnue) {
+                    // Une urgence que l'app ne connaît pas (#448) ne prend la teinte d'aucune autre.
+                    PastilleTeinte(LibelleTeinte.brut(ReplisServis.ETAT))
+                } else if (dansLAnnee && contrat.urgence == "preavis") {
                     PastilleTeinte(stringResource(R.string.espacecs_renouvellements_preavis_en_cours), "badge-orange")
                 } else if (dansLAnnee) {
                     PastilleTeinte(stringResource(R.string.espacecs_renouvellements_actif), "badge-blue")
