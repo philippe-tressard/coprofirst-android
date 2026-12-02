@@ -30,21 +30,10 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * version (une constante ici, lue par `Installation.sert`) ne vit qu'au-dessus de lui :
          * le plancher qui l'atteint la rend morte, on la retire. La modération (2.9.0) et le
          * relais des push (2.10.0) y sont depuis v3.121.2 (#311) : `Installation.sertLePlancher` ;
-         * l'agenda d'une affaire (2.15.0) et le registre du Fil (2.17.0), depuis v3.130.1 (#409).
+         * l'agenda d'une affaire (2.15.0) et le registre du Fil (2.17.0), depuis v3.130.1 (#409) ;
+         * la TV du compte (2.18.0, #431) et la mesure par jeton de la montre (2.19.0, #434), depuis
+         * v3.133.8 (#447). Aucune porte ne reste.
          */
         val PLANCHER: VersionContrat = requireNotNull(lire(VERSION_CONTRAT_PLANCHER))
-
-        /** La TV du compte, appairée depuis le profil (coprofirst#3182, v3.131.0) : `/televisions` (#431). */
-        val TELEVISIONS = VersionContrat(2, 18, 0)
-
-        /**
-         * La mesure par jeton d'appareil (coprofirst#3195, #434) : `POST /telemetry/collect`
-         * rattache le lot de la montre à son compte et y applique le refus du profil. En dessous,
-         * le serveur ignore le jeton et compterait la montre en ANONYME, refus compris : la montre
-         * n'envoie rien (`MessageLiaison.Liaison.mesure`). Le contrat 2.19.0 inventorie
-         * l'admission de `JetonAppareil` sur la collecte (coprofirst#3196), comme la porte de
-         * l'iOS ; tant qu'aucune installation ne le sert, la porte reste FERMÉE.
-         */
-        val MESURE_PAR_JETON = VersionContrat(2, 19, 0)
     }
 }

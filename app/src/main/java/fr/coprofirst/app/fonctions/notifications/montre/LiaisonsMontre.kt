@@ -9,7 +9,6 @@ import fr.coprofirst.app.commun.ReglagesPreferences
 import fr.coprofirst.app.session.AbonneSession
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 
 /**
  * La liaison du téléphone à la montre Wear OS (#207, lot 2b), comme l'iPhone relie
@@ -27,8 +26,8 @@ import fr.coprofirst.app.session.VersionContrat
  * jeton : il ne fait que passer.
  *
  * La liaison dit aussi si la montre peut envoyer ses pages vues (#434, comme l'iPhone) : oui
- * seulement si l'installation honore le jeton à la mesure (`VersionContrat.MESURE_PAR_JETON`,
- * coprofirst#3195) ET que le compte ne l'a pas refusée ; un choix illisible vaut non.
+ * seulement si l'installation honore le jeton à la mesure (coprofirst#3195, contrat 2.19.0, au
+ * plancher depuis #447 : `Installation.sertLePlancher`) ET que le compte ne l'a pas refusée ; un choix illisible vaut non.
  */
 class LiaisonsMontre(
     fabriqueCanal: () -> CanalMontre,
@@ -50,7 +49,8 @@ class LiaisonsMontre(
     }
 
     /**
-     * La montre peut-elle mesurer ? Le choix du compte ne se lit qu'au-dessus de la porte.
+     * La montre peut-elle mesurer ? Le choix du compte ne se lit qu'à une installation qui dit
+     * servir le plancher : un contrat absent ou illisible ne mesure pas.
      *
      * ⚠️ Divergence déclarée : l'iPhone transmet sa liaison avant d'avoir lu le compte, et y
      * permet la mesure tant qu'aucun refus n'est CONNU. Ici, la liaison lit elle-même le choix
@@ -59,7 +59,7 @@ class LiaisonsMontre(
      * est mesuré de même sur les deux montres.
      */
     private suspend fun mesurePermise(session: SessionOuverte): Boolean {
-        if (!session.installation.sert(VersionContrat.MESURE_PAR_JETON)) return false
+        if (!session.installation.sertLePlancher) return false
         return try {
             service.refusMesure(session) == false
         } catch (_: ErreurService) {

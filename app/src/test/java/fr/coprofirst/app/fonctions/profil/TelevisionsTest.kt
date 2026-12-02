@@ -3,12 +3,12 @@
 
 package fr.coprofirst.app.fonctions.profil
 
+import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
-import fr.coprofirst.app.session.VersionContrat
 import java.io.File
 import java.time.Instant
 import kotlinx.coroutines.Dispatchers
@@ -28,12 +28,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 
-/** Profil › Mes TV (#431) : ce qui part par le client généré (routes greffées, contrat 2.18.0), et la règle de la saisie. */
+/** Profil › Mes TV (#431) : ce qui part par le client généré (contrat 2.18.0, au plancher depuis #447), et la règle de la saisie. */
 class TelevisionsTest {
     private val serveur = MockWebServer().apply { start() }
     private val base = { _: AdresseInstallation -> serveur.url("/api").toString() }
     private val session = SessionOuverte(
-        Installation("https://residence.exemple.test", "Les Glycines", versionContrat = VersionContrat.TELEVISIONS.toString()),
+        Installation("https://residence.exemple.test", "Les Glycines", versionContrat = VERSION_CONTRAT_PLANCHER),
         SessionsParHote(OkHttpClient()), Dispatchers.Unconfined, base,
     )
     private val service = ServiceTelevisionsApi(session)
@@ -94,10 +94,10 @@ class TelevisionsTest {
         assertEquals("BCDFGHJK", SaisieTelevision("b c d f - g h j k 1").lettres)
     }
 
-    /** Le plafond du nom est celui du contrat greffé (`TelevisionDemandee.nom`, `maxLength`) : une release qui le change se voit ici. */
+    /** Le plafond du nom est celui du contrat (`TelevisionDemandee.nom`, `maxLength`) : une release qui le change se voit ici. */
     @Test
     fun lePlafondDuNomEstCeluiDuContrat() {
-        val contrat = Json.parseToJsonElement(File("../contrat/au-dessus/openapi.json").readText()).jsonObject
+        val contrat = Json.parseToJsonElement(File("../contrat/openapi.json").readText()).jsonObject
         val nom = contrat["components"]!!.jsonObject["schemas"]!!.jsonObject["TelevisionDemandee"]!!.jsonObject["properties"]!!.jsonObject["nom"]!!.jsonObject
         assertEquals(SaisieTelevision.NOM_MAX, nom["maxLength"]!!.jsonPrimitive.int)
     }

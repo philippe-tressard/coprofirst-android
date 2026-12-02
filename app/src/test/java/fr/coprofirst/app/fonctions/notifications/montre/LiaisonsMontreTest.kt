@@ -3,13 +3,13 @@
 
 package fr.coprofirst.app.fonctions.notifications.montre
 
+import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.commun.ReglagesEnMemoire
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
 import fr.coprofirst.app.session.ClientHttp
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -146,18 +146,18 @@ class LiaisonsMontreTest {
     }
 
     /**
-     * #434 : sous la porte (coprofirst#3195), la montre ne mesure pas, et le choix du compte ne
-     * se demande même pas ; au-dessus, elle mesure si le compte ne l'a pas refusée — un choix
-     * illisible vaut non.
+     * #434 : sans contrat servi, la montre ne mesure pas, et le choix du compte ne se demande
+     * même pas ; au plancher (coprofirst#3195 y est depuis #447), elle mesure si le compte ne
+     * l'a pas refusée — un choix illisible vaut non.
      */
     @Test
-    fun laMesureDeLaMontre_seulementAuDessusDeLaPorteEtSansRefus() = runTest {
+    fun laMesureDeLaMontre_seulementAuPlancherEtSansRefus() = runTest {
         liaisons().residenceOuverte(session)
         assertFalse((canal.transmis.last() as MessageLiaison.Liaison).mesure)
         assertEquals(listOf("emettre"), service.gestes)
 
         val servie = SessionOuverte(
-            Installation(adresse, "Les Tilleuls", versionContrat = VersionContrat.MESURE_PAR_JETON.toString()),
+            Installation(adresse, "Les Tilleuls", versionContrat = VERSION_CONTRAT_PLANCHER),
             SessionsParHote(ClientHttp.partage),
         )
         liaisons().residenceOuverte(servie)

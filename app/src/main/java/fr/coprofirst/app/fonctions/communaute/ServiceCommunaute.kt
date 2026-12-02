@@ -5,7 +5,6 @@ package fr.coprofirst.app.fonctions.communaute
 
 import fr.coprofirst.app.commun.masquages.ServiceMasquages
 import fr.coprofirst.app.commun.masquages.ServiceMasquagesApi
-import fr.coprofirst.app.session.VersionContrat
 import fr.coprofirst.api.modeles.AnnonceCreate
 import fr.coprofirst.api.modeles.AnnonceRead
 import fr.coprofirst.api.modeles.AnnonceStatutUpdate
