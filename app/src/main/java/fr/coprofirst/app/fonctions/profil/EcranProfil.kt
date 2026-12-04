@@ -55,7 +55,6 @@ import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.session.Installation
-import fr.coprofirst.app.session.VersionContrat
 
 /** Plus › Profil : l'écran du registre (`RegistreDesMenus`). */
 @Composable
@@ -65,9 +64,9 @@ fun EcranProfil(contexte: ContexteDeMenu) {
     val masquages = remember(contexte.session) {
         ServiceMasquagesApi(contexte.session).takeIf { contexte.session.installation.sertLePlancher }
     }
-    // Mes TV (#431) : à tout profil, si l'installation sert la TV du compte (contrat 2.18.0).
+    // Mes TV (#431) : à tout profil, si l'installation sert la TV du compte (contrat 2.18.0, au plancher depuis #447).
     val televisions = remember(contexte.session) {
-        ServiceTelevisionsApi(contexte.session).takeIf { contexte.session.installation.sert(VersionContrat.TELEVISIONS) }
+        ServiceTelevisionsApi(contexte.session).takeIf { contexte.session.installation.sertLePlancher }
     }
     PageHorsLigne {
         EcranProfil(service, contexte.session.installation, contexte.sortie, contexte.apparence, contexte.relireDroits, masquages, televisions)

@@ -15,8 +15,8 @@ import java.time.Instant
  * profil — confirmer le code qu'affiche la TV, voir ses TV, les retirer. Lui seul les voit ;
  * le conseil ne les voit pas.
  *
- * Au-dessus du plancher : ces routes, greffées au client (`GREFFES` de contrat/plancher.env),
- * ne s'appellent que derrière `Installation.sert(VersionContrat.TELEVISIONS)`.
+ * Au plancher depuis v3.133.14 (#447) : ces routes ne s'appellent qu'à une installation qui
+ * dit servir le plancher (`Installation.sertLePlancher`).
  *
  * 🔴 Se déconnecter du téléphone NE RETIRE PAS la TV (décision du 29/11/2026) : aucune de ces
  * routes n'est appelée par la sortie — l'inverse de la montre (`LiaisonsMontre`).

@@ -36,7 +36,7 @@ import fr.coprofirst.app.fonctions.espacecs.FeuilleAnnuaire
  * Profil › Mes TV (#431), comme l'iOS (`MesTelevisionsView`, coprofirst-ios#443) et le site
  * (`MesTelevisions.svelte`) : « Appairer une TV » avec le code qu'elle affiche et un nom, la
  * liste des TV du compte (dernière lecture, date d'appairage), le retrait confirmé en rouge.
- * Ouvert à TOUT profil, derrière `Installation.sert(VersionContrat.TELEVISIONS)` (Profil).
+ * Ouvert à TOUT profil, derrière `Installation.sertLePlancher` (Profil, #447).
  * L'appairage, la carte et le retrait : `AppareilsAppaires`.
  *
  * ⚠️ Divergence déclarée (celle de `FeuilleProfil`) : l'iOS pousse la vue dans sa pile ; ici

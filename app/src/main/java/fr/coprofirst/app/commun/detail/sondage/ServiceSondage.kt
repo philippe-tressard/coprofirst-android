@@ -5,7 +5,6 @@ package fr.coprofirst.app.commun.detail.sondage
 
 import fr.coprofirst.app.commun.masquages.ServiceMasquages
 import fr.coprofirst.app.commun.masquages.ServiceMasquagesApi
-import fr.coprofirst.app.session.VersionContrat
 import fr.coprofirst.api.modeles.CommentaireBody
 import fr.coprofirst.api.routes.AuthApi
 import fr.coprofirst.api.routes.SondagesApi

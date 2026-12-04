@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "2.17.0"
+  "version": "2.19.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -214,8 +214,13 @@
      "auth"
     ],
     "summary": "Verifier Acces",
-    "description": "Réservé au `forward_auth` de Caddy : 204 si CE fichier se lit, 401 ou 404 sinon.\n\nCaddy interroge cet endpoint avant de servir un fichier de `/uploads/*`, qui\nétait jusqu'ici public. Il ne renvoie **aucun contenu** : seul le code compte,\net un corps vide évite d'exposer quoi que ce soit sur le porteur du cookie.\n\n🔴 Il juge le FICHIER, plus seulement la session (#2154, 23/10/2026) : Caddy\ntransmet l'adresse demandée (`X-Forwarded-Uri`), et `exiger_fichier_lisible`\napplique le droit de lire l'objet qui le cite. Une session valide lisait\njusque-là la pièce jointe d'une affaire qu'elle ne voyait pas. Sans adresse\n(un appel direct), la réponse est 404 : il n'y a rien à autoriser.\n\nIl s'appuie volontairement sur `get_current_user`, la dépendance d'authentification\ncommune, et non sur une vérification allégée maison. Une seconde façon de valider\nune session serait une seconde sémantique à maintenir — et à faire diverger. Le\ncoût dominant est le trajet HTTP interne, pas la lecture en base qu'elle effectue :\nl'économiser ne rapporterait presque rien et laisserait un compte désactivé\nconserver l'accès jusqu'à l'expiration de son jeton (120 min).\n\n🔴 Sur une installation COMMUNE, toujours 404 (claude-config#604) : Caddy n'y sert\npas les fichiers, il les relaie à l'API (`installation_commune/fichiers`), qui lit\nla racine de la copropriété que l'hôte désigne. Une configuration de Caddy qui\nservirait encore sa racine unique ne sert donc rien — le sens fermé.",
+    "description": "Réservé au `forward_auth` de Caddy : 204 si CE fichier se lit, 401 ou 404 sinon.\n\nCaddy interroge cet endpoint avant de servir un fichier de `/uploads/*`, qui\nétait jusqu'ici public. Il ne renvoie **aucun contenu** : seul le code compte,\net un corps vide évite d'exposer quoi que ce soit sur le porteur du cookie.\n\n🔴 Il juge le FICHIER, plus seulement la session (#2154, 23/10/2026) : Caddy\ntransmet l'adresse demandée (`X-Forwarded-Uri`), et `exiger_fichier_lisible`\napplique le droit de lire l'objet qui le cite. Une session valide lisait\njusque-là la pièce jointe d'une affaire qu'elle ne voyait pas. Sans adresse\n(un appel direct), la réponse est 404 : il n'y a rien à autoriser.\n\nIl s'appuie volontairement sur la dépendance d'authentification commune\n(`lecteur_du_compte` : la session, ou le jeton d'une TV, #3182 — Caddy transmet\nl'en-tête `Authorization` de la requête d'origine), et non sur une vérification\nallégée maison. Une seconde façon de valider\nune session serait une seconde sémantique à maintenir — et à faire diverger. Le\ncoût dominant est le trajet HTTP interne, pas la lecture en base qu'elle effectue :\nl'économiser ne rapporterait presque rien et laisserait un compte désactivé\nconserver l'accès jusqu'à l'expiration de son jeton (120 min).\n\n🔴 Sur une installation COMMUNE, toujours 404 (claude-config#604) : Caddy n'y sert\npas les fichiers, il les relaie à l'API (`installation_commune/fichiers`), qui lit\nla racine de la copropriété que l'hôte désigne. Une configuration de Caddy qui\nservirait encore sa racine unique ne sert donc rien — le sens fermé.",
     "operationId": "get_auth_verifier_acces",
+    "security": [
+     {
+      "JetonAppareil": []
+     }
+    ],
     "parameters": [
      {
       "name": "access_token",
@@ -9855,6 +9860,170 @@
     }
    }
   },
+  "/televisions": {
+   "post": {
+    "tags": [
+     "televisions"
+    ],
+    "summary": "Appairer Television",
+    "description": "La personne saisit le code court affiché par sa TV, et la nomme. La TV lira ensuite\nce que ce compte voit — la cloche, le Fil, la Communauté —, sans rien écrire.",
+    "operationId": "post_televisions",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TelevisionDemandee"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TelevisionConfirmee"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "televisions"
+    ],
+    "summary": "Lister Televisions",
+    "description": "Les TV du compte, pour les voir et les retirer — jamais leur jeton.",
+    "operationId": "get_televisions",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/TelevisionLue"
+         },
+         "title": "Response Get Televisions"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/televisions/{television_id}": {
+   "delete": {
+    "tags": [
+     "televisions"
+    ],
+    "summary": "Retirer Television",
+    "description": "Retire une TV de la personne : son jeton cesse aussitôt de servir.",
+    "operationId": "delete_televisions_television_id",
+    "parameters": [
+     {
+      "name": "television_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Television Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/ecrans/appairage": {
    "post": {
     "tags": [
@@ -9883,7 +10052,7 @@
      "ecrans"
     ],
     "summary": "Interroger Appairage",
-    "description": "L'écran échange son code d'appareil contre son jeton, une fois le code confirmé.\n\nSinon 400, et `detail` dit quoi faire : `en_attente` (réinterroger après\nl'intervalle), `ralentir` (l'intervalle a grandi de 5 s), `inconnu` (recommencer).",
+    "description": "L'appareil échange son code d'appareil contre son jeton, une fois le code confirmé —\npar le conseil (un écran de hall) ou depuis un profil (une TV, #3182) : `portee` le dit.\n\nSinon 400, et `detail` dit quoi faire : `en_attente` (réinterroger après\nl'intervalle), `ralentir` (l'intervalle a grandi de 5 s), `inconnu` (recommencer).",
     "operationId": "post_ecrans_appairage_jeton",
     "requestBody": {
      "content": {
@@ -9927,6 +10096,7 @@
     "summary": "Lister Ecrans",
     "description": "Les écrans appairés, avec leur dernière lecture.",
     "operationId": "get_ecrans",
+    "deprecated": true,
     "parameters": [
      {
       "name": "access_token",
@@ -9979,6 +10149,7 @@
     "summary": "Confirmer Appairage",
     "description": "Le conseil saisit le code court affiché par l'écran, et choisit son nom et son périmètre.",
     "operationId": "post_ecrans",
+    "deprecated": true,
     "parameters": [
      {
       "name": "access_token",
@@ -10039,6 +10210,7 @@
     "summary": "Retirer Ecran",
     "description": "Retire un écran : son jeton cesse aussitôt de servir.",
     "operationId": "delete_ecrans_ecran_id",
+    "deprecated": true,
     "parameters": [
      {
       "name": "ecran_id",
@@ -10107,6 +10279,7 @@
       }
      }
     },
+    "deprecated": true,
     "security": [
      {
       "JetonAppareil": []
@@ -10122,6 +10295,7 @@
     "summary": "Image D Une Affiche",
     "description": "Une image d'une affiche que l'écran montre — 404 pour toute autre.",
     "operationId": "get_ecrans_moi_affiches_affiche_id_images_rang",
+    "deprecated": true,
     "security": [
      {
       "JetonAppareil": []
@@ -10196,6 +10370,7 @@
       }
      }
     },
+    "deprecated": true,
     "security": [
      {
       "JetonAppareil": []
@@ -10211,6 +10386,7 @@
     "summary": "Photo D Un Element Du Fil",
     "description": "Une photo d'un élément que le Fil de l'écran sert — 404 pour toute autre.",
     "operationId": "get_ecrans_moi_fil_element_id_photos_rang",
+    "deprecated": true,
     "security": [
      {
       "JetonAppareil": []
@@ -10281,6 +10457,7 @@
       }
      }
     },
+    "deprecated": true,
     "security": [
      {
       "JetonAppareil": []
@@ -10296,6 +10473,7 @@
     "summary": "Photo De L Annonce A La Une",
     "description": "Une photo de l'annonce que l'écran met à la une — 404 pour toute autre.",
     "operationId": "get_ecrans_moi_communaute_annonces_annonce_id_photos_rang",
+    "deprecated": true,
     "security": [
      {
       "JetonAppareil": []
@@ -14560,6 +14738,11 @@
     ],
     "summary": "List Sondages",
     "operationId": "get_sondages",
+    "security": [
+     {
+      "JetonAppareil": []
+     }
+    ],
     "parameters": [
      {
       "name": "access_token",
@@ -14721,6 +14904,11 @@
     ],
     "summary": "Get Sondage",
     "operationId": "get_sondages_sondage_id",
+    "security": [
+     {
+      "JetonAppareil": []
+     }
+    ],
     "parameters": [
      {
       "name": "sondage_id",
@@ -14954,6 +15142,11 @@
     ],
     "summary": "List Idees",
     "operationId": "get_idees",
+    "security": [
+     {
+      "JetonAppareil": []
+     }
+    ],
     "parameters": [
      {
       "name": "access_token",
@@ -15967,6 +16160,11 @@
     ],
     "summary": "List Annonces",
     "operationId": "get_annonces",
+    "security": [
+     {
+      "JetonAppareil": []
+     }
+    ],
     "parameters": [
      {
       "name": "type_annonce",
@@ -22265,6 +22463,11 @@
     "summary": "Collect",
     "description": "Endpoint de collecte appelé par `sendBeacon` — rattaché au compte s'il y en a un.",
     "operationId": "post_telemetry_collect",
+    "security": [
+     {
+      "JetonAppareil": []
+     }
+    ],
     "parameters": [
      {
       "name": "access_token",
@@ -22368,6 +22571,11 @@
     "summary": "Get Flux",
     "description": "Le fil — ou, avec `du` et `au`, celui d'une période, chaque carte à son jour (#2834).",
     "operationId": "get_flux",
+    "security": [
+     {
+      "JetonAppareil": []
+     }
+    ],
     "parameters": [
      {
       "name": "du",
@@ -38701,15 +38909,24 @@
       "type": "string",
       "format": "date-time",
       "title": "Expire Le"
+     },
+     "portee": {
+      "type": "string",
+      "enum": [
+       "ecran",
+       "tv"
+      ],
+      "title": "Portee"
      }
     },
     "type": "object",
     "required": [
      "jeton",
-     "expire_le"
+     "expire_le",
+     "portee"
     ],
     "title": "JetonEcran",
-    "description": "Le jeton de l'écran, rendu UNE fois ; à présenter en `Authorization: Bearer`."
+    "description": "Le jeton de l'appareil, rendu UNE fois ; à présenter en `Authorization: Bearer`."
    },
    "JournalCourriels": {
     "properties": {
@@ -47591,6 +47808,87 @@
     "type": "object",
     "title": "TarifEnregistre"
    },
+   "TelevisionConfirmee": {
+    "properties": {
+     "nom": {
+      "type": "string",
+      "title": "Nom"
+     }
+    },
+    "type": "object",
+    "required": [
+     "nom"
+    ],
+    "title": "TelevisionConfirmee",
+    "description": "Ce que deviendra la TV : elle naît quand elle relève son jeton."
+   },
+   "TelevisionDemandee": {
+    "properties": {
+     "code_court": {
+      "type": "string",
+      "maxLength": 32,
+      "title": "Code Court"
+     },
+     "nom": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Nom"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "code_court",
+     "nom"
+    ],
+    "title": "TelevisionDemandee",
+    "description": "Ce que le profil envoie : le code affiché par la TV, et le nom qu'on lui donne."
+   },
+   "TelevisionLue": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "nom": {
+      "type": "string",
+      "title": "Nom"
+     },
+     "cree_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Cree Le"
+     },
+     "vu_le": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vu Le"
+     },
+     "expire_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Expire Le"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "nom",
+     "cree_le",
+     "vu_le",
+     "expire_le"
+    ],
+    "title": "TelevisionLue",
+    "description": "Une TV de la personne, sans son jeton."
+   },
    "TicketCreate": {
     "properties": {
      "prestataire_id": {
@@ -51846,7 +52144,7 @@
   "securitySchemes": {
    "JetonAppareil": {
     "type": "http",
-    "description": "Le jeton d'un appareil appairé (montre, écran de hall) : une portée, et seulement les routes qu'elle ouvre.",
+    "description": "Le jeton d'un appareil appairé (montre, écran de hall, TV) : une portée, et seulement les routes qu'elle ouvre.",
     "scheme": "bearer"
    }
   }

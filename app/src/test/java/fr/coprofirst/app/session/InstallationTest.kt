@@ -114,26 +114,15 @@ class InstallationTest {
         assertTrue("le plancher ne sert plus le registre du Fil : lui remettre une porte et la règle locale", plancher >= VersionContrat(2, 17, 0))
     }
 
-    /** #431 : la porte de la TV du compte (coprofirst#3182) ne vit qu'au-dessus du plancher (#282). */
+    /**
+     * #447 : la TV du compte (contrat 2.18.0, #431) et la mesure par jeton de la montre (2.19.0,
+     * #434) sont AU PLANCHER v3.133.14 — leurs portes et la greffe de /televisions sont retirées ;
+     * Mes TV et la mesure de la montre suivent `sertLePlancher`.
+     */
     @Test
-    fun laPorteDesTelevisionsEstAuDessusDuPlancher() {
-        assertTrue(
-            "le plancher sert les TV : retirer VersionContrat.TELEVISIONS et la greffe de /televisions",
-            plancher < VersionContrat.TELEVISIONS,
-        )
-        assertTrue(servi(VersionContrat.TELEVISIONS.toString()).sert(VersionContrat.TELEVISIONS))
-        assertFalse(servi(VERSION_CONTRAT_PLANCHER).sert(VersionContrat.TELEVISIONS))
-    }
-
-    /** #434 : la porte de la mesure par jeton (coprofirst#3195) ne vit qu'au-dessus du plancher (#282). */
-    @Test
-    fun laPorteDeLaMesureParJetonEstAuDessusDuPlancher() {
-        assertTrue(
-            "le plancher sert la mesure par jeton : retirer VersionContrat.MESURE_PAR_JETON, la montre mesure sans porte",
-            plancher < VersionContrat.MESURE_PAR_JETON,
-        )
-        assertTrue(servi(VersionContrat.MESURE_PAR_JETON.toString()).sert(VersionContrat.MESURE_PAR_JETON))
-        assertFalse(servi(VERSION_CONTRAT_PLANCHER).sert(VersionContrat.MESURE_PAR_JETON))
+    fun lesTVEtLaMesureParJetonSontAuPlancher() {
+        assertTrue("le plancher ne sert plus les TV : leur remettre une porte et la greffe", plancher >= VersionContrat(2, 18, 0))
+        assertTrue("le plancher ne sert plus la mesure par jeton : lui remettre une porte", plancher >= VersionContrat(2, 19, 0))
     }
 
     /** #233 : `installation_suspendue` est une CHAÎNE ; « 1 » seul suspend ; absente, rien. */
