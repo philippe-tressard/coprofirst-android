@@ -32,7 +32,7 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * relais des push (2.10.0) y sont depuis v3.121.2 (#311) : `Installation.sertLePlancher` ;
          * l'agenda d'une affaire (2.15.0) et le registre du Fil (2.17.0), depuis v3.130.1 (#409) ;
          * la TV du compte (2.18.0, #431) et la mesure par jeton de la montre (2.19.0, #434), depuis
-         * v3.133.8 (#447). Aucune porte ne reste.
+         * v3.133.14 (#447). Aucune porte ne reste.
          */
         val PLANCHER: VersionContrat = requireNotNull(lire(VERSION_CONTRAT_PLANCHER))
     }

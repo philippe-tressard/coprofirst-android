@@ -88,7 +88,7 @@ class SecuriteDesDonnees(unittest.TestCase):
 
     def test_les_televisions_sont_au_plancher(self):
         # #431 : la TV du compte (contrat 2.18.0) s'appaire et se retire ; greffée d'abord, elle
-        # est au plancher v3.133.8 (#447) : ses écritures se déclarent comme les autres.
+        # est au plancher v3.133.14 (#447) : ses écritures se déclarent comme les autres.
         contrat = json.loads((RACINE / "contrat/openapi.json").read_text(encoding="utf-8"))
         ecritures = v.ecritures_du_contrat(contrat)
         self.assertIn("postTelevisions", ecritures)

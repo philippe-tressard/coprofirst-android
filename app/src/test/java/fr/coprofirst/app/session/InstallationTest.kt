@@ -116,7 +116,7 @@ class InstallationTest {
 
     /**
      * #447 : la TV du compte (contrat 2.18.0, #431) et la mesure par jeton de la montre (2.19.0,
-     * #434) sont AU PLANCHER v3.133.8 — leurs portes et la greffe de /televisions sont retirées ;
+     * #434) sont AU PLANCHER v3.133.14 — leurs portes et la greffe de /televisions sont retirées ;
      * Mes TV et la mesure de la montre suivent `sertLePlancher`.
      */
     @Test
