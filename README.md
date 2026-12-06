@@ -220,8 +220,8 @@ L'app suit les écrans et les choix de l'[app iOS](https://github.com/philippe-t
   WhatsApp et le PDF restent au site. **Annuaire CS & Syndic** — les fiches du conseil puis
   du syndic, à corriger, ajouter, retirer (et, pour le syndic, ordonner). **Courriels
   affaires** — ce que la relève a fait de chaque message reçu à l'adresse des affaires, et
-  pourquoi ; « Affaire #… » ouvre l'affaire rejointe. L'onglet « Écrans du hall » du site
-  n'est pas dans l'app, comme sur l'iPhone : une TV s'appaire depuis Profil › Mes TV.
+  pourquoi ; « Affaire #… » ouvre l'affaire rejointe. Les écrans de hall sont coupés
+  (v3.134.0) : une TV s'appaire depuis Profil › Mes TV.
 - **Paramétrage** (administration et opérateur de la plateforme), en partie :
   **À traiter** (la file des comptes et des commandes d'accès, celle de l'Espace CS, puis
   les demandes de changement de profil : approuver, ou rejeter avec un motif facultatif),
