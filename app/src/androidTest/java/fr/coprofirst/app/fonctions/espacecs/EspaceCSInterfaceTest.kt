@@ -95,7 +95,7 @@ class EspaceCSInterfaceTest {
         listOf("validations", "badges", "reporting", "annonces-hall", "annuaire", "courriels").forEach {
             ecran.attendreTag(ReperesOnglets.onglet(it))
         }
-        // #437 : « Écrans du hall » est retiré, comme sur l'iPhone — ni dans la barre, ni « Bientôt ».
+        // « Écrans du hall » n'est plus servi (coprofirst#3183, plancher v3.134.0, #454) : ni dans la barre, ni « Bientôt ».
         assertTrue(ecran.onAllNodes(hasTestTag(ReperesOnglets.onglet("ecrans"))).fetchSemanticsNodes().isEmpty())
     }
 

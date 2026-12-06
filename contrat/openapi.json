@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "2.19.0"
+  "version": "3.0.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -10030,7 +10030,7 @@
      "ecrans"
     ],
     "summary": "Demander Appairage",
-    "description": "L'écran demande un code d'appareil et un code court à afficher (RFC 8628).",
+    "description": "La TV demande un code d'appareil et un code court à afficher (RFC 8628).",
     "operationId": "post_ecrans_appairage",
     "responses": {
      "200": {
@@ -10052,7 +10052,7 @@
      "ecrans"
     ],
     "summary": "Interroger Appairage",
-    "description": "L'appareil échange son code d'appareil contre son jeton, une fois le code confirmé —\npar le conseil (un écran de hall) ou depuis un profil (une TV, #3182) : `portee` le dit.\n\nSinon 400, et `detail` dit quoi faire : `en_attente` (réinterroger après\nl'intervalle), `ralentir` (l'intervalle a grandi de 5 s), `inconnu` (recommencer).",
+    "description": "La TV échange son code d'appareil contre son jeton, une fois le code confirmé\ndepuis un profil (#3182).\n\nSinon 400, et `detail` dit quoi faire : `en_attente` (réinterroger après\nl'intervalle), `ralentir` (l'intervalle a grandi de 5 s), `inconnu` (recommencer).",
     "operationId": "post_ecrans_appairage_jeton",
     "requestBody": {
      "content": {
@@ -10094,7 +10094,7 @@
      "ecrans"
     ],
     "summary": "Lister Ecrans",
-    "description": "Les écrans appairés, avec leur dernière lecture.",
+    "description": "Aucun écran de hall n'est plus servi : la liste est vide.",
     "operationId": "get_ecrans",
     "deprecated": true,
     "parameters": [
@@ -10147,7 +10147,7 @@
      "ecrans"
     ],
     "summary": "Confirmer Appairage",
-    "description": "Le conseil saisit le code court affiché par l'écran, et choisit son nom et son périmètre.",
+    "description": "Refusé (410) : la TV s'appaire depuis le profil de chacun (`POST /televisions`).",
     "operationId": "post_ecrans",
     "deprecated": true,
     "parameters": [
@@ -10208,7 +10208,7 @@
      "ecrans"
     ],
     "summary": "Retirer Ecran",
-    "description": "Retire un écran : son jeton cesse aussitôt de servir.",
+    "description": "Il n'y a plus d'écran de hall à retirer (404).",
     "operationId": "delete_ecrans_ecran_id",
     "deprecated": true,
     "parameters": [
@@ -10261,7 +10261,7 @@
      "ecrans"
     ],
     "summary": "Affiches De Mon Ecran",
-    "description": "Les affiches de son périmètre, non archivées — sans auteur, destinataires ni gestes.",
+    "description": "Toujours 401 : l'écran de hall est coupé (`deps.ecran_de_hall_coupe`).",
     "operationId": "get_ecrans_moi_affiches",
     "responses": {
      "200": {
@@ -10279,12 +10279,7 @@
       }
      }
     },
-    "deprecated": true,
-    "security": [
-     {
-      "JetonAppareil": []
-     }
-    ]
+    "deprecated": true
    }
   },
   "/ecrans/moi/affiches/{affiche_id}/images/{rang}": {
@@ -10293,14 +10288,9 @@
      "ecrans"
     ],
     "summary": "Image D Une Affiche",
-    "description": "Une image d'une affiche que l'écran montre — 404 pour toute autre.",
+    "description": "Toujours 401 : l'écran de hall est coupé (`deps.ecran_de_hall_coupe`).",
     "operationId": "get_ecrans_moi_affiches_affiche_id_images_rang",
     "deprecated": true,
-    "security": [
-     {
-      "JetonAppareil": []
-     }
-    ],
     "parameters": [
      {
       "name": "affiche_id",
@@ -10309,184 +10299,6 @@
       "schema": {
        "type": "integer",
        "title": "Affiche Id"
-      }
-     },
-     {
-      "name": "rang",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "integer",
-       "title": "Rang"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Le fichier, avec son type",
-      "content": {
-       "application/octet-stream": {
-        "schema": {
-         "type": "string",
-         "format": "binary"
-        }
-       }
-      }
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "/ecrans/moi/fil": {
-   "get": {
-    "tags": [
-     "ecrans"
-    ],
-    "summary": "Fil De Mon Ecran",
-    "description": "Le Fil public de son périmètre (#3159) : ce que tout résident y lit, dans l'ordre\nservi — urgences, épinglés, puis le reste —, sans auteur, destinataires ni gestes.",
-    "operationId": "get_ecrans_moi_fil",
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "items": {
-          "$ref": "#/components/schemas/ElementFilEcran"
-         },
-         "type": "array",
-         "title": "Response Get Ecrans Moi Fil"
-        }
-       }
-      }
-     }
-    },
-    "deprecated": true,
-    "security": [
-     {
-      "JetonAppareil": []
-     }
-    ]
-   }
-  },
-  "/ecrans/moi/fil/{element_id}/photos/{rang}": {
-   "get": {
-    "tags": [
-     "ecrans"
-    ],
-    "summary": "Photo D Un Element Du Fil",
-    "description": "Une photo d'un élément que le Fil de l'écran sert — 404 pour toute autre.",
-    "operationId": "get_ecrans_moi_fil_element_id_photos_rang",
-    "deprecated": true,
-    "security": [
-     {
-      "JetonAppareil": []
-     }
-    ],
-    "parameters": [
-     {
-      "name": "element_id",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "title": "Element Id"
-      }
-     },
-     {
-      "name": "rang",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "integer",
-       "title": "Rang"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Le fichier, avec son type",
-      "content": {
-       "application/octet-stream": {
-        "schema": {
-         "type": "string",
-         "format": "binary"
-        }
-       }
-      }
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "/ecrans/moi/communaute": {
-   "get": {
-    "tags": [
-     "ecrans"
-    ],
-    "summary": "Communaute De Mon Ecran",
-    "description": "La communauté à la une (#3160) : un sondage, une idée, une petite annonce — sans\nauteur, contact ni réponse. Une tuile sans contenu est `null`.",
-    "operationId": "get_ecrans_moi_communaute",
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/CommunauteEcran"
-        }
-       }
-      }
-     }
-    },
-    "deprecated": true,
-    "security": [
-     {
-      "JetonAppareil": []
-     }
-    ]
-   }
-  },
-  "/ecrans/moi/communaute/annonces/{annonce_id}/photos/{rang}": {
-   "get": {
-    "tags": [
-     "ecrans"
-    ],
-    "summary": "Photo De L Annonce A La Une",
-    "description": "Une photo de l'annonce que l'écran met à la une — 404 pour toute autre.",
-    "operationId": "get_ecrans_moi_communaute_annonces_annonce_id_photos_rang",
-    "deprecated": true,
-    "security": [
-     {
-      "JetonAppareil": []
-     }
-    ],
-    "parameters": [
-     {
-      "name": "annonce_id",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "integer",
-       "title": "Annonce Id"
       }
      },
      {
@@ -27642,8 +27454,7 @@
      "envoyee_le",
      "creee_le"
     ],
-    "title": "AfficheEcran",
-    "description": "Une affiche telle que la montre un écran de hall — rien d'autre ne sort."
+    "title": "AfficheEcran"
    },
    "AgendaServi": {
     "properties": {
@@ -27814,65 +27625,6 @@
      "description"
     ],
     "title": "AnnonceCreate"
-   },
-   "AnnonceEcran": {
-    "properties": {
-     "id": {
-      "type": "integer",
-      "title": "Id"
-     },
-     "titre": {
-      "type": "string",
-      "title": "Titre"
-     },
-     "type_annonce": {
-      "type": "string",
-      "title": "Type Annonce"
-     },
-     "prix": {
-      "anyOf": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Prix"
-     },
-     "gratuit": {
-      "type": "boolean",
-      "title": "Gratuit"
-     },
-     "negociable": {
-      "type": "boolean",
-      "title": "Negociable"
-     },
-     "photos": {
-      "items": {
-       "type": "string"
-      },
-      "type": "array",
-      "title": "Photos"
-     },
-     "lien": {
-      "type": "string",
-      "title": "Lien"
-     }
-    },
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-     "id",
-     "titre",
-     "type_annonce",
-     "prix",
-     "gratuit",
-     "negociable",
-     "photos",
-     "lien"
-    ],
-    "title": "AnnonceEcran"
    },
    "AnnonceHallArchive": {
     "properties": {
@@ -28781,8 +28533,7 @@
      "perimetre",
      "perimetre_libelle"
     ],
-    "title": "AppairageConfirme",
-    "description": "Ce que deviendra l'écran — `perimetre_libelle` vide pour le périmètre par défaut."
+    "title": "AppairageConfirme"
    },
    "AppareilEnregistre": {
     "properties": {
@@ -31706,49 +31457,6 @@
     ],
     "title": "CommentaireRead"
    },
-   "CommunauteEcran": {
-    "properties": {
-     "sondage": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/SondageEcran"
-       },
-       {
-        "type": "null"
-       }
-      ]
-     },
-     "idee": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/IdeeEcran"
-       },
-       {
-        "type": "null"
-       }
-      ]
-     },
-     "annonce": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/AnnonceEcran"
-       },
-       {
-        "type": "null"
-       }
-      ]
-     }
-    },
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-     "sondage",
-     "idee",
-     "annonce"
-    ],
-    "title": "CommunauteEcran",
-    "description": "Les trois tuiles ; une tuile sans contenu est `None`, et l'écran se recompose sans elle."
-   },
    "CompositionCSIn": {
     "properties": {
      "ag_annee": {
@@ -34585,7 +34293,7 @@
      "intervalle"
     ],
     "title": "DemandeAppairage",
-    "description": "Ce que l'écran affiche et garde — rendu une fois, rien sur l'installation."
+    "description": "Ce que la TV affiche et garde — rendu une fois, rien sur l'installation."
    },
    "DemandeDecision": {
     "properties": {
@@ -35934,62 +35642,6 @@
     "title": "EcartFusion",
     "description": "Une section d'accès qui diffère entre les deux affaires."
    },
-   "EcheanceEcran": {
-    "properties": {
-     "etat": {
-      "type": "string",
-      "title": "Etat"
-     },
-     "jours": {
-      "type": "integer",
-      "title": "Jours"
-     },
-     "libelle": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Libelle"
-     },
-     "plusieurs_jours": {
-      "type": "boolean",
-      "title": "Plusieurs Jours"
-     },
-     "debut": {
-      "type": "string",
-      "format": "date-time",
-      "title": "Debut"
-     },
-     "fin": {
-      "anyOf": [
-       {
-        "type": "string",
-        "format": "date-time"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Fin"
-     }
-    },
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-     "etat",
-     "jours",
-     "libelle",
-     "plusieurs_jours",
-     "debut",
-     "fin"
-    ],
-    "title": "EcheanceEcran",
-    "description": "L'échéance d'une affaire datée (`utils/echeance_affaire`), et ses dates."
-   },
    "EcheanceLue": {
     "properties": {
      "type": {
@@ -36110,105 +35762,7 @@
      "expire_le",
      "echu"
     ],
-    "title": "EcranLu",
-    "description": "Un écran, tel que le conseil le voit — jamais son jeton."
-   },
-   "ElementFilEcran": {
-    "properties": {
-     "id": {
-      "type": "string",
-      "title": "Id"
-     },
-     "rubrique": {
-      "type": "string",
-      "enum": [
-       "affaire",
-       "actualite"
-      ],
-      "title": "Rubrique"
-     },
-     "rubrique_libelle": {
-      "type": "string",
-      "title": "Rubrique Libelle"
-     },
-     "registre": {
-      "type": "string",
-      "enum": [
-       "urgent",
-       "epingle",
-       "fil"
-      ],
-      "title": "Registre"
-     },
-     "titre": {
-      "type": "string",
-      "title": "Titre"
-     },
-     "detail": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Detail"
-     },
-     "date": {
-      "type": "string",
-      "format": "date-time",
-      "title": "Date"
-     },
-     "jour": {
-      "type": "string",
-      "format": "date",
-      "title": "Jour"
-     },
-     "echeance": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/EcheanceEcran"
-       },
-       {
-        "type": "null"
-       }
-      ]
-     },
-     "perimetre_libelle": {
-      "type": "string",
-      "title": "Perimetre Libelle"
-     },
-     "photos": {
-      "items": {
-       "type": "string"
-      },
-      "type": "array",
-      "title": "Photos"
-     },
-     "lien": {
-      "type": "string",
-      "title": "Lien"
-     }
-    },
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-     "id",
-     "rubrique",
-     "rubrique_libelle",
-     "registre",
-     "titre",
-     "detail",
-     "date",
-     "jour",
-     "echeance",
-     "perimetre_libelle",
-     "photos",
-     "lien"
-    ],
-    "title": "ElementFilEcran",
-    "description": "Une carte du Fil telle que la montre un écran de hall — rien d'autre ne sort."
+    "title": "EcranLu"
    },
    "EntreeCarnetLue": {
     "properties": {
@@ -38330,45 +37884,6 @@
     ],
     "title": "IdeeCreate"
    },
-   "IdeeEcran": {
-    "properties": {
-     "id": {
-      "type": "integer",
-      "title": "Id"
-     },
-     "titre": {
-      "type": "string",
-      "title": "Titre"
-     },
-     "statut": {
-      "type": "string",
-      "title": "Statut"
-     },
-     "statut_libelle": {
-      "type": "string",
-      "title": "Statut Libelle"
-     },
-     "nb_votes": {
-      "type": "integer",
-      "title": "Nb Votes"
-     },
-     "lien": {
-      "type": "string",
-      "title": "Lien"
-     }
-    },
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-     "id",
-     "titre",
-     "statut",
-     "statut_libelle",
-     "nb_votes",
-     "lien"
-    ],
-    "title": "IdeeEcran"
-   },
    "IdeeRead": {
     "properties": {
      "assiste_ia": {
@@ -38912,10 +38427,7 @@
      },
      "portee": {
       "type": "string",
-      "enum": [
-       "ecran",
-       "tv"
-      ],
+      "const": "tv",
       "title": "Portee"
      }
     },
@@ -38926,7 +38438,7 @@
      "portee"
     ],
     "title": "JetonEcran",
-    "description": "Le jeton de l'appareil, rendu UNE fois ; à présenter en `Authorization: Bearer`."
+    "description": "Le jeton de la TV, rendu UNE fois ; à présenter en `Authorization: Bearer`."
    },
    "JournalCourriels": {
     "properties": {
@@ -41731,25 +41243,6 @@
      "libelle"
     ],
     "title": "OptionCreate"
-   },
-   "OptionEcran": {
-    "properties": {
-     "libelle": {
-      "type": "string",
-      "title": "Libelle"
-     },
-     "nb_votes": {
-      "type": "integer",
-      "title": "Nb Votes"
-     }
-    },
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-     "libelle",
-     "nb_votes"
-    ],
-    "title": "OptionEcran"
    },
    "OptionFiche": {
     "properties": {
@@ -46732,63 +46225,6 @@
     ],
     "title": "SondageDetail",
     "description": "La FICHE d'un sondage — `GET /sondages/{id}` (#2506).\n\n🔴 Ce schéma existait sans qu'aucune route le déclare, et il ne disait pas ce\nque la fiche rend : elle ne porte ni `nb_votants`, ni `archivee`, ni\n`assiste_ia` de la liste, et ajoute ses options, ses commentaires et la\ndécision d'afficher les résultats. Le contrat la déclarait `{}`."
-   },
-   "SondageEcran": {
-    "properties": {
-     "id": {
-      "type": "integer",
-      "title": "Id"
-     },
-     "question": {
-      "type": "string",
-      "title": "Question"
-     },
-     "cloture_le": {
-      "anyOf": [
-       {
-        "type": "string",
-        "format": "date-time"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Cloture Le"
-     },
-     "nb_votants": {
-      "type": "integer",
-      "title": "Nb Votants"
-     },
-     "options": {
-      "anyOf": [
-       {
-        "items": {
-         "$ref": "#/components/schemas/OptionEcran"
-        },
-        "type": "array"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Options"
-     },
-     "lien": {
-      "type": "string",
-      "title": "Lien"
-     }
-    },
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-     "id",
-     "question",
-     "cloture_le",
-     "nb_votants",
-     "options",
-     "lien"
-    ],
-    "title": "SondageEcran"
    },
    "SondageRead": {
     "properties": {
@@ -52144,7 +51580,7 @@
   "securitySchemes": {
    "JetonAppareil": {
     "type": "http",
-    "description": "Le jeton d'un appareil appairé (montre, écran de hall, TV) : une portée, et seulement les routes qu'elle ouvre.",
+    "description": "Le jeton d'un appareil appairé (montre, TV) : une portée, et seulement les routes qu'elle ouvre.",
     "scheme": "bearer"
    }
   }

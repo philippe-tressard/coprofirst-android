@@ -66,7 +66,7 @@ import fr.coprofirst.app.session.audience.CheminDuSite
 fun CadreAOnglets(contexte: ContexteDeMenu, page: PageAOnglets) {
     val surLeSite = OngletDuSite(OngletsSurLeSite.ID, stringResource(R.string.onglets_sur_le_site), null, true)
     val onglets = remember(page, contexte.droits, surLeSite) {
-        OngletsDeLaPage(page.id, page.ecrans.keys, page.renvoieAuSite, contexte.droits, surLeSite, page.retires)
+        OngletsDeLaPage(page.id, page.ecrans.keys, page.renvoieAuSite, contexte.droits, surLeSite)
     }
     var choisi by rememberSaveable(page.id) { mutableStateOf<String?>(null) }
     val actif = onglets.actif(choisi)
