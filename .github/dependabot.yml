@@ -13,6 +13,12 @@ updates:
       # CameraX reste en 1.5 : la 1.6 et la 1.7 embarquent Dagger, Guava et jsr305 (#6, #309).
       - dependency-name: "androidx.camera:*"
         versions: [">= 1.6"]
+      # Kotlin reste sous 2.4.30 (06/12/2026, #456) : CodeQL 2.27.6 refuse de lire un Kotlin plus
+      # récent (« too recent »), et son analyse du Kotlin s'éteindrait. À retirer quand l'action
+      # CodeQL épinglée embarque le bundle 2.27.8 (github/codeql#23167). Les plugins du
+      # compilateur (jvm, compose, serialization), pas kotlinx : ses versions vont à part.
+      - dependency-name: "org.jetbrains.kotlin.*"
+        versions: [">= 2.4.30"]
   - package-ecosystem: pip
     # Les outils des contrôles (reuse), épinglés dans scripts/requirements.txt (#339).
     directory: /scripts
