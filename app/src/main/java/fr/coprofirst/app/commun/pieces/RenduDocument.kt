@@ -137,7 +137,8 @@ internal class RenduPdf private constructor(
         }
     }
 
-    override fun close() = synchronized(this) {
+    // Type explicite : Kotlin 2.5 refuse un `return` dans un corps d'expression sans type (#456).
+    override fun close(): Unit = synchronized(this) {
         if (ferme) return
         ferme = true
         rendu.close()
