@@ -130,18 +130,49 @@ private fun ecart(cible: Rect, vue: Rect): Pair<Float, Float> {
  * Le clavier se RELIT une fois le nœud immobile, juste avant de toucher : un champ qui garde le
  * focus le rouvre après la fermeture, ou il arrive en retard sur la frappe d'un émulateur lent,
  * pendant que le geste attend le nœud immobile — la page rétrécit, le bouton repasse sous lui
- * (« non affiché » à la CI tablette, clavier ouvert, #426). Ouvert : on le referme et on recommence,
- * [ESSAIS_CLAVIER] fois au plus ; au-delà, l'échec dit où était le nœud et l'état du clavier.
+ * (« non affiché » à la CI tablette, clavier ouvert, #426). Il peut aussi monter ENTRE la lecture
+ * « fermé » et le toucher (#460) : le geste ne touche que clavier fermé ET nœud affiché. Sinon,
+ * le clavier relu ouvert, on le referme et on recommence, [ESSAIS_CLAVIER] fois au plus ; au-delà,
+ * l'échec dit où était le nœud et l'état du clavier.
  */
-fun SemanticsNodeInteraction.toucher(): SemanticsNodeInteraction {
-    repeat(ESSAIS_CLAVIER) {
+fun SemanticsNodeInteraction.toucher(): SemanticsNodeInteraction = essaisDuToucher(
+    essais = ESSAIS_CLAVIER,
+    preparer = {
         fermerLeClavier()
         amener().attendreImmobile()
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || etatDuClavier(InstrumentationRegistry.getInstrumentation().uiAutomation) == null) {
-            return afficheOuDitOu().performClick()
-        }
+    },
+    clavierOuvert = {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+            etatDuClavier(InstrumentationRegistry.getInstrumentation().uiAutomation) != null
+    },
+    affiche = { estAffiche() },
+    toucher = { afficheOuDitOu().performClick() },
+)
+
+/** La boucle du geste, ses sondes en paramètres : `EssaisDuToucherTest` la rejoue sur un écran simulé. */
+internal fun <T> essaisDuToucher(
+    essais: Int,
+    preparer: () -> Unit,
+    clavierOuvert: () -> Boolean,
+    affiche: () -> Boolean,
+    toucher: () -> T,
+): T {
+    repeat(essais) {
+        preparer()
+        // Clavier lu fermé ET nœud affiché : on touche. Non affiché clavier toujours fermé : le
+        // toucher dit pourquoi (l'échec n'est pas relâché). Non affiché parce que le clavier est
+        // monté APRÈS la lecture (#460, CI tablette) : on le referme et on recommence.
+        if (!clavierOuvert() && (affiche() || !clavierOuvert())) return toucher()
     }
-    return afficheOuDitOu().performClick()
+    return toucher()
+}
+
+/** `assertIsDisplayed` sans échec : la boucle du geste en décide. */
+private fun SemanticsNodeInteraction.estAffiche(): Boolean = try {
+    assertIsDisplayed()
+    true
+} catch (e: AssertionError) {
+    false
 }
 
 /** Combien de fois le geste referme un clavier rouvert avant de toucher (#426). */
