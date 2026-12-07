@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -96,6 +97,13 @@ fun EcranFil(contexte: ContexteDeMenu) {
 }
 
 /**
+ * L'heure à laquelle le fil se lit — « Aujourd'hui », « Hier », les dates relatives des cartes :
+ * celle de l'appareil, comme `Apercu.Horloge.appareil` de l'iOS. Les tests d'interface la figent
+ * (#461) : le jour de Paris ne bascule plus sous eux à minuit.
+ */
+internal val LocalHorlogeDuFil = staticCompositionLocalOf<() -> Instant> { Instant::now }
+
+/**
  * @param ouvrir la porte (`ContexteDeMenu.ouvrir`) : l'affaire et le sondage s'ouvrent par elle.
  * @param fermerLaFiche dans le carnet, ferme la fiche ouverte à droite du pli (la semaine prend la double page).
  */
@@ -109,7 +117,8 @@ fun EcranFil(parcours: ParcoursFil, session: SessionOuverte, ouvrir: (Destinatio
 private fun ListeFil(parcours: ParcoursFil, session: SessionOuverte, ouvrir: (Destination) -> Boolean, fermerLaFiche: () -> Unit) {
     val etat by parcours.etat.collectAsStateWithLifecycle()
     val jours = remember(etat.elements) { etat.jours }
-    val maintenant = remember(etat.elements) { Instant.now() }
+    val horloge = LocalHorlogeDuFil.current
+    val maintenant = remember(etat.elements) { horloge() }
     var resume by rememberSaveable { mutableStateOf<String?>(null) }
     val ouverture = rememberOuverture(session)
     // Un document du fil s'ouvre dans l'app (#274), à côté du fil en fenêtre large.
