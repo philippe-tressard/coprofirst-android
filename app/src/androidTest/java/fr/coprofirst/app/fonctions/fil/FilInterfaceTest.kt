@@ -3,11 +3,13 @@
 
 package fr.coprofirst.app.fonctions.fil
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -16,6 +18,7 @@ import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.detail.sondage.ReperesSondage
 import fr.coprofirst.app.commun.fil.TextesFil
+import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.toucher
 import fr.coprofirst.app.commun.toucherDescription
 import fr.coprofirst.app.commun.toucherTag
@@ -29,6 +32,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
 
 /**
  * Le fil à l'écran, contre un serveur local : la connexion, puis la première page de la
@@ -41,17 +46,9 @@ class FilInterfaceTest {
     val ecran = createComposeRule()
     private val serveur = ServeurDeTest()
 
+    /** Le fil lu à midi à Paris (#461) : ses cartes, d'une minute plus tôt, sont d'aujourd'hui à toute heure. */
     @Before
-    fun ouvrir() {
-        serveur.flux = fil(Instant.now())
-        ecran.setContent { NavigationEntree(serveur.apparence(), serveur.parcours()) }
-        serveur.residence("Les Glycines")
-        ecran.entrerDansLaResidence("residence.example.com", "Les Glycines") {
-            serveur.repondre(200) // POST /auth/login
-            serveur.repondre(404) // GET /auth/me, lu à la connexion (#391)
-            serveur.repondre(404) // GET /auth/me relu par la résidence : sans profil, la barre reste celle de tous
-        }
-    }
+    fun ouvrir() = ecran.ouvrirLeFil(serveur, aParis(LocalDate.now(FormatsDuSite.PARIS), LocalTime.NOON))
 
     @After
     fun fermer() = serveur.close()
@@ -103,7 +100,10 @@ class FilInterfaceTest {
             "cree_le": "2026-11-08T09:00:00", "resultats_publics": true, "resultats_visibles": true,
             "options": [{"id": 1, "libelle": "Samedi 6 juin", "ordre": 0, "nb_votes": 14, "part": 100}], "commentaires": []}"""
 
-        /** GET /flux à la forme du schéma (`FluxResponse`), daté de ce matin pour « Aujourd'hui ». */
+        /** L'instant de ce `jour` à cette `heure`, à Paris. */
+        fun aParis(jour: LocalDate, heure: LocalTime): Instant = jour.atTime(heure).atZone(FormatsDuSite.PARIS).toInstant()
+
+        /** GET /flux à la forme du schéma (`FluxResponse`), ses cartes une et deux minutes avant `maintenant`. */
         fun fil(maintenant: Instant): String {
             val tot = maintenant.minusSeconds(60)
             val plusTot = maintenant.minusSeconds(120)
@@ -117,5 +117,22 @@ class FilInterfaceTest {
                  "lien": "/sondages/3", "meta": {"sondage_id": 3}}
             ]}"""
         }
+    }
+}
+
+/**
+ * La résidence ouverte sur son fil, l'horloge du fil figée à `maintenant` (#461) — le fil simulé
+ * daté d'elle : « Aujourd'hui » ne dépend plus de l'heure de l'émulateur.
+ */
+internal fun ComposeContentTestRule.ouvrirLeFil(serveur: ServeurDeTest, maintenant: Instant) {
+    serveur.flux = FilInterfaceTest.fil(maintenant)
+    setContent {
+        CompositionLocalProvider(LocalHorlogeDuFil provides { maintenant }) { NavigationEntree(serveur.apparence(), serveur.parcours()) }
+    }
+    serveur.residence("Les Glycines")
+    entrerDansLaResidence("residence.example.com", "Les Glycines") {
+        serveur.repondre(200) // POST /auth/login
+        serveur.repondre(404) // GET /auth/me, lu à la connexion (#391)
+        serveur.repondre(404) // GET /auth/me relu par la résidence : sans profil, la barre reste celle de tous
     }
 }
