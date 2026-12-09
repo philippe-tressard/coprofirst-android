@@ -13,12 +13,20 @@ import org.junit.Test
  */
 class EssaisDuToucherTest {
 
+    /** Quand le clavier, demandé par la frappe, monte après une préparation : un ordre par rouge de la CI tablette. */
+    private enum class Montee {
+        /** Juste après la première lecture « fermé » (#460). */
+        APRES_LA_LECTURE,
+
+        /** Après la DERNIÈRE lecture, pendant la vérification du toucher (#468) : aucune relecture ne le voit. */
+        A_LA_VERIFICATION,
+    }
+
     /**
-     * Un écran dont le clavier, demandé par la frappe, monte JUSTE APRÈS la première lecture qui
-     * suit une préparation (`montees` fois) — le rouge de la CI tablette (#460) : clavier lu fermé,
-     * puis la page rétrécit et le bouton passe sous lui avant le toucher.
+     * Un écran dont le clavier monte au [moment] dit, après chacune des `montees` premières
+     * préparations : la page rétrécit et le bouton passe sous lui avant le toucher.
      */
-    private class EcranSimule(private val montees: Int) {
+    private class EcranSimule(private val montees: Int, private val moment: Montee = Montee.APRES_LA_LECTURE) {
         var clavier = false
         var preparations = 0
         var touches = 0
@@ -32,24 +40,33 @@ class EssaisDuToucherTest {
 
         fun clavierOuvert(): Boolean {
             val lu = clavier
-            if (++lectures == 1 && preparations <= montees) clavier = true
+            if (++lectures == 1 && moment == Montee.APRES_LA_LECTURE && preparations <= montees) clavier = true
             return lu
         }
 
-        fun affiche() = !clavier
-
-        fun toucher(): String {
-            if (!affiche()) throw AssertionError("touché sous le clavier")
+        /** Comme le geste réel (`toucherDUnTrait`) : clavier ouvert au moment du clic, rien n'est touché. */
+        fun toucher(): String? {
+            if (moment == Montee.A_LA_VERIFICATION && preparations <= montees) clavier = true
+            if (clavier) return null
             touches++
             return "touché"
         }
 
-        fun essais(n: Int = ESSAIS) = essaisDuToucher(n, ::preparer, ::clavierOuvert, ::affiche, ::toucher)
+        fun essais(n: Int = ESSAIS) = essaisDuToucher(n, ::preparer, ::clavierOuvert, ::toucher)
     }
 
     @Test
     fun unClavierQuiMonteApresLaLectureSeRefermeAvantLeToucher() {
         val ecran = EcranSimule(montees = 1)
+        assertEquals("touché", ecran.essais())
+        assertEquals(2, ecran.preparations)
+        assertEquals(1, ecran.touches)
+    }
+
+    /** #468 : le clavier monte après la dernière lecture ; c'est l'échec de la vérification qui le révèle. */
+    @Test
+    fun unClavierQuiMonteALaVerificationSeRefermeAvantLeToucher() {
+        val ecran = EcranSimule(montees = 1, moment = Montee.A_LA_VERIFICATION)
         assertEquals("touché", ecran.essais())
         assertEquals(2, ecran.preparations)
         assertEquals(1, ecran.touches)
@@ -68,7 +85,7 @@ class EssaisDuToucherTest {
     fun unNoeudNonAfficheClavierFermeEchoueSansRecommencer() {
         var preparations = 0
         assertThrows(AssertionError::class.java) {
-            essaisDuToucher(ESSAIS, { preparations++ }, { false }, { false }) { throw AssertionError("non affiché") }
+            essaisDuToucher<String>(ESSAIS, { preparations++ }, { false }) { throw AssertionError("non affiché") }
         }
         assertEquals(1, preparations)
     }
