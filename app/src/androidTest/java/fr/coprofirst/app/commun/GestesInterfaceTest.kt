@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
@@ -104,6 +105,55 @@ class GestesInterfaceTest {
     @Test
     fun leBoutonSousLeClavierSeToucheClavierFerme() {
         var encartAuToucher = -1
+        val vue = ecranAuBoutonSousLeClavier { encartAuToucher = it }
+        ecran.onNodeWithTag("champ").performTextInput("Interphone muet")
+        // Le clavier est ouvert pour l'app (son encart), comme à la CI au moment de l'échec.
+        ouvrirLeClavier(vue)
+        ecran.toucherTag("envoyer")
+        ecran.waitForIdle()
+        assertEquals("touché clavier fermé", 0, encartAuToucher)
+    }
+
+    /**
+     * #468 : le clavier monte APRÈS la dernière lecture du geste. CI tablette, 09/12/2026 : demandé
+     * par la frappe à 28.580, affiché à 29.334, et l'échec vers 30.0, dans l'animation d'entrée ;
+     * chaque lecture du geste était tombée entre la demande et l'affichage. La vérification du
+     * toucher le trouve alors « non affiché », clavier ouvert (736 px), sans relecture après elle.
+     *
+     * Ici, sans dépendre de la vitesse du poste : au premier essai, `avantDeToucher` ouvre le vrai
+     * clavier entre la dernière lecture et le toucher. Le geste doit relire le clavier ouvert à
+     * l'échec de la vérification, le refermer, et toucher.
+     */
+    @Test
+    fun leClavierMonteApresLaDerniereLectureSeRefermeAvantLeToucher() {
+        var touche = false
+        var encartAuToucher = -1
+        var montees = 0
+        val vue = ecranAuBoutonSousLeClavier {
+            touche = true
+            encartAuToucher = it
+        }
+        ecran.onNodeWithTag("champ").performTextInput("Interphone muet")
+        ouvrirLeClavier(vue)
+        ecran.toucher(hasTestTag("envoyer"), avantDeToucher = {
+            if (montees == 0) {
+                montees++
+                ouvrirLeClavier(vue)
+            }
+        })
+        ecran.waitForIdle()
+        // Sans ce constat, le test passerait sans avoir rien éprouvé.
+        assertEquals("le clavier est monté après la dernière lecture", 1, montees)
+        assertTrue("le bouton n'a pas été touché", touche)
+        assertEquals("touché clavier fermé", 0, encartAuToucher)
+    }
+
+    /**
+     * Un champ, puis le bouton « Envoyer » sous le pli, dans une page que le clavier rétrécit
+     * (`imePadding`) ; [auToucher] reçoit l'encart du clavier au moment du toucher. La vue rendue
+     * sert à ouvrir le vrai clavier ([ouvrirLeClavier]).
+     */
+    private fun ecranAuBoutonSousLeClavier(auToucher: (encartIme: Int) -> Unit): View {
         lateinit var vue: View
         ecran.setContent {
             vue = LocalView.current
@@ -114,17 +164,13 @@ class GestesInterfaceTest {
                 Text(
                     "Envoyer",
                     Modifier.padding(16.dp).testTag("envoyer").clickable {
-                        encartAuToucher = vue.rootWindowInsets.getInsets(WindowInsets.Type.ime()).bottom
+                        auToucher(vue.rootWindowInsets.getInsets(WindowInsets.Type.ime()).bottom)
                     },
                 )
             }
         }
-        ecran.onNodeWithTag("champ").performTextInput("Interphone muet")
-        // Le clavier est ouvert pour l'app (son encart), comme à la CI au moment de l'échec.
-        ouvrirLeClavier(vue)
-        ecran.toucherTag("envoyer")
         ecran.waitForIdle()
-        assertEquals("touché clavier fermé", 0, encartAuToucher)
+        return vue
     }
 
     /**

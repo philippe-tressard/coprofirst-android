@@ -5,12 +5,18 @@ package fr.coprofirst.app.commun
 
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.os.Build
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
+import android.view.View
 import android.view.WindowInsets
 import android.view.accessibility.AccessibilityWindowInfo
 import android.view.inputmethod.InputMethodManager
 import android.view.inspector.WindowInspector
 import androidx.annotation.RequiresApi
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.ComposeTimeoutException
@@ -23,7 +29,6 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.printToString
@@ -130,50 +135,97 @@ private fun ecart(cible: Rect, vue: Rect): Pair<Float, Float> {
  * Le clavier se RELIT une fois le nœud immobile, juste avant de toucher : un champ qui garde le
  * focus le rouvre après la fermeture, ou il arrive en retard sur la frappe d'un émulateur lent,
  * pendant que le geste attend le nœud immobile — la page rétrécit, le bouton repasse sous lui
- * (« non affiché » à la CI tablette, clavier ouvert, #426). Il peut aussi monter ENTRE la lecture
- * « fermé » et le toucher (#460) : le geste ne touche que clavier fermé ET nœud affiché. Sinon,
- * le clavier relu ouvert, on le referme et on recommence, [ESSAIS_CLAVIER] fois au plus ; au-delà,
- * l'échec dit où était le nœud et l'état du clavier.
+ * (« non affiché » à la CI tablette, clavier ouvert, #426). Il peut aussi monter APRÈS cette
+ * lecture (#460, #468 : demandé par la frappe, affiché ≈ 750 ms plus tard sur la CI x86) : aucune
+ * relecture ne ferme ce trou, le clic se fait donc d'un trait avec son contrôle ([toucherDUnTrait]).
+ * Clavier ouvert au moment du clic : rien n'est touché, on le referme et on recommence,
+ * [ESSAIS_CLAVIER] fois au plus.
+ *
+ * [avantDeToucher] s'exécute à chaque essai entre la dernière lecture et le toucher : rien par
+ * défaut ; un test y fait monter le vrai clavier à ce moment-là, sans dépendre de la vitesse
+ * de l'émulateur (#468).
  */
-fun SemanticsNodeInteraction.toucher(): SemanticsNodeInteraction = essaisDuToucher(
+fun SemanticsNodeInteraction.toucher(avantDeToucher: () -> Unit = {}): SemanticsNodeInteraction = essaisDuToucher(
     essais = ESSAIS_CLAVIER,
     preparer = {
         fermerLeClavier()
         amener().attendreImmobile()
     },
-    clavierOuvert = {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
-            etatDuClavier(InstrumentationRegistry.getInstrumentation().uiAutomation) != null
+    clavierOuvert = ::clavierOuvert,
+    toucher = {
+        avantDeToucher()
+        toucherDUnTrait()
     },
-    affiche = { estAffiche() },
-    toucher = { afficheOuDitOu().performClick() },
 )
 
-/** La boucle du geste, ses sondes en paramètres : `EssaisDuToucherTest` la rejoue sur un écran simulé. */
-internal fun <T> essaisDuToucher(
+/**
+ * La boucle du geste, ses sondes en paramètres : `EssaisDuToucherTest` la rejoue sur un écran
+ * simulé. [toucher] rend `null` quand le clavier l'a devancé — rien n'a été touché.
+ */
+internal fun <T : Any> essaisDuToucher(
     essais: Int,
     preparer: () -> Unit,
     clavierOuvert: () -> Boolean,
-    affiche: () -> Boolean,
-    toucher: () -> T,
+    toucher: () -> T?,
 ): T {
     repeat(essais) {
         preparer()
-        // Clavier lu fermé ET nœud affiché : on touche. Non affiché clavier toujours fermé : le
-        // toucher dit pourquoi (l'échec n'est pas relâché). Non affiché parce que le clavier est
-        // monté APRÈS la lecture (#460, CI tablette) : on le referme et on recommence.
-        if (!clavierOuvert() && (affiche() || !clavierOuvert())) return toucher()
+        if (!clavierOuvert()) toucher()?.let { return it }
     }
-    return toucher()
+    throw AssertionError("Toucher : rien n'a été touché en $essais essais — le clavier ouvert au moment du clic, ou le nœud déplacé entre le contrôle et la relecture.")
 }
 
-/** `assertIsDisplayed` sans échec : la boucle du geste en décide. */
-private fun SemanticsNodeInteraction.estAffiche(): Boolean = try {
-    assertIsDisplayed()
-    true
-} catch (e: AssertionError) {
-    false
+/** Le clavier est-il ouvert, pour l'app ou pour l'accessibilité ? (L'API des encarts date de l'API 30.) */
+private fun clavierOuvert(): Boolean =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+        etatDuClavier(InstrumentationRegistry.getInstrumentation().uiAutomation) != null
+
+/**
+ * Le clic d'UN SEUL tour du fil principal (#468) : le clavier lu fermé pour l'app, la partie
+ * visible du nœud lue, l'appui et le relâché envoyés à sa vue. Les encarts du clavier se
+ * distribuent sur ce même fil : rien ne peut rétrécir la page entre le contrôle et le clic.
+ * `performClick` vérifiait le nœud, puis attendait le repos avant d'injecter : le clavier monté
+ * entre les deux, le clic se perdait (le test forcé de #468, rouge sans ce trait).
+ *
+ * Aucune vérification avant ce tour : entre deux lectures, le clavier monte (au poste, un
+ * `assertIsDisplayed` vu vrai puis faux l'instant d'après, 883 px). `null` : le clavier ouvert à
+ * ce tour, ou relu ouvert après lui — rien n'est touché, la boucle recommence. Hors de vue
+ * clavier fermé : l'échec qui dit où (il n'est pas relâché).
+ */
+private fun SemanticsNodeInteraction.toucherDUnTrait(): SemanticsNodeInteraction? {
+    val noeud = fetchSemanticsNode()
+    val vue = (noeud.root as? ViewRootForTest)?.view ?: throw AssertionError("Toucher : le nœud n'a pas de vue racine — ${noeud.config}")
+    var touche = false
+    var clavier = false
+    InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        clavier = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && encartDuClavier() != null
+        // La partie visible du nœud (rognée par ses ancêtres), dans sa vue racine.
+        val visible = noeud.boundsInRoot.intersect(Rect(0f, 0f, vue.width.toFloat(), vue.height.toFloat()))
+        if (!clavier && vue.isShown && visible.width > 0f && visible.height > 0f) {
+            appuyerEtRelacher(vue, visible.center)
+            touche = true
+        }
+    }
+    if (touche) return this
+    if (clavier || clavierOuvert()) return null
+    afficheOuDitOu()
+    // Affiché à la relecture : le nœud a bougé depuis ce tour, on recommence.
+    return null
 }
+
+/** Un appui puis un relâché au même point, envoyés à la vue dans l'appel en cours (fil principal). */
+private fun appuyerEtRelacher(vue: View, point: Offset) {
+    val appui = SystemClock.uptimeMillis()
+    for ((action, instant) in listOf(MotionEvent.ACTION_DOWN to appui, MotionEvent.ACTION_UP to appui + DUREE_APPUI_MS)) {
+        val evenement = MotionEvent.obtain(appui, instant, action, point.x, point.y, 0)
+        evenement.source = InputDevice.SOURCE_TOUCHSCREEN
+        vue.dispatchTouchEvent(evenement)
+        evenement.recycle()
+    }
+}
+
+/** La durée de l'appui : un toucher, loin du délai de l'appui long. */
+private const val DUREE_APPUI_MS = 50L
 
 /** Combien de fois le geste referme un clavier rouvert avant de toucher (#426). */
 private const val ESSAIS_CLAVIER = 4
@@ -283,15 +335,17 @@ private const val PAS_CLAVIER_MS = 50L
 @RequiresApi(Build.VERSION_CODES.R)
 private fun etatDuClavier(automate: android.app.UiAutomation): String? {
     var encart: String? = null
-    InstrumentationRegistry.getInstrumentation().runOnMainSync {
-        encart = WindowInspector.getGlobalWindowViews().firstNotNullOfOrNull { vue ->
-            val encarts = vue.rootWindowInsets ?: return@firstNotNullOfOrNull null
-            val bas = encarts.getInsets(WindowInsets.Type.ime()).bottom
-            if (encarts.isVisible(WindowInsets.Type.ime()) || bas > 0) "encart ime de l'app : $bas px" else null
-        }
-    }
+    InstrumentationRegistry.getInstrumentation().runOnMainSync { encart = encartDuClavier() }
     val fenetre = automate.windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
     return encart ?: if (fenetre) "fenêtre du clavier" else null
+}
+
+/** Sur le fil principal : l'encart `ime` ouvert d'une fenêtre de l'app, celui qui rétrécit la page (#255). */
+@RequiresApi(Build.VERSION_CODES.R)
+private fun encartDuClavier(): String? = WindowInspector.getGlobalWindowViews().firstNotNullOfOrNull { vue ->
+    val encarts = vue.rootWindowInsets ?: return@firstNotNullOfOrNull null
+    val bas = encarts.getInsets(WindowInsets.Type.ime()).bottom
+    if (encarts.isVisible(WindowInsets.Type.ime()) || bas > 0) "encart ime de l'app : $bas px" else null
 }
 
 /**
@@ -329,11 +383,12 @@ fun ComposeTestRule.toucher(
     critere: SemanticsMatcher,
     useUnmergedTree: Boolean = false,
     delaiMs: Long = DELAI_GESTE_MS,
+    avantDeToucher: () -> Unit = {},
 ): SemanticsNodeInteraction {
     // Le clavier fermé AVANT de chercher : la page se remet en place, le nœud aussi.
     fermerLeClavier()
     waitForIdle()
-    return amener(critere, useUnmergedTree, delaiMs).toucher()
+    return amener(critere, useUnmergedTree, delaiMs).toucher(avantDeToucher)
 }
 
 /** Par repère (`testTag`, les identifiants d'accessibilité de l'iOS). */
