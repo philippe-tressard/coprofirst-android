@@ -155,6 +155,9 @@ private fun Ligne(icone: ImageVector, texte: String, couleur: Color) {
 
 @Composable
 private fun SqueletteParc() {
-    val exemple = AccesDuParc(TypeAcces.Vigik, 0, "0000", "Prénom Nom", 0, lotLibelle = "Lot 00 — appartement", statut = "actif")
+    val exemple = AccesDuParc(
+        TypeAcces.Vigik, 0, "0000", stringResource(R.string.squelette_prenom_nom), 0,
+        lotLibelle = stringResource(R.string.squelette_lot), statut = "actif",
+    )
     Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) { repeat(3) { CarteAccesDuParc(exemple) } }
 }

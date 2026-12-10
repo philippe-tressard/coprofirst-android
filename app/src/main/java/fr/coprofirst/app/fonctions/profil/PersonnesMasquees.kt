@@ -63,7 +63,7 @@ internal fun FeuillePersonnesMasquees(service: ServiceMasquages, fermer: () -> U
         AvisEphemere(avis) {
             Chargement(
                 charger = { service.masques() },
-                squelette = { ListeDesMasques(listOf(Masquage(0, "Prénom NOM", Instant.EPOCH)), service, avis) },
+                squelette = { ListeDesMasques(listOf(Masquage(0, stringResource(R.string.squelette_prenom_nom_affiche), Instant.EPOCH)), service, avis) },
             ) { masques, _ -> ListeDesMasques(masques, service, avis) }
         }
     }

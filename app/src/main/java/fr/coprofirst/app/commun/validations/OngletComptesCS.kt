@@ -208,9 +208,12 @@ private fun SqueletteFile() {
     Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
         repeat(3) {
             Carte {
-                Text("Prénom Nom du demandeur", style = MaterialTheme.typography.titleMedium)
-                Text("Statut — Bâtiment", style = MaterialTheme.typography.bodyMedium)
-                Text("01/01/2026", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.squelette_demandeur), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.squelette_statut) + Separateur.tiret + stringResource(R.string.squelette_batiment),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(FormatsDuSite.dateCourte("2026-01-01"), style = MaterialTheme.typography.bodySmall)
             }
         }
     }

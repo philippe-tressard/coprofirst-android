@@ -66,7 +66,7 @@ fun OngletIdees(contexte: ContexteOnglet, service: ServiceCommunaute, moi: Int) 
     Chargement(
         charger = { service.idees() },
         cle = contexte.actualisation to relecture,
-        squelette = { LigneIdee(SQUELETTE, {}, {}) },
+        squelette = { LigneIdee(squelette(), {}, {}) },
     ) { lues, recharger ->
         Idees(lues, contexte, service, moi, recharger)
     }
@@ -201,10 +201,11 @@ private fun DetailIdee(
     }
 }
 
-private val SQUELETTE = IdeeRead(
+@Composable
+private fun squelette() = IdeeRead(
     id = 0,
-    titre = "Une idée pour la résidence",
-    description = "<p>Elle se charge.</p>",
+    titre = stringResource(R.string.squelette_idee_titre),
+    description = "<p>${stringResource(R.string.squelette_elle_se_charge)}</p>",
     statut = "ouverte",
     creeLe = java.time.OffsetDateTime.parse("2026-01-01T00:00:00Z"),
     perimetreLibelle = "",

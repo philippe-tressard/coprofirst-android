@@ -225,7 +225,7 @@ private fun ColonneDuKanban(
         LazyColumn(contentPadding = PaddingValues(start = 10.dp, end = 10.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when {
                 cartes == null -> items(2) {
-                    Box(Modifier.alpha(0.35f).clearAndSetSemantics { }) { CarteKanban(SQUELETTE_KANBAN, null, {}) }
+                    Box(Modifier.alpha(0.35f).clearAndSetSemantics { }) { CarteKanban(squeletteKanban(), null, {}) }
                 }
                 cartes.isEmpty() -> item {
                     Box(Modifier.fillMaxWidth().heightIn(min = 80.dp), contentAlignment = Alignment.Center) {
@@ -310,7 +310,9 @@ private val LARGEUR_COLONNE = object : PageSize {
     override fun Density.calculateMainAxisPageSize(availableSpace: Int, pageSpacing: Int): Int = (availableSpace * 0.86f).toInt()
 }
 
-private val SQUELETTE_KANBAN = Affaire(
-    id = 0, numero = "A-0000", titre = "Une affaire de la résidence", apercu = "", creeLe = java.time.Instant.EPOCH,
-    statut = "ouvert", statutLibelle = "Ouvert", categorie = "", categorieLibelle = "Catégorie",
+@Composable
+private fun squeletteKanban() = Affaire(
+    id = 0, numero = "A-0000", titre = stringResource(R.string.squelette_affaire_titre), apercu = "", creeLe = java.time.Instant.EPOCH,
+    statut = "ouvert", statutLibelle = stringResource(R.string.squelette_affaire_ouvert), categorie = "",
+    categorieLibelle = stringResource(R.string.squelette_affaire_categorie),
 )

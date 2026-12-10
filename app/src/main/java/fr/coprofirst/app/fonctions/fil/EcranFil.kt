@@ -283,7 +283,7 @@ private fun EnTeteJour(texte: String) {
 private fun SqueletteFil() {
     val squelette = ElementDuFil(
         id = "squelette", type = "ticket_ouvert", date = Instant.now(),
-        titre = stringResource(R.string.fil_squelette_titre), detail = stringResource(R.string.fil_squelette_detail),
+        titre = stringResource(R.string.squelette_affaire_titre), detail = stringResource(R.string.fil_squelette_detail),
         cible = CibleDuFil.Resume(null),
     )
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -210,7 +210,7 @@ private fun SqueletteMonLot() {
         Carte {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.monlot_caracteristiques), style = MaterialTheme.typography.titleLarge)
-                repeat(5) { LigneFiche("Libellé", "Une valeur") }
+                repeat(5) { LigneFiche(stringResource(R.string.squelette_libelle), stringResource(R.string.squelette_valeur)) }
             }
         }
     }

@@ -77,7 +77,7 @@ internal fun FicheAffaire(id: Int, ctx: ContexteFiche) {
     Chargement(
         charger = { ctx.service.affaire(id) },
         cle = id,
-        squelette = { ContenuAffaire(SQUELETTE, ctx.session) },
+        squelette = { ContenuAffaire(squelette(), ctx.session) },
     ) { affaire, recharger ->
         val moderation = ctx.session.installation.sertLePlancher
         val choix = remember(affaire.id, ctx.moi, moderation) { ChoixDeSuite(ctx.moi, moderation) }
@@ -235,8 +235,10 @@ private fun FilMessages(affaire: DetailAffaire, session: SessionOuverte, gestes:
 }
 
 /** La forme d'une affaire, le temps qu'elle arrive. */
-private val SQUELETTE = DetailAffaire(
-    id = 0, numero = "A-0000", titre = "Une affaire de la résidence qui se charge",
-    description = "Le détail de l'affaire arrive. ".repeat(5), categorie = "", statut = "ouvert", statutLibelle = "Ouvert",
-    creeLe = Instant.EPOCH, auteur = "Le conseil syndical",
+@Composable
+private fun squelette() = DetailAffaire(
+    id = 0, numero = "A-0000", titre = stringResource(R.string.squelette_affaire_titre_charge),
+    description = "${stringResource(R.string.squelette_affaire_detail)} ".repeat(5), categorie = "", statut = "ouvert",
+    statutLibelle = stringResource(R.string.squelette_affaire_ouvert), creeLe = Instant.EPOCH,
+    auteur = stringResource(R.string.squelette_conseil_syndical),
 )

@@ -204,7 +204,7 @@ internal fun FeuilleSuite(
         if (fige != null) {
             // Un texte mis en forme sur le site : le réenregistrer le perdrait.
             Text(TexteDuSite.riche(fige), style = MaterialTheme.typography.bodyMedium, color = LocalCouleurs.current.textMuted)
-            Text(TexteDuSite.MISE_EN_FORME_AU_SITE, style = MaterialTheme.typography.bodySmall, color = LocalCouleurs.current.textMuted)
+            Text(stringResource(TexteDuSite.MISE_EN_FORME_AU_SITE), style = MaterialTheme.typography.bodySmall, color = LocalCouleurs.current.textMuted)
         } else {
             OutlinedTextField(
                 saisie.contenu, { saisie = saisie.copy(contenu = it) }, Modifier.fillMaxWidth().testTag(ReperesFeuilles.SUITE_TEXTE),

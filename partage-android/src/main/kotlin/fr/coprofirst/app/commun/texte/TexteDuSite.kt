@@ -3,8 +3,10 @@
 
 package fr.coprofirst.app.commun.texte
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.text.AnnotatedString
 import fr.coprofirst.app.commun.ConstantesDuServeur
+import fr.coprofirst.app.partage.R
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import java.net.URI
@@ -79,9 +81,10 @@ object TexteDuSite {
 
     /**
      * Ce qu'une feuille dit sous un texte qu'elle montre sans le modifier (`saisi` rend
-     * `null`) : la description d'une affaire, le texte d'une suite.
+     * `null`) : la description d'une affaire, le texte d'une suite — une ressource, traduite (#470).
      */
-    const val MISE_EN_FORME_AU_SITE = "Sa mise en forme (gras, listes, liens) se modifie depuis le site."
+    @StringRes
+    val MISE_EN_FORME_AU_SITE: Int = R.string.texte_mise_en_forme_au_site
 
     /**
      * Un lien sûr : absolu, d'un schéma de la liste blanche, sans caractère de contrôle

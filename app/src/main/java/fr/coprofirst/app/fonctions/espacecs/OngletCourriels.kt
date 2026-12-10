@@ -63,7 +63,7 @@ fun OngletCourriels(contexte: ContexteOnglet) {
 
 @Composable
 fun OngletCourriels(service: ServiceCourriels, actualisation: Int, ouvrir: (Destination) -> Boolean = { false }) {
-    Chargement(charger = { service.journal() }, cle = actualisation, squelette = { Journal(SQUELETTE, ouvrir) {} }) { journal, recharger ->
+    Chargement(charger = { service.journal() }, cle = actualisation, squelette = { Journal(squelette(), ouvrir) {} }) { journal, recharger ->
         Journal(journal, ouvrir, recharger)
     }
 }
@@ -162,7 +162,9 @@ private fun LigneCourriel(message: CourrielReleve, ouvrir: (Destination) -> Bool
     }
 }
 
-private val SQUELETTE = JournalDeReleve(
-    50,
-    (1..4).map { CourrielReleve(-it, null, null, "Un expéditeur", "L'objet d'un message relevé", "ignore", "") },
-)
+@Composable
+private fun squelette(): JournalDeReleve {
+    val expediteur = stringResource(R.string.squelette_courriel_expediteur)
+    val objet = stringResource(R.string.squelette_courriel_objet)
+    return JournalDeReleve(50, (1..4).map { CourrielReleve(-it, null, null, expediteur, objet, "ignore", "") })
+}

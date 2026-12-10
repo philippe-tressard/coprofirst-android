@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+-->
+<!-- Le texte riche du site (`TexteDuSite`, #470) : ce qu'une feuille dit d'un texte qu'elle ne réécrit pas. -->
+<resources>
+    <string name="texte_mise_en_forme_au_site">Sa mise en forme (gras, listes, liens) se modifie depuis le site.</string>
+</resources>

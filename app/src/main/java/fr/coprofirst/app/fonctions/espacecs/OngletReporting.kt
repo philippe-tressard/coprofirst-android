@@ -88,7 +88,7 @@ fun OngletReporting(service: ServiceReporting, actualisation: Int, ouvrir: (Dest
             val releve = ReleveSuivi.duMode(mode)
             // Un autre mode, ou « tirer pour actualiser » : le relevé se relit.
             Chargement(charger = { service.suivi(releve) }, cle = "${releve.code}-$actualisation", squelette = {
-                VueSuivi(SQUELETTE_SUIVI, entretien = false, ouvrir)
+                VueSuivi(squeletteSuivi(), entretien = false, ouvrir)
             }) { suivi, _ -> VueSuivi(suivi, releve == ReleveSuivi.Entretien, ouvrir) }
         }
         Text(stringResource(R.string.espacecs_reporting_sur_le_site), style = MaterialTheme.typography.bodySmall, color = c.textMuted)
@@ -180,9 +180,16 @@ private fun Apercu(affaire: AffaireSuivie) {
     }
 }
 
-private val SQUELETTE_SUIVI = SuiviAffaires(
-    3, 1, 90, 0, emptyList(), emptyList(),
-    (1..3).map { AffaireSuivie(-it, "TK-A00000", "Une affaire de la résidence", "ouvert", "Ouvert", "Catégorie", "2026-01-01", 10, "recente", "L'aperçu de l'affaire arrive.") },
-)
+@Composable
+private fun squeletteSuivi(): SuiviAffaires {
+    val titre = stringResource(R.string.squelette_affaire_titre)
+    val statut = stringResource(R.string.squelette_affaire_ouvert)
+    val categorie = stringResource(R.string.squelette_affaire_categorie)
+    val apercu = stringResource(R.string.squelette_affaire_apercu)
+    return SuiviAffaires(
+        3, 1, 90, 0, emptyList(), emptyList(),
+        (1..3).map { AffaireSuivie(-it, "TK-A00000", titre, "ouvert", statut, categorie, "2026-01-01", 10, "recente", apercu) },
+    )
+}
 
 private val SQUELETTE_RENOUVELLEMENTS = Renouvellements(2026, 3, 0, 0, 0, emptyList(), emptyList())

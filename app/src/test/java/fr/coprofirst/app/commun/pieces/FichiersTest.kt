@@ -3,9 +3,9 @@
 
 package fr.coprofirst.app.commun.pieces
 
+import fr.coprofirst.app.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -37,10 +37,14 @@ class FichiersTest {
 
     @Test
     fun lesPiecesSeDisentAuLecteurDEcran() {
-        assertEquals("1 photo", PiecesJointes(listOf("/a.jpg")).enClair)
-        assertEquals("2 photos, 1 pièce jointe", PiecesJointes(listOf("/a.jpg", "/b.png", "/c.pdf")).enClair)
-        assertEquals("2 pièces jointes", PiecesJointes(listOf("/c.pdf", "/d.docx")).enClair)
-        assertNull(PiecesJointes.AUCUNE.enClair)
+        // Les phrases sont des pluriels de values/ (« 2 photos, 1 pièce jointe »), traduits (#470).
+        assertEquals(listOf(R.plurals.pieces_photos to 1), PiecesJointes(listOf("/a.jpg")).morceaux)
+        assertEquals(
+            listOf(R.plurals.pieces_photos to 2, R.plurals.pieces_documents to 1),
+            PiecesJointes(listOf("/a.jpg", "/b.png", "/c.pdf")).morceaux,
+        )
+        assertEquals(listOf(R.plurals.pieces_documents to 2), PiecesJointes(listOf("/c.pdf", "/d.docx")).morceaux)
+        assertTrue(PiecesJointes.AUCUNE.morceaux.isEmpty())
     }
 
     @Test

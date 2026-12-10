@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.commun.formats
 
+import fr.coprofirst.app.commun.LangueDeLInterface
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.DecimalFormat
@@ -42,32 +43,41 @@ import java.util.Locale
  *
  * Une valeur absente s'écrit « — », comme sur le site. AUCUN écran n'écrit son propre
  * format de date ou de nombre : il passe par ici (verifier-depot.sh le tient).
+ *
+ * En anglais (#470, `LangueDeLInterface`), les mêmes formes à l'usage britannique du site
+ * (`en-GB`) : « 2 Apr 2026 », « Tue 17 Nov », « 47,047 », « €1,234.5 », « 3.4 MB ».
  */
 object FormatsDuSite {
     const val TIRET = "—"
-    private val FR: Locale = Locale.FRANCE
     val PARIS: ZoneId = ZoneId.of("Europe/Paris")
 
-    private fun motif(motif: String) = DateTimeFormatter.ofPattern(motif, FR).withZone(PARIS)
-    private val DATE = motif("d MMM yyyy")
-    private val DATE_COURTE = motif("dd/MM/yyyy")
-    private val DATE_LONGUE = motif("d MMMM yyyy")
-    private val HEURE = motif("HH:mm")
-    private val JOUR_SEMAINE = motif("EEE d MMM")
-    private val JOUR_SEMAINE_ANNEE = motif("EEE d MMM yyyy")
-    private val JOUR = motif("d MMM")
-    private val JOUR_ANNEE = motif("d MMM yyyy")
-    private val MOIS_ANNEE = motif("MMMM yyyy")
-    private val MOIS_COURT = motif("MMM")
+    /** Les motifs de date d'une langue : les mêmes formes, ses noms de mois et de jours. */
+    private class Motifs(private val locale: Locale) {
+        private fun motif(motif: String) = DateTimeFormatter.ofPattern(motif, locale).withZone(PARIS)
+        val date = motif("d MMM yyyy")
+        val dateCourte = motif("dd/MM/yyyy")
+        val dateLongue = motif("d MMMM yyyy")
+        val heure = motif("HH:mm")
+        val jourSemaine = motif("EEE d MMM")
+        val jourSemaineAnnee = motif("EEE d MMM yyyy")
+        val jour = motif("d MMM")
+        val jourAnnee = motif("d MMM yyyy")
+        val moisAnnee = motif("MMMM yyyy")
+        val moisCourt = motif("MMM")
+    }
+
+    private val FRANCAIS = Motifs(Locale.FRANCE)
+    private val ANGLAIS = Motifs(Locale.UK)
+    private val m: Motifs get() = if (LangueDeLInterface.anglais) ANGLAIS else FRANCAIS
 
     // Dates — un instant, ou une chaîne telle que l'API la sert (ISO).
-    fun date(valeur: Instant?): String = valeur?.let(DATE::format) ?: TIRET
+    fun date(valeur: Instant?): String = valeur?.let(m.date::format) ?: TIRET
     fun date(iso: String?): String = date(lire(iso))
-    fun dateCourte(valeur: Instant?): String = valeur?.let(DATE_COURTE::format) ?: TIRET
+    fun dateCourte(valeur: Instant?): String = valeur?.let(m.dateCourte::format) ?: TIRET
     fun dateCourte(iso: String?): String = dateCourte(lire(iso))
-    fun dateLongue(valeur: Instant?): String = valeur?.let(DATE_LONGUE::format) ?: TIRET
+    fun dateLongue(valeur: Instant?): String = valeur?.let(m.dateLongue::format) ?: TIRET
     fun dateLongue(iso: String?): String = dateLongue(lire(iso))
-    fun heure(valeur: Instant?): String = valeur?.let(HEURE::format) ?: TIRET
+    fun heure(valeur: Instant?): String = valeur?.let(m.heure::format) ?: TIRET
     fun heure(iso: String?): String = heure(lire(iso))
     fun dateHeure(valeur: Instant?): String = valeur?.let { "${date(it)}, ${heure(it)}" } ?: TIRET
     fun dateHeure(iso: String?): String = dateHeure(lire(iso))
@@ -82,10 +92,10 @@ object FormatsDuSite {
         valeur ?: return TIRET
         val memeAnnee = annee(valeur) == annee(maintenant)
         val format = when {
-            semaine && memeAnnee -> JOUR_SEMAINE
-            semaine -> JOUR_SEMAINE_ANNEE
-            memeAnnee -> JOUR
-            else -> JOUR_ANNEE
+            semaine && memeAnnee -> m.jourSemaine
+            semaine -> m.jourSemaineAnnee
+            memeAnnee -> m.jour
+            else -> m.jourAnnee
         }
         return format.format(valeur)
     }
@@ -109,7 +119,7 @@ object FormatsDuSite {
             if (n > 0) return Relatif.dire(unite, n, passe)
             de = de.plus(n, unite)
         }
-        return "maintenant"
+        return Relatif.maintenant()
     }
 
     fun relatif(iso: String?, maintenant: Instant = Instant.now()) = relatif(lire(iso), maintenant)
@@ -123,12 +133,12 @@ object FormatsDuSite {
     fun jourIso(valeur: Instant): String = valeur.atZone(PARIS).toLocalDate().toString()
 
     /** « novembre 2026 » — un instant, ou un mois servi « 2026-11 ». */
-    fun moisAnnee(valeur: Instant?): String = valeur?.let(MOIS_ANNEE::format) ?: TIRET
+    fun moisAnnee(valeur: Instant?): String = valeur?.let(m.moisAnnee::format) ?: TIRET
     fun moisAnnee(mois: String?): String = moisAnnee(mois?.let { lire("$it-15") })
 
     /** « nov. » — le nom court d'un mois, de 1 à 12. */
     fun moisCourt(mois: Int): String =
-        if (mois in 1..12) MOIS_COURT.format(LocalDate.of(2000, mois, 15).atStartOfDay(PARIS)) else TIRET
+        if (mois in 1..12) m.moisCourt.format(LocalDate.of(2000, mois, 15).atStartOfDay(PARIS)) else TIRET
 
     private fun annee(valeur: Instant) = valeur.atZone(PARIS).year
 
@@ -179,7 +189,7 @@ object FormatsDuSite {
     /** `fmtMontant` : une devise, de zéro à `decimales` décimales. */
     fun montant(valeur: Double?, devise: String = "EUR", decimales: Int = 2): String {
         valeur ?: return TIRET
-        val f = NumberFormat.getCurrencyInstance(FR) as DecimalFormat
+        val f = NumberFormat.getCurrencyInstance(LangueDeLInterface.locale) as DecimalFormat
         f.currency = Currency.getInstance(devise)
         f.minimumFractionDigits = 0
         f.maximumFractionDigits = decimales
@@ -187,20 +197,24 @@ object FormatsDuSite {
         return f.format(decimal(valeur))
     }
 
+    private val UNITES_FR = listOf("o", "Ko", "Mo", "Go")
+    private val UNITES_EN = listOf("B", "KB", "MB", "GB")
+
     /** `fmtOctets` : octets, Ko arrondis, Mo à une décimale, Go à deux (jamais « 1 024 Ko »). */
     fun octets(valeur: Long?): String {
         valeur ?: return TIRET
         val o = valeur.toDouble()
-        if (o < 1024) return "${format(o, 0, 0)} o"
+        val u = if (LangueDeLInterface.anglais) UNITES_EN else UNITES_FR
+        if (o < 1024) return "${format(o, 0, 0)} ${u[0]}"
         val ko = o / 1024
-        if (ko < 1023.5) return "${format(ko, 0, 0)} Ko"
+        if (ko < 1023.5) return "${format(ko, 0, 0)} ${u[1]}"
         val mo = ko / 1024
-        if (mo < 1023.95) return "${format(mo, 1, 1)} Mo"
-        return "${format(mo / 1024, 2, 2)} Go"
+        if (mo < 1023.95) return "${format(mo, 1, 1)} ${u[2]}"
+        return "${format(mo / 1024, 2, 2)} ${u[3]}"
     }
 
     private fun format(valeur: Double, min: Int, max: Int): String {
-        val f = DecimalFormat("#,##0", DecimalFormatSymbols.getInstance(FR))
+        val f = DecimalFormat("#,##0", DecimalFormatSymbols.getInstance(LangueDeLInterface.locale))
         f.minimumFractionDigits = min
         f.maximumFractionDigits = max
         f.roundingMode = RoundingMode.HALF_UP
