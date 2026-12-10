@@ -167,8 +167,8 @@ private fun SqueletteAnnonces() {
     Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
         repeat(3) {
             Carte {
-                Text("Une annonce de hall", style = MaterialTheme.typography.titleMedium)
-                Text("L'aperçu de l'annonce arrive, sur deux lignes au plus.", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.squelette_annonce_hall_titre), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.squelette_annonce_hall_apercu), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }

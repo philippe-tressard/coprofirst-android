@@ -40,6 +40,7 @@ import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.cliquable
+import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
 import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.commun.texte.TexteDuSite
@@ -79,7 +80,12 @@ fun OngletAnnuaireCS(contexte: ContexteOnglet) {
 /** Le rendu factice d'une section, le temps de la lire. */
 @Composable
 internal fun SqueletteSection() {
-    Carte { Text("AG 2026${Separateur.point}12/06/2026${Separateur.point}Groupe WhatsApp", style = MaterialTheme.typography.bodyMedium) }
+    val ligne = listOf(
+        stringResource(R.string.squelette_section_ag),
+        FormatsDuSite.dateCourte("2026-06-12"),
+        stringResource(R.string.squelette_section_groupe),
+    ).joinToString(Separateur.point)
+    Carte { Text(ligne, style = MaterialTheme.typography.bodyMedium) }
 }
 
 /** L'en-tête d'une fiche (l'AG, le cabinet) et son crayon. */

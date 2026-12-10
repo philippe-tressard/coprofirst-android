@@ -214,11 +214,14 @@ private fun SqueletteAppareils(nom: String) {
         repeat(2) {
             Carte {
                 Text("📺 $nom", style = MaterialTheme.typography.titleMedium)
-                Text("Dernière lecture : 18 nov. 2026, 08:42", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.televisions_derniere_lecture, FormatsDuSite.dateHeure(EXEMPLE_LECTURE)), style = MaterialTheme.typography.bodySmall)
             }
         }
     }
 }
+
+/** Une date d'exemple, le 18 novembre 2026 à 08:42 (Paris), mise en forme dans la langue de l'interface. */
+private val EXEMPLE_LECTURE = Instant.parse("2026-11-18T07:42:00Z")
 
 /** Le retrait confirmé : la question, sa conséquence, « Retirer » en rouge et « Annuler ». */
 @Composable

@@ -60,7 +60,7 @@ fun OngletAnnonces(contexte: ContexteOnglet, service: ServiceCommunaute, moi: In
     Chargement(
         charger = { service.annonces() },
         cle = contexte.actualisation to relecture,
-        squelette = { LigneAnnonce(SQUELETTE) {} },
+        squelette = { LigneAnnonce(squelette()) {} },
     ) { annonces, recharger ->
         Annonces(annonces, contexte, service, moi, recharger)
     }
@@ -175,10 +175,11 @@ fun EtiquettesAnnonce(annonce: AnnonceRead) {
 fun auteurAnnonce(annonce: AnnonceRead): String? =
     FormatsDuSite.nomServi(annonce.auteurAffiche).takeIf { it != FormatsDuSite.TIRET }
 
-private val SQUELETTE = AnnonceRead(
+@Composable
+private fun squelette() = AnnonceRead(
     id = 0,
-    titre = "Une annonce de la résidence",
-    description = "<p>Elle se charge.</p>",
+    titre = stringResource(R.string.squelette_annonce_titre),
+    description = "<p>${stringResource(R.string.squelette_elle_se_charge)}</p>",
     typeAnnonce = fr.coprofirst.api.modeles.TypeAnnonce.VENTE,
     categorie = fr.coprofirst.api.modeles.CategorieAnnonce.DIVERS,
     statut = fr.coprofirst.api.modeles.StatutAnnonce.EN_COURS,

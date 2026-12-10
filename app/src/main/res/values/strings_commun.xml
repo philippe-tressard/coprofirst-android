@@ -79,4 +79,15 @@ ceux de l'iOS (`OngletSurLeSite`, `TextesFeuille`, `ChampRecherche`, `feuilleNot
     <!-- Ctrl+R au clavier d'une tablette (⌘R de l'iOS, #69) : la liste des raccourcis du système. -->
     <string name="raccourci_actualiser">Actualiser</string>
     <string name="raccourci_rechercher">Rechercher</string>
+    <!-- Les pièces d'un élément, dites au lecteur d'écran (`PiecesJointes.enClair`, #470). -->
+    <plurals name="pieces_photos">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="many">%1$d photos</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <plurals name="pieces_documents">
+        <item quantity="one">%1$d pièce jointe</item>
+        <item quantity="many">%1$d pièces jointes</item>
+        <item quantity="other">%1$d pièces jointes</item>
+    </plurals>
 </resources>

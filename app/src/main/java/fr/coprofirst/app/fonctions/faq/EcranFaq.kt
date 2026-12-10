@@ -120,7 +120,7 @@ internal fun EcranFaq(service: ServiceFaq, liens: LiensFaq, ouvrirAffaires: () -
                 Chargement(
                     charger = { ReglesFaq.lire(service, general) },
                     cle = relecture,
-                    squelette = { ListeFaq(SQUELETTE, liens) { false } },
+                    squelette = { ListeFaq(squelette(), liens) { false } },
                 ) { lue, _ -> ListeFaq(lue, liens, ouvrirAffaires) }
             }
         }
@@ -218,7 +218,11 @@ private fun Aide(peutRediger: Boolean, liens: LiensFaq, ouvrirAffaires: () -> Bo
     }
 }
 
-private val SQUELETTE = FaqLue(
-    listOf(CategorieFaq("Une catégorie", (1..4).map { QuestionFaq(it, "", "Une question fréquente de la résidence", "") })),
-    peutRediger = false,
-)
+@Composable
+private fun squelette(): FaqLue {
+    val question = stringResource(R.string.squelette_faq_question)
+    return FaqLue(
+        listOf(CategorieFaq(stringResource(R.string.squelette_faq_categorie), (1..4).map { QuestionFaq(it, "", question, "") })),
+        peutRediger = false,
+    )
+}

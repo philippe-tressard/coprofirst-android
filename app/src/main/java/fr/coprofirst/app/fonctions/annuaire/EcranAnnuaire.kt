@@ -94,7 +94,7 @@ fun EcranAnnuaire(service: ServiceAnnuaire, session: SessionOuverte?, ancre: Anc
             Chargement(
                 charger = { service.annuaire() },
                 cle = relecture,
-                squelette = { Contenu(APERCU, site, null, null) },
+                squelette = { Contenu(apercu(), site, null, null) },
             ) { annuaire, _ ->
                 Contenu(annuaire, site, session, syndic)
                 LaunchedEffect(annuaire, ancre) { if (ancre == AncreAnnuaire.Syndic) syndic.bringIntoView() }
@@ -209,7 +209,15 @@ private fun LienExterne(titre: String, icone: ImageVector, adresse: String) {
 }
 
 /** La place de l'annuaire pendant le chargement : des mots qui ont la forme du contenu. */
-private val APERCU = Annuaire(
-    cs = Annuaire.ConseilSyndical(membres = listOf(Annuaire.Membre(1, prenom = "Prénom", nom = "Nom"))),
-    syndic = Annuaire.Syndic(nomSyndic = "Cabinet", membres = listOf(Annuaire.Membre(2, prenom = "Prénom", nom = "Nom"))),
-)
+@Composable
+private fun apercu(): Annuaire {
+    val prenom = stringResource(R.string.squelette_prenom)
+    val nom = stringResource(R.string.squelette_nom)
+    return Annuaire(
+        cs = Annuaire.ConseilSyndical(membres = listOf(Annuaire.Membre(1, prenom = prenom, nom = nom))),
+        syndic = Annuaire.Syndic(
+            nomSyndic = stringResource(R.string.squelette_cabinet),
+            membres = listOf(Annuaire.Membre(2, prenom = prenom, nom = nom)),
+        ),
+    )
+}

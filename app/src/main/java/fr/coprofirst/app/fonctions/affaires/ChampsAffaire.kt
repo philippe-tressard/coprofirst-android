@@ -152,7 +152,7 @@ internal fun ChampsAffaire(
     if (descriptionFigee != null) {
         Libelle(stringResource(R.string.nouvelle_description), Modifier.semantics { heading() })
         Text(TexteDuSite.riche(descriptionFigee), style = MaterialTheme.typography.bodyMedium, color = c.textMuted)
-        Text(TexteDuSite.MISE_EN_FORME_AU_SITE, style = MaterialTheme.typography.bodySmall, color = c.textMuted)
+        Text(stringResource(TexteDuSite.MISE_EN_FORME_AU_SITE), style = MaterialTheme.typography.bodySmall, color = c.textMuted)
     } else {
         OutlinedTextField(
             saisie.description, { changer(saisie.copy(description = it)) }, Modifier.fillMaxWidth().testTag(reperes.description),

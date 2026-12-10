@@ -3,7 +3,10 @@
 
 package fr.coprofirst.app.commun.pieces
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.res.pluralStringResource
+import fr.coprofirst.app.R
 
 /**
  * Les pièces jointes d'un élément — affaire, suite, message, carte du fil, annonce —,
@@ -30,17 +33,17 @@ class PiecesJointes(urls: List<String> = emptyList()) {
     /** Le nombre de pièces, photos et documents ensemble. */
     val nombre: Int get() = photos.size + documents.size
 
+    /** Les morceaux de `enClair` : chaque pluriel (`R.plurals`) et son nombre, photos d'abord. */
+    val morceaux: List<Pair<Int, Int>>
+        get() = buildList {
+            if (photos.isNotEmpty()) add(R.plurals.pieces_photos to photos.size)
+            if (documents.isNotEmpty()) add(R.plurals.pieces_documents to documents.size)
+        }
+
     /** « 2 photos, 1 pièce jointe » — ce que dit une carte au lecteur d'écran ; `null` sans pièce. */
     val enClair: String?
-        get() {
-            val morceaux = buildList {
-                if (photos.isNotEmpty()) add(if (photos.size > 1) "${photos.size} photos" else "1 photo")
-                if (documents.isNotEmpty()) {
-                    add(if (documents.size > 1) "${documents.size} pièces jointes" else "1 pièce jointe")
-                }
-            }
-            return morceaux.takeIf { it.isNotEmpty() }?.joinToString(", ")
-        }
+        @Composable get() = morceaux.map { (pluriel, n) -> pluralStringResource(pluriel, n, n) }
+            .takeIf { it.isNotEmpty() }?.joinToString(", ")
 
     override fun equals(other: Any?): Boolean =
         other is PiecesJointes && other.photos == photos && other.documents == documents

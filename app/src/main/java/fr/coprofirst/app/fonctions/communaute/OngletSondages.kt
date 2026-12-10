@@ -55,7 +55,7 @@ fun OngletSondages(contexte: ContexteOnglet, service: ServiceCommunaute) {
     Chargement(
         charger = { ListeSondages(service.sondages(), lirePeutCreer(service)) },
         cle = contexte.actualisation,
-        squelette = { LigneSondage(SQUELETTE) {} },
+        squelette = { LigneSondage(squelette()) {} },
     ) { liste, _ ->
         val textes = TextesListe(
             R.string.sondages_vide, R.string.sondages_vide_detail,
@@ -134,11 +134,12 @@ fun Etiquette(texte: String) {
     Text(texte, style = MaterialTheme.typography.bodySmall, color = LocalCouleurs.current.textMuted)
 }
 
-private val SQUELETTE = SondageRead(
+@Composable
+private fun squelette() = SondageRead(
     id = 0,
-    question = "Une question posée à la résidence",
+    question = stringResource(R.string.squelette_sondage_question),
     resultatsPublics = false,
     creeLe = java.time.OffsetDateTime.parse("2026-01-01T00:00:00Z"),
     perimetreLibelle = "",
-    description = "Le sondage se charge.",
+    description = stringResource(R.string.squelette_sondage_detail),
 )

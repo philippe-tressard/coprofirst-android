@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.navigation
 
+import fr.coprofirst.app.commun.LangueDeLInterface.selon
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -34,15 +35,19 @@ data class SurchargePage(val navLabel: String? = null, val titre: String? = null
     }
 }
 
-/** Les libellés courts de la barre du bas, comme l'iOS (`LibellesBarre`). */
+/**
+ * Les libellés courts de la barre du bas, comme l'iOS (`LibellesBarre`), à la langue de
+ * l'interface (#470) — lus par du code de données, sans ressources.
+ */
 object LibellesBarre {
     const val ID_FIL = "tableau-de-bord"
-    private val courts = mapOf(
-        ID_FIL to PagesParDefaut.TITRE_DU_FIL,
-        "residence" to "Résidence",
-        "mes-demandes" to "Affaires",
-        "mon-lot" to "Accès",
-    )
+    private val courts: Map<String, String>
+        get() = mapOf(
+            ID_FIL to PagesParDefaut.TITRE_DU_FIL,
+            "residence" to selon("Résidence", "Residence"),
+            "mes-demandes" to selon("Affaires", "Cases"),
+            "mon-lot" to selon("Accès", "Access"),
+        )
 
     /** Le libellé écrit par l'administration s'il diffère du défaut, sinon le court, sinon le défaut. */
     fun libelle(defaut: PageDeNavigation, surcharge: SurchargePage?): String {

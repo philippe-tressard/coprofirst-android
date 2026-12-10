@@ -282,11 +282,13 @@ internal fun MenuFiltres(etat: EtatAffaires) {
 internal fun SqueletteCarte() {
     val annonce = stringResource(R.string.chargement)
     Box(Modifier.alpha(0.35f).clearAndSetSemantics { contentDescription = annonce }) {
-        CarteAffaire(SQUELETTE, archive = false, ouvrir = {})
+        CarteAffaire(squelette(), archive = false, ouvrir = {})
     }
 }
 
-private val SQUELETTE = Affaire(
-    id = 0, numero = "A-0000", titre = "Une affaire de la résidence", apercu = "Le détail de l'affaire arrive.",
-    creeLe = Instant.EPOCH, statut = "ouvert", statutLibelle = "Ouvert", categorie = "", categorieLibelle = "",
+@Composable
+private fun squelette() = Affaire(
+    id = 0, numero = "A-0000", titre = stringResource(R.string.squelette_affaire_titre),
+    apercu = stringResource(R.string.squelette_affaire_detail), creeLe = Instant.EPOCH, statut = "ouvert",
+    statutLibelle = stringResource(R.string.squelette_affaire_ouvert), categorie = "", categorieLibelle = "",
 )

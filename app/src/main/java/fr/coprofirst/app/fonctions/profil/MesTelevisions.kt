@@ -83,7 +83,7 @@ private fun ListeDesTelevisions(service: ServiceTelevisions, avis: AvisDuGeste, 
         ReperesTelevisions.RETIRER_CONFIRMER, stringResource(R.string.televisions_retiree),
     ) { service.retirer(it.id) }
     ListeDesAppareils(
-        charger = { service.televisions() }, cle = cle, squelette = "Salon", avis = avis,
+        charger = { service.televisions() }, cle = cle, squelette = stringResource(R.string.squelette_television_nom), avis = avis,
         vide = {
             Text(
                 stringResource(R.string.televisions_vide), Modifier.testTag(ReperesTelevisions.VIDE),

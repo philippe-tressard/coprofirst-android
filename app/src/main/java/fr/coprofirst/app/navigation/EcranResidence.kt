@@ -35,8 +35,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -53,6 +53,7 @@ import fr.coprofirst.app.charte.Pictogrammes
 import fr.coprofirst.app.commun.Apparence
 import fr.coprofirst.app.commun.BandeauInstallationSuspendue
 import fr.coprofirst.app.commun.GestesDeSortie
+import fr.coprofirst.app.commun.LangueDeLInterface.selon
 import fr.coprofirst.app.commun.LocalSaisieAffaire
 import fr.coprofirst.app.commun.audience.CheminsDeLApp
 import fr.coprofirst.app.commun.audience.LocalMesureAudience
@@ -350,11 +351,16 @@ private fun ResidenceOuverte(
     }
 }
 
-/** Les entrées fixes de « Plus », comme l'iOS : Profil et À propos (leurs écrans : #21, #27). */
+/**
+ * Les entrées fixes de « Plus », comme l'iOS : Profil et À propos (leurs écrans : #21, #27),
+ * nommées à la langue de l'interface (#470).
+ */
 object PagesDePlus {
-    val profil = PageDeNavigation("profil", "/profil", "Profil", "Profil", "user")
-    val aPropos = PageDeNavigation("a-propos", "/a-propos", "À propos", "À propos", "info")
-    private val fixes = listOf(profil, aPropos)
+    val profil: PageDeNavigation
+        get() = selon("Profil", "Profile").let { PageDeNavigation("profil", "/profil", it, it, "user") }
+    val aPropos: PageDeNavigation
+        get() = selon("À propos", "About").let { PageDeNavigation("a-propos", "/a-propos", it, it, "info") }
+    private val fixes: List<PageDeNavigation> get() = listOf(profil, aPropos)
 
     fun fixe(id: String): PageDeNavigation? = fixes.firstOrNull { it.id == id }
 

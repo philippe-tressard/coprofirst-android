@@ -183,7 +183,7 @@ private fun SqueletteAcces() {
                 repeat(3) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("XXXXXXXX", fontFamily = FontFamily.Monospace)
-                        Text("Actif")
+                        Text(stringResource(R.string.squelette_actif))
                     }
                 }
             }

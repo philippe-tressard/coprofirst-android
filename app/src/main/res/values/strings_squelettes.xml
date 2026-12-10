@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+Les squelettes de chargement : des mots qui ont la forme du contenu, traduits (#470).
+-->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
+    <!-- Les mots communs à plusieurs squelettes. -->
+    <string name="squelette_prenom">Prénom</string>
+    <string name="squelette_nom">Nom</string>
+    <string name="squelette_prenom_nom">Prénom Nom</string>
+    <string name="squelette_prenom_nom_affiche">Prénom NOM</string>
+    <string name="squelette_conseil_syndical">Le conseil syndical</string>
+    <string name="squelette_elle_se_charge">Elle se charge.</string>
+    <string name="squelette_il_se_charge">Il se charge.</string>
+    <string name="squelette_libelle">Libellé</string>
+    <string name="squelette_valeur">Une valeur</string>
+    <string name="squelette_actif">Actif</string>
+
+    <!-- Les affaires : liste, tableau, fiche, suivi de l'espace CS. -->
+    <string name="squelette_affaire_titre">Une affaire de la résidence</string>
+    <string name="squelette_affaire_titre_charge">Une affaire de la résidence qui se charge</string>
+    <string name="squelette_affaire_detail">Le détail de l\'affaire arrive.</string>
+    <string name="squelette_affaire_apercu">L\'aperçu de l\'affaire arrive.</string>
+    <string name="squelette_affaire_ouvert">Ouvert</string>
+    <string name="squelette_affaire_categorie">Catégorie</string>
+
+    <!-- La communauté. -->
+    <string name="squelette_idee_titre">Une idée pour la résidence</string>
+    <string name="squelette_avis_titre">Un avis sur l\'application</string>
+    <string name="squelette_sondage_question">Une question posée à la résidence</string>
+    <string name="squelette_sondage_detail">Le sondage se charge.</string>
+    <string name="squelette_annonce_titre">Une annonce de la résidence</string>
+
+    <!-- L'espace CS. -->
+    <string name="squelette_courriel_expediteur">Un expéditeur</string>
+    <string name="squelette_courriel_objet">L\'objet d\'un message relevé</string>
+    <string name="squelette_annonce_hall_titre">Une annonce de hall</string>
+    <string name="squelette_annonce_hall_apercu">L\'aperçu de l\'annonce arrive, sur deux lignes au plus.</string>
+    <string name="squelette_lot">Lot 00 — appartement</string>
+    <string name="squelette_section_ag">AG 2026</string>
+    <string name="squelette_section_groupe">Groupe WhatsApp</string>
+    <string name="squelette_demandeur">Prénom Nom du demandeur</string>
+    <string name="squelette_statut">Statut</string>
+    <string name="squelette_batiment">Bâtiment</string>
+
+    <!-- Les prestataires, l'annuaire, la FAQ. -->
+    <string name="squelette_prestataire_titre">Un prestataire de la résidence</string>
+    <string name="squelette_prestataire_maintenance">Maintenance</string>
+    <string name="squelette_prestataire_ascenseurs">Ascenseurs</string>
+    <string name="squelette_cabinet">Cabinet</string>
+    <string name="squelette_faq_categorie">Une catégorie</string>
+    <string name="squelette_faq_question">Une question fréquente de la résidence</string>
+
+    <!-- Ma résidence : la fiche, le carnet, le règlement. -->
+    <string name="squelette_residence_nom">Résidence</string>
+    <string name="squelette_residence_adresse">Adresse de la résidence</string>
+    <string name="squelette_regle_titre">Une règle de la résidence</string>
+    <string name="squelette_regle_texte">Le texte de la règle, sur quelques lignes.</string>
+    <string name="squelette_plan_titre">Un plan de la résidence</string>
+    <string name="squelette_carnet_intervention">Une intervention</string>
+    <string name="squelette_carnet_intervention_detail">Son détail.</string>
+    <string name="squelette_carnet_contrat">Un contrat</string>
+    <string name="squelette_reglement_question">Une question posée à l\'assistant ?</string>
+    <string name="squelette_reglement_reponse">L\'aperçu de la réponse.</string>
+    <string name="squelette_reglement_verdict">Verdict</string>
+    <string name="squelette_television_nom">Salon</string>
+</resources>

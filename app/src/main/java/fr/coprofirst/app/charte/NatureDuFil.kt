@@ -4,6 +4,7 @@
 package fr.coprofirst.app.charte
 
 import androidx.compose.ui.graphics.Color
+import fr.coprofirst.app.commun.LangueDeLInterface.selon
 
 /**
  * Ce que le fil montre d'un type d'élément, comme l'iOS (`NatureDuFil`) : son libellé, sa
@@ -18,8 +19,12 @@ data class NatureDuFil(
     val icone: String,
 ) {
     companion object {
-        /** Un type que la table ne connaît pas : neutre, jamais une erreur (le libellé de l'iOS). */
-        val inconnue = NatureDuFil("Élément", Couleurs::filInconnu, Couleurs::filInconnuFond, "circle")
+        /**
+         * Un type que la table ne connaît pas : neutre, jamais une erreur (le libellé de l'iOS),
+         * à la langue de l'interface (#470).
+         */
+        val inconnue: NatureDuFil
+            get() = NatureDuFil(selon("Élément", "Item"), Couleurs::filInconnu, Couleurs::filInconnuFond, "circle")
 
         fun de(type: String): NatureDuFil = NaturesDuFil.parType[type] ?: inconnue
     }

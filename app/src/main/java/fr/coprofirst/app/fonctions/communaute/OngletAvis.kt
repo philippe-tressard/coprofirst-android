@@ -77,7 +77,7 @@ fun OngletAvis(contexte: ContexteOnglet, service: ServiceCommunaute) {
     Chargement(
         charger = { service.avis() },
         cle = contexte.actualisation to relecture,
-        squelette = { CarteAvis(SQUELETTE, null) },
+        squelette = { CarteAvis(squelette(), null) },
     ) { liste, recharger ->
         if (liste.monAvisId == null) BoutonCreer(contexte.barre, R.string.avis_donner) { feuille = FeuilleAvis.Nouvel }
         Avis(liste, contexte, service, recharger) { feuille = FeuilleAvis.Correction(it) }
@@ -201,10 +201,11 @@ private fun Geste(libelle: Int, icone: androidx.compose.ui.graphics.vector.Image
     DropdownMenuItem(text = { Text(stringResource(libelle)) }, leadingIcon = { Icon(icone, contentDescription = null) }, onClick = agir)
 }
 
-private val SQUELETTE = AvisRead(
+@Composable
+private fun squelette() = AvisRead(
     id = 0,
     note = 4,
-    titre = "Un avis sur l'application",
-    description = "<p>Il se charge.</p>",
+    titre = stringResource(R.string.squelette_avis_titre),
+    description = "<p>${stringResource(R.string.squelette_il_se_charge)}</p>",
     creeLe = java.time.OffsetDateTime.parse("2026-01-01T00:00:00Z"),
 )

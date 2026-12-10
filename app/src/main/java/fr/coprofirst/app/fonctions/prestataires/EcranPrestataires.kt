@@ -106,8 +106,12 @@ private fun SquelettePrestataires() {
     Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
         repeat(LIGNES_SQUELETTE) {
             Carte {
-                Text("Un prestataire de la résidence", style = MaterialTheme.typography.titleMedium)
-                Text("Maintenance${Separateur.point}Ascenseurs", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.squelette_prestataire_titre), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.squelette_prestataire_maintenance) + Separateur.point +
+                        stringResource(R.string.squelette_prestataire_ascenseurs),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
         }
     }
