@@ -24,13 +24,19 @@ import java.time.Instant
  */
 @RunWith(AndroidJUnit4::class)
 class LangueAppliqueeTest {
-    private val contexte = InstrumentationRegistry.getInstrumentation().targetContext
+    // Le contexte de l'APPLICATION, celui qu'`ExecuteurEnFrancais` a vu passer au français : celui
+    // de l'instrumentation (`targetContext`) garde la langue de l'émulateur (#476).
+    private val contexte = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
     private val avril = Instant.parse("2026-04-02T14:30:00Z")
 
     @After
     fun remettreLeFrancais() {
         LangueAppliquee.garder(contexte, null)
         LangueAppliquee.envelopper(contexte, null)
+        // La suite partage le processus : un anglais resté ici parlerait dans les tests suivants.
+        val restee = LangueDeLInterface.langue
+        LangueDeLInterface.langue = LangueDeLInterface.FRANCAIS
+        assertEquals(LangueDeLInterface.FRANCAIS, restee)
     }
 
     @Test

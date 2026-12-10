@@ -54,7 +54,10 @@ installer() {
 installer app/build/outputs/apk/debug/app-debug.apk
 installer app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 FILTRE=${1:+-e class $1}
-a shell "rm -f /data/local/tmp/resultat.txt; nohup am instrument -w -r $FILTRE ${ARGUMENTS:-} fr.coprofirst.app.test/androidx.test.runner.AndroidJUnitRunner > /data/local/tmp/resultat.txt 2>&1 &"
+# L'exécuteur se lit dans le build (une seule déclaration) : recopié ici, il a divergé (#476).
+EXECUTEUR=$(sed -n 's/.*testInstrumentationRunner = "\(.*\)".*/\1/p' app/build.gradle.kts)
+[ -n "$EXECUTEUR" ] || { echo "❓ INCONNU : testInstrumentationRunner introuvable dans app/build.gradle.kts" >&2; exit 2; }
+a shell "rm -f /data/local/tmp/resultat.txt; nohup am instrument -w -r $FILTRE ${ARGUMENTS:-} fr.coprofirst.app.test/$EXECUTEUR > /data/local/tmp/resultat.txt 2>&1 &"
 for _ in $(seq 1 200); do
   sleep 3
   a shell cat /data/local/tmp/resultat.txt 2>/dev/null | grep -q 'INSTRUMENTATION_CODE' && break
