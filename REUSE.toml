@@ -33,11 +33,11 @@ precedence = "override"
 SPDX-FileCopyrightText = "2026 Philippe TRESSARD"
 SPDX-License-Identifier = "AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins"
 
-# Le contrat de l'API, les tables et les constantes publiées pour les clients, joints par
+# Le contrat de l'API, les tables, les constantes et le glossaire publiés pour les clients, joints par
 # coprofirst (même auteur, seul titulaire des droits) à chaque release, recopiés à
 # l'octet par scripts/importer-contrat.sh.
 [[annotations]]
-path = ["contrat/openapi.json", "contrat/au-dessus/openapi.json", "contrat/tables-clients.json", "contrat/constantes-clients.json"]
+path = ["contrat/openapi.json", "contrat/au-dessus/openapi.json", "contrat/tables-clients.json", "contrat/constantes-clients.json", "contrat/glossaire.json"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Philippe TRESSARD"
 SPDX-License-Identifier = "AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins"
