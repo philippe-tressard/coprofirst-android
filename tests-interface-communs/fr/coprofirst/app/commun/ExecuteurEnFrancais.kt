@@ -5,7 +5,6 @@ package fr.coprofirst.app.commun
 
 import android.app.LocaleManager
 import android.os.Build
-import android.os.Bundle
 import android.os.LocaleList
 import android.os.SystemClock
 import androidx.test.runner.AndroidJUnitRunner
@@ -25,8 +24,12 @@ import androidx.test.runner.AndroidJUnitRunner
  * `adb shell cmd locale set-app-locales fr.coprofirst.app --locales en`.
  */
 class ExecuteurEnFrancais : AndroidJUnitRunner() {
-    override fun onCreate(arguments: Bundle?) {
-        super.onCreate(arguments)
+    /**
+     * Sur le fil de l'instrumentation, avant les tests : le fil principal reste libre
+     * d'appliquer le changement de configuration. Attendre dans `onCreate`, sur le fil principal,
+     * le bloquait — la langue ne changeait jamais, et l'instrumentation tombait (#476).
+     */
+    override fun onStart() {
         check(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             "ExecuteurEnFrancais : Android 13 (API 33) au moins, pour poser la langue de l'app"
         }
@@ -37,6 +40,7 @@ class ExecuteurEnFrancais : AndroidJUnitRunner() {
             check(SystemClock.uptimeMillis() < limite) { "ExecuteurEnFrancais : l'app n'est pas passée en français" }
             SystemClock.sleep(PAS_MS)
         }
+        super.onStart()
     }
 
     private companion object {
