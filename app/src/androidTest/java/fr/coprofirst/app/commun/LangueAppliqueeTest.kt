@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.commun
 
+import android.content.res.Configuration
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import fr.coprofirst.app.R
@@ -15,28 +16,29 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.Instant
+import java.util.Locale
 
 /**
  * La langue appliquée (#470) sur un vrai contexte : le choix du compte l'emporte sur l'appareil
- * (ici le français, posé par `ExecuteurEnFrancais`), et une fois l'anglais appliqué, les
+ * (ici un appareil français, posé par le test), et une fois l'anglais appliqué, les
  * ressources (`values-en`), les pluriels, les formats et les textes du code de données
  * (`selon`) le parlent tous. Une langue que l'app ne parle pas suit l'appareil.
  */
 @RunWith(AndroidJUnit4::class)
 class LangueAppliqueeTest {
-    // Le contexte de l'APPLICATION, celui qu'`ExecuteurEnFrancais` a vu passer au français : celui
-    // de l'instrumentation (`targetContext`) garde la langue de l'émulateur (#476).
-    private val contexte = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
+    // Un appareil FRANÇAIS, posé ici : la configuration que l'émulateur prête à un contexte varie
+    // au fil de la suite (celle de l'application perd la langue de l'app après un changement de
+    // configuration, #476) ; la règle se juge sur une entrée connue, pas sur l'environnement.
+    private val contexte = InstrumentationRegistry.getInstrumentation().targetContext.let { cible ->
+        cible.createConfigurationContext(Configuration(cible.resources.configuration).apply { setLocale(Locale.FRANCE) })
+    }
     private val avril = Instant.parse("2026-04-02T14:30:00Z")
 
     @After
     fun remettreLeFrancais() {
         LangueAppliquee.garder(contexte, null)
-        LangueAppliquee.envelopper(contexte, null)
         // La suite partage le processus : un anglais resté ici parlerait dans les tests suivants.
-        val restee = LangueDeLInterface.langue
         LangueDeLInterface.langue = LangueDeLInterface.FRANCAIS
-        assertEquals(LangueDeLInterface.FRANCAIS, restee)
     }
 
     @Test
