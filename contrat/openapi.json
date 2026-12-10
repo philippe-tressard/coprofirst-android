@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "3.0.0"
+  "version": "3.1.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -17434,6 +17434,81 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/langue": {
+   "get": {
+    "tags": [
+     "langue"
+    ],
+    "summary": "Langue Servie",
+    "operationId": "get_langue",
+    "security": [
+     {
+      "JetonAppareil": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LangueServie"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/glossaire": {
+   "get": {
+    "tags": [
+     "langue"
+    ],
+    "summary": "Glossaire Servi",
+    "operationId": "get_glossaire",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GlossaireServi"
         }
        }
       }
@@ -37653,6 +37728,32 @@
     "title": "GestesSondages",
     "description": "`GET /sondages/gestes` — ce que CE lecteur peut faire de la rubrique (#2654).\n\nModifier ou stopper un sondage reste un geste PAR sondage (`peut_editer` :\nl'auteur ou l'administrateur) ; seul celui de créer se sert ici."
    },
+   "GlossaireServi": {
+    "properties": {
+     "format": {
+      "type": "integer",
+      "title": "Format"
+     },
+     "version": {
+      "type": "string",
+      "title": "Version"
+     },
+     "termes": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/TermeServi"
+      },
+      "type": "object",
+      "title": "Termes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "format",
+     "version",
+     "termes"
+    ],
+    "title": "GlossaireServi"
+   },
    "GroupeCarnet": {
     "properties": {
      "equipement": {
@@ -38472,6 +38573,43 @@
      "messages"
     ],
     "title": "JournalCourriels"
+   },
+   "LangueServie": {
+    "properties": {
+     "langue": {
+      "type": "string",
+      "title": "Langue"
+     },
+     "choix": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Choix"
+     },
+     "langues": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Langues"
+     },
+     "par_defaut": {
+      "type": "string",
+      "title": "Par Defaut"
+     }
+    },
+    "type": "object",
+    "required": [
+     "langue",
+     "langues",
+     "par_defaut"
+    ],
+    "title": "LangueServie"
    },
    "Lecture": {
     "properties": {
@@ -39667,6 +39805,17 @@
        }
       ],
       "title": "Saisie Affaire"
+     },
+     "langue": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Langue"
      },
      "demarche_arrivant": {
       "anyOf": [
@@ -47337,6 +47486,29 @@
     "title": "TelevisionLue",
     "description": "Une TV de la personne, sans son jeton."
    },
+   "TermeServi": {
+    "properties": {
+     "fr": {
+      "type": "string",
+      "title": "Fr"
+     },
+     "en": {
+      "type": "string",
+      "title": "En"
+     },
+     "quoi": {
+      "type": "string",
+      "title": "Quoi"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fr",
+     "en",
+     "quoi"
+    ],
+    "title": "TermeServi"
+   },
    "TicketCreate": {
     "properties": {
      "prestataire_id": {
@@ -50003,6 +50175,17 @@
       "title": "Saisie Affaire Effective",
       "default": "essentielle"
      },
+     "langue": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Langue"
+     },
      "demarche_arrivant": {
       "anyOf": [
        {
@@ -50354,6 +50537,17 @@
       "type": "string",
       "title": "Saisie Affaire Effective",
       "default": "essentielle"
+     },
+     "langue": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Langue"
      },
      "demarche_arrivant": {
       "anyOf": [

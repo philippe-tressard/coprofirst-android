@@ -19,8 +19,10 @@ source contrat/plancher.env 2>/dev/null
 TMP=$(mktemp -d) || exit 2
 trap 'rm -rf "${TMP:?}"' EXIT
 # Les pièces jointes recopiées à l'octet : la seule liste. icones-svg.json (depuis v3.106.0,
-# coprofirst#2792) : les tracés Lucide du site, sous leurs licences (#183).
-PIECES=(openapi.json tables-clients.json constantes-clients.json icones-svg.json)
+# coprofirst#2792) : les tracés Lucide du site, sous leurs licences (#183). glossaire.json
+# (depuis v3.135.0, coprofirst#3296) : le vocabulaire de copropriété en français et en
+# anglais, que l'app emploie sans le retraduire (#470).
+PIECES=(openapi.json tables-clients.json constantes-clients.json icones-svg.json glossaire.json)
 # Les textes des licences des tracés, joints à la même release : recopiés dans LICENSES/.
 LICENCES=(ISC MIT CC0-1.0)
 for licence in "${LICENCES[@]}"; do
@@ -93,6 +95,7 @@ GÉNÉRÉ par scripts/importer-contrat.sh — NE PAS MODIFIER À LA MAIN.
 | Préfixe servi | \`/api\` : les chemins du schéma s'entendent sous \`https://<hôte>/api\` |
 | Charte | \`tables-clients.json\` : jetons de la charte et des palettes, d'où \`scripts/generer_charte.py\` tire \`Palette\` au build |
 | Constantes | \`constantes-clients.json\` : ce que le serveur applique sans le dire dans le contrat (longueur du mot de passe, schémas de lien…) |
+| Glossaire | \`glossaire.json\` : le terme anglais de chaque terme de copropriété, que l'app emploie sans le retraduire (#470) |
 | Icônes | \`icones-svg.json\` : les tracés Lucide du site (ISC, MIT pour la part issue de Feather), le logo WhatsApp de Simple Icons (CC0-1.0) ; leurs textes dans \`LICENSES/\` |
 | Au-dessus du plancher | $GREFFE |
 | Normalisation | aucune : chaque fichier est la pièce jointe, à l'octet |
