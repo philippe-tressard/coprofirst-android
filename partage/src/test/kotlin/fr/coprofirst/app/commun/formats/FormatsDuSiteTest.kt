@@ -23,6 +23,7 @@ class FormatsDuSiteTest {
         assertEquals("16:30", F.heure(avril))
         assertEquals("2 avr. 2026, 16:30", F.dateHeure(avril))
         assertEquals("02/04/2026 16:30", F.dateHeureCourte(avril))
+        assertEquals("une date sans heure (les squelettes)", "01/01/2026", F.dateCourte("2026-01-01"))
         assertEquals("novembre 2026", F.moisAnnee("2026-11"))
         assertEquals("nov.", F.moisCourt(11))
         assertEquals(F.TIRET, F.date(null as Instant?))
