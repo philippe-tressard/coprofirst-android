@@ -217,6 +217,15 @@ class ProfilInterfaceTest {
         ecran.onNodeWithTag("profil.saisie.complete").assertIsSelected()
     }
 
+    /** #470 : la langue se choisit au Profil, Français d'abord (le compte n'a rien choisi), et part sur le compte. */
+    @Test
+    fun laLangueSeChoisitSurLeCompte() {
+        ecran.onNodeWithTag(ReperesLangue.option("fr")).assertIsSelected()
+        ecran.toucherTag(ReperesLangue.option("en"))
+        ecran.waitUntil(DELAI_MS) { synchronized(saisies) { saisies.any { "\"langue\":\"en\"" in it.replace(" ", "") } } }
+        ecran.onNodeWithTag(ReperesLangue.option("en")).assertIsSelected()
+    }
+
     /**
      * #47 : « Ce que j'affiche » dit ce qui n'a jamais été réglé, et « Enregistrer » envoie
      * toutes les clés — celle qu'on vient de décocher, celle déjà réglée, les défauts.

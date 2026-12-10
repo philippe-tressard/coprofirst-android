@@ -24,6 +24,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
+    <!-- localeConfig (#470) : le réglage « Langue de l'app » d'Android 13, ignoré avant. targetApi
+         33 ne tait que les attributs jusqu'à l'API 33 : un plus récent resterait signalé. -->
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/regles_extraction"

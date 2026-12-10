@@ -19,6 +19,10 @@ import androidx.test.runner.AndroidJUnitRunner
  * Il pose la langue de l'app (Android 13 et plus, `LocaleManager`) avant tout test et attend
  * que l'application la voie ; sinon il échoue — une suite jouée dans une autre langue ne
  * prouverait rien. Un appareil plus ancien n'est pas pris en charge : il le dit.
+ *
+ * La langue posée RESTE sur l'appareil après la suite (réglage du système) : pour voir l'app en
+ * anglais sur l'AVD du poste après des tests, Réglages › Apps › CoproFirst › Langue, ou
+ * `adb shell cmd locale set-app-locales fr.coprofirst.app --locales en`.
  */
 class ExecuteurEnFrancais : AndroidJUnitRunner() {
     override fun onCreate(arguments: Bundle?) {
