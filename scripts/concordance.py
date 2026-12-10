@@ -50,7 +50,7 @@ import urllib.request
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 DEPOT = "philippe-tressard/coprofirst"
-PIECES = ("openapi.json", "tables-clients.json", "constantes-clients.json")
+PIECES = ("openapi.json", "tables-clients.json", "constantes-clients.json", "glossaire.json")
 ROUGE, INCONNU, INFORMATION = 1, 2, 3
 VERBES = ("get", "post", "patch", "put", "delete")
 
@@ -194,6 +194,14 @@ def cles_neuves(ancien: dict, neuf: dict, rubrique: str) -> list[str]:
     return sorted(set(neuf.get(rubrique, {})) - set(ancien.get(rubrique, {})))
 
 
+def termes_changes(ancien: dict, neuf: dict) -> list[str]:
+    """Les termes du glossaire (`termes`) neufs, retirés ou dont la traduction change."""
+    a, n = ancien.get("termes", {}), neuf.get("termes", {})
+    return [f"`{code}` : {a.get(code, {}).get('en', '—')} → {n.get(code, {}).get('en', '—')}"
+            for code in sorted(set(a) | set(n)) if a.get(code, {}).get("en") != n.get(code, {}).get("en")
+            or a.get(code, {}).get("fr") != n.get(code, {}).get("fr")]
+
+
 def ce_que_monter_demande(ancien: dict, neuf: dict, source: str) -> list[str]:
     """Les routes que l'app appelle et que le nouveau contrat n'a plus, ou dont les paramètres
     changent (les fonctions générées changent de signature : un appel positionnel casse)."""
@@ -222,6 +230,8 @@ def verdict_montee(release: str | None = None) -> tuple[int, list[str]]:
                                                                      ("constantes-clients.json", "constantes"))
                   for cle in cles_neuves(json.loads((RACINE / "contrat" / fichier).read_text(encoding="utf-8")),
                                          json.loads((dossier / fichier).read_text(encoding="utf-8")), rubrique)]
+        termes = termes_changes(json.loads((RACINE / "contrat/glossaire.json").read_text(encoding="utf-8")),
+                                json.loads((dossier / "glossaire.json").read_text(encoding="utf-8")))
         avant = generes(RACINE / "contrat/tables-clients.json", RACINE / "contrat/constantes-clients.json", dossier / "avant")
         apres = generes(dossier / "tables-clients.json", dossier / "constantes-clients.json", dossier / "apres")
     if not avant or not apres:
@@ -235,6 +245,8 @@ def verdict_montee(release: str | None = None) -> tuple[int, list[str]]:
               "**Fichiers générés qui changeraient** :", *(f"- `{c}`" for c in changes or ["aucun"]), "",
               "**Clés publiées au-dessus du plancher** (lues dès qu'il montera ; jusque-là, les générateurs tiennent leurs valeurs : la règle de #169) :",
               *(f"- {n}" for n in neuves or ["aucune"]), "",
+              "**Termes du glossaire neufs ou changés** (values-en les suit au montage : `scripts/test_traductions.py`, #470) :",
+              *(f"- {t}" for t in termes or ["aucun"]), "",
               "**Contrat servi par les installations connues** :"]
     lignes += [f"- {h} : {'.'.join(map(str, v)) if v else 'illisible'}" for h, v in servis.items()]
     possible = cible is not None and all(v is not None and v >= cible for v in servis.values())

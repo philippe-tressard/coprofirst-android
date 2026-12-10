@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/strings_prestataires.xml (#470) : mêmes noms, même ordre.
+-->
+<resources>
+    <string name="prestataires_reserve">Contractors and their contracts are reserved for the co-owners\' council.</string>
+    <string name="prestataires_gestes_sur_le_site">Adding or correcting a record, a contract or a reading, archiving: these co-owners\' council actions are done on the residence\'s site.</string>
+    <string name="prestataires_archives">📁 Archives (%1$s)</string>
+    <string name="prestataires_deplier_fiche">Expands the record</string>
+    <string name="prestataires_replier_fiche">Collapses the record</string>
+    <string name="prestataires_deplier">Expand</string>
+    <string name="prestataires_replier">Collapse</string>
+    <string name="prestataires_recherche">Name, trade, equipment, contact, phone…</string>
+    <string name="prestataires_categorie">Category</string>
+    <string name="prestataires_contrat">Contract</string>
+    <string name="prestataires_tous">All</string>
+    <string name="prestataires_aucun">No contractors</string>
+    <string name="prestataires_aucun_criteres">No contractors match these criteria</string>
+    <string name="prestataires_aucun_actif">No active contractors</string>
+    <string name="prestataires_aucun_actif_criteres">No active contractors match these criteria</string>
+    <string name="prestataires_archives_rangees">Archived records are kept in the Archives, below.</string>
+    <string name="prestataires_sous_contrat">📄 Under contract (%1$s)</string>
+    <string name="prestataires_moyenne">%1$s · %2$s/5</string>
+    <plurals name="prestataires_moyenne_en_clair">
+        <item quantity="one">%1$s, %2$s out of 5, %3$s review</item>
+        <item quantity="other">%1$s, %2$s out of 5, %3$s reviews</item>
+    </plurals>
+    <string name="prestataires_adresse">Address</string>
+    <string name="prestataires_contrats">Contracts</string>
+    <string name="prestataires_contrats_actifs_un">%1$s active contract</string>
+    <string name="prestataires_contrats_actifs">%1$s active contracts</string>
+    <string name="prestataires_sans_echeance_compte">%1$s with no end date</string>
+    <string name="prestataires_aucun_contrat">No contracts</string>
+    <string name="prestataires_aucun_contrat_actif">No active contracts</string>
+    <string name="prestataires_contrats_archives_ranges">Archived contracts are kept in the Archives, below.</string>
+    <string name="prestataires_sans_intervenant">no assigned contractor</string>
+    <string name="prestataires_sans_echeance">No end date</string>
+    <string name="prestataires_le_contrat">The contract</string>
+    <string name="prestataires_debut">Start</string>
+    <string name="prestataires_duree_initiale">Initial term</string>
+    <string name="prestataires_frequence">Frequency</string>
+    <string name="prestataires_prochaine_visite">Next visit</string>
+    <string name="prestataires_description">Description</string>
+    <string name="prestataires_documents">Documents (%1$s)</string>
+    <string name="prestataires_aucun_document">No documents.</string>
+    <string name="prestataires_compteur">Meter</string>
+    <string name="prestataires_aucun_releve">No readings</string>
+    <string name="prestataires_index">Reading %1$s</string>
+    <string name="prestataires_releve_sans_index">Reading with no value</string>
+    <string name="prestataires_photo_releve">Meter reading</string>
+    <string name="prestataires_aucun_fournisseur">No supplier</string>
+    <string name="prestataires_remplace_par_capsule">🔁 Replaced by %1$s · from %2$s</string>
+    <string name="prestataires_resilie_le_capsule">Terminated on %1$s</string>
+    <string name="prestataires_resilie_au_capsule">Terminated as of %1$s</string>
+    <string name="prestataires_remplace_capsule">🔁 Replaces %1$s</string>
+    <string name="prestataires_remplace_resilie_capsule">🔁 Replaces %1$s (terminated as of %2$s)</string>
+    <string name="prestataires_resilie_le">Terminated on</string>
+    <string name="prestataires_remplace_par">Replaced by</string>
+    <string name="prestataires_remplace">Replaces</string>
+    <string name="prestataires_lie">%1$s — %2$s</string>
+    <string name="prestataires_avis_du_conseil">Co-owners\' council reviews (%1$s)</string>
+    <string name="prestataires_avis_sans_affaire">Reviews without a case</string>
+    <string name="prestataires_non_notee">not rated</string>
+    <string name="prestataires_exercice">Financial year %1$s</string>
+    <string name="prestataires_interventions_une">%1$s call-out</string>
+    <string name="prestataires_interventions">%1$s call-outs</string>
+    <string name="prestataires_notees_une">%1$s rated</string>
+    <string name="prestataires_notees">%1$s rated</string>
+    <string name="prestataires_compte_etat">%1$s %2$s</string>
+    <string name="prestataires_avis_badge">Review: %1$s</string>
+    <string name="prestataires_deplier_avis">Expands the review</string>
+    <string name="prestataires_replier_avis">Collapses the review</string>
+    <string name="prestataires_deplier_exercice">Expands the financial year</string>
+    <string name="prestataires_replier_exercice">Collapses the financial year</string>
+    <string name="notation_noter">⭐ Rate</string>
+    <string name="notation_titre_noter">Rate</string>
+    <string name="notation_modifier">Edit this review</string>
+    <string name="notation_retirer">Withdraw this review</string>
+    <string name="notation_etat_groupe">Call-out rating</string>
+    <string name="notation_points_forts">Strengths</string>
+    <string name="notation_points_faibles">Weaknesses</string>
+    <string name="notation_commentaire_genere">Generated comment</string>
+    <string name="notation_rien_de_coche">Nothing ticked yet.</string>
+    <string name="notation_commentaire_libre">Free-text comment</string>
+    <string name="notation_aide_libre">(optional, except for “Poor”)</string>
+    <string name="notation_choisir_etat">Choose the rating: Poor, Neutral or Excellent</string>
+    <string name="notation_mauvais_sans_commentaire">A “Poor” review must be explained with a comment</string>
+    <string name="notation_confirmer_ajout_refus">Confirm adding %1$s to the chosen case</string>
+    <string name="notation_enregistree">Rating saved</string>
+    <string name="notation_modifie">Review edited</string>
+    <string name="notation_retire">Review withdrawn.</string>
+    <string name="notation_affaire_concernee">Related case</string>
+    <string name="notation_recherche_affaire">Number, title, equipment, word from the follow-up…</string>
+    <string name="notation_changer">Change</string>
+    <string name="notation_avec">With %1$s</string>
+    <string name="notation_ce_prestataire">this contractor</string>
+    <string name="notation_autres_affaires">Other cases</string>
+    <string name="notation_recherche_en_cours">Searching the follow-up, messages and attachments…</string>
+    <string name="notation_aucune_affaire">No case matches.</string>
+    <string name="notation_sans_affaire">Without a case, the review is about the contractor in general.</string>
+    <string name="notation_ajouter">Add %1$s as a contractor on “%2$s” (their review will be linked to it)</string>
+    <string name="notation_confirmer_retrait">Withdraw the review</string>
+    <string name="notation_retirer_de">Withdraw the review by %1$s</string>
+    <string name="notation_ce_membre">this member</string>
+    <string name="notation_un_membre">a council member</string>
+    <string name="notation_retrait_etat">“%1$s” rating from %2$s</string>
+    <string name="notation_retrait_definitif">Deletion is permanent, and the contractor\'s average will be recalculated.</string>
+</resources>

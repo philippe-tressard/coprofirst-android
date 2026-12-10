@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/strings_sondage.xml (#470) : mêmes noms, même ordre.
+-->
+<resources>
+    <string name="sondage_titre">Poll</string>
+    <string name="sondage_ouvert">Open</string>
+    <string name="sondage_cloture">Closed</string>
+    <string name="sondage_cloture_le">Closed on %1$s</string>
+    <string name="sondage_cloture_prevue">Closes on %1$s</string>
+    <plurals name="sondage_votes">
+        <item quantity="one">%1$s vote</item>
+        <item quantity="other">%1$s votes</item>
+    </plurals>
+    <string name="sondage_choisir">Select an option</string>
+    <string name="sondage_preciser">Specify your answer</string>
+    <string name="sondage_preciser_invite">Describe your answer…</string>
+    <string name="sondage_preciser_manque">Please specify your answer in the field provided</string>
+    <string name="sondage_requis">required</string>
+    <string name="sondage_option_a_preciser">This answer includes a details field</string>
+    <string name="sondage_champ_precision">Details field</string>
+    <string name="sondage_commentaire">Comment</string>
+    <string name="sondage_commentaire_invite">Share your view…</string>
+    <string name="sondage_charte">I undertake to remain respectful towards all members of the residence. Any disrespectful remark may lead to the comment being deleted and my account being suspended.</string>
+    <string name="sondage_charte_manque">You must accept the respect charter</string>
+    <string name="sondage_voter">Vote</string>
+    <string name="sondage_envoi">Sending…</string>
+    <string name="sondage_vote_enregistre">Vote recorded</string>
+    <string name="sondage_mon_vote">My vote ✓</string>
+    <string name="sondage_resultats_provisoires">Provisional results: the poll is still open.</string>
+    <string name="sondage_resultats_masques">The results of this poll will only be visible once it has closed.</string>
+    <string name="sondage_pourcentage">%1$s%%</string>
+    <string name="sondage_commentaires">💬 Comments (%1$d)</string>
+    <string name="sondage_commentaire_invite_fil">Your comment on this poll…</string>
+    <string name="sondage_commentaire_publie">Comment posted</string>
+    <string name="sondage_commentaire_supprime">Comment deleted</string>
+    <string name="sondage_squelette_question">A question put to the residence</string>
+    <string name="sondage_squelette_description">The poll is loading.</string>
+    <string name="sondage_squelette_option">A possible answer</string>
+</resources>

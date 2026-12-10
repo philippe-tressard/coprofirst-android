@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/strings_delegations.xml (#470) : mêmes noms, même ordre.
+-->
+<resources>
+    <string name="delegations_personne_aidee">Person helped</string>
+    <string name="delegations_aidant">Carer</string>
+    <string name="delegations_aucune">No delegations.</string>
+    <string name="delegations_nouvelle">New delegation</string>
+    <string name="delegations_titre_formulaire">New carer delegation</string>
+    <string name="delegations_accepter">Accept</string>
+    <string name="delegations_revoquer">Revoke</string>
+    <string name="delegations_revoquer_question">Revoke this delegation?</string>
+    <string name="delegations_mandant">Person helped (principal)</string>
+    <string name="delegations_proche_aidant">Carer (relative)</string>
+    <string name="delegations_choisir">Choose…</string>
+    <string name="delegations_rechercher">Search for a resident</string>
+    <string name="delegations_aucun_resident">No resident matches.</string>
+    <string name="delegations_motif">Reason</string>
+    <string name="delegations_motif_exemple">E.g. Assistance for an elderly person</string>
+    <string name="delegations_date_fin">End date</string>
+    <string name="delegations_avec_date_fin">Set an end date</string>
+    <string name="delegations_sans_date">Without a date, the delegation remains valid indefinitely.</string>
+    <string name="delegations_ok">OK</string>
+    <string name="delegations_avertissement">The carer will have to accept the delegation. They will be able to view what is addressed to the person helped in their place, without acting on their behalf. Carer access is not a general meeting proxy.</string>
+    <string name="delegations_residents_indisponibles">The “person helped” and “carer” menus are empty: the list of residents could not be loaded — it does not mean that no resident is eligible.</string>
+    <string name="delegations_acceptee">Delegation accepted</string>
+    <string name="delegations_revoquee">Delegation revoked</string>
+    <string name="delegations_creee">Delegation created</string>
+    <string name="delegations_periode_illimitee">From %1$s — no end date</string>
+    <string name="delegations_periode">From %1$s to %2$s</string>
+    <string name="delegations_squelette_aidee">A person helped</string>
+    <string name="delegations_squelette_aidant">Their carer</string>
+    <string name="delegations_squelette_motif">The reason for the delegation</string>
+</resources>

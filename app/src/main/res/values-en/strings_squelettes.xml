@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/strings_squelettes.xml (#470) : mêmes noms, même ordre.
+-->
+<resources>
+    <!-- Les mots communs à plusieurs squelettes. -->
+    <string name="squelette_prenom">First name</string>
+    <string name="squelette_nom">Surname</string>
+    <string name="squelette_prenom_nom">First name Surname</string>
+    <string name="squelette_prenom_nom_affiche">First name SURNAME</string>
+    <string name="squelette_conseil_syndical">The co-owners\' council</string>
+    <string name="squelette_elle_se_charge">It is loading.</string>
+    <string name="squelette_il_se_charge">It is loading.</string>
+    <string name="squelette_libelle">Label</string>
+    <string name="squelette_valeur">A value</string>
+    <string name="squelette_actif">Active</string>
+
+    <!-- Les affaires : liste, tableau, fiche, suivi de l'espace CS. -->
+    <string name="squelette_affaire_titre">A case in the residence</string>
+    <string name="squelette_affaire_titre_charge">A case in the residence, loading</string>
+    <string name="squelette_affaire_detail">The case details are on their way.</string>
+    <string name="squelette_affaire_apercu">The case preview is on its way.</string>
+    <string name="squelette_affaire_ouvert">Open</string>
+    <string name="squelette_affaire_categorie">Category</string>
+
+    <!-- La communauté. -->
+    <string name="squelette_idee_titre">An idea for the residence</string>
+    <string name="squelette_avis_titre">A review of the app</string>
+    <string name="squelette_sondage_question">A question put to the residence</string>
+    <string name="squelette_sondage_detail">The poll is loading.</string>
+    <string name="squelette_annonce_titre">A residence announcement</string>
+
+    <!-- L'espace CS. -->
+    <string name="squelette_courriel_expediteur">A sender</string>
+    <string name="squelette_courriel_objet">The subject of a collected message</string>
+    <string name="squelette_annonce_hall_titre">A lobby notice</string>
+    <string name="squelette_annonce_hall_apercu">The notice preview is on its way, two lines at most.</string>
+    <string name="squelette_lot">Unit 00 — flat</string>
+    <string name="squelette_section_ag">General meeting 2026</string>
+    <string name="squelette_section_groupe">WhatsApp group</string>
+    <string name="squelette_demandeur">First name Surname of the requester</string>
+    <string name="squelette_statut">Status</string>
+    <string name="squelette_batiment">Block</string>
+
+    <!-- Les prestataires, l'annuaire, la FAQ. -->
+    <string name="squelette_prestataire_titre">A residence contractor</string>
+    <string name="squelette_prestataire_maintenance">Maintenance</string>
+    <string name="squelette_prestataire_ascenseurs">Lifts</string>
+    <string name="squelette_cabinet">Managing agent firm</string>
+    <string name="squelette_faq_categorie">A category</string>
+    <string name="squelette_faq_question">A frequently asked question in the residence</string>
+
+    <!-- Ma résidence : la fiche, le carnet, le règlement. -->
+    <string name="squelette_residence_nom">Residence</string>
+    <string name="squelette_residence_adresse">Residence address</string>
+    <string name="squelette_regle_titre">A residence rule</string>
+    <string name="squelette_regle_texte">The text of the rule, over a few lines.</string>
+    <string name="squelette_plan_titre">A residence plan</string>
+    <string name="squelette_carnet_intervention">A job</string>
+    <string name="squelette_carnet_intervention_detail">Its details.</string>
+    <string name="squelette_carnet_contrat">A contract</string>
+    <string name="squelette_reglement_question">A question asked to the assistant?</string>
+    <string name="squelette_reglement_reponse">The answer preview.</string>
+    <string name="squelette_reglement_verdict">Verdict</string>
+    <string name="squelette_television_nom">Living room</string>
+</resources>

@@ -15,6 +15,9 @@ val DECALAGE_MONTRE = 1_000_000_000
  * Google Play que le téléphone : même identifiant, même release, même clé (build racine).
  */
 android {
+    // La langue se choisit dans l'app (Profil, #470) : le magasin livre toutes les langues, sans
+    // découpage par langue de l'appareil — sinon « English » n'aurait rien à afficher.
+    bundle { language { enableSplit = false } }
     namespace = "fr.coprofirst.montre"
 
     defaultConfig {
@@ -24,7 +27,7 @@ android {
         // le plus haut qui lui convient : la montre se place au-dessus du téléphone, du même
         // nombre de commits (build racine). Le décalage ne bouge jamais.
         versionCode = versionCode?.plus(DECALAGE_MONTRE)
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "fr.coprofirst.app.commun.ExecuteurEnFrancais"
         // Les fichiers que les tests d'interface écrivent (l'aperçu de la tuile) remontent de
         // l'émulateur dans build/outputs/connected_android_test_additional_output.
         testInstrumentationRunnerArguments["useTestStorageService"] = "true"

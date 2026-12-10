@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/strings_residence.xml (#470) : mêmes noms, même ordre.
+-->
+<resources>
+    <string name="residence_copropriete">Co-owned building</string>
+    <string name="residence_la_residence">The residence</string>
+    <string name="residence_aucune_photo">No photos</string>
+    <string name="residence_adresse">Address</string>
+    <string name="residence_immatriculation">Registration no.</string>
+    <string name="residence_lots_principaux">Residential, retail and office units</string>
+    <string name="residence_lots_total">Units in total</string>
+    <string name="residence_assurance">🛡️ Insurance</string>
+    <string name="residence_syndic">🏢 Managing agent</string>
+    <string name="residence_syndic_aide">Opens the managing agent\'s directory</string>
+    <string name="residence_echeance">\u0020— expiry date %1$s</string>
+    <string name="residence_reconduit">\u0020(renewed automatically)</string>
+    <string name="residence_mandat_jusqu_au">\u0020— appointed until %1$s</string>
+    <string name="residence_mandat_echu">\u0020— appointment expired on %1$s</string>
+    <string name="residence_composition">Breakdown</string>
+    <string name="residence_batiment">Block</string>
+    <string name="residence_bat">Block %1$s</string>
+    <string name="residence_bat_inconnu">Block ?</string>
+    <string name="residence_communs">Common parts</string>
+    <string name="residence_total">Total</string>
+    <string name="residence_parkings">Parking spaces</string>
+    <string name="residence_caves">Cellars</string>
+    <string name="residence_appartements">Flats</string>
+    <string name="residence_commerces">Commercial premises</string>
+    <string name="residence_regles">📋 Rules &amp; recommendations</string>
+    <string name="residence_regles_vide">No rules added.</string>
+    <string name="residence_deplier">Expands the rule</string>
+    <string name="residence_replier">Collapses the rule</string>
+    <string name="residence_plans">🗺️ Plans</string>
+    <string name="residence_plans_vide">No plans added.</string>
+    <string name="residence_reglement">📖 Co-ownership rules</string>
+    <string name="residence_reglement_vide">No co-ownership rules added.</string>
+    <string name="residence_comptes_rendus">📋 General meeting minutes</string>
+    <string name="residence_comptes_rendus_vide">No minutes added.</string>
+    <string name="residence_diagnostics">🔍 Surveys and regulatory inspections</string>
+    <string name="residence_diagnostics_vide">No regulatory surveys available.</string>
+    <string name="residence_ouvrir_rapport">Opens the report</string>
+    <string name="residence_synthese">💡 Summary</string>
+    <string name="residence_annexes">Attachments</string>
+    <string name="residence_ouvrir_document">Opens the document</string>
+    <string name="residence_nature_plan">PLAN</string>
+    <string name="residence_nature_reglement">RULES</string>
+    <string name="residence_nature_ag">GM</string>
+    <string name="residence_nature_diagnostic">SURV.</string>
+    <string name="residence_nature_contrat">CONTR.</string>
+    <string name="residence_nature_intervention">VISIT</string>
+    <string name="residence_nature_affaire">CASE</string>
+    <string name="residence_nature_autre">OTHER</string>
+    <string name="carnet_aide">What the co-owned building has had maintained, repaired and inspected. It is built automatically from the contracts, the completed maintenance visits and the resolved cases about the building, filed under the equipment that the co-owners\' council designates — nothing is entered by hand. A question or a nuisance is not included.</string>
+    <string name="carnet_sans_equipement">No linked equipment</string>
+    <string name="carnet_vide">No contract, no completed call-out and no resolved case for this area.</string>
+    <string name="carnet_perimetre">Area</string>
+    <string name="carnet_tous">The whole residence</string>
+    <string name="carnet_bilan_sur_le_site">The financial year\'s report, reserved for the co-owners\' council, is available on the site.</string>
+    <plurals name="carnet_visites_attendues">
+        <item quantity="one">%1$d expected visit</item>
+        <item quantity="other">%1$d expected visits</item>
+    </plurals>
+    <string name="carnet_echeance_depassee">whose due date has passed:</string>
+    <string name="carnet_a_venir">Upcoming</string>
+    <string name="carnet_voir_affaire">View the case</string>
+    <string name="carnet_ouvrir_sur_le_site">Open on the site</string>
+    <string name="reglement_avis_debut">The answers are an\u0020</string>
+    <string name="reglement_avis_gras">indicative opinion</string>
+    <string name="reglement_avis_fin_cs">, written by the assistant from the working text attached here: it does not replace the authentic deeds, which alone are authoritative. Reread it — and check the excerpts flagged ⚠️ — before passing it on.</string>
+    <string name="reglement_avis_fin">: only the authentic deeds are authoritative. If in doubt, ask a lawyer or the managing agent.</string>
+    <string name="reglement_texte">Text of the co-ownership rules</string>
+    <string name="reglement_texte_dans_la_fiche">The co-ownership rules are available on the site, in the Record.</string>
+    <string name="reglement_voir_dans_la_fiche">View the co-ownership rules in the Record</string>
+    <string name="reglement_votre_question">Your question</string>
+    <string name="reglement_exemple">E.g. Can a co-owner install air conditioning on their balcony?</string>
+    <string name="reglement_poser">Ask the question</string>
+    <string name="reglement_lecture">Reading the co-ownership rules…</string>
+    <string name="reglement_patience">The assistant reads all the co-ownership rules before answering: allow up to two minutes.</string>
+    <string name="reglement_indisponible_cs">The assistant is not enabled for this use: Admin › AI assistant › “Question about the co-ownership rules”.</string>
+    <string name="reglement_indisponible">The assistant is not answering at the moment: try again later.</string>
+    <string name="reglement_sans_texte">The text of the co-ownership rules is not yet available to the assistant.</string>
+    <string name="reglement_questions_posees">Questions asked</string>
+    <string name="reglement_vos_questions">Your questions</string>
+    <string name="reglement_aucune">No questions asked</string>
+    <string name="reglement_aucune_detail">The assistant\'s answers will appear here.</string>
+    <string name="reglement_aucune_detail_prive">The assistant\'s answers will appear here. Only you and the co-owners\' council read them.</string>
+    <plurals name="reglement_extraits">
+        <item quantity="one">%1$d/%2$d excerpt</item>
+        <item quantity="other">%1$d/%2$d excerpts</item>
+    </plurals>
+    <plurals name="reglement_verifies">
+        <item quantity="one">\u0020verified</item>
+        <item quantity="other">\u0020verified</item>
+    </plurals>
+    <string name="reglement_texte_remplace">Text replaced since</string>
+    <string name="reglement_dans_la_faq">📚 In the FAQ</string>
+    <string name="reglement_ouvrir_avis">Opens the opinion</string>
+    <string name="avis_titre">Opinion on the co-ownership rules</string>
+    <string name="avis_fermer">OK</string>
+    <string name="avis_posee">Asked on %1$s. Indicative opinion, which does not replace the authentic deeds.</string>
+    <string name="avis_redige_par_d_apres">\u0020Written by %1$s, based on %2$s.</string>
+    <string name="avis_redige_par">\u0020Written by %1$s.</string>
+    <string name="avis_redige_d_apres">\u0020Written based on %1$s.</string>
+    <string name="avis_selon_reglement">According to the co-ownership rules</string>
+    <string name="avis_extraits_reglement">Excerpts from the co-ownership rules</string>
+    <string name="avis_selon_ag">According to the general meetings</string>
+    <string name="avis_extraits_ag">Excerpts from general meeting decisions</string>
+    <string name="avis_synthese">Summary</string>
+    <string name="avis_reserves">Caveats</string>
+    <string name="avis_fondements">What the opinion is based on</string>
+    <string name="avis_le_reglement">The co-ownership rules</string>
+    <string name="avis_les_assemblees">The general meetings</string>
+    <string name="avis_non_retrouve_court">⚠️ Not found</string>
+    <string name="avis_retrouve">Found in the text</string>
+    <string name="avis_aller_a_l_extrait">Opens the section and shows the excerpt</string>
+    <string name="avis_non_retrouve">⚠️ Not found word for word in the text — to be checked</string>
+    <string name="avis_reference_donnee">\u0020(reference given: %1$s)</string>
+    <plurals name="avis_sans_extrait">
+        <item quantity="one">Reference with no excerpt — to be checked: %1$s.</item>
+        <item quantity="other">Reference with no excerpts — to be checked: %1$s.</item>
+    </plurals>
+    <string name="avis_deplie">expanded</string>
+    <string name="avis_replie">collapsed</string>
+    <string name="avis_deplier">Expands the section</string>
+    <string name="avis_replier">Collapses the section</string>
+    <string name="avis_signaler">Report the assistant\'s answer</string>
+    <string name="residence_sommaire_ouvrir">Opens this page</string>
+</resources>

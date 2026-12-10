@@ -99,6 +99,7 @@ fun EcranResidence(
         factory = viewModelFactory { initializer { ParcoursResidence(session, ServiceCompteApi(session), lu = ouverture?.compte) } },
     )
     val etat by parcours.etat.collectAsStateWithLifecycle()
+    LangueDuCompte(etat.langueLue, etat.langueDuCompte)
     // #371 : un mot de passe temporaire tient la résidence derrière sa porte ; choisi, elle
     // s'ouvre en fondu, celui de l'entrée dans une résidence (comme l'iOS).
     AnimatedContent(

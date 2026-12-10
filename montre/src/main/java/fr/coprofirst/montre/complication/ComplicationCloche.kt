@@ -4,6 +4,7 @@
 package fr.coprofirst.montre.complication
 
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import androidx.wear.watchface.complications.data.ComplicationData
 import androidx.wear.watchface.complications.data.ComplicationType
@@ -15,6 +16,7 @@ import androidx.wear.watchface.complications.data.SmallImageComplicationData
 import androidx.wear.watchface.complications.data.SmallImageType
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import androidx.wear.watchface.complications.datasource.SuspendingComplicationDataSourceService
+import fr.coprofirst.app.commun.LangueAppliquee
 import fr.coprofirst.montre.ActiviteMontre
 import fr.coprofirst.montre.R
 import fr.coprofirst.montre.liaison.EtatLecture
@@ -27,6 +29,9 @@ import fr.coprofirst.montre.liaison.LectureMontre
  * cloche. Le logo est couvert par sa licence (usage 5, confirmé par Philippe le 16/11/2026).
  */
 class ComplicationCloche : SuspendingComplicationDataSourceService() {
+    /** La langue de l'appareil — la montre n'a pas de Profil (#470, `LangueAppliquee`). */
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(LangueAppliquee.envelopper(base, choix = null))
+
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? =
         donnees(request.complicationType, PointNonLu.de(LectureMontre.de(this).lire()))
 

@@ -14,7 +14,13 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-andro
 
 ## Stack et état
 
-- **Application Android native en Kotlin et Jetpack Compose**, français seul.
+- **Application Android native en Kotlin et Jetpack Compose**, en français et en anglais (#470,
+  chantier bilingue coprofirst#3291, `standards/11` §8) : le français est la langue source et
+  par défaut (`values/`, clés en français), l'anglais est `values-en/`, tenu complet et fidèle au
+  glossaire du serveur (`contrat/glossaire.json`) par `scripts/test_traductions.py` ; aucun texte
+  affiché n'est écrit dans le Kotlin (`scripts/test_litteraux.py`). La langue appliquée est le
+  choix du compte (Profil › Langue), sinon celle de l'appareil (`LangueAppliquee`, comme l'iOS) ;
+  les tests d'interface tournent en français (`ExecuteurEnFrancais`).
   Décision du 15/11/2026 (Philippe) : l'app Android rejoint l'iOS, qui restait
   « iOS seul » au 01/11 (coprofirst#2460) — native, pas une WebView, comme l'iOS.
 - **Gradle** (wrapper épinglé, empreinte de la distribution vérifiée) ; versions dans

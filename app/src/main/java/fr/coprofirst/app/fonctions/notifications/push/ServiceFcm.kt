@@ -3,8 +3,10 @@
 
 package fr.coprofirst.app.fonctions.notifications.push
 
+import android.content.Context
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import fr.coprofirst.app.commun.LangueAppliquee
 import fr.coprofirst.app.navigation.CompteurNonLues
 import kotlinx.coroutines.launch
 
@@ -17,6 +19,9 @@ import kotlinx.coroutines.launch
  * Rien ne se journalise.
  */
 class ServiceFcm : FirebaseMessagingService() {
+    /** La langue appliquée, choix du compte sinon appareil (#470, `LangueAppliquee`). */
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(LangueAppliquee.envelopper(base))
+
     override fun onCreate() {
         // Firebase n'est jamais initialisé au lancement : un message peut réveiller l'app avant.
         ConfigFirebase.initialiser(this)

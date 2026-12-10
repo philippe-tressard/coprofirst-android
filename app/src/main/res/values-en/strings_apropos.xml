@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/strings_apropos.xml (#470) : mêmes noms, même ordre.
+-->
+<resources>
+    <string name="apropos_informations_legales">Legal information</string>
+    <string name="apropos_composants">Third-party components</string>
+    <string name="apropos_composant">Third-party component</string>
+    <string name="apropos_code_app">App source code</string>
+    <string name="apropos_distribue">%1$s is distributed under the %2$s.</string>
+    <string name="apropos_permissions_app">The app adds two permissions to it (section 7): its distribution through app stores, and its linking with two Google Play services libraries, Firebase Cloud Messaging and Wearable.</string>
+    <string name="apropos_non_publie">The residence has not published this text yet.</string>
+    <string name="apropos_logiciel_libre"><![CDATA[<p>This site and this app run on <strong>%1$s</strong>, distributed under the <a href="%2$s">%3$s</a> (%4$s): anyone can use, study, modify and redistribute it, provided they publish their changes under the same licence. The code is on <a href="%5$s">GitHub</a>.</p>]]></string>
+</resources>

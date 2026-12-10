@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/strings_notifications.xml (#470) : mêmes noms, même ordre.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="notifications_aujourdhui">Today</string>
+    <string name="notifications_anciennes">Older</string>
+    <string name="notifications_tout_marquer_lu">Mark all as read</string>
+    <string name="notifications_marquer_lu">Mark as read</string>
+    <string name="notifications_non_lue">Unread</string>
+    <string name="notifications_urgent">Urgent</string>
+    <string name="notifications_vide">No notifications</string>
+    <string name="notifications_vide_detail">You are up to date!</string>
+    <string name="notifications_confirmer_titre">Delete permanently</string>
+    <string name="notifications_irreversible">This action cannot be undone.</string>
+    <string name="notifications_annuler">Cancel</string>
+    <string name="notifications_supprimer">Delete</string>
+    <string name="notifications_supprimer_nombre">Delete (%1$d)</string>
+    <string name="notifications_supprimer_lues">Delete read ones</string>
+    <string name="notifications_lues_supprimees">Read notifications deleted</string>
+    <string name="notifications_modifier">Edit</string>
+    <string name="notifications_terminer">OK</string>
+    <string name="notifications_tout_selectionner">Select all</string>
+    <string name="notifications_tout_deselectionner">Deselect all</string>
+    <string name="notifications_selectionner">Select</string>
+    <string name="notifications_deselectionner">Deselect</string>
+    <string name="notifications_squelette_titre">An alert from the residence</string>
+    <string name="notifications_squelette_corps">Its text is loading, over two lines.</string>
+    <string name="notifications_quoi_une">This notification</string>
+    <!-- Jamais au singulier en anglais : dit seulement pour plus d'une (TextesNotifications). -->
+    <string name="notifications_quoi_selection" tools:ignore="PluralsCandidate">These %1$d notifications</string>
+    <string name="notifications_quoi_une_lue">The read notification</string>
+    <!-- Jamais au singulier en anglais : dit seulement pour plus d'une (TextesNotifications). -->
+    <string name="notifications_quoi_lues" tools:ignore="PluralsCandidate">The %1$d read notifications</string>
+    <plurals name="notifications_interrompue_fait">
+        <item quantity="one">%1$d notification out of %2$d has been deleted</item>
+        <item quantity="other">%1$d notifications out of %2$d have been deleted</item>
+    </plurals>
+    <string name="notifications_interrompue_reste_un">the last one is still there</string>
+    <!-- Jamais au singulier en anglais : dit seulement pour plus d'une (TextesNotifications). -->
+    <string name="notifications_interrompue_reste" tools:ignore="PluralsCandidate">the other %1$d are still there</string>
+    <string name="notifications_interrompue">%1$s; %2$s.</string>
+</resources>

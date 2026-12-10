@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/strings_hors_ligne.xml (#470) : mêmes noms, même ordre.
+-->
+<resources>
+    <string name="hors_ligne_a_jour">Offline — up to date as of %1$s at %2$s</string>
+    <string name="hors_ligne_consultation">View only: actions come back once you are online again.</string>
+    <string name="hors_ligne_raison">Unavailable offline: this action comes back once you are online again.</string>
+    <string name="hors_ligne_peut_dater">Offline — what is shown may be out of date.</string>
+    <plurals name="hors_ligne_perimee">
+        <item quantity="one">You are offline, and the last copy kept on this device was more than %1$d day old: it has been deleted. Get back online to reopen your space.</item>
+        <item quantity="other">You are offline, and the last copy kept on this device was more than %1$d days old: it has been deleted. Get back online to reopen your space.</item>
+    </plurals>
+</resources>

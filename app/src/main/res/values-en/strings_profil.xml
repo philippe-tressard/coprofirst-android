@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/strings_profil.xml (#470) : mêmes noms, même ordre.
+-->
+<resources>
+    <string name="profil_ok">OK</string>
+    <string name="profil_enregistrer">Save</string>
+    <string name="profil_residence">Residence</string>
+    <string name="profil_roles">Roles: %1$s</string>
+    <string name="profil_profil_utilisateur">User profile</string>
+    <string name="profil_batiment">Block</string>
+    <string name="profil_statut_compte">Account status</string>
+    <string name="profil_actif">Active</string>
+    <string name="profil_inactif">Inactive</string>
+    <string name="profil_membre_depuis">Member since</string>
+    <string name="profil_derniere_connexion">Last sign-in</string>
+    <string name="profil_demander_modification">Request a change (profile / block)</string>
+    <string name="profil_informations">Personal information</string>
+    <string name="profil_photo_au_site">Your profile photo and the floor of your home are set on the site.</string>
+    <string name="profil_telephone">Phone</string>
+    <string name="profil_societe">Company</string>
+    <string name="profil_fonction">Job title</string>
+    <string name="profil_modifier_informations">Edit my information</string>
+    <string name="profil_prenom">First name</string>
+    <string name="profil_nom">Surname</string>
+    <string name="profil_email">Email address</string>
+    <string name="profil_mot_de_passe_actuel">Current password</string>
+    <string name="profil_changement_adresse">A confirmation link will be sent to the new address and a notice to the current one, which remains your account’s address — sign-in included — until you click the link.</string>
+    <string name="profil_exemple_telephone">+33 6 39 98 00 00</string>
+    <string name="profil_exemple_societe">e.g. Agence Dupont, Cabinet ABC…</string>
+    <string name="profil_exemple_fonction">e.g. Manager, Letting agent…</string>
+    <string name="profil_lien_envoye">A confirmation link has been sent to %1$s. Your current address remains the account’s address until you click it.</string>
+    <string name="profil_mis_a_jour">Profile updated</string>
+    <string name="profil_preferences">What I display</string>
+    <string name="profil_preferences_restreindre">Only display content from my block or blocks</string>
+    <string name="profil_preferences_restreindre_note">Unticked, you see news from the whole co-owned building, except items marked confidential; ticked, you only see news from your block.</string>
+    <string name="profil_preferences_mon">From my block or blocks</string>
+    <string name="profil_preferences_autres">From other blocks</string>
+    <string name="profil_preferences_par_defaut">default setting</string>
+    <string name="profil_preferences_toujours">Anything concerning your account — approval, role, request handled — always reaches you.</string>
+    <string name="profil_preferences_heritees">Settings marked “default” have never been changed: save to make them your choice.</string>
+    <string name="profil_preferences_enregistrees">Preferences saved</string>
+    <string name="profil_saisie">Case entry</string>
+    <string name="profil_saisie_note">%1$s. In essential entry, the other sections are tucked into “More details”, with their default value. This choice applies to your account, on all your devices.</string>
+    <string name="profil_langue">Language</string>
+    <string name="profil_langue_note">This choice applies to your account, on all your devices. Texts written by the co-owned building stay in their language.</string>
+    <string name="profil_apparence">Appearance</string>
+    <string name="profil_apparence_note">This choice applies to this device: it is kept by the app, not by your account.</string>
+    <string name="profil_securite">Security</string>
+    <string name="profil_modifier_mot_de_passe">Change password</string>
+    <string name="profil_titre_mot_de_passe">Password</string>
+    <string name="profil_mot_de_passe_aide">You need your current password, then the new one entered twice.</string>
+    <string name="profil_nouveau_mot_de_passe">New password</string>
+    <string name="profil_confirmation">Confirm new password</string>
+    <string name="profil_confirmation_differe">This entry differs from the new password.</string>
+    <string name="profil_attente_actuel">First enter your current password.</string>
+    <plurals name="profil_attente_nouveau">
+        <item quantity="one">The new password must be at least %1$d character long.</item>
+        <item quantity="other">The new password must be at least %1$d characters long.</item>
+    </plurals>
+    <string name="profil_attente_confirmation">Both entries of the new password must match.</string>
+    <string name="profil_mot_de_passe_modifie">Password changed</string>
+    <string name="profil_temporaire_titre">Choose your password</string>
+    <string name="profil_mot_de_passe_temporaire">Temporary password</string>
+    <string name="profil_temporaire_aide">Your password is temporary: enter it, then choose a new one to continue.</string>
+    <string name="profil_attente_temporaire">First enter your temporary password.</string>
+    <string name="profil_choisir_mot_de_passe">Choose this password</string>
+    <string name="profil_temporaire_relecture_echouee">Your password has been changed. The residence could not be reloaded: pull down to open it.</string>
+    <string name="profil_titre_demande_modification">Change request</string>
+    <string name="profil_demande_en_attente">Request pending</string>
+    <string name="profil_nouveau_profil">New user profile</string>
+    <string name="profil_inchange">Unchanged</string>
+    <string name="profil_inchange_tirets">— Unchanged —</string>
+    <string name="profil_batiment_souhaite">Requested block</string>
+    <string name="profil_batiment_numero">Block %1$s</string>
+    <string name="profil_motif">Reason / justification</string>
+    <string name="profil_motif_exemple">Explain briefly…</string>
+    <string name="profil_envoyer_demande">Send the request</string>
+    <string name="profil_validation_cs">Changes to the user profile and block are subject to approval by the co-owners\' council.</string>
+    <string name="profil_demande_envoyee_cs">Request sent to the co-owners\' council</string>
+    <string name="profil_historique">Request history (%1$d)</string>
+    <string name="profil_etat_en_attente">Pending</string>
+    <string name="profil_etat_approuvee">Approved</string>
+    <string name="profil_etat_rejetee">Rejected</string>
+    <string name="profil_resume_statut">change of type to “%1$s”</string>
+    <string name="profil_resume_batiment">move to %1$s</string>
+    <string name="profil_droits">Your rights (GDPR)</string>
+    <string name="profil_droits_texte">In accordance with the GDPR, you can exercise your rights of access, rectification, portability and erasure by contacting the data controller at the address given in the privacy policy.</string>
+    <string name="profil_politique">Privacy policy</string>
+    <string name="profil_refuser_statistiques">Refuse the collection of browsing statistics</string>
+    <string name="profil_statistiques_desactivees">Statistics collection disabled.</string>
+    <string name="profil_statistiques_reactivees">Statistics collection re-enabled.</string>
+    <string name="profil_exporter">Export my browsing data</string>
+    <string name="profil_partager_export">Share the export</string>
+    <string name="profil_export_pret">Export ready.</string>
+    <string name="profil_effacer">Erase my browsing data</string>
+    <string name="profil_oui_effacer">Yes, erase</string>
+    <string name="profil_donnees_effacees">Browsing data erased.</string>
+    <string name="profil_supprimer_compte">Delete my account</string>
+    <string name="profil_suppression_illisible">Unable to read the status of your request: %1$s</string>
+    <string name="profil_suppression_envoyee_le">Deletion request sent on %1$s.</string>
+    <plurals name="profil_traitee_sous">
+        <item quantity="one">The residence\'s administration handles it within %1$d day at most.</item>
+        <item quantity="other">The residence\'s administration handles it within %1$d days at most.</item>
+    </plurals>
+    <string name="profil_suppression_invitation">You can request the deletion of your account</string>
+    <plurals name="profil_invitation_delai">
+        <item quantity="one">; the residence\'s administration handles it within %1$d day at most.</item>
+        <item quantity="other">; the residence\'s administration handles it within %1$d days at most.</item>
+    </plurals>
+    <string name="profil_retirer_demande">Withdraw my request</string>
+    <string name="profil_demander_suppression">Request the deletion of my account</string>
+    <string name="profil_confirmer_demande">Confirm the request</string>
+    <string name="profil_mot_de_passe_confirmer">Your password, to confirm</string>
+    <string name="profil_motif_facultatif">Reason (optional)</string>
+    <string name="profil_demande_suppression_envoyee">Deletion request sent. An acknowledgement of receipt is being sent to you.</string>
+    <string name="profil_demande_retiree">Deletion request withdrawn: your account is kept.</string>
+</resources>

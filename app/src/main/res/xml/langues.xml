@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+Les langues que l'app parle (#470), pour le réglage « Langue de l'app » d'Android 13 : le
+français, langue source et par défaut, puis l'anglais (values-en). Le choix du compte, au
+Profil, prime sur ce réglage (LangueAppliquee).
+-->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="fr" />
+    <locale android:name="en" />
+</locale-config>

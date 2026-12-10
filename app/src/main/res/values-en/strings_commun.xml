@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/strings_commun.xml (#470) : mêmes noms, même ordre.
+-->
+<resources>
+    <string name="onglets_sur_le_site">On the website</string>
+    <string name="onglets_sur_le_site_descriptif">These tabs are managed on the residence website: each one opens there in the browser.</string>
+    <string name="onglets_ouvrir_le_site">Opens the residence website</string>
+    <string name="recherche_effacer">Clear the search</string>
+    <string name="feuille_enregistrer">Save</string>
+    <string name="feuille_en_cours">Saving…</string>
+    <string name="feuille_ok">OK</string>
+    <plurals name="non_lues">
+        <item quantity="one">%1$d unread</item>
+        <item quantity="other">%1$d unread</item>
+    </plurals>
+    <string name="lecture_qui_la_lit">Who reads it</string>
+    <string name="lecture_qui_le_lit">Who reads it</string>
+    <string name="lecture_en_clair">Who reads it: %1$s. %2$s</string>
+    <string name="lecture_en_clair_masculin">Who reads it: %1$s. %2$s</string>
+    <string name="lieu_en_clair">Location: %1$s</string>
+    <string name="apercu_nom_affiche">Display name</string>
+    <string name="apercu_qui_la_lira">Who will read it</string>
+    <string name="apercu_selon_la_categorie">It is shown as soon as the category is chosen.</string>
+    <string name="perimetres_preciser">Narrow down within %1$s</string>
+    <string name="perimetres_facultatif">" — optional"</string>
+    <string name="reponses_repondre_entete">💬 Reply</string>
+    <plurals name="reponses_nombre">
+        <item quantity="one">💬 %1$d reply</item>
+        <item quantity="other">💬 %1$d replies</item>
+    </plurals>
+    <string name="reponses_invite">Your reply…</string>
+    <string name="reponses_repondre">Reply</string>
+    <string name="reponses_auteur_inconnu">A resident</string>
+    <string name="reponses_actions">Actions on the reply</string>
+    <string name="reponses_signaler">Report this reply</string>
+    <string name="reponses_supprimer">Delete</string>
+    <string name="reponses_confirmer_titre">Delete permanently</string>
+    <string name="reponses_confirmer_message">This reply\n\nThis action cannot be undone.</string>
+    <string name="signalement_titre">Report to the co-owners\' council</string>
+    <string name="signalement_message">The reason will be sent to the co-owners\' council, along with the content concerned.</string>
+    <string name="signalement_motif">Why are you reporting this content?</string>
+    <string name="signalement_signaler">Report</string>
+    <string name="signalement_transmis">Report sent to the co-owners\' council</string>
+    <string name="masquage_confirmer">Hide</string>
+    <string name="masquage_geste">Hide what %1$s posts</string>
+    <string name="masquage_question">Hide what %1$s posts?</string>
+    <string name="masquage_message">You will no longer see their listings, replies or messages in cases. Nothing is deleted, and this person is not notified. You can change this choice in your profile.</string>
+    <string name="masquage_masque">What %1$s posts is hidden for you</string>
+    <string name="masquage_demasque">You can see what %1$s posts again</string>
+    <string name="masquage_titre_liste">Hidden people</string>
+    <string name="masquage_aide">You no longer see these people’s listings, replies or messages in cases. They are not notified, and nothing is deleted.</string>
+    <string name="masquage_personne">Nobody is hidden</string>
+    <string name="masquage_ou_se_trouve">The “Hide what … posts” action is found on a listing, a reply or a message.</string>
+    <string name="masquage_ne_plus_masquer">Stop hiding</string>
+    <string name="masquage_ne_plus_masquer_qui">Stop hiding %1$s</string>
+    <string name="masquage_depuis">since %1$s</string>
+    <string name="raccourci_actualiser">Refresh</string>
+    <string name="raccourci_rechercher">Search</string>
+    <plurals name="pieces_photos">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <plurals name="pieces_documents">
+        <item quantity="one">%1$d attachment</item>
+        <item quantity="other">%1$d attachments</item>
+    </plurals>
+</resources>

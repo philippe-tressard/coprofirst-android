@@ -95,7 +95,9 @@ private fun LigneContrat(contrat: ContratAEcheance, dansLAnnee: Boolean) {
         Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(contrat.libelle, style = MaterialTheme.typography.titleMedium, color = c.text)
             val note = contrat.noteMoyenne?.let {
-                stringResource(R.string.espacecs_renouvellements_note, FormatsDuSite.nombre(it), FormatsDuSite.nombre(contrat.nbNotations))
+                pluralStringResource(
+                    R.plurals.espacecs_renouvellements_note, contrat.nbNotations, FormatsDuSite.nombre(it), FormatsDuSite.nombre(contrat.nbNotations),
+                )
             }
             val numero = contrat.numeroContrat?.let { stringResource(R.string.espacecs_renouvellements_numero, it) }
             Text(listOfNotNull(contrat.prestataireNom, numero, note).joinToString(Separateur.point), style = MaterialTheme.typography.bodyMedium, color = c.textMuted)

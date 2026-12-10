@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/strings.xml (#470) : mêmes noms, même ordre.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="nom_app">CoproFirst</string>
+    <string name="retour">Back</string>
+    <string name="colonne_aucune_selection">No selection</string>
+    <string name="reessayer">Try again</string>
+    <string name="chargement">Loading</string>
+    <string name="accueil_devise">Your co-owned building, shared at last.</string>
+    <string name="accueil_entrer">Enter my residence</string>
+    <string name="accueil_demo">Explore the demo</string>
+    <string name="accueil_en_savoir_plus">Learn more about CoproFirst</string>
+    <string name="vitrine_essayer_demo">Try the demo</string>
+    <string name="vitrine_apercu_fil">Preview of a residence\'s feed</string>
+    <string name="demo_entrer">Enter the demo</string>
+    <string name="demo_aide">The password for “%1$s” is published on coprofirst.fr.</string>
+    <string name="demo_identifiants">See the public credentials</string>
+    <string name="connexion_titre">Sign in to your space</string>
+    <string name="connexion_residence">Your residence</string>
+    <string name="adresse_exemple">residence.example.com</string>
+    <string name="connexion_reconnue">Residence recognised: %1$s</string>
+    <string name="connexion_coche">Recognised</string>
+    <string name="connexion_scanner">Scan the QR code on the welcome sheet</string>
+    <string name="scanner_titre">Scan the QR code</string>
+    <string name="scanner_indisponible">Camera unavailable</string>
+    <string name="scanner_indisponible_explication">This device cannot read QR codes. Enter the site address.</string>
+    <string name="connexion_email">Email address</string>
+    <string name="connexion_email_exemple">you@example.com</string>
+    <string name="connexion_mot_de_passe">Password</string>
+    <string name="connexion_mot_de_passe_exemple">Your password</string>
+    <string name="connexion_voir_mot_de_passe">Show password</string>
+    <string name="connexion_cacher_mot_de_passe">Hide password</string>
+    <string name="connexion_oublie">Forgot your password?</string>
+    <string name="sortie_injoignable">The server did not respond: the session has been erased from this device, and the server will revoke it when it expires.</string>
+    <string name="sortie_injoignables">Some residences did not respond: their sessions have been erased from this device.</string>
+    <string name="connexion_valider">Sign in</string>
+    <string name="connexion_pas_de_compte">No account yet?</string>
+    <string name="connexion_demander_acces">Request access</string>
+    <string name="hote_titre">Check the address</string>
+    <string name="hote_annonce">Your password is about to be sent to:</string>
+    <string name="hote_nom_servi">This server presents itself as “%1$s”.</string>
+    <string name="hote_conseil">Compare it letter by letter with the one on your welcome sheet: a look-alike address can imitate your residence.</string>
+    <string name="hote_verification">Checking the address…</string>
+    <string name="hote_reconnue">Address recognised as a CoproFirst installation.</string>
+    <string name="hote_avertissement">This address is not recognised as a CoproFirst installation.</string>
+    <string name="hote_detail_avertissement">If you are not sure of the address, do not sign in: ask the co-owners\' council or your residence\'s manager for it.</string>
+    <string name="hote_second_accord">I know this address and want to sign in to it anyway</string>
+    <string name="hote_confirmer">Sign in to this address</string>
+    <string name="hote_annuler">Cancel</string>
+    <string name="plus">More</string>
+    <string name="se_deconnecter">Sign out</string>
+    <string name="residence_pastille">Residence: %1$s — change residence</string>
+    <string name="residence_feuille_titre">Residences</string>
+    <string name="residence_vous_etes_ici">You are here</string>
+    <string name="residence_autres">My other residences</string>
+    <string name="residence_une_autre">Another residence</string>
+    <string name="annuler">Cancel</string>
+    <string name="sortie_deconnecter_titre">Sign out of %1$s?</string>
+    <string name="sortie_deconnecter_message">You will return to the sign-in screen.</string>
+    <string name="sortie_oublier_titre">Forget all residences?</string>
+    <string name="sortie_oublier_message">Each session will be closed and the app will return to its home screen, as good as new.</string>
+    <string name="sortie_oublier_bouton">Forget all residences</string>
+    <string name="bientot_titre">Coming soon</string>
+    <string name="bientot_explication">“%1$s” is coming in a future version of the app.</string>
+    <string name="pieces_titre">Attachments · %1$d</string>
+    <string name="pieces_photo">Photo %1$d of %2$d</string>
+    <!-- « and %3$d more » ne varie pas avec le nombre. -->
+    <string name="pieces_photo_reste" tools:ignore="PluralsCandidate">Photo %1$d of %2$d, and %3$d more</string>
+    <string name="pieces_ouvrir_photo">Open the photo full size</string>
+    <string name="pieces_ouvrir_document">Open the document</string>
+    <string name="pieces_photo_indisponible">Photo unavailable</string>
+    <string name="pieces_echec">The attachment could not be opened.</string>
+    <string name="pieces_aucune_app">No app on this device can open this file.</string>
+    <string name="visionneuse_telechargement">The document is downloading.</string>
+    <string name="visionneuse_partager">Share</string>
+    <string name="visionneuse_autre_app">Open in another app</string>
+    <string name="visionneuse_page">Page %1$d of %2$d</string>
+    <string name="erreur_hote_inconnu">This address responds, but no residence is installed there. Check it on your welcome sheet.</string>
+    <string name="erreur_hors_ligne">You are offline. Check your connection, then try again.</string>
+    <string name="erreur_injoignable">Unable to reach this address. Check it, or try again in a moment.</string>
+    <string name="erreur_pas_coprofirst">This address does not lead to a CoproFirst residence.</string>
+    <string name="erreur_residence_a_mettre_a_jour">This residence needs to be updated before it can open in the app. Let its administrator know.</string>
+    <string name="erreur_identifiants_refuses">Incorrect email address or password.</string>
+    <string name="erreur_trop_d_essais">Too many attempts. Wait a few minutes before trying again.</string>
+    <string name="erreur_session_expiree">Your session has expired. Sign in again.</string>
+    <string name="erreur_introuvable">This item is no longer available, or you do not have access to it.</string>
+    <string name="erreur_inattendue">The residence could not respond. Try again in a moment.</string>
+</resources>

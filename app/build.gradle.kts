@@ -40,6 +40,9 @@ val configFirebase: Map<String, String>? = run {
  * fois dans le build racine (`build.gradle.kts`). Ici, le seul propre au téléphone.
  */
 android {
+    // La langue se choisit dans l'app (Profil, #470) : le magasin livre toutes les langues, sans
+    // découpage par langue de l'appareil — sinon « English » n'aurait rien à afficher.
+    bundle { language { enableSplit = false } }
     namespace = "fr.coprofirst.app"
 
     // La configuration Firebase entre en ressources générées (`configFirebase`).
@@ -48,7 +51,7 @@ android {
     lint.lintConfig = file("lint.xml")
 
     defaultConfig {
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "fr.coprofirst.app.commun.ExecuteurEnFrancais"
         configFirebase?.forEach { (nom, valeur) -> resValue("string", nom, valeur) }
     }
 }

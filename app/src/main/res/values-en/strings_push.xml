@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/strings_push.xml (#470) : mêmes noms, même ordre.
+-->
+<resources>
+    <string name="push_titre">Get alerts on this phone</string>
+    <string name="push_explication">When an alert arrives, your phone lets you know. The message says nothing about its content: you read it here.</string>
+    <string name="push_activer">Turn on</string>
+    <string name="push_plus_tard">Later</string>
+    <string name="push_canal">Residence alerts</string>
+    <string name="push_canal_description">Urgent alerts published by the co-owners\' council or the administration. The message says nothing about its content: you read it in the app.</string>
+    <string name="push_texte">An alert is waiting for you under your residence\'s bell.</string>
+</resources>

@@ -1,0 +1,294 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+# SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+"""L'anglais de l'app (`values-en/`) : complet, fidèle à sa clé, et au glossaire du serveur (#470).
+
+`python3 -I scripts/test_traductions.py` (joué par verifier-depot.sh ; `--autotest` seul pour
+les cas). Pendant de `front/scripts/lib-catalogue.mjs` de coprofirst (`fautesDuCatalogue`,
+`termesEmployes`, coprofirst#3299) : la même règle, sur les ressources d'Android.
+
+Le français est la langue source (`values/`) ; l'anglais, sa traduction (`values-en/`), fichier
+pour fichier, dans chaque module qui a des textes (`MODULES`). Ce juge refuse :
+
+- un texte sans traduction, une traduction sans texte (lint le dit aussi, mais au build seul) ;
+- une quantité de pluriel anglaise manquante (`one`, `other`) ;
+- des paramètres qui diffèrent (`%1$s`, `%d`…) : l'écran anglais planterait au formatage ;
+- une espace en bord de texte écrite telle quelle (Android la retire : `\\u0020`), ou un bord
+  qui diffère du français — un texte qui se colle à un autre (« — échéance … ») le perdrait ;
+- une traduction égale à son texte français, sauf déclarée dans `IDENTIQUES` (« FAQ ») ;
+- une lettre accentuée du français dans l'anglais, sauf déclarée dans `ACCENTS` ;
+- un terme de copropriété traduit autrement que par le glossaire unique du serveur
+  (`contrat/glossaire.json`, recopié à l'octet de la release du plancher) : chaque terme
+  français employé — le plus long d'abord, un terme trouvé retire son passage ; un sigle
+  (AG, CS, PV) se lit à la casse près, un pluriel en -s ou -x est le même terme — impose son
+  terme anglais dans la traduction. Un emploi qui n'est pas le terme de copropriété (« un lot
+  de photos ») se déclare dans `HORS_GLOSSAIRE`, avec sa raison.
+
+Une déclaration qui ne sert plus est refusée. Zéro texte lu ou glossaire illisible :
+INCONNU (sortie 2), jamais conforme.
+"""
+
+from __future__ import annotations
+
+import json
+import pathlib
+import re
+import sys
+import tempfile
+import unicodedata
+import xml.etree.ElementTree as ET
+
+RACINE = pathlib.Path(__file__).resolve().parent.parent
+MODULES = ("app", "montre", "partage-android")
+GLOSSAIRE = "contrat/glossaire.json"
+QUANTITES_EN = ("one", "other")
+PARAMETRE = re.compile(r"%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[sdfxXc%]")
+ACCENT = re.compile(r"[àâäçéèêëîïôöùûüÿœæÀÂÇÉÈÊËÎÏÔÖÙÛÜŒ]")
+
+#: Nom de ressource → raison : la traduction est le texte français, voulu.
+IDENTIQUES: dict[str, str] = {
+    "admin_demandes_type": "le mot est le même en anglais",
+    "admin_fiche_type": "le mot est le même en anglais",
+    "affaire_messages": "le mot est le même en anglais",
+    "communaute_archives": "le mot est le même en anglais",
+    "communaute_description": "le mot est le même en anglais",
+    "espacecs_annonces_archives": "le mot est le même en anglais",
+    "espacecs_annonces_format": "le mot est le même en anglais",
+    "espacecs_annonces_message": "le mot est le même en anglais",
+    "espacecs_annuaire_email": "le mot est le même en anglais",
+    "espacecs_badges_type": "le mot est le même en anglais",
+    "espacecs_renouvellements_audits": "le mot est le même en anglais",
+    "espacecs_renouvellements_permanent": "le mot est le même en anglais",
+    "espacecs_renouvellements_permanent_badge": "le mot est le même en anglais",
+    "fil_urgent": "le mot est le même en anglais",
+    "geste_options": "le mot est le même en anglais",
+    "idees_votes": "le mot est le même en anglais",
+    "monlot_archives": "le mot est le même en anglais",
+    "monlot_type": "le mot est le même en anglais",
+    "monlot_vacant": "le mot est le même en anglais",
+    "montre_urgent": "le mot est le même en anglais",
+    "notifications_urgent": "le mot est le même en anglais",
+    "nouvelle_description": "le mot est le même en anglais",
+    "prestataires_archives": "le mot est le même en anglais",
+    "prestataires_description": "le mot est le même en anglais",
+    "prestataires_documents": "le mot est le même en anglais",
+    "residence_nature_plan": "le mot est le même en anglais",
+    "residence_plans": "le mot est le même en anglais",
+    "residence_total": "le mot est le même en anglais",
+    "pieces_photos": "le mot est le même en anglais",
+    "sondage_votes": "le mot est le même en anglais",
+    "squelette_prestataire_maintenance": "le mot est le même en anglais",
+    "squelette_reglement_verdict": "le mot est le même en anglais",
+    "avis_fermer": "« OK », le même dans les deux langues",
+    "delegations_ok": "« OK », le même dans les deux langues",
+    "espacecs_annuaire_ok": "« OK », le même dans les deux langues",
+    "feuille_ok": "« OK », le même dans les deux langues",
+    "historique_compris": "« OK », le même dans les deux langues",
+    "notifications_terminer": "« OK », le même dans les deux langues",
+    "profil_ok": "« OK », le même dans les deux langues",
+    "admin_fiche_vigik": "un nom propre (l'app, la marque Vigik)",
+    "complication_nom": "un nom propre (l'app, la marque Vigik)",
+    "complication_rien": "un nom propre (l'app, la marque Vigik)",
+    "nom_app": "un nom propre (l'app, la marque Vigik)",
+    "adresse_exemple": "un exemple d'adresse ou de code, sans langue",
+    "espacecs_annuaire_site_indication": "un exemple d'adresse ou de code, sans langue",
+    "espacecs_annuaire_whatsapp_indication": "un exemple d'adresse ou de code, sans langue",
+    "televisions_code_exemple": "un exemple d'adresse ou de code, sans langue",
+}
+
+#: Nom de ressource → raison : une lettre accentuée voulue dans l'anglais (un nom propre).
+ACCENTS: dict[str, str] = {}
+
+#: Nom de ressource → raison : un bord du français qui n'a pas lieu d'être en anglais.
+BORDS: dict[str, str] = {
+    "reglement_avis_fin": "l'espace avant « : » est de la typographie française",
+}
+
+#: (nom de ressource, code du glossaire) → raison : le mot français n'est pas, ici, le terme
+#: de copropriété que le glossaire traduit.
+HORS_GLOSSAIRE: dict[tuple[str, str], str] = {
+    ("residence_nature_ag", "ag"): "le sigle d'une gouttière de 52 dp (AG → GM) : « general meeting » n'y tient pas",
+}
+
+
+def normal(texte: str) -> str:
+    """La forme comparée : NFC, apostrophes droites, minuscules, espaces simples."""
+    texte = unicodedata.normalize("NFC", texte).replace("’", "'").replace("ʼ", "'")
+    return re.sub(r"\s+", " ", texte.replace(" ", " ").replace(" ", " ")).lower()
+
+
+def termes_employes(francais: str, glossaire: dict) -> list[tuple[str, str, str]]:
+    """Les termes du glossaire qu'un texte français emploie : `[(code, fr, en)]`."""
+    termes = sorted(glossaire.items(), key=lambda kv: -len(kv[1]["fr"]))
+    reste = unicodedata.normalize("NFC", francais).replace("’", "'").replace("ʼ", "'")
+    trouves = []
+    for code, terme in termes:
+        fr = terme["fr"]
+        sigle = fr == fr.upper()
+        corps = re.escape(fr).replace("'", "['’]")
+        motif = re.compile(rf"(?<![\w]){corps}[sx]?(?![\w])", 0 if sigle else re.IGNORECASE)
+        m = motif.search(reste)
+        if not m:
+            continue
+        trouves.append((code, fr, terme["en"]))
+        reste = reste[: m.start()] + " " * (m.end() - m.start()) + reste[m.end():]
+    return trouves
+
+
+def texte_de(element: ET.Element) -> str:
+    """Le texte d'une ressource, balises comprises, échappements d'Android levés."""
+    brut = "".join(element.itertext())
+    return re.sub(r"\\(.)", lambda m: {"n": "\n", "t": "\t"}.get(m.group(1), m.group(1)), brut)
+
+
+def lire(fichier: pathlib.Path) -> dict[str, dict[str, str]]:
+    """`nom → {quantité ou "": texte}` des ressources traduisibles d'un fichier."""
+    sortie: dict[str, dict[str, str]] = {}
+    for el in ET.parse(fichier).getroot():
+        if el.get("translatable") == "false":
+            continue
+        if el.tag == "string":
+            sortie[el.get("name")] = {"": texte_de(el)}
+        elif el.tag == "plurals":
+            sortie[el.get("name")] = {i.get("quantity"): texte_de(i) for i in el.findall("item")}
+    return sortie
+
+
+def bords(texte: str) -> tuple[bool, bool]:
+    """Le texte commence-t-il, finit-il par une espace voulue (`\\u0020`, lue « u0020 ») ?"""
+    return texte.startswith("u0020"), texte.endswith("u0020")
+
+
+def fautes(source: dict, traduction: dict, glossaire: dict, lieu: str, servies: set) -> list[str]:
+    """Les fautes d'un fichier traduit, comparé à sa source. PURE (hors `servies`)."""
+    sortie = []
+    for nom in sorted(set(traduction) - set(source)):
+        sortie.append(f"{lieu} : « {nom} » traduit un texte qui n'existe pas")
+    for nom, formes in source.items():
+        if nom not in traduction:
+            sortie.append(f"{lieu} : « {nom} » sans traduction anglaise")
+            continue
+        en = traduction[nom]
+        pluriel = "" not in formes
+        if pluriel:
+            for q in QUANTITES_EN:
+                if q not in en:
+                    sortie.append(f"{lieu} : « {nom} » sans la quantité anglaise « {q} »")
+        fr_ref = formes.get("other", formes.get(""))
+        for q, texte_en in en.items():
+            fr = formes.get(q, fr_ref)
+            p_fr, p_en = sorted(PARAMETRE.findall(fr)), sorted(PARAMETRE.findall(texte_en))
+            # Un « one » peut taire le nombre (« One unit ») : ses paramètres sont un sous-ensemble.
+            if p_fr != p_en and not (pluriel and q == "one" and set(p_en) <= set(PARAMETRE.findall(fr_ref))):
+                sortie.append(f"{lieu} : « {nom} » ({q or 'texte'}) : paramètres {p_fr} → {p_en}")
+            if texte_en != texte_en.strip(" ") or bords(texte_en) != bords(fr) and nom not in BORDS:
+                sortie.append(f"{lieu} : « {nom} » ({q or 'texte'}) : ses bords diffèrent du français, ou une espace "
+                              "y est écrite telle quelle (Android la retire : \\u0020)")
+            if bords(texte_en) != bords(fr) and nom in BORDS:
+                servies.add(("B", nom))
+            if normal(texte_en) == normal(fr) and re.search(r"[A-Za-zÀ-ÿ]{2}", fr):
+                if nom in IDENTIQUES:
+                    servies.add(("I", nom))
+                else:
+                    sortie.append(f"{lieu} : « {nom} » : la traduction recopie le français — la déclarer dans IDENTIQUES")
+            if ACCENT.search(texte_en):
+                if nom in ACCENTS:
+                    servies.add(("A", nom))
+                else:
+                    sortie.append(f"{lieu} : « {nom} » : « {texte_en} » garde une lettre du français — la traduire ou la déclarer dans ACCENTS")
+            for code, terme_fr, terme_en in termes_employes(fr, glossaire):
+                if normal(terme_en) in normal(texte_en):
+                    continue
+                if (nom, code) in HORS_GLOSSAIRE:
+                    servies.add(("G", nom, code))
+                    continue
+                sortie.append(
+                    f"{lieu} : « {nom} » → « {texte_en} » : « {terme_fr} » se traduit « {terme_en} » (glossaire, {code})"
+                )
+    return sortie
+
+
+def juger(racine: pathlib.Path) -> tuple[int, list[str]]:
+    try:
+        glossaire = json.loads((racine / GLOSSAIRE).read_text(encoding="utf-8"))["termes"]
+    except (OSError, ValueError, KeyError):
+        return 2, [f"❓ INCONNU : {GLOSSAIRE} illisible"]
+    erreurs: list[str] = []
+    servies: set = set()
+    lus = 0
+    for module in MODULES:
+        res = racine / module / "src/main/res"
+        for source in sorted(res.glob("values/*.xml")):
+            textes = lire(source)
+            if not textes:
+                continue
+            lus += len(textes)
+            cible = res / "values-en" / source.name
+            lieu = cible.relative_to(racine).as_posix()
+            if not cible.exists():
+                erreurs.append(f"{lieu} manque : {len(textes)} textes sans anglais")
+                continue
+            erreurs += fautes(textes, lire(cible), glossaire, lieu, servies)
+        for cible in sorted(res.glob("values-en/*.xml")):
+            if not (res / "values" / cible.name).exists():
+                erreurs.append(f"{cible.relative_to(racine).as_posix()} : aucun fichier source")
+    if not lus:
+        return 2, ["❓ INCONNU : aucun texte lu"]
+    erreurs += [f"IDENTIQUES : « {n} » ne sert plus" for n in IDENTIQUES if ("I", n) not in servies]
+    erreurs += [f"ACCENTS : « {n} » ne sert plus" for n in ACCENTS if ("A", n) not in servies]
+    erreurs += [f"BORDS : « {n} » ne sert plus" for n in BORDS if ("B", n) not in servies]
+    erreurs += [f"HORS_GLOSSAIRE : « {n} » / {c} ne sert plus" for n, c in HORS_GLOSSAIRE if ("G", n, c) not in servies]
+    return (1 if erreurs else 0), erreurs
+
+
+def autotest() -> None:
+    g = {
+        "lot": {"fr": "lot", "en": "unit"},
+        "syndic": {"fr": "syndic", "en": "managing agent"},
+        "cs": {"fr": "CS", "en": "council"},
+        "conseil_syndical": {"fr": "conseil syndical", "en": "co-owners' council"},
+        "reglement_de_copropriete": {"fr": "règlement de copropriété", "en": "co-ownership rules"},
+        "copropriete": {"fr": "copropriété", "en": "co-owned building"},
+    }
+    assert [c for c, *_ in termes_employes("Le règlement de copropriété", g)] == ["reglement_de_copropriete"]
+    assert [c for c, *_ in termes_employes("Mes lots", g)] == ["lot"]
+    assert termes_employes("Les cs", g) == [], "un sigle se lit à la casse près"
+    assert termes_employes("Le lotissement", g) == [], "un mot plus long n'est pas le terme"
+    s = lambda t: {"": t}
+    cas = {
+        "conforme": ({"a": s("Mes lots")}, {"a": s("My units")}, 0),
+        "glossaire": ({"a": s("Le syndic")}, {"a": s("The property manager")}, 1),
+        "apostrophe": ({"a": s("Le conseil syndical")}, {"a": s("The co-owners’ council")}, 0),
+        "manquant": ({"a": s("Oui"), "b": s("Non")}, {"a": s("Yes")}, 1),
+        "en_trop": ({"a": s("Oui")}, {"a": s("Yes"), "b": s("No")}, 1),
+        "parametres": ({"a": s("%1$s lots")}, {"a": s("%1$d units")}, 1),
+        "recopie": ({"a": s("Accueil")}, {"a": s("Accueil")}, 1),
+        "accent": ({"a": s("Résidence")}, {"a": s("Résidence")}, 2),
+        "bord_brut": ({"a": s("u0020— lot %1$s")}, {"a": s(" — unit %1$s")}, 1),
+        "bord_absent": ({"a": s("u0020— lot %1$s")}, {"a": s("— unit %1$s")}, 1),
+        "bord_tenu": ({"a": s("u0020— lot %1$s")}, {"a": s("u0020— unit %1$s")}, 0),
+        "pluriel_one": ({"p": {"one": "%d lot", "other": "%d lots"}}, {"p": {"other": "%d units"}}, 1),
+        "pluriel": ({"p": {"one": "Un lot", "many": "%d lots", "other": "%d lots"}}, {"p": {"one": "One unit", "other": "%d units"}}, 0),
+    }
+    for nom, (src, tr, attendu) in cas.items():
+        trouve = len(fautes(src, tr, g, "x.xml", set()))
+        assert trouve == attendu, f"autotest {nom} : {trouve} fautes, {attendu} attendue(s)"
+    with tempfile.TemporaryDirectory() as d:
+        assert juger(pathlib.Path(d))[0] == 2, "un juge qui ne lit rien ne prouve rien"
+    print("✅ test_traductions --autotest : manques, paramètres, recopies et glossaire refusés")
+
+
+def main() -> int:
+    autotest()
+    if "--autotest" in sys.argv:
+        return 0
+    code, erreurs = juger(RACINE)
+    for e in erreurs:
+        print(("❌ " if code == 1 else "") + e, file=sys.stderr)
+    if code == 0:
+        print("✅ traductions : values-en complet, fidèle à ses textes et au glossaire du serveur")
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
