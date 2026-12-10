@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
@@ -19,6 +20,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.layout.WindowInfoTracker
 import fr.coprofirst.app.commun.Apparence
+import fr.coprofirst.app.commun.LangueAppliquee
 import fr.coprofirst.app.commun.StockageApparencePreferences
 import fr.coprofirst.app.commun.clavier.LocalRaccourcisClavier
 import fr.coprofirst.app.commun.clavier.RaccourcisClavier
@@ -42,6 +44,9 @@ import kotlinx.coroutines.flow.map
  * lancement comme app ouverte.
  */
 class ActiviteAccueil : ComponentActivity() {
+    /** La langue appliquée, choix du compte sinon appareil (#470, `LangueAppliquee`). */
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(LangueAppliquee.envelopper(base))
+
     /** Le même parcours que celui de `NavigationEntree` : un par activité, gardé à la rotation. */
     private val parcours: ParcoursEntree by lazy { ViewModelProvider(this, FabriqueParcoursEntree)[ParcoursEntree::class.java] }
 

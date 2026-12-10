@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/strings.xml (#470) : mêmes noms, même ordre.
+-->
+<resources>
+    <string name="montre_non_reliee">Open CoproFirst on the phone to link the watch</string>
+    <string name="montre_aucune_alerte">No alerts</string>
+    <string name="montre_deja_lues">Already read</string>
+    <string name="montre_deja_lues_repliees">Collapsed</string>
+    <string name="montre_deja_lues_ouvertes">Expanded</string>
+    <string name="montre_urgent">Urgent</string>
+    <string name="montre_chargement">Loading alerts</string>
+    <string name="montre_injoignable">The residence is not responding</string>
+    <string name="montre_continuer_sur_le_telephone">Continue on the phone</string>
+    <string name="montre_ouvert_sur_le_telephone">Opened on the phone</string>
+    <string name="tuile_nom">Alerts</string>
+    <string name="complication_nom">CoproFirst</string>
+    <string name="complication_non_lu">CoproFirst, new alerts</string>
+    <string name="complication_rien">CoproFirst</string>
+    <string name="tuile_description">The number of new alerts from the residence, without their content</string>
+    <string name="tuile_alertes_dont">%1$s · %2$s</string>
+    <plurals name="tuile_nouvelles_alertes">
+        <item quantity="one">%d new alert</item>
+        <item quantity="other">%d new alerts</item>
+    </plurals>
+    <plurals name="tuile_dont_urgentes">
+        <item quantity="one">including %d urgent</item>
+        <item quantity="other">including %d urgent</item>
+    </plurals>
+</resources>

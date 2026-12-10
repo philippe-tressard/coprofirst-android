@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -67,8 +68,9 @@ internal fun CartePrestataire(
                 prestataire.noteMoyenne?.let { moyenne ->
                     val etat = EtatAvis.teinte(EtatAvis.deMoyenne(moyenne))
                     val note = FormatsDuSite.nombre(moyenne)
-                    val enClair = stringResource(
-                        R.string.prestataires_moyenne_en_clair, etat.libelle, note, FormatsDuSite.nombre(prestataire.nbNotations),
+                    val enClair = pluralStringResource(
+                        R.plurals.prestataires_moyenne_en_clair, prestataire.nbNotations, etat.libelle, note,
+                        FormatsDuSite.nombre(prestataire.nbNotations),
                     )
                     PastilleTeinte(
                         stringResource(R.string.prestataires_moyenne, etat.libelle, note),

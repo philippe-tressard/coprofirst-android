@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/strings_annuaire.xml (#470) : mêmes noms, même ordre.
+-->
+<resources>
+    <string name="annuaire_titre">Directory</string>
+    <string name="annuaire_descriptif">Contact details for the members of the co-owners\' council and the managing agent. In an emergency, contact the managing agent directly by phone. Otherwise, make a request through the platform.</string>
+    <string name="annuaire_conseil">Co-owners\' council</string>
+    <string name="annuaire_syndic">Managing agent</string>
+    <string name="annuaire_whatsapp">Co-owned building WhatsApp group</string>
+    <string name="annuaire_espace_client">Client area</string>
+    <string name="annuaire_aucun_membre">No council members registered.</string>
+    <string name="annuaire_aucun_contact">No managing agent contacts registered.</string>
+    <string name="annuaire_sans_batiment">No block</string>
+    <string name="annuaire_batiment">Block %1$s</string>
+    <string name="annuaire_bat">Block %1$s</string>
+    <string name="annuaire_president">Chair of the co-owners\' council</string>
+    <string name="annuaire_principal">Main property manager</string>
+    <string name="annuaire_gestionnaire">Property manager %1$s</string>
+    <string name="annuaire_vote_en_ag">Voted at the %1$s general meeting</string>
+    <string name="annuaire_vote_en_ag_le">Voted at the %1$s general meeting - %2$s</string>
+    <string name="annuaire_lien_externe">Opens a link outside the app</string>
+    <string name="annuaire_ecrire">Writes an email</string>
+    <string name="annuaire_appeler">Calls this number</string>
+</resources>

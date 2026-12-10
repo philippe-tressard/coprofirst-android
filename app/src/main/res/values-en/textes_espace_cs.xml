@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/textes_espace_cs.xml (#470) : mêmes noms, même ordre.
+-->
+<resources>
+    <string name="espacecs_reserve">This space is reserved for the co-owners\' council.</string>
+    <string name="espacecs_ouvrir_affaire">Opens the case</string>
+    <string name="espacecs_badges_recherche">4521, Dupont, flat 12…</string>
+    <string name="espacecs_badges_type">Type</string>
+    <string name="espacecs_badges_tous">All</string>
+    <string name="espacecs_badges_vide_titre">No fobs registered</string>
+    <string name="espacecs_badges_vide_message">Fobs appear here once the Excel import is resolved, or when declared by their holders.</string>
+    <string name="espacecs_badges_aucun_resultat">No fobs match this search.</string>
+    <string name="espacecs_badges_chez_locataire">Given to the tenant</string>
+    <plurals name="espacecs_badges_compte">
+        <item quantity="one">%1$s fob</item>
+        <item quantity="other">%1$s fobs</item>
+    </plurals>
+    <plurals name="espacecs_badges_compte_sur">
+        <item quantity="one">%1$s fob out of %2$s</item>
+        <item quantity="other">%1$s fobs out of %2$s</item>
+    </plurals>
+    <string name="espacecs_courriels_aucun">No messages picked up yet.</string>
+    <string name="espacecs_courriels_sans_objet">(no subject)</string>
+    <string name="espacecs_courriels_rafraichir">Refresh the email list</string>
+    <string name="espacecs_courriels_deplier">Shows the sender and the reason</string>
+    <string name="espacecs_courriels_replier">Collapses the message</string>
+    <string name="espacecs_courriels_aide">The last %1$s messages received at the cases address, from newest to oldest. A rejected message is not lost: fix what the reason says (most often the case number in the subject), then forward it again.</string>
+    <string name="espacecs_courriels_envoye">%1$s · sent on %2$s</string>
+    <string name="espacecs_courriels_affaire">Case #%1$s</string>
+    <string name="espacecs_annonces_nouvelle">New notice</string>
+    <string name="espacecs_annonces_archives">Archives</string>
+    <string name="espacecs_annonces_aucune">No notices</string>
+    <string name="espacecs_annonces_aucune_detail">Create the first notice from the “New notice” tab.</string>
+    <string name="espacecs_annonces_archivee">Archived</string>
+    <string name="espacecs_annonces_actualite">News item</string>
+    <string name="espacecs_annonces_non_envoyee">Not sent</string>
+    <string name="espacecs_annonces_renvoyer">Resend to the council for the area</string>
+    <string name="espacecs_annonces_archiver">Archive</string>
+    <string name="espacecs_annonces_restaurer">Restore</string>
+    <string name="espacecs_annonces_supprimer">Delete permanently</string>
+    <string name="espacecs_annonces_gestes">Actions on the notice</string>
+    <string name="espacecs_annonces_deplier">Shows the message and its sendings</string>
+    <string name="espacecs_annonces_replier">Collapses the notice</string>
+    <string name="espacecs_annonces_assistant">Written with the assistant</string>
+    <string name="espacecs_annonces_titre">Title</string>
+    <string name="espacecs_annonces_titre_exemple">E.g. Water cut-off on Thursday morning</string>
+    <string name="espacecs_annonces_message">Message</string>
+    <string name="espacecs_annonces_message_exemple">The text of the notice…</string>
+    <string name="espacecs_annonces_perimetre">Area</string>
+    <string name="espacecs_annonces_perimetre_aide">Printed on the notice: it says where it should be put up.</string>
+    <string name="espacecs_annonces_format">Format</string>
+    <string name="espacecs_annonces_format_aide">Auto: the server picks the largest format the text fits in.</string>
+    <string name="espacecs_annonces_diffusion">Distribution</string>
+    <string name="espacecs_annonces_envoyer_cs">Send to the council members for the area</string>
+    <string name="espacecs_annonces_envoyer_syndic">Send to the managing agent</string>
+    <string name="espacecs_annonces_envoyer_auteur">Send me a copy</string>
+    <string name="espacecs_annonces_creer">Create the notice</string>
+    <string name="espacecs_annonces_sur_le_site">Photos, the writing assistant, the preview before sending, reusing an item from the feed, WhatsApp sharing and the notice PDF are on the website.</string>
+    <string name="espacecs_annonces_envoyee">Sent on %1$s to %2$s</string>
+    <plurals name="espacecs_annonces_destinataires">
+        <item quantity="one">%1$s recipient</item>
+        <item quantity="other">%1$s recipients</item>
+    </plurals>
+    <plurals name="espacecs_annonces_creee_envoyee">
+        <item quantity="one">Notice %1$s created and sent to %2$d council member</item>
+        <item quantity="other">Notice %1$s created and sent to %2$d council members</item>
+    </plurals>
+    <string name="espacecs_annonces_creee_sans_envoi">Notice %1$s created — no council member to notify in this area</string>
+    <string name="espacecs_annonces_renvoyee">Notice resent to the council for the area</string>
+    <string name="espacecs_annonces_restauree">Notice restored</string>
+    <string name="espacecs_annonces_archivee_fait">Notice archived</string>
+    <string name="espacecs_annonces_supprimee">Notice deleted</string>
+    <string name="espacecs_annonces_supprimer_question">Delete “%1$s”?</string>
+    <string name="espacecs_annonces_supprimer_message">Its PDF will be erased; the photos it reuses stay.</string>
+    <string name="espacecs_annonces_supprimer_deja_envoyee">It has already been sent by email: the recipients keep it.</string>
+    <string name="espacecs_reporting_par_categorie">By category</string>
+    <string name="espacecs_reporting_par_batiment">By block</string>
+    <string name="espacecs_reporting_resume_assistant">Assistant summary</string>
+    <string name="espacecs_reporting_aucune_affaire">No open cases.</string>
+    <string name="espacecs_reporting_aucun_entretien">No open periodic maintenance.</string>
+    <string name="espacecs_reporting_sur_le_site">Chasing the managing agent, council / managing agent meetings and their minutes, the assistant\'s summaries, merging linked cases, PDF export and the contractor summary are done on the website.</string>
+    <plurals name="espacecs_reporting_affaires_non_fermees">
+        <item quantity="one">case not closed</item>
+        <item quantity="other">cases not closed</item>
+    </plurals>
+    <plurals name="espacecs_reporting_entretiens_non_clos">
+        <item quantity="one">maintenance task not closed</item>
+        <item quantity="other">maintenance tasks not closed</item>
+    </plurals>
+    <plurals name="espacecs_reporting_fusionnees">
+        <item quantity="one">merged case</item>
+        <item quantity="other">merged cases</item>
+    </plurals>
+    <string name="espacecs_reporting_anciennes">over %1$s days old</string>
+    <string name="espacecs_reporting_age">%1$s d</string>
+    <plurals name="espacecs_reporting_age_lu">
+        <item quantity="one">%1$s day</item>
+        <item quantity="other">%1$s days</item>
+    </plurals>
+    <string name="espacecs_renouvellements_titre">Renewals</string>
+    <string name="espacecs_renouvellements_preavis">Contracts in their notice period</string>
+    <string name="espacecs_renouvellements_audits_a_planifier">Audits to (re)schedule</string>
+    <string name="espacecs_renouvellements_preavis_en_cours">Notice period under way</string>
+    <string name="espacecs_renouvellements_actif">Active</string>
+    <string name="espacecs_renouvellements_reconduit">♻ Renewed</string>
+    <string name="espacecs_renouvellements_dates_manquantes">Missing dates</string>
+    <string name="espacecs_renouvellements_echeances_futures">Upcoming due dates</string>
+    <string name="espacecs_renouvellements_autres_echeances">Other due dates</string>
+    <string name="espacecs_renouvellements_diagnostics_intro">Due dates taken from Residence / Surveys and regulatory inspections, calculated from the latest report + the legal frequency.</string>
+    <string name="espacecs_renouvellements_aucun_diagnostic">No applicable surveys</string>
+    <string name="espacecs_renouvellements_aucun_diagnostic_detail">None of the surveys apply.</string>
+    <string name="espacecs_renouvellements_depasse">Overdue</string>
+    <string name="espacecs_renouvellements_permanent">Permanent</string>
+    <string name="espacecs_renouvellements_permanent_intro">Surveys with permanent validity (unless a review is needed).</string>
+    <string name="espacecs_renouvellements_permanent_badge">✓ Permanent</string>
+    <string name="espacecs_renouvellements_echeances_annee">Contract due dates in %1$s</string>
+    <string name="espacecs_renouvellements_contrats_titre">Contractor contracts — due dates in %1$s</string>
+    <string name="espacecs_renouvellements_contrats_intro">Contracts whose end or notice period falls in %1$s. Notice period: %2$s months.</string>
+    <string name="espacecs_renouvellements_aucune_echeance">No contract due dates in %1$s</string>
+    <string name="espacecs_renouvellements_diagnostics_titre">Surveys and regulatory inspections — %1$s–%2$s</string>
+    <string name="espacecs_renouvellements_a_faire_en">To do in %1$s</string>
+    <plurals name="espacecs_renouvellements_audits">
+        <item quantity="one">%1$d audit</item>
+        <item quantity="other">%1$d audits</item>
+    </plurals>
+    <string name="espacecs_renouvellements_groupe">%1$s (%2$d)</string>
+    <string name="espacecs_renouvellements_preavis_des">%1$s · notice from %2$s</string>
+    <string name="espacecs_renouvellements_numero">No. %1$s</string>
+    <plurals name="espacecs_renouvellements_note">
+        <item quantity="one">★ %1$s (%2$s review)</item>
+        <item quantity="other">★ %1$s (%2$s reviews)</item>
+    </plurals>
+    <string name="espacecs_renouvellements_dernier_rapport">Latest report: %1$s</string>
+    <string name="espacecs_renouvellements_prochaine_echeance">Next due date: %1$s</string>
+    <string name="espacecs_modifier">Edit</string>
+    <string name="espacecs_supprimer">Delete</string>
+    <string name="espacecs_annuaire_inscrit_lie">Linked user</string>
+    <string name="espacecs_annuaire_nouveau_membre_cs">New council member</string>
+    <string name="espacecs_annuaire_nouveau_membre_syndic">New managing agent contact</string>
+    <string name="espacecs_annuaire_fiche">Record</string>
+    <string name="espacecs_annuaire_monter">Move up</string>
+    <string name="espacecs_annuaire_descendre">Move down</string>
+    <string name="espacecs_annuaire_aucun">None</string>
+    <string name="espacecs_annuaire_conseil_enregistre">Co-owners\' council saved</string>
+    <string name="espacecs_annuaire_syndic_enregistre">Managing agent saved</string>
+    <string name="espacecs_annuaire_retirer_titre">Remove this record from the directory?</string>
+    <string name="espacecs_annuaire_retirer_message">It disappears from the residents\' directory as soon as you save.</string>
+    <string name="espacecs_annuaire_enregistre">%1$s saved</string>
+    <string name="espacecs_annuaire_gestes">Actions for %1$s</string>
+    <string name="espacecs_annuaire_ag">General meeting %1$s</string>
+    <string name="espacecs_annuaire_ag_absente">General meeting year not given</string>
+    <string name="espacecs_annuaire_vote_en_ag">Voted at a general meeting</string>
+    <string name="espacecs_annuaire_annee_indication">e.g. 2024</string>
+    <string name="espacecs_annuaire_date_ag">General meeting date</string>
+    <string name="espacecs_annuaire_whatsapp">WhatsApp community URL</string>
+    <string name="espacecs_annuaire_whatsapp_indication">https://chat.whatsapp.com/…</string>
+    <string name="espacecs_annuaire_nom_syndic">Name of the managing agent</string>
+    <string name="espacecs_annuaire_nom_syndic_indication">e.g. Cabinet Bertrand</string>
+    <string name="espacecs_annuaire_nom_syndic_absent">Managing agent name not given</string>
+    <string name="espacecs_annuaire_nom_du_contrat">Comes from the managing agent contract — change it in Contractors → Contracts.</string>
+    <string name="espacecs_annuaire_nom_saisi">No contract designated: this entry is shown.</string>
+    <string name="espacecs_annuaire_nom_source_inconnue">See the website for where the name comes from: it cannot be changed here.</string>
+    <string name="espacecs_annuaire_adresse">Address</string>
+    <string name="espacecs_annuaire_adresse_indication">e.g. 12 rue des Lilas, 75015 Paris</string>
+    <string name="espacecs_annuaire_site_web">Client area (website)</string>
+    <string name="espacecs_annuaire_site_indication">https://…</string>
+    <string name="espacecs_annuaire_civilite">Title</string>
+    <string name="espacecs_annuaire_prenom">First name</string>
+    <string name="espacecs_annuaire_nom">Surname</string>
+    <string name="espacecs_annuaire_fonction">Job title</string>
+    <string name="espacecs_annuaire_fonction_indication">Job title — e.g. Property management director</string>
+    <string name="espacecs_annuaire_email">Email</string>
+    <string name="espacecs_annuaire_telephone_indication">e.g. 01 99 00 12 34</string>
+    <string name="espacecs_annuaire_ajouter_telephone">Phone number</string>
+    <string name="espacecs_annuaire_telephone">Phone</string>
+    <string name="espacecs_annuaire_telephones">Phone numbers</string>
+    <string name="espacecs_annuaire_retirer_numero">Remove this number</string>
+    <string name="espacecs_annuaire_ok">OK</string>
+</resources>

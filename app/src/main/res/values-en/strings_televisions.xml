@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/strings_televisions.xml (#470) : mêmes noms, même ordre.
+-->
+<resources>
+    <string name="televisions_section">My devices</string>
+    <string name="televisions_titre">My TVs</string>
+    <string name="televisions_aide">Your Apple TV shows your alerts, the Feed and the Community, as you see them in CoproFirst. It cannot change anything, and stays in service as long as it is switched on at least once a month.</string>
+    <string name="televisions_appairer">Pair a TV</string>
+    <string name="televisions_aide_code">On your Apple TV, open the CoproFirst app: it shows an eight-letter code, valid for ten minutes. Enter it here.</string>
+    <string name="televisions_code">Code shown by the TV</string>
+    <string name="televisions_nom">TV name</string>
+    <string name="televisions_nom_exemple">Living room</string>
+    <string name="televisions_mise_en_garde">Anyone in front of the screen will see what you see. Only pair the TV in front of you: a code passed on by someone else would give them read access to your account.</string>
+    <string name="televisions_vide">No TV paired yet.</string>
+    <string name="televisions_retirer_titre">Remove this TV</string>
+    <string name="televisions_retiree">TV removed</string>
+    <string name="televisions_appairee">“%1$s” is paired: the TV will receive its access within a few seconds.</string>
+    <string name="televisions_appairee_le">paired on %1$s</string>
+    <string name="televisions_retirer_message">“%1$s” will immediately stop showing your alerts, the Feed and the Community. To put it back into service, you will need to pair it again.</string>
+    <string name="televisions_code_exemple">BCDF-GHJK</string>
+    <string name="televisions_aucune_lecture">Not viewed yet</string>
+    <string name="televisions_derniere_lecture">Last viewed: %1$s</string>
+    <string name="televisions_retirer">Remove</string>
+    <string name="televisions_retirer_libelle">Remove the TV %1$s</string>
+</resources>

@@ -3,11 +3,13 @@
 
 package fr.coprofirst.montre.liaison
 
+import android.content.Context
 import com.google.android.gms.wearable.DataEvent
 import com.google.android.gms.wearable.DataEventBuffer
 import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.Wearable
 import com.google.android.gms.wearable.WearableListenerService
+import fr.coprofirst.app.commun.LangueAppliquee
 import fr.coprofirst.app.fonctions.notifications.montre.LiaisonMontre
 import fr.coprofirst.app.fonctions.notifications.montre.MessageLiaison
 import fr.coprofirst.app.session.ChiffrementKeystore
@@ -19,6 +21,9 @@ import fr.coprofirst.app.session.ChiffrementKeystore
  * Play services. Seule une app de même identifiant et de même signature écrit à ce chemin.
  */
 class ReceptionLiaison : WearableListenerService() {
+    /** La langue de l'appareil — la montre n'a pas de Profil (#470, `LangueAppliquee`). */
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(LangueAppliquee.envelopper(base, choix = null))
+
     override fun onDataChanged(evenements: DataEventBuffer) {
         if (!LiaisonMontre.ACTIF) return
         val coffre = CoffrePreferences(this, ChiffrementKeystore(CoffrePreferences.ALIAS))

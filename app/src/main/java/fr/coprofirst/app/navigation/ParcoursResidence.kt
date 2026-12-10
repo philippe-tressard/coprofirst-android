@@ -68,6 +68,12 @@ data class EtatResidence(
      * compte n'est pas lu — le serveur refuse de toute façon le reste (403).
      */
     val motDePasseAChanger: Boolean = false,
+    /**
+     * La langue choisie par le compte (`langue` de GET /auth/me, #470) : `fr`, `en`, ou `null`
+     * pour suivre l'appareil. Elle n'a de sens que lue ([langueLue]) — la racine l'applique.
+     */
+    val langueDuCompte: String? = null,
+    val langueLue: Boolean = false,
 ) {
     companion object {
         const val PLUS = "plus"
@@ -117,6 +123,7 @@ class ParcoursResidence(
                 droits = DroitsOnglet.depuis(moi), refusMesure = moi.optOutTelemetrie, roles = roles,
                 saisieAffaire = moi.saisieAffaireEffective, logement = moi.libelleLogement?.takeIf { l -> l.isNotBlank() },
                 motDePasseAChanger = moi.motDePasseAChanger == true,
+                langueDuCompte = moi.langue?.takeIf { l -> l.isNotBlank() }, langueLue = true,
             )
         }
     }

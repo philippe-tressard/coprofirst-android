@@ -55,6 +55,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="profil_saisie_note">%1$s. En saisie essentielle, les autres sections se rangent dans « Plus de détails », avec leur valeur par défaut. Ce choix vaut pour votre compte, sur tous vos appareils.</string>
 
     <!-- Apparence -->
+    <string name="profil_langue">Langue</string>
+    <!-- Le nom de chaque langue dans sa langue : il ne se traduit pas (#470). -->
+    <string name="langue_francais" translatable="false">Français</string>
+    <string name="langue_anglais" translatable="false">English</string>
+    <string name="profil_langue_note">Ce choix vaut pour votre compte, sur tous vos appareils. Les textes rédigés par la copropriété restent dans leur langue.</string>
     <string name="profil_apparence">Apparence</string>
     <string name="profil_apparence_note">Ce choix vaut pour cet appareil : il est retenu par l\'app, pas par votre compte.</string>
 

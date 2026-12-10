@@ -3,11 +3,13 @@
 
 package fr.coprofirst.montre
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.lifecycle.lifecycleScope
 import androidx.wear.compose.material3.AppScaffold
+import fr.coprofirst.app.commun.LangueAppliquee
 import fr.coprofirst.app.session.ChiffrementKeystore
 import fr.coprofirst.montre.audience.VuesDeLaMontre
 import fr.coprofirst.montre.liaison.CoffrePreferences
@@ -17,6 +19,9 @@ import kotlinx.coroutines.launch
 
 /** L'unique activité de la montre. */
 class ActiviteMontre : ComponentActivity() {
+    /** La langue de l'appareil — la montre n'a pas de Profil (#470, `LangueAppliquee`). */
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(LangueAppliquee.envelopper(base, choix = null))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // La liaison que le téléphone a transmise (jeton chiffré au Keystore) et la lecture de la

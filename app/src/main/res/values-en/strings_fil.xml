@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/strings_fil.xml (#470) : mêmes noms, même ordre.
+-->
+<resources>
+    <string name="fil_vide">Nothing new</string>
+    <string name="fil_vide_detail">The feed will fill with the residence\'s cases, news and documents.</string>
+    <string name="fil_aujourdhui">Today</string>
+    <string name="fil_hier">Yesterday</string>
+    <string name="fil_veille">Day before</string>
+    <string name="fil_lendemain">Day after</string>
+    <string name="fil_entete">%1$s · %2$s</string>
+    <string name="fil_urgent">Urgent</string>
+    <string name="fil_voir_resume">View summary</string>
+    <string name="fil_voir_sondage">View poll</string>
+    <string name="fil_voir_affaire">View case</string>
+    <string name="fil_voir_sur_le_site">View on the site</string>
+    <string name="fil_prevu_le">scheduled on %1$s</string>
+    <string name="fil_prevu_du_au">scheduled from %1$s to %2$s</string>
+    <string name="fil_squelette_detail">What happened, in a line or two.</string>
+    <string name="fil_logement">My home: %1$s</string>
+    <string name="fil_logement_ouvre">Opens My units &amp; access</string>
+    <string name="carnet_semaine_du">Week of %1$s</string>
+    <string name="carnet_rien_ce_jour">Nothing on this day</string>
+    <string name="carnet_semaine_precedente">Previous week</string>
+    <string name="carnet_semaine_suivante">Next week</string>
+    <string name="carnet_voir_la_semaine">View the week</string>
+    <string name="carnet_ouvrir_ce_jour">Open this day</string>
+</resources>

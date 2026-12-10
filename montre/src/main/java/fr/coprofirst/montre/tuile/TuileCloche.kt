@@ -3,6 +3,7 @@
 
 package fr.coprofirst.montre.tuile
 
+import android.content.Context
 import androidx.concurrent.futures.CallbackToFutureAdapter
 import androidx.wear.protolayout.ResourceBuilders
 import androidx.wear.protolayout.TimelineBuilders
@@ -10,6 +11,7 @@ import androidx.wear.tiles.RequestBuilders
 import androidx.wear.tiles.TileBuilders
 import androidx.wear.tiles.TileService
 import com.google.common.util.concurrent.ListenableFuture
+import fr.coprofirst.app.commun.LangueAppliquee
 import fr.coprofirst.montre.liaison.LectureMontre
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +27,9 @@ import kotlinx.coroutines.launch
  * hors ligne. Montre pas reliée (ou liaison éteinte, `LiaisonMontre`), elle dit de la relier.
  */
 class TuileCloche : TileService() {
+    /** La langue de l'appareil — la montre n'a pas de Profil (#470, `LangueAppliquee`). */
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(LangueAppliquee.envelopper(base, choix = null))
+
     private val portee = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onTileRequest(requete: RequestBuilders.TileRequest): ListenableFuture<TileBuilders.Tile> =

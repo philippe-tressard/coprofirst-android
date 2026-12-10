@@ -116,6 +116,7 @@ fun EcranProfil(
                         SectionIdentite(compte) { feuille = Feuille.Identite }
                         SectionSecurite { feuille = Feuille.MotDePasse }
                         SectionSaisieAffaire(compte, service, relireDroits) { compte = it }
+                        SectionLangue(compte, service, relireDroits) { compte = it }
                         SectionApparence(apparence)
                         Section(null) {
                             LigneAction(stringResource(R.string.profil_preferences), ReperesPreferences.OUVRIR) { feuille = Feuille.Preferences }

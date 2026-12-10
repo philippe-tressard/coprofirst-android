@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/strings_communaute.xml (#470) : mêmes noms, même ordre.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="communaute_reserve">The Community is not open to your profile.</string>
+    <string name="communaute_ferme">⛔ %1$s</string>
+    <string name="communaute_archives">📁 Archives (%1$d)</string>
+    <string name="communaute_plus_actions">More actions</string>
+    <string name="communaute_vote_enregistre">Vote saved</string>
+    <string name="communaute_reponse_publiee">Reply published</string>
+    <string name="communaute_reponse_supprimee">Reply deleted</string>
+    <string name="communaute_statut_mis_a_jour">Status updated</string>
+    <string name="sondages_vide">No polls</string>
+    <string name="sondages_vide_detail">Polls from the co-owners\' council will appear here.</string>
+    <string name="sondages_en_cours_vide">No ongoing polls</string>
+    <string name="sondages_en_cours_vide_detail">Closed polls are kept in the Archives, below.</string>
+    <string name="sondages_creation_sur_le_site">Creating, editing or stopping a poll is done on the site.</string>
+    <string name="sondages_ouvert">Open</string>
+    <string name="sondages_cloture">🔒 Closed</string>
+    <string name="sondages_cloture_le">Closes on %1$s</string>
+    <plurals name="sondages_votants">
+        <item quantity="one">%1$d voter</item>
+        <item quantity="other">%1$d voters</item>
+    </plurals>
+    <string name="idees_vide">No ideas yet</string>
+    <string name="idees_vide_detail">Be the first to suggest an idea!</string>
+    <string name="idees_en_cours_vide">No ongoing ideas</string>
+    <string name="idees_en_cours_vide_detail">Ideas that have been decided are kept in the Archives, below.</string>
+    <string name="idees_toutes">All</string>
+    <string name="idees_voter">Vote for this idea</string>
+    <string name="idees_retirer_vote">Withdraw my vote</string>
+    <plurals name="idees_votes">
+        <item quantity="one">%1$d vote</item>
+        <item quantity="other">%1$d votes</item>
+    </plurals>
+    <plurals name="communaute_reponses">
+        <item quantity="one">%1$d reply</item>
+        <item quantity="other">%1$d replies</item>
+    </plurals>
+    <string name="idees_titre_detail">Idea</string>
+    <string name="idees_introuvable">Idea not found</string>
+    <string name="idees_signaler">Report this idea to the co-owners\' council</string>
+    <string name="idees_nouvelle">New idea</string>
+    <string name="idees_soumise">Idea submitted!</string>
+    <string name="idees_titre_indication">e.g. Shared electric bikes</string>
+    <string name="idees_description_indication">Describe your idea…</string>
+    <string name="annonces_vide">No listings</string>
+    <string name="annonces_vide_detail">Post the first listing by tapping “+”.</string>
+    <string name="annonces_en_cours_vide">No ongoing listings</string>
+    <string name="annonces_en_cours_vide_detail">Completed listings are kept in the Archives, below.</string>
+    <string name="annonces_tous">All</string>
+    <string name="annonces_toutes_categories">All categories</string>
+    <string name="annonces_categorie">Category</string>
+    <string name="annonces_negociable">Negotiable</string>
+    <string name="annonces_titre_detail">Listing</string>
+    <string name="annonces_introuvable">Listing not found</string>
+    <string name="annonces_ou_en_est">What is the status of this listing?</string>
+    <string name="annonces_supprimer">Delete</string>
+    <string name="annonces_supprimer_titre">Delete permanently</string>
+    <string name="annonces_supprimer_message">The listing “%1$s”\n\nThis action cannot be undone.</string>
+    <string name="annonces_supprimee">Listing deleted</string>
+    <string name="annonces_signaler">Report the listing</string>
+    <string name="annonces_question">A question about this listing?</string>
+    <string name="annonces_deposer">Post a listing</string>
+    <string name="annonces_publiee">Listing published!</string>
+    <string name="annonces_titre_indication">e.g. Almost-new washing machine</string>
+    <string name="annonces_objet">The item</string>
+    <string name="annonces_prix">Price (€)</string>
+    <string name="annonces_prix_negociable">Negotiable price</string>
+    <string name="annonces_description_indication">Describe the item, its condition, handover terms…</string>
+    <string name="annonces_coordonnees">Show my contact details to other residents</string>
+    <string name="annonces_photos_sur_le_site">Photos are added afterwards, from the listing on the site.</string>
+    <string name="annonces_contacter">Write to %1$s</string>
+    <string name="avis_vide">No reviews yet</string>
+    <string name="avis_vide_detail">Tell us what the app does for you: your review helps us improve it.</string>
+    <string name="avis_en_cours_vide">No ongoing reviews</string>
+    <string name="avis_en_cours_vide_detail">Withdrawn reviews are kept in the Archives, below.</string>
+    <string name="avis_pas_un_bogue">A problem, a bug? Reviews are not meant for that: open a case, it will be followed through to its resolution.</string>
+    <string name="avis_reponse_sur_le_site">Replying to reviews and featuring them on coprofirst.fr is done on the site.</string>
+    <string name="avis_toutes">All</string>
+    <string name="avis_filtre_note">%1$d ★</string>
+    <string name="avis_auteur_et_conseil">Author and council only</string>
+    <string name="avis_retenu">Featured on coprofirst.fr</string>
+    <string name="avis_ce_qui_a_manque">What was missing — </string>
+    <string name="avis_reponse_equipe">Reply from the team</string>
+    <string name="avis_reponse_equipe_le">Reply from the team · %1$s</string>
+    <plurals name="avis_etoiles">
+        <item quantity="one">%1$d star out of 5</item>
+        <item quantity="other">%1$d stars out of 5</item>
+    </plurals>
+    <string name="avis_modifier">Edit</string>
+    <string name="avis_archiver">Archive</string>
+    <string name="avis_restaurer">Restore</string>
+    <string name="avis_archive">Archived</string>
+    <string name="avis_restaure">Restored</string>
+    <string name="avis_donner">Give my review</string>
+    <string name="avis_modifier_titre">Edit the review</string>
+    <string name="avis_mis_a_jour">Review updated</string>
+    <string name="avis_merci">Thank you for your review: it helps us improve CoproFirst.</string>
+    <string name="avis_merci_temoignage">Thank you! Your testimonial helps us make CoproFirst known. It will be checked before appearing on coprofirst.fr.</string>
+    <string name="avis_titre_indication">e.g. At last, a residence where you know what is going on</string>
+    <string name="avis_note">Rating</string>
+    <string name="avis_note_aucune">None</string>
+    <!-- « out of 5 » ne varie pas avec le nombre. -->
+    <string name="avis_note_valeur" tools:ignore="PluralsCandidate">%1$d out of 5</string>
+    <!-- Jamais au singulier en anglais : la note publiable du serveur, plus d'une étoile. -->
+    <string name="avis_note_explication" tools:ignore="PluralsCandidate">Your review can be read by you and the co-owners\' council. From %1$d stars, you can agree to let everyone read it.</string>
+    <string name="avis_ce_qui_vous_a_manque">What you missed</string>
+    <string name="avis_remarque_indication">Tell us what is wrong: that is what makes the site better.</string>
+    <string name="avis_description_indication">Your review…</string>
+    <string name="avis_diffusion">Publication on coprofirst.fr</string>
+    <string name="avis_diffusion_question">Do you agree to this review being read by everyone and published on coprofirst.fr?</string>
+    <string name="avis_oui">Yes</string>
+    <string name="avis_non">No</string>
+    <string name="communaute_titre">Title</string>
+    <string name="communaute_description">Description</string>
+</resources>

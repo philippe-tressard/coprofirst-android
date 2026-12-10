@@ -36,6 +36,9 @@ interface ServiceProfil : ServiceNoms {
     /** PATCH /auth/me : la saisie d'une affaire du compte (`saisie_affaire`), pour tous ses appareils. */
     suspend fun choisirSaisie(mode: String)
 
+    /** PATCH /auth/me : la langue de l'interface du compte, `fr` ou `en` (#470). */
+    suspend fun choisirLangue(langue: String)
+
     /** PATCH /auth/me : « Ce que j'affiche » — le JSON des préférences et la restriction aux bâtiments. */
     suspend fun enregistrerPreferences(json: String, restreindre: Boolean)
 
@@ -75,6 +78,10 @@ class ServiceProfilApi(private val session: SessionOuverte) : ServiceProfil, Ser
 
     override suspend fun choisirSaisie(mode: String) {
         auth { patchAuthMe(MeUpdate(saisieAffaire = mode)) }
+    }
+
+    override suspend fun choisirLangue(langue: String) {
+        auth { patchAuthMe(MeUpdate(langue = langue)) }
     }
 
     override suspend fun enregistrerPreferences(json: String, restreindre: Boolean) {

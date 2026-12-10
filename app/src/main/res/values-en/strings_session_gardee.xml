@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/strings_session_gardee.xml (#470) : mêmes noms, même ordre.
+-->
+<resources>
+    <string name="biometrie_nom_empreinte">your fingerprint</string>
+    <string name="biometrie_nom_generique">biometrics</string>
+
+    <string name="garde_titre_empreinte">Open with your fingerprint?</string>
+    <string name="garde_titre_biometrie">Open with biometrics?</string>
+    <string name="garde_titre_sans">Keep your session?</string>
+    <string name="garde_texte">Next time, %1$s will be enough to get back to the %2$s feed, without re-entering your password.</string>
+    <string name="garde_texte_sans">Next time, you will get back to the %1$s feed without re-entering your password.</string>
+    <string name="garde_activer">Turn on</string>
+    <string name="garde_plus_tard">Later</string>
+    <string name="garde_continuer">Continue</string>
+    <string name="garde_protegee_titre">Protected by %1$s</string>
+    <string name="garde_protegee_texte">Your session at %1$s is kept on this device; only %2$s can reopen it.</string>
+    <string name="garde_code_titre">Protected by the device lock</string>
+    <string name="garde_code_texte">Biometrics are not set up: anyone who knows this device\'s passcode can reopen your session. Set up a fingerprint in Settings to protect it further.</string>
+    <string name="garde_aucune_titre">Kept without protection</string>
+    <string name="garde_aucune_texte">This device has neither a screen lock nor biometrics: anyone holding it can reopen your session. Add a screen lock in Settings to protect it.</string>
+    <string name="garde_echec_titre">Session not kept</string>
+    <string name="garde_echec_texte">This device could not keep your session: you will reopen %1$s with your password.</string>
+
+    <string name="retour_ouvrir_empreinte">Open with your fingerprint</string>
+    <string name="retour_ouvrir_biometrie">Open with biometrics</string>
+    <string name="retour_ouvrir_espace">Open my space</string>
+    <string name="retour_mot_de_passe">Use password</string>
+    <string name="deverrouiller_titre">Open your space at %1$s</string>
+</resources>

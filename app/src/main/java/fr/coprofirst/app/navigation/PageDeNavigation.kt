@@ -37,7 +37,8 @@ data class SurchargePage(val navLabel: String? = null, val titre: String? = null
 
 /**
  * Les libellés courts de la barre du bas, comme l'iOS (`LibellesBarre`), à la langue de
- * l'interface (#470) — lus par du code de données, sans ressources.
+ * l'interface (#470) — lus par du code de données, sans ressources. Les libellés des pages se
+ * calculent au chargement de l'installation, les autres viennent des tables (en français) : #474.
  */
 object LibellesBarre {
     const val ID_FIL = "tableau-de-bord"

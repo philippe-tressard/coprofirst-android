@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/strings_faq.xml (#470) : mêmes noms, même ordre.
+-->
+<resources>
+    <string name="faq_vide">No questions yet</string>
+    <string name="faq_general">General</string>
+    <string name="faq_pas_trouve">Can\'t find the answer?</string>
+    <string name="faq_pas_trouve_texte">Create a case in the Cases section and the co-owners\' council will reply as soon as possible.</string>
+    <string name="faq_nouvelle_affaire">Create a case</string>
+    <string name="faq_ouvrir_manuel">Open the user manual</string>
+    <string name="faq_partager_lien">Share the link</string>
+    <string name="faq_redaction_au_site">Writing, hiding or reordering questions is done on the website.</string>
+    <string name="faq_ouvrir_site">Open the FAQ on the website</string>
+    <string name="faq_deplier">Read the answer</string>
+    <string name="faq_replier">Collapse the answer</string>
+</resources>
