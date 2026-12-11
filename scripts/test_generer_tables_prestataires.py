@@ -130,6 +130,12 @@ class TablesPrestataires(unittest.TestCase):
             with self.assertRaises(g.TableInattendue, msg=f"{rendu} {catalogue}"):
                 g.kotlin(tables(commentaireAvis=t(commentaire(rendu=rendu)), catalogueAnglais=t(catalogue)), "t")
 
+    def test_un_motif_des_deux_listes_arrete_le_rendu(self):
+        """Une pièce = une entrée : un motif fort ET faible n'aurait qu'une traduction."""
+        with self.assertRaises(g.TableInattendue):
+            g.kotlin(tables(commentaireAvis=t(commentaire(pointsFaibles=["retard", "travail soigné"], rendu=RENDU)),
+                            catalogueAnglais=t(CATALOGUE)), "t")
+
     def test_le_plancher_se_genere(self):
         publiees = json.loads((RACINE / "contrat" / "tables-clients.json").read_text(encoding="utf-8"))["tables"]
         texte = g.kotlin(publiees, "tables-clients.json")

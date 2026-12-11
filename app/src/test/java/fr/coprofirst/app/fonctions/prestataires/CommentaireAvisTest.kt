@@ -87,4 +87,12 @@ class CommentaireAvisTest {
         val enregistre = "Points forts : délai respecté.\nSuite."
         assertEquals(enregistre, CommentaireAvis.lu(enregistre, anglais = true, rendu = emptyMap()))
     }
+
+    @Test
+    fun laTableGenereeCouvreChaquePieceDeLaPhrase() {
+        // `lu` lit la table par getValue : chaque préfixe et chaque motif y a son entrée.
+        val pieces = listOf(TablesNotations.PREFIXE_FORTS, TablesNotations.PREFIXE_FAIBLES) +
+            TablesNotations.pointsForts + TablesNotations.pointsFaibles
+        assertEquals(pieces.toSet(), TablesNotations.renduAnglais.keys)
+    }
 }

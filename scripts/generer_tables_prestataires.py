@@ -165,6 +165,8 @@ def kotlin_rendu(tables: dict, c: dict, forme: dict, listes: dict) -> list[str]:
             raise TableInattendue(f"commentaireAvis.rendu : forme inattendue ({rendu})")
         if rendu["libreTelQuel"] is not True:
             raise TableInattendue("commentaireAvis.rendu : le texte libre se traduirait — l'app ne sait pas le faire")
+        if set(listes["pointsForts"]) & set(listes["pointsFaibles"]):
+            raise TableInattendue("commentaireAvis : un motif à la fois fort et faible n'aurait qu'un rendu")
         catalogue = valeur(tables, "catalogueAnglais")
         if not isinstance(catalogue, dict):
             raise TableInattendue("catalogueAnglais n'est pas un dictionnaire")
