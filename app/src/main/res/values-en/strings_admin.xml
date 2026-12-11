@@ -117,7 +117,7 @@ La traduction anglaise de values/strings_admin.xml (#470) : mêmes noms, même o
     <string name="admin_fiche_tc_manque">A parking space, but no remote control</string>
     <string name="admin_fiche_tc_sans_objet">Not applicable: no parking space</string>
     <string name="admin_fiche_vigik">Vigik</string>
-    <string name="admin_fiche_vigik_ok">Holds a Vigik fob</string>
+    <string name="admin_fiche_vigik_ok">Holds a Vigik access fob</string>
     <string name="admin_fiche_vigik_manque">A flat, but no Vigik</string>
     <string name="admin_fiche_vigik_sans_objet">Not applicable: no flat</string>
     <string name="admin_fiche_bail">Lease</string>

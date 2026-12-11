@@ -21,7 +21,8 @@ trap 'rm -rf "${TMP:?}"' EXIT
 # Les pièces jointes recopiées à l'octet : la seule liste. icones-svg.json (depuis v3.106.0,
 # coprofirst#2792) : les tracés Lucide du site, sous leurs licences (#183). glossaire.json
 # (depuis v3.135.0, coprofirst#3296) : le vocabulaire de copropriété en français et en
-# anglais, que l'app emploie sans le retraduire (#470).
+# anglais, que l'app emploie sans le retraduire (#470) — de l'étiquette GLOSSAIRE si elle est
+# posée (#481 : une release plus récente que le plancher, qui ne touche pas l'API).
 PIECES=(openapi.json tables-clients.json constantes-clients.json icones-svg.json glossaire.json)
 # Les textes des licences des tracés, joints à la même release : recopiés dans LICENSES/.
 LICENCES=(ISC MIT CC0-1.0)
@@ -29,9 +30,16 @@ for licence in "${LICENCES[@]}"; do
   gh release download "$PLANCHER" -R "$DEPOT" -p "$licence.txt" -D "$TMP" 2>/dev/null \
     || { echo "❓ INCONNU : $licence.txt de $DEPOT $PLANCHER illisible" >&2; exit 2; }
 done
+if [ -n "${GLOSSAIRE:-}" ]; then
+  [[ "$GLOSSAIRE" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "❓ INCONNU : GLOSSAIRE illisible (contrat/plancher.env)" >&2; exit 2; }
+  [ "$(printf '%s\n%s\n' "${PLANCHER#v}" "${GLOSSAIRE#v}" | sort -V | tail -1)" != "${PLANCHER#v}" ] \
+    || { echo "❌ GLOSSAIRE=$GLOSSAIRE : le plancher $PLANCHER l'atteint — vider la ligne (contrat/plancher.env)" >&2; exit 1; }
+fi
+# La release d'où se recopie une pièce : le plancher, sauf le glossaire quand GLOSSAIRE est posée.
+release_de() { if [ "$1" = glossaire.json ] && [ -n "${GLOSSAIRE:-}" ]; then echo "$GLOSSAIRE"; else echo "$PLANCHER"; fi; }
 for piece in "${PIECES[@]}"; do
-  gh release download "$PLANCHER" -R "$DEPOT" -p "$piece" -D "$TMP" 2>/dev/null \
-    || { echo "❓ INCONNU : $piece de $DEPOT $PLANCHER illisible (gh auth status ?)" >&2; exit 2; }
+  gh release download "$(release_de "$piece")" -R "$DEPOT" -p "$piece" -D "$TMP" 2>/dev/null \
+    || { echo "❓ INCONNU : $piece de $DEPOT $(release_de "$piece") illisible (gh auth status ?)" >&2; exit 2; }
 done
 # Au-dessus du plancher (#282) : la seule pièce `openapi.json` de AU_DESSUS, à part.
 if [ -n "${AU_DESSUS:-}" ]; then
@@ -48,7 +56,7 @@ CONTRAT=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["i
 if [ "${1:-}" = "--verifier" ]; then
   for piece in "${PIECES[@]}"; do
     cmp -s "$TMP/$piece" "contrat/$piece" \
-      || { echo "❌ contrat/$piece diffère de $DEPOT $PLANCHER : bash scripts/importer-contrat.sh" >&2; exit 1; }
+      || { echo "❌ contrat/$piece diffère de $DEPOT $(release_de "$piece") : bash scripts/importer-contrat.sh" >&2; exit 1; }
   done
   for licence in "${LICENCES[@]}"; do
     cmp -s "$TMP/$licence.txt" "LICENSES/$licence.txt" \
@@ -62,7 +70,7 @@ if [ "${1:-}" = "--verifier" ]; then
   fi
   grep -q "$COMMIT" contrat/PROVENANCE.md \
     || { echo "❌ contrat/PROVENANCE.md ne cite pas $COMMIT : bash scripts/importer-contrat.sh" >&2; exit 1; }
-  echo "✅ ${PIECES[*]} identiques à $DEPOT $PLANCHER (contrat $CONTRAT)"
+  echo "✅ ${PIECES[*]} identiques à $DEPOT $PLANCHER (contrat $CONTRAT)${GLOSSAIRE:+, glossaire à $GLOSSAIRE}"
   exit 0
 fi
 
@@ -95,9 +103,9 @@ GÉNÉRÉ par scripts/importer-contrat.sh — NE PAS MODIFIER À LA MAIN.
 | Préfixe servi | \`/api\` : les chemins du schéma s'entendent sous \`https://<hôte>/api\` |
 | Charte | \`tables-clients.json\` : jetons de la charte et des palettes, d'où \`scripts/generer_charte.py\` tire \`Palette\` au build |
 | Constantes | \`constantes-clients.json\` : ce que le serveur applique sans le dire dans le contrat (longueur du mot de passe, schémas de lien…) |
-| Glossaire | \`glossaire.json\` : le terme anglais de chaque terme de copropriété, que l'app emploie sans le retraduire (#470) |
+| Glossaire | \`glossaire.json\` ($DEPOT $(release_de glossaire.json)) : le terme anglais de chaque terme de copropriété, sa forme courte et ses traductions retirées, que l'app emploie sans le retraduire (#470, #481) |
 | Icônes | \`icones-svg.json\` : les tracés Lucide du site (ISC, MIT pour la part issue de Feather), le logo WhatsApp de Simple Icons (CC0-1.0) ; leurs textes dans \`LICENSES/\` |
 | Au-dessus du plancher | $GREFFE |
 | Normalisation | aucune : chaque fichier est la pièce jointe, à l'octet |
 FIN
-echo "✅ contrat/{${PIECES[*]}} = $DEPOT $PLANCHER (contrat $CONTRAT)"
+echo "✅ contrat/{${PIECES[*]}} = $DEPOT $PLANCHER (contrat $CONTRAT)${GLOSSAIRE:+, glossaire à $GLOSSAIRE}"

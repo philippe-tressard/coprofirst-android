@@ -83,7 +83,7 @@ La traduction anglaise de values/strings_communaute.xml (#470) : mêmes noms, m�
     <string name="avis_reponse_sur_le_site">Replying to reviews and featuring them on coprofirst.fr is done on the site.</string>
     <string name="avis_toutes">All</string>
     <string name="avis_filtre_note">%1$d ★</string>
-    <string name="avis_auteur_et_conseil">Author and council only</string>
+    <string name="avis_auteur_et_conseil">Author and co-owners\' council only</string>
     <string name="avis_retenu">Featured on coprofirst.fr</string>
     <string name="avis_ce_qui_a_manque">What was missing — </string>
     <string name="avis_reponse_equipe">Reply from the team</string>

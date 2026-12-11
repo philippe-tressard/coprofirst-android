@@ -17,7 +17,8 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-andro
 - **Application Android native en Kotlin et Jetpack Compose**, en français et en anglais (#470,
   chantier bilingue coprofirst#3291, `standards/11` §8) : le français est la langue source et
   par défaut (`values/`, clés en français), l'anglais est `values-en/`, tenu complet et fidèle au
-  glossaire du serveur (`contrat/glossaire.json`) par `scripts/test_traductions.py` ; aucun texte
+  glossaire du serveur (`contrat/glossaire.json` : terme, forme courte admise, traductions retirées
+  refusées partout) par `scripts/test_traductions.py` ; aucun texte
   affiché n'est écrit dans le Kotlin (`scripts/test_litteraux.py`). La langue appliquée est le
   choix du compte (Profil › Langue), sinon celle de l'appareil (`LangueAppliquee`, comme l'iOS) ;
   les tests d'interface tournent en français (`ExecuteurEnFrancais`).
@@ -85,7 +86,8 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-andro
 - **Ce dépôt ne recopie de coprofirst que des pièces publiées, à l'octet, vérifiées en CI** —
   jamais son code : les pièces jointes à la release du plancher et leurs textes de licence
   (la liste : `PIECES` et `LICENCES` de `scripts/importer-contrat.sh`, dans `contrat/` et
-  `LICENSES/`), le logo et sa licence lus à l'étiquette `LOGO` (`COPIES` de
+  `LICENSES/`) — le glossaire, de l'étiquette `GLOSSAIRE` quand une release plus récente le
+  change sans que le plancher la suive (#481 ; vidée à la montée) —, le logo et sa licence lus à l'étiquette `LOGO` (`COPIES` de
   `scripts/importer-logo.sh`, ci-dessous) ; et de coprofirst-site, le contenu de la vitrine
   à un commit nommé (`scripts/importer-vitrine.sh`). Les **palettes** se
   génèrent au build (`scripts/generer_charte.py`, testé par `verifier-depot.sh`) : la

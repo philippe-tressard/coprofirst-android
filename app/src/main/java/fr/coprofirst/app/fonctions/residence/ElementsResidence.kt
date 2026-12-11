@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material3.Icon
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,6 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
@@ -105,7 +107,13 @@ fun Gouttiere(nature: Nature, date: Instant? = null, mention: String? = null) {
             Text(parties[2], style = MaterialTheme.typography.labelSmall, color = couleurs.textMuted, modifier = Modifier.padding(bottom = 4.dp))
         }
         Icon(nature.icone, contentDescription = null, tint = couleurs.textMuted, modifier = Modifier.size(18.dp))
-        Text(stringResource(nature.abrege), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = couleurs.textMuted)
+        // L'abrégé tient sur UNE ligne : en grand texte, il se réduit plutôt que de se couper au
+        // milieu du mot (« MEETI / NG », « CONTR / . », mesuré à 1,3 sur l'émulateur, #481).
+        val abrege = MaterialTheme.typography.labelSmall
+        Text(
+            stringResource(nature.abrege), style = abrege, fontWeight = FontWeight.SemiBold, color = couleurs.textMuted,
+            maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = abrege.fontSize),
+        )
         // Sous la nature, ce que le site y dit encore (« À venir » d'un contrat, #220).
         mention?.let { Text(it, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = couleurs.primary, textAlign = TextAlign.Center) }
     }
