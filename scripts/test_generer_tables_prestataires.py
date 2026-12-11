@@ -118,6 +118,11 @@ class TablesPrestataires(unittest.TestCase):
     def test_sans_regle_publiee_le_rendu_est_vide(self):
         """#483 : une table d'avant la règle (tables < 1.16.0) : le commentaire se lit tel qu'enregistré."""
         self.assertIn("val renduAnglais: Map<String, String> = emptyMap()", g.kotlin(tables(), "t"))
+        # La règle n'ajoute que `renduAnglais` : le reste de la génération est identique, à l'octet.
+        avec = g.kotlin(tables(commentaireAvis=t(commentaire(rendu=RENDU)), catalogueAnglais=t(CATALOGUE)), "t")
+        sans = g.kotlin(tables(), "t")
+        coupe = lambda texte: texte[:texte.index("    val renduAnglais")]  # noqa: E731
+        self.assertEqual(coupe(sans), coupe(avec))
 
     def test_une_regle_inattendue_arrete(self):
         for rendu, catalogue in ((dict(RENDU, libreTelQuel=False), CATALOGUE),

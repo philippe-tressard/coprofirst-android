@@ -84,8 +84,20 @@ class CommentaireAvisTest {
 
     @Test
     fun uneTableSansLaRegleGardeLAffichageEnregistre() {
-        val enregistre = "Points forts : délai respecté.\nSuite."
-        assertEquals(enregistre, CommentaireAvis.lu(enregistre, anglais = true, rendu = emptyMap()))
+        // Une table d'avant la règle (`rendu` absent : `renduAnglais` vide) : en anglais comme en
+        // français, l'affichage d'aujourd'hui, octet pour octet.
+        listOf(
+            "Points forts : délai respecté.\nSuite.",
+            "Points forts : travail soigné, délai respecté.  \n  Très bien.  \n",
+            "Points forts : délai respecté, travail soigné. Points faibles : retard.",
+            "Points faibles : retard, bruit.\nÀ revoir.",
+            "Très bien.",
+            "",
+        ).forEach { enregistre ->
+            listOf(true, false).forEach { anglais ->
+                assertEquals(enregistre, CommentaireAvis.lu(enregistre, anglais = anglais, rendu = emptyMap()))
+            }
+        }
     }
 
     @Test
