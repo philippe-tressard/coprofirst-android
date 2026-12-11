@@ -22,4 +22,5 @@ dependencies {
     api(project(":client-api"))
     api(libs.okhttp)
     testImplementation(libs.junit)
+    testImplementation(libs.okhttp.mockwebserver)
 }

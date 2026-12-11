@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.profil
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.SegmentedButton
@@ -16,8 +17,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -28,8 +31,11 @@ import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.session.ErreurService
 import kotlinx.coroutines.launch
 
-/** Une option d'un choix du compte : son code, son libellé, ce que lit le lecteur d'écran. */
-internal data class OptionDuCompte(val code: String, val libelle: String, val enClair: String = libelle)
+/**
+ * Une option d'un choix du compte : son code, son libellé, ce que lit le lecteur d'écran, et un
+ * signe qui le précède (le drapeau d'une langue, #479) — décoratif : le lecteur d'écran ne le lit pas.
+ */
+internal data class OptionDuCompte(val code: String, val libelle: String, val enClair: String = libelle, val signe: String? = null)
 
 /**
  * Un choix qui vit sur le COMPTE, pour tous ses appareils (la saisie d'une affaire, la
@@ -77,7 +83,13 @@ internal fun ChoixDuCompte(
                         shape = SegmentedButtonDefaults.itemShape(i, options.size),
                         modifier = Modifier.heightIn(min = Mise.cible).testTag("$repere.${option.code}")
                             .semantics { contentDescription = option.enClair },
-                    ) { Text(option.libelle, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    ) {
+                        // Le signe à part, sans sémantique : le nœud ne lit que le nom (« Français »).
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            option.signe?.let { Text("$it ", maxLines = 1, modifier = Modifier.clearAndSetSemantics {}) }
+                            Text(option.libelle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
                 }
             }
             refus?.let { MessageErreur(it) }

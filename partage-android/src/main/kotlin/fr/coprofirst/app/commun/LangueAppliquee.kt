@@ -34,8 +34,11 @@ object LangueAppliquee {
             ?: LangueDeLInterface.FRANCAIS
     }
 
+    /** Le choix du compte s'il est une langue parlée ; `null` (« Automatique », #479) sinon. */
+    fun choixParle(choix: String?): String? = choix?.takeIf { it in PARLEES }
+
     /** Le choix du compte s'il est une langue parlée ; la langue de l'appareil sinon. */
-    fun effective(choix: String?, appareil: String): String = choix?.takeIf { it in PARLEES } ?: appareil
+    fun effective(choix: String?, appareil: String): String = choixParle(choix) ?: appareil
 
     /** Le choix gardé du dernier compte lu ; `null` : il suit l'appareil. */
     fun choixGarde(contexte: Context): String? = preferences(contexte).getString(CLE, null)
@@ -45,7 +48,7 @@ object LangueAppliquee {
      * appliquée change — l'activité se recrée alors, la seule façon de relire les ressources.
      */
     fun garder(contexte: Context, choix: String?): Boolean {
-        val propre = choix?.takeIf { it in PARLEES }
+        val propre = choixParle(choix)
         if (propre == choixGarde(contexte)) return false
         preferences(contexte).edit().apply { if (propre == null) remove(CLE) else putString(CLE, propre) }.apply()
         // La configuration de l'application, jamais celle d'un contexte enveloppé (déjà forcée).
