@@ -43,7 +43,7 @@ La traduction anglaise de values/textes_mon_lot.xml (#470) : mêmes noms, même 
     <string name="monlot_declarer_un_acces">Declare access</string>
     <string name="monlot_badges_vigik">Access fobs (Vigik)</string>
     <string name="monlot_telecommandes">Car park remotes</string>
-    <string name="monlot_aucun_badge">No fobs registered.</string>
+    <string name="monlot_aucun_badge">No access fobs registered.</string>
     <string name="monlot_aucune_telecommande">No remotes registered.</string>
     <string name="monlot_signaler_perdu">Report lost</string>
     <string name="monlot_signaler_perdu_question">Report this access item as lost?</string>

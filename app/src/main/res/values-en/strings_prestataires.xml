@@ -105,7 +105,7 @@ La traduction anglaise de values/strings_prestataires.xml (#470) : mêmes noms, 
     <string name="notation_confirmer_retrait">Withdraw the review</string>
     <string name="notation_retirer_de">Withdraw the review by %1$s</string>
     <string name="notation_ce_membre">this member</string>
-    <string name="notation_un_membre">a council member</string>
+    <string name="notation_un_membre">a co-owners\' council member</string>
     <string name="notation_retrait_etat">“%1$s” rating from %2$s</string>
     <string name="notation_retrait_definitif">Deletion is permanent, and the contractor\'s average will be recalculated.</string>
 </resources>

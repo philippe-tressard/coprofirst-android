@@ -18,11 +18,15 @@ pour fichier, dans chaque module qui a des textes (`MODULES`). Ce juge refuse :
 - une traduction égale à son texte français, sauf déclarée dans `IDENTIQUES` (« FAQ ») ;
 - une lettre accentuée du français dans l'anglais, sauf déclarée dans `ACCENTS` ;
 - un terme de copropriété traduit autrement que par le glossaire unique du serveur
-  (`contrat/glossaire.json`, recopié à l'octet de la release du plancher) : chaque terme
+  (`contrat/glossaire.json`, recopié à l'octet de la release du plancher, ou de `GLOSSAIRE`) : chaque terme
   français employé — le plus long d'abord, un terme trouvé retire son passage ; un sigle
   (AG, CS, PV) se lit à la casse près, un pluriel en -s ou -x est le même terme — impose son
-  terme anglais dans la traduction. Un emploi qui n'est pas le terme de copropriété (« un lot
-  de photos ») se déclare dans `HORS_GLOSSAIRE`, avec sa raison.
+  terme anglais — ou sa forme courte (`court`) — dans la traduction. Un même mot français qui
+  porte deux notions admet les formes de chacune. Un emploi qui n'est pas le terme de
+  copropriété (« un lot de photos ») se déclare dans `HORS_GLOSSAIRE`, avec sa raison ;
+- une traduction RETIRÉE du glossaire (`retirees` : « council » seul, « GM », « fob » seul…,
+  #481), où qu'elle soit, sauf masquée par une forme admise qui la contient (« co-owners'
+  council ») ou déclarée dans `RETIREES_HORS_NOTION`.
 
 Une déclaration qui ne sert plus est refusée. Zéro texte lu ou glossaire illisible :
 INCONNU (sortie 2), jamais conforme.
@@ -106,9 +110,10 @@ BORDS: dict[str, str] = {
 
 #: (nom de ressource, code du glossaire) → raison : le mot français n'est pas, ici, le terme
 #: de copropriété que le glossaire traduit.
-HORS_GLOSSAIRE: dict[tuple[str, str], str] = {
-    ("residence_nature_ag", "ag"): "le sigle d'une gouttière de 52 dp (AG → GM) : « general meeting » n'y tient pas",
-}
+HORS_GLOSSAIRE: dict[tuple[str, str], str] = {}
+
+#: Nom de ressource → raison : une forme retirée du glossaire y désigne une autre notion.
+RETIREES_HORS_NOTION: dict[str, str] = {}
 
 
 def normal(texte: str) -> str:
@@ -117,22 +122,61 @@ def normal(texte: str) -> str:
     return re.sub(r"\s+", " ", texte.replace(" ", " ").replace(" ", " ")).lower()
 
 
-def termes_employes(francais: str, glossaire: dict) -> list[tuple[str, str, str]]:
-    """Les termes du glossaire qu'un texte français emploie : `[(code, fr, en)]`."""
-    termes = sorted(glossaire.items(), key=lambda kv: -len(kv[1]["fr"]))
+def formes_admises(terme: dict) -> list[str]:
+    """Les formes anglaises qu'un terme admet : sa traduction, et sa forme courte (`court`, #481)."""
+    return [terme["en"], *([terme["court"]] if terme.get("court") else [])]
+
+
+def termes_employes(francais: str, glossaire: dict) -> list[tuple[str, str, list[str]]]:
+    """Les termes du glossaire qu'un texte français emploie : `[(code, fr, formes admises)]`.
+
+    Un même mot français qui porte deux notions (« mandataire », « compte rendu », #481) admet
+    les formes de chacune ; `code` joint les siennes par `|`.
+    """
+    groupes: dict[str, tuple[list[str], list[str]]] = {}
+    for code, terme in glossaire.items():
+        codes, admises = groupes.setdefault(terme["fr"], ([], []))
+        codes.append(code)
+        admises.extend(formes_admises(terme))
     reste = unicodedata.normalize("NFC", francais).replace("’", "'").replace("ʼ", "'")
     trouves = []
-    for code, terme in termes:
-        fr = terme["fr"]
+    for fr, (codes, admises) in sorted(groupes.items(), key=lambda kv: -len(kv[0])):
         sigle = fr == fr.upper()
         corps = re.escape(fr).replace("'", "['’]")
         motif = re.compile(rf"(?<![\w]){corps}[sx]?(?![\w])", 0 if sigle else re.IGNORECASE)
         m = motif.search(reste)
         if not m:
             continue
-        trouves.append((code, fr, terme["en"]))
+        trouves.append(("|".join(codes), fr, admises))
         reste = reste[: m.start()] + " " * (m.end() - m.start()) + reste[m.end():]
     return trouves
+
+
+def motif_anglais(forme: str) -> re.Pattern:
+    """Une forme anglaise, mots entiers, au pluriel ; un sigle (GM) à la casse près."""
+    sigle = forme == forme.upper()
+    corps = r"\s+".join(re.escape(mot) for mot in (forme if sigle else normal(forme)).split(" "))
+    return re.compile(rf"(?<![\w-]){corps}(?:s|es)?(?![\w-])", 0 if sigle else re.IGNORECASE)
+
+
+def formes_retirees(en: str, glossaire: dict) -> list[str]:
+    """Les traductions RETIRÉES du glossaire (`retirees`, #481) qu'un texte anglais emploie encore
+    — même quand le français ne dit pas le terme (« conseil » seul). Une forme admise qui CONTIENT
+    la forme retirée (« co-owners' council » pour « council », « access fob » pour « fob ») est
+    masquée d'abord. Pendant de `formesRetirees` (`front/scripts/lib-catalogue.mjs`)."""
+    termes = list(glossaire.values())
+    admises = sorted({a for t in termes for a in formes_admises(t)}, key=len, reverse=True)
+    trouvees = set()
+    for terme in termes:
+        for forme in terme.get("retirees", []):
+            motif = motif_anglais(forme)
+            texte = en.replace("’", "'").replace("ʼ", "'") if forme == forme.upper() else normal(en)
+            for admise in admises:
+                if normal(admise) != normal(forme) and motif.search(normal(admise)):
+                    texte = motif_anglais(admise).sub(" ", texte)
+            if motif.search(texte):
+                trouvees.add(forme)
+    return sorted(trouvees)
 
 
 def texte_de(element: ET.Element) -> str:
@@ -196,15 +240,20 @@ def fautes(source: dict, traduction: dict, glossaire: dict, lieu: str, servies: 
                     servies.add(("A", nom))
                 else:
                     sortie.append(f"{lieu} : « {nom} » : « {texte_en} » garde une lettre du français — la traduire ou la déclarer dans ACCENTS")
-            for code, terme_fr, terme_en in termes_employes(fr, glossaire):
-                if normal(terme_en) in normal(texte_en):
+            for code, terme_fr, admises in termes_employes(fr, glossaire):
+                if any(normal(a) in normal(texte_en) for a in admises):
                     continue
                 if (nom, code) in HORS_GLOSSAIRE:
                     servies.add(("G", nom, code))
                     continue
                 sortie.append(
-                    f"{lieu} : « {nom} » → « {texte_en} » : « {terme_fr} » se traduit « {terme_en} » (glossaire, {code})"
+                    f"{lieu} : « {nom} » → « {texte_en} » : « {terme_fr} » se traduit « {' » ou « '.join(admises)} » (glossaire, {code})"
                 )
+            for forme in formes_retirees(texte_en, glossaire):
+                if nom in RETIREES_HORS_NOTION:
+                    servies.add(("R", nom))
+                    continue
+                sortie.append(f"{lieu} : « {nom} » → « {texte_en} » : « {forme} » est une traduction retirée (glossaire)")
     return sortie
 
 
@@ -238,6 +287,7 @@ def juger(racine: pathlib.Path) -> tuple[int, list[str]]:
     erreurs += [f"ACCENTS : « {n} » ne sert plus" for n in ACCENTS if ("A", n) not in servies]
     erreurs += [f"BORDS : « {n} » ne sert plus" for n in BORDS if ("B", n) not in servies]
     erreurs += [f"HORS_GLOSSAIRE : « {n} » / {c} ne sert plus" for n, c in HORS_GLOSSAIRE if ("G", n, c) not in servies]
+    erreurs += [f"RETIREES_HORS_NOTION : « {n} » ne sert plus" for n in RETIREES_HORS_NOTION if ("R", n) not in servies]
     return (1 if erreurs else 0), erreurs
 
 
@@ -245,8 +295,12 @@ def autotest() -> None:
     g = {
         "lot": {"fr": "lot", "en": "unit"},
         "syndic": {"fr": "syndic", "en": "managing agent"},
-        "cs": {"fr": "CS", "en": "council"},
+        "cs": {"fr": "CS", "en": "co-owners' council", "retirees": ["council"]},
         "conseil_syndical": {"fr": "conseil syndical", "en": "co-owners' council"},
+        "ag": {"fr": "AG", "en": "general meeting", "court": "Meeting", "retirees": ["GM", "AGM"]},
+        "proces_verbal": {"fr": "compte rendu", "en": "minutes"},
+        "compte_rendu_d_execution": {"fr": "compte rendu", "en": "run report", "court": "report"},
+        "badge": {"fr": "badge", "en": "access fob", "retirees": ["fob"]},
         "reglement_de_copropriete": {"fr": "règlement de copropriété", "en": "co-ownership rules"},
         "copropriete": {"fr": "copropriété", "en": "co-owned building"},
     }
@@ -269,13 +323,22 @@ def autotest() -> None:
         "bord_tenu": ({"a": s("u0020— lot %1$s")}, {"a": s("u0020— unit %1$s")}, 0),
         "pluriel_one": ({"p": {"one": "%d lot", "other": "%d lots"}}, {"p": {"other": "%d units"}}, 1),
         "pluriel": ({"p": {"one": "Un lot", "many": "%d lots", "other": "%d lots"}}, {"p": {"one": "One unit", "other": "%d units"}}, 0),
+        # #481 : la forme courte du glossaire est admise, une traduction retirée refusée partout.
+        "court": ({"a": s("AG")}, {"a": s("Meeting")}, 0),
+        "retiree_sigle": ({"a": s("AG")}, {"a": s("GM")}, 2),
+        "retiree_sans_terme": ({"a": s("Le conseil a voté")}, {"a": s("The council voted")}, 1),
+        "retiree_pluriel": ({"a": s("Mes badges")}, {"a": s("My fobs")}, 2),
+        "retiree_masquee": ({"a": s("Le CS et ses badges")}, {"a": s("The co-owners' council and its access fobs")}, 0),
+        "sigle_casse": ({"a": s("Ouvrir Gmail")}, {"a": s("Open Gmail")}, 0),
+        "homonyme": ({"a": s("Le compte rendu")}, {"a": s("The report")}, 0),
+        "homonyme_faux": ({"a": s("Le compte rendu")}, {"a": s("The summary")}, 1),
     }
     for nom, (src, tr, attendu) in cas.items():
         trouve = len(fautes(src, tr, g, "x.xml", set()))
         assert trouve == attendu, f"autotest {nom} : {trouve} fautes, {attendu} attendue(s)"
     with tempfile.TemporaryDirectory() as d:
         assert juger(pathlib.Path(d))[0] == 2, "un juge qui ne lit rien ne prouve rien"
-    print("✅ test_traductions --autotest : manques, paramètres, recopies et glossaire refusés")
+    print("✅ test_traductions --autotest : manques, paramètres, recopies, glossaire et traductions retirées refusés")
 
 
 def main() -> int:

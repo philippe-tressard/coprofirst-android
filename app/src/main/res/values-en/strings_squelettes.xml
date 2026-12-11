@@ -36,7 +36,7 @@ La traduction anglaise de values/strings_squelettes.xml (#470) : mêmes noms, m�
     <!-- L'espace CS. -->
     <string name="squelette_courriel_expediteur">A sender</string>
     <string name="squelette_courriel_objet">The subject of a collected message</string>
-    <string name="squelette_annonce_hall_titre">A lobby notice</string>
+    <string name="squelette_annonce_hall_titre">A hall notice</string>
     <string name="squelette_annonce_hall_apercu">The notice preview is on its way, two lines at most.</string>
     <string name="squelette_lot">Unit 00 — flat</string>
     <string name="squelette_section_ag">General meeting 2026</string>

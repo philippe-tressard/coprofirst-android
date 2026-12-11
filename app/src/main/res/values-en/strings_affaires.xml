@@ -76,7 +76,7 @@ La traduction anglaise de values/strings_affaires.xml (#470) : mêmes noms, mêm
     <string name="affaires_fil_cr_illisibles">Minutes unavailable.</string>
     <string name="affaires_fil_a_venir">Upcoming</string>
     <string name="affaires_fil_brouillon">Draft to review, then approve</string>
-    <string name="affaires_fil_cs_et_presents">Council and attendees</string>
+    <string name="affaires_fil_cs_et_presents">Co-owners\' council and attendees</string>
     <string name="affaires_fil_partie_synthese">Summary</string>
     <string name="affaires_fil_difficultes">Difficulties</string>
     <string name="affaires_fil_amelioration">Improvement</string>
@@ -92,11 +92,11 @@ La traduction anglaise de values/strings_affaires.xml (#470) : mêmes noms, mêm
         <item quantity="other">%1$d follow-ups</item>
     </plurals>
     <plurals name="affaires_fil_points">
-        <item quantity="one">%1$d council / managing agent meeting</item>
-        <item quantity="other">%1$d council / managing agent meetings</item>
+        <item quantity="one">%1$d co-owners\' council / managing agent meeting</item>
+        <item quantity="other">%1$d co-owners\' council / managing agent meetings</item>
     </plurals>
-    <string name="affaires_fil_dernier_point">Last council / managing agent meeting on %1$s</string>
-    <string name="affaires_fil_point">Council / managing agent meeting of %1$s</string>
+    <string name="affaires_fil_dernier_point">Last co-owners\' council / managing agent meeting on %1$s</string>
+    <string name="affaires_fil_point">Co-owners\' council / managing agent meeting of %1$s</string>
     <string name="affaires_fil_validee">Approved</string>
     <string name="affaires_fil_validee_le">Approved on %1$s</string>
     <string name="affaires_fil_etat_le">%1$s on %2$s</string>

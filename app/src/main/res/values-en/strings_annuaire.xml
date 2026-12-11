@@ -12,7 +12,7 @@ La traduction anglaise de values/strings_annuaire.xml (#470) : mêmes noms, mêm
     <string name="annuaire_syndic">Managing agent</string>
     <string name="annuaire_whatsapp">Co-owned building WhatsApp group</string>
     <string name="annuaire_espace_client">Client area</string>
-    <string name="annuaire_aucun_membre">No council members registered.</string>
+    <string name="annuaire_aucun_membre">No co-owners\' council members registered.</string>
     <string name="annuaire_aucun_contact">No managing agent contacts registered.</string>
     <string name="annuaire_sans_batiment">No block</string>
     <string name="annuaire_batiment">Block %1$s</string>
