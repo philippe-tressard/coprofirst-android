@@ -44,4 +44,47 @@ class CommentaireAvisTest {
         assertEquals(CommentaireAvis.Decompose(libre = "Très bien."), CommentaireAvis.decomposer("Très bien."))
         assertEquals(CommentaireAvis.Decompose(libre = ""), CommentaireAvis.decomposer(null))
     }
+
+    // ── La lecture dans la langue du lecteur (`commentaireLu`, `RENDU_COMMENTAIRE`, #483) ──
+
+    @Test
+    fun enAnglaisLaPhraseSeTraduitEtLeTexteLibreReste() {
+        assertEquals(
+            "Strengths: on time, high-quality workmanship. Weaknesses: late.\nDeux relances.",
+            CommentaireAvis.lu("Points forts : délai respecté, travail soigné. Points faibles : retard.\nDeux relances.", anglais = true),
+        )
+        assertEquals("Weaknesses: contractor unreachable.", CommentaireAvis.lu("Points faibles : intervenant injoignable.", anglais = true))
+    }
+
+    @Test
+    fun enAnglaisLOrdreEnregistreEtLesEspacesDuTexteLibreRestent() {
+        // L'ordre de la phrase est celui de l'enregistrement, pas celui de la table (le site :
+        // `phraseGeneree(forts, faibles, t)` sur les motifs décomposés) ; la suite, à l'octet.
+        assertEquals(
+            "Strengths: high-quality workmanship, on time.\n  Très bien.  \n",
+            CommentaireAvis.lu("Points forts : travail soigné, délai respecté.  \n  Très bien.  \n", anglais = true),
+        )
+    }
+
+    @Test
+    fun unTexteQuiRessembleALaPhraseNeSeTraduitPas() {
+        listOf("Points forts : ponctuel.\nSuite.", "Très bien.", "Points forts : délai respecté", "").forEach {
+            assertEquals(it, CommentaireAvis.lu(it, anglais = true))
+        }
+        assertEquals("", CommentaireAvis.lu(null, anglais = true))
+    }
+
+    @Test
+    fun enFrancaisLeCommentaireEstRenduALOctet() {
+        listOf(
+            "Points forts : travail soigné, délai respecté.  \nSuite ",
+            "Points forts : délai respecté. Points faibles : retard.",
+        ).forEach { assertEquals(it, CommentaireAvis.lu(it, anglais = false)) }
+    }
+
+    @Test
+    fun uneTableSansLaRegleGardeLAffichageEnregistre() {
+        val enregistre = "Points forts : délai respecté.\nSuite."
+        assertEquals(enregistre, CommentaireAvis.lu(enregistre, anglais = true, rendu = emptyMap()))
+    }
 }

@@ -155,7 +155,9 @@ rédige reste dans sa langue.
   intervention, chacun dans la teinte de son état. « ⭐ Noter » un prestataire, depuis sa fiche
   ou la carte d'un contrat, en choisissant l'affaire jugée (la recherche de la page Affaires ;
   l'ajouter comme intervenant se confirme), en cochant ses points forts et faibles — ils
-  composent la phrase du commentaire, montrée avant l'envoi, que suit le texte libre ; « Modifier cet avis » pour son auteur, « Retirer
+  composent la phrase du commentaire, montrée avant l'envoi, que suit le texte libre — enregistrée
+  en français, elle se lit dans la langue du lecteur (« Strengths: on time. »), le texte libre tel
+  qu'écrit ; « Modifier cet avis » pour son auteur, « Retirer
   cet avis » pour le conseil, chacun selon le droit servi. Créer, corriger ou archiver une
   fiche, un contrat ou un relevé restent sur le site.
 - **Délégations aidant** (Plus › Délégations) : les délégations que le compte voit, leur

@@ -21,6 +21,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.Apparence
 import fr.coprofirst.app.commun.GestesDeSortie
+import fr.coprofirst.app.commun.LangueDeLInterface
 import fr.coprofirst.app.commun.StockageApparence
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
@@ -145,11 +146,33 @@ class EcranPrestatairesInterfaceTest {
         ecran.attendreTexteOuDescription("non notée")
         ecran.toucherTag(ReperesAvis.avis(11))
         ecran.attendreTag(ReperesAvis.detail(11))
-        ecran.attendreTexteOuDescription("délai respecté")
+        // En français, le commentaire tel qu'enregistré (#483 : seul l'anglais le réécrit).
+        ecran.attendreTexteOuDescription("Points forts : délai respecté, travail soigné. Points faibles : retard.\nDeux relances")
         // L'exercice 2025 est replié : son avis ne se voit pas.
         ecran.attendreDisparitionTag(ReperesAvis.avis(9))
         ecran.toucherTag(ReperesAvis.exercice(2025))
         ecran.attendreTag(ReperesAvis.avis(9))
+    }
+
+    /**
+     * #483 : en anglais, la phrase générée se lit traduite (`commentaireLu` du site), le texte
+     * libre tel qu'écrit ; un sosie au motif inconnu reste tel qu'écrit. Seule la langue de
+     * l'interface (`LangueDeLInterface`) change : les ressources restent celles de l'exécuteur.
+     */
+    @Test
+    fun lesAvisSeLisentDansLaLangueDuLecteur() {
+        LangueDeLInterface.langue = LangueDeLInterface.ANGLAIS
+        try {
+            afficher()
+            ecran.toucherTag(ReperesPrestataires.prestataire(1))
+            ecran.toucherTag(ReperesAvis.avis(11))
+            ecran.attendreTexteOuDescription("Strengths: on time, high-quality workmanship. Weaknesses: late.\nDeux relances avant le passage.")
+            ecran.toucherTag(ReperesAvis.exercice(2025))
+            ecran.toucherTag(ReperesAvis.avis(9))
+            ecran.attendreTexteOuDescription("Points faibles : retard, bruit.\nÀ revoir.")
+        } finally {
+            LangueDeLInterface.langue = LangueDeLInterface.FRANCAIS
+        }
     }
 
     @Test

@@ -230,7 +230,8 @@ private fun DetailAvis(avis: AvisPrestataire) {
             style = MaterialTheme.typography.bodySmall,
             color = couleurs.textMuted,
         )
-        avis.commentaire?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = couleurs.text) }
+        // Lu dans la langue du lecteur (`commentaireLu` du site, #483) ; enregistré en français.
+        avis.commentaire?.let { Text(CommentaireAvis.lu(it), style = MaterialTheme.typography.bodyMedium, color = couleurs.text) }
     }
 }
 

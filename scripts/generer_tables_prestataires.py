@@ -15,7 +15,8 @@ le front du site, qui les publie dans `tables-clients.json` :
   `SEUILS_DE_MOYENNE`, `ETAT_AU_DELA`, coprofirst#2775), comme l'iOS
   (`Genere/TablesNotations.swift`, #229) ; et les motifs d'un avis à cocher, avec la forme
   de la phrase qu'ils composent (`commentaireAvis` : `POINTS_FORTS`, `POINTS_FAIBLES`,
-  `FORME_COMMENTAIRE`, tables 1.5.0, coprofirst#2816).
+  `FORME_COMMENTAIRE`, tables 1.5.0, coprofirst#2816), et leur rendu dans la langue du lecteur
+  (`rendu`, `RENDU_COMMENTAIRE`, traduit par `catalogueAnglais`, tables 1.16.0, #483).
 
 Les onglets de la page et leurs descriptifs sont dans `OngletsDuSite`
 (scripts/generer_tables.py). Une table qui change de forme : la génération s'arrête.
@@ -140,7 +141,59 @@ def kotlin_commentaire(tables: dict) -> list[str]:
          "    val pointsFaibles: List<String> = listOf(" + ", ".join(chaine(m) for m in listes["pointsFaibles"]) + ")",
          "", "    /** La forme de la phrase composée par les cases (`FORME_COMMENTAIRE`, `phraseGeneree`). */"]
     l += [f"    const val {constante(nom)} = {chaine(forme[nom])}" for nom in FORME]
+    l += kotlin_rendu(tables, c, forme, listes)
     return l
+
+
+RENDU = {"traduits", "prefixeSansEspaceFinale", "libreTelQuel"}
+TRADUISIBLES = ("prefixeForts", "prefixeFaibles", "pointsForts", "pointsFaibles")
+
+
+def kotlin_rendu(tables: dict, c: dict, forme: dict, listes: dict) -> list[str]:
+    """La phrase générée dans la langue du lecteur (`rendu`, `RENDU_COMMENTAIRE`, #483) : chaque
+    pièce française de la phrase → sa pièce anglaise, lue dans `catalogueAnglais` (clé = le texte
+    français). Un préfixe se traduit sans son espace finale, remise après (`prefixeSansEspaceFinale`) ;
+    le texte libre ne se traduit jamais (`libreTelQuel`). Table d'avant la règle : rendu vide."""
+    rendu = c.get("rendu")
+    if rendu is None:
+        traduction: dict[str, str] = {}
+    else:
+        traduits = rendu.get("traduits") if isinstance(rendu, dict) else None
+        if (not isinstance(rendu, dict) or set(rendu) != RENDU or not isinstance(traduits, list)
+                or len(set(traduits)) != len(traduits) or not set(traduits) <= set(TRADUISIBLES)
+                or not isinstance(rendu["prefixeSansEspaceFinale"], bool)):
+            raise TableInattendue(f"commentaireAvis.rendu : forme inattendue ({rendu})")
+        if rendu["libreTelQuel"] is not True:
+            raise TableInattendue("commentaireAvis.rendu : le texte libre se traduirait — l'app ne sait pas le faire")
+        catalogue = valeur(tables, "catalogueAnglais")
+        if not isinstance(catalogue, dict):
+            raise TableInattendue("catalogueAnglais n'est pas un dictionnaire")
+
+        def anglais(cle: str) -> str:
+            en = catalogue.get(cle)
+            if not isinstance(en, str) or not en.strip():
+                raise TableInattendue(f"catalogueAnglais : « {cle} » sans traduction (commentaireAvis.rendu)")
+            return en
+
+        # Chaque pièce de la phrase a son entrée — ce que `traduits` ne nomme pas, la sienne : la
+        # lecture ne retombe jamais sur un texte faute de clé (ReplisServis, #430).
+        traduction = {}
+        for nom in TRADUISIBLES:
+            if nom in listes:
+                traduction.update({m: anglais(m) if nom in traduits else m for m in listes[nom]})
+            else:
+                p = forme[nom]
+                cle = p.rstrip() if rendu["prefixeSansEspaceFinale"] else p
+                traduction[p] = anglais(cle) + p[len(cle):] if nom in traduits else p
+    l = ["", "    /**",
+         "     * La phrase générée lue en anglais (`RENDU_COMMENTAIRE`, #483) : CHAQUE pièce française —",
+         "     * préfixe, motif — et la sienne. Vide : la table ne publie pas la règle, le commentaire se",
+         "     * lit tel qu'enregistré.",
+         "     */"]
+    if not traduction:
+        return l + ["    val renduAnglais: Map<String, String> = emptyMap()"]
+    return l + ["    val renduAnglais: Map<String, String> = mapOf("] + \
+        [f"        {chaine(fr)} to {chaine(en)}," for fr, en in traduction.items()] + ["    )"]
 
 
 def constante(nom: str) -> str:

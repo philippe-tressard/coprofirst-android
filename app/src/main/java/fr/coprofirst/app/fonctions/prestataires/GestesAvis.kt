@@ -110,7 +110,7 @@ internal fun ConfirmationRetrait(
     val dit = stringResource(R.string.notation_retire)
     val auteur = avis.auteurNom ?: stringResource(R.string.notation_un_membre)
     val message = stringResource(R.string.notation_retrait_etat, EtatAvis.teinte(avis.etat).libelle, auteur) +
-        (avis.commentaire?.let { "${Separateur.tiret}« $it »" } ?: "") +
+        (avis.commentaire?.let { "${Separateur.tiret}« ${CommentaireAvis.lu(it)} »" } ?: "") +
         "\n\n" + stringResource(R.string.notation_retrait_definitif)
     AlertDialog(
         onDismissRequest = fermer,

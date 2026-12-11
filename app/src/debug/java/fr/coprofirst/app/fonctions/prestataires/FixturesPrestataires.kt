@@ -86,7 +86,9 @@ object FixturesPrestataires {
     /**
      * GET /prestataires/1/interventions → `[ExerciceInterventions]` (ceux de l'iOS) : deux
      * exercices — trois avis, une intervention non notée, un avis sans affaire. L'auteur est
-     * « Conseil syndical », aucun nom de personne.
+     * « Conseil syndical », aucun nom de personne. Les commentaires : une phrase générée à deux
+     * groupes suivie d'un texte libre (traduite en anglais, #483), un texte libre, et un sosie
+     * de phrase au motif inconnu (« bruit »), qui reste tel qu'écrit dans toutes les langues.
      */
     const val INTERVENTIONS_ASCENSEURS = """
         [
@@ -96,7 +98,7 @@ object FixturesPrestataires {
              {"ticket_id": 45, "numero": "A-0045", "titre": "Contrôle annuel de l'ascenseur",
               "date": "2026-11-10T13:00:00",
               "avis": [{"id": 11, "prestataire_id": 1, "note": 5, "etat": "excellent",
-                        "commentaire": "Points forts : délai respecté, travail soigné.",
+                        "commentaire": "Points forts : délai respecté, travail soigné. Points faibles : retard.\nDeux relances avant le passage.",
                         "auteur_nom": "Conseil syndical", "cree_le": "2026-11-12T09:00:00",
                         "ticket_id": 45, "ticket_titre": "Contrôle annuel de l'ascenseur",
                         "exercice_annee": 2026, "exercice_libelle": "2026", "peut_modifier": false}]},
@@ -113,7 +115,7 @@ object FixturesPrestataires {
              {"ticket_id": 21, "numero": "A-0021", "titre": "Porte palière qui grince",
               "date": "2025-09-14T10:00:00",
               "avis": [{"id": 9, "prestataire_id": 1, "note": 3, "etat": "neutre",
-                        "commentaire": "Points faibles : retard.",
+                        "commentaire": "Points faibles : retard, bruit.\nÀ revoir.",
                         "auteur_nom": "Conseil syndical", "cree_le": "2025-09-30T11:00:00",
                         "exercice_annee": 2025, "exercice_libelle": "2025", "peut_modifier": false}]}
            ],

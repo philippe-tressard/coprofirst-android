@@ -38,6 +38,12 @@ def commentaire(**remplace):
     return base
 
 
+RENDU = {"traduits": ["prefixeForts", "prefixeFaibles", "pointsForts", "pointsFaibles"],
+         "prefixeSansEspaceFinale": True, "libreTelQuel": True}
+CATALOGUE = {"Points forts :": "Strengths:", "Points faibles :": "Weaknesses:", "délai respecté": "on time",
+             "travail soigné": "high-quality workmanship", "retard": "late"}
+
+
 def tables(**remplace):
     base = {
         "typesPrestataire": t([{"val": "travaux", "label": "🏗️ Travaux", "desc": "Interventions \"importantes\""}]),
@@ -92,6 +98,37 @@ class TablesPrestataires(unittest.TestCase):
                       {"forme": dict(forme, prefixeForts="")}):
             with self.assertRaises(g.TableInattendue, msg=str(casse)):
                 g.kotlin(tables(commentaireAvis=t(commentaire(**casse))), "t")
+
+    def test_le_rendu_dans_la_langue_du_lecteur(self):
+        """#483 : la règle publiée (`rendu`, RENDU_COMMENTAIRE) donne la pièce anglaise de chaque
+        pièce française — le préfixe traduit SANS son espace finale, qui revient ensuite."""
+        texte = g.kotlin(tables(commentaireAvis=t(commentaire(rendu=RENDU)), catalogueAnglais=t(CATALOGUE)), "t")
+        for attendu in ('"Points forts : " to "Strengths: ",', '"Points faibles : " to "Weaknesses: ",',
+                        '"délai respecté" to "on time",', '"retard" to "late",'):
+            self.assertIn(attendu, texte)
+
+    def test_ce_que_la_regle_ne_traduit_pas_reste_francais(self):
+        """La table couvre chaque pièce de la phrase : ce que `traduits` ne nomme pas se rend tel quel."""
+        texte = g.kotlin(tables(commentaireAvis=t(commentaire(rendu=dict(RENDU, traduits=["pointsForts"]))),
+                                catalogueAnglais=t(CATALOGUE)), "t")
+        for attendu in ('"délai respecté" to "on time",', '"retard" to "retard",',
+                        '"Points forts : " to "Points forts : ",', '"Points faibles : " to "Points faibles : ",'):
+            self.assertIn(attendu, texte)
+
+    def test_sans_regle_publiee_le_rendu_est_vide(self):
+        """#483 : une table d'avant la règle (tables < 1.16.0) : le commentaire se lit tel qu'enregistré."""
+        self.assertIn("val renduAnglais: Map<String, String> = emptyMap()", g.kotlin(tables(), "t"))
+
+    def test_une_regle_inattendue_arrete(self):
+        for rendu, catalogue in ((dict(RENDU, libreTelQuel=False), CATALOGUE),
+                                 (dict(RENDU, traduits=["prefixeForts", "entreMotifs"]), CATALOGUE),
+                                 (dict(RENDU, traduits=["pointsForts", "pointsForts"]), CATALOGUE),
+                                 (dict(RENDU, prefixeSansEspaceFinale="oui"), CATALOGUE),
+                                 (dict(RENDU, inconnu=True), CATALOGUE),
+                                 (RENDU, {k: v for k, v in CATALOGUE.items() if k != "retard"}),
+                                 (RENDU, dict(CATALOGUE, retard="")), (RENDU, None)):
+            with self.assertRaises(g.TableInattendue, msg=f"{rendu} {catalogue}"):
+                g.kotlin(tables(commentaireAvis=t(commentaire(rendu=rendu)), catalogueAnglais=t(catalogue)), "t")
 
     def test_le_plancher_se_genere(self):
         publiees = json.loads((RACINE / "contrat" / "tables-clients.json").read_text(encoding="utf-8"))["tables"]
