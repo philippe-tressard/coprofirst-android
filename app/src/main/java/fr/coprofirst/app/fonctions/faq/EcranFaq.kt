@@ -77,7 +77,8 @@ data class LiensFaq(val faq: String?, val manuel: String?, val affaires: String?
     companion object {
         /**
          * Le manuel de chaque langue de l'app, servi à la racine du site aux mêmes ancres — la table
-         * du serveur (`CHEMINS_DU_MANUEL`, coprofirst#3339), que le site lit aussi (`manuel.adresse`).
+         * du serveur (`CHEMINS_DU_MANUEL`, coprofirst#3339), comme le site (`manuel.adresse`). Elle n'est
+         * dans aucune pièce publiée : écrite ici, comme l'était le chemin français.
          */
         internal val CHEMINS_DU_MANUEL = mapOf(
             LangueDeLInterface.FRANCAIS to "/manuel-utilisateur.html",
