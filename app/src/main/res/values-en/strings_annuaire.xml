@@ -19,7 +19,7 @@ La traduction anglaise de values/strings_annuaire.xml (#470) : mêmes noms, mêm
     <string name="annuaire_bat">Block %1$s</string>
     <string name="annuaire_president">Chair of the co-owners\' council</string>
     <string name="annuaire_principal">Main property manager</string>
-    <string name="annuaire_gestionnaire">Property manager %1$s</string>
+    <string name="annuaire_gestionnaire">%1$s website administrator</string>
     <string name="annuaire_vote_en_ag">Voted at the %1$s general meeting</string>
     <string name="annuaire_vote_en_ag_le">Voted at the %1$s general meeting - %2$s</string>
     <string name="annuaire_lien_externe">Opens a link outside the app</string>

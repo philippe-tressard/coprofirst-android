@@ -23,7 +23,7 @@ La traduction anglaise de values/strings_affaires.xml (#470) : mêmes noms, mêm
     <string name="affaires_aucune_trouvee">No cases found</string>
     <string name="affaires_aucune_trouvee_aide">Try another word, or include the Archives.</string>
     <string name="affaires_aucune">No cases</string>
-    <string name="affaires_aucune_aide">Report a problem or ask the co-owners\' council a question.</string>
+    <string name="affaires_aucune_aide">Report an issue or ask the co-owners\' council a question.</string>
     <string name="affaires_archiver">Archive</string>
     <string name="affaires_copier_numero">Copy number</string>
     <string name="affaires_partager_lien">Share link</string>
@@ -151,7 +151,7 @@ La traduction anglaise de values/strings_affaires.xml (#470) : mêmes noms, mêm
     <string name="historique_gestes">Actions on this entry</string>
     <string name="historique_modifier">Edit the follow-up</string>
     <string name="historique_supprimer">Delete this entry</string>
-    <string name="historique_signaler">Report this follow-up to the co-owners\' council</string>
+    <string name="historique_signaler">Report an issue with this follow-up to the co-owners\' council</string>
     <string name="historique_confirmer">Delete</string>
     <string name="historique_question">The %1$s entry is removed from the thread. The case’s status does not change.</string>
     <string name="historique_corrigee">Entry corrected</string>

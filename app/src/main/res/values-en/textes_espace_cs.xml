@@ -46,7 +46,7 @@ La traduction anglaise de values/textes_espace_cs.xml (#470) : mêmes noms, mêm
     <string name="espacecs_annonces_deplier">Shows the message and its sendings</string>
     <string name="espacecs_annonces_replier">Collapses the notice</string>
     <string name="espacecs_annonces_assistant">Written with the assistant</string>
-    <string name="espacecs_annonces_titre">Title</string>
+    <string name="espacecs_annonces_titre">Heading</string>
     <string name="espacecs_annonces_titre_exemple">E.g. Water cut-off on Thursday morning</string>
     <string name="espacecs_annonces_message">Message</string>
     <string name="espacecs_annonces_message_exemple">The text of the notice…</string>
