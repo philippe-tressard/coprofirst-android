@@ -120,8 +120,8 @@ HORS_GLOSSAIRE: dict[tuple[str, str], str] = {}
 #: Nom de ressource → raison : une forme retirée du glossaire y désigne une autre notion.
 RETIREES_HORS_NOTION: dict[str, str] = {}
 
-#: Les notions que le serveur a tranchées hors du glossaire : code → (le français, mots entiers, à
-#: la casse près ; la forme anglaise imposée). « Gestionnaire du site » (coprofirst#3358), le
+#: Les notions que le serveur a tranchées hors du glossaire : code → (le français, mots entiers,
+#: casse ignorée ; la forme anglaise imposée, mots entiers). « Gestionnaire du site » (coprofirst#3358), le
 #: signalement de la modération, la panne et l'objet remis au locataire (coprofirst#3362). Le
 #: titre (« Heading » d'une consigne ou d'une affiche, « Title » d'une affaire) ne se lit pas au
 #: français : `HOMONYMES_ADMIS` le tient. À retirer quand le glossaire les porte (coprofirst#3368).
@@ -336,7 +336,7 @@ def fautes(source: dict, traduction: dict, glossaire: dict, lieu: str, servies: 
                     f"{lieu} : « {nom} » → « {texte_en} » : « {terme_fr} » se traduit « {' » ou « '.join(admises)} » (glossaire, {code})"
                 )
             for code in notions_employees(fr):
-                if normal(NOTIONS[code][1]) in normal(texte_en):
+                if motif_anglais(NOTIONS[code][1]).search(normal(texte_en)):
                     continue
                 if (nom, code) in HORS_NOTION:
                     servies.add(("N", nom, code))
@@ -435,6 +435,7 @@ def autotest() -> None:
         "notion_ancienne": ({"a": s("Signaler cette réponse")}, {"a": s("Report this reply")}, 1),
         "notion_gestionnaire": ({"a": s("Sans le gestionnaire du site")}, {"a": s("Without the site manager")}, 1),
         "notion_mot_plus_long": ({"a": s("Les extraits signalés")}, {"a": s("The flagged excerpts")}, 0),
+        "notion_mot_entier": ({"a": s("Signaler")}, {"a": s("Reissued")}, 1),
     }
     for nom, (src, tr, attendu) in cas.items():
         trouve = len(fautes(src, tr, g, "x.xml", set()))
