@@ -36,7 +36,8 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-andro
   réponse qui tombe (#424, `EnumerationsInconnuesTest`) : un `when` sur une énumération générée la traite, et une valeur inconnue se dit par `ReplisServis`, jamais par son code (#430, `scripts/test_replis_servis.py`).
   **Au-dessus du plancher** (#282, comme l'iOS) : `AU_DESSUS`, `GREFFES` et `CHAMPS` de
   `contrat/plancher.env` greffent au client des chemins nommés et des champs facultatifs (#412) d'une release plus récente
-  (recopiée dans contrat/au-dessus/, qui n'existe que tant que `AU_DESSUS` est posé), appelés derrière une porte (`VersionContrat`, `Installation.sert`) ;
+  (recopiée dans contrat/au-dessus/, qui n'existe que tant que `AU_DESSUS` est posé), appelés derrière une porte (`VersionContrat`, `Installation.sert`) — une nouveauté que le contrat ne date pas (un fichier du site,
+  le manuel anglais #485), derrière la version logicielle servie (`Installation.sertLeLogiciel`), morte quand `PLANCHER` l'atteint ;
   une greffe ou une porte que le plancher atteint est refusée (build, `InstallationTest`).
 - **État** : il se lit dans `README.md` (« Ce que fait l'app ») et les issues
   ouvertes.

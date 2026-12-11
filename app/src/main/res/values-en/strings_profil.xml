@@ -46,7 +46,7 @@ La traduction anglaise de values/strings_profil.xml (#470) : mêmes noms, même 
     <string name="profil_saisie">Case entry</string>
     <string name="profil_saisie_note">%1$s. In essential entry, the other sections are tucked into “More details”, with their default value. This choice applies to your account, on all your devices.</string>
     <string name="profil_langue">Language</string>
-    <string name="profil_langue_note">This choice applies to your account, on all your devices. Texts written by the co-owned building stay in their language.</string>
+    <string name="profil_langue_note">This choice applies to your account, on all your devices. Texts written by the co-owned building stay in their own language, except the newcomer instructions once the co-owners’ council has translated them.</string>
     <string name="profil_langue_automatique">Automatic</string>
     <string name="profil_langue_automatique_note">“Automatic” follows your device’s language (currently: %1$s).</string>
     <string name="profil_apparence">Appearance</string>

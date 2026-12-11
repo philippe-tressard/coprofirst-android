@@ -50,6 +50,7 @@ import fr.coprofirst.app.commun.Actualisable
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.Chargement
 import fr.coprofirst.app.commun.EtatVide
+import fr.coprofirst.app.commun.LangueDeLInterface
 import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.cliquable
 import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
@@ -57,6 +58,8 @@ import fr.coprofirst.app.commun.texte.TexteRiche
 import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.navigation.Destination
 import fr.coprofirst.app.navigation.PagesParDefaut
+import fr.coprofirst.app.session.Installation
+import fr.coprofirst.app.session.VersionContrat
 
 /** Les repères des tests d'interface : les identifiants d'accessibilité de l'iOS. */
 object ReperesFaq {
@@ -72,17 +75,42 @@ data class LiensFaq(val faq: String?, val manuel: String?, val affaires: String?
     fun question(id: Int): String? = faq?.let { "$it#faq-$id" }
 
     companion object {
-        /** Le manuel, servi à la racine du site (`manuel-utilisateur.html`), comme l'iOS. */
-        private const val MANUEL = "/manuel-utilisateur.html"
+        /**
+         * Le manuel de chaque langue de l'app, servi à la racine du site aux mêmes ancres — la table
+         * du serveur (`CHEMINS_DU_MANUEL`, coprofirst#3339), que le site lit aussi (`manuel.adresse`).
+         */
+        internal val CHEMINS_DU_MANUEL = mapOf(
+            LangueDeLInterface.FRANCAIS to "/manuel-utilisateur.html",
+            LangueDeLInterface.ANGLAIS to "/manuel-utilisateur.en.html",
+        )
+
+        /**
+         * Le logiciel qui sert le manuel anglais (#485) ; un serveur plus ancien rend 404, et l'on
+         * garde le français. Une porte LOGICIELLE : v3.146.0 et v3.147.0 servent le même contrat
+         * (3.4.0). Morte quand le plancher l'atteint (`FaqTest`) : on la retire.
+         *
+         * ⚠️ Divergence déclarée : l'iOS n'ouvre pas encore le manuel anglais (coprofirst-ios#554).
+         */
+        internal val MANUEL_ANGLAIS = VersionContrat(3, 147, 0)
+
+        /** Le manuel de [langue] si l'installation le sert, le français sinon. */
+        internal fun cheminDuManuel(langue: String, installation: Installation): String {
+            val servie = langue.takeIf { it == LangueDeLInterface.FRANCAIS || installation.sertLeLogiciel(MANUEL_ANGLAIS) }
+            return CHEMINS_DU_MANUEL[servie] ?: CHEMINS_DU_MANUEL.getValue(LangueDeLInterface.FRANCAIS)
+        }
 
         /** La page des affaires : celle que « Créer une affaire » ouvre. */
         const val PAGE_AFFAIRES = "mes-demandes"
 
-        fun depuis(route: String, adresse: String) = LiensFaq(
-            OngletsSurLeSite.lien(route, adresse),
-            OngletsSurLeSite.lien(MANUEL, adresse),
-            PagesParDefaut.toutes.firstOrNull { it.id == PAGE_AFFAIRES }?.let { OngletsSurLeSite.lien(it.route, adresse) },
-        )
+        /** Les liens de la page [route] de [installation], le manuel dans la langue de l'interface. */
+        fun depuis(route: String, installation: Installation, langue: String = LangueDeLInterface.langue): LiensFaq {
+            val adresse = installation.url
+            return LiensFaq(
+                OngletsSurLeSite.lien(route, adresse),
+                OngletsSurLeSite.lien(cheminDuManuel(langue, installation), adresse),
+                PagesParDefaut.toutes.firstOrNull { it.id == PAGE_AFFAIRES }?.let { OngletsSurLeSite.lien(it.route, adresse) },
+            )
+        }
     }
 }
 
@@ -102,7 +130,9 @@ data class LiensFaq(val faq: String?, val manuel: String?, val affaires: String?
 @Composable
 fun EcranFaq(contexte: ContexteDeMenu) {
     val service = remember(contexte.session) { ServiceFaqApi(contexte.session) }
-    val liens = remember(contexte.page.route) { LiensFaq.depuis(contexte.page.route, contexte.session.installation.url) }
+    val liens = remember(contexte.page.route, contexte.session.installation, LangueDeLInterface.langue) {
+        LiensFaq.depuis(contexte.page.route, contexte.session.installation)
+    }
     EcranFaq(service, liens) { contexte.ouvrir(Destination.Page(LiensFaq.PAGE_AFFAIRES)) }
 }
 

@@ -32,8 +32,7 @@ val greffer by tasks.registering {
     inputs.files(rootProject.fileTree("contrat/au-dessus"))
     outputs.file(sortie)
     doLast {
-        val cles = env.readLines().filter { '=' in it && !it.trimStart().startsWith("#") }
-            .associate { it.substringBefore('=').trim() to it.substringAfter('=').trim().removeSurrounding("\"") }
+        val cles = lirePlancherEnv(env)
         val chemins = cles["GREFFES"].orEmpty().split(' ').filter { it.isNotBlank() }
         val champs = cles["CHAMPS"].orEmpty().split(' ').filter { it.isNotBlank() }
         val lecteur = groovy.json.JsonSlurper()
@@ -143,18 +142,23 @@ openApiGenerate {
 
 // La version du contrat sur laquelle le client est généré — le PLANCHER — lue dans le
 // contrat lui-même (`info.version`), jamais recopiée : l'app refuse une installation
-// qui sert un contrat plus ancien (ses réponses ne se décoderaient pas).
+// qui sert un contrat plus ancien (ses réponses ne se décoderaient pas). Et la version
+// LOGICIELLE de la release du plancher (`PLANCHER` de contrat/plancher.env), que lit une
+// porte de version logicielle (#485) pour se dire morte.
 val contrat = layout.buildDirectory.dir("generated/contrat")
 val genererVersionContrat by tasks.registering {
     val source = rootProject.file("contrat/openapi.json")
+    val env = rootProject.file("contrat/plancher.env")
     val sortie = contrat
-    inputs.file(source)
+    inputs.files(source, env)
     outputs.dir(sortie)
     doLast {
         val racine = groovy.json.JsonSlurper().parse(source)
         fun lire(vararg chemin: String): Any? = chemin.fold(racine) { noeud, cle -> (noeud as? Map<*, *>)?.get(cle) }
         val version = lire("info", "version") as String
         require(Regex("""\d+\.\d+\.\d+""").matches(version)) { "info.version illisible : $version" }
+        val logiciel = lirePlancherEnv(env)["PLANCHER"].orEmpty().removePrefix("v")
+        require(Regex("""\d+\.\d+\.\d+""").matches(logiciel)) { "PLANCHER de contrat/plancher.env illisible : $logiciel" }
         // Ce que le contrat BORNE et que le client généré n'expose pas (comme l'iOS,
         // `LimitesNotifications`) : au-delà, le serveur répond 422.
         val selection = lire("components", "schemas", "SuppressionNotifications", "properties", "ids", "maxItems")
@@ -171,6 +175,8 @@ val genererVersionContrat by tasks.registering {
                 "package fr.coprofirst.api\n\n" +
                 "/** La version du contrat d'API sur laquelle ce client est généré : le plancher. */\n" +
                 "const val VERSION_CONTRAT_PLANCHER = \"$version\"\n\n" +
+                "/** La version logicielle de la release du plancher (`PLANCHER` de contrat/plancher.env). */\n" +
+                "const val VERSION_LOGICIELLE_PLANCHER = \"$logiciel\"\n\n" +
                 "/** Les identifiants qu'accepte UNE requête POST /notifications/supprimer-selection (`maxItems`). */\n" +
                 "const val NOTIFICATIONS_SELECTION_PAR_REQUETE = $selection\n\n" +
                 "/** En dessous, une frappe n'est pas une recherche d'affaires (`minLength` de `q`, `RECHERCHE_MIN` du site). */\n" +

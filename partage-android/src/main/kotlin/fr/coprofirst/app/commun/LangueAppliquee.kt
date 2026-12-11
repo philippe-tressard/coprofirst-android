@@ -25,7 +25,7 @@ import android.content.res.Configuration
 object LangueAppliquee {
     private const val FICHIER = "appareil"
     private const val CLE = "langue_du_compte"
-    private val PARLEES = setOf(LangueDeLInterface.FRANCAIS, LangueDeLInterface.ANGLAIS)
+    private val PARLEES = LangueDeLInterface.LANGUES.toSet()
 
     /** La première langue de l'appareil que l'app parle ; le français sinon. */
     fun deLAppareil(configuration: Configuration): String {
