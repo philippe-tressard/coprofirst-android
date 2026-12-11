@@ -60,6 +60,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="langue_francais" translatable="false">Français</string>
     <string name="langue_anglais" translatable="false">English</string>
     <string name="profil_langue_note">Ce choix vaut pour votre compte, sur tous vos appareils. Les textes rédigés par la copropriété restent dans leur langue.</string>
+    <string name="profil_langue_automatique">Automatique</string>
+    <string name="profil_langue_automatique_note">« Automatique » suit la langue de votre appareil (actuellement : %1$s).</string>
     <string name="profil_apparence">Apparence</string>
     <string name="profil_apparence_note">Ce choix vaut pour cet appareil : il est retenu par l\'app, pas par votre compte.</string>
 

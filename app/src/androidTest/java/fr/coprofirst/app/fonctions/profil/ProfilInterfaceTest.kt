@@ -217,13 +217,24 @@ class ProfilInterfaceTest {
         ecran.onNodeWithTag("profil.saisie.complete").assertIsSelected()
     }
 
-    /** #470 : la langue se choisit au Profil, Français d'abord (le compte n'a rien choisi), et part sur le compte. */
+    /**
+     * #470, #479 : la langue se choisit au Profil et part sur le compte. Le compte n'a rien choisi :
+     * « Automatique » est cochée ; Français part `"fr"`, Automatique repart `""` — le champ VIDE,
+     * pas omis : c'est ce qui rend le choix à l'appareil (coprofirst#3301). Le drapeau décore :
+     * la pastille ne se lit que par son nom.
+     */
     @Test
     fun laLangueSeChoisitSurLeCompte() {
+        ecran.onNodeWithTag(ReperesLangue.option("auto")).assertIsSelected()
+        val francais = ecran.onNodeWithTag(ReperesLangue.option("fr")).fetchSemanticsNode().config
+        assertEquals(listOf("Français"), francais[SemanticsProperties.ContentDescription])
+        assertEquals("Français", francais[SemanticsProperties.Text].joinToString { it.text })
+        ecran.toucherTag(ReperesLangue.option("fr"))
+        ecran.waitUntil(DELAI_MS) { synchronized(saisies) { saisies.any { "\"langue\":\"fr\"" in it.replace(" ", "") } } }
         ecran.onNodeWithTag(ReperesLangue.option("fr")).assertIsSelected()
-        ecran.toucherTag(ReperesLangue.option("en"))
-        ecran.waitUntil(DELAI_MS) { synchronized(saisies) { saisies.any { "\"langue\":\"en\"" in it.replace(" ", "") } } }
-        ecran.onNodeWithTag(ReperesLangue.option("en")).assertIsSelected()
+        ecran.toucherTag(ReperesLangue.option("auto"))
+        ecran.waitUntil(DELAI_MS) { synchronized(saisies) { saisies.any { "\"langue\":\"\"" in it.replace(" ", "") } } }
+        ecran.onNodeWithTag(ReperesLangue.option("auto")).assertIsSelected()
     }
 
     /**

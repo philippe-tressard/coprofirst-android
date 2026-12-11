@@ -15,7 +15,8 @@ et deux bibliothèques de Google nommées (« Licence », en fin de page). GitHu
 ## Ce que fait l'app
 
 L'app suit les écrans et les choix de l'[app iOS](https://github.com/philippe-tressard/coprofirst-ios), aux couleurs de la charte de CoproFirst — celles de la résidence dès qu'elle est reconnue, au clair comme au sombre.
-En français et en anglais : l'interface suit le choix du compte, sinon la langue de l'appareil ;
+En français et en anglais : l'interface suit le choix du compte, sinon la langue de l'appareil
+(anglais si l'appareil parle anglais, français sinon), et chaque requête la dit au serveur ;
 le vocabulaire de copropriété est celui du glossaire du serveur, et ce que la copropriété
 rédige reste dans sa langue.
 
@@ -116,8 +117,9 @@ rédige reste dans sa langue.
   export et effacement des statistiques de navigation) ; **la demande de suppression du
   compte** — ce qui sera effacé est dit d'abord, le mot de passe la confirme,
   l'administration de la résidence la traite, et elle se retire tant qu'elle n'est pas
-  traitée. La langue de l'interface, Français ou English (le choix vaut pour le compte,
-  sur tous ses appareils ; sans choix, l'app suit la langue de l'appareil). Le thème de l'appareil (Automatique, Clair, Sombre) ; « Se déconnecter » et « Oublier
+  traitée. La langue de l'interface, 🌐 Automatique, 🇫🇷 Français ou 🇬🇧 English (le choix vaut
+  pour le compte, sur tous ses appareils ; Automatique, l'état de qui n'a rien choisi, suit la
+  langue de l'appareil). Le thème de l'appareil (Automatique, Clair, Sombre) ; « Se déconnecter » et « Oublier
   toutes les résidences », au bas du Profil. Mes appareils › Mes TV, à tout profil (à
   partir du contrat 2.18.0, coprofirst v3.131.0) : appairer une Apple TV avec le code de
   huit lettres qu'elle affiche et un nom, la liste des TV du compte (dernière lecture, date
