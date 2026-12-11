@@ -125,6 +125,20 @@ class InstallationTest {
         assertTrue("le plancher ne sert plus la mesure par jeton : lui remettre une porte", plancher >= VersionContrat(2, 19, 0))
     }
 
+    /** #485 : la version logicielle servie se lit ; une porte logicielle s'ouvre à celle qui l'atteint. */
+    @Test
+    fun laVersionLogicielleSeLitEtOuvreSaPorte() {
+        fun logiciel(valeur: String?) =
+            Installation.depuisConfig(adresse, mapOf("site_nom" to "Les Glycines", "version_logicielle" to valeur))
+        val porte = VersionContrat(3, 147, 0)
+        assertEquals("3.147.0", logiciel("3.147.0").versionLogicielle)
+        assertTrue(logiciel("3.147.0").sertLeLogiciel(porte))
+        assertTrue(logiciel("3.150.2").sertLeLogiciel(porte))
+        assertFalse(logiciel("3.146.0").sertLeLogiciel(porte))
+        assertFalse("absente", logiciel(null).sertLeLogiciel(porte))
+        assertFalse("illisible", logiciel("v3.147.0").sertLeLogiciel(porte))
+    }
+
     /** #233 : `installation_suspendue` est une CHAÎNE ; « 1 » seul suspend ; absente, rien. */
     @Test
     fun laSuspensionSeLitDansLaChaineServie() {

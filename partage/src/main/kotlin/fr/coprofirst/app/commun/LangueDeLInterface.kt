@@ -22,6 +22,9 @@ object LangueDeLInterface {
     const val FRANCAIS = "fr"
     const val ANGLAIS = "en"
 
+    /** Les langues que l'app parle, la langue par défaut d'abord. */
+    val LANGUES: List<String> = listOf(FRANCAIS, ANGLAIS)
+
     /** `fr` ou `en` ; toute autre valeur vaut le français, la langue par défaut. */
     @Volatile
     var langue: String = FRANCAIS

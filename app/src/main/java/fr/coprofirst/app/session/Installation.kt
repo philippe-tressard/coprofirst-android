@@ -21,6 +21,11 @@ data class Installation(
     val nom: String,
     /** Le contrat servi (`version_contrat`), tel que servi ; absent s'il ne l'est pas. */
     val versionContrat: String? = null,
+    /**
+     * La version du logiciel servi (`version_logicielle`), telle que servie ; absente s'il ne la
+     * sert pas. Elle ne compte que pour une nouveauté hors du contrat (#485 : un fichier du site).
+     */
+    val versionLogicielle: String? = null,
     /** Le code de sa palette (`site_palette`) ; absent : la charte. */
     val codePalette: String? = null,
     /** L'ordre de la barre réglé par l'administration (`pages_order`) ; absent : l'ordre du site. */
@@ -42,6 +47,13 @@ data class Installation(
 
     /** Sert-elle ce contrat (une porte au-dessus du plancher) ? Un contrat illisible : non. */
     fun sert(version: VersionContrat): Boolean = contrat?.let { it >= version } ?: false
+
+    /**
+     * Sert-elle ce logiciel ? La porte d'une nouveauté que le contrat ne date pas — le manuel
+     * anglais (#485) est un fichier du site, et v3.146.0 comme v3.147.0 servent le contrat 3.4.0.
+     * Trois nombres, comme le contrat ([VersionContrat.lire]). Une version illisible : non.
+     */
+    fun sertLeLogiciel(version: VersionContrat): Boolean = VersionContrat.lire(versionLogicielle)?.let { it >= version } ?: false
 
     /**
      * Dit-elle servir le plancher ? Ce qu'il porte s'offre alors sans porte : la modération —
@@ -76,6 +88,7 @@ data class Installation(
                 url = adresse.url,
                 nom = nom,
                 versionContrat = cles["version_contrat"],
+                versionLogicielle = cles["version_logicielle"],
                 codePalette = cles["site_palette"]?.takeIf { it.isNotBlank() },
                 ordrePages = OrdrePages.lire(cles["pages_order"]),
                 surchargesPages = surcharges,

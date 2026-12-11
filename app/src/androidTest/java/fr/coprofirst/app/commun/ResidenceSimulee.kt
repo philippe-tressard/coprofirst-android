@@ -19,4 +19,6 @@ fun residenceSimulee(
     suspendue: Boolean = false,
     /** Le contrat servi : le plancher, ou au-dessus pour ouvrir une porte (`VersionContrat`, #412). */
     contrat: String = VERSION_CONTRAT_PLANCHER,
-): Installation = Installation(url, nom, versionContrat = contrat, suspendue = suspendue)
+    /** Le logiciel servi, pour une porte logicielle (`Installation.sertLeLogiciel`, #485) ; absent : aucune. */
+    logiciel: String? = null,
+): Installation = Installation(url, nom, versionContrat = contrat, versionLogicielle = logiciel, suspendue = suspendue)

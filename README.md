@@ -140,7 +140,8 @@ rédige reste dans sa langue.
   sans rien dire de son contenu ; la toucher ouvre la cloche de sa résidence. Éteintes tant que le relais
   ne l'est pas (`RelaisPush`), et seulement auprès d'une résidence qui dit servir le plancher (`contrat/plancher.env`).
 - **FAQ** : les questions de la résidence par catégorie, une réponse dépliée à la fois ;
-  « Partager le lien » d'une question ; « Créer une affaire » et le Manuel utilisateur. La rédaction reste au site,
+  « Partager le lien » d'une question ; « Créer une affaire » et le Manuel utilisateur, dans la langue de l'interface
+  quand la résidence le sert en anglais (v3.147.0), en français sinon. La rédaction reste au site,
   et l'écran ne le dit qu'à qui le serveur l'ouvre.
 - **Mes lots & accès** (onglet « Accès ») : ses lots et leurs caractéristiques (vue du
   locataire, du bailleur, ou de tous les autres) ; ses badges Vigik et télécommandes,

@@ -132,8 +132,8 @@ class ParcoursSessionGardeeTest {
 
     /**
      * #451 (coprofirst-ios#512) : rouverte par la biométrie, la résidence ne repasse pas par la
-     * découverte ; GET /config se relit à la reprise, et elle s'ouvre avec la suspension et le
-     * contrat servis AUJOURD'HUI — gardés d'un lancement à l'autre. Le reste (le nom) attend la
+     * découverte ; GET /config se relit à la reprise, et elle s'ouvre avec la suspension, le
+     * contrat et le logiciel (#485) servis AUJOURD'HUI — gardés d'un lancement à l'autre. Le reste (le nom) attend la
      * découverte. Sans cela, une porte que le serveur a passée depuis resterait fermée.
      */
     @Test
@@ -143,10 +143,13 @@ class ParcoursSessionGardeeTest {
         gardees.garder(hote, "r1")
         val parcours = lancer()
         repondre(200, "{}", "Set-Cookie" to "refresh_token=r2; Path=/; HttpOnly")
-        repondre(200, """{"site_nom": "Autre nom", "version_contrat": "$VERSION_CONTRAT_PLANCHER", "installation_suspendue": "1"}""")
+        repondre(
+            200,
+            """{"site_nom": "Autre nom", "version_contrat": "$VERSION_CONTRAT_PLANCHER", "version_logicielle": "3.147.0", "installation_suspendue": "1"}""",
+        )
         parcours.ouvrirDOffice()
         advanceUntilIdle()
-        val servie = gardee.copy(versionContrat = VERSION_CONTRAT_PLANCHER, suspendue = true)
+        val servie = gardee.copy(versionContrat = VERSION_CONTRAT_PLANCHER, versionLogicielle = "3.147.0", suspendue = true)
         assertEquals(EcranEntree.Espace, parcours.etat.value.ecran)
         assertEquals("le nom attend la découverte", servie, parcours.etat.value.ouverte)
         assertEquals("gardée d'un lancement à l'autre", servie, InstallationsConnues(stockage, CoffreEnMemoire()).derniere)
