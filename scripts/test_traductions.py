@@ -26,7 +26,12 @@ pour fichier, dans chaque module qui a des textes (`MODULES`). Ce juge refuse :
   copropriété (« un lot de photos ») se déclare dans `HORS_GLOSSAIRE`, avec sa raison ;
 - une traduction RETIRÉE du glossaire (`retirees` : « council » seul, « GM », « fob » seul…,
   #481), où qu'elle soit, sauf masquée par une forme admise qui la contient (« co-owners'
-  council ») ou déclarée dans `RETIREES_HORS_NOTION`.
+  council ») ou déclarée dans `RETIREES_HORS_NOTION` ;
+- une notion que le serveur a tranchée hors du glossaire (`NOTIONS`, #491, #492) traduite
+  autrement, sauf l'emploi d'une autre notion déclaré dans `HORS_NOTION` ;
+- un HOMONYME : un même texte anglais pour deux sources françaises de notions distinctes (une
+  variante d'accord n'en est pas une), sauf déclaré dans `HOMONYMES_ADMIS` — la règle
+  `lint:catalogue` du serveur (`front/scripts/lib-homonymes.mjs`, coprofirst#3358).
 
 Une déclaration qui ne sert plus est refusée. Zéro texte lu ou glossaire illisible :
 INCONNU (sortie 2), jamais conforme.
@@ -115,6 +120,55 @@ HORS_GLOSSAIRE: dict[tuple[str, str], str] = {}
 #: Nom de ressource → raison : une forme retirée du glossaire y désigne une autre notion.
 RETIREES_HORS_NOTION: dict[str, str] = {}
 
+#: Les notions que le serveur a tranchées hors du glossaire : code → (le français, mots entiers, à
+#: la casse près ; la forme anglaise imposée). « Gestionnaire du site » (coprofirst#3358), le
+#: signalement de la modération, la panne et l'objet remis au locataire (coprofirst#3362). Le
+#: titre (« Heading » d'une consigne ou d'une affiche, « Title » d'une affaire) ne se lit pas au
+#: français : `HOMONYMES_ADMIS` le tient. À retirer quand le glossaire les porte (coprofirst#3368).
+NOTIONS: dict[str, tuple[str, str]] = {
+    "gestionnaire_du_site": (r"gestionnaire du site", "website administrator"),
+    "signalement": (r"signal(?:er|ez|ements?)", "issue"),
+    "panne": (r"pannes?", "fault"),
+    "objet_remis": (r"objets?", "handover item"),
+}
+
+_SUBJECT = "l'objet d'un courriel (« subject »)"
+_SANS_OBJET = "« sans objet » (« not applicable »)"
+_ANNONCE = "l'objet d'une annonce (« item ») : une autre notion (#492)"
+_PERDU = "un accès déclaré perdu (« Report lost », comme le site) : pas la modération"
+#: (nom de ressource, code de `NOTIONS`) → raison : le mot français y porte une autre notion.
+HORS_NOTION: dict[tuple[str, str], str] = {
+    ("admin_fiche_bail_sans_objet", "objet_remis"): _SANS_OBJET,
+    ("admin_fiche_tc_sans_objet", "objet_remis"): _SANS_OBJET,
+    ("admin_fiche_vigik_sans_objet", "objet_remis"): _SANS_OBJET,
+    ("annonces_description_indication", "objet_remis"): _ANNONCE,
+    ("annonces_objet", "objet_remis"): _ANNONCE,
+    ("espacecs_courriels_aide", "objet_remis"): _SUBJECT,
+    ("espacecs_courriels_sans_objet", "objet_remis"): _SUBJECT,
+    ("squelette_courriel_objet", "objet_remis"): _SUBJECT,
+    ("monlot_signaler_perdu", "signalement"): _PERDU,
+    ("monlot_signaler_perdu_question", "signalement"): _PERDU,
+    ("monlot_signalement_enregistre", "signalement"): _PERDU,
+    ("nouvelle_urgente_avertissement", "signalement"): "la trace d'une affaire urgente (« your report ») : pas la modération",
+    ("signalement_motif", "signalement"): "le verbe de la question, comme le site (« Why are you reporting… »)",
+}
+
+#: Texte anglais → raison : une même traduction pour deux sources françaises (#491), comme
+#: `HOMONYMES_ADMIS` du serveur. La liste ne fait que BAISSER.
+HOMONYMES_ADMIS: dict[str, str] = {
+    "All": "synonymes (« Tous », « Toutes »), comme le serveur",
+    "All types": "synonymes (« Tous types », « Toutes les natures »)",
+    "Approved": "synonymes (« Approuvée », « Validée »), comme le serveur",
+    "Block": "forme courte (« Bât. », « Bâtiment »), comme le serveur",
+    "Block %1$s": "forme courte (« Bât. %1$s », « Bâtiment %1$s »), comme le serveur",
+    "Email address": "synonymes (« Adresse électronique », « Adresse e-mail »)",
+    "Follow-up": "forme courte (« Suite », « La suite »), comme le serveur",
+    "It is loading.": "accord (« Il se charge », « Elle se charge ») : l'anglais n'a pas de genre",
+    "Title": "la civilité et le titre d'une affaire ou d'une contribution, que #492 garde « title » "
+             "(coprofirst#3362, hors périmètre) ; le titre d'une affiche de hall dit « Heading »",
+    "Unit": "synonymes (« Lot », « Loti »), comme le serveur (« Units »)",
+}
+
 
 def normal(texte: str) -> str:
     """La forme comparée : NFC, apostrophes droites, minuscules, espaces simples."""
@@ -177,6 +231,38 @@ def formes_retirees(en: str, glossaire: dict) -> list[str]:
             if motif.search(texte):
                 trouvees.add(forme)
     return sorted(trouvees)
+
+
+def notions_employees(francais: str) -> list[str]:
+    """Les codes de `NOTIONS` qu'un texte français emploie."""
+    return [c for c, (fr, _) in NOTIONS.items() if re.search(rf"(?<!\w){fr}(?!\w)", francais, re.IGNORECASE)]
+
+
+def racine(texte: str) -> str:
+    """La racine d'accord (`racine` de `lib-homonymes.mjs`) : sans accents ni ponctuation, en
+    minuscules, chaque mot sans sa marque de genre ou de nombre, « la », « les » lus « le »."""
+    s = "".join(c for c in unicodedata.normalize("NFD", texte) if not unicodedata.combining(c))
+    mots = re.sub(r"[^\w]+|_", " ", s).strip().lower().split()
+    return " ".join("le" if m in ("le", "la", "les") else re.sub(r"[es]+$", "", m) for m in mots)
+
+
+def fautes_homonymes(paires: list[tuple[str, str]], admis: dict) -> list[str]:
+    """Un texte anglais qui traduit des sources de racines distinctes, non déclaré ; une
+    déclaration qui ne sert plus. Pendant de `fautesHomonymes` du serveur. PURE."""
+    par: dict[str, set[str]] = {}
+    for fr, en in paires:
+        if fr and en and fr != en:
+            par.setdefault(en, set()).add(fr)
+    trouves = {en: sorted(s) for en, s in par.items() if len({racine(f) for f in s}) > 1}
+    sortie = [f"homonyme : « {en} » traduit « {' », « '.join(s)} » — un mot par notion, ou le déclarer "
+              "dans HOMONYMES_ADMIS avec sa raison" for en, s in sorted(trouves.items()) if en not in admis]
+    return sortie + [f"HOMONYMES_ADMIS : « {en} » n'est plus un homonyme" for en in admis if en not in trouves]
+
+
+def paires(source: dict, traduction: dict) -> list[tuple[str, str]]:
+    """Les couples (français, anglais) d'un fichier, quantité par quantité."""
+    return [(formes.get(q, formes.get("other", "")), en) for nom, formes in source.items()
+            for q, en in traduction.get(nom, {}).items()]
 
 
 def texte_de(element: ET.Element) -> str:
@@ -249,6 +335,13 @@ def fautes(source: dict, traduction: dict, glossaire: dict, lieu: str, servies: 
                 sortie.append(
                     f"{lieu} : « {nom} » → « {texte_en} » : « {terme_fr} » se traduit « {' » ou « '.join(admises)} » (glossaire, {code})"
                 )
+            for code in notions_employees(fr):
+                if normal(NOTIONS[code][1]) in normal(texte_en):
+                    continue
+                if (nom, code) in HORS_NOTION:
+                    servies.add(("N", nom, code))
+                    continue
+                sortie.append(f"{lieu} : « {nom} » → « {texte_en} » : se traduit « {NOTIONS[code][1]} » ({code}, NOTIONS)")
             for forme in formes_retirees(texte_en, glossaire):
                 if nom in RETIREES_HORS_NOTION:
                     servies.add(("R", nom))
@@ -265,6 +358,7 @@ def juger(racine: pathlib.Path) -> tuple[int, list[str]]:
     erreurs: list[str] = []
     servies: set = set()
     lus = 0
+    couples: list[tuple[str, str]] = []
     for module in MODULES:
         res = racine / module / "src/main/res"
         for source in sorted(res.glob("values/*.xml")):
@@ -277,7 +371,9 @@ def juger(racine: pathlib.Path) -> tuple[int, list[str]]:
             if not cible.exists():
                 erreurs.append(f"{lieu} manque : {len(textes)} textes sans anglais")
                 continue
-            erreurs += fautes(textes, lire(cible), glossaire, lieu, servies)
+            traduction = lire(cible)
+            erreurs += fautes(textes, traduction, glossaire, lieu, servies)
+            couples += paires(textes, traduction)
         for cible in sorted(res.glob("values-en/*.xml")):
             if not (res / "values" / cible.name).exists():
                 erreurs.append(f"{cible.relative_to(racine).as_posix()} : aucun fichier source")
@@ -288,6 +384,8 @@ def juger(racine: pathlib.Path) -> tuple[int, list[str]]:
     erreurs += [f"BORDS : « {n} » ne sert plus" for n in BORDS if ("B", n) not in servies]
     erreurs += [f"HORS_GLOSSAIRE : « {n} » / {c} ne sert plus" for n, c in HORS_GLOSSAIRE if ("G", n, c) not in servies]
     erreurs += [f"RETIREES_HORS_NOTION : « {n} » ne sert plus" for n in RETIREES_HORS_NOTION if ("R", n) not in servies]
+    erreurs += [f"HORS_NOTION : « {n} » / {c} ne sert plus" for n, c in HORS_NOTION if ("N", n, c) not in servies]
+    erreurs += fautes_homonymes(couples, HOMONYMES_ADMIS)
     return (1 if erreurs else 0), erreurs
 
 
@@ -332,13 +430,24 @@ def autotest() -> None:
         "sigle_casse": ({"a": s("Ouvrir Gmail")}, {"a": s("Open Gmail")}, 0),
         "homonyme": ({"a": s("Le compte rendu")}, {"a": s("The report")}, 0),
         "homonyme_faux": ({"a": s("Le compte rendu")}, {"a": s("The summary")}, 1),
+        # #491, #492 : une notion tranchée par le serveur hors du glossaire.
+        "notion": ({"a": s("Signaler cette réponse")}, {"a": s("Report an issue with this reply")}, 0),
+        "notion_ancienne": ({"a": s("Signaler cette réponse")}, {"a": s("Report this reply")}, 1),
+        "notion_gestionnaire": ({"a": s("Sans le gestionnaire du site")}, {"a": s("Without the site manager")}, 1),
+        "notion_mot_plus_long": ({"a": s("Les extraits signalés")}, {"a": s("The flagged excerpts")}, 0),
     }
     for nom, (src, tr, attendu) in cas.items():
         trouve = len(fautes(src, tr, g, "x.xml", set()))
         assert trouve == attendu, f"autotest {nom} : {trouve} fautes, {attendu} attendue(s)"
+    h = lambda *p: len(fautes_homonymes(list(p), {}))
+    assert h(("Titre", "Title"), ("Civilité", "Title")) == 1, "deux notions, un mot"
+    assert h(("Annulé", "Cancelled"), ("Annulée", "Cancelled"), ("Annulés", "Cancelled")) == 0, "l'accord n'en est pas"
+    assert h(("Ne la lit", "Reads it"), ("Ne le lit", "Reads it")) == 0, "l'article s'accorde"
+    assert h(("FAQ", "FAQ"), ("Aide", "FAQ")) == 0, "un texte non traduit ne compte pas"
+    assert len(fautes_homonymes([("Titre", "Heading")], {"Heading": "x"})) == 1, "une déclaration qui ne sert plus"
     with tempfile.TemporaryDirectory() as d:
         assert juger(pathlib.Path(d))[0] == 2, "un juge qui ne lit rien ne prouve rien"
-    print("✅ test_traductions --autotest : manques, paramètres, recopies, glossaire et traductions retirées refusés")
+    print("✅ test_traductions --autotest : manques, paramètres, recopies, glossaire, traductions retirées, notions et homonymes refusés")
 
 
 def main() -> int:
@@ -349,7 +458,7 @@ def main() -> int:
     for e in erreurs:
         print(("❌ " if code == 1 else "") + e, file=sys.stderr)
     if code == 0:
-        print("✅ traductions : values-en complet, fidèle à ses textes et au glossaire du serveur")
+        print("✅ traductions : values-en complet, fidèle à ses textes, au glossaire et aux notions du serveur, sans homonyme")
     return code
 
 

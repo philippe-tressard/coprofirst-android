@@ -22,9 +22,9 @@ La traduction anglaise de values/strings_admin.xml (#470) : mêmes noms, même o
     <string name="admin_maintenance_squelette_tache">Daily backup</string>
     <string name="admin_telemetrie_vide">No telemetry data</string>
     <string name="admin_telemetrie_vide_message">Data will appear after the first visits.</string>
-    <string name="admin_telemetrie_sans_gestionnaire">Without the site manager</string>
-    <string name="admin_telemetrie_aucun_gestionnaire">No site manager has been designated (Co-owned building › Operation): the “without the site manager” filter therefore has nothing to exclude.</string>
-    <string name="admin_telemetrie_filtre_applique">The site manager’s views are excluded from the indicators, the chart, %1$sthe pages, the users, “Who visits” and arrivals by notification. Errors, actions and display times, which have no account, do not change.</string>
+    <string name="admin_telemetrie_sans_gestionnaire">Without the website administrator</string>
+    <string name="admin_telemetrie_aucun_gestionnaire">No website administrator has been designated (Co-owned building › Operation): the “without the website administrator” filter therefore has nothing to exclude.</string>
+    <string name="admin_telemetrie_filtre_applique">The website administrator’s views are excluded from the indicators, the chart, %1$sthe pages, the users, “Who visits” and arrivals by notification. Errors, actions and display times, which have no account, do not change.</string>
     <string name="admin_telemetrie_filtre_jusqu_au">Until %1$s, the aggregates did not single out the manager: their views are still counted in them.</string>
     <string name="admin_telemetrie_pages_vues">Most viewed pages</string>
     <string name="admin_telemetrie_filtre_repartition">the breakdown by access,\u0020</string>

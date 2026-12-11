@@ -127,6 +127,6 @@ La traduction anglaise de values/strings_residence.xml (#470) : mêmes noms, mê
     <string name="avis_replie">collapsed</string>
     <string name="avis_deplier">Expands the section</string>
     <string name="avis_replier">Collapses the section</string>
-    <string name="avis_signaler">Report the assistant\'s answer</string>
+    <string name="avis_signaler">Report an issue with the assistant\'s answer</string>
     <string name="residence_sommaire_ouvrir">Opens this page</string>
 </resources>

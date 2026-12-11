@@ -43,7 +43,7 @@ La traduction anglaise de values/strings_communaute.xml (#470) : mêmes noms, m�
     </plurals>
     <string name="idees_titre_detail">Idea</string>
     <string name="idees_introuvable">Idea not found</string>
-    <string name="idees_signaler">Report this idea to the co-owners\' council</string>
+    <string name="idees_signaler">Report an issue with this idea to the co-owners\' council</string>
     <string name="idees_nouvelle">New idea</string>
     <string name="idees_soumise">Idea submitted!</string>
     <string name="idees_titre_indication">e.g. Shared electric bikes</string>
@@ -63,7 +63,7 @@ La traduction anglaise de values/strings_communaute.xml (#470) : mêmes noms, m�
     <string name="annonces_supprimer_titre">Delete permanently</string>
     <string name="annonces_supprimer_message">The listing “%1$s”\n\nThis action cannot be undone.</string>
     <string name="annonces_supprimee">Listing deleted</string>
-    <string name="annonces_signaler">Report the listing</string>
+    <string name="annonces_signaler">Report an issue with the listing</string>
     <string name="annonces_question">A question about this listing?</string>
     <string name="annonces_deposer">Post a listing</string>
     <string name="annonces_publiee">Listing published!</string>

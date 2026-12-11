@@ -7,7 +7,7 @@ La traduction anglaise de values/textes_mon_lot.xml (#470) : mêmes noms, même 
 -->
 <resources>
     <string name="monlot_aucun_lot">No linked unit</string>
-    <string name="monlot_aucun_lot_detail">Your account is not linked to a unit yet.\n\nIf your account has just been approved, the link is made automatically. If no unit appears, contact the site manager or make a new request.</string>
+    <string name="monlot_aucun_lot_detail">Your account is not linked to a unit yet.\n\nIf your account has just been approved, the link is made automatically. If no unit appears, contact the website administrator or make a new request.</string>
     <string name="monlot_erreur_lots">Unable to show your units</string>
     <string name="monlot_lot_affiche">Unit shown</string>
     <string name="monlot_caracteristiques">Features</string>
@@ -89,10 +89,10 @@ La traduction anglaise de values/textes_mon_lot.xml (#470) : mêmes noms, même 
     <string name="monlot_sortie_prevue_le">Planned exit:</string>
     <string name="monlot_sortie_reelle_le">Actual exit:</string>
     <plurals name="monlot_inventaire">
-        <item quantity="one">Inventory (%1$d item)</item>
-        <item quantity="other">Inventory (%1$d items)</item>
+        <item quantity="one">Inventory (%1$d handover item)</item>
+        <item quantity="other">Inventory (%1$d handover items)</item>
     </plurals>
-    <string name="monlot_aucun_objet">No items recorded.</string>
+    <string name="monlot_aucun_objet">No handover items recorded.</string>
     <string name="monlot_objet_quantite">Qty %1$s</string>
     <string name="monlot_objet_remis">Handed over on %1$s</string>
     <string name="monlot_objet_rendu">Returned on %1$s</string>
