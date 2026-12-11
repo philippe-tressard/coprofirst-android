@@ -23,7 +23,9 @@ import fr.coprofirst.app.commun.LangueDeLInterface
  * redessine, un geste rare, sans animation. Les noms des langues s'écrivent dans leur langue
  * (« English » se lit de qui ne lit pas « Anglais ») : ils ne se traduisent pas ; « Automatique »
  * se dit dans la langue de l'écran. Le drapeau et le globe décorent (Philippe, 10/12/2026) : le
- * lecteur d'écran ne lit que le nom.
+ * lecteur d'écran ne lit que le nom. Une langue par ligne (`enLignes`) : trois libellés et leurs
+ * drapeaux ne tiennent pas côte à côte sur un téléphone. Divergence déclarée, définitive : les
+ * pastilles de l'iOS réduisent leur texte pour tenir, celles de Material le coupent.
  */
 @Composable
 fun SectionLangue(compte: UserRead, service: ServiceProfil, relireDroits: suspend () -> Unit = {}, modifie: (UserRead) -> Unit) {
@@ -44,6 +46,7 @@ fun SectionLangue(compte: UserRead, service: ServiceProfil, relireDroits: suspen
         annuler = { modifie(compte) },
         envoyer = { service.choisirLangue(if (it == AUTOMATIQUE) "" else it) },
         apres = relireDroits,
+        enLignes = true,
     )
 }
 
