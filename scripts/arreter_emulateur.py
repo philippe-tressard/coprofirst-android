@@ -74,7 +74,10 @@ def juger_tests(commande: list[str], depuis: float) -> int:
         return rapports.INCONNU
     pire = rapports.OK
     for module in modules:
-        verdict, motifs = rapports.juger(pathlib.Path(RAPPORTS.format(module=module)), depuis)
+        try:
+            verdict, motifs = rapports.juger(pathlib.Path(RAPPORTS.format(module=module)), depuis)
+        except OSError as e:  # l'arrêt de l'émulateur se joue quoi qu'il arrive
+            verdict, motifs = rapports.INCONNU, [f"rapports illisibles ({e})"]
         if verdict == rapports.OK:
             print(f"tests d'interface de {module} : {motifs[0]}")
         else:
