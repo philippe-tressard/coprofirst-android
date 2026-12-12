@@ -33,22 +33,14 @@ import unicodedata
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 TABLES = "contrat/tables-clients.json"
 
-# Deux divergences d'étape, en attendant que le site corrige son catalogue : coprofirst#3375 (l'affiche
-# de hall) et coprofirst#3367 (« site manager »). Les autres sont définitives.
-_HALL = ("une affiche de hall (« hall notice », glossaire) : le site emploie la même clé que la petite annonce "
-         "(« ad ») dans HistoriqueAnnoncesHall.svelte, en faute — coprofirst#3375")
-_GESTIONNAIRE = ("« website administrator » (NOTIONS de test_traductions.py) : le catalogue garde « site manager » "
-                 "dans cette phrase — coprofirst#3367")
+# Toutes définitives : les divergences d'étape de l'affiche de hall (coprofirst#3375) et du gestionnaire
+# du site (coprofirst#3367) sont résorbées par les tables 1.21.0 (#497).
 _TITRE = ("le titre d'une affaire ou d'une contribution reste « Title » (#492) ; la clé « Titre » du site "
           "est celui d'une affiche (« Heading »)")
 #: Nom de ressource → raison : la traduction diffère de celle du site, voulue.
 DIVERGENCES: dict[str, str] = {
-    "admin_telemetrie_aucun_gestionnaire": _GESTIONNAIRE,
-    "admin_telemetrie_sans_gestionnaire": _GESTIONNAIRE,
     "communaute_titre": _TITRE,
     "nouvelle_champ_titre": _TITRE,
-    "espacecs_annonces_aucune": _HALL,
-    "espacecs_annonces_supprimee": _HALL,
     "residence_nature_ag": "l'abrégé d'une gouttière (« MEETING », la forme courte du glossaire en capitales) : "
                            "le catalogue traduit « AG » en entier (« General meeting »), qui n'y tient pas ; "
                            "RubriqueDocuments.svelte ne passe pas son abrégé par la traduction",

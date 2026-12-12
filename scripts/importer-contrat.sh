@@ -32,9 +32,10 @@ for licence in "${LICENCES[@]}"; do
 done
 # Les pièces qu'une ÉTIQUETTE de contrat/plancher.env fait venir d'une release plus récente que le
 # plancher, quand elles ne touchent pas l'API (le plancher ne peut pas suivre) : `pièce:VARIABLE`.
-# Le glossaire (#481) ; les tables du site (#483 : la règle de rendu d'un avis, tables 1.16.0).
-# Une étiquette que le plancher atteint est refusée : à la montée, on vide la ligne.
-ETIQUETTES=(glossaire.json:GLOSSAIRE tables-clients.json:TABLES)
+# Le glossaire (#481) ; les tables du site (#483 : la règle de rendu d'un avis, tables 1.16.0) ; les
+# constantes (#497 : cheminsDuManuel). Une étiquette que le plancher atteint est refusée : à la
+# montée, on vide la ligne.
+ETIQUETTES=(glossaire.json:GLOSSAIRE tables-clients.json:TABLES constantes-clients.json:CONSTANTES)
 for couple in "${ETIQUETTES[@]}"; do
   nom=${couple#*:}; etiquette=${!nom:-}
   [ -n "$etiquette" ] || continue
@@ -62,6 +63,14 @@ for piece in "${PIECES[@]}"; do
   gh release download "$(release_de "$piece")" -R "$DEPOT" -p "$piece" -D "$TMP" 2>/dev/null \
     || { echo "❓ INCONNU : $piece de $DEPOT $(release_de "$piece") illisible (gh auth status ?)" >&2; exit 2; }
 done
+# Les constantes d'une étiquette (#497) n'AJOUTENT rien qu'à celles du plancher : une constante du
+# plancher changée ou retirée serait appliquée par l'app à une installation qui sert l'ancienne.
+if [ "$(release_de constantes-clients.json)" != "$PLANCHER" ]; then
+  mkdir -p "$TMP/plancher"
+  gh release download "$PLANCHER" -R "$DEPOT" -p constantes-clients.json -D "$TMP/plancher" 2>/dev/null \
+    || { echo "❓ INCONNU : constantes-clients.json de $DEPOT $PLANCHER illisible" >&2; exit 2; }
+  python3 -I scripts/constantes_ajoutees.py "$TMP/plancher/constantes-clients.json" "$TMP/constantes-clients.json" || exit $?
+fi
 # Au-dessus du plancher (#282) : la seule pièce `openapi.json` de AU_DESSUS, à part.
 if [ -n "${AU_DESSUS:-}" ]; then
   [[ "$AU_DESSUS" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "❓ INCONNU : AU_DESSUS illisible (contrat/plancher.env)" >&2; exit 2; }

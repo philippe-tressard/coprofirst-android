@@ -441,6 +441,10 @@ python3 -I scripts/signaler_ci.py --autotest >/dev/null \
 python3 -I scripts/arreter_emulateur.py --autotest >/dev/null \
   || echec "arreter_emulateur.py : autotest en échec (python3 -I scripts/arreter_emulateur.py --autotest)"
 
+# L'étiquette CONSTANTES (#497) n'ajoute rien qu'au plancher : le juge que l'importeur joue se prouve.
+python3 -I scripts/constantes_ajoutees.py --autotest >/dev/null \
+  || echec "constantes_ajoutees.py : autotest en échec (python3 -I scripts/constantes_ajoutees.py --autotest)"
+
 # Le contrôle avant soumission (#4) se prouve : il départage un vert, un rouge et un INCONNU.
 python3 -I scripts/controle_avant_soumission.py --autotest >/dev/null \
   || echec "controle_avant_soumission.py : autotest en échec"
