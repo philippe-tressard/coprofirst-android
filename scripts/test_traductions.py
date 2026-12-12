@@ -61,8 +61,6 @@ IDENTIQUES: dict[str, str] = {
     "affaire_messages": "le mot est le même en anglais",
     "communaute_archives": "le mot est le même en anglais",
     "communaute_description": "le mot est le même en anglais",
-    "espacecs_annonces_archives": "le mot est le même en anglais",
-    "espacecs_annonces_format": "le mot est le même en anglais",
     "espacecs_annonces_message": "le mot est le même en anglais",
     "espacecs_annuaire_email": "le mot est le même en anglais",
     "espacecs_badges_type": "le mot est le même en anglais",
@@ -124,8 +122,9 @@ RETIREES_HORS_NOTION: dict[str, str] = {}
 #: casse ignorée ; la forme anglaise imposée, mots entiers). « Gestionnaire du site » (coprofirst#3358), le
 #: signalement de la modération, la panne et l'objet remis au locataire (coprofirst#3362). Le
 #: titre (« Heading » d'une consigne ou d'une affiche, « Title » d'une affaire) ne se lit pas au
-#: français : `HOMONYMES_ADMIS` le tient. À retirer quand le glossaire les porte (coprofirst#3368).
+#: français : `HOMONYMES_ADMIS` le tient.
 NOTIONS: dict[str, tuple[str, str]] = {
+    # À retirer quand le glossaire les porte (coprofirst#3368).
     "gestionnaire_du_site": (r"gestionnaire du site", "website administrator"),
     "signalement": (r"signal(?:er|ez|ements?)", "issue"),
     "panne": (r"pannes?", "fault"),
@@ -158,15 +157,16 @@ HORS_NOTION: dict[tuple[str, str], str] = {
 HOMONYMES_ADMIS: dict[str, str] = {
     "All": "synonymes (« Tous », « Toutes »), comme le serveur",
     "All types": "synonymes (« Tous types », « Toutes les natures »)",
+    "Archive": "le nom et le verbe d'un même geste (« Archives », « Archiver »), comme le serveur",
     "Approved": "synonymes (« Approuvée », « Validée »), comme le serveur",
     "Block": "forme courte (« Bât. », « Bâtiment »), comme le serveur",
     "Block %1$s": "forme courte (« Bât. %1$s », « Bâtiment %1$s »), comme le serveur",
     "Email address": "synonymes (« Adresse électronique », « Adresse e-mail »)",
     "Follow-up": "forme courte (« Suite », « La suite »), comme le serveur",
     "It is loading.": "accord (« Il se charge », « Elle se charge ») : l'anglais n'a pas de genre",
+    "No rules added.": "synonymes (« Aucun règlement ajouté. », « Aucune règle ajoutée. »), comme le serveur",
     "Title": "la civilité et le titre d'une affaire ou d'une contribution, que #492 garde « title » "
              "(coprofirst#3362, hors périmètre) ; le titre d'une affiche de hall dit « Heading »",
-    "Unit": "synonymes (« Lot », « Loti »), comme le serveur (« Units »)",
 }
 
 

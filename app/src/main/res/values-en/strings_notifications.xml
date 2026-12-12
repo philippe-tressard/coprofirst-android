@@ -13,7 +13,7 @@ La traduction anglaise de values/strings_notifications.xml (#470) : mêmes noms,
     <string name="notifications_non_lue">Unread</string>
     <string name="notifications_urgent">Urgent</string>
     <string name="notifications_vide">No notifications</string>
-    <string name="notifications_vide_detail">You are up to date!</string>
+    <string name="notifications_vide_detail">You’re all caught up!</string>
     <string name="notifications_confirmer_titre">Delete permanently</string>
     <string name="notifications_irreversible">This action cannot be undone.</string>
     <string name="notifications_annuler">Cancel</string>

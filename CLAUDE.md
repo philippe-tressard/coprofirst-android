@@ -20,7 +20,9 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-andro
   glossaire du serveur (`contrat/glossaire.json` : terme, forme courte admise, traductions retirées
   refusées partout), aux notions qu'il a tranchées hors du glossaire (`NOTIONS`, #492) et sans
   homonyme — un anglais par notion, comme `lint:catalogue` (`HOMONYMES_ADMIS`, #491) — par
-  `scripts/test_traductions.py` ; aucun texte
+  `scripts/test_traductions.py` — et, pour la même source française, dit ce que dit le site
+  (`catalogueAnglais` des tables, sauf `DIVERGENCES` déclarées : `scripts/test_traductions_site.py`,
+  #489) ; aucun texte
   affiché n'est écrit dans le Kotlin (`scripts/test_litteraux.py`). La langue appliquée est le
   choix du compte (Profil › Langue), sinon celle de l'appareil (`LangueAppliquee`, comme l'iOS) ;
   les tests d'interface tournent en français (`ExecuteurEnFrancais`).
