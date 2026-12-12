@@ -80,7 +80,7 @@ def index(catalogue: dict[str, str]) -> dict[str, set[str]]:
 def fautes(simples: list[tuple[str, str, str, str]], catalogue: dict[str, str], divergences: dict[str, str]) -> tuple[int, list[str]]:
     """`simples` : `(lieu, nom, français, anglais)`. → (textes confrontés au site, fautes). PURE."""
     idx = index(catalogue)
-    sortie, servies, confrontes = [], set(), 0
+    sortie, servies, alignees, confrontes = [], set(), set(), 0
     for lieu, nom, fr, en in simples:
         admises = idx.get(forme(fr))
         if admises is None:
@@ -88,6 +88,7 @@ def fautes(simples: list[tuple[str, str, str, str]], catalogue: dict[str, str], 
         confrontes += 1
         if forme(en) in admises:
             if nom in divergences:
+                alignees.add(nom)
                 sortie.append(f"DIVERGENCES : « {nom} » dit désormais ce que dit le site — retirer la déclaration")
             continue
         if nom in divergences:
@@ -97,7 +98,7 @@ def fautes(simples: list[tuple[str, str, str, str]], catalogue: dict[str, str], 
         sortie.append(f"{lieu} : « {nom} » → « {en} » : le site dit « {attendu} » (catalogueAnglais) — "
                       "aligner, ou déclarer la divergence dans DIVERGENCES avec sa raison")
     sortie += [f"DIVERGENCES : « {n} » ne sert plus" for n in divergences
-               if n not in servies and not any(f"« {n} » dit désormais" in s for s in sortie)]
+               if n not in servies and n not in alignees]
     return confrontes, sortie
 
 
