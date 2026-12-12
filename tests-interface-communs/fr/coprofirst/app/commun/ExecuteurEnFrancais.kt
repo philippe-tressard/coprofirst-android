@@ -30,6 +30,7 @@ class ExecuteurEnFrancais : AndroidJUnitRunner() {
      * le bloquait — la langue ne changeait jamais, et l'instrumentation tombait (#476).
      */
     override fun onStart() {
+        error("ESSAI JETABLE #477 : instrumentation tombée exprès, à retirer avant fusion")
         check(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             "ExecuteurEnFrancais : Android 13 (API 33) au moins, pour poser la langue de l'app"
         }
