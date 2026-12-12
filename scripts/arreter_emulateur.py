@@ -14,7 +14,13 @@ première ligne en échec : une seconde ligne ne serait pas jouée sur des tests
 
     script: python3 -I scripts/arreter_emulateur.py -- ./gradlew … :app:connectedDebugAndroidTest
 
-Il joue la commande, garde son code, puis arrête lui-même l'émulateur : `adb emu kill` borné
+Il joue la commande, garde son code, JUGE les rapports des tests (#477), puis arrête lui-même
+l'émulateur. Le juge (`bilan_tests_interface.juger`) lit les rapports JUnit de chaque tâche
+`:<module>:connected…AndroidTest` de la commande (`<module>/build/outputs/androidTest-results/
+connected/`), écrits depuis le début de la commande : le code de Gradle ne fait pas foi — sur la
+PR #476, une instrumentation tombée avant le premier test rendait 0. Aucun test joué, une
+instrumentation tombée ou un test en échec : 1 ; aucune tâche reconnue, aucun rapport frais ou
+un XML illisible : INCONNU (2), jamais 0. L'arrêt de l'émulateur se joue dans tous les cas : `adb emu kill` borné
 (`BORNE_ADB`), une attente bornée de la fin de ses processus (`MOTIFS`, `DELAI`), puis SIGTERM,
 puis SIGKILL après `GRACE`, et le serveur adb en dernier. En tout, moins d'une minute. Quand
 l'action envoie ensuite son propre `adb emu kill`, il n'y a plus d'émulateur : adb répond
@@ -28,9 +34,10 @@ Non couvert : un échec AVANT le script (démarrage trop long) ; l'action arrêt
 l'émulateur elle-même, sans délai, et le `timeout-minutes` du job reste la borne.
 
 Usage : arreter_emulateur.py [--motifs a,b] [--delai S] -- COMMANDE…
-        arreter_emulateur.py --autotest   (un arrêt qui pend, simulé, coupé en temps borné)
-Sortie : celle de la commande ; si un processus survit au SIGKILL, ou si l'arrêt ne se vérifie
-pas, au moins 1 — jamais un vert sur un arrêt non prouvé.
+        arreter_emulateur.py --autotest   (un arrêt qui pend, simulé, coupé en temps borné ;
+                                           le juge des rapports branché)
+Sortie : celle de la commande, sinon celle du juge ; si un processus survit au SIGKILL, ou si
+l'arrêt ne se vérifie pas, au moins 1 — jamais un vert sur un arrêt ou des tests non prouvés.
 """
 
 from __future__ import annotations
@@ -38,16 +45,43 @@ from __future__ import annotations
 import contextlib
 import io
 import os
+import pathlib
+import re
 import select
 import shlex
 import signal
 import subprocess
 import sys
+import tempfile
 import time
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # `python3 -I` ne l'y met pas
+import bilan_tests_interface as rapports  # noqa: E402
 
 MOTIFS = ("qemu-system", "netsimd", "crashpad_handler", "emulator/emulator ")
 SERIE = "emulator-5554"  # le port par défaut de l'action (`emulator-port`)
 DELAI, GRACE, BORNE_ADB = 20, 5, 10
+# Une tâche d'instrumentation de Gradle, et le dossier où elle écrit ses rapports JUnit.
+TACHE = re.compile(r"^:([\w-]+):connected\w*AndroidTest$")
+RAPPORTS = "{module}/build/outputs/androidTest-results/connected"
+
+
+def juger_tests(commande: list[str], depuis: float) -> int:
+    """Le verdict des rapports écrits par la commande (#477) : OK, REFUS ou INCONNU."""
+    modules = [m.group(1) for m in map(TACHE.match, commande) if m]
+    if not modules:
+        print("::error::tests d'interface INCONNUS : aucune tâche :<module>:connected…AndroidTest dans la commande (#477)")
+        return rapports.INCONNU
+    pire = rapports.OK
+    for module in modules:
+        verdict, motifs = rapports.juger(pathlib.Path(RAPPORTS.format(module=module)), depuis)
+        if verdict == rapports.OK:
+            print(f"tests d'interface de {module} : {motifs[0]}")
+        else:
+            etat = "REFUSÉS" if verdict == rapports.REFUS else "INCONNUS"
+            print("\n".join(f"::error::tests d'interface de {module} {etat} : {m}" for m in motifs))
+        pire = rapports.REFUS if rapports.REFUS in (pire, verdict) else max(pire, verdict)
+    return pire
 
 
 def vivants(motifs) -> dict[int, str]:
@@ -117,11 +151,14 @@ def principal(argv: list[str]) -> int:
         else:
             print(f"option inconnue : {nom}", file=sys.stderr)
             return 2
+    debut_commande = time.time() - 2  # la granularité de l'horodatage des fichiers
     try:
         code = subprocess.call(commande)
     except OSError as e:
         print(f"commande introuvable : {e}")
         code = 127
+    verdict = juger_tests(commande, debut_commande)  # rouge ou vert : le diagnostic au journal
+    code = code or verdict
     if motifs is None and os.environ.get("GITHUB_ACTIONS") != "true":
         print("arrêt de l'émulateur non joué hors CI : un émulateur du poste peut être celui d'une autre session")
         return code
@@ -181,11 +218,32 @@ def autotest() -> int:
         cas(f"{nom} : coupé en moins de 60 s", time.monotonic() - debut < 60, True)
         cas(f"{nom} : la sortie est libérée", sortie_liberee(parent, 5), True)
     # Le code de la commande traverse l'arrêt ; une commande absente vaut 127.
+    tache = ":app:connectedDebugAndroidTest"
     cas("le code de la commande est rendu", principal(["--motifs", f"{base}-x", "--delai", "0", "--",
-                                                       sys.executable, "-c", "raise SystemExit(3)"]), 3)
+                                                       sys.executable, "-c", "raise SystemExit(3)", tache]), 3)
     cas("commande introuvable : 127", principal(["--motifs", f"{base}-x", "--delai", "0", "--", f"{base}-absente"]), 127)
     with contextlib.redirect_stderr(io.StringIO()):
         cas("sans commande : usage", principal(["--motifs", "x"]), 2)
+    # #477 : le juge des rapports est branché — la commande rend 0, son rapport décide.
+    vert = '<testsuites><testsuite><testcase classname="a.T" name="t"/></testsuite></testsuites>'
+    tombe = ('<testsuites><testsuite><testcase name="testRunFailed" classname="android-test"><failure>'
+             'Test run failed to complete. Instrumentation run failed due to Process crashed.</failure>'
+             '</testcase></testsuite></testsuites>')
+    with tempfile.TemporaryDirectory() as d, contextlib.chdir(d):
+        dossier = pathlib.Path(RAPPORTS.format(module="app")) / "debug"
+        ecrire = "import pathlib,sys; d=pathlib.Path(sys.argv[1]); d.mkdir(parents=True, exist_ok=True); (d/'TEST-x.xml').write_text(sys.argv[2])"
+        for nom, contenu, commande, attendu in (
+            ("rapport vert : 0", vert, [tache], 0),
+            ("instrumentation tombée (#476) : 1", tombe, [tache], 1),
+            ("aucun rapport écrit : INCONNU", None, [tache], 2),
+            ("aucune tâche reconnue : INCONNU", vert, [":app:assembleDebug"], 2),
+        ):
+            for vieux in dossier.glob("*.xml"):
+                vieux.unlink()
+            ecriture = [sys.executable, "-c", ecrire, str(dossier), contenu] if contenu else ["true"]
+            with contextlib.redirect_stdout(io.StringIO()):
+                obtenu = principal(["--motifs", f"{base}-x", "--delai", "0", "--", *ecriture, *commande])
+            cas(nom, obtenu, attendu)
     print("✅ arreter_emulateur : autotest" if not rates else f"❌ arreter_emulateur : {len(rates)} cas en échec")
     return 0 if not rates else 1
 

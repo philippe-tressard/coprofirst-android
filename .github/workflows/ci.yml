@@ -7,7 +7,8 @@
 # Aucune signature ni secret Google en CI : l'app se signe au poste.
 # Chaque job finit par l'ALERTE (#345) : un rouge de main ouvre ou complète « CI rouge : CI »
 # (scripts/signaler_ci.py) ; une PR, jamais — la garde du pas l'exclut, le script aussi.
-# Chaque émulateur s'arrête en temps borné, kill forcé en repli (#315, scripts/arreter_emulateur.py).
+# Chaque émulateur s'arrête en temps borné, kill forcé en repli (#315, scripts/arreter_emulateur.py),
+# qui juge d'abord les rapports des tests : Gradle rendait 0 sur une instrumentation tombée (#477).
 # scripts/verifier_ci.py refuse un job sans l'un ou l'autre.
 name: CI
 on:

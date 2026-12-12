@@ -35,7 +35,9 @@ ne protège que les jobs qui l'appellent, et que l'image qu'on lui nomme. Ce jug
   suivre, après `&&`), avec son `GH_TOKEN` ; le workflow déclare `issues: write`. Sans ce
   contrôle, le prochain job naîtrait muet ;
 - un émulateur dont le script ne passe pas par `ARRET` (#315) : l'action attend la fin de
-  l'émulateur sans délai, un arrêt qui pend tenait le job jusqu'à son `timeout-minutes`.
+  l'émulateur sans délai, un arrêt qui pend tenait le job jusqu'à son `timeout-minutes` ;
+  ou dont le script ne nomme aucune tâche `:<module>:connected…AndroidTest` (`TACHE_TESTS`) :
+  `ARRET` en juge les rapports (#477), une instrumentation tombée rendait Gradle vert.
 
 Sortie : 0 conforme, 1 refus, 2 INCONNU. `--autotest` prouve que le juge départage.
 """
@@ -59,6 +61,8 @@ SIGNALER = "python3 -I scripts/signaler_ci.py --signaler"
 GARDE_ALERTE = "(failure() || cancelled()) && github.event_name != 'pull_request'"
 # Le script de chaque émulateur : la commande, puis l'arrêt borné de l'émulateur (#315).
 ARRET = "python3 -I scripts/arreter_emulateur.py --"
+# La tâche dont `ARRET` juge les rapports (#477) — la même écriture que son `TACHE`.
+TACHE_TESTS = re.compile(r"(?:^|\s):[\w-]+:connected\w*AndroidTest(?:\s|$)")
 PIPELINE = "scripts/pipeline.sh"
 DEPENDABOT = ".github/dependabot.yml"
 # Une action prise dans un sous-dossier d'un dépôt : `uses: <dépôt>/<chemin>@<référence>`.
@@ -129,6 +133,9 @@ def juger_workflow(chemin: str, texte: str) -> list[str]:
         script = re.search(r"^\s+script: (.+?)\s*$", emulateur, re.M)
         if not script or not script.group(1).startswith(ARRET + " "):
             fautes.append(f"{chemin} : job « {nom} » : le script de l'émulateur ne passe pas par « {ARRET} » (arrêt borné, #315)")
+        elif not TACHE_TESTS.search(script.group(1)):
+            fautes.append(f"{chemin} : job « {nom} » : le script de l'émulateur ne nomme aucune tâche :<module>:connected…AndroidTest"
+                          " — le juge des rapports n'aurait rien à lire (#477)")
         for parametre, variable in IMAGE.items():
             m = re.search(rf"^\s+{parametre}: (.+?)\s*$", emulateur, re.M)
             if not m or m.group(1) != "${{ env.%s }}" % variable:
@@ -310,6 +317,8 @@ def autotest() -> bool:
         # #315 : un émulateur dont le script ne passe pas par l'arrêt borné.
         "émulateur sans arrêt borné": BON.replace("script: python3 -I scripts/arreter_emulateur.py -- ./gradlew",
                                                   "script: ./gradlew"),
+        # #477 : un script dont le juge des rapports ne trouverait pas la tâche.
+        "émulateur sans tâche de tests": BON.replace(":app:connectedDebugAndroidTest", ":app:installDebug"),
     }
     pipelines_fautifs = {
         "tâche du Build absente": PIPELINE_BON.replace(":app:assembleDebug :", ":"),
@@ -383,7 +392,7 @@ def main() -> int:
         print(f"❌ {faute}")
     if fautes:
         return 1
-    print("✅ CI : chaque job Gradle passe par la préparation commune, chaque émulateur par son image et son arrêt borné ;"
+    print("✅ CI : chaque job Gradle passe par la préparation commune, chaque émulateur par son image, son arrêt borné et le juge de ses rapports ;"
           " chaque job finit par l'alerte ; le poste rejoue Dépôt et Build")
     return 0
 

@@ -73,6 +73,8 @@ fi
 awk '/INSTRUMENTATION_STATUS: class=/{c=$0} /INSTRUMENTATION_STATUS: test=/{t=$0} /INSTRUMENTATION_STATUS: stack=/{sub(/.*class=/,"",c); sub(/.*test=/,"",t); print "✗ " c "." t; print "  " $0}' <<< "$RESULTAT" | sed 's/INSTRUMENTATION_STATUS: stack=//'
 grep -E 'FAILURES|^OK \(|Tests run' <<< "$RESULTAT"
 echo "Résultat entier : app/build/outputs/tests-interface-resultat.txt"
+# « OK (0 tests) » : rien n'a été joué (un filtre qui ne trouve rien), ce n'est pas un vert (#477).
+if grep -q '^OK (0 tests)' <<< "$RESULTAT"; then echo "❌ aucun test joué" >&2; exit 1; fi
 if grep -q '^OK (' <<< "$RESULTAT"; then exit 0; fi
 if grep -q 'FAILURES' <<< "$RESULTAT"; then exit 1; fi
 echo "❓ INCONNU : aucun résultat lu (instrumentation interrompue ?)" >&2
