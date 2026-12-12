@@ -7,7 +7,7 @@ La traduction anglaise de values/strings_affaires.xml (#470) : mêmes noms, mêm
 -->
 <resources>
     <string name="affaires_rechercher">Search cases</string>
-    <string name="affaires_suivi">Tracking</string>
+    <string name="affaires_suivi">Follow-up</string>
     <string name="affaires_toutes">All</string>
     <string name="affaires_filtrer">Filter</string>
     <string name="affaires_aucun_filtre">No filter</string>
@@ -17,10 +17,10 @@ La traduction anglaise de values/strings_affaires.xml (#470) : mêmes noms, mêm
     </plurals>
     <string name="affaires_nature">Type</string>
     <string name="affaires_toutes_natures">All types</string>
-    <string name="affaires_me_concerne">Relevant to me</string>
+    <string name="affaires_me_concerne">What concerns me</string>
     <string name="affaires_inclure_archives">Include archives (%1$s)</string>
     <string name="affaires_erreur_liste">Unable to display cases</string>
-    <string name="affaires_aucune_trouvee">No cases found</string>
+    <string name="affaires_aucune_trouvee">No case found</string>
     <string name="affaires_aucune_trouvee_aide">Try another word, or include the Archives.</string>
     <string name="affaires_aucune">No cases</string>
     <string name="affaires_aucune_aide">Report an issue or ask the co-owners\' council a question.</string>
@@ -60,14 +60,14 @@ La traduction anglaise de values/strings_affaires.xml (#470) : mêmes noms, mêm
     <string name="archives_deplier">Expands the year</string>
     <string name="archives_replier">Collapses the year</string>
     <string name="affaire_titre">Case</string>
-    <string name="affaire_actualite">News item</string>
+    <string name="affaire_actualite">News</string>
     <string name="affaire_affaire">Case</string>
     <string name="affaire_archivee">Archived</string>
     <string name="affaire_messages">Messages</string>
     <string name="affaire_vous">You</string>
     <string name="affaire_interne">internal</string>
     <string name="affaires_fil_demande">The request</string>
-    <string name="affaires_fil_suite">Follow-up</string>
+    <string name="affaires_fil_suite">The follow-up</string>
     <string name="affaires_fil_comptes_rendus">Minutes</string>
     <string name="affaires_fil_synthese">The summary</string>
     <string name="affaires_fil_aucune_suite">No follow-up yet.</string>
@@ -122,7 +122,7 @@ La traduction anglaise de values/strings_affaires.xml (#470) : mêmes noms, mêm
     <string name="nouvelle_reserve_au_site">So are the equipment, the date, the technician, the recipients and linked cases.</string>
     <string name="nouvelle_conseil_au_site">The co-owners\' council sets the equipment, the date, the technician and the recipients.</string>
     <string name="geste_partage">Share</string>
-    <string name="geste_lien">Copy link</string>
+    <string name="geste_lien">Copy the link</string>
     <string name="geste_partager">Share…</string>
     <string name="geste_repondre">Reply</string>
     <string name="geste_suite">Add a follow-up</string>
@@ -142,7 +142,7 @@ La traduction anglaise de values/strings_affaires.xml (#470) : mêmes noms, mêm
     <string name="partage_agenda_absent">No calendar app on this device.</string>
     <string name="repondre_votre_reponse">Your reply</string>
     <string name="suite_titre">Follow-up</string>
-    <string name="suite_suivi">Tracking</string>
+    <string name="suite_suivi">Follow-up</string>
     <string name="suite_changera">The case will change status.</string>
     <string name="suite_garder">Keep the status: a comment only.</string>
     <string name="suite_commentaire">Comment</string>
@@ -165,7 +165,7 @@ La traduction anglaise de values/strings_affaires.xml (#470) : mêmes noms, mêm
     <string name="message_gestes">Actions on my message</string>
     <string name="message_modifier">Edit my message</string>
     <string name="message_supprimer">Delete my message</string>
-    <string name="message_question">Delete this message? It is also removed from the History.</string>
+    <string name="message_question">Delete this message? It also disappears from the History.</string>
     <string name="message_confirmer">Delete</string>
     <string name="message_corrige">Message edited</string>
     <string name="message_supprime">Message deleted</string>

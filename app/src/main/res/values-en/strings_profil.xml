@@ -25,7 +25,7 @@ La traduction anglaise de values/strings_profil.xml (#470) : mêmes noms, même 
     <string name="profil_fonction">Job title</string>
     <string name="profil_modifier_informations">Edit my information</string>
     <string name="profil_prenom">First name</string>
-    <string name="profil_nom">Surname</string>
+    <string name="profil_nom">Name</string>
     <string name="profil_email">Email address</string>
     <string name="profil_mot_de_passe_actuel">Current password</string>
     <string name="profil_changement_adresse">A confirmation link will be sent to the new address and a notice to the current one, which remains your account’s address — sign-in included — until you click the link.</string>
@@ -34,11 +34,11 @@ La traduction anglaise de values/strings_profil.xml (#470) : mêmes noms, même 
     <string name="profil_exemple_fonction">e.g. Manager, Letting agent…</string>
     <string name="profil_lien_envoye">A confirmation link has been sent to %1$s. Your current address remains the account’s address until you click it.</string>
     <string name="profil_mis_a_jour">Profile updated</string>
-    <string name="profil_preferences">What I display</string>
-    <string name="profil_preferences_restreindre">Only display content from my block or blocks</string>
-    <string name="profil_preferences_restreindre_note">Unticked, you see news from the whole co-owned building, except items marked confidential; ticked, you only see news from your block.</string>
-    <string name="profil_preferences_mon">From my block or blocks</string>
-    <string name="profil_preferences_autres">From other blocks</string>
+    <string name="profil_preferences">What I see</string>
+    <string name="profil_preferences_restreindre">Only show content from my block(s)</string>
+    <string name="profil_preferences_restreindre_note">Unticked, you see the news of the whole co-owned building, except news marked confidential; ticked, you only see news from your block.</string>
+    <string name="profil_preferences_mon">From my block(s)</string>
+    <string name="profil_preferences_autres">From the other blocks</string>
     <string name="profil_preferences_par_defaut">default setting</string>
     <string name="profil_preferences_toujours">Anything concerning your account — approval, role, request handled — always reaches you.</string>
     <string name="profil_preferences_heritees">Settings marked “default” have never been changed: save to make them your choice.</string>
@@ -72,7 +72,7 @@ La traduction anglaise de values/strings_profil.xml (#470) : mêmes noms, même 
     <string name="profil_choisir_mot_de_passe">Choose this password</string>
     <string name="profil_temporaire_relecture_echouee">Your password has been changed. The residence could not be reloaded: pull down to open it.</string>
     <string name="profil_titre_demande_modification">Change request</string>
-    <string name="profil_demande_en_attente">Request pending</string>
+    <string name="profil_demande_en_attente">Pending request</string>
     <string name="profil_nouveau_profil">New user profile</string>
     <string name="profil_inchange">Unchanged</string>
     <string name="profil_inchange_tirets">— Unchanged —</string>
@@ -81,7 +81,7 @@ La traduction anglaise de values/strings_profil.xml (#470) : mêmes noms, même 
     <string name="profil_motif">Reason / justification</string>
     <string name="profil_motif_exemple">Explain briefly…</string>
     <string name="profil_envoyer_demande">Send the request</string>
-    <string name="profil_validation_cs">Changes to the user profile and block are subject to approval by the co-owners\' council.</string>
+    <string name="profil_validation_cs">Changes to the user profile and block must be approved by the co-owners\' council.</string>
     <string name="profil_demande_envoyee_cs">Request sent to the co-owners\' council</string>
     <string name="profil_historique">Request history (%1$d)</string>
     <string name="profil_etat_en_attente">Pending</string>
@@ -93,8 +93,8 @@ La traduction anglaise de values/strings_profil.xml (#470) : mêmes noms, même 
     <string name="profil_droits_texte">In accordance with the GDPR, you can exercise your rights of access, rectification, portability and erasure by contacting the data controller at the address given in the privacy policy.</string>
     <string name="profil_politique">Privacy policy</string>
     <string name="profil_refuser_statistiques">Refuse the collection of browsing statistics</string>
-    <string name="profil_statistiques_desactivees">Statistics collection disabled.</string>
-    <string name="profil_statistiques_reactivees">Statistics collection re-enabled.</string>
+    <string name="profil_statistiques_desactivees">Statistics collection turned off.</string>
+    <string name="profil_statistiques_reactivees">Statistics collection turned back on.</string>
     <string name="profil_exporter">Export my browsing data</string>
     <string name="profil_partager_export">Share the export</string>
     <string name="profil_export_pret">Export ready.</string>
@@ -118,6 +118,6 @@ La traduction anglaise de values/strings_profil.xml (#470) : mêmes noms, même 
     <string name="profil_confirmer_demande">Confirm the request</string>
     <string name="profil_mot_de_passe_confirmer">Your password, to confirm</string>
     <string name="profil_motif_facultatif">Reason (optional)</string>
-    <string name="profil_demande_suppression_envoyee">Deletion request sent. An acknowledgement of receipt is being sent to you.</string>
+    <string name="profil_demande_suppression_envoyee">Deletion request sent. An acknowledgement of receipt is on its way to you.</string>
     <string name="profil_demande_retiree">Deletion request withdrawn: your account is kept.</string>
 </resources>

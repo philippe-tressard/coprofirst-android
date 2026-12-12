@@ -8,7 +8,7 @@ La traduction anglaise de values/strings_squelettes.xml (#470) : mÃªmes noms, mÃ
 <resources>
     <!-- Les mots communs Ã  plusieurs squelettes. -->
     <string name="squelette_prenom">First name</string>
-    <string name="squelette_nom">Surname</string>
+    <string name="squelette_nom">Name</string>
     <string name="squelette_prenom_nom">First name Surname</string>
     <string name="squelette_prenom_nom_affiche">First name SURNAME</string>
     <string name="squelette_conseil_syndical">The co-owners\' council</string>
@@ -49,7 +49,7 @@ La traduction anglaise de values/strings_squelettes.xml (#470) : mÃªmes noms, mÃ
     <string name="squelette_prestataire_titre">A residence contractor</string>
     <string name="squelette_prestataire_maintenance">Maintenance</string>
     <string name="squelette_prestataire_ascenseurs">Lifts</string>
-    <string name="squelette_cabinet">Managing agent firm</string>
+    <string name="squelette_cabinet">Firm</string>
     <string name="squelette_faq_categorie">A category</string>
     <string name="squelette_faq_question">A frequently asked question in the residence</string>
 

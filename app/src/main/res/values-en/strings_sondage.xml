@@ -16,14 +16,14 @@ La traduction anglaise de values/strings_sondage.xml (#470) : mêmes noms, même
         <item quantity="other">%1$s votes</item>
     </plurals>
     <string name="sondage_choisir">Select an option</string>
-    <string name="sondage_preciser">Specify your answer</string>
+    <string name="sondage_preciser">Give details of your answer</string>
     <string name="sondage_preciser_invite">Describe your answer…</string>
-    <string name="sondage_preciser_manque">Please specify your answer in the field provided</string>
+    <string name="sondage_preciser_manque">Please give details of your answer in the field provided</string>
     <string name="sondage_requis">required</string>
     <string name="sondage_option_a_preciser">This answer includes a details field</string>
     <string name="sondage_champ_precision">Details field</string>
     <string name="sondage_commentaire">Comment</string>
-    <string name="sondage_commentaire_invite">Share your view…</string>
+    <string name="sondage_commentaire_invite">Share your point of view…</string>
     <string name="sondage_charte">I undertake to remain respectful towards all members of the residence. Any disrespectful remark may lead to the comment being deleted and my account being suspended.</string>
     <string name="sondage_charte_manque">You must accept the respect charter</string>
     <string name="sondage_voter">Vote</string>
@@ -31,7 +31,7 @@ La traduction anglaise de values/strings_sondage.xml (#470) : mêmes noms, même
     <string name="sondage_vote_enregistre">Vote recorded</string>
     <string name="sondage_mon_vote">My vote ✓</string>
     <string name="sondage_resultats_provisoires">Provisional results: the poll is still open.</string>
-    <string name="sondage_resultats_masques">The results of this poll will only be visible once it has closed.</string>
+    <string name="sondage_resultats_masques">The results of this poll will only be visible once it is closed.</string>
     <string name="sondage_pourcentage">%1$s%%</string>
     <string name="sondage_commentaires">💬 Comments (%1$d)</string>
     <string name="sondage_commentaire_invite_fil">Your comment on this poll…</string>
