@@ -20,7 +20,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from generer_tables import TableInattendue, chaine  # noqa: E402
+from generer_tables import SELON, TableInattendue, chaine, libelles  # noqa: E402
 from generer_tables_mon_lot import texte, valeur  # noqa: E402
 
 PAQUET = "fr.coprofirst.app.fonctions.apropos"
@@ -40,8 +40,10 @@ def kotlin(tables: dict, source: str) -> str:
         raise TableInattendue(f"elementsPied : {', '.join(manque)} absent")
     l = [
         "// GÉNÉRÉ par scripts/generer_tables_apropos.py — NE PAS MODIFIER À LA MAIN.",
-        f"// Source : {source} (plateforme, elementsPied, clesPied).",
+        f"// Source : {source} (plateforme, elementsPied, clesPied, catalogueAnglais).",
         f"package {PAQUET}",
+        "",
+        SELON,
         "",
         "/** Un lien du pied de page : son libellé, et l'infobulle du site s'il en a une. */",
         "data class LienDuPied(val libelle: String, val aide: String)",
@@ -50,10 +52,12 @@ def kotlin(tables: dict, source: str) -> str:
         "object TextesDuPied {",
     ]
     l += [f"    const val {k} = {chaine(texte(plateforme, c, 'plateforme'))}" for c, k in PLATEFORME.items()]
+    libelle = libelles(tables)
     for code in LIENS:
         e = elements[code]
         aide = (e.get("lien") or {}).get("infobulle", "")
-        l.append(f"    val {code} = LienDuPied({chaine(texte(e, 'libelle', 'elementsPied'))}, {chaine(aide)})")
+        aide = libelle(aide, f"elementsPied.{code}") if aide else chaine("")
+        l.append(f"    val {code}: LienDuPied get() = LienDuPied({libelle(texte(e, 'libelle', 'elementsPied'), code)}, {aide})")
     l.append("")
     l.append("    /** Les clés de GET /config qui règlent la mention (`CLES_PIED`). */")
     l += [f"    const val cle{c[0].upper()}{c[1:]} = {chaine(texte(cles, c, 'clesPied'))}" for c in CLES]

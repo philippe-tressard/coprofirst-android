@@ -31,7 +31,7 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from generer_tables import TableInattendue, chaine, sans_picto  # noqa: E402
+from generer_tables import SELON, TableInattendue, chaine, libelles, sans_picto  # noqa: E402
 
 PAQUET = "fr.coprofirst.app.fonctions.affaires"
 
@@ -81,12 +81,14 @@ def modes(tables: dict) -> list[tuple[str, str]]:
 
 
 def kotlin(tables: dict, source: str) -> str:
+    libelle = libelles(tables)
     groupes = []
     for g in valeur(tables, "groupesSuivi"):
         statuts = g.get("statuts")
         if not isinstance(statuts, list) or not statuts:
             raise TableInattendue(f"groupesSuivi : statuts manquants ({g})")
-        groupes.append((texte(g, "value", "groupesSuivi"), sans_picto(texte(g, "label", "groupesSuivi")), statuts))
+        groupes.append((texte(g, "value", "groupesSuivi"), libelle(texte(g, "label", "groupesSuivi"), "groupesSuivi", sans_picto),
+                        statuts))
     teintes = [(texte(c, "id", "colonnesKanban"), jeton(texte(c, "color", "colonnesKanban")))
                for c in valeur(tables, "colonnesKanban")]
     vide, actualite = valeur(tables, "motColonneVide"), valeur(tables, "categorieActualite")
@@ -95,36 +97,37 @@ def kotlin(tables: dict, source: str) -> str:
     l = [
         "// GÉNÉRÉ par scripts/generer_tables_affaires.py — NE PAS MODIFIER À LA MAIN.",
         f"// Source : {source} (groupesSuivi, colonnesKanban, motColonneVide, categorieActualite,",
-        "// optionsTicket, optionsPublication, libellesModeSaisie).",
+        "// optionsTicket, optionsPublication, libellesModeSaisie, catalogueAnglais).",
         f"package {PAQUET}",
         "",
         "import androidx.compose.ui.graphics.Color",
         "import fr.coprofirst.app.charte.Couleurs",
+        SELON,
         "",
         "/** Ce que le site écrit des affaires et que le contrat ne sert pas. */",
         "object TablesAffaires {",
     ]
     l += ["    /** Des statuts que le filtre « Suivi » réunit sous une option (`GROUPES_SUIVI`). */",
-          "    val groupesDeSuivi: List<GroupeDeSuivi> = listOf("]
-    l += [f"        GroupeDeSuivi({chaine(c)}, {chaine(lib)}, setOf({', '.join(chaine(s) for s in st)}))," for c, lib, st in groupes]
+          "    val groupesDeSuivi: List<GroupeDeSuivi> get() = listOf("]
+    l += [f"        GroupeDeSuivi({chaine(c)}, {lib}, setOf({', '.join(chaine(s) for s in st)}))," for c, lib, st in groupes]
     l += ["    )", "",
           "    /** La teinte de chaque colonne du Kanban, par son code (`KANBAN_COLS`) : un jeton de la palette. */",
           "    val teintesKanban: Map<String, (Couleurs) -> Color> = mapOf("]
     l += [f"        {chaine(c)} to {{ it.{j} }}," for c, j in teintes]
     l += ["    )", "",
           "    /** Les options de mise en avant d'une affaire, dans l'ordre du site (`OPTIONS_TICKET`, `OPTIONS_PUBLICATION`). */",
-          "    val options: List<OptionAffaire> = listOf("]
-    l += [f"        OptionAffaire({chaine(c)}, {chaine(a)}, {chaine(e)}, {chaine(d)})," for c, a, e, d in options(tables)]
+          "    val options: List<OptionAffaire> get() = listOf("]
+    l += [f"        OptionAffaire({chaine(c)}, {libelle(a, c)}, {libelle(e, c)}, {libelle(d, c)})," for c, a, e, d in options(tables)]
     l += ["    )", "",
           "    /** Ce qu'une colonne vide affiche (`MOT_COLONNE_VIDE`). */",
-          f"    const val COLONNE_VIDE = {chaine(vide)}",
+          f"    val COLONNE_VIDE: String get() = {libelle(vide, 'motColonneVide')}",
           "",
           "    /** La catégorie d'une actualité (`CATEGORIE_ACTUALITE`). */",
           f"    const val CATEGORIE_ACTUALITE = {chaine(actualite)}",
           "",
           "    /** Le nom de chaque mode de saisie d'une affaire, par son code (`LIBELLE_MODE`, #229). */",
-          "    val libellesModeSaisie: Map<String, String> = mapOf("]
-    l += [f"        {chaine(c)} to {chaine(lib)}," for c, lib in modes(tables)]
+          "    val libellesModeSaisie: Map<String, String> get() = mapOf("]
+    l += [f"        {chaine(c)} to {libelle(lib, 'libellesModeSaisie')}," for c, lib in modes(tables)]
     l += ["    )", "}", ""]
     return "\n".join(l)
 

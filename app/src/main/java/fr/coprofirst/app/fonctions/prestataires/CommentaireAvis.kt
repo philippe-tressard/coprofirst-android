@@ -53,6 +53,18 @@ object CommentaireAvis {
         return composer(forts, faibles, rendu::getValue) + texte.drop(texte.substringBefore(AVANT_LIBRE).length)
     }
 
+    /**
+     * Le libellé d'une case à cocher (`{$t(motif)}` de `FormulaireNotation.svelte`, #474) : le motif
+     * traduit en anglais ; il s'enregistre en français, et la phrase générée qui le montre reste
+     * française, comme au site (elle se montre comme elle partira). Une table d'avant la règle
+     * (`rendu` vide) : le motif tel quel.
+     */
+    fun motifLu(
+        motif: String,
+        anglais: Boolean = LangueDeLInterface.anglais,
+        rendu: Map<String, String> = TablesNotations.renduAnglais,
+    ): String = if (anglais && rendu.isNotEmpty()) rendu.getValue(motif) else motif   // la table couvre chaque motif
+
     /** Le commentaire enregistré : la phrase, puis le texte libre. */
     fun complet(phrase: String, libre: String): String =
         listOf(phrase, libre.trim()).filter { it.isNotEmpty() }.joinToString(AVANT_LIBRE)

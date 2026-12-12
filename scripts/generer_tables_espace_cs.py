@@ -31,7 +31,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from generer_charte import propriete  # noqa: E402
-from generer_tables import TableInattendue, chaine, sans_picto  # noqa: E402
+from generer_tables import SELON, TableInattendue, chaine, libelles, sans_picto, teintes  # noqa: E402
 
 PAQUET = "fr.coprofirst.app.fonctions.espacecs"
 
@@ -64,6 +64,7 @@ def liste_de(tables: dict, nom: str) -> list:
 
 
 def verdicts(tables: dict) -> list[tuple[str, str, str]]:
+    libelle = libelles(tables)
     tons = table_de(tables, "teinteDuTon")
     sortie = []
     for code, v in table_de(tables, "verdictsReleve").items():
@@ -72,7 +73,7 @@ def verdicts(tables: dict) -> list[tuple[str, str, str]]:
         ton = texte(v.get("ton"), "verdictsReleve")
         if ton not in tons:
             raise TableInattendue(f"verdictsReleve : ton inconnu {ton}")
-        sortie.append((code, texte(v.get("libelle"), "verdictsReleve"), texte(tons[ton], "teinteDuTon")))
+        sortie.append((code, libelle(texte(v.get("libelle"), "verdictsReleve"), "verdictsReleve"), texte(tons[ton], "teinteDuTon")))
     return sortie
 
 
@@ -96,23 +97,24 @@ def tranches(tables: dict) -> list[tuple[str, list[str]]]:
 
 
 def kotlin(tables: dict, source: str) -> str:
-    formats = [(texte(f.get("val"), "formatsAffiche"), texte(f.get("label"), "formatsAffiche"))
+    # Les libellés affichés passent par `libelle` (#474) ; les civilités s'affichent telles que le serveur
+    # les enregistre, comme au site (« Mme »), et les teintes ne sont pas des textes.
+    libelle = libelles(tables)
+    formats = [(texte(f.get("val"), "formatsAffiche"), libelle(texte(f.get("label"), "formatsAffiche"), "formatsAffiche"))
                for f in liste_de(tables, "formatsAffiche")]
     civilites = [texte(c, "civilites") for c in liste_de(tables, "civilites")]
-    ages = [(c, texte(b, "teinteAge")) for c, b in table_de(tables, "teinteAge").items()]
-    modes = [(texte(m.get("valeur"), "modesSuivi"), texte(m.get("libelle"), "modesSuivi")) for m in liste_de(tables, "modesSuivi")]
-    visites = [(c, sans_picto(texte(v.get("libelle"), "etatsVisite")), texte(v.get("teinte"), "etatsVisite"))
+    ages = [(c, chaine(texte(b, "teinteAge"))) for c, b in table_de(tables, "teinteAge").items()]
+    modes = [(texte(m.get("valeur"), "modesSuivi"), libelle(texte(m.get("libelle"), "modesSuivi"), "modesSuivi"))
+             for m in liste_de(tables, "modesSuivi")]
+    visites = [(c, libelle(texte(v.get("libelle"), "etatsVisite"), "etatsVisite", sans_picto), texte(v.get("teinte"), "etatsVisite"))
                for c, v in table_de(tables, "etatsVisite").items()]
-    motifs = [(c, texte(m, "motifsEvolution")) for c, m in table_de(tables, "motifsEvolution").items()]
-    defaut = texte(valeur(tables, "motifEvolutionParDefaut"), "motifEvolutionParDefaut")
+    motifs = [(c, libelle(texte(m, "motifsEvolution"), "motifsEvolution")) for c, m in table_de(tables, "motifsEvolution").items()]
+    defaut = libelle(texte(valeur(tables, "motifEvolutionParDefaut"), "motifEvolutionParDefaut"), "motifEvolutionParDefaut")
 
-    def teintes(nom: str, entrees: list, doc: str) -> list[str]:
-        return [f"    /** {doc} */", f"    val {nom}: Map<String, LibelleTeinte> = mapOf("] + [
-            f"        {chaine(c)} to LibelleTeinte({chaine(l)}, {chaine(b)})," for c, l, b in entrees] + ["    )", ""]
-
-    def paires(nom: str, entrees: list, doc: str, genre: str = "List<Pair<String, String>> = listOf(") -> list[str]:
+    def paires(nom: str, entrees: list, doc: str, genre: str = "List<Pair<String, String>> get() = listOf(") -> list[str]:
+        """`entrees` : (code, expression Kotlin déjà écrite)."""
         return [f"    /** {doc} */", f"    val {nom}: {genre}"] + [
-            f"        {chaine(c)} to {chaine(l)}," for c, l in entrees] + ["    )", ""]
+            f"        {chaine(c)} to {l}," for c, l in entrees] + ["    )", ""]
 
     l = [
         "// GÉNÉRÉ par scripts/generer_tables_espace_cs.py — NE PAS MODIFIER À LA MAIN.",
@@ -123,6 +125,7 @@ def kotlin(tables: dict, source: str) -> str:
         "import androidx.compose.ui.graphics.Color",
         "import fr.coprofirst.app.charte.Couleurs",
         "import fr.coprofirst.app.commun.LibelleTeinte",
+        SELON,
         "",
         "/** Ce que le site écrit de l'Espace CS et que le contrat ne sert pas. */",
         "object TablesEspaceCS {",
@@ -136,9 +139,9 @@ def kotlin(tables: dict, source: str) -> str:
     l += paires("modesSuivi", modes, "Les modes du Suivi des affaires, dans l'ordre du site (`MODES_SUIVI`).")
     l += teintes("etatsVisite", visites, "L'état d'une visite d'entretien, calculé au serveur (`ETATS_VISITE`).")
     l += paires("motifsEvolution", motifs, "Ce que le signal « a évolué » dit d'une affaire (`MOTIFS_EVOLUTION`).",
-                "Map<String, String> = mapOf(")
+                "Map<String, String> get() = mapOf(")
     l += ["    /** Un motif inconnu ou absent (`MOTIF_EVOLUTION_PAR_DEFAUT`). */",
-          f"    const val MOTIF_EVOLUTION_PAR_DEFAUT: String = {chaine(defaut)}", ""]
+          f"    val MOTIF_EVOLUTION_PAR_DEFAUT: String get() = {defaut}", ""]
     l += ["    /**",
           "     * La couleur de chaque tranche d'une répartition (`BarresCroisees.svelte`), en jetons de",
           "     * la charte : une couleur, un aplat ; deux, des hachures.",

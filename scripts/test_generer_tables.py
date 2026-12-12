@@ -11,6 +11,7 @@ import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import generer_tables as g  # noqa: E402
 import tables_communes as tc  # noqa: E402
+from catalogue_de_test import RECOPIE  # noqa: E402
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 
@@ -25,7 +26,7 @@ DROITS = {"rolesDuDroit": t({"admin": ["admin"], "operateur": ["operateur"], "pr
 
 class Tables(unittest.TestCase):
     def tables(self, pages):
-        return {"pages": t(pages), "titreFil": t("Fil d'activité"), **DROITS}
+        return {"pages": t(pages), "titreFil": t("Fil d'activité"), "catalogueAnglais": RECOPIE, **DROITS}
 
     def test_pages_onglets_et_droits(self):
         texte = g.kotlin(self.tables([
@@ -46,7 +47,7 @@ class Tables(unittest.TestCase):
         self.assertIn('OngletDuSite("carnet", "Carnet", ReserveOnglet.ProprioOuCS, false),', texte)
         self.assertIn('OngletDuSite("telemetry", "Télémétrie", null, true),', texte)
         self.assertIn('val pagesReserveesAdmin: Set<String> = setOf("admin")', texte)
-        self.assertIn('const val TITRE_DU_FIL: String = "Fil d\'activité"', texte)
+        self.assertIn('val TITRE_DU_FIL: String get() = "Fil d\'activité"', texte)
 
     def test_une_page_du_menu_sans_public_arrete(self):
         # #333 : sans `acces`, la page ne s'afficherait pour personne — le générateur le refuse.
@@ -69,7 +70,7 @@ class Tables(unittest.TestCase):
             g.kotlin(self.tables([{"id": "x", "href": "/x", "navLabel": "X", "titre": "X", "icone": "i",
                                    "onglets": [{"id": "o", "label": "O", "reserve": "nouvelleReserve"}]}]), "t")
         with self.assertRaises(g.TableInattendue):
-            g.kotlin({"pages": t([]), "titreFil": t(""), **DROITS}, "t")
+            g.kotlin({"pages": t([]), "titreFil": t(""), "catalogueAnglais": RECOPIE, **DROITS}, "t")
         for cle in ("route", "descriptif"):
             with self.assertRaises(g.TableInattendue, msg=cle):
                 g.kotlin(self.tables([{"id": "x", "href": "/x", "navLabel": "X", "titre": "X", "icone": "i",
@@ -95,7 +96,7 @@ class Tables(unittest.TestCase):
             "statutsDemandables": t(["locataire"]),
             "libellesHerites": t({"bailleur": "Copropriétaire bailleur"}),
             "optionsTheme": t([{"val": "auto", "label": "Automatique", "desc": "Suit l'appareil"}, {"val": "sombre", "label": "Sombre"}]),
-            "themeParDefaut": t("auto"), "cookieTheme": t("theme"),
+            "themeParDefaut": t("auto"), "cookieTheme": t("theme"), "catalogueAnglais": RECOPIE,
         }
         texte = g.kotlin_commun(tables, "t")
         self.assertIn('"locataire" to AttributRole("Locataire", "badge-purple", "Loc."),', texte)
@@ -160,7 +161,7 @@ class Natures(unittest.TestCase):
     CHARTE = {"palettesResolues": t({"seine": {"clair": {**_PORTES, "--color-mix": "#123456"}, "sombre": _PORTES}})}
 
     def tables(self, rubriques=None, natures=None, teintes=None):
-        return {**self.CHARTE,
+        return {**self.CHARTE, "catalogueAnglais": RECOPIE,
                 "naturesDuFil": t({"ticket_ouvert": {"libelle": "Affaire", "couleur": "var(--fil-rouge)",
                                                      "fond": "var(--fil-rouge-fond)", "icone": "wrench"}}
                                   if rubriques is None else rubriques),
@@ -197,8 +198,8 @@ class Natures(unittest.TestCase):
     def test_le_plancher_se_genere(self):
         tables = json.loads((RACINE / "contrat" / "tables-clients.json").read_text(encoding="utf-8"))["tables"]
         texte = g.kotlin_natures(tables, "tables-clients.json")
-        self.assertIn('"publication" to NatureDuFil("Actualité", Couleurs::primary, Couleurs::primaryLight, "newspaper"),', texte)
-        self.assertIn('"annonce" to NatureDuFil("Petite annonce", Couleurs::orange, Couleurs::orangeFond, "heart-handshake"),', texte)
+        self.assertIn('"publication" to NatureDuFil(selon("Actualité", "News"), Couleurs::primary, Couleurs::primaryLight, "newspaper"),', texte)
+        self.assertIn('"annonce" to NatureDuFil(selon("Petite annonce", "Classified ad"), Couleurs::orange, Couleurs::orangeFond, "heart-handshake"),', texte)
         for nature in ("actualite", "calendrier", "activite"):
             self.assertIn(f'NatureAffaire("{nature}"', texte)
 
@@ -226,7 +227,7 @@ class Acces(unittest.TestCase):
     """`TablesAcces` : communes à « Mes lots & accès » et à l'Espace CS (#79)."""
 
     def tables(self, **remplace):
-        base = {"statutsAcces": t([{"val": "actif", "label": "Actif", "badge": "badge-green"}]),
+        base = {"catalogueAnglais": RECOPIE, "statutsAcces": t([{"val": "actif", "label": "Actif", "badge": "badge-green"}]),
                 "typesAcces": t([{"val": "vigik", "label": "🏷️ Badge Vigik"}])}
         base.update(remplace)
         return base
@@ -255,9 +256,43 @@ class BandeauSuspendue(unittest.TestCase):
     def test_le_plancher_se_genere(self):
         publiees = json.loads((RACINE / "contrat" / "tables-clients.json").read_text(encoding="utf-8"))["tables"]
         texte = tc.kotlin_bandeau_suspendue(publiees, "tables-clients.json")
-        self.assertIn('const val titre = "Installation suspendue"', texte)
-        self.assertIn('const val precision = "lecture seule"', texte)
-        self.assertIn("const val texte = \"Tout reste consultable", texte)
+        self.assertIn('val titre: String get() = selon("Installation suspendue", "Installation suspended")', texte)
+        self.assertIn('val precision: String get() = selon("lecture seule", "read-only")', texte)
+        self.assertIn("val texte: String get() = selon(\"Tout reste consultable", texte)
+
+
+class Traduction(unittest.TestCase):
+    """Un texte affiché d'une table se lit dans la langue de l'interface (#474) : `selon(fr, en)`,
+    l'anglais lu au catalogue du site par le texte brut, la table calculée à la lecture."""
+
+    CATALOGUE = t({"🏢 Fiche": "🏢 Details", "📄 Fiche": "📄 Sheet", "Accueil": "Home", "FAQ": "FAQ"})
+
+    def test_le_libelle_se_lit_dans_les_deux_langues(self):
+        libelle = g.libelles({"catalogueAnglais": self.CATALOGUE})
+        self.assertEqual(libelle("Accueil", "t"), 'selon("Accueil", "Home")')
+        self.assertEqual(libelle("FAQ", "t"), '"FAQ"', "le même dans les deux langues : un littéral")
+        self.assertEqual(libelle("A4", "t"), '"A4"', "sans mot, il se lit pareil, sans clé au catalogue")
+
+    def test_l_emoji_departage_puis_se_retire(self):
+        libelle = g.libelles({"catalogueAnglais": self.CATALOGUE})
+        self.assertEqual(libelle("🏢 Fiche", "t", g.sans_picto), 'selon("Fiche", "Details")')
+        self.assertEqual(libelle("📄 Fiche", "t", g.sans_picto), 'selon("Fiche", "Sheet")')
+
+    def test_une_cle_absente_arrete(self):
+        libelle = g.libelles({"catalogueAnglais": self.CATALOGUE})
+        with self.assertRaises(g.TableInattendue):
+            libelle("Résidence", "t")
+        with self.assertRaises(g.TableInattendue):
+            g.libelles({})
+
+    def test_la_table_se_calcule_a_la_lecture(self):
+        texte = g.kotlin({"pages": t([{"id": "tableau-de-bord", "href": "/", "navLabel": "Accueil", "titre": "FAQ",
+                                       "icone": "i", "acces": "tous"}]),
+                          "titreFil": t("FAQ"), "catalogueAnglais": self.CATALOGUE, **DROITS}, "t")
+        self.assertIn(g.SELON, texte)
+        self.assertIn('val toutes: List<PageDeNavigation> get() = listOf(', texte)
+        self.assertIn('PageDeNavigation("tableau-de-bord", "/", selon("Accueil", "Home"), "FAQ", "i", "tous", '
+                      'libelleSource = "Accueil")', texte, "le mot français, à quoi se compare page_config_<id>")
 
     def test_une_forme_inattendue_arrete(self):
         bon = {"titre": "T", "precision": "p", "texte": "x"}

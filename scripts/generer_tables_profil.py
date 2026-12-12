@@ -20,7 +20,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from generer_tables import TableInattendue, chaine, texte, valeur  # noqa: E402
+from generer_tables import SELON, TableInattendue, chaine, libelles, texte, valeur  # noqa: E402
 
 PAQUET = "fr.coprofirst.app.fonctions.profil"
 
@@ -36,10 +36,13 @@ def kotlin(tables: dict, source: str) -> str:
     cles = [cle for _, mon, autres in lignes_canaux for cle in (mon, autres)]
     if len(set(cles)) != len(cles):
         raise TableInattendue(f"canauxNotifications : une clé revient ({cles})")
+    libelle = libelles(tables)
     l = [
         "// GÉNÉRÉ par scripts/generer_tables_profil.py — NE PAS MODIFIER À LA MAIN.",
-        f"// Source : {source} (optionsSaisie, canauxNotifications).",
+        f"// Source : {source} (optionsSaisie, canauxNotifications, catalogueAnglais).",
         f"package {PAQUET}",
+        "",
+        SELON,
         "",
         "/** Une saisie d'une affaire : son code (`saisie_affaire`), son libellé, ce qu'elle montre. */",
         "data class OptionSaisie(val code: String, val libelle: String, val detail: String)",
@@ -50,17 +53,17 @@ def kotlin(tables: dict, source: str) -> str:
         "/** Ce que le site écrit du Profil et que le contrat ne sert pas. */",
         "object TablesProfil {",
         "    /** Les saisies d'une affaire, dans l'ordre du site (`OPTIONS_SAISIE`). */",
-        "    val optionsSaisie: List<OptionSaisie> = listOf(",
+        "    val optionsSaisie: List<OptionSaisie> get() = listOf(",
     ]
-    l += [f"        OptionSaisie({chaine(texte(o, 'val', 'optionsSaisie'))}, {chaine(texte(o, 'label', 'optionsSaisie'))}, "
-          f"{chaine(texte(o, 'desc', 'optionsSaisie'))})," for o in options]
+    l += [f"        OptionSaisie({chaine(texte(o, 'val', 'optionsSaisie'))}, {libelle(texte(o, 'label', 'optionsSaisie'), 'optionsSaisie')}, "
+          f"{libelle(texte(o, 'desc', 'optionsSaisie'), 'optionsSaisie')})," for o in options]
     l += [
         "    )",
         "",
         "    /** Les canaux de notification, dans l'ordre du site (`CANAUX_NOTIFS`). */",
-        "    val canauxNotifications: List<CanalNotifications> = listOf(",
+        "    val canauxNotifications: List<CanalNotifications> get() = listOf(",
     ]
-    l += [f"        CanalNotifications({chaine(titre)}, {chaine(mon)}, {chaine(autres)})," for titre, mon, autres in lignes_canaux]
+    l += [f"        CanalNotifications({libelle(titre, 'canauxNotifications')}, {chaine(mon)}, {chaine(autres)})," for titre, mon, autres in lignes_canaux]
     l += ["    )", "}", ""]
     return "\n".join(l)
 

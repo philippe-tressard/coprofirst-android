@@ -11,6 +11,7 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import generer_tables_admin as g  # noqa: E402
+from catalogue_de_test import RECOPIE  # noqa: E402
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 
@@ -21,6 +22,7 @@ def t(v):
 
 def tables(**remplace):
     base = {
+        "catalogueAnglais": RECOPIE,
         "libellesTache": t({"backup": "Sauvegarde quotidienne", "reliability": 'Contrôles "de" fiabilité'}),
         "statutsTache": t({"ok": {"libelle": "À jour", "aide": "Un rapport est arrivé.", "classe": "badge-green"}}),
     }

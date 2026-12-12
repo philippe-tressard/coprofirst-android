@@ -25,7 +25,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from generer_tables import TableInattendue, chaine  # noqa: E402
+from generer_tables import SELON, TableInattendue, chaine, libelles as libelles_de  # noqa: E402
 
 PAQUET = "fr.coprofirst.app.fonctions.admin"
 
@@ -46,10 +46,13 @@ def kotlin(tables: dict, source: str) -> str:
         if not isinstance(statut, dict) or set(statut) != {"libelle", "aide", "classe"} \
                 or not all(isinstance(v, str) for v in statut.values()):
             raise TableInattendue(f"le statut de tâche « {code} » change de forme")
+    libelle = libelles_de(tables)
     l = [
         "// GÉNÉRÉ par scripts/generer_tables_admin.py — NE PAS MODIFIER À LA MAIN.",
-        f"// Source : {source} (libellesTache, statutsTache).",
+        f"// Source : {source} (libellesTache, statutsTache, catalogueAnglais).",
         f"package {PAQUET}",
+        "",
+        SELON,
         "",
         "/** Le statut de santé d'une tâche planifiée : son libellé, ce qu'il veut dire, sa teinte (`badge-*`). */",
         "data class StatutTache(val libelle: String, val aide: String, val badge: String)",
@@ -57,12 +60,13 @@ def kotlin(tables: dict, source: str) -> str:
         "/** Ce que le site écrit du Paramétrage et que le contrat ne sert pas. */",
         "object TablesAdmin {",
         "    /** Le nom de chaque tâche planifiée (`LIBELLE_TACHE`), par son code servi. */",
-        "    val libellesTache: Map<String, String> = mapOf(",
+        "    val libellesTache: Map<String, String> get() = mapOf(",
     ]
-    l += [f"        {chaine(c)} to {chaine(v)}," for c, v in libelles.items()]
+    l += [f"        {chaine(c)} to {libelle(v, 'libellesTache')}," for c, v in libelles.items()]
     l += ["    )", "", "    /** Chaque statut de santé d'une tâche (`STATUTS_TACHE`), par son code servi. */",
-          "    val statutsTache: Map<String, StatutTache> = mapOf("]
-    l += [f"        {chaine(c)} to StatutTache({chaine(s['libelle'])}, {chaine(s['aide'])}, {chaine(s['classe'])}),"
+          "    val statutsTache: Map<String, StatutTache> get() = mapOf("]
+    l += [f"        {chaine(c)} to StatutTache({libelle(s['libelle'], 'statutsTache')}, {libelle(s['aide'], 'statutsTache')}, "
+          f"{chaine(s['classe'])}),"
           for c, s in statuts.items()]
     l += ["    )", "}", ""]
     return "\n".join(l)

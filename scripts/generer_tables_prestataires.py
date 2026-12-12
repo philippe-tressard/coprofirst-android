@@ -32,24 +32,26 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from generer_tables import TableInattendue, chaine, texte, valeur  # noqa: E402
+from generer_tables import SELON, TableInattendue, anglais_de, chaine, libelles, texte, valeur  # noqa: E402
 
 PAQUET = "fr.coprofirst.app.fonctions.prestataires"
 
 
 def kotlin(tables: dict, source: str) -> str:
-    types = [(texte(t, "val", "typesPrestataire"), texte(t, "label", "typesPrestataire"),
-              texte(t, "desc", "typesPrestataire")) for t in valeur(tables, "typesPrestataire")]
-    filtres = [(texte(f, "val", "filtresContrat"), texte(f, "label", "filtresContrat"))
+    libelle = libelles(tables)
+    types = [(texte(t, "val", "typesPrestataire"), libelle(texte(t, "label", "typesPrestataire"), "typesPrestataire"),
+              libelle(texte(t, "desc", "typesPrestataire"), "typesPrestataire")) for t in valeur(tables, "typesPrestataire")]
+    filtres = [(texte(f, "val", "filtresContrat"), libelle(texte(f, "label", "filtresContrat"), "filtresContrat"))
                for f in valeur(tables, "filtresContrat")]
     if not types or not filtres:
         raise TableInattendue("typesPrestataire ou filtresContrat vide")
     l = [
         "// GÉNÉRÉ par scripts/generer_tables_prestataires.py — NE PAS MODIFIER À LA MAIN.",
-        f"// Source : {source} (typesPrestataire, filtresContrat, notations).",
+        f"// Source : {source} (typesPrestataire, filtresContrat, notations, catalogueAnglais).",
         f"package {PAQUET}",
         "",
         "import fr.coprofirst.app.commun.LibelleTeinte",
+        SELON,
         "",
         "/** Une catégorie de prestataire : son code, son libellé, ce qu'elle couvre. */",
         "data class TypePrestataire(val code: String, val libelle: String, val description: String)",
@@ -57,13 +59,13 @@ def kotlin(tables: dict, source: str) -> str:
         "/** Ce que le site écrit de « Prestataires » et que le contrat ne sert pas. */",
         "object TablesPrestataires {",
         "    /** Les catégories, dans l'ordre du site (`TYPES_PRESTATAIRE`). */",
-        "    val types: List<TypePrestataire> = listOf(",
+        "    val types: List<TypePrestataire> get() = listOf(",
     ]
-    l += [f"        TypePrestataire({chaine(c)}, {chaine(lib)}, {chaine(d)})," for c, lib, d in types]
+    l += [f"        TypePrestataire({chaine(c)}, {lib}, {d})," for c, lib, d in types]
     l += ["    )", "",
           "    /** Le filtre « Contrat » (`FILTRES_CONTRAT`) : code → libellé. */",
-          "    val filtresContrat: List<Pair<String, String>> = listOf("]
-    l += [f"        {chaine(c)} to {chaine(lib)}," for c, lib in filtres]
+          "    val filtresContrat: List<Pair<String, String>> get() = listOf("]
+    l += [f"        {chaine(c)} to {lib}," for c, lib in filtres]
     l += ["    )", "}"]
     l += kotlin_notations(tables)
     return "\n".join(l)
@@ -98,8 +100,10 @@ def kotlin_notations(tables: dict) -> list[str]:
          "    /** Les états, dans l'ordre du site (`ETATS`). */",
          "    val etats: List<String> = listOf(" + ", ".join(chaine(e) for e in etats) + ")",
          "", "    /** Le libellé et la teinte de chaque état (`PAR_ETAT`). */",
-         "    val parEtat: Map<String, LibelleTeinte> = mapOf("]
-    l += [f"        {chaine(e)} to LibelleTeinte({chaine(par_etat[e]['libelle'])}, {chaine(par_etat[e]['badge'])})," for e in etats]
+         "    val parEtat: Map<String, LibelleTeinte> get() = mapOf("]
+    libelle = libelles(tables)
+    l += [f"        {chaine(e)} to LibelleTeinte({libelle(par_etat[e]['libelle'], 'notations.parEtat')}, {chaine(par_etat[e]['badge'])}),"
+          for e in etats]
     l += ["    )", "",
           "    /** L'état d'une moyenne : sous la borne, cet état — dans l'ordre (`SEUILS_DE_MOYENNE`). */",
           "    val seuilsDeMoyenne: List<Pair<Double, String>> = listOf("]
@@ -167,15 +171,10 @@ def kotlin_rendu(tables: dict, c: dict, forme: dict, listes: dict) -> list[str]:
             raise TableInattendue("commentaireAvis.rendu : le texte libre se traduirait — l'app ne sait pas le faire")
         if set(listes["pointsForts"]) & set(listes["pointsFaibles"]):
             raise TableInattendue("commentaireAvis : un motif à la fois fort et faible n'aurait qu'un rendu")
-        catalogue = valeur(tables, "catalogueAnglais")
-        if not isinstance(catalogue, dict):
-            raise TableInattendue("catalogueAnglais n'est pas un dictionnaire")
+        traduire = anglais_de(tables)
 
         def anglais(cle: str) -> str:
-            en = catalogue.get(cle)
-            if not isinstance(en, str) or not en.strip():
-                raise TableInattendue(f"catalogueAnglais : « {cle} » sans traduction (commentaireAvis.rendu)")
-            return en
+            return traduire(cle, "commentaireAvis.rendu")
 
         # Chaque pièce de la phrase a son entrée — ce que `traduits` ne nomme pas, la sienne : la
         # lecture ne retombe jamais sur un texte faute de clé (ReplisServis, #430).

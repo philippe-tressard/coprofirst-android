@@ -96,10 +96,48 @@ def texte(entree: dict, cle: str, table: str) -> str:
     return v
 
 
+#: L'import que demande un texte affiché (`libelle`) dans un fichier généré.
+SELON = "import fr.coprofirst.app.commun.LangueDeLInterface.selon"
+
+
+def anglais_de(tables: dict):
+    """`fr → en` du catalogue du site (`catalogueAnglais`, la clé est le texte français tel que la
+    table l'écrit, émoji compris : « 🏢 Fiche » et « 📄 Fiche » diffèrent). Une clé absente arrête
+    la génération : un libellé ne retombe jamais sur le français faute de traduction (#474)."""
+    catalogue = valeur(tables, "catalogueAnglais")
+    if not isinstance(catalogue, dict):
+        raise TableInattendue("catalogueAnglais n'est pas un dictionnaire")
+
+    def anglais(fr: str, lieu: str) -> str:
+        en = catalogue.get(fr)
+        if not isinstance(en, str) or not en.strip():
+            raise TableInattendue(f"catalogueAnglais : « {fr} » sans traduction ({lieu})")
+        return en
+    return anglais
+
+
+def libelles(tables: dict):
+    """Un texte AFFICHÉ d'une table (#474) : l'expression Kotlin `selon(fr, en)`, résolue à chaque
+    lecture dans la langue de l'interface — la table qui en porte est une propriété calculée
+    (`get() =`), comme le `tableau_calcule` de l'iOS : un `val` figerait la première langue.
+    `retrait` (`sans_picto`) s'applique aux deux langues, après la recherche au catalogue."""
+    anglais = anglais_de(tables)
+
+    def libelle(fr: str, lieu: str, retrait=None) -> str:
+        if not re.search(r"[^\W\d_]{2}", fr):
+            return chaine(retrait(fr) if retrait else fr)    # sans mot (« A4 ») : il se lit pareil
+        en = anglais(fr, lieu)
+        if retrait:
+            fr, en = retrait(fr), retrait(en)
+        return chaine(fr) if fr == en else f"selon({chaine(fr)}, {chaine(en)})"
+    return libelle
+
+
 def teintes(nom: str, entrees: list[tuple[str, str, str]], doc: str) -> list[str]:
-    """Une table Kotlin code → `LibelleTeinte` (libellé, classe `badge-*`)."""
-    return [f"    /** {doc} */", f"    val {nom}: Map<String, LibelleTeinte> = mapOf("] + [
-        f"        {chaine(c)} to LibelleTeinte({chaine(l)}, {chaine(b)})," for c, l, b in entrees] + ["    )", ""]
+    """Une table Kotlin code → `LibelleTeinte` (libellé, classe `badge-*`) ; `l` est une expression
+    Kotlin déjà écrite (`libelle`) : la table se calcule à la lecture."""
+    return [f"    /** {doc} */", f"    val {nom}: Map<String, LibelleTeinte> get() = mapOf("] + [
+        f"        {chaine(c)} to LibelleTeinte({l}, {chaine(b)})," for c, l, b in entrees] + ["    )", ""]
 
 
 def liste(tables: dict, table: str, cle: str) -> list[str]:
@@ -120,14 +158,17 @@ def kotlin(tables: dict, source: str) -> str:
     titre = tables.get("titreFil", {}).get("valeur")
     if not isinstance(titre, str) or not titre.strip():
         raise TableInattendue("titreFil n'est pas un titre")
+    libelle = libelles(tables)
     l = [
         "// GÉNÉRÉ par scripts/generer_tables.py — NE PAS MODIFIER À LA MAIN.",
-        f"// Source : {source} (pages, titreFil, rolesDuDroit, statutsDuProfil).",
+        f"// Source : {source} (pages, titreFil, rolesDuDroit, statutsDuProfil, catalogueAnglais).",
         f"package {PAQUET}",
+        "",
+        SELON,
         "",
         "/** Les pages de navigation du site, dans l'ordre par défaut ; `pages_order` le remplace. */",
         "object PagesParDefaut {",
-        "    val toutes: List<PageDeNavigation> = listOf(",
+        "    val toutes: List<PageDeNavigation> get() = listOf(",
     ]
     hors_menu = []
     for p in pages:
@@ -142,15 +183,15 @@ def kotlin(tables: dict, source: str) -> str:
         # Le public de la page (#333) : une page du menu sans lui ne s'afficherait jamais.
         if not isinstance(p.get("acces"), str) or not p["acces"]:
             raise TableInattendue(f"page {p['id']} : acces manquant — une page du menu a son public")
-        l.append(f"        {page_kotlin(p, p['href'], p['acces'])},")
+        l.append(f"        {page_kotlin(p, libelle, p['href'], p['acces'])},")
     l += ["    )", "",
           "    /** Les pages sans entrée de menu (`href` nul, route vide) : leur écran s'ouvre d'ailleurs (la cloche). */",
-          "    val horsMenu: List<PageDeNavigation> = listOf(",
-          *[f"        {page_kotlin(p, '')}," for p in hors_menu], "    )", "",
+          "    val horsMenu: List<PageDeNavigation> get() = listOf(",
+          *[f"        {page_kotlin(p, libelle, '')}," for p in hors_menu], "    )", "",
           "    /** Le titre de la section du fil d'activité (`.titre-fil`). */",
-          f"    const val TITRE_DU_FIL: String = {chaine(titre.strip())}", "}", "",
+          f"    val TITRE_DU_FIL: String get() = {libelle(titre.strip(), 'titreFil')}", "}", "",
           "/** Les onglets de chaque page du site, dans leur ordre, avec leur réserve ; qui porte chaque droit. */",
-          "object OngletsDuSite {", "    val parPage: Map<String, List<OngletDuSite>> = mapOf("]
+          "object OngletsDuSite {", "    val parPage: Map<String, List<OngletDuSite>> get() = mapOf("]
     reservees, descriptifs, routes = [], [], []
     for p in pages:
         if p.get("reserveeAdmin"):
@@ -167,19 +208,23 @@ def kotlin(tables: dict, source: str) -> str:
                 if valeur is not None and not isinstance(valeur, str):
                     raise TableInattendue(f"onglet {p['id']}/{o.get('id')} : {cle} inattendu")
                 if valeur:
-                    lignes.append(f"            {chaine(o['id'])} to {chaine(valeur)},")
+                    texte_ = libelle(valeur, f"onglet {p['id']}/{o['id']}") if cle == "descriptif" else chaine(valeur)
+                    lignes.append(f"            {chaine(o['id'])} to {texte_},")
             r = o.get("reserve")
             if r is not None and r not in RESERVES:
                 raise TableInattendue(f"réserve inconnue « {r} » ({p['id']}/{o.get('id')}) — l'app doit l'apprendre")
             reserve = f"ReserveOnglet.{RESERVES[r]}" if r else "null"
-            l.append(f"            OngletDuSite({chaine(o['id'])}, {chaine(sans_picto(o.get('label')))}, {reserve}, "
+            if not isinstance(o.get("label"), str):
+                raise TableInattendue(f"onglet {p['id']}/{o.get('id')} : label manquant")
+            nom = libelle(o["label"], f"onglet {p['id']}/{o['id']}", sans_picto)
+            l.append(f"            OngletDuSite({chaine(o['id'])}, {nom}, {reserve}, "
                      f"{'true' if o.get('ouvertOperateur') else 'false'}),")
         l.append("        ),")
         descriptifs.append("        ),")
         routes.append("        ),")
     l += ["    )", "",
           "    /** Le descriptif de chaque onglet (page → onglet → texte du site, à passer par `TexteDuSite.apercu`). */",
-          "    val descriptifs: Map<String, Map<String, String>> = mapOf(", *descriptifs, "    )", "",
+          "    val descriptifs: Map<String, Map<String, String>> get() = mapOf(", *descriptifs, "    )", "",
           "    /** L'adresse de chaque onglet sur le site (page → onglet → `/admin?onglet=…`), sous celle de la résidence. */",
           "    val routes: Map<String, Map<String, String>> = mapOf(", *routes, "    )", "",
           f"    val pagesReserveesAdmin: Set<String> = {ensemble(reservees)}",
@@ -242,10 +287,15 @@ def liste_kotlin(valeurs: list[str]) -> str:
     return "listOf(" + ", ".join(chaine(v) for v in valeurs) + ")"
 
 
-def page_kotlin(p: dict, route: str, acces: str | None = None) -> str:
+def page_kotlin(p: dict, libelle, route: str, acces: str | None = None) -> str:
     public = f", {chaine(acces)}" if acces else ""
-    return (f"PageDeNavigation({chaine(p['id'])}, {chaine(route)}, {chaine(p['navLabel'])}, "
-            f"{chaine(p['titre'])}, {chaine(p['icone'])}{public})")
+    ou = f"page {p['id']}"
+    nom, titre = libelle(p['navLabel'], ou), libelle(p['titre'], ou)
+    # Les mots français, à quoi se compare `page_config_<id>` (`LibellesBarre`), quand ils se traduisent.
+    sources = "".join(f", {cle} = {chaine(p[champ])}" for cle, champ, expr in
+                      (("libelleSource", "navLabel", nom), ("titreSource", "titre", titre)) if expr != chaine(p[champ]))
+    return (f"PageDeNavigation({chaine(p['id'])}, {chaine(route)}, {nom}, "
+            f"{titre}, {chaine(p['icone'])}{public}{sources})")
 
 
 def kotlin_avis(tables: dict, source: str) -> str:
@@ -275,26 +325,30 @@ def kotlin_commun(tables: dict, source: str) -> str:
     if defaut not in [o["val"] for o in options] or not isinstance(cle, str):
         raise TableInattendue("themeParDefaut ou cookieTheme inattendu")
 
+    libelle = libelles(tables)
+
     def table(nom: str, valeur: dict) -> list[str]:
-        lignes = [f"    val {nom}: Map<String, AttributRole> = mapOf("]
+        lignes = [f"    val {nom}: Map<String, AttributRole> get() = mapOf("]
         for k, a in valeur.items():
-            abrege = chaine(a["abrege"]) if isinstance(a.get("abrege"), str) else "null"
-            lignes.append(f"        {chaine(k)} to AttributRole({chaine(a['libelle'])}, {chaine(a['badge'])}, {abrege}),")
+            ou = f"{nom}.{k}"
+            abrege = libelle(a["abrege"], ou) if isinstance(a.get("abrege"), str) else "null"
+            lignes.append(f"        {chaine(k)} to AttributRole({libelle(a['libelle'], ou)}, {chaine(a['badge'])}, {abrege}),")
         return lignes + ["    )"]
 
     l = ["// GÉNÉRÉ par scripts/generer_tables.py — NE PAS MODIFIER À LA MAIN.",
          f"// Source : {source} (attributsStatut, attributsRole, rolesMisEnAvant, statutsDemandables, libellesHerites, optionsTheme, themeParDefaut, cookieTheme).",
-         "package fr.coprofirst.app.commun", "",
+         "package fr.coprofirst.app.commun", "", SELON, "",
          "/** Les tables du site que lisent plusieurs écrans : statuts, rôles, thème de l'appareil. */",
          "object TablesCommunes {", *table("statuts", statuts), *table("roles", roles),
          "    /** Les rôles que l'en-tête ajoute au statut, dans cet ordre (`ROLES_MIS_EN_AVANT`). */",
          f"    val rolesMisEnAvant: List<String> = {liste_kotlin(cles_connues(tables, 'rolesMisEnAvant', roles))}",
          "    /** Les statuts qu'un compte peut demander (`STATUTS_DEMANDABLES`). */",
          f"    val statutsDemandables: List<String> = {liste_kotlin(cles_connues(tables, 'statutsDemandables', statuts))}",
-         "    val libellesHerites: Map<String, String> = mapOf(",
-         *[f"        {chaine(k)} to {chaine(v)}," for k, v in herites.items()], "    )", "",
-         "    val optionsTheme: List<OptionTheme> = listOf(",
-         *[f"        OptionTheme({chaine(o['val'])}, {chaine(o['label'])}, {chaine(o.get('desc') or '')})," for o in options],
+         "    val libellesHerites: Map<String, String> get() = mapOf(",
+         *[f"        {chaine(k)} to {libelle(v, 'libellesHerites')}," for k, v in herites.items()], "    )", "",
+         "    val optionsTheme: List<OptionTheme> get() = listOf(",
+         *[f"        OptionTheme({chaine(o['val'])}, {libelle(o['label'], 'optionsTheme')}, "
+           f"{libelle(o['desc'], 'optionsTheme') if o.get('desc') else chaine('')})," for o in options],
          "    )", f"    const val THEME_PAR_DEFAUT: String = {chaine(defaut)}",
          f"    const val CLE_THEME: String = {chaine(cle)}", "}", ""]
     return "\n".join(l)
@@ -323,6 +377,7 @@ def jetons_portes(tables: dict) -> tuple[set[str], object]:
 def kotlin_natures(tables: dict, source: str) -> str:
     """`NaturesDuFil` et `NaturesAffaire` : libellés, jetons de teinte, pictogrammes, pastilles."""
     portes, gc = jetons_portes(tables)
+    libelle = libelles(tables)
 
     def jeton(valeur, ou: str) -> str:
         m = JETON.match(str(valeur or ""))
@@ -338,7 +393,7 @@ def kotlin_natures(tables: dict, source: str) -> str:
         if not isinstance(n, dict) or not all(isinstance(n.get(c), str) and n[c].strip() for c in ("libelle", "icone")):
             raise TableInattendue(f"naturesDuFil.{type_} : libelle ou icone manquant")
         ou = f"naturesDuFil.{type_}"
-        lignes.append(f"        {chaine(type_)} to NatureDuFil({chaine(n['libelle'])}, {jeton(n.get('couleur'), ou)}, "
+        lignes.append(f"        {chaine(type_)} to NatureDuFil({libelle(n['libelle'], ou)}, {jeton(n.get('couleur'), ou)}, "
                       f"{jeton(n.get('fond'), ou)}, {chaine(n['icone'])}),")
 
     natures = tables.get("naturesAffaire", {}).get("valeur")
@@ -354,20 +409,20 @@ def kotlin_natures(tables: dict, source: str) -> str:
         couleur = fort.group(1).removeprefix("color-") if fort else None
         if couleur not in BADGE_PAR_COULEUR:
             raise TableInattendue(f"teinteNature.{n['val']} : pas de classe badge-* connue — l'app doit l'apprendre")
-        affaires.append(f"        NatureAffaire({chaine(n['val'])}, {chaine(n['libelle'])}, {chaine(n['icone'])}, "
+        affaires.append(f"        NatureAffaire({chaine(n['val'])}, {libelle(n['libelle'], 'naturesAffaire')}, {chaine(n['icone'])}, "
                         f"{chaine(BADGE_PAR_COULEUR[couleur])}),")
     return "\n".join([
         "// GÉNÉRÉ par scripts/generer_tables.py — NE PAS MODIFIER À LA MAIN.",
         f"// Source : {source} (naturesDuFil, naturesAffaire, teinteNature) ; jetons : generer_charte.py.",
         f"package {PAQUET_CHARTE}",
-        "",
+        "", SELON, "",
         "/** Ce que le fil montre de chaque type d'élément (`NATURES_DU_FIL` du site) : libellé, teinte, pictogramme. */",
         "object NaturesDuFil {",
-        "    val parType: Map<String, NatureDuFil> = mapOf(", *lignes, "    )", "}",
+        "    val parType: Map<String, NatureDuFil> get() = mapOf(", *lignes, "    )", "}",
         "",
         "/** Les natures d'une affaire, dans l'ordre du site (`NATURES`), et la pastille de leur teinte (`[data-nature]`). */",
         "object NaturesAffaire {",
-        "    val toutes: List<NatureAffaire> = listOf(", *affaires, "    )", "}",
+        "    val toutes: List<NatureAffaire> get() = listOf(", *affaires, "    )", "}",
         "",
     ])
 
