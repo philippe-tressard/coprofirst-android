@@ -49,6 +49,7 @@ import fr.coprofirst.app.charte.largeurDeLecture
 import fr.coprofirst.app.commun.Actualisable
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.Chargement
+import fr.coprofirst.app.commun.ConstantesDuServeur
 import fr.coprofirst.app.commun.EtatVide
 import fr.coprofirst.app.commun.LangueDeLInterface
 import fr.coprofirst.app.commun.Libelle
@@ -76,16 +77,6 @@ data class LiensFaq(val faq: String?, val manuel: String?, val affaires: String?
 
     companion object {
         /**
-         * Le manuel de chaque langue de l'app, servi à la racine du site aux mêmes ancres — la table
-         * du serveur (`CHEMINS_DU_MANUEL`, coprofirst#3339), comme le site (`manuel.adresse`). Elle n'est
-         * dans aucune pièce publiée : écrite ici, comme l'était le chemin français.
-         */
-        internal val CHEMINS_DU_MANUEL = mapOf(
-            LangueDeLInterface.FRANCAIS to "/manuel-utilisateur.html",
-            LangueDeLInterface.ANGLAIS to "/manuel-utilisateur.en.html",
-        )
-
-        /**
          * Le logiciel qui sert le manuel anglais (#485) ; un serveur plus ancien rend 404, et l'on
          * garde le français. Une porte LOGICIELLE : v3.146.0 et v3.147.0 servent le même contrat
          * (3.4.0). Morte quand le plancher l'atteint (`FaqTest`) : on la retire.
@@ -94,10 +85,15 @@ data class LiensFaq(val faq: String?, val manuel: String?, val affaires: String?
          */
         internal val MANUEL_ANGLAIS = VersionContrat(3, 147, 0)
 
-        /** Le manuel de [langue] si l'installation le sert, le français sinon. */
+        /**
+         * Le manuel de [langue] si l'installation le sert, le français sinon. Le chemin de chaque langue
+         * est la constante du serveur (`cheminsDuManuel`, constantes 1.7.0, coprofirst#3355, #497),
+         * servi à la racine du site aux mêmes ancres, comme le site (`manuel.adresse`).
+         */
         internal fun cheminDuManuel(langue: String, installation: Installation): String {
+            val chemins = ConstantesDuServeur.cheminsDuManuel
             val servie = langue.takeIf { it == LangueDeLInterface.FRANCAIS || installation.sertLeLogiciel(MANUEL_ANGLAIS) }
-            return CHEMINS_DU_MANUEL[servie] ?: CHEMINS_DU_MANUEL.getValue(LangueDeLInterface.FRANCAIS)
+            return chemins[servie] ?: chemins.getValue(LangueDeLInterface.FRANCAIS)
         }
 
         /** La page des affaires : celle que « Créer une affaire » ouvre. */

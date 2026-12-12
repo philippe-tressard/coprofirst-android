@@ -26,6 +26,7 @@ def constantes(**remplace):
         "longueurMinMotDePasse": c(8),
         "noteMin": c(1), "noteMax": c(5), "noteRemarque": c(3), "notePubliable": c(4),
         "defautsPreferences": c({"mon_batiment_mail": True, "autres_batiments_mail": False}),
+        "cheminsDuManuel": c({"fr": "/manuel-utilisateur.html", "en": "/manuel-utilisateur.en.html"}),
     }
     base.update(remplace)
     return base
@@ -38,18 +39,22 @@ class Constantes(unittest.TestCase):
         self.assertIn("const val LONGUEUR_MIN_MOT_DE_PASSE = 8", texte)
         self.assertIn("const val NOTE_PUBLIABLE = 4", texte)
         self.assertIn('"autres_batiments_mail" to false,', texte)
+        self.assertIn('"en" to "/manuel-utilisateur.en.html",', texte)
 
     def test_ce_qui_change_de_forme_arrete(self):
         for casse in ({"schemasDeLien": c([])}, {"schemasDeLien": c(["javascript:"])}, {"longueurMinMotDePasse": c("8")},
                       {"longueurMinMotDePasse": c(True)}, {"noteRemarque": c(6)}, {"noteMax": None},
-                      {"defautsPreferences": c({"x": 1})}):
+                      {"defautsPreferences": c({"x": 1})}, {"cheminsDuManuel": None},
+                      {"cheminsDuManuel": c({"fr": "https://ailleurs.test/m.html"})},
+                      {"cheminsDuManuel": c({"fr": "/m.html", "en": "/m.html"})}, {"cheminsDuManuel": c({"fra": "/m.html"})}):
             with self.assertRaises(TableInattendue, msg=str(casse)):
                 g.kotlin({k: v for k, v in constantes(**casse).items() if v is not None}, "t")
 
     def test_le_plancher_se_genere(self):
         publiees = json.loads((RACINE / "contrat" / "constantes-clients.json").read_text(encoding="utf-8"))["constantes"]
         texte = g.kotlin(publiees, "constantes-clients.json")
-        for attendu in ('"https"', "LONGUEUR_MIN_MOT_DE_PASSE = ", "NOTE_MIN = ", '"mon_batiment_mail" to '):
+        for attendu in ('"https"', "LONGUEUR_MIN_MOT_DE_PASSE = ", "NOTE_MIN = ", '"mon_batiment_mail" to ',
+                        '"fr" to "/manuel-utilisateur.html"'):
             self.assertIn(attendu, texte)
 
     def test_les_copies_ne_reviennent_pas(self):

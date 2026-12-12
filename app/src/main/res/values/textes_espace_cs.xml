@@ -45,7 +45,7 @@ strings_validations.xml.
     <!-- Annonces Hall (OngletAnnoncesHall, HistoriqueAnnoncesHall, FormulaireAnnonceHall) -->
     <string name="espacecs_annonces_nouvelle">Nouvelle annonce</string>
     <string name="espacecs_annonces_archives">Archives</string>
-    <string name="espacecs_annonces_aucune">Aucune annonce</string>
+    <string name="espacecs_annonces_aucune">Aucune annonce de hall</string>
     <string name="espacecs_annonces_aucune_detail">Créez la première annonce depuis l\'onglet « Nouvelle annonce ».</string>
     <string name="espacecs_annonces_archivee">Archivée</string>
     <string name="espacecs_annonces_actualite">Actualité</string>
@@ -87,7 +87,7 @@ strings_validations.xml.
     <string name="espacecs_annonces_renvoyee">Annonce renvoyée au CS du périmètre</string>
     <string name="espacecs_annonces_restauree">Annonce restaurée</string>
     <string name="espacecs_annonces_archivee_fait">Annonce archivée</string>
-    <string name="espacecs_annonces_supprimee">Annonce supprimée</string>
+    <string name="espacecs_annonces_supprimee">Annonce de hall supprimée</string>
     <string name="espacecs_annonces_supprimer_question">Supprimer « %1$s » ?</string>
     <string name="espacecs_annonces_supprimer_message">Son PDF sera effacé ; les photos qu\'elle reprend restent.</string>
     <string name="espacecs_annonces_supprimer_deja_envoyee">Elle a déjà été envoyée par courriel : les destinataires la gardent.</string>

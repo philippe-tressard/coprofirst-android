@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.faq
 
 import fr.coprofirst.api.VERSION_LOGICIELLE_PLANCHER
+import fr.coprofirst.app.commun.ConstantesDuServeur
 import fr.coprofirst.app.commun.LangueDeLInterface
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.Installation
@@ -75,11 +76,11 @@ class FaqTest {
         assertEquals("https://residence.test/copro/manuel-utilisateur.html", liens.manuel)
     }
 
-    /** #485 : chaque langue de l'app a son manuel, et la table n'en nomme pas d'autre. */
+    /** #485, #497 : chaque langue de l'app a son manuel dans la constante du serveur, qui n'en nomme pas d'autre. */
     @Test
     fun chaqueLangueDeLAppASonManuel() {
-        assertEquals(LangueDeLInterface.LANGUES.toSet(), LiensFaq.CHEMINS_DU_MANUEL.keys)
-        assertEquals(LangueDeLInterface.LANGUES.size, LiensFaq.CHEMINS_DU_MANUEL.values.toSet().size)
+        assertEquals(LangueDeLInterface.LANGUES.toSet(), ConstantesDuServeur.cheminsDuManuel.keys)
+        assertEquals(LangueDeLInterface.LANGUES.size, ConstantesDuServeur.cheminsDuManuel.values.toSet().size)
     }
 
     /** #485 : le manuel anglais à qui lit en anglais, si le serveur le sert (v3.147.0) ; le français sinon. */

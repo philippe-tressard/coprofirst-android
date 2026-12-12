@@ -7,8 +7,9 @@ l'octet, comme l'iOS (#74).
 
 Ce que l'API applique sans le dire dans le contrat : les schémas d'un lien du texte
 riche (`schemasDeLien`, `SCHEMAS_URL`), la longueur minimale d'un mot de passe, la note
-d'un avis et ses seuils, les défauts des préférences de notification. L'app ne les
-recopie plus : elle les lit ici, une fois.
+d'un avis et ses seuils, les défauts des préférences de notification, et depuis la 1.7.0
+(v3.149.0, coprofirst#3355, #497) le chemin du manuel de chaque langue (`cheminsDuManuel`). L'app
+ne les recopie plus : elle les lit ici, une fois.
 
 Et `FichiersDuSite` (paquet `commun.pieces`), depuis v3.105.0 (#169) : ce qu'est une photo
 parmi les pièces jointes (`motifImage`) et le préfixe retiré du nom montré
@@ -50,6 +51,8 @@ PICTOGRAMME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 TABLES = "tables-clients.json"
 EXTENSION = re.compile(r"^[A-Z0-9]+$")
 NOTES = ("noteMin", "noteMax", "noteRemarque", "notePubliable")
+LANGUE = re.compile(r"^[a-z]{2}$")
+CHEMIN = re.compile(r"^/[\w.-]+\.html$")
 
 
 def valeur(constantes: dict, nom: str, forme: type):
@@ -70,6 +73,10 @@ def kotlin(constantes: dict, source: str) -> str:
     defauts = valeur(constantes, "defautsPreferences", dict)
     if not defauts or not all(isinstance(v, bool) for v in defauts.values()):
         raise TableInattendue(f"defautsPreferences : forme inattendue ({defauts})")
+    manuels = valeur(constantes, "cheminsDuManuel", dict)
+    if (not manuels or len(set(manuels.values())) != len(manuels)
+            or not all(isinstance(k, str) and LANGUE.match(k) and isinstance(v, str) and CHEMIN.match(v) for k, v in manuels.items())):
+        raise TableInattendue(f"cheminsDuManuel : forme inattendue ({manuels})")
     l = [
         "// GÉNÉRÉ par scripts/generer_constantes.py — NE PAS MODIFIER À LA MAIN.",
         f"// Source : {source}.",
@@ -93,6 +100,11 @@ def kotlin(constantes: dict, source: str) -> str:
         "    /** La valeur d'une préférence de notification jamais réglée, par clé. */",
         "    val defautsPreferences: Map<String, Boolean> = mapOf(",
         *[f"        {chaine(k)} to {str(v).lower()}," for k, v in defauts.items()],
+        "    )",
+        "",
+        "    /** Le chemin du manuel utilisateur en ligne de chaque langue d'interface, à joindre à l'adresse du site. */",
+        "    val cheminsDuManuel: Map<String, String> = mapOf(",
+        *[f"        {chaine(k)} to {chaine(v)}," for k, v in manuels.items()],
         "    )",
         "}",
         "",

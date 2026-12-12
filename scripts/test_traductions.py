@@ -23,12 +23,12 @@ pour fichier, dans chaque module qui a des textes (`MODULES`). Ce juge refuse :
   (AG, CS, PV) se lit à la casse près, un pluriel en -s ou -x est le même terme — impose son
   terme anglais — ou sa forme courte (`court`) — dans la traduction. Un même mot français qui
   porte deux notions admet les formes de chacune. Un emploi qui n'est pas le terme de
-  copropriété (« un lot de photos ») se déclare dans `HORS_GLOSSAIRE`, avec sa raison ;
+  copropriété (« un lot de photos », l'objet d'un courriel) se déclare dans `HORS_GLOSSAIRE`, avec sa
+  raison. Les notions que le serveur avait tranchées hors du glossaire (#491, #492 : gestionnaire du
+  site, signalement, panne, objet remis) y sont depuis le glossaire 1.2.0 (coprofirst#3368, #497) ;
 - une traduction RETIRÉE du glossaire (`retirees` : « council » seul, « GM », « fob » seul…,
   #481), où qu'elle soit, sauf masquée par une forme admise qui la contient (« co-owners'
   council ») ou déclarée dans `RETIREES_HORS_NOTION` ;
-- une notion que le serveur a tranchée hors du glossaire (`NOTIONS`, #491, #492) traduite
-  autrement, sauf l'emploi d'une autre notion déclaré dans `HORS_NOTION` ;
 - un HOMONYME : un même texte anglais pour deux sources françaises de notions distinctes (une
   variante d'accord n'en est pas une), sauf déclaré dans `HOMONYMES_ADMIS` — la règle
   `lint:catalogue` du serveur (`front/scripts/lib-homonymes.mjs`, coprofirst#3358).
@@ -113,44 +113,23 @@ BORDS: dict[str, str] = {
 
 #: (nom de ressource, code du glossaire) → raison : le mot français n'est pas, ici, le terme
 #: de copropriété que le glossaire traduit.
-HORS_GLOSSAIRE: dict[tuple[str, str], str] = {}
-
-#: Nom de ressource → raison : une forme retirée du glossaire y désigne une autre notion.
-RETIREES_HORS_NOTION: dict[str, str] = {}
-
-#: Les notions que le serveur a tranchées hors du glossaire : code → (le français, mots entiers,
-#: casse ignorée ; la forme anglaise imposée, mots entiers). « Gestionnaire du site » (coprofirst#3358), le
-#: signalement de la modération, la panne et l'objet remis au locataire (coprofirst#3362). Le
-#: titre (« Heading » d'une consigne ou d'une affiche, « Title » d'une affaire) ne se lit pas au
-#: français : `HOMONYMES_ADMIS` le tient.
-NOTIONS: dict[str, tuple[str, str]] = {
-    # À retirer quand le glossaire les porte (coprofirst#3368).
-    "gestionnaire_du_site": (r"gestionnaire du site", "website administrator"),
-    "signalement": (r"signal(?:er|ez|ements?)", "issue"),
-    "panne": (r"pannes?", "fault"),
-    "objet_remis": (r"objets?", "handover item"),
-}
-
 _SUBJECT = "l'objet d'un courriel (« subject »)"
-_SANS_OBJET = "« sans objet » (« not applicable »)"
 _ANNONCE = "l'objet d'une annonce (« item ») : une autre notion (#492)"
 _PERDU = "un accès déclaré perdu (« Report lost », comme le site) : pas la modération"
-#: (nom de ressource, code de `NOTIONS`) → raison : le mot français y porte une autre notion.
-HORS_NOTION: dict[tuple[str, str], str] = {
-    ("admin_fiche_bail_sans_objet", "objet_remis"): _SANS_OBJET,
-    ("admin_fiche_tc_sans_objet", "objet_remis"): _SANS_OBJET,
-    ("admin_fiche_vigik_sans_objet", "objet_remis"): _SANS_OBJET,
+HORS_GLOSSAIRE: dict[tuple[str, str], str] = {
     ("annonces_description_indication", "objet_remis"): _ANNONCE,
     ("annonces_objet", "objet_remis"): _ANNONCE,
     ("espacecs_courriels_aide", "objet_remis"): _SUBJECT,
-    ("espacecs_courriels_sans_objet", "objet_remis"): _SUBJECT,
     ("squelette_courriel_objet", "objet_remis"): _SUBJECT,
-    ("monlot_signaler_perdu", "signalement"): _PERDU,
-    ("monlot_signaler_perdu_question", "signalement"): _PERDU,
+    ("espacecs_courriels_sans_objet", "sans_objet"): "l'objet vide d'un courriel (« no subject »), comme le note le glossaire",
+    ("monlot_signaler_perdu", "signaler"): _PERDU,
+    ("monlot_signaler_perdu_question", "signaler"): _PERDU,
     ("monlot_signalement_enregistre", "signalement"): _PERDU,
     ("nouvelle_urgente_avertissement", "signalement"): "la trace d'une affaire urgente (« your report ») : pas la modération",
-    ("signalement_motif", "signalement"): "le verbe de la question, comme le site (« Why are you reporting… »)",
 }
+
+#: Nom de ressource → raison : une forme retirée du glossaire y désigne une autre notion.
+RETIREES_HORS_NOTION: dict[str, str] = {}
 
 #: Texte anglais → raison : une même traduction pour deux sources françaises (#491), comme
 #: `HOMONYMES_ADMIS` du serveur. La liste ne fait que BAISSER.
@@ -231,11 +210,6 @@ def formes_retirees(en: str, glossaire: dict) -> list[str]:
             if motif.search(texte):
                 trouvees.add(forme)
     return sorted(trouvees)
-
-
-def notions_employees(francais: str) -> list[str]:
-    """Les codes de `NOTIONS` qu'un texte français emploie."""
-    return [c for c, (fr, _) in NOTIONS.items() if re.search(rf"(?<!\w){fr}(?!\w)", francais, re.IGNORECASE)]
 
 
 def racine(texte: str) -> str:
@@ -335,13 +309,6 @@ def fautes(source: dict, traduction: dict, glossaire: dict, lieu: str, servies: 
                 sortie.append(
                     f"{lieu} : « {nom} » → « {texte_en} » : « {terme_fr} » se traduit « {' » ou « '.join(admises)} » (glossaire, {code})"
                 )
-            for code in notions_employees(fr):
-                if motif_anglais(NOTIONS[code][1]).search(normal(texte_en)):
-                    continue
-                if (nom, code) in HORS_NOTION:
-                    servies.add(("N", nom, code))
-                    continue
-                sortie.append(f"{lieu} : « {nom} » → « {texte_en} » : se traduit « {NOTIONS[code][1]} » ({code}, NOTIONS)")
             for forme in formes_retirees(texte_en, glossaire):
                 if nom in RETIREES_HORS_NOTION:
                     servies.add(("R", nom))
@@ -384,7 +351,6 @@ def juger(racine: pathlib.Path) -> tuple[int, list[str]]:
     erreurs += [f"BORDS : « {n} » ne sert plus" for n in BORDS if ("B", n) not in servies]
     erreurs += [f"HORS_GLOSSAIRE : « {n} » / {c} ne sert plus" for n, c in HORS_GLOSSAIRE if ("G", n, c) not in servies]
     erreurs += [f"RETIREES_HORS_NOTION : « {n} » ne sert plus" for n in RETIREES_HORS_NOTION if ("R", n) not in servies]
-    erreurs += [f"HORS_NOTION : « {n} » / {c} ne sert plus" for n, c in HORS_NOTION if ("N", n, c) not in servies]
     erreurs += fautes_homonymes(couples, HOMONYMES_ADMIS)
     return (1 if erreurs else 0), erreurs
 
@@ -401,6 +367,8 @@ def autotest() -> None:
         "badge": {"fr": "badge", "en": "access fob", "retirees": ["fob"]},
         "reglement_de_copropriete": {"fr": "règlement de copropriété", "en": "co-ownership rules"},
         "copropriete": {"fr": "copropriété", "en": "co-owned building"},
+        "signaler": {"fr": "signaler", "en": "report an issue"},
+        "gestionnaire_du_site": {"fr": "gestionnaire du site", "en": "website administrator"},
     }
     assert [c for c, *_ in termes_employes("Le règlement de copropriété", g)] == ["reglement_de_copropriete"]
     assert [c for c, *_ in termes_employes("Mes lots", g)] == ["lot"]
@@ -430,11 +398,12 @@ def autotest() -> None:
         "sigle_casse": ({"a": s("Ouvrir Gmail")}, {"a": s("Open Gmail")}, 0),
         "homonyme": ({"a": s("Le compte rendu")}, {"a": s("The report")}, 0),
         "homonyme_faux": ({"a": s("Le compte rendu")}, {"a": s("The summary")}, 1),
-        # #491, #492 : une notion tranchée par le serveur hors du glossaire.
+        # #491, #492 : une notion tranchée par le serveur, au glossaire depuis 1.2.0 (#497).
         "notion": ({"a": s("Signaler cette réponse")}, {"a": s("Report an issue with this reply")}, 0),
         "notion_ancienne": ({"a": s("Signaler cette réponse")}, {"a": s("Report this reply")}, 1),
         "notion_gestionnaire": ({"a": s("Sans le gestionnaire du site")}, {"a": s("Without the site manager")}, 1),
         "notion_mot_plus_long": ({"a": s("Les extraits signalés")}, {"a": s("The flagged excerpts")}, 0),
+        "hors_glossaire_declare": ({"monlot_signaler_perdu": s("Signaler perdu")}, {"monlot_signaler_perdu": s("Report lost")}, 0),
         "notion_mot_entier": ({"a": s("Signaler")}, {"a": s("Reissued")}, 1),
     }
     for nom, (src, tr, attendu) in cas.items():
@@ -448,7 +417,7 @@ def autotest() -> None:
     assert len(fautes_homonymes([("Titre", "Heading")], {"Heading": "x"})) == 1, "une déclaration qui ne sert plus"
     with tempfile.TemporaryDirectory() as d:
         assert juger(pathlib.Path(d))[0] == 2, "un juge qui ne lit rien ne prouve rien"
-    print("✅ test_traductions --autotest : manques, paramètres, recopies, glossaire, traductions retirées, notions et homonymes refusés")
+    print("✅ test_traductions --autotest : manques, paramètres, recopies, glossaire, traductions retirées et homonymes refusés")
 
 
 def main() -> int:
@@ -459,7 +428,7 @@ def main() -> int:
     for e in erreurs:
         print(("❌ " if code == 1 else "") + e, file=sys.stderr)
     if code == 0:
-        print("✅ traductions : values-en complet, fidèle à ses textes, au glossaire et aux notions du serveur, sans homonyme")
+        print("✅ traductions : values-en complet, fidèle à ses textes et au glossaire du serveur, sans homonyme")
     return code
 
 
