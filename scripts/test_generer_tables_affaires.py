@@ -11,6 +11,7 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import generer_tables_affaires as g  # noqa: E402
+from catalogue_de_test import RECOPIE  # noqa: E402
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 
@@ -21,6 +22,7 @@ def t(v):
 
 def tables(**remplace):
     base = {
+        "catalogueAnglais": RECOPIE,
         "groupesSuivi": t([{"value": "en_cours", "label": "🟡 En cours", "statuts": ["en_ag", "en_cours"]}]),
         "colonnesKanban": t([{"id": "syndic", "label": "Syndic", "color": "var(--kanban-syndic)"}]),
         "motColonneVide": t("Aucune affaire"),
@@ -43,7 +45,7 @@ class TablesAffaires(unittest.TestCase):
         self.assertIn('"syndic" to { it.kanbanSyndic },', texte)
         # La pastille du statut est commune (StatutsAffaire, generer_tables.py, #92).
         self.assertNotIn("pastillesStatut", texte)
-        self.assertIn('const val COLONNE_VIDE = "Aucune affaire"', texte)
+        self.assertIn('val COLONNE_VIDE: String get() = "Aucune affaire"', texte)
         # Les options du site pour une affaire, et elles seules.
         self.assertIn('OptionAffaire("epingle", "Épingler", "Épinglée", "En tête."),', texte)
         self.assertNotIn('"brouillon"', texte)

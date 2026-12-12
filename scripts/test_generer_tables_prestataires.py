@@ -11,6 +11,7 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import generer_tables_prestataires as g  # noqa: E402
+from catalogue_de_test import RECOPIE  # noqa: E402
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 
@@ -41,11 +42,15 @@ def commentaire(**remplace):
 RENDU = {"traduits": ["prefixeForts", "prefixeFaibles", "pointsForts", "pointsFaibles"],
          "prefixeSansEspaceFinale": True, "libreTelQuel": True}
 CATALOGUE = {"Points forts :": "Strengths:", "Points faibles :": "Weaknesses:", "délai respecté": "on time",
-             "travail soigné": "high-quality workmanship", "retard": "late"}
+             "travail soigné": "high-quality workmanship", "retard": "late",
+             # Les libellés des tables de la fiche (#474), traduits par le même catalogue.
+             "🏗️ Travaux": "🏗️ Works", "Interventions \"importantes\"": "\"Major\" works", "📄 Sous contrat": "📄 Under contract",
+             "Mauvais": "Poor", "Neutre": "Neutral", "Excellent": "Excellent"}
 
 
 def tables(**remplace):
     base = {
+        "catalogueAnglais": RECOPIE,
         "typesPrestataire": t([{"val": "travaux", "label": "🏗️ Travaux", "desc": "Interventions \"importantes\""}]),
         "filtresContrat": t([{"val": "sous_contrat", "label": "📄 Sous contrat"}]),
         "notations": t(notations()),
@@ -120,7 +125,7 @@ class TablesPrestataires(unittest.TestCase):
         self.assertIn("val renduAnglais: Map<String, String> = emptyMap()", g.kotlin(tables(), "t"))
         # La règle n'ajoute que `renduAnglais` : le reste de la génération est identique, à l'octet.
         avec = g.kotlin(tables(commentaireAvis=t(commentaire(rendu=RENDU)), catalogueAnglais=t(CATALOGUE)), "t")
-        sans = g.kotlin(tables(), "t")
+        sans = g.kotlin(tables(catalogueAnglais=t(CATALOGUE)), "t")
         coupe = lambda texte: texte[:texte.index("    val renduAnglais")]  # noqa: E731
         self.assertEqual(coupe(sans), coupe(avec))
 

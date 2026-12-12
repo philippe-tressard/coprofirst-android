@@ -11,6 +11,7 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import generer_tables_espace_cs as g  # noqa: E402
+from catalogue_de_test import RECOPIE  # noqa: E402
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 
@@ -21,6 +22,7 @@ def t(v):
 
 def tables(**remplace):
     base = {
+        "catalogueAnglais": RECOPIE,
         "verdictsReleve": t({"accepte": {"libelle": "Ajouté au fil", "ton": "succes"}}),
         "teinteDuTon": t({"succes": "badge-green"}),
         "formatsAffiche": t([{"val": "a4", "label": "A4"}]),
@@ -49,7 +51,7 @@ class TablesEspaceCS(unittest.TestCase):
         self.assertIn('"ancienne" to "badge-red",', texte)
         self.assertIn('"suivi" to "Suivi affaires",', texte)
         self.assertIn('"realisee" to LibelleTeinte("Réalisée", "badge-green"),', texte)  # sans l'émoji
-        self.assertIn('MOTIF_EVOLUTION_PAR_DEFAUT: String = "Du nouveau"', texte)
+        self.assertIn('MOTIF_EVOLUTION_PAR_DEFAUT: String get() = "Du nouveau"', texte)
         self.assertNotIn("teintesStatutAffaire", texte)  # commune : StatutsAffaire (#92)
         self.assertIn('"s1" to listOf({ it.serie1 }),', texte)
         self.assertIn('"plusieurs" to listOf({ it.palier2 }, { it.neutreFond }),', texte)
@@ -69,7 +71,7 @@ class TablesEspaceCS(unittest.TestCase):
     def test_le_plancher_se_genere(self):
         publiees = json.loads((RACINE / "contrat" / "tables-clients.json").read_text(encoding="utf-8"))["tables"]
         texte = g.kotlin(publiees, "tables-clients.json")
-        for attendu in ('"a_classer" to ', '"a7" to ', '"Mlle"', '"relance" to "Relancer le syndic"',
+        for attendu in ('"a_classer" to ', '"a7" to ', '"Mlle"', '"relance" to selon("Relancer le syndic", "Remind the managing agent")',
                         '"annulee" to LibelleTeinte(', '"autre" to listOf({ it.textMuted })'):
             self.assertIn(attendu, texte)
 

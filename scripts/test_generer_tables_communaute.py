@@ -11,6 +11,7 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import generer_tables_communaute as g  # noqa: E402
+from catalogue_de_test import RECOPIE  # noqa: E402
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 
@@ -21,6 +22,7 @@ def t(v):
 
 def tables(**remplace):
     base = {
+        "catalogueAnglais": RECOPIE,
         "statutsIdee": t([{"value": "ouverte", "label": "💡 Ouverte", "badge": "badge-blue"}]),
         "typesAnnonce": t([{"val": "vente", "label": "🏷️ Vente"}]),
         "categoriesAnnonce": t([{"val": "divers", "label": "📦 Divers"}]),
@@ -54,7 +56,7 @@ class TablesCommunaute(unittest.TestCase):
         publiees = json.loads((RACINE / "contrat" / "tables-clients.json").read_text(encoding="utf-8"))["tables"]
         texte = g.kotlin(publiees, "tables-clients.json")
         for attendu in ('"realisee" to LibelleTeinte(', '"recherche" to ', '"parking_cave" to ', '"prix_desc" to ',
-                        '"reserve" to LibelleTeinte("Réservé", "badge-orange"),'):
+                        '"reserve" to LibelleTeinte(selon("Réservé", "Reserved"), "badge-orange"),'):
             self.assertIn(attendu, texte)
 
 

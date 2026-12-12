@@ -14,29 +14,32 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from generer_tables import TableInattendue, chaine, teintes, texte, valeur  # noqa: E402
+from generer_tables import SELON, TableInattendue, chaine, libelles, teintes, texte, valeur  # noqa: E402
 
 PAQUET_ACCES = "fr.coprofirst.app.commun.acces"
 
 
 def kotlin_acces(tables: dict, source: str) -> str:
     """`TablesAcces` : l'état d'un accès et ses deux familles, communs à deux menus (#79)."""
-    statuts = [(texte(s, "val", "statutsAcces"), texte(s, "label", "statutsAcces"), texte(s, "badge", "statutsAcces"))
-               for s in valeur(tables, "statutsAcces")]
-    types = [(texte(t, "val", "typesAcces"), texte(t, "label", "typesAcces")) for t in valeur(tables, "typesAcces")]
+    libelle = libelles(tables)
+    statuts = [(texte(s, "val", "statutsAcces"), libelle(texte(s, "label", "statutsAcces"), "statutsAcces"),
+                texte(s, "badge", "statutsAcces")) for s in valeur(tables, "statutsAcces")]
+    types = [(texte(t, "val", "typesAcces"), libelle(texte(t, "label", "typesAcces"), "typesAcces"))
+             for t in valeur(tables, "typesAcces")]
     return "\n".join([
         "// GÉNÉRÉ par scripts/generer_tables.py — NE PAS MODIFIER À LA MAIN.",
         f"// Source : {source} (statutsAcces, typesAcces).",
         f"package {PAQUET_ACCES}",
         "",
         "import fr.coprofirst.app.commun.LibelleTeinte",
+        SELON,
         "",
         "/** Ce que le site écrit d'un badge ou d'une télécommande et que le contrat ne sert pas (`types-acces.ts`). */",
         "object TablesAcces {",
         *teintes("statutsAcces", statuts, "L'état d'un badge ou d'une télécommande (`STATUTS_ACCES`)."),
         "    /** Les deux familles d'accès, dans l'ordre du site (`TYPES_ACCES`) : code → libellé. */",
-        "    val typesAcces: List<Pair<String, String>> = listOf(",
-        *[f"        {chaine(c)} to {chaine(lib)}," for c, lib in types],
+        "    val typesAcces: List<Pair<String, String>> get() = listOf(",
+        *[f"        {chaine(c)} to {lib}," for c, lib in types],
         "    )",
         "}",
         "",
@@ -82,16 +85,15 @@ def kotlin_bandeau_suspendue(tables: dict, source: str) -> str:
     cles = ("titre", "precision", "texte")
     if not isinstance(v, dict) or set(v) != set(cles) or not all(isinstance(v[c], str) and v[c].strip() for c in cles):
         raise TableInattendue(f"bandeauSuspendue : forme inattendue ({v!r})")
+    libelle = libelles(tables)
     return "\n".join([
         "// GÉNÉRÉ par scripts/generer_tables.py — NE PAS MODIFIER À LA MAIN.",
         f"// Source : {source} (bandeauSuspendue).",
         "package fr.coprofirst.app.commun",
-        "",
+        "", SELON, "",
         "/** Le bandeau d'une installation suspendue (`BandeauInstallation` du site), ses mots publiés. */",
         "object BandeauSuspendue {",
-        f"    const val titre = {chaine(v['titre'])}",
-        f"    const val precision = {chaine(v['precision'])}",
-        f"    const val texte = {chaine(v['texte'])}",
+        *[f"    val {c}: String get() = {libelle(v[c], 'bandeauSuspendue')}" for c in cles],
         "}",
         "",
     ])

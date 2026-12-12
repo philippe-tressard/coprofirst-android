@@ -92,7 +92,7 @@ private fun Motifs(titre: String, liste: List<String>, coches: Set<String>, repe
     Column {
         Libelle(titre, Modifier.semantics { heading() })
         liste.forEachIndexed { rang, motif ->
-            CaseACocher(motif, motif in coches, repere(rang)) { coche -> changer(if (coche) coches + motif else coches - motif) }
+            CaseACocher(CommentaireAvis.motifLu(motif), motif in coches, repere(rang)) { coche -> changer(if (coche) coches + motif else coches - motif) }
         }
     }
 }

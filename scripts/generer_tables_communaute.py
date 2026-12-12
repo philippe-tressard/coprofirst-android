@@ -25,7 +25,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from generer_tables import TableInattendue, chaine  # noqa: E402
+from generer_tables import SELON, TableInattendue, chaine, libelles  # noqa: E402
 
 PAQUET = "fr.coprofirst.app.fonctions.communaute"
 
@@ -55,17 +55,21 @@ def codes(tables: dict, nom: str) -> list[tuple[str, str]]:
 
 
 def liste_teintes(nom: str, entrees: list[tuple[str, str, str]], doc: str) -> list[str]:
-    return [f"    /** {doc} */", f"    val {nom}: List<Pair<String, LibelleTeinte>> = listOf("] + [
-        f"        {chaine(c)} to LibelleTeinte({chaine(l)}, {chaine(b)})," for c, l, b in entrees] + ["    )", ""]
+    return [f"    /** {doc} */", f"    val {nom}: List<Pair<String, LibelleTeinte>> get() = listOf("] + [
+        f"        {chaine(c)} to LibelleTeinte({l}, {chaine(b)})," for c, l, b in entrees] + ["    )", ""]
 
 
 def liste_codes(nom: str, entrees: list[tuple[str, str]], doc: str) -> list[str]:
-    return [f"    /** {doc} */", f"    val {nom}: List<Pair<String, String>> = listOf("] + [
-        f"        {chaine(c)} to {chaine(l)}," for c, l in entrees] + ["    )", ""]
+    return [f"    /** {doc} */", f"    val {nom}: List<Pair<String, String>> get() = listOf("] + [
+        f"        {chaine(c)} to {l}," for c, l in entrees] + ["    )", ""]
 
 
 def kotlin(tables: dict, source: str) -> str:
-    idees = [(texte(e, ("val", "value"), "statutsIdee"), texte(e, ("label",), "statutsIdee"),
+    libelle = libelles(tables)
+
+    def traduits(nom: str) -> list[tuple[str, str]]:
+        return [(c, libelle(lib, nom)) for c, lib in codes(tables, nom)]
+    idees = [(texte(e, ("val", "value"), "statutsIdee"), libelle(texte(e, ("label",), "statutsIdee"), "statutsIdee"),
               texte(e, ("badge",), "statutsIdee")) for e in valeur(tables, "statutsIdee")]
     if not idees:
         raise TableInattendue("statutsIdee est vide")
@@ -73,11 +77,11 @@ def kotlin(tables: dict, source: str) -> str:
     if not isinstance(teintes, dict):
         raise TableInattendue("teinteStatutAnnonce n'est pas une table")
     annonces = []
-    for code, libelle in codes(tables, "statutsAnnonce"):
+    for code, nom in traduits("statutsAnnonce"):
         badge = teintes.get(code)
         if not isinstance(badge, str):
             raise TableInattendue(f"teinteStatutAnnonce : {code} sans teinte")
-        annonces.append((code, libelle, badge))
+        annonces.append((code, nom, badge))
     l = [
         "// GÉNÉRÉ par scripts/generer_tables_communaute.py — NE PAS MODIFIER À LA MAIN.",
         f"// Source : {source} (statutsIdee, typesAnnonce, categoriesAnnonce, trisAnnonce, statutsAnnonce,",
@@ -85,14 +89,15 @@ def kotlin(tables: dict, source: str) -> str:
         f"package {PAQUET}",
         "",
         "import fr.coprofirst.app.commun.LibelleTeinte",
+        SELON,
         "",
         "/** Ce que le site écrit de la Communauté et que le contrat ne sert pas. */",
         "object TablesCommunaute {",
     ]
     l += liste_teintes("statutsIdee", idees, "Les états d'une idée, dans l'ordre du cycle de vie (`STATUTS_IDEE`).")
-    l += liste_codes("typesAnnonce", codes(tables, "typesAnnonce"), "Les types d'annonce (`TYPES_ANNONCE`).")
-    l += liste_codes("categoriesAnnonce", codes(tables, "categoriesAnnonce"), "Les catégories d'annonce (`CATEGORIES_ANNONCE`).")
-    l += liste_codes("trisAnnonce", codes(tables, "trisAnnonce"), "Les tris des annonces (`TRIS_ANNONCE`) ; le premier par défaut.")
+    l += liste_codes("typesAnnonce", traduits("typesAnnonce"), "Les types d'annonce (`TYPES_ANNONCE`).")
+    l += liste_codes("categoriesAnnonce", traduits("categoriesAnnonce"), "Les catégories d'annonce (`CATEGORIES_ANNONCE`).")
+    l += liste_codes("trisAnnonce", traduits("trisAnnonce"), "Les tris des annonces (`TRIS_ANNONCE`) ; le premier par défaut.")
     l += liste_teintes("statutsAnnonce", annonces,
                        "Les états d'une annonce et leur teinte (`STATUTS_ANNONCE`, `TEINTE_STATUT_ANNONCE`).")
     l += ["}", ""]

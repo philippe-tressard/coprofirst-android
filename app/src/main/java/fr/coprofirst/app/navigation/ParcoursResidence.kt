@@ -94,7 +94,7 @@ class ParcoursResidence(
     private val compteur: CompteurNonLues = CompteurNonLues.partage,
     lu: UserRead? = null,
 ) : ViewModel() {
-    private val pages = session.installation.pages
+    private val pages get() = session.installation.pages   // relue : la langue peut changer (#474)
     private val _etat = MutableStateFlow(EtatResidence(onglet = pages.firstOrNull()?.id ?: EtatResidence.PLUS))
     val etat: StateFlow<EtatResidence> = _etat.asStateFlow()
 

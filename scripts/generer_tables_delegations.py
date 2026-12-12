@@ -22,7 +22,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from generer_tables import TableInattendue, chaine, teintes, texte, valeur  # noqa: E402
+from generer_tables import SELON, TableInattendue, libelles, teintes, texte, valeur  # noqa: E402
 
 PAQUET = "fr.coprofirst.app.fonctions.delegations"
 
@@ -35,19 +35,21 @@ def kotlin(tables: dict, source: str) -> str:
     statuts = valeur(tables, "statutsDelegation")
     if not isinstance(statuts, dict) or not statuts:
         raise TableInattendue("statutsDelegation n'est pas une table")
-    etats = [(c, texte(v, "libelle", "statutsDelegation"), texte(v, "badge", "statutsDelegation"))
+    libelle = libelles(tables)
+    etats = [(c, libelle(texte(v, "libelle", "statutsDelegation"), "statutsDelegation"), texte(v, "badge", "statutsDelegation"))
              for c, v in statuts.items()]
     l = [
         "// GÉNÉRÉ par scripts/generer_tables_delegations.py — NE PAS MODIFIER À LA MAIN.",
-        f"// Source : {source} (pages, statutsDelegation).",
+        f"// Source : {source} (pages, statutsDelegation, catalogueAnglais).",
         f"package {PAQUET}",
         "",
         "import fr.coprofirst.app.commun.LibelleTeinte",
+        SELON,
         "",
         "/** Ce que le site écrit des « Délégations aidant » et que le contrat ne sert pas. */",
         "object TablesDelegations {",
         "    /** Le descriptif de la page (`pages-roles.ts`) : ce qu'une délégation permet. */",
-        f"    const val DESCRIPTIF: String = {chaine(descriptif)}",
+        f"    val DESCRIPTIF: String get() = {libelle(descriptif, 'pages.delegations')}",
         "",
     ]
     l += teintes("statuts", etats, "L'état d'une délégation (`STATUTS_DELEGATION`).")

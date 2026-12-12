@@ -20,10 +20,17 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-andro
   glossaire du serveur (`contrat/glossaire.json` : terme, forme courte admise, traductions retirées
   refusées partout), aux notions qu'il a tranchées hors du glossaire (`NOTIONS`, #492) et sans
   homonyme — un anglais par notion, comme `lint:catalogue` (`HOMONYMES_ADMIS`, #491) — par
+<<<<<<< Updated upstream
   `scripts/test_traductions.py` — et, pour la même source française, dit ce que dit le site
   (`catalogueAnglais` des tables, sauf `DIVERGENCES` déclarées : `scripts/test_traductions_site.py`,
   #489) ; aucun texte
   affiché n'est écrit dans le Kotlin (`scripts/test_litteraux.py`). La langue appliquée est le
+=======
+  `scripts/test_traductions.py` ; aucun texte
+  affiché n'est écrit dans le Kotlin (`scripts/test_litteraux.py`) ; un libellé GÉNÉRÉ d'une table se lit
+  dans la langue de l'interface, `selon(fr, en)` d'une table calculée à la lecture, l'anglais lu au
+  `catalogueAnglais` du site au build — une clé absente l'arrête (`libelles` de `scripts/generer_tables.py`, #474). La langue appliquée est le
+>>>>>>> Stashed changes
   choix du compte (Profil › Langue), sinon celle de l'appareil (`LangueAppliquee`, comme l'iOS) ;
   les tests d'interface tournent en français (`ExecuteurEnFrancais`).
   Décision du 15/11/2026 (Philippe) : l'app Android rejoint l'iOS, qui restait

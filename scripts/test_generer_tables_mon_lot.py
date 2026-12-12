@@ -11,6 +11,7 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import generer_tables_mon_lot as g  # noqa: E402
+from catalogue_de_test import RECOPIE  # noqa: E402
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 
@@ -21,6 +22,7 @@ def t(v):
 
 def tables(**remplace):
     base = {
+        "catalogueAnglais": RECOPIE,
         "etatsBail": t({"termine": {"libelle": "Terminé", "badge": "badge-gray"}}),
         "typesObjetBail": t([{"val": "cle", "label": "🔑 Clé"}]),
         "statutsObjetBail": t({"perdu": {"libelle": "Perdu", "badge": "badge-red"}}),

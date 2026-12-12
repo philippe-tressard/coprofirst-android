@@ -100,7 +100,7 @@ fun BandeauInstallationSuspendue(installation: Installation?, modifier: Modifier
 }
 
 /** L'en-tête du bandeau, comme le site le compose : titre, tiret, précision, point. */
-const val ENTETE_SUSPENDUE = BandeauSuspendue.titre + Separateur.tiret + BandeauSuspendue.precision + "."
+val ENTETE_SUSPENDUE: String get() = BandeauSuspendue.titre + Separateur.tiret + BandeauSuspendue.precision + "."
 
 /** Le repère du bandeau de l'installation suspendue (celui que l'iOS reprendra, coprofirst-ios#262). */
 const val REPERE_BANDEAU_SUSPENDUE = "bandeau.installation"

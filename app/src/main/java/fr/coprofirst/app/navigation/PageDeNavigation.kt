@@ -20,6 +20,12 @@ data class PageDeNavigation(
     val icone: String,
     /** Son public au menu (`acces` de la table `pages`, #333) ; `null` hors du menu (Profil, À propos, la cloche). */
     val acces: String? = null,
+    /**
+     * Les mots du site, en français, que `page_config_<id>` reprend quand l'administration n'a rien
+     * renommé (#474) : une surcharge égale au défaut n'est pas un renommage, dans toutes les langues.
+     */
+    val libelleSource: String = libelle,
+    val titreSource: String = titre,
 )
 
 /** Ce que l'administration a écrit pour une page (`page_config_<id>` de GET /config). */
@@ -37,8 +43,8 @@ data class SurchargePage(val navLabel: String? = null, val titre: String? = null
 
 /**
  * Les libellés courts de la barre du bas, comme l'iOS (`LibellesBarre`), à la langue de
- * l'interface (#470) — lus par du code de données, sans ressources. Les libellés des pages se
- * calculent au chargement de l'installation, les autres viennent des tables (en français) : #474.
+ * l'interface (#470) — lus par du code de données, sans ressources. Les autres viennent des tables
+ * générées, dans la langue de l'interface à chaque lecture (#474) : `Installation.pages` les relit.
  */
 object LibellesBarre {
     const val ID_FIL = "tableau-de-bord"
@@ -52,8 +58,8 @@ object LibellesBarre {
 
     /** Le libellé écrit par l'administration s'il diffère du défaut, sinon le court, sinon le défaut. */
     fun libelle(defaut: PageDeNavigation, surcharge: SurchargePage?): String {
-        surcharge?.navLabel?.takeIf { it != defaut.libelle }?.let { return it }
-        surcharge?.titre?.takeIf { it != defaut.titre }?.let { return it }
+        surcharge?.navLabel?.takeIf { it != defaut.libelleSource }?.let { return it }
+        surcharge?.titre?.takeIf { it != defaut.titreSource }?.let { return it }
         return courts[defaut.id] ?: defaut.libelle
     }
 }
@@ -72,7 +78,7 @@ object OrdrePages {
         }
         return (rangees + restantes).map { defaut ->
             val surcharge = surcharges[defaut.id]
-            defaut.copy(libelle = LibellesBarre.libelle(defaut, surcharge), titre = surcharge?.titre ?: defaut.titre)
+            defaut.copy(libelle = LibellesBarre.libelle(defaut, surcharge), titre = surcharge?.titre?.takeIf { it != defaut.titreSource } ?: defaut.titre)
         }
     }
 
