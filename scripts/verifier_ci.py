@@ -51,6 +51,9 @@ import re
 import sys
 import tempfile
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import build_ci  # noqa: E402  (le job « Build » joué et réduit, #562)
+
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 ACTION = ".github/actions/preparer-android/action.yml"
 INTERDITS = ("actions/setup-java", "gradle/actions/setup-gradle", "sdkmanager")
@@ -416,11 +419,11 @@ def autotest() -> bool:
 
 def main() -> int:
     if sys.argv[1:] == ["--autotest"]:
-        bon = autotest()
+        bon = autotest() & build_ci.autotest()
         print("✅ autotest de la préparation de la CI" if bon else "❌ autotest de la préparation de la CI en échec")
         return 0 if bon else 1
     try:
-        fautes = juger(RACINE)
+        fautes = juger(RACINE) + build_ci.juger(RACINE)
     except OSError as e:
         print(f"❓ préparation de la CI INCONNUE ({e})")
         return 2
