@@ -20,7 +20,12 @@ import kotlinx.serialization.json.put
  * (un accès déclaré s'ajoute, un accès perdu le reste). Les tests branchent `repondre` sur
  * leur serveur local ; l'app, elle, passe par son vrai client.
  */
-class ResidenceSimulee(var moi: String = FixturesMonLot.moiConseil, var monBail: String = "null") {
+class ResidenceSimulee(
+    var moi: String = FixturesMonLot.moiConseil,
+    var monBail: String = "null",
+    /** Les lots servis : une autre langue les sert autrement (#517). */
+    var mesLots: String = FixturesMonLot.MES_LOTS,
+) {
     private val vigiks = lire(FixturesMonLot.MES_VIGIKS)
     private val telecommandes = lire(FixturesMonLot.MES_TELECOMMANDES)
 
@@ -40,7 +45,7 @@ class ResidenceSimulee(var moi: String = FixturesMonLot.moiConseil, var monBail:
         }
         return when ("$methode $route") {
             "GET /auth/me" -> 200 to moi
-            "GET /lots/mes-lots" -> 200 to FixturesMonLot.MES_LOTS
+            "GET /lots/mes-lots" -> 200 to mesLots
             "GET /acces/mes-vigiks" -> 200 to JsonArray(vigiks).toString()
             "GET /acces/mes-telecommandes" -> 200 to JsonArray(telecommandes).toString()
             "GET /bailleur/mes-acces-recus" -> 200 to FixturesMonLot.ACCES_RECUS
@@ -55,7 +60,7 @@ class ResidenceSimulee(var moi: String = FixturesMonLot.moiConseil, var monBail:
     /** La règle du serveur : un lot qui n'est pas le sien est refusé. */
     private fun commander(corps: String): Pair<Int, String> {
         val lot = Json.parseToJsonElement(corps).jsonObject["lot_id"]?.jsonPrimitive?.int
-        val siens = Json.parseToJsonElement(FixturesMonLot.MES_LOTS).jsonArray.map { it.jsonObject["id"]?.jsonPrimitive?.int }
+        val siens = Json.parseToJsonElement(mesLots).jsonArray.map { it.jsonObject["id"]?.jsonPrimitive?.int }
         return if (lot in siens) 201 to FixturesMonLot.COMMANDE else 403 to """{"detail": "Vous n'êtes pas associé à ce lot"}"""
     }
 

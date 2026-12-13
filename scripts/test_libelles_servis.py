@@ -13,12 +13,14 @@ avant eux (coprofirst#3301). Un écran qui décide sur le MOT (`echeance.libelle
 aussi le jour où le site reformule. La décision se prend sur le CODE servi (`statut`,
 `echeance.etat`) ; le libellé ne sert qu'à être lu. Depuis la v3.150.2, les référentiels des
 affaires suivent (libellé, description d'une catégorie, coprofirst#3392), comme les badges du fil
-(coprofirst#3325) et la phrase d'un refus (coprofirst#3307) : la même règle les tient (#512).
+(coprofirst#3325) et la phrase d'un refus (coprofirst#3307) : la même règle les tient (#512). Depuis la
+v3.150.4, le type, la nature, le nom et l'étage d'un lot aussi (coprofirst#3392, #3413 : « Flat – T3 »,
+« 2nd floor ») — et `typeLu`, `etageLu`, qui les lisent (#517).
 
 Ce juge refuse, dans le Kotlin de `src/main` (téléphone, montre, code partagé), hors d'un
 commentaire, toute valeur dont le nom porte « libelle » (`statutLibelle`, `libelleStatut`,
-`echeance.libelle`…), « badges », « phraseServie » (un refus, `ErreurService.Refus`) ou
-« description » (`TEXTE_SERVI`) :
+`echeance.libelle`…), « badges », « phraseServie » (un refus, `ErreurService.Refus`),
+« description », « nomDuLot », ou qui est `typeLu`/`etageLu` d'un lot (`TEXTE_SERVI`) :
 
 - comparée à un texte non vide (`== "…"`, `!= "…"`, dans un sens ou dans l'autre) ;
 - passée à `startsWith`, `endsWith`, `contains`, `equals` ou `matches` avec un texte ;
@@ -39,8 +41,9 @@ import tempfile
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 PORTEE = ("app/src/main", "montre/src/main", "partage/src/main", "partage-android/src/main")
 
-#: Un texte servi, par son nom (un accès compris : `echeance.libelle`, `x?.statutLibelle`, `element.badges`).
-TEXTE_SERVI = r"[\w.?]*(?:[Ll]ibelle|[Bb]adges|[Pp]hraseServie|[Dd]escription)\w*"
+#: Un texte servi, par son nom (un accès compris : `echeance.libelle`, `x?.statutLibelle`, `element.badges`) ;
+#: `typeLu` et `etageLu` d'un lot (`LotDuCompte`) en sont la lecture ; `nomDuLot`, servi mais pas encore lu, est tenu d'avance (#517).
+TEXTE_SERVI = r"[\w.?]*(?:[Ll]ibelle|[Bb]adges|[Pp]hraseServie|[Dd]escription|[Nn]omDuLot|\b[Tt]ypeLu|\b[Ee]tageLu)\w*"
 #: Un texte littéral non vide.
 TEXTE = r'"(?:[^"\\\n]|\\.)+"'
 FORMES = (
@@ -104,13 +107,18 @@ def autotest() -> None:
         "description": ('val vide = categorie.description == "Aucune"', 1),
         "refus_code": ('if (refus.code == "mot_de_passe_a_changer") x()', 0),
         "badges_affiches": ('badges.forEach { Pastille(it) }', 0),
+        "type_lot": ('val appart = lot.typeLu == "Appartement – T3"', 1),
+        "etage_lot": ('val sousSol = lot.etageLu?.startsWith("SS") == true', 1),
+        "nom_lot": ('if (lot.nomDuLot.contains("Logement")) x()', 1),
+        "type_code": ('if (lot.type == "appartement") x()', 0),
+        "type_affiche": ('Text(lot.typeLu)', 0),
     }
     for nom, (ligne, attendu) in cas.items():
         trouve = len(refus("x.kt", ligne))
         assert trouve == attendu, f"autotest {nom} : {trouve} refus, {attendu} attendu"
     with tempfile.TemporaryDirectory() as d:
         assert juger(pathlib.Path(d))[0] == 2, "un juge qui ne lit rien ne prouve rien"
-    print("✅ test_libelles_servis --autotest : un texte servi (libellé, badge, refus, description) comparé à un "
+    print("✅ test_libelles_servis --autotest : un texte servi (libellé, badge, refus, description, lot) comparé à un "
           "texte est refusé, le code et le vide passent")
 
 
