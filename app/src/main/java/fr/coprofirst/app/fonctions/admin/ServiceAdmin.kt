@@ -7,7 +7,6 @@ import fr.coprofirst.api.modeles.BanCommunauteBody
 import fr.coprofirst.api.modeles.DemandeProfilAction
 import fr.coprofirst.api.modeles.RoleAction
 import fr.coprofirst.api.routes.AdminApi
-import fr.coprofirst.api.routes.AuthApi
 import fr.coprofirst.api.routes.ConfigApi
 import fr.coprofirst.api.routes.TelemetryApi
 import fr.coprofirst.app.commun.PhraseAvis
@@ -39,10 +38,11 @@ interface ServiceAdmin {
     suspend fun utilisateurs(): List<UtilisateurAdmin>
 
     /**
-     * Le compte qui lit (GET /auth/me) et si l'instance est commune (`operateur_par_exploitant`
-     * de GET /config, clé calculée par le serveur) — ce que la fiche DIT, aucun geste n'en dépend.
+     * Si l'instance est commune (`operateur_par_exploitant` de GET /config, clé calculée par le
+     * serveur) — ce que la fiche DIT, aucun geste n'en dépend ; illisible, elle ne l'est pas.
+     * Le compte qui lit vient de la résidence (`ContexteDeMenu.idDuCompte`, #538).
      */
-    suspend fun lecteur(): Lecteur
+    suspend fun instanceCommune(): Boolean
 
     /** POST /admin/utilisateurs/{id}/ajouter-role | retirer-role (administration) — un geste SERVI. */
     suspend fun changerRole(id: Int, geste: GesteDeRole)
@@ -78,19 +78,11 @@ class ServiceAdminApi(private val session: SessionOuverte) : ServiceAdmin {
 
     override suspend fun utilisateurs() = session.appeler { b, c -> AdminApi(b, c).getAdminUtilisateurs().map { it.lu() } }
 
-    override suspend fun lecteur(): Lecteur {
-        // Ni l'un ni l'autre ne décide d'un geste : illisibles, la fiche dit la notification et rien de l'exploitant.
-        val id = try {
-            session.appeler { b, c -> AuthApi(b, c).getAuthMe().id }
-        } catch (_: ErreurService) {
-            null
-        }
-        val commune = try {
-            session.appeler { b, c -> ConfigApi(b, c).getConfig()[CLE_EXPLOITANT] } == "1"
-        } catch (_: ErreurService) {
-            false
-        }
-        return Lecteur(id, commune)
+    // Elle ne décide d'aucun geste : illisible, la fiche ne dit rien de l'exploitant.
+    override suspend fun instanceCommune() = try {
+        session.appeler { b, c -> ConfigApi(b, c).getConfig()[CLE_EXPLOITANT] } == "1"
+    } catch (_: ErreurService) {
+        false
     }
 
     override suspend fun changerRole(id: Int, geste: GesteDeRole) {

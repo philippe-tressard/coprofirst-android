@@ -69,7 +69,7 @@ fun EcranProfil(contexte: ContexteDeMenu) {
         ServiceTelevisionsApi(contexte.session).takeIf { contexte.session.installation.sertLePlancher }
     }
     PageHorsLigne {
-        EcranProfil(service, contexte.session.installation, contexte.sortie, contexte.apparence, contexte.relireDroits, masquages, televisions)
+        EcranProfil(service, contexte.session.installation, contexte.sortie, contexte.apparence, { contexte.relireDroits() }, masquages, televisions)
     }
 }
 

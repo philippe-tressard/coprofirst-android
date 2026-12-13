@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -59,7 +60,9 @@ import fr.coprofirst.app.commun.onglets.ContexteOnglet
  */
 @Composable
 fun OngletUtilisateurs(contexte: ContexteOnglet, service: ServiceAdmin) {
-    val etat = remember(service) { EtatUtilisateurs(service) }
+    // Le compte que la résidence a lu, à l'instant du chargement ; pas encore lu, il se relit par elle (#538).
+    val ici by rememberUpdatedState(contexte)
+    val etat = remember(service) { EtatUtilisateurs(service) { ici.idDuCompte ?: ici.relireDroits()?.id } }
     var ouvert by rememberSaveable { mutableStateOf<Int?>(null) }
     var essai by remember { mutableIntStateOf(0) }
     LaunchedEffect(etat, contexte.actualisation, essai) { etat.charger() }

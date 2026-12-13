@@ -19,6 +19,8 @@ import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -56,8 +58,9 @@ class RelireDroitsTest {
     fun unRoleRetireASoiMemeVautAussitot() = runTest {
         val parcours = parcours(Compte(moi("""["admin"]"""), moi("""["résident"]""")))
         assertTrue("l'administrateur, à l'ouverture", parcours.etat.value.droits.administrateur)
-        parcours.relireDroits()
+        val relu = parcours.relireDroits()
         assertFalse("le rôle retiré : plus d'administration", parcours.etat.value.droits.administrateur)
+        assertEquals("le compte relu est rendu, son identifiant gardé (#538)", relu?.id, parcours.etat.value.idDuCompte)
     }
 
     /** Le refus de la mesure d'audience se relit avec les droits : un geste au Profil vaut aussitôt (#144). */
@@ -72,7 +75,7 @@ class RelireDroitsTest {
     @Test
     fun uneRelectureEchoueeGardeLesDroitsDAvant() = runTest {
         val parcours = parcours(Compte(moi("""["admin"]"""), null))
-        assertFalse("l'échec se dit", parcours.relireDroits())
+        assertNull("l'échec se dit", parcours.relireDroits())
         assertTrue(parcours.etat.value.droits.administrateur)
     }
 
@@ -85,9 +88,9 @@ class RelireDroitsTest {
     fun leMotDePasseTemporaireFermeLaResidenceJusquASaRelecture() = runTest {
         val parcours = parcours(Compte(moi("""["admin"]""", temporaire = true), null, moi("""["admin"]""", temporaire = false)))
         assertTrue("le drapeau lu à l'ouverture", parcours.etat.value.motDePasseAChanger)
-        assertFalse("une relecture ratée le garde", parcours.relireDroits())
+        assertNull("une relecture ratée le garde", parcours.relireDroits())
         assertTrue(parcours.etat.value.motDePasseAChanger)
-        assertTrue(parcours.relireDroits())
+        assertNotNull("relu, le compte se rend", parcours.relireDroits())
         assertFalse("relu, il tombe", parcours.etat.value.motDePasseAChanger)
         assertFalse(parcours(Compte(moi("""["résident"]"""))).etat.value.motDePasseAChanger)
     }

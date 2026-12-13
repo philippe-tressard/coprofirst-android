@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
@@ -82,12 +83,12 @@ enum class FeuilleAcces { Demander, Declarer }
 @Composable
 fun EcranMonLot(contexte: ContexteDeMenu) {
     val service = remember(contexte.session) { ServiceMonLotApi(contexte.session) }
-    EcranMonLot(service, contexte.barre, contexte.droits)
+    EcranMonLot(service, contexte.barre, contexte.droits, contexte.relireDroits)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun EcranMonLot(service: ServiceMonLot, barre: BarreDuHaut, droitsConnus: DroitsOnglet) {
+internal fun EcranMonLot(service: ServiceMonLot, barre: BarreDuHaut, droitsConnus: DroitsOnglet, relire: suspend () -> UserRead?) {
     var onglet by rememberSaveable { mutableStateOf(DroitsMonLot.ONGLET_LOTS) }
     var relecture by rememberSaveable { mutableIntStateOf(0) }
     var versionAcces by rememberSaveable { mutableIntStateOf(0) }
@@ -105,7 +106,7 @@ internal fun EcranMonLot(service: ServiceMonLot, barre: BarreDuHaut, droitsConnu
     AvisEphemere(avis, Modifier.fillMaxSize()) {
         Actualisable(enCours = false, actualiser = { relecture++ }, modifier = Modifier.fillMaxSize()) {
             Chargement(
-                charger = { DonneesMonLot.lire(service, droitsConnus) },
+                charger = { DonneesMonLot.lire(service, droitsConnus, relire) },
                 cle = relecture,
                 squelette = { SqueletteMonLot() },
             ) { donnees, _ ->

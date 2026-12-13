@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.monlot
 
+import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.OngletDuSite
@@ -32,9 +33,10 @@ data class DonneesMonLot(
          * bloquent pas l'écran (le site les signale à part), et l'échec des lots ne ferme
          * que les onglets qui les montrent : les accès se lisent à part.
          */
-        suspend fun lire(service: ServiceMonLot, droitsConnus: DroitsOnglet): DonneesMonLot = coroutineScope {
-            // Un profil illisible garde les droits connus, comme l'iOS (`rafraichirProfil`).
-            val droits = essai { service.droits() } ?: DroitsMonLot(null, droitsConnus)
+        suspend fun lire(service: ServiceMonLot, droitsConnus: DroitsOnglet, relire: suspend () -> UserRead?): DonneesMonLot = coroutineScope {
+            // Le compte se relit à chaque chargement, par la résidence (`relireDroits`, #538) : sa barre suit
+            // aussi, comme `rafraichirProfil` de l'iOS ; illisible, il garde les droits connus.
+            val droits = relire()?.let(DroitsMonLot::depuis) ?: DroitsMonLot(null, droitsConnus)
             val lus = async {
                 try {
                     Result.success(service.mesLots())
