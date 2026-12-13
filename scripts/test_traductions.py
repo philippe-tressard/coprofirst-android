@@ -55,7 +55,7 @@ PARAMETRE = re.compile(r"%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[sdfxXc%]")
 #: Un nombre suivi d'un nom que le français n'accorde pas (« 1 mois », « 2 mois ») : l'anglais, lui, s'accorde.
 #: Le site lit pour 1 la forme `|singulier` de la clé (`$tn`, coprofirst#3333, #524) ; l'app, un `<plurals>`
 #: (one/other). Les noms : ceux que le catalogue publie avec leur forme `|singulier` (tables 1.25.0).
-NOMBRE_INVARIABLE = re.compile(r"%(?:\d+\$)?[sd]\)?\s*\(?(?:mois|avis)\b")
+NOMBRE_INVARIABLE = re.compile(r"%(?:\d+\$)?[sd]\)?(?:\s|u00A0|u202F)*\(?(?:mois|avis)\b")   # u00A0 : l'insécable, lue telle quelle
 ACCENT = re.compile(r"[àâäçéèêëîïôöùûüÿœæÀÂÇÉÈÊËÎÏÔÖÙÛÜŒ]")
 
 #: Nom de ressource → raison : la traduction est le texte français, voulu.
@@ -400,6 +400,7 @@ def autotest() -> None:
         "invariable_avis": ({"a": s("★ %1$s (%2$d avis)")}, {"a": s("★ %1$s (%2$d reviews)")}, 1),
         "invariable_pluriel": ({"p": {"one": "Préavis de %1$s mois.", "other": "Préavis de %1$s mois."}},
                                {"p": {"one": "Notice period: %1$s month.", "other": "Notice period: %1$s months."}}, 0),
+        "invariable_insecable": ({"a": s("Préavis de %1$su00A0mois.")}, {"a": s("Notice period: %1$su00A0months.")}, 1),
         "invariable_sans_nombre": ({"a": s("Moy. vues / mois")}, {"a": s("Avg. views / month")}, 0),
         # #481 : la forme courte du glossaire est admise, une traduction retirée refusée partout.
         "court": ({"a": s("AG")}, {"a": s("Meeting")}, 0),
