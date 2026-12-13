@@ -22,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -42,6 +41,7 @@ import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.phrase
 import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.session.ErreurService
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /**
@@ -96,16 +96,20 @@ internal fun GestesDeLAvis(avis: AvisPrestataire, retirable: Boolean, modifier: 
 /**
  * Retirer un avis (`NotationsPrestataire.supprimer`) : définitif, donc confirmé avec les
  * mots du site ; la moyenne se recalcule au serveur. `retire` suit un retrait réussi.
+ *
+ * Le retrait part dans [portee], celle de l'APPELANT, qui reste à l'écran : la confirmation se
+ * ferme au toucher, et un scope pris ici serait annulé avec elle — le retrait perdu en silence
+ * dès que le serveur répond après la fermeture (#488, rouge de la CI lu dans son arbre).
  */
 @Composable
 internal fun ConfirmationRetrait(
     avis: AvisPrestataire,
     service: ServicePrestataires,
     gestes: GestesAvis,
+    portee: CoroutineScope,
     fermer: () -> Unit,
     retire: () -> Unit,
 ) {
-    val portee = rememberCoroutineScope()
     val ressources = LocalResources.current
     val dit = stringResource(R.string.notation_retire)
     val auteur = avis.auteurNom ?: stringResource(R.string.notation_un_membre)

@@ -58,16 +58,19 @@ class EcranPrestatairesInterfaceTest {
     val ecran = createComposeRule()
     private val simules = PrestatairesSimules()
 
-    /** Posée, elle retient chaque lecture (GET) du serveur jusqu'à ce qu'on la libère (#488). */
+    /** Posée, elle retient chaque requête de la méthode [methodeRetenue] jusqu'à ce qu'on la libère (#488). */
     @Volatile
     private var retenue: CountDownLatch? = null
+
+    @Volatile
+    private var methodeRetenue = "GET"
 
     /** Des réponses qui remplacent celles du simulateur (« GET /api/chemin » → code et corps), #488. */
     private val remplacees = ConcurrentHashMap<String, Pair<Int, String>>()
     private val serveur = ServeurDeTest().apply {
         serveur.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
-                if (request.method == "GET") retenue?.await(DELAI_MS, TimeUnit.MILLISECONDS)
+                if (request.method == methodeRetenue) retenue?.await(DELAI_MS, TimeUnit.MILLISECONDS)
                 val chemin = request.url.encodedPath + (request.url.encodedQuery?.let { "?$it" } ?: "")
                 val reponse = simules.repondre(request.method, chemin, request.body?.utf8().orEmpty())
                 val (code, corps) = remplacees["${request.method} $chemin"] ?: reponse
@@ -295,6 +298,32 @@ class EcranPrestatairesInterfaceTest {
         ecran.attendreDescription("4 avis")
         ecran.attendreTexte("La suppression est définitive")
         ecran.toucherTag(ReperesSaisieAvis.CONFIRMER_RETRAIT)
+        ecran.attendreTexte("Avis retiré.")
+        assertTrue(simules.recues.contains("DELETE /api/prestataires/notations/12"))
+    }
+
+    /**
+     * #488, la cause lue dans l'arbre du rouge de la CI (PR #502) : la confirmation fermée, le retrait
+     * ne se disait pas et l'avis restait ouvert. Le retrait partait dans le scope du DIALOGUE, annulé
+     * quand il quitte l'écran : un serveur plus lent qu'une image (la CI) et le retrait était perdu
+     * en silence. Forcé ici : la réponse du retrait revient APRÈS la fermeture de la confirmation.
+     */
+    @Test
+    fun leRetraitAboutitApresLaFermetureDeLaConfirmation() {
+        afficher()
+        ecran.toucherTag(ReperesPrestataires.prestataire(1))
+        ecran.toucherTag(ReperesAvis.avis(12))
+        ecran.toucherTag(ReperesSaisieAvis.retirer(12))
+        ecran.attendreTexte("La suppression est définitive")
+        methodeRetenue = "DELETE"
+        val verrou = CountDownLatch(1).also { retenue = it }
+        try {
+            ecran.toucherTag(ReperesSaisieAvis.CONFIRMER_RETRAIT)
+            ecran.attendreDisparitionTag(ReperesSaisieAvis.CONFIRMER_RETRAIT)
+        } finally {
+            retenue = null
+            verrou.countDown()
+        }
         ecran.attendreTexte("Avis retiré.")
         assertTrue(simules.recues.contains("DELETE /api/prestataires/notations/12"))
     }
