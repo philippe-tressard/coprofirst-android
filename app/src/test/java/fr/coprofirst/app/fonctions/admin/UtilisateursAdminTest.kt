@@ -11,6 +11,7 @@ import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -25,6 +26,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.time.Duration.Companion.seconds
 
 /** « Utilisateurs », comme l'iOS (`AdminTests`) : la liste, ses filtres, la fiche et ses gestes, par leurs routes. */
 class UtilisateursAdminTest {
@@ -79,7 +81,7 @@ class UtilisateursAdminTest {
     @Test
     fun lesGestesChangentLaListeCommeLeServeur() = runTest {
         val service = ServiceSimule()
-        val etat = EtatUtilisateurs(service)
+        val etat = EtatUtilisateurs(service) { 11 }
         etat.charger()
         assertEquals(Lecteur(11, instanceCommune = true), etat.lecteur)
         val dominique = etat.compte(12)!!
@@ -137,7 +139,7 @@ class UtilisateursAdminTest {
             return comptes
         }
 
-        override suspend fun lecteur() = Lecteur(11, instanceCommune = true)
+        override suspend fun instanceCommune() = true
 
         override suspend fun changerRole(id: Int, geste: GesteDeRole) {
             roles += id to geste
@@ -241,15 +243,40 @@ class ServiceUtilisateursApiTest {
     }
 
     @Test
-    fun leLecteurEtLInstanceCommune() = runTest {
-        serveur.repondre(200, FixturesUtilisateurs.USER)
+    fun lInstanceCommuneSeLitSeuleDansLaConfiguration() = runTest {
         serveur.repondre(200, """{"operateur_par_exploitant": "1", "site_nom": "Les Glycines"}""")
-        assertEquals(Lecteur(11, instanceCommune = true), service.lecteur())
-        assertEquals("GET /api/auth/me", requete())
-        assertEquals("GET /api/config", requete())
+        assertTrue(service.instanceCommune())
+        assertEquals("le compte ne se relit pas ici : la résidence l'a lu (#538)", "GET /api/config", requete())
         serveur.repondre(500, "{}")
-        serveur.repondre(200, """{"site_nom": "Les Glycines"}""")
-        assertEquals("illisibles, ni lecteur ni instance commune", Lecteur(null, instanceCommune = false), service.lecteur())
+        assertFalse("illisible, l'instance n'est pas commune", service.instanceCommune())
+    }
+
+    /** Le compte que la résidence n'a pas encore lu se relit par elle, en même temps que la configuration (#538). */
+    @Test
+    fun leLecteurSeLitEnMemeTempsQueLaConfiguration() = runTest(timeout = 5.seconds) {
+        // Chaque lecture attend que l'autre soit partie : en série, dans un ordre ou dans l'autre, l'attente ne finit pas.
+        val compteDemande = CompletableDeferred<Unit>()
+        val configurationDemandee = CompletableDeferred<Unit>()
+        val lent = object : ServiceAdmin by ServiceAbsent {
+            override suspend fun utilisateurs() = emptyList<UtilisateurAdmin>()
+            override suspend fun instanceCommune(): Boolean {
+                configurationDemandee.complete(Unit)
+                compteDemande.await()
+                return true
+            }
+        }
+        val etat = EtatUtilisateurs(lent) {
+            compteDemande.complete(Unit)
+            configurationDemandee.await()
+            11
+        }
+        etat.charger()
+        assertEquals(Lecteur(11, instanceCommune = true), etat.lecteur)
+        assertEquals("illisible, il n'est titulaire d'aucun compte", Lecteur(null, instanceCommune = false),
+            EtatUtilisateurs(object : ServiceAdmin by ServiceAbsent {
+                override suspend fun utilisateurs() = emptyList<UtilisateurAdmin>()
+                override suspend fun instanceCommune() = false
+            }) { null }.apply { charger() }.lecteur)
     }
 }
 

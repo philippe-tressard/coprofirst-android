@@ -4,6 +4,7 @@
 package fr.coprofirst.app.navigation
 
 import androidx.compose.runtime.Composable
+import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.Apparence
 import fr.coprofirst.app.commun.GestesDeSortie
@@ -28,10 +29,16 @@ data class ContexteDeMenu(
      * garde alors son repli, « Voir sur le site » par exemple.
      */
     val ouvrir: (Destination) -> Boolean = { false },
-    /** Relit les droits du compte (un rôle changé) : la barre et les onglets suivent (#87). */
-    val relireDroits: suspend () -> Unit = {},
+    /**
+     * Relit les droits du compte (un rôle changé) : la barre et les onglets suivent (#87). Rend
+     * le compte relu (`null` : illisible, les droits d'avant restent) — la seule relecture de
+     * GET /auth/me d'un menu, hors du Profil (#538, `scripts/test_lecture_compte.py`).
+     */
+    val relireDroits: suspend () -> UserRead? = { null },
     /** Le logement du compte (`libelle_logement` servi, #181) ; `null` : sans lot, ou pas encore lu. */
     val logement: String? = null,
+    /** L'identifiant du compte (`id` servi, #538) ; `null` : pas encore lu — `relireDroits()` le dit alors. */
+    val idDuCompte: Int? = null,
 )
 
 /** L'écran d'une page de menu. */

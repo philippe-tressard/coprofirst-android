@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.monlot
 
 import fr.coprofirst.api.modeles.StatutUtilisateur
+import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.OngletDuSite
 import fr.coprofirst.app.navigation.OngletsDuSite
@@ -53,6 +54,9 @@ data class DroitsMonLot(val statut: String?, val onglet: DroitsOnglet) {
         OngletsDuSite.ouverts(PAGE, onglet).filter { it.id != ONGLET_LOCATION || voitLocation(bauxTermines) }
 
     companion object {
+        /** Ce que le compte relu par la résidence EST (`ContexteDeMenu.relireDroits`, #538). */
+        fun depuis(moi: UserRead) = DroitsMonLot(moi.statut.value, DroitsOnglet.depuis(moi))
+
         const val PAGE = "mon-lot"
         const val ONGLET_LOTS = "lots"
         const val ONGLET_BADGES = "badges"

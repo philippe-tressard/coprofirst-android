@@ -5,6 +5,7 @@ package fr.coprofirst.app.commun.onglets
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.Destination
@@ -39,8 +40,10 @@ data class ContexteOnglet(
     val barre: BarreDuHaut,
     /** La porte (#85), celle du menu (`ContexteDeMenu.ouvrir`) : `false` si rien ne la porte. */
     val ouvrir: (Destination) -> Boolean = { false },
-    /** Relit les droits du compte, celui du menu (`ContexteDeMenu.relireDroits`, #87). */
-    val relireDroits: suspend () -> Unit = {},
+    /** Relit les droits du compte, celui du menu (`ContexteDeMenu.relireDroits`, #87) ; rend le compte relu. */
+    val relireDroits: suspend () -> UserRead? = { null },
+    /** L'identifiant du compte, celui du menu (`ContexteDeMenu.idDuCompte`, #538). */
+    val idDuCompte: Int? = null,
 )
 
 /**

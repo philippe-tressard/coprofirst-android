@@ -82,6 +82,7 @@ class AdminInterfaceTest {
                 override fun ecrire(valeur: String) = Unit
             }),
             barre = BarreDuHaut(),
+            idDuCompte = 11,
         )
         ecran.setContent { ThemeCoproFirst { CadreAOnglets(contexte, OngletsAdmin.page(service)) } }
     }
@@ -309,7 +310,7 @@ class AdminInterfaceTest {
             )
         }
 
-        override suspend fun lecteur() = Lecteur(11, instanceCommune = false)
+        override suspend fun instanceCommune() = false
 
         override suspend fun changerRole(id: Int, geste: GesteDeRole) {
             lectures += "role-$id-${geste.role}"

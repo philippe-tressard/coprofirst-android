@@ -15,15 +15,24 @@ import fr.coprofirst.app.commun.Roles
 import fr.coprofirst.app.commun.gestesParElement
 import fr.coprofirst.app.commun.texte.ReplisServis
 import fr.coprofirst.app.session.ErreurService
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 
 /**
  * L'état de « Utilisateurs », comme l'iOS (`EtatUtilisateursAdmin`) : la liste chargée,
  * ses filtres (recherche, type, compte) et les gestes. Un geste réussi change la liste
  * comme le serveur l'a changée ; un geste de rôle la RELIT (les gestes d'un compte
  * dépendent des autres : un rôle ne se retire jamais à son dernier titulaire).
+ *
+ * `compte` : l'identifiant du compte qui lit, celui que la résidence a lu (`ContexteDeMenu.idDuCompte`,
+ * comme `ouverteAJour.profil` de l'iOS, #538) ; `null` s'il est illisible — la fiche dit alors la
+ * notification, il n'est titulaire d'aucun compte.
  */
 @Stable
-class EtatUtilisateurs(private val service: ServiceAdmin) : GestesParElement<Int> by gestesParElement() {
+class EtatUtilisateurs(
+    private val service: ServiceAdmin,
+    private val compte: suspend () -> Int?,
+) : GestesParElement<Int> by gestesParElement() {
     var comptes by mutableStateOf<List<UtilisateurAdmin>?>(null)
         private set
     var erreur by mutableStateOf<ErreurService?>(null)
@@ -51,7 +60,12 @@ class EtatUtilisateurs(private val service: ServiceAdmin) : GestesParElement<Int
             if (comptes == null) erreur = e
         }
         if (!lecteurLu) {
-            lecteur = service.lecteur()
+            // Les deux lectures partent ensemble : le compte ne se relit que si la résidence ne l'a pas encore lu.
+            lecteur = coroutineScope {
+                val id = async { compte() }
+                val commune = service.instanceCommune()
+                Lecteur(id.await(), commune)
+            }
             lecteurLu = true
         }
     }

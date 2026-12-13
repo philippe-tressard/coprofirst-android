@@ -22,6 +22,8 @@ import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.navigation.ActionsDeclarees
 import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.DroitsOnglet
+import fr.coprofirst.app.navigation.ServiceCompteApi
+import fr.coprofirst.app.navigation.moiOuRien
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -51,7 +53,7 @@ class EcranMonLotInterfaceTest {
                 // La barre du haut de la résidence, réduite à ses actions : le « + » s'y pose.
                 Column {
                     Row { ActionsDeclarees(barre) }
-                    EcranMonLot(ServiceMonLotApi(session), barre, DroitsOnglet())
+                    EcranMonLot(ServiceMonLotApi(session), barre, DroitsOnglet()) { ServiceCompteApi(session).moiOuRien() }
                 }
             }
         }
