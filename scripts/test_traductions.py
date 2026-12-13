@@ -45,6 +45,9 @@ import re
 import sys
 import tempfile
 import unicodedata
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from juges_communs import conduire  # noqa: E402
 import xml.etree.ElementTree as ET
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
@@ -433,17 +436,5 @@ def autotest() -> None:
     print("✅ test_traductions --autotest : manques, paramètres, recopies, glossaire, traductions retirées et homonymes refusés")
 
 
-def main() -> int:
-    autotest()
-    if "--autotest" in sys.argv:
-        return 0
-    code, erreurs = juger(RACINE)
-    for e in erreurs:
-        print(("❌ " if code == 1 else "") + e, file=sys.stderr)
-    if code == 0:
-        print("✅ traductions : values-en complet, fidèle à ses textes et au glossaire du serveur, sans homonyme")
-    return code
-
-
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(conduire(autotest, juger, RACINE, "✅ traductions : values-en complet, fidèle à ses textes et au glossaire du serveur, sans homonyme"))

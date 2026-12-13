@@ -15,13 +15,13 @@ Usage : generer_tables_residence.py <tables-clients.json> <dossier de sortie>
 
 from __future__ import annotations
 
-import json
 import pathlib
 import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from generer_tables import TableInattendue, chaine, valeur  # noqa: E402
+from tables_communes import lancer  # noqa: E402
 
 PAQUET = "fr.coprofirst.app.fonctions.residence"
 # Les classes que `teintes` (commun/PastilleTeinte.kt) sait rendre : une autre se verrait grise.
@@ -60,21 +60,5 @@ def kotlin(tables: dict, source: str) -> str:
     ])
 
 
-def main(argv: list[str]) -> int:
-    if len(argv) != 3:
-        print(__doc__.strip().splitlines()[-1], file=sys.stderr)
-        return 2
-    entree, sortie = pathlib.Path(argv[1]), pathlib.Path(argv[2])
-    try:
-        code = kotlin(json.loads(entree.read_text(encoding="utf-8"))["tables"], entree.name)
-    except TableInattendue as e:
-        print(f"❌ {entree.name} : {e}", file=sys.stderr)
-        return 1
-    fichier = sortie / PAQUET.replace(".", "/") / "TablesReglement.kt"
-    fichier.parent.mkdir(parents=True, exist_ok=True)
-    fichier.write_text(code, encoding="utf-8")
-    return 0
-
-
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    sys.exit(lancer(sys.argv, __doc__, PAQUET, "TablesReglement.kt", kotlin))

@@ -17,19 +17,15 @@ quand même. Deux affirmations se confrontent au dépôt :
 
 import pathlib
 import re
-import subprocess
+import sys
 import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from juges_communs import suivis  # noqa: E402
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 CODE = (".kt", ".kts", ".py", ".sh")
 
-
-def suivis() -> list[str]:
-    sortie = subprocess.run(["git", "ls-files", "--cached"], cwd=RACINE, capture_output=True,
-                            text=True, check=True).stdout.splitlines()
-    if not sortie:
-        raise AssertionError("INCONNU : git ne connaît aucun fichier")
-    return sortie
 
 
 def dispenses_du_script(script: str, fichiers: list[str]) -> set[str]:
@@ -78,7 +74,7 @@ def chemins_morts(consignes: str, fichiers: list[str]) -> list[str]:
 
 class ClaudeMd(unittest.TestCase):
     def setUp(self):
-        self.fichiers = suivis()
+        self.fichiers = suivis(RACINE)
         self.consignes = (RACINE / "CLAUDE.md").read_text(encoding="utf-8")
         self.script = (RACINE / "scripts" / "verifier-depot.sh").read_text(encoding="utf-8")
 
