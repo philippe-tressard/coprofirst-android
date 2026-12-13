@@ -37,7 +37,9 @@ ne protège que les jobs qui l'appellent, et que l'image qu'on lui nomme. Ce jug
 - un émulateur dont le script ne passe pas par `ARRET` (#315) : l'action attend la fin de
   l'émulateur sans délai, un arrêt qui pend tenait le job jusqu'à son `timeout-minutes` ;
   ou dont le script ne nomme aucune tâche `:<module>:connected…AndroidTest` (`TACHE_TESTS`) :
-  `ARRET` en juge les rapports (#477), une instrumentation tombée rendait Gradle vert.
+  `ARRET` en juge les rapports (#477), une instrumentation tombée rendait Gradle vert ;
+- un cache de build ouvert (`--build-cache`, `org.gradle.caching=true`) dans un workflow, l'action
+  commune ou `gradle.properties` : il reste FERMÉ, décision de #537 (`CACHE_FERME`).
 
 Sortie : 0 conforme, 1 refus, 2 INCONNU. `--autotest` prouve que le juge départage.
 """
@@ -73,6 +75,23 @@ EXCEPTIONS_POSTE = {
     # par la même écriture que le pre-commit (sans l'outil : INCONNU, jamais vert).
     "REUSE": "bash scripts/reuse-au-poste.sh",
 }
+
+
+#: #537, mesuré le 13/12/2026 (profil Gradle des jobs Build et Interface, PR de mesure #560) : le cache de
+#: build ne servirait, en PR, que les modules hors de `:app`, que presque toute PR change. Sur le chemin
+#: critique, c'est `:client-api` (génération, compilation), environ 2 min sur 13,5 d'attente. Le mur
+#: d'« Interface » est fait des tests (7,8 min) ; celui de « Build », du lint de `:app` et de R8.
+#: Le quota de cache (10 Go) est déjà dépassé (10,55 Go : transformations 5,1 Go, image système
+#: 2,8 Go) : y écrire évincerait l'image de l'émulateur, dont la perte rouvre #232. Rouvrir le cache
+#: demande d'abord de la place, puis un `FROM-CACHE` constaté.
+CACHE_FERME = "cache de build fermé (#537 : ~2 min à gagner sur 13,5, quota de 10 Go déjà dépassé)"
+CACHE_OUVERT = re.compile(r"(?<![\w-])--build-cache\b|org\.gradle\.caching\s*=\s*true", re.I)
+
+
+def juger_cache(textes: dict[str, str]) -> list[str]:
+    """Aucun cache de build ouvert : `--no-build-cache` (CodeQL) reste permis."""
+    return [f"{chemin} : {CACHE_FERME} — la mesure qui le rouvrirait est à refaire d'abord" for chemin, texte in textes.items()
+            if CACHE_OUVERT.search(texte)]
 
 
 def jobs(texte: str) -> dict[str, str]:
@@ -239,6 +258,8 @@ def juger(racine: pathlib.Path) -> list[str]:
     dependabot = racine / DEPENDABOT
     fautes += juger_familles([f.read_text(encoding="utf-8") for f in workflows + actions],
                              dependabot.read_text(encoding="utf-8") if dependabot.is_file() else None)
+    reglages = [f for f in workflows + actions + [racine / "gradle.properties"] if f.is_file()]
+    fautes += juger_cache({f.relative_to(racine).as_posix(): f.read_text(encoding="utf-8") for f in reglages})
     ci, pipeline = racine / CI, racine / PIPELINE
     if not ci.is_file() or not pipeline.is_file():
         return fautes + [f"{CI} ou {PIPELINE} absent"]
@@ -319,6 +340,10 @@ def autotest() -> bool:
                                                   "script: ./gradlew"),
         # #477 : un script dont le juge des rapports ne trouverait pas la tâche.
         "émulateur sans tâche de tests": BON.replace(":app:connectedDebugAndroidTest", ":app:installDebug"),
+        # #537 : le cache de build reste fermé.
+        "cache de build ouvert": BON.replace("      - run: ./gradlew :app:assembleDebug", "      - run: ./gradlew --build-cache :app:assembleDebug"),
+        "cache de build en propriété": BON.replace("      - run: ./gradlew :app:assembleDebug",
+                                                   "      - run: ./gradlew -Dorg.gradle.caching=true :app:assembleDebug"),
     }
     pipelines_fautifs = {
         "tâche du Build absente": PIPELINE_BON.replace(":app:assembleDebug :", ":"),
@@ -354,6 +379,17 @@ def autotest() -> bool:
                 print(f"autotest : « {nom} » non refusé exactement une fois : {juger(racine)}")
                 ok = False
         pipeline.write_text(PIPELINE_BON, encoding="utf-8")
+        # Le refus explicite de CodeQL reste permis ; la propriété du poste, non.
+        ci.write_text(BON.replace("      - run: ./gradlew :app:assembleDebug", "      - run: ./gradlew --no-build-cache :app:assembleDebug"), encoding="utf-8")
+        if juger(racine) != []:
+            print(f"autotest : « --no-build-cache » refusé : {juger(racine)}")
+            ok = False
+        ci.write_text(BON, encoding="utf-8")
+        (racine / "gradle.properties").write_text("org.gradle.caching=True\n", encoding="utf-8")
+        if len(juger(racine)) != 1:
+            print(f"autotest : « org.gradle.caching=True » non refusé exactement une fois : {juger(racine)}")
+            ok = False
+        (racine / "gradle.properties").unlink()
         (racine / ACTION).write_text(action.replace("37.2", "36"), encoding="utf-8")
         ok &= len(juger(racine)) == 1
         # #432, #433 : init et analyze de CodeQL, une référence et un groupe Dependabot.
