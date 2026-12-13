@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "3.1.0"
+  "version": "3.5.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -6288,9 +6288,43 @@
      "admin"
     ],
     "summary": "Get Fiche Arrivant",
-    "description": "Génère la fiche arrivant HTML à partir des données annuaire actuelles.",
+    "description": "Génère la fiche arrivant à partir des données annuaire actuelles.\n\n`langue` se choisit à l'impression (#3338) ; sans elle, celle du lecteur — son choix,\nsinon son appareil (`langue_de_la_requete`).\n\n`format=pdf` la rend en PDF A4, une feuille quel que soit le navigateur qui\nl'imprime (`fiche_arrivant_css.CSS_PDF`) : c'est elle que le site ouvre. Le HTML\nreste servi par défaut, au contrat des apps.",
     "operationId": "get_admin_fiche_arrivant",
     "parameters": [
+     {
+      "name": "langue",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "fr",
+          "en"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Langue"
+      }
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "html",
+        "pdf"
+       ],
+       "type": "string",
+       "default": "html",
+       "title": "Format"
+      }
+     },
      {
       "name": "access_token",
       "in": "cookie",
@@ -6421,6 +6455,114 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/Consignes"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/consignes-arrivant/anglais": {
+   "get": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Get Consignes Anglais",
+    "description": "Où en est l'anglais, le français en regard, et de quoi partir pour le relire.",
+    "operationId": "get_admin_consignes_arrivant_anglais",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Anglais"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Put Consignes Anglais",
+    "description": "Enregistre la version anglaise du français d'aujourd'hui : proposée, ou validée.",
+    "operationId": "put_admin_consignes_arrivant_anglais",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/_AnglaisSaisi"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Anglais"
         }
        }
       }
@@ -17522,14 +17664,42 @@
      "manuel"
     ],
     "summary": "Manuel Pdf",
-    "description": "Le manuel complet, avec page de garde, sommaire et mentions.",
+    "description": "Le manuel complet, avec page de garde, sommaire et mentions, dans sa langue.",
     "operationId": "get_manuel_pdf",
+    "parameters": [
+     {
+      "name": "langue",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Langue"
+      }
+     }
+    ],
     "responses": {
      "200": {
       "description": "Successful Response",
       "content": {
        "application/json": {
         "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
        }
       }
      }
@@ -21229,7 +21399,7 @@
      "config"
     ],
     "summary": "Textes Publics",
-    "description": "Les deux pages légales, telles que le public les lit. Un texte absent de la base\nest le gabarit du produit : ses champs se remplissent tout autant.",
+    "description": "Les deux pages légales en français, la version qui fait foi — telles que les\napps les lisent. Un texte absent de la base est le gabarit du produit : ses champs\nse remplissent tout autant.",
     "operationId": "get_config_legal",
     "responses": {
      "200": {
@@ -21242,6 +21412,65 @@
          },
          "type": "object",
          "title": "Response Get Config Legal"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/config/legal/{cle}": {
+   "get": {
+    "tags": [
+     "config"
+    ],
+    "summary": "Texte Public",
+    "description": "Une page légale dans la langue de son lecteur — si sa traduction est publiée — et\nce que l'interface en dit. `?langue=` porte la langue de l'interface, que le client\nconnaît (`GET /langue`) ; sans elle, celle du navigateur. `?langue=fr` demande donc\nla version qui fait foi. Une langue non admise est ignorée, jamais refusée : un lien\nmal formé ne doit pas vider une page légale. Aucun compte n'est lu.",
+    "operationId": "get_config_legal_cle",
+    "parameters": [
+     {
+      "name": "cle",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Cle"
+      }
+     },
+     {
+      "name": "langue",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Langue"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TexteLegalServi"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
         }
        }
       }
@@ -27609,6 +27838,59 @@
     ],
     "title": "AlerteLue"
    },
+   "Anglais": {
+    "properties": {
+     "etat": {
+      "type": "string",
+      "enum": [
+       "modele",
+       "aucune",
+       "proposee",
+       "validee"
+      ],
+      "title": "Etat"
+     },
+     "perimee": {
+      "type": "boolean",
+      "title": "Perimee",
+      "default": false
+     },
+     "servie": {
+      "type": "boolean",
+      "title": "Servie",
+      "default": false
+     },
+     "francais": {
+      "$ref": "#/components/schemas/Consignes"
+     },
+     "consignes": {
+      "items": {
+       "$ref": "#/components/schemas/RubriqueBrouillon"
+      },
+      "type": "array",
+      "title": "Consignes"
+     },
+     "accueil": {
+      "type": "string",
+      "title": "Accueil"
+     },
+     "rendu": {
+      "$ref": "#/components/schemas/Rendu",
+      "description": "L'anglais tel que l'écran le montre : la règle de la fiche (#3357).",
+      "readOnly": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "etat",
+     "francais",
+     "consignes",
+     "accueil",
+     "rendu"
+    ],
+    "title": "Anglais",
+    "description": "L'écran du conseil : où en est l'anglais, et de quoi partir pour le relire."
+   },
    "Annonce": {
     "properties": {
      "ton": {
@@ -32191,11 +32473,17 @@
       "minLength": 1,
       "title": "Accueil",
       "default": "Vous venez d'emménager dans notre résidence. Ne restez pas sur le carreau ! Consultez régulièrement les actualités sur le site {site} de la copropriété."
+     },
+     "rendu": {
+      "$ref": "#/components/schemas/Rendu",
+      "description": "Servi, jamais lu en entrée ni enregistré (seules les rubriques le sont).",
+      "readOnly": true
      }
     },
     "type": "object",
     "required": [
-     "consignes"
+     "consignes",
+     "rendu"
     ],
     "title": "Consignes",
     "description": "Ce que lit et écrit l'écran : les rubriques, et si elles sont propres à la résidence."
@@ -45010,6 +45298,28 @@
     "title": "RendezVous",
     "description": "Le prochain rendez-vous de l'agenda : une affaire DATÉE, visible de qui lit.\n\nLa pastille « Calendrier » de l'accueil le montre — date et titre — et mène à\nl'affaire (#2397). Une affaire porte sa date dans `debut` (section « Quand »,\n#1092) ; c'est ce qui la range sous le filtre Calendrier (`nature_affaire.natures`)."
    },
+   "Rendu": {
+    "properties": {
+     "accueil": {
+      "type": "string",
+      "title": "Accueil"
+     },
+     "consignes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Consignes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "accueil",
+     "consignes"
+    ],
+    "title": "Rendu",
+    "description": "Le texte des consignes tel que l'écran du conseil le MONTRE (#3357) : échappé, son\ngras en `<strong>` — la règle de la fiche (`gras_en_html`). Les marqueurs `{syndic}` et\n`{site}` y restent écrits : c'est ce que le conseil saisit, la fiche les remplace."
+   },
    "RenvoiVerificationRequest": {
     "properties": {
      "email": {
@@ -45813,6 +46123,23 @@
      "admin"
     ],
     "title": "RoleUtilisateur"
+   },
+   "RubriqueBrouillon": {
+    "properties": {
+     "titre": {
+      "type": "string",
+      "title": "Titre",
+      "default": ""
+     },
+     "contenu": {
+      "type": "string",
+      "title": "Contenu",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "title": "RubriqueBrouillon",
+    "description": "Une rubrique à relire : vide là où le produit n'a rien à proposer."
    },
    "SanteMaintenance": {
     "properties": {
@@ -47499,6 +47826,42 @@
      "quoi": {
       "type": "string",
       "title": "Quoi"
+     },
+     "court": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Court"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "retirees": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Retirees"
      }
     },
     "type": "object",
@@ -47508,6 +47871,61 @@
      "quoi"
     ],
     "title": "TermeServi"
+   },
+   "TexteLegalServi": {
+    "properties": {
+     "cle": {
+      "type": "string",
+      "title": "Cle"
+     },
+     "langue": {
+      "type": "string",
+      "title": "Langue"
+     },
+     "langue_interface": {
+      "type": "string",
+      "title": "Langue Interface"
+     },
+     "fait_foi": {
+      "type": "string",
+      "title": "Fait Foi",
+      "default": "fr"
+     },
+     "html": {
+      "type": "string",
+      "title": "Html"
+     },
+     "avis": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avis"
+     },
+     "lien_version_qui_fait_foi": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lien Version Qui Fait Foi"
+     }
+    },
+    "type": "object",
+    "required": [
+     "cle",
+     "langue",
+     "langue_interface",
+     "html"
+    ],
+    "title": "TexteLegalServi"
    },
    "TicketCreate": {
     "properties": {
@@ -51579,6 +51997,37 @@
      "message"
     ],
     "title": "WhatsAppTestPayload"
+   },
+   "_AnglaisSaisi": {
+    "properties": {
+     "consignes": {
+      "items": {
+       "$ref": "#/components/schemas/Consigne"
+      },
+      "type": "array",
+      "maxItems": 12,
+      "minItems": 1,
+      "title": "Consignes"
+     },
+     "accueil": {
+      "type": "string",
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Accueil"
+     },
+     "valider": {
+      "type": "boolean",
+      "title": "Valider",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "consignes",
+     "accueil"
+    ],
+    "title": "_AnglaisSaisi",
+    "description": "La version anglaise, rubrique par rubrique comme la française, et le geste."
    },
    "_ConsignesSaisies": {
     "properties": {

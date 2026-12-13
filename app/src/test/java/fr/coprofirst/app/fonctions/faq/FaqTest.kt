@@ -83,25 +83,26 @@ class FaqTest {
         assertEquals(LangueDeLInterface.LANGUES.size, ConstantesDuServeur.cheminsDuManuel.values.toSet().size)
     }
 
-    /** #485 : le manuel anglais à qui lit en anglais, si le serveur le sert (v3.147.0) ; le français sinon. */
+    /**
+     * #485, #471 : le manuel de la langue de l'interface, SANS PORTE — le plancher (v3.149.3) sert le
+     * manuel anglais (v3.147.0) : une installation qui ne dit pas son logiciel l'ouvre aussi.
+     */
     @Test
-    fun leManuelSuitLaLangueQuandLeServeurLeSert() {
+    fun leManuelSuitLaLangueSansPorte() {
         fun manuel(langue: String, logiciel: String?) = LiensFaq.depuis("/faq", residence(logiciel), langue).manuel
         val francais = "https://residence.test/copro/manuel-utilisateur.html"
         val anglais = "https://residence.test/copro/manuel-utilisateur.en.html"
-        assertEquals(anglais, manuel(LangueDeLInterface.ANGLAIS, "3.147.0"))
-        assertEquals(anglais, manuel(LangueDeLInterface.ANGLAIS, "4.0.0"))
-        assertEquals("v3.146.0 : 404", francais, manuel(LangueDeLInterface.ANGLAIS, "3.146.0"))
-        assertEquals("logiciel absent", francais, manuel(LangueDeLInterface.ANGLAIS, null))
-        assertEquals("logiciel illisible", francais, manuel(LangueDeLInterface.ANGLAIS, "3.147"))
-        assertEquals(francais, manuel(LangueDeLInterface.FRANCAIS, "3.147.0"))
+        assertEquals("logiciel absent", anglais, manuel(LangueDeLInterface.ANGLAIS, null))
+        assertEquals("au plancher", anglais, manuel(LangueDeLInterface.ANGLAIS, VERSION_LOGICIELLE_PLANCHER))
+        assertEquals("logiciel illisible", anglais, manuel(LangueDeLInterface.ANGLAIS, "3.147"))
         assertEquals(francais, manuel(LangueDeLInterface.FRANCAIS, null))
+        assertEquals(francais, manuel(LangueDeLInterface.FRANCAIS, VERSION_LOGICIELLE_PLANCHER))
     }
 
-    /** La porte du manuel anglais vit au-dessus du plancher : quand il l'atteint, on la retire. */
+    /** Le manuel anglais (v3.147.0, #485) est au plancher : sa porte ne doit pas revenir. */
     @Test
-    fun laPorteDuManuelAnglaisEstAuDessusDuPlancher() {
+    fun leManuelAnglaisEstAuPlancher() {
         val plancher = requireNotNull(VersionContrat.lire(VERSION_LOGICIELLE_PLANCHER))
-        assertTrue("le plancher sert le manuel anglais : retirer MANUEL_ANGLAIS et sa porte", plancher < LiensFaq.MANUEL_ANGLAIS)
+        assertTrue("le plancher ne sert plus le manuel anglais : lui remettre une porte", plancher >= VersionContrat(3, 147, 0))
     }
 }

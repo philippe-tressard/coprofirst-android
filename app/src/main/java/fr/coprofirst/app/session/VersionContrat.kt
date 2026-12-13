@@ -34,7 +34,8 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * la TV du compte (2.18.0, #431) et la mesure par jeton de la montre (2.19.0, #434), depuis
          * v3.133.14 (#447). Aucune porte de contrat ne reste. Une nouveauté que le contrat ne date pas
          * (un fichier du site) a sa porte LOGICIELLE (`Installation.sertLeLogiciel`, #485), qui se lit
-         * comme celles-ci : trois nombres.
+         * comme celles-ci : trois nombres. Le manuel anglais (3.147.0) est au plancher v3.149.3 (#471) :
+         * aucune porte logicielle ne reste.
          */
         val PLANCHER: VersionContrat = requireNotNull(lire(VERSION_CONTRAT_PLANCHER))
     }
