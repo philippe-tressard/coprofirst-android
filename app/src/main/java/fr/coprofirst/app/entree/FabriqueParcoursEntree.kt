@@ -7,6 +7,8 @@ import android.os.Build
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.coprofirst.app.commun.ReglagesPreferences
+import fr.coprofirst.app.commun.chaine
 import fr.coprofirst.app.commun.audience.AudienceDeLApp
 import fr.coprofirst.app.commun.pieces.PiecesLocales
 import fr.coprofirst.app.fonctions.notifications.montre.LiaisonsMontre
@@ -23,7 +25,8 @@ import fr.coprofirst.app.session.ReseauDuSysteme
 import fr.coprofirst.app.session.SessionsGardees
 import fr.coprofirst.app.session.SessionsGardeesKeystore
 import fr.coprofirst.app.session.SessionsParHote
-import fr.coprofirst.app.session.StockagePreferences
+import fr.coprofirst.app.session.CLE_RESIDENCES
+import fr.coprofirst.app.session.FICHIER_RESIDENCES
 import java.io.File
 
 /**
@@ -34,7 +37,7 @@ import java.io.File
 val FabriqueParcoursEntree = viewModelFactory {
     initializer {
         val application = this[APPLICATION_KEY]!!
-        val stockage = StockagePreferences(application)
+        val stockage = ReglagesPreferences(application, FICHIER_RESIDENCES).chaine(CLE_RESIDENCES)
         // Garder une session demande Android 11 (le code de l'appareil y déverrouille
         // une clé) : avant, la connexion seule (divergence déclarée, `SessionsGardeesKeystore`).
         val gardees = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

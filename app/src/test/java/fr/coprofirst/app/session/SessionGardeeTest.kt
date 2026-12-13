@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.session
 
+import fr.coprofirst.app.commun.ChaineGardee
 import fr.coprofirst.app.commun.repondre
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
@@ -93,7 +94,7 @@ class SessionGardeeTest {
     @Test
     fun leCourrielSeRetientAuCoffreEtSOublieAvecLesResidences() {
         val coffre = CoffreEnMemoire()
-        val connues = InstallationsConnues(object : StockageResidences {
+        val connues = InstallationsConnues(object : ChaineGardee {
             var valeur: String? = null
             override fun lire() = valeur
             override fun ecrire(valeur: String) { this.valeur = valeur }

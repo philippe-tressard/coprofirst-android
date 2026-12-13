@@ -3,8 +3,9 @@
 
 package fr.coprofirst.app.entree
 
-import fr.coprofirst.app.commun.repondre
 import fr.coprofirst.api.routes.FluxApi
+import fr.coprofirst.app.commun.ChaineGardee
+import fr.coprofirst.app.commun.repondre
 import fr.coprofirst.app.session.ChiffrementAesGcm
 import fr.coprofirst.app.session.CoffreEnMemoire
 import fr.coprofirst.app.session.Connexion
@@ -18,7 +19,9 @@ import fr.coprofirst.app.session.LecturesGardees
 import fr.coprofirst.app.session.PreuveHote
 import fr.coprofirst.app.session.SessionsGardeesEnMemoire
 import fr.coprofirst.app.session.SessionsParHote
-import fr.coprofirst.app.session.StockageResidences
+import java.time.Duration
+import java.time.Instant
+import javax.crypto.spec.SecretKeySpec
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -38,9 +41,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.time.Duration
-import java.time.Instant
-import javax.crypto.spec.SecretKeySpec
 
 /**
  * L'entrée sans réseau (#28), comme `HorsLigneUITests` de l'iOS : la biométrie passée, la
@@ -53,7 +53,7 @@ class ParcoursHorsLigneTest {
     val dossier = TemporaryFolder()
     private val serveur = MockWebServer()
     private val ordonnanceur = StandardTestDispatcher()
-    private val connues = InstallationsConnues(object : StockageResidences {
+    private val connues = InstallationsConnues(object : ChaineGardee {
         var valeur: String? = null
         override fun lire() = valeur
         override fun ecrire(valeur: String) { this.valeur = valeur }

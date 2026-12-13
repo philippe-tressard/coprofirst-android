@@ -21,7 +21,9 @@ d'un type d'alerte, pour un lecteur d'écran — et ceux d'un type que l'app ne 
 
 Et `AppareilAudience` (paquet `session.audience`), depuis v3.115.0 (coprofirst#2774, #77) :
 les classes d'appareil que l'app Android peut déclarer à la mesure d'audience
-(`appareilsParCanal`, canal `android`) — une valeur hors de la liste ferait refuser le lot.
+(`appareilsParCanal`, canal `android`) — une valeur hors de la liste ferait refuser le lot, une
+valeur plus longue que `maxLength` de `LotAudience.appareil` (dans `openapi.json`, à côté) aussi :
+la génération s'arrête, comme l'iOS (#534).
 
 Une constante qui manque ou change de forme : la génération s'arrête.
 
@@ -36,6 +38,7 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from generer_limites_audience import bornes  # noqa: E402
 from generer_tables import TableInattendue, chaine  # noqa: E402
 
 PAQUET = "fr.coprofirst.app.commun"
@@ -49,6 +52,8 @@ PICTOGRAMME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 # se lit dans `famillesAffichageFichiers` de tables-clients.json, publiée depuis v3.106.0
 # (coprofirst#2798) : le générateur lit ce fichier à côté des constantes.
 TABLES = "tables-clients.json"
+# La pièce jointe de la même release, à côté : la longueur d'une classe d'appareil (#534).
+CONTRAT = "openapi.json"
 EXTENSION = re.compile(r"^[A-Z0-9]+$")
 NOTES = ("noteMin", "noteMax", "noteRemarque", "notePubliable")
 LANGUE = re.compile(r"^[a-z]{2}$")
@@ -205,12 +210,18 @@ def kotlin_types(constantes: dict, source: str) -> str:
     ])
 
 
-def kotlin_appareils(constantes: dict, source: str) -> str:
-    """`AppareilAudience` : les classes d'appareil du canal `android` (coprofirst#2774)."""
+def kotlin_appareils(constantes: dict, source: str, longueur: int) -> str:
+    """`AppareilAudience` : les classes d'appareil du canal `android` (coprofirst#2774), chacune
+    d'au plus `longueur` caractères (`maxLength` de `LotAudience.appareil`, lu par
+    `generer_limites_audience.bornes`) : plus longue, le serveur refuserait le lot (422), comme
+    l'iOS l'arrête au build (#534)."""
     appareils = valeur(constantes, "appareilsParCanal", dict).get(CANAL)
     if (not isinstance(appareils, list) or not appareils or len(set(appareils)) != len(appareils)
             or not all(isinstance(a, str) and TYPE.match(a) for a in appareils)):
         raise TableInattendue(f"appareilsParCanal.{CANAL} : forme inattendue ({appareils!r})")
+    if trop_longues := [a for a in appareils if len(a) > longueur]:
+        raise TableInattendue(f"appareilsParCanal.{CANAL} : {trop_longues} dépasse {longueur} caractères "
+                              "(maxLength de LotAudience.appareil)")
     return "\n".join([
         "// GÉNÉRÉ par scripts/generer_constantes.py — NE PAS MODIFIER À LA MAIN.",
         f"// Source : {source} (appareilsParCanal.{CANAL}).",
@@ -239,7 +250,8 @@ def main(argv: list[str]) -> int:
             (PAQUET_PIECES, "FichiersDuSite.kt"): kotlin_fichiers(
                 constantes, entree.name, familles_affichage(json.loads((entree.parent / TABLES).read_text(encoding="utf-8"))["tables"])),
             (PAQUET_NOTIFICATIONS, "TypesNotification.kt"): kotlin_types(constantes, entree.name),
-            (PAQUET_AUDIENCE, "AppareilAudience.kt"): kotlin_appareils(constantes, entree.name),
+            (PAQUET_AUDIENCE, "AppareilAudience.kt"): kotlin_appareils(
+                constantes, entree.name, bornes(json.loads((entree.parent / CONTRAT).read_text(encoding="utf-8")))["appareil"]),
         }
     except (KeyError, TableInattendue) as e:
         print(f"❌ {entree.name} : {e}", file=sys.stderr)

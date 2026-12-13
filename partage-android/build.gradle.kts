@@ -27,10 +27,11 @@ android {
 
 // Les constantes du serveur (#74) : ce que l'API applique sans le dire dans le contrat — dont
 // les schémas d'un lien touchable du texte riche. Les familles d'affichage des fichiers se
-// lisent à côté, dans tables-clients.json (#2798).
+// lisent à côté, dans tables-clients.json (#2798) ; la longueur d'une classe d'appareil, dans
+// openapi.json (`LotAudience.appareil`, #534).
 val genererConstantes = generation(
     "genererConstantes", "contrat/constantes-clients.json", "scripts/generer_constantes.py",
-    lus = listOf("contrat/constantes-clients.json", "contrat/tables-clients.json"),
+    lus = listOf("contrat/constantes-clients.json", "contrat/tables-clients.json", "contrat/openapi.json"),
 )
 // Les palettes de la charte (`Couleurs`, `Palettes`), clair et sombre : la marque de danger et
 // la couleur du point de la montre sont celles du téléphone.

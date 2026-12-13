@@ -89,6 +89,16 @@ while IFS= read -r f; do
   [ -z "$fautes" ] || echec "$f : feuille ouverte à mi-hauteur — sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true) ($fautes)"
 done < <(grep -E "^($MODULES_CODE)/src/main/.*\\.kt$" <<< "$FICHIERS")
 
+# Une préférence de l'appareil s'ouvre par `ReglagesPreferences` (#541) ; dispensés : les coffres qui
+# chiffrent, et la langue, lue dans le module partagé avant que l'activité naisse.
+PREFERENCES_MAIN='getSharedPreferences\('
+autotest_motif "préférences ouvertes à la main" "$PREFERENCES_MAIN" 'val p = c.getSharedPreferences("x", 0)' 'val p = ReglagesPreferences(c, "x")'
+interdire "$PREFERENCES_MAIN" "préférences ouvertes à la main — passer par ReglagesPreferences (commun/ReglagesAppareil.kt)" \
+  '/(ReglagesAppareil|CoffreDuCompte|SessionsGardeesKeystore|CoffreLiaison|LangueAppliquee)\.kt$'
+# Une relecture tirée du haut d'une liste s'écrit une fois, `relireEnVue` (commun/RelectureTiree.kt, #541).
+autotest_motif "relecture tirée recopiée" 'rafraichissement = true' '_etat.update { it.copy(rafraichissement = true) }' 'relireEnVue(_etat, { copy(rafraichissement = it) }, ::relire)'
+interdire 'rafraichissement = true' "relecture tirée recopiée — passer par relireEnVue (commun/RelectureTiree.kt)"
+
 # Les dates et les nombres s'écrivent par `FormatsDuSite`, seul, à la règle du site
 # (fr-FR, Paris) : aucun écran ne compose son propre format.
 FORMAT_MAIN='DateTimeFormatter|SimpleDateFormat|NumberFormat|DecimalFormat|String\.format\(|"%[0-9.]*[df]"'

@@ -4,7 +4,7 @@
 package fr.coprofirst.app.entree
 
 import fr.coprofirst.app.commun.Apparence
-import fr.coprofirst.app.commun.StockageApparence
+import fr.coprofirst.app.commun.ChaineGardee
 import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.session.ClientHttp
 import fr.coprofirst.app.session.Connexion
@@ -16,16 +16,15 @@ import fr.coprofirst.app.session.PreuveHote
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsGardees
 import fr.coprofirst.app.session.SessionsParHote
-import fr.coprofirst.app.session.StockageResidences
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.QueueDispatcher
 import mockwebserver3.RecordedRequest
 import okhttp3.tls.HandshakeCertificates
 import okhttp3.tls.HeldCertificate
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Un serveur local EN HTTPS (le clair est refusé par le manifeste, comme en vrai) et le
@@ -105,7 +104,7 @@ class ServeurDeTest : AutoCloseable {
     }
 
     /** Des résidences connues (et un coffre) gardées en mémoire, le temps du test. */
-    fun residencesEnMemoire() = InstallationsConnues(object : StockageResidences {
+    fun residencesEnMemoire() = InstallationsConnues(object : ChaineGardee {
         private var valeur: String? = null
         override fun lire() = valeur
         override fun ecrire(valeur: String) { this.valeur = valeur }
@@ -116,7 +115,7 @@ class ServeurDeTest : AutoCloseable {
         SessionOuverte(installation, SessionsParHote(client), baseApi = { serveur.url("/api").toString() })
 
     /** Le thème de l'appareil, gardé en mémoire le temps du test. */
-    fun apparence() = Apparence(object : StockageApparence {
+    fun apparence() = Apparence(object : ChaineGardee {
         private var valeur: String? = null
         override fun lire() = valeur
         override fun ecrire(valeur: String) { this.valeur = valeur }

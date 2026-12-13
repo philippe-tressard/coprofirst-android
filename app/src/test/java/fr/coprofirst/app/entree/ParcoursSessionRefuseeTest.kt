@@ -4,6 +4,7 @@
 package fr.coprofirst.app.entree
 
 import fr.coprofirst.api.routes.ConfigApi
+import fr.coprofirst.app.commun.ChaineGardee
 import fr.coprofirst.app.commun.repondre
 import fr.coprofirst.app.session.AbonneSession
 import fr.coprofirst.app.session.AbonnesSession
@@ -18,7 +19,6 @@ import fr.coprofirst.app.session.PreuveHote
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsGardeesEnMemoire
 import fr.coprofirst.app.session.SessionsParHote
-import fr.coprofirst.app.session.StockageResidences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -47,7 +47,7 @@ import org.junit.Test
 class ParcoursSessionRefuseeTest {
     private val serveur = MockWebServer()
     private val ordonnanceur = StandardTestDispatcher()
-    private val connues = InstallationsConnues(object : StockageResidences {
+    private val connues = InstallationsConnues(object : ChaineGardee {
         var valeur: String? = null
         override fun lire() = valeur
         override fun ecrire(valeur: String) { this.valeur = valeur }

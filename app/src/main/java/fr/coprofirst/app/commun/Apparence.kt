@@ -3,30 +3,16 @@
 
 package fr.coprofirst.app.commun
 
-import android.content.Context
-import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Où se garde le choix du thème — une chaîne, sur l'appareil seul. */
-interface StockageApparence {
-    fun lire(): String?
-    fun ecrire(valeur: String)
-}
-
-/** Les préférences privées de l'app — exclues de toute sauvegarde (`regles_*.xml`). */
-class StockageApparencePreferences(contexte: Context) : StockageApparence {
-    private val preferences = contexte.getSharedPreferences("appareil", Context.MODE_PRIVATE)
-    override fun lire(): String? = preferences.getString(TablesCommunes.CLE_THEME, null)
-    override fun ecrire(valeur: String) = preferences.edit { putString(TablesCommunes.CLE_THEME, valeur) }
-}
-
 /**
  * Le thème de l'APPAREIL, comme l'iOS (Profil › Apparence) : « Automatique », « Clair »
  * ou « Sombre » (`OPTIONS_THEME`, générées). Le Profil le choisit ; la racine l'applique.
+ * Il se garde sur l'appareil seul (`ReglagesPreferences(…, "appareil").chaine(CLE_THEME)`).
  */
-class Apparence(private val stockage: StockageApparence) {
+class Apparence(private val stockage: ChaineGardee) {
     private val _choix = MutableStateFlow(valide(stockage.lire()))
     val choix: StateFlow<String> = _choix.asStateFlow()
 
