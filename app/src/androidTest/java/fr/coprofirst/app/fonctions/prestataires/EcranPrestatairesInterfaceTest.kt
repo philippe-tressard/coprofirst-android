@@ -250,6 +250,30 @@ class EcranPrestatairesInterfaceTest {
         assertTrue(envoye, envoye.contains("\"commentaire\":\"Points faibles : retard.\""))
     }
 
+    /**
+     * #521 (coprofirst#3334, point 3) : en anglais, l'aperçu de la phrase se lit traduit, comme la
+     * relecture de l'historique ; ce qui part reste la phrase française. Seule la langue de
+     * l'interface change : les ressources restent celles de l'exécuteur.
+     */
+    @Test
+    fun enAnglaisLApercuSeLitTraduitEtLEnvoiResteFrancais() {
+        LangueDeLInterface.langue = LangueDeLInterface.ANGLAIS
+        try {
+            afficher()
+            ecran.toucherTag(ReperesPrestataires.prestataire(1))
+            ecran.toucherTag(ReperesSaisieAvis.noter(1))
+            ecran.toucherTag(ReperesSaisieAvis.etat("mauvais"))
+            ecran.toucherTag(ReperesSaisieAvis.faible(0))
+            ecran.attendreTexte("Weaknesses: late.")
+            ecran.toucherTag(ReperesSaisieAvis.ENREGISTRER)
+            ecran.attendreTexte("Notation enregistrée")   // les ressources de l'exécuteur, en français
+            val envoye = simules.corps.getValue("POST /prestataires/notations")
+            assertTrue(envoye, envoye.contains("\"commentaire\":\"Points faibles : retard.\""))
+        } finally {
+            LangueDeLInterface.langue = LangueDeLInterface.FRANCAIS
+        }
+    }
+
     /** Corriger puis retirer son avis, en très grand texte : seul ce qui change part. */
     @Test
     fun corrigerPuisRetirerSonAvis() {

@@ -61,11 +61,11 @@ internal fun ChampsAvis(saisie: SaisieAvis, refus: RefusAvis?, prestataire: Stri
     }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Libelle(stringResource(R.string.notation_commentaire_genere), Modifier.semantics { heading() })
-        val genere = saisie.genere
+        val apercu = saisie.apercu()
         Text(
-            genere.ifEmpty { stringResource(R.string.notation_rien_de_coche) },
+            apercu.ifEmpty { stringResource(R.string.notation_rien_de_coche) },
             style = MaterialTheme.typography.bodyMedium,
-            color = if (genere.isEmpty()) couleurs.textMuted else couleurs.text,
+            color = if (apercu.isEmpty()) couleurs.textMuted else couleurs.text,
             modifier = Modifier.testTag(ReperesSaisieAvis.GENERE),
         )
     }

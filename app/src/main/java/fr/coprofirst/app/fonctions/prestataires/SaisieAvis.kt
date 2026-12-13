@@ -6,17 +6,14 @@ package fr.coprofirst.app.fonctions.prestataires
 import fr.coprofirst.api.modeles.AffaireAvis
 import fr.coprofirst.api.modeles.NotationCreate
 import fr.coprofirst.api.modeles.NotationUpdate
+import fr.coprofirst.app.commun.LangueDeLInterface
 
 /**
  * La saisie d'un avis (`GesteNoter.svelte`, `FormulaireNotation.svelte`, #209), comme
  * l'`AvisSaisi` de l'iOS : l'état, le commentaire, l'affaire jugée et la confirmation de
- * l'ajout du prestataire à cette affaire. Pure, testée sur la JVM.
- *
- * ⚠️ Manque déclaré : les points forts et faibles à cocher, et la phrase qu'ils composent
- * (`POINTS_FORTS`, `phraseGeneree`, `decomposerCommentaire` de `notations.ts`), ne sont pas
- * publiés dans `tables-clients.json` (coprofirst#2775). L'app ne les recopie pas : le
- * commentaire est libre en entier, et un avis composé sur le site revient tel quel dans la
- * zone de texte, sans rien perdre.
+ * l'ajout du prestataire à cette affaire. Pure, testée sur la JVM. Les points forts et faibles à
+ * cocher, et la phrase qu'ils composent, se lisent dans la table publiée (`commentaireAvis`,
+ * coprofirst#2816) : [CommentaireAvis].
  */
 data class SaisieAvis(
     val etat: String? = null,
@@ -31,6 +28,17 @@ data class SaisieAvis(
 ) {
     /** La phrase des cases cochées (`phraseGeneree`) ; vide si rien n'est coché. */
     val genere: String get() = CommentaireAvis.phrase(forts, faibles)
+
+    /**
+     * L'aperçu « Commentaire généré » : la phrase est un RENDU (coprofirst#3334, point 3, #521) — elle
+     * se lit dans la langue de l'auteur, par la règle de relecture de l'historique
+     * ([CommentaireAvis.lu]) ; ce qui part reste [genere], en français.
+     *
+     * ⚠️ Divergence déclarée (d'étape) : pour l'heure, l'iOS montre la phrase française, telle qu'elle part
+     * (coprofirst-ios#593).
+     */
+    fun apercu(anglais: Boolean = LangueDeLInterface.anglais, rendu: Map<String, String> = TablesNotations.renduAnglais): String =
+        CommentaireAvis.lu(genere, anglais, rendu)
 
     /** Le commentaire enregistré : la phrase, puis le texte libre (`commentaireComplet`). */
     val commentaire: String get() = CommentaireAvis.complet(genere, libre)

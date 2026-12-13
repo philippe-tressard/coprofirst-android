@@ -55,8 +55,8 @@ object CommentaireAvis {
 
     /**
      * Le libellé d'une case à cocher (`{$t(motif)}` de `FormulaireNotation.svelte`, #474) : le motif
-     * traduit en anglais ; il s'enregistre en français, et la phrase générée qui le montre reste
-     * française, comme au site (elle se montre comme elle partira). Une table d'avant la règle
+     * traduit en anglais ; il s'enregistre en français, et la phrase générée qui le montre se lit,
+     * comme au site, dans la langue de l'auteur (`SaisieAvis.apercu`, #521). Une table d'avant la règle
      * (`rendu` vide) : le motif tel quel.
      */
     fun motifLu(
