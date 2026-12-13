@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -41,6 +40,7 @@ import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.Chargement
+import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.gesteEnLigne
@@ -226,15 +226,5 @@ private val EXEMPLE_LECTURE = Instant.parse("2026-11-18T07:42:00Z")
 /** Le retrait confirmé : la question, sa conséquence, « Retirer » en rouge et « Annuler ». */
 @Composable
 private fun ConfirmationRetrait(titre: String, message: String, repere: String, annuler: () -> Unit, confirmer: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = annuler,
-        title = { Text(titre) },
-        text = { Text(message) },
-        confirmButton = {
-            TextButton(onClick = confirmer, modifier = Modifier.testTag(repere)) {
-                Text(stringResource(R.string.televisions_retirer), color = LocalCouleurs.current.danger)
-            }
-        },
-        dismissButton = { TextButton(onClick = annuler) { Text(stringResource(R.string.espacecs_annuler)) } },
-    )
+    ConfirmationDeGeste(titre, message, stringResource(R.string.televisions_retirer), repere, annuler, confirmer = confirmer)
 }

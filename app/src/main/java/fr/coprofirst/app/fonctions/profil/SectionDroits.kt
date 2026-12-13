@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +29,7 @@ import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
+import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.Note
 import fr.coprofirst.app.commun.Section
 import fr.coprofirst.app.commun.gesteEnLigne
@@ -123,20 +122,18 @@ fun SectionDroits(
         phrase?.let { Note(it.texte()) }
     }
     if (effacer) {
-        AlertDialog(
-            onDismissRequest = { effacer = false },
-            title = { Text(stringResource(R.string.profil_effacer)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    effacer = false
-                    avec {
-                        service.effacerTelemetrie()
-                        phrase = Phrase.Texte(R.string.profil_donnees_effacees)
-                    }
-                }) { Text(stringResource(R.string.profil_oui_effacer), color = couleurs.danger) }
-            },
-            dismissButton = { TextButton(onClick = { effacer = false }) { Text(stringResource(R.string.annuler)) } },
-        )
+        ConfirmationDeGeste(
+            stringResource(R.string.profil_effacer),
+            null,
+            stringResource(R.string.profil_oui_effacer),
+            null,
+            fermer = { effacer = false },
+        ) {
+            avec {
+                service.effacerTelemetrie()
+                phrase = Phrase.Texte(R.string.profil_donnees_effacees)
+            }
+        }
     }
 }
 

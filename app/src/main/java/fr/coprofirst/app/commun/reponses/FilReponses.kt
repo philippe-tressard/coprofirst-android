@@ -14,14 +14,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowCircleUp
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,12 +35,12 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.modeles.ReponseCommunauteRead
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
+import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.rememberEnvoi
 import kotlinx.coroutines.launch
@@ -93,21 +91,13 @@ fun FilReponses(
         SaisieReponse(invite ?: stringResource(R.string.reponses_invite), gestes.publier)
     }
     aRetirer?.let { reponse ->
-        AlertDialog(
-            onDismissRequest = { aRetirer = null },
-            title = { Text(stringResource(R.string.reponses_confirmer_titre)) },
-            text = { Text(stringResource(R.string.reponses_confirmer_message)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        aRetirer = null
-                        portee.launch { gestes.retirer(reponse) }
-                    },
-                    modifier = Modifier.testTag(ReperesReponses.CONFIRMER_SUPPRESSION),
-                ) { Text(stringResource(R.string.reponses_supprimer), color = couleurs.danger, fontWeight = FontWeight.SemiBold) }
-            },
-            dismissButton = { TextButton(onClick = { aRetirer = null }) { Text(stringResource(R.string.annuler)) } },
-        )
+        ConfirmationDeGeste(
+            stringResource(R.string.reponses_confirmer_titre),
+            stringResource(R.string.reponses_confirmer_message),
+            stringResource(R.string.reponses_supprimer),
+            ReperesReponses.CONFIRMER_SUPPRESSION,
+            fermer = { aRetirer = null },
+        ) { portee.launch { gestes.retirer(reponse) } }
     }
 }
 

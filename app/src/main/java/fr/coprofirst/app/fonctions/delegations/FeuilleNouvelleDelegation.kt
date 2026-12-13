@@ -3,16 +3,10 @@
 
 package fr.coprofirst.app.fonctions.delegations
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.DatePicker
@@ -20,7 +14,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Switch
@@ -39,24 +32,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
-import fr.coprofirst.app.charte.Mise
-import fr.coprofirst.app.charte.Typo
 import fr.coprofirst.app.commun.BoutonsFeuille
 import fr.coprofirst.app.commun.Carte
-import fr.coprofirst.app.commun.MessageErreur
+import fr.coprofirst.app.commun.FeuilleDeSaisie
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.commun.rememberEtatDeFeuille
 import fr.coprofirst.app.session.ErreurService
-import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import kotlinx.coroutines.launch
 
 /** La date de fin proposée d'abord : dans trois mois, comme l'iOS. */
 private const val FIN_PROPOSEE_JOURS = 90L
@@ -88,56 +77,43 @@ internal fun FeuilleNouvelleDelegation(service: ServiceDelegations, fermer: () -
         }
     }
 
-    ModalBottomSheet(onDismissRequest = { if (!envoi.enCours) fermer() }, sheetState = etat, containerColor = couleurs.bg) {
-        Column(
-            Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = Mise.marge),
-            verticalArrangement = Arrangement.spacedBy(Mise.ecart),
+    FeuilleDeSaisie(envoi, etat, stringResource(R.string.delegations_titre_formulaire), fermer) {
+        if (residentsEnErreur) {
+            Text(stringResource(R.string.delegations_residents_indisponibles), style = MaterialTheme.typography.bodyMedium, color = couleurs.danger)
+        }
+        ChoixResident(stringResource(R.string.delegations_mandant), residents, saisie.mandant, ReperesDelegations.MANDANT) {
+            saisie = saisie.avecMandant(it)
+        }
+        ChoixResident(
+            stringResource(R.string.delegations_proche_aidant),
+            residents.filter { it.id != saisie.mandant },
+            saisie.aidant,
+            ReperesDelegations.AIDANT,
+        ) { saisie = saisie.copy(aidant = it) }
+        OutlinedTextField(
+            value = saisie.motif,
+            onValueChange = { saisie = saisie.copy(motif = it) },
+            label = { Text(stringResource(R.string.delegations_motif)) },
+            placeholder = { Text(stringResource(R.string.delegations_motif_exemple)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag(ReperesDelegations.MOTIF),
+        )
+        DateDeFin(avecFin, fin, basculer = { avecFin = it }) { fin = it }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = couleurs.textMuted, modifier = Modifier.size(18.dp))
+            Text(stringResource(R.string.delegations_avertissement), style = MaterialTheme.typography.bodySmall, color = couleurs.textMuted)
+        }
+        BoutonsFeuille(
+            envoi = envoi.enCours,
+            repere = ReperesDelegations.ENREGISTRER,
+            annuler = partir,
+            actif = saisie.complete,
         ) {
-            Text(
-                stringResource(R.string.delegations_titre_formulaire),
-                style = Typo.titre(),
-                color = couleurs.text,
-                modifier = Modifier.semantics { heading() },
-            )
-            if (residentsEnErreur) {
-                Text(stringResource(R.string.delegations_residents_indisponibles), style = MaterialTheme.typography.bodyMedium, color = couleurs.danger)
-            }
-            ChoixResident(stringResource(R.string.delegations_mandant), residents, saisie.mandant, ReperesDelegations.MANDANT) {
-                saisie = saisie.avecMandant(it)
-            }
-            ChoixResident(
-                stringResource(R.string.delegations_proche_aidant),
-                residents.filter { it.id != saisie.mandant },
-                saisie.aidant,
-                ReperesDelegations.AIDANT,
-            ) { saisie = saisie.copy(aidant = it) }
-            OutlinedTextField(
-                value = saisie.motif,
-                onValueChange = { saisie = saisie.copy(motif = it) },
-                label = { Text(stringResource(R.string.delegations_motif)) },
-                placeholder = { Text(stringResource(R.string.delegations_motif_exemple)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().testTag(ReperesDelegations.MOTIF),
-            )
-            DateDeFin(avecFin, fin, basculer = { avecFin = it }) { fin = it }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = couleurs.textMuted, modifier = Modifier.size(18.dp))
-                Text(stringResource(R.string.delegations_avertissement), style = MaterialTheme.typography.bodySmall, color = couleurs.textMuted)
-            }
-            AnimatedVisibility(visible = envoi.erreur != null) { envoi.erreur?.let { MessageErreur(it) } }
-            BoutonsFeuille(
-                envoi = envoi.enCours,
-                repere = ReperesDelegations.ENREGISTRER,
-                annuler = partir,
-                modifier = Modifier.padding(bottom = 16.dp),
-                actif = saisie.complete,
-            ) {
-                // `partir` lance la fermeture à part : elle part une fois l'envoi rendu.
-                envoi.lancer(effacer = true) {
-                    service.creer(saisie.copy(dateFin = fin.takeIf { avecFin }))
-                    creee()
-                    partir()
-                }
+            // `partir` lance la fermeture à part : elle part une fois l'envoi rendu.
+            envoi.lancer(effacer = true) {
+                service.creer(saisie.copy(dateFin = fin.takeIf { avecFin }))
+                creee()
+                partir()
             }
         }
     }

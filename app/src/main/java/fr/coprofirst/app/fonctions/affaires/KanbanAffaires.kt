@@ -26,13 +26,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +61,7 @@ import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.Actualisable
+import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.texte.Separateur
 import kotlinx.coroutines.launch
@@ -148,18 +147,14 @@ internal fun KanbanAffaires(ctx: ContexteAffaires) {
     }
 
     aClore?.let { cloture ->
-        AlertDialog(
-            onDismissRequest = { aClore = null },
-            title = { Text(stringResource(R.string.kanban_clore_titre)) },
-            text = { Text(pluralStringResource(R.plurals.kanban_clore_message, cloture.candidates, cloture.candidates)) },
-            confirmButton = {
-                TextButton(
-                    onClick = { aClore = null; portee.launch { deplacer(cloture.affaire, cloture.statut) } },
-                    modifier = Modifier.testTag(ReperesAffaires.CLORE_SANS_FUSION),
-                ) { Text(stringResource(R.string.kanban_clore_sans_fusion)) }
-            },
-            dismissButton = { TextButton(onClick = { aClore = null }) { Text(stringResource(R.string.annuler)) } },
-        )
+        ConfirmationDeGeste(
+            stringResource(R.string.kanban_clore_titre),
+            pluralStringResource(R.plurals.kanban_clore_message, cloture.candidates, cloture.candidates),
+            stringResource(R.string.kanban_clore_sans_fusion),
+            ReperesAffaires.CLORE_SANS_FUSION,
+            fermer = { aClore = null },
+            danger = false,
+        ) { portee.launch { deplacer(cloture.affaire, cloture.statut) } }
     }
 }
 

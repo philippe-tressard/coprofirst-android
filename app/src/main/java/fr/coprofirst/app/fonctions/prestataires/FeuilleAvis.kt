@@ -3,17 +3,7 @@
 
 package fr.coprofirst.app.fonctions.prestataires
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,18 +11,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
-import fr.coprofirst.app.charte.Mise
-import fr.coprofirst.app.charte.Typo
 import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.BoutonsFeuille
-import fr.coprofirst.app.commun.MessageErreur
+import fr.coprofirst.app.commun.FeuilleDeSaisie
 import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.commun.rememberEtatDeFeuille
 import fr.coprofirst.app.session.ErreurService
@@ -95,46 +79,33 @@ internal fun FeuilleAvis(
     val corrige = (mode as? ModeAvis.Corriger)?.avis
     val dit = stringResource(if (corrige == null) R.string.notation_enregistree else R.string.notation_modifie)
 
-    ModalBottomSheet(onDismissRequest = { if (!envoi.enCours) fermer() }, sheetState = etat, containerColor = couleurs.bg) {
-        Column(
-            Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = Mise.marge),
-            verticalArrangement = Arrangement.spacedBy(Mise.ecart),
+    FeuilleDeSaisie(envoi, etat, stringResource(if (corrige == null) R.string.notation_titre_noter else R.string.notation_modifier), fermer) {
+        ChoixAffaireAvis(affaires, saisie.affaire, corrige?.ticketTitre, prestataire.nom, service) { id ->
+            saisie = saisie.copy(affaire = id, confirmeAjout = false)
+        }
+        if (choisie != null && ajoutRequis) {
+            CaseACocher(
+                stringResource(R.string.notation_ajouter, prestataire.nom, choisie.titre),
+                saisie.confirmeAjout,
+                ReperesSaisieAvis.CONFIRMER_AJOUT,
+            ) { saisie = saisie.copy(confirmeAjout = it) }
+        }
+        ChampsAvis(saisie, refus, prestataire.nom) { saisie = it }
+        BoutonsFeuille(
+            envoi = envoi.enCours,
+            repere = ReperesSaisieAvis.ENREGISTRER,
+            annuler = partir,
+            actif = refus == null,
         ) {
-            Text(
-                stringResource(if (corrige == null) R.string.notation_titre_noter else R.string.notation_modifier),
-                style = Typo.titre(),
-                color = couleurs.text,
-                modifier = Modifier.semantics { heading() },
-            )
-            AnimatedVisibility(visible = envoi.erreur != null) { envoi.erreur?.let { MessageErreur(it) } }
-            ChoixAffaireAvis(affaires, saisie.affaire, corrige?.ticketTitre, prestataire.nom, service) { id ->
-                saisie = saisie.copy(affaire = id, confirmeAjout = false)
-            }
-            if (choisie != null && ajoutRequis) {
-                CaseACocher(
-                    stringResource(R.string.notation_ajouter, prestataire.nom, choisie.titre),
-                    saisie.confirmeAjout,
-                    ReperesSaisieAvis.CONFIRMER_AJOUT,
-                ) { saisie = saisie.copy(confirmeAjout = it) }
-            }
-            ChampsAvis(saisie, refus, prestataire.nom) { saisie = it }
-            BoutonsFeuille(
-                envoi = envoi.enCours,
-                repere = ReperesSaisieAvis.ENREGISTRER,
-                annuler = partir,
-                modifier = Modifier.padding(bottom = 16.dp),
-                actif = refus == null,
-            ) {
-                // `partir` lance la fermeture à part : elle part une fois l'envoi rendu.
-                envoi.lancer(effacer = true) {
-                    when (mode) {
-                        is ModeAvis.Noter -> service.noter(saisie.creation(prestataire.id, mode.contrat, ajoutRequis))
-                        is ModeAvis.Corriger -> service.corriger(mode.avis.id, saisie.correction(mode.avis, ajoutRequis))
-                    }
-                    gestes.avis.direApresFermeture(dit)
-                    gestes.apres()
-                    partir()
+            // `partir` lance la fermeture à part : elle part une fois l'envoi rendu.
+            envoi.lancer(effacer = true) {
+                when (mode) {
+                    is ModeAvis.Noter -> service.noter(saisie.creation(prestataire.id, mode.contrat, ajoutRequis))
+                    is ModeAvis.Corriger -> service.corriger(mode.avis.id, saisie.correction(mode.avis, ajoutRequis))
                 }
+                gestes.avis.direApresFermeture(dit)
+                gestes.apres()
+                partir()
             }
         }
     }

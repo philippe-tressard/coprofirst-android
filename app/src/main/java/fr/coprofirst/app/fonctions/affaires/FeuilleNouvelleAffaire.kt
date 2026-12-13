@@ -87,7 +87,7 @@ internal fun FeuilleNouvelleAffaire(
     var saisie by remember { mutableStateOf(SaisieAffaire()) }
     var abandon by remember { mutableStateOf(false) }
     val categories = referentiels?.permises
-    FeuilleDeSaisie(
+    FeuilleAffaire(
         R.string.nouvelle_titre, R.string.nouvelle_envoyer, ReperesNouvelle.ENVOYER,
         prete = categories != null && saisie.complete, fermer = fermer,
         envoyer = { creee(service.creer(saisie)) },
@@ -155,7 +155,7 @@ private fun DepuisLeSite(poseLesReservees: Boolean) {
 internal fun FeuilleModifierAffaire(affaire: DetailAffaire, service: ServiceAffaires, fermer: () -> Unit, enregistree: () -> Unit) {
     var saisie by remember(affaire.id) { mutableStateOf(SaisieAffaire.modifiant(affaire)) }
     val edition = saisie.edition(affaire)
-    FeuilleDeSaisie(
+    FeuilleAffaire(
         R.string.historique_titre_correction, R.string.feuille_enregistrer, ReperesNouvelle.MODIFIER_ENREGISTRER,
         prete = saisie.prete(affaire), fermer = fermer,
         envoyer = {

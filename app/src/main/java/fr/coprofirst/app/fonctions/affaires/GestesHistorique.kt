@@ -18,15 +18,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.CibleSignalement
+import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.Envoi
 import fr.coprofirst.app.commun.SignalementAuConseil
 import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.commun.formats.FormatsDuSite
-import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.masquages.AuteurAMasquer
 import fr.coprofirst.app.commun.masquages.ConfirmationMasquage
 import fr.coprofirst.app.commun.phrase
@@ -133,23 +132,13 @@ internal fun GestesHistorique(affaire: DetailAffaire, choix: ChoixDeSuite, servi
     }
 
     choix.aSupprimer?.let { suite ->
-        AlertDialog(
-            onDismissRequest = { choix.aSupprimer = null },
-            title = { Text(stringResource(R.string.historique_supprimer)) },
-            text = { Text(stringResource(R.string.historique_question, FormatsDuSite.date(suite.date))) },
-            confirmButton = {
-                val geste = gesteEnLigne()
-                TextButton(
-                    onClick = {
-                        choix.aSupprimer = null
-                        annonce.lancer(ressources.getString(R.string.historique_supprimee)) { service.supprimerSuite(affaire.id, suite.id) }
-                    },
-                    enabled = geste.actif,
-                    modifier = geste.modifier.testTag(ReperesAffaires.CONFIRMER_SUPPRESSION),
-                ) { Text(stringResource(R.string.historique_confirmer), color = LocalCouleurs.current.danger) }
-            },
-            dismissButton = { TextButton(onClick = { choix.aSupprimer = null }) { Text(stringResource(R.string.annuler)) } },
-        )
+        ConfirmationDeGeste(
+            stringResource(R.string.historique_supprimer),
+            stringResource(R.string.historique_question, FormatsDuSite.date(suite.date)),
+            stringResource(R.string.historique_confirmer),
+            ReperesAffaires.CONFIRMER_SUPPRESSION,
+            fermer = { choix.aSupprimer = null },
+        ) { annonce.lancer(ressources.getString(R.string.historique_supprimee)) { service.supprimerSuite(affaire.id, suite.id) } }
     }
 
     SignalementAuConseil(

@@ -4,45 +4,27 @@
 package fr.coprofirst.app.fonctions.communaute
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.unit.dp
-import fr.coprofirst.app.LocalCouleurs
-import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
-import fr.coprofirst.app.charte.Typo
 import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.BoutonsFeuille
-import fr.coprofirst.app.commun.MessageErreur
+import fr.coprofirst.app.commun.FeuilleDeSaisie
 import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.commun.rememberEtatDeFeuille
 
@@ -68,21 +50,13 @@ fun FeuilleSaisie(
         avis.feuilleFermee()
         fermer()
     }
-    ModalBottomSheet(onDismissRequest = { if (!envoi.enCours) quitter() }, sheetState = etat) {
-        Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Mise.marge).padding(bottom = 16.dp)
-                .navigationBarsPadding().imePadding(),
-            verticalArrangement = Arrangement.spacedBy(Mise.ecart),
-        ) {
-            Text(stringResource(titre), style = Typo.titre(), color = LocalCouleurs.current.text)
-            envoi.erreur?.let { MessageErreur(it) }
-            champs()
-            BoutonsFeuille(envoi.enCours, ReperesCommunaute.ENREGISTRER, annuler = quitter, actif = complete) {
-                envoi.lancer(effacer = true) {
-                    avis.direApresFermeture(envoyer())
-                    etat.hide()
-                    quitter()
-                }
+    FeuilleDeSaisie(envoi, etat, stringResource(titre), quitter) {
+        champs()
+        BoutonsFeuille(envoi.enCours, ReperesCommunaute.ENREGISTRER, annuler = quitter, actif = complete) {
+            envoi.lancer(effacer = true) {
+                avis.direApresFermeture(envoyer())
+                etat.hide()
+                quitter()
             }
         }
     }
