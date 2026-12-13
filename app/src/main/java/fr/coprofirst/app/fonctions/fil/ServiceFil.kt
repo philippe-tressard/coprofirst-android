@@ -10,14 +10,15 @@ import fr.coprofirst.api.routes.FluxApi
 import fr.coprofirst.app.commun.fil.Chronologie
 import fr.coprofirst.app.commun.fil.ElementDuFil
 import fr.coprofirst.app.commun.fil.JourDuFil
+import fr.coprofirst.app.commun.relireEnVue
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
+import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 
 /** Ce que le fil demande à la résidence ouverte, comme l'iOS (`ServiceAPI.fil`). */
 interface ServiceFil {
@@ -80,13 +81,7 @@ class ParcoursFil(private val service: ServiceFil) : ViewModel() {
     suspend fun semaine(lundi: LocalDate): List<ElementDuFil> = service.periode(lundi, lundi.plusDays(6))
 
     /** Tiré du haut de la liste : la relecture se voit, son échec se dit. */
-    fun rafraichir() {
-        viewModelScope.launch {
-            _etat.update { it.copy(rafraichissement = true) }
-            relire()
-            _etat.update { it.copy(rafraichissement = false) }
-        }
-    }
+    fun rafraichir() = relireEnVue(_etat, { copy(rafraichissement = it) }, ::relire)
 
     private suspend fun relire() {
         try {

@@ -3,8 +3,7 @@
 
 package fr.coprofirst.app.session
 
-import android.content.Context
-import androidx.core.content.edit
+import fr.coprofirst.app.commun.ChaineGardee
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
@@ -13,22 +12,9 @@ import kotlinx.serialization.json.Json
 @Serializable
 data class RolesConnus(val statut: String?, val roles: List<String>)
 
-/** Où se gardent les résidences connues — une chaîne, sur l'appareil seul. */
-interface StockageResidences {
-    fun lire(): String?
-    fun ecrire(valeur: String)
-}
-
-/** Les préférences privées de l'app — exclues de toute sauvegarde (`regles_*.xml`). */
-class StockagePreferences(contexte: Context) : StockageResidences {
-    private val preferences = contexte.getSharedPreferences("residences", Context.MODE_PRIVATE)
-    override fun lire(): String? = preferences.getString(CLE, null)
-    override fun ecrire(valeur: String) = preferences.edit { putString(CLE, valeur) }
-
-    private companion object {
-        const val CLE = "installations-connues"
-    }
-}
+/** Le fichier et la clé des résidences connues dans les préférences privées de l'app. */
+const val FICHIER_RESIDENCES = "residences"
+const val CLE_RESIDENCES = "installations-connues"
 
 /**
  * Les résidences déjà ouvertes sur cet appareil, la plus récente en tête : leur adresse,
@@ -39,7 +25,7 @@ class StockagePreferences(contexte: Context) : StockageResidences {
  * coffre du compte, chiffré, jamais avec les résidences (#13, comme l'iOS #84).
  */
 class InstallationsConnues(
-    private val stockage: StockageResidences,
+    private val stockage: ChaineGardee,
     private val coffre: CoffreDuCompte = CoffreEnMemoire(),
 ) {
     var liste: List<Installation> = lireListe()

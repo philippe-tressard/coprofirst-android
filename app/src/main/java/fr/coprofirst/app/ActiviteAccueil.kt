@@ -22,7 +22,9 @@ import androidx.window.layout.WindowInfoTracker
 import fr.coprofirst.app.commun.Apparence
 import fr.coprofirst.app.commun.LangueAppliquee
 import fr.coprofirst.app.commun.LangueDeLInterface
-import fr.coprofirst.app.commun.StockageApparencePreferences
+import fr.coprofirst.app.commun.ReglagesPreferences
+import fr.coprofirst.app.commun.TablesCommunes
+import fr.coprofirst.app.commun.chaine
 import fr.coprofirst.app.commun.clavier.LocalRaccourcisClavier
 import fr.coprofirst.app.commun.clavier.RaccourcisClavier
 import fr.coprofirst.app.commun.pieces.PiecesLocales
@@ -63,7 +65,7 @@ class ActiviteAccueil : ComponentActivity() {
         // Un lancement neuf (pas une rotation) : rien ne reste des pièces ouvertes avant.
         if (savedInstanceState == null) PiecesLocales.effacer(applicationContext)
         // Le thème de l'appareil se lit une fois, ici, et se partage (Profil › Apparence).
-        val apparence = Apparence(StockageApparencePreferences(applicationContext))
+        val apparence = Apparence(ReglagesPreferences(applicationContext, "appareil").chaine(TablesCommunes.CLE_THEME))
         // La vitrine relue sur coprofirst.fr (#153), dans la langue appliquée (#475) : posée ici,
         // absente des tests d'interface. Une autre langue recrée l'activité, et donc la relit.
         val vitrine = VitrineDuSite.deLApp(this, LangueDeLInterface.langue)

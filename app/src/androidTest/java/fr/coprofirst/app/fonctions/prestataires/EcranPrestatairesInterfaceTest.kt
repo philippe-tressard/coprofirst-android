@@ -3,50 +3,50 @@
 
 package fr.coprofirst.app.fonctions.prestataires
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.hasContentDescription
-import fr.coprofirst.app.commun.attendreTexte
-import fr.coprofirst.app.commun.reponseJson
-import fr.coprofirst.app.commun.residenceSimulee
-import org.junit.Assert.assertTrue
-import org.junit.Assert.assertEquals
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.Apparence
+import fr.coprofirst.app.commun.ChaineGardee
 import fr.coprofirst.app.commun.GestesDeSortie
 import fr.coprofirst.app.commun.LangueDeLInterface
-import fr.coprofirst.app.commun.StockageApparence
 import fr.coprofirst.app.commun.attendreDescription
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
+import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.attendreTexteOuDescription
+import fr.coprofirst.app.commun.reponseJson
+import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucherTag
+import fr.coprofirst.app.entree.ServeurDeTest
+import fr.coprofirst.app.fonctions.profil.AccesSimules
 import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.PagesParDefaut
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.entree.ServeurDeTest
-import fr.coprofirst.app.fonctions.profil.AccesSimules
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.RecordedRequest
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 
 /**
  * « Prestataires » (#19) à l'écran, comme l'iOS (`PrestatairesUITests`) : les trois onglets
@@ -92,7 +92,7 @@ class EcranPrestatairesInterfaceTest {
                 override fun deconnecter() = Unit
                 override fun oublierTout() = Unit
             },
-            apparence = Apparence(object : StockageApparence {
+            apparence = Apparence(object : ChaineGardee {
                 override fun lire(): String? = null
                 override fun ecrire(valeur: String) = Unit
             }),
