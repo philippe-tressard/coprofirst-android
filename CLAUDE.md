@@ -142,10 +142,13 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-andro
   ancien ne s'ouvre pas.
 - **Sauvegarde** : rien ne quitte l'appareil (`ressources-communes/xml/regles_extraction.xml`,
   `regles_sauvegarde.xml`, communes au téléphone et à la montre) — la session se relit par l'API.
-- **Contrôles** : `bash scripts/verifier-depot.sh` (500 lignes, encodage, modes,
+- **Contrôles** : `bash scripts/verifier-depot.sh` (500 lignes, signalées dès 470, et aucune ligne de script de plus de 200 caractères —
+  `scripts/test_lignes_scripts.py`, #535 ; ses motifs par famille dans `scripts/motifs-*.sh`, qu'il lit seul ; encodage, modes,
   syntaxe, LICENSE, couleurs et requêtes écrites à la main, règles servies recopiées — `scripts/test_regles_servies.py`, #334,
   pendant de celui de l'iOS ; code mort — une déclaration livrée que rien de livré ne nomme, une doublure de test vivant
-  dans `app/src/debug`, que les tests JVM et d'interface lisent tous deux : `scripts/test_code_mort.py`, #540 ; une fonction des scripts écrite deux fois — sa conduite commune dans un voisin, `tables_communes.lancer` des générateurs, `juges_communs` des juges : `scripts/test_clones_scripts.py`, #533) et `reuse lint`, rejoués par le hook
+  dans `app/src/debug`, que les tests JVM et d'interface lisent tous deux : `scripts/test_code_mort.py`, #540 ; une fonction des scripts écrite deux
+  fois — sa conduite commune dans un voisin, `tables_communes.lancer` des générateurs, `juges_communs` des juges : `scripts/test_clones_scripts.py`, #533 ;
+  clones — les blocs recopiés du Kotlin livré, même renommés, sous un plafond qui ne fait que descendre : `scripts/test_clones_kotlin.py`, #541) et `reuse lint`, rejoués par le hook
   pre-commit (armé par `git config core.hooksPath .githooks`) et par la CI ;
   `bash scripts/pipeline.sh` (la CI hors émulateur : le job « Dépôt », puis les tâches du job « Build » et la compilation
   des tests d'interface des deux apps, lint en erreurs — `scripts/verifier_ci.py` le tient égal à `ci.yml` ; `pipeline.sh <tâches>` pour une partie) —

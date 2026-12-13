@@ -3,11 +3,12 @@
 
 package fr.coprofirst.app.session
 
+import fr.coprofirst.app.commun.ChaineGardee
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class InstallationsConnuesTest {
-    private class EnMemoire(var valeur: String? = null) : StockageResidences {
+    private class EnMemoire(var valeur: String? = null) : ChaineGardee {
         override fun lire() = valeur
         override fun ecrire(valeur: String) { this.valeur = valeur }
     }

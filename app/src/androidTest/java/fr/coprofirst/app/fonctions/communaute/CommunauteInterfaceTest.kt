@@ -3,8 +3,6 @@
 
 package fr.coprofirst.app.fonctions.communaute
 
-import fr.coprofirst.app.commun.masquages.AuteurAMasquer
-import fr.coprofirst.app.commun.masquages.Masquage
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -14,8 +12,8 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
@@ -31,16 +29,19 @@ import fr.coprofirst.api.modeles.StatutAnnonce
 import fr.coprofirst.api.modeles.TypeAnnonce
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.Apparence
+import fr.coprofirst.app.commun.ChaineGardee
 import fr.coprofirst.app.commun.CibleSignalement
 import fr.coprofirst.app.commun.GestesDeSortie
-import fr.coprofirst.app.commun.StockageApparence
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
-import fr.coprofirst.app.commun.onglets.DescriptifsRelus
+import fr.coprofirst.app.commun.masquages.AuteurAMasquer
+import fr.coprofirst.app.commun.masquages.Masquage
 import fr.coprofirst.app.commun.miseenpage.EnFenetreLarge
+import fr.coprofirst.app.commun.onglets.DescriptifsRelus
 import fr.coprofirst.app.commun.onglets.ReperesOnglets
 import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucherTag
+import fr.coprofirst.app.fonctions.profil.AccesSimules
 import fr.coprofirst.app.navigation.ActionsDeclarees
 import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.ContexteDeMenu
@@ -49,7 +50,6 @@ import fr.coprofirst.app.navigation.PagesParDefaut
 import fr.coprofirst.app.navigation.fermerLaFiche
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
-import fr.coprofirst.app.fonctions.profil.AccesSimules
 import java.time.OffsetDateTime
 import kotlinx.coroutines.delay
 import org.junit.Assert.assertEquals
@@ -156,7 +156,7 @@ class CommunauteInterfaceTest {
                 override fun deconnecter() = Unit
                 override fun oublierTout() = Unit
             },
-            apparence = Apparence(object : StockageApparence {
+            apparence = Apparence(object : ChaineGardee {
                 override fun lire(): String? = null
                 override fun ecrire(valeur: String) = Unit
             }),

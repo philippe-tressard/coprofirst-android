@@ -17,7 +17,6 @@ import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.GardeHote
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.InstallationsConnues
-import fr.coprofirst.app.session.LectureDisponible
 import fr.coprofirst.app.session.OrigineAdresse
 import fr.coprofirst.app.session.PreuveHote
 import fr.coprofirst.app.session.RepriseAnnulee
@@ -157,13 +156,7 @@ class ParcoursEntree(
             return
         }
         reconnaissance?.cancel()
-        _etat.update {
-            it.copy(
-                ecran = EcranEntree.Connexion, pile = emptyList(), aideDemo = null,
-                ouverte = null, ouverture = null, confirmation = null, venue = null,
-                motDePasse = "", connexionEnCours = false, erreurConnexion = null, lien = enAttente,
-            )
-        }
+        _etat.update { it.versUneAutreResidence(enAttente) }
         if (connues.liste.any { it.adresse == adresse }) saisir(adresse.enSaisie, pause = false)
         else recevoir(adresse, OrigineAdresse.Lien)
     }
@@ -235,13 +228,8 @@ class ParcoursEntree(
      */
     private fun entrerHorsLigne(installation: Installation, erreur: ErreurService): Boolean {
         if (erreur != ErreurService.Injoignable && erreur != ErreurService.HorsLigne) return false
-        when (val lecture = connexion.consulterHorsLigne(installation)) {
-            is LectureDisponible.Gardee -> _etat.update {
-                it.ouvrir(installation).copy(repriseEnCours = false, consultation = lecture.aJourAu)
-            }
-            LectureDisponible.Perimee -> _etat.update { it.copy(repriseEnCours = false, lecturePerimee = true) }
-            LectureDisponible.Aucune -> return false
-        }
+        val lecture = connexion.consulterHorsLigne(installation)
+        _etat.update { it.horsLigne(installation, lecture) ?: return false }
         return true
     }
 
@@ -286,12 +274,7 @@ class ParcoursEntree(
         apresSortie(installation)
         effacerLesPieces()
         versLeMotDePasse(installation)
-        _etat.update {
-            it.copy(
-                ouverte = null, ouverture = null, consultation = null, proposerGarde = false, issueGarde = null,
-                erreurConnexion = ErreurService.SessionExpiree,
-            )
-        }
+        _etat.update { it.sessionQuittee() }
     }
 
     /** « Utiliser le mot de passe » : la connexion, adresse et courriel pré-remplis. */
@@ -403,13 +386,8 @@ class ParcoursEntree(
     override fun deconnecter() {
         val ouverte = _etat.value.ouverte ?: return
         connues.oublierGardeProposee(ouverte)
-        _etat.update {
-            it.copy(
-                ouverte = null, ouverture = null, ecran = EcranEntree.Connexion, parMotDePasse = true, proposerGarde = false, consultation = null,
-                issueGarde = null, reconnue = ouverte, saisie = ouverte.adresse?.enSaisie ?: it.saisie,
-                email = connues.identifiant(ouverte) ?: it.email, lien = null, pile = emptyList(),
-            )
-        }
+        val email = connues.identifiant(ouverte)
+        _etat.update { it.deconnectee(ouverte, email) }
         effacerLesPieces()
         viewModelScope.launch {
             avantSortie()
@@ -423,14 +401,7 @@ class ParcoursEntree(
         // Les pages vues partent tant que la session les rattache au compte ; elle reste ouverte.
         viewModelScope.launch { avantSortie() }
         reconnaissance?.cancel()
-        _etat.update {
-            it.copy(
-                ecran = EcranEntree.Connexion, pile = emptyList(), ouverte = null, ouverture = null, consultation = null, confirmation = null,
-                venue = null, proposerGarde = false, issueGarde = null, lien = null, aideDemo = null, reconnue = null,
-                saisie = "", email = "", motDePasse = "", parMotDePasse = false, connexionEnCours = false,
-                erreurConnexion = null, avisSortie = null,
-            )
-        }
+        _etat.update { it.versUneResidence() }
         // Reconnue de nouveau : son courriel pré-rempli, sa session gardée rouverte par la biométrie.
         installation?.adresse?.let { saisir(it.enSaisie, pause = false) }
     }
