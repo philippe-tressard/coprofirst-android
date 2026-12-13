@@ -40,6 +40,17 @@ def _nombre(valeur, quoi: str) -> int:
     return valeur
 
 
+def _facultatif(noeud: dict) -> dict:
+    """Un champ facultatif s'écrit `anyOf: [X, {type: null}]` dans la pièce jointe : X. Une autre
+    union n'est pas lue en silence — sa borne serait celle d'une seule branche."""
+    if "anyOf" not in noeud:
+        return noeud
+    branches = [b for b in noeud["anyOf"] if b != {"type": "null"}]
+    if len(branches) != 1 or len(noeud["anyOf"]) != 2:
+        raise TableInattendue(f"{LOT}.appareil : union inattendue {noeud['anyOf']!r}")
+    return branches[0]
+
+
 def bornes(schema: dict) -> dict[str, int]:
     """Les bornes du corps de la route — et la route doit bien prendre ce corps."""
     try:
@@ -50,6 +61,9 @@ def bornes(schema: dict) -> dict[str, int]:
             "evenementsParLot": (lot["maxItems"], f"{LOT}.events.maxItems"),
             "page": (champs["page"]["maxLength"], f"{EVENEMENT}.page.maxLength"),
             "action": (champs["action"]["maxLength"], f"{EVENEMENT}.action.maxLength"),
+            # La classe d'appareil du lot (#534), que `generer_constantes.py` borne : facultative.
+            "appareil": (_facultatif(schema["components"]["schemas"][LOT]["properties"]["appareil"])["maxLength"],
+                         f"{LOT}.appareil.maxLength"),
         }
     except (KeyError, TypeError) as erreur:
         raise TableInattendue(f"{ROUTE}, {LOT} ou {EVENEMENT} introuvable : {erreur}") from erreur
