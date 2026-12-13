@@ -30,6 +30,7 @@ import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreQue
+import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.onglets.CadreAOnglets
 import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
@@ -162,6 +163,22 @@ class AdminInterfaceTest {
         ecran.onNodeWithTag(ReperesAdmin.FICHE_COMMUNAUTE).toucher()
         ecran.waitUntil(DELAI_MS) { service.lectures.contains("ban-12") }
         ecran.waitUntil(DELAI_MS) { ecran.onAllNodesWithTag(ReperesAdmin.FICHE_FERMER).fetchSemanticsNodes().isEmpty() }
+    }
+
+    /**
+     * #539 : la liste des comptes croît avec la résidence. Elle se compose à la fenêtre visible :
+     * le dernier de 200 comptes n'existe pas avant d'être amené, puis le geste commun l'atteint.
+     */
+    @Test
+    fun laListeDesComptesSeComposeALaDemande() {
+        service.supplementaires = 200
+        ouvrir(administrateur)
+        ecran.onNodeWithTag(ReperesOnglets.onglet("utilisateurs")).toucher()
+        ecran.waitUntil(DELAI_MS) { service.lectures.contains("utilisateurs") }
+        ecran.attendreTag(ReperesAdmin.utilisateur(11))
+        val dernier = ReperesAdmin.utilisateur(ServiceSimule.PREMIER_SUPPLEMENTAIRE + 199)
+        assertFalse("le dernier compte est composé avant d'être amené", existe(dernier))
+        ecran.amenerTag(dernier).assertIsDisplayed()
     }
 
     /**
@@ -307,7 +324,20 @@ class AdminInterfaceTest {
                     actif = true, emailVerifie = true, aDesLots = true, gestesRoles = listOf(GesteDeRole("conseil_syndical", GesteRole.Ajouter)),
                     gestesInconnus = listOf("operateur"), nomServi = "Dominique FICTIF",
                 ),
-            )
+            ) + List(supplementaires) { i ->
+                UtilisateurAdmin(
+                    PREMIER_SUPPLEMENTAIRE + i, "Camille", "Exemple", "c$i@exemple.test", "locataire", listOf("résident"),
+                    actif = true, emailVerifie = true, aDesLots = true, nomServi = "Camille EXEMPLE",
+                )
+            }
+        }
+
+        /** Des comptes de plus, pour une grande résidence (#539). */
+        @Volatile
+        var supplementaires = 0
+
+        companion object {
+            const val PREMIER_SUPPLEMENTAIRE = 1000
         }
 
         override suspend fun instanceCommune() = false
