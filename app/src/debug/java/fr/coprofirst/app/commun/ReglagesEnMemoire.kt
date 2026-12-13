@@ -3,7 +3,7 @@
 
 package fr.coprofirst.app.commun
 
-/** Les réglages de l'appareil, en mémoire : le double des tests de la montre et du push. */
+/** Les réglages de l'appareil, en mémoire : le double des tests (montre, push, marque-page), JVM et d'interface. */
 class ReglagesEnMemoire : ReglagesAppareil {
     val valeurs = mutableMapOf<String, String>()
 

@@ -18,7 +18,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -33,7 +32,6 @@ import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.Carte
-import fr.coprofirst.app.commun.Chargement
 import fr.coprofirst.app.commun.FlowCapsules
 import fr.coprofirst.app.commun.LibelleTeinte
 import fr.coprofirst.app.commun.Pastille
@@ -53,20 +51,13 @@ import fr.coprofirst.app.commun.texte.TexteDuSite
  * réponses) ; « + » en dépose une.
  */
 @Composable
-fun OngletAnnonces(contexte: ContexteOnglet, service: ServiceCommunaute, moi: Int) {
-    var nouvelle by rememberSaveable { mutableStateOf(false) }
-    var relecture by rememberSaveable { mutableIntStateOf(0) }
-    BoutonCreer(contexte.barre, R.string.annonces_deposer) { nouvelle = true }
-    Chargement(
-        charger = { service.annonces() },
-        cle = contexte.actualisation to relecture,
-        squelette = { LigneAnnonce(squelette()) {} },
-    ) { annonces, recharger ->
-        Annonces(annonces, contexte, service, moi, recharger)
-    }
-    if (nouvelle) {
-        FormulaireAnnonce(contexte.avis, service, fermer = { nouvelle = false }) { relecture++ }
-    }
+fun OngletAnnonces(contexte: ContexteOnglet, service: ServiceCommunaute, moi: Int) = OngletACreation(
+    contexte, R.string.annonces_deposer,
+    charger = { service.annonces() },
+    squelette = { LigneAnnonce(squelette()) {} },
+    formulaire = { fermer, cree -> FormulaireAnnonce(contexte.avis, service, fermer = fermer) { cree() } },
+) { annonces, recharger ->
+    Annonces(annonces, contexte, service, moi, recharger)
 }
 
 @Composable
@@ -179,7 +170,7 @@ fun auteurAnnonce(annonce: AnnonceRead): String? =
 private fun squelette() = AnnonceRead(
     id = 0,
     titre = stringResource(R.string.squelette_annonce_titre),
-    description = "<p>${stringResource(R.string.squelette_elle_se_charge)}</p>",
+    description = descriptionEnChargement(),
     typeAnnonce = fr.coprofirst.api.modeles.TypeAnnonce.VENTE,
     categorie = fr.coprofirst.api.modeles.CategorieAnnonce.DIVERS,
     statut = fr.coprofirst.api.modeles.StatutAnnonce.EN_COURS,

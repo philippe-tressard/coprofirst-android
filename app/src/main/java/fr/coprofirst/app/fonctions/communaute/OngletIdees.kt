@@ -17,7 +17,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -39,7 +38,6 @@ import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.charte.Typo
 import fr.coprofirst.app.commun.Carte
-import fr.coprofirst.app.commun.Chargement
 import fr.coprofirst.app.commun.FlowCapsules
 import fr.coprofirst.app.commun.Pastille
 import fr.coprofirst.app.commun.PastilleTeinte
@@ -59,20 +57,13 @@ import fr.coprofirst.app.commun.texte.TexteRiche
  * Un toucher ouvre l'idée et ses réponses ; « + » propose une idée.
  */
 @Composable
-fun OngletIdees(contexte: ContexteOnglet, service: ServiceCommunaute, moi: Int) {
-    var nouvelle by rememberSaveable { mutableStateOf(false) }
-    var relecture by rememberSaveable { mutableIntStateOf(0) }
-    BoutonCreer(contexte.barre, R.string.idees_nouvelle) { nouvelle = true }
-    Chargement(
-        charger = { service.idees() },
-        cle = contexte.actualisation to relecture,
-        squelette = { LigneIdee(squelette(), {}, {}) },
-    ) { lues, recharger ->
-        Idees(lues, contexte, service, moi, recharger)
-    }
-    if (nouvelle) {
-        FormulaireIdee(contexte.avis, service, fermer = { nouvelle = false }) { relecture++ }
-    }
+fun OngletIdees(contexte: ContexteOnglet, service: ServiceCommunaute, moi: Int) = OngletACreation(
+    contexte, R.string.idees_nouvelle,
+    charger = { service.idees() },
+    squelette = { LigneIdee(squelette(), {}, {}) },
+    formulaire = { fermer, cree -> FormulaireIdee(contexte.avis, service, fermer = fermer) { cree() } },
+) { lues, recharger ->
+    Idees(lues, contexte, service, moi, recharger)
 }
 
 @Composable
@@ -205,7 +196,7 @@ private fun DetailIdee(
 private fun squelette() = IdeeRead(
     id = 0,
     titre = stringResource(R.string.squelette_idee_titre),
-    description = "<p>${stringResource(R.string.squelette_elle_se_charge)}</p>",
+    description = descriptionEnChargement(),
     statut = "ouverte",
     creeLe = java.time.OffsetDateTime.parse("2026-01-01T00:00:00Z"),
     perimetreLibelle = "",

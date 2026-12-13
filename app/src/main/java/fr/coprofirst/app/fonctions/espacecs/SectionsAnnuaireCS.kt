@@ -64,163 +64,183 @@ private sealed interface Ouverte {
     data class Fiche(val rang: Int?) : Ouverte
 }
 
-/** « Conseil Syndical » : l'AG et la communauté WhatsApp, puis une carte par membre. */
+/** Ce que le contenu d'une section reçoit : la composition lue, et comment l'ouvrir ou la changer. */
+private class SectionOuverte<S>(
+    val lue: S,
+    val ouvrirEntete: () -> Unit,
+    val ouvrirFiche: (rang: Int?) -> Unit,
+    val retirer: (rang: Int) -> Unit,
+    /** Enregistrer une composition changée sans feuille (déplacer une fiche), et le dire. */
+    val geste: (S) -> Unit,
+)
+
+/**
+ * Une section éditable de l'annuaire (#541) : son intertitre, sa composition chargée, son
+ * en-tête et ses fiches ouverts en feuille, le retrait confirmé. Chaque enregistrement envoie la
+ * composition ENTIÈRE ; l'écran montre ce que le serveur a retenu. `enregistree` : la phrase qui
+ * le dit ; une fiche enregistrée se dit par son nom servi.
+ */
 @Composable
-internal fun SectionConseilCS(gestes: GestesAnnuaire, actualisation: Int) {
+private fun <S, M> SectionEditable(
+    titre: Int,
+    repere: String,
+    gestes: GestesAnnuaire,
+    actualisation: Int,
+    charger: suspend () -> S,
+    enregistrerAuServeur: suspend (S) -> S,
+    enregistree: Int,
+    membres: (S) -> List<M>,
+    avecMembres: (S, List<M>) -> S,
+    nomAffiche: (M) -> String,
+    feuilleEntete: @Composable (S, fermer: () -> Unit, enregistrer: suspend (S) -> Unit) -> Unit,
+    feuilleFiche: @Composable (M?, fermer: () -> Unit, enregistrer: suspend (M) -> Unit) -> Unit,
+    contenu: @Composable (SectionOuverte<S>) -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
-        Intertitre(stringResource(R.string.annuaire_conseil), ecartAuDessus = 0.dp)
-        Chargement(charger = { gestes.service.conseil() }, cle = actualisation, squelette = { SqueletteSection() }) { lu, _ ->
-            var conseil by remember(lu) { mutableStateOf(lu) }
+        Intertitre(stringResource(titre), ecartAuDessus = 0.dp)
+        Chargement(charger = charger, cle = actualisation, squelette = { SqueletteSection() }) { lu, _ ->
+            var section by remember(lu) { mutableStateOf(lu) }
             var ouverte by remember { mutableStateOf<Ouverte?>(null) }
             var aRetirer by remember { mutableStateOf<Int?>(null) }
             val portee = rememberCoroutineScope()
             val ressources = LocalResources.current
-            val c = LocalCouleurs.current
-            val site = gestes.session.installation.nom
-            Column(Modifier.testTag(ReperesEspaceCS.ANNUAIRE_CONSEIL), verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
-                EnteteFiche(ReperesEspaceCS.ANNUAIRE_CONSEIL_MODIFIER, { ouverte = Ouverte.Entete }) {
-                    Text(texteAg(conseil.agAnnee, conseil.agDate), style = MaterialTheme.typography.bodyMedium, color = c.text)
-                    LienSortant(stringResource(R.string.annuaire_whatsapp), conseil.whatsappUrl)
-                }
-                if (conseil.membres.isEmpty()) {
-                    Text(stringResource(R.string.annuaire_aucun_membre), style = MaterialTheme.typography.bodyMedium, color = c.textMuted)
-                }
-                conseil.membres.forEachIndexed { rang, membre ->
-                    val logement = listOfNotNull(membre.batimentNom?.let { stringResource(R.string.annuaire_bat, it) }, membre.etageLibelle)
-                    FicheAnnuaireCS(
-                        membre.enCarte, medaillonsDuConseil(membre.enCarte, site), false, gestes.session, ReperesEspaceCS.annuaireConseil(rang),
-                        listOf(
-                            GesteFiche(R.string.espacecs_modifier, Icons.Outlined.Edit) { ouverte = Ouverte.Fiche(rang) },
-                            GesteFiche(R.string.espacecs_supprimer, Icons.Outlined.Delete, destructif = true) { aRetirer = rang },
-                        ),
-                    ) {
-                        if (logement.isNotEmpty()) {
-                            Text(logement.joinToString(Separateur.point), style = MaterialTheme.typography.bodyMedium, color = c.textMuted)
-                        }
-                        if (membre.userId != null) InscritLie()
-                    }
-                }
-                BoutonAjout(R.string.espacecs_annuaire_nouveau_membre_cs, ReperesEspaceCS.ANNUAIRE_CONSEIL_AJOUTER) { ouverte = Ouverte.Fiche(null) }
-            }
 
-            /** Enregistrer la composition ENTIÈRE ; l'écran montre ce que le serveur a retenu. */
-            suspend fun enregistrer(nouveau: ConseilCS): ConseilCS = gestes.service.enregistrer(nouveau).also { conseil = it }
+            suspend fun enregistrer(nouvelle: S): S = enregistrerAuServeur(nouvelle).also { section = it }
+            fun geste(nouvelle: S) = portee.launch {
+                try {
+                    enregistrer(nouvelle)
+                    gestes.dire(ressources.getString(enregistree), false)
+                } catch (e: ErreurService) {
+                    gestes.echouer(e)
+                }
+            }
+            Column(Modifier.testTag(repere), verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
+                contenu(SectionOuverte(section, { ouverte = Ouverte.Entete }, { ouverte = Ouverte.Fiche(it) }, { aRetirer = it }, ::geste))
+            }
             val fermer = {
                 ouverte = null
                 gestes.feuilleFermee()
             }
             when (val o = ouverte) {
-                Ouverte.Entete -> FeuilleEnteteConseil(conseil, fermer) { nouveau ->
-                    enregistrer(nouveau)
-                    gestes.dire(ressources.getString(R.string.espacecs_annuaire_conseil_enregistre), true)
+                Ouverte.Entete -> feuilleEntete(section, fermer) { nouvelle ->
+                    enregistrer(nouvelle)
+                    gestes.dire(ressources.getString(enregistree), true)
                 }
-                is Ouverte.Fiche -> FeuilleMembreConseil(
-                    o.rang?.let { conseil.membres[it] } ?: MembreConseil(),
-                    rapprocher = { gestes.service.rapprochement(it, localiser = true) },
-                    session = gestes.session,
-                    fermer = fermer,
-                ) { membre ->
-                    val membres = conseil.membres.toMutableList().apply { if (o.rang != null) set(o.rang, membre) else add(membre) }
-                    val retenu = retenue(enregistrer(conseil.copy(membres = membres)).membres, o.rang) ?: membre
-                    gestes.dire(ressources.getString(R.string.espacecs_annuaire_enregistre, retenu.nomAffiche), true)
+                is Ouverte.Fiche -> feuilleFiche(o.rang?.let { membres(section)[it] }, fermer) { membre ->
+                    val liste = membres(section).toMutableList().apply { if (o.rang != null) set(o.rang, membre) else add(membre) }
+                    val retenu = retenue(membres(enregistrer(avecMembres(section, liste))), o.rang) ?: membre
+                    gestes.dire(ressources.getString(R.string.espacecs_annuaire_enregistre, nomAffiche(retenu)), true)
                 }
                 null -> Unit
             }
             aRetirer?.let { rang ->
-                ConfirmationRetrait({ aRetirer = null }) {
-                    portee.launch {
-                        try {
-                            enregistrer(conseil.copy(membres = conseil.membres.filterIndexed { i, _ -> i != rang }))
-                            gestes.dire(ressources.getString(R.string.espacecs_annuaire_conseil_enregistre), false)
-                        } catch (e: ErreurService) {
-                            gestes.echouer(e)
-                        }
-                    }
-                }
+                ConfirmationRetrait({ aRetirer = null }) { geste(avecMembres(section, membres(section).filterIndexed { i, _ -> i != rang })) }
             }
         }
     }
 }
 
-/** « Syndic » : le cabinet, son adresse et son espace client, puis ses interlocuteurs dans l'ordre choisi. */
+/** « Conseil Syndical » : l'AG et la communauté WhatsApp, puis une carte par membre. */
 @Composable
-internal fun SectionSyndicCS(gestes: GestesAnnuaire, actualisation: Int) {
-    Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
-        Intertitre(stringResource(R.string.annuaire_syndic), ecartAuDessus = 0.dp)
-        Chargement(charger = { gestes.service.syndic() }, cle = actualisation, squelette = { SqueletteSection() }) { lu, _ ->
-            var syndic by remember(lu) { mutableStateOf(lu) }
-            var ouverte by remember { mutableStateOf<Ouverte?>(null) }
-            var aRetirer by remember { mutableStateOf<Int?>(null) }
-            val portee = rememberCoroutineScope()
-            val ressources = LocalResources.current
-            val c = LocalCouleurs.current
-
-            suspend fun enregistrer(nouveau: SyndicCS): SyndicCS = gestes.service.enregistrer(nouveau).also { syndic = it }
-            fun geste(nouveau: SyndicCS) = portee.launch {
-                try {
-                    enregistrer(nouveau)
-                    gestes.dire(ressources.getString(R.string.espacecs_annuaire_syndic_enregistre), false)
-                } catch (e: ErreurService) {
-                    gestes.echouer(e)
-                }
+internal fun SectionConseilCS(gestes: GestesAnnuaire, actualisation: Int) = SectionEditable(
+    R.string.annuaire_conseil, ReperesEspaceCS.ANNUAIRE_CONSEIL, gestes, actualisation,
+    charger = { gestes.service.conseil() },
+    enregistrerAuServeur = { gestes.service.enregistrer(it) },
+    enregistree = R.string.espacecs_annuaire_conseil_enregistre,
+    membres = ConseilCS::membres,
+    avecMembres = { conseil, membres -> conseil.copy(membres = membres) },
+    nomAffiche = MembreConseil::nomAffiche,
+    feuilleEntete = { conseil, fermer, enregistrer -> FeuilleEnteteConseil(conseil, fermer, enregistrer) },
+    feuilleFiche = { membre, fermer, enregistrer ->
+        FeuilleMembreConseil(
+            membre ?: MembreConseil(),
+            rapprocher = { gestes.service.rapprochement(it, localiser = true) },
+            session = gestes.session,
+            fermer = fermer,
+            enregistrer,
+        )
+    },
+) { s ->
+    val conseil = s.lue
+    val c = LocalCouleurs.current
+    val site = gestes.session.installation.nom
+    EnteteFiche(ReperesEspaceCS.ANNUAIRE_CONSEIL_MODIFIER, s.ouvrirEntete) {
+        Text(texteAg(conseil.agAnnee, conseil.agDate), style = MaterialTheme.typography.bodyMedium, color = c.text)
+        LienSortant(stringResource(R.string.annuaire_whatsapp), conseil.whatsappUrl)
+    }
+    if (conseil.membres.isEmpty()) {
+        Text(stringResource(R.string.annuaire_aucun_membre), style = MaterialTheme.typography.bodyMedium, color = c.textMuted)
+    }
+    conseil.membres.forEachIndexed { rang, membre ->
+        val logement = listOfNotNull(membre.batimentNom?.let { stringResource(R.string.annuaire_bat, it) }, membre.etageLibelle)
+        FicheAnnuaireCS(
+            membre.enCarte, medaillonsDuConseil(membre.enCarte, site), false, gestes.session, ReperesEspaceCS.annuaireConseil(rang),
+            listOf(
+                GesteFiche(R.string.espacecs_modifier, Icons.Outlined.Edit) { s.ouvrirFiche(rang) },
+                GesteFiche(R.string.espacecs_supprimer, Icons.Outlined.Delete, destructif = true) { s.retirer(rang) },
+            ),
+        ) {
+            if (logement.isNotEmpty()) {
+                Text(logement.joinToString(Separateur.point), style = MaterialTheme.typography.bodyMedium, color = c.textMuted)
             }
-            Column(Modifier.testTag(ReperesEspaceCS.ANNUAIRE_SYNDIC), verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
-                EnteteFiche(ReperesEspaceCS.ANNUAIRE_SYNDIC_MODIFIER, { ouverte = Ouverte.Entete }) {
-                    Text(
-                        syndic.nomSyndic ?: stringResource(R.string.espacecs_annuaire_nom_syndic_absent),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = c.text,
-                    )
-                    syndic.adresse?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = c.textMuted) }
-                    LienSortant(stringResource(R.string.annuaire_espace_client), syndic.siteWeb)
-                }
-                if (syndic.membres.isEmpty()) {
-                    Text(stringResource(R.string.annuaire_aucun_contact), style = MaterialTheme.typography.bodyMedium, color = c.textMuted)
-                }
-                val total = syndic.membres.size
-                syndic.membres.forEachIndexed { rang, membre ->
-                    val gestesFiche = buildList {
-                        add(GesteFiche(R.string.espacecs_modifier, Icons.Outlined.Edit) { ouverte = Ouverte.Fiche(rang) })
-                        if (rang > 0) add(GesteFiche(R.string.espacecs_annuaire_monter, Icons.Outlined.ArrowUpward) { geste(syndic.deplace(rang, -1)) })
-                        if (rang < total - 1) add(GesteFiche(R.string.espacecs_annuaire_descendre, Icons.Outlined.ArrowDownward) { geste(syndic.deplace(rang, 1)) })
-                        add(GesteFiche(R.string.espacecs_supprimer, Icons.Outlined.Delete, destructif = true) { aRetirer = rang })
-                    }
-                    FicheAnnuaireCS(
-                        membre.enCarte, medaillonsDuSyndic(membre.enCarte), membre.estPrincipal, gestes.session,
-                        ReperesEspaceCS.annuaireSyndic(rang), gestesFiche,
-                    ) {
-                        membre.fonction?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = c.textMuted) }
-                        Coordonnees(membre.enCarte)
-                    }
-                }
-                BoutonAjout(R.string.espacecs_annuaire_nouveau_membre_syndic, ReperesEspaceCS.ANNUAIRE_SYNDIC_AJOUTER) { ouverte = Ouverte.Fiche(null) }
-            }
-            val fermer = {
-                ouverte = null
-                gestes.feuilleFermee()
-            }
-            when (val o = ouverte) {
-                Ouverte.Entete -> FeuilleEnteteSyndic(syndic, fermer) { nouveau ->
-                    enregistrer(nouveau)
-                    gestes.dire(ressources.getString(R.string.espacecs_annuaire_syndic_enregistre), true)
-                }
-                is Ouverte.Fiche -> FeuilleMembreSyndic(
-                    o.rang?.let { syndic.membres[it] } ?: MembreSyndic(),
-                    rapprocher = { gestes.service.rapprochement(it, localiser = false) },
-                    session = gestes.session,
-                    fermer = fermer,
-                ) { membre ->
-                    val membres = syndic.membres.toMutableList().apply { if (o.rang != null) set(o.rang, membre) else add(membre) }
-                    val retenu = retenue(enregistrer(syndic.copy(membres = membres)).membres, o.rang) ?: membre
-                    gestes.dire(ressources.getString(R.string.espacecs_annuaire_enregistre, retenu.nomAffiche), true)
-                }
-                null -> Unit
-            }
-            aRetirer?.let { rang ->
-                ConfirmationRetrait({ aRetirer = null }) { geste(syndic.copy(membres = syndic.membres.filterIndexed { i, _ -> i != rang })) }
-            }
+            if (membre.userId != null) InscritLie()
         }
     }
+    BoutonAjout(R.string.espacecs_annuaire_nouveau_membre_cs, ReperesEspaceCS.ANNUAIRE_CONSEIL_AJOUTER) { s.ouvrirFiche(null) }
+}
+
+/** « Syndic » : le cabinet, son adresse et son espace client, puis ses interlocuteurs dans l'ordre choisi. */
+@Composable
+internal fun SectionSyndicCS(gestes: GestesAnnuaire, actualisation: Int) = SectionEditable(
+    R.string.annuaire_syndic, ReperesEspaceCS.ANNUAIRE_SYNDIC, gestes, actualisation,
+    charger = { gestes.service.syndic() },
+    enregistrerAuServeur = { gestes.service.enregistrer(it) },
+    enregistree = R.string.espacecs_annuaire_syndic_enregistre,
+    membres = SyndicCS::membres,
+    avecMembres = { syndic, membres -> syndic.copy(membres = membres) },
+    nomAffiche = MembreSyndic::nomAffiche,
+    feuilleEntete = { syndic, fermer, enregistrer -> FeuilleEnteteSyndic(syndic, fermer, enregistrer) },
+    feuilleFiche = { membre, fermer, enregistrer ->
+        FeuilleMembreSyndic(
+            membre ?: MembreSyndic(),
+            rapprocher = { gestes.service.rapprochement(it, localiser = false) },
+            session = gestes.session,
+            fermer = fermer,
+            enregistrer,
+        )
+    },
+) { s ->
+    val syndic = s.lue
+    val c = LocalCouleurs.current
+    EnteteFiche(ReperesEspaceCS.ANNUAIRE_SYNDIC_MODIFIER, s.ouvrirEntete) {
+        Text(
+            syndic.nomSyndic ?: stringResource(R.string.espacecs_annuaire_nom_syndic_absent),
+            style = MaterialTheme.typography.titleMedium,
+            color = c.text,
+        )
+        syndic.adresse?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = c.textMuted) }
+        LienSortant(stringResource(R.string.annuaire_espace_client), syndic.siteWeb)
+    }
+    if (syndic.membres.isEmpty()) {
+        Text(stringResource(R.string.annuaire_aucun_contact), style = MaterialTheme.typography.bodyMedium, color = c.textMuted)
+    }
+    val total = syndic.membres.size
+    syndic.membres.forEachIndexed { rang, membre ->
+        val gestesFiche = buildList {
+            add(GesteFiche(R.string.espacecs_modifier, Icons.Outlined.Edit) { s.ouvrirFiche(rang) })
+            if (rang > 0) add(GesteFiche(R.string.espacecs_annuaire_monter, Icons.Outlined.ArrowUpward) { s.geste(syndic.deplace(rang, -1)) })
+            if (rang < total - 1) add(GesteFiche(R.string.espacecs_annuaire_descendre, Icons.Outlined.ArrowDownward) { s.geste(syndic.deplace(rang, 1)) })
+            add(GesteFiche(R.string.espacecs_supprimer, Icons.Outlined.Delete, destructif = true) { s.retirer(rang) })
+        }
+        FicheAnnuaireCS(
+            membre.enCarte, medaillonsDuSyndic(membre.enCarte), membre.estPrincipal, gestes.session,
+            ReperesEspaceCS.annuaireSyndic(rang), gestesFiche,
+        ) {
+            membre.fonction?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = c.textMuted) }
+            Coordonnees(membre.enCarte)
+        }
+    }
+    BoutonAjout(R.string.espacecs_annuaire_nouveau_membre_syndic, ReperesEspaceCS.ANNUAIRE_SYNDIC_AJOUTER) { s.ouvrirFiche(null) }
 }
 
 /**

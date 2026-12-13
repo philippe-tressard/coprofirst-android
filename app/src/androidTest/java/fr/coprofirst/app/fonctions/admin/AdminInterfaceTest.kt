@@ -23,9 +23,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.api.modeles.IndicateursTelemetrie
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.Apparence
+import fr.coprofirst.app.commun.ChaineGardee
 import fr.coprofirst.app.commun.GestesDeSortie
 import fr.coprofirst.app.commun.PhraseAvis
-import fr.coprofirst.app.commun.StockageApparence
 import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreDisparitionTag
@@ -36,16 +36,16 @@ import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
 import fr.coprofirst.app.commun.onglets.ReperesOnglets
 import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucher
+import fr.coprofirst.app.fonctions.profil.AccesSimules
 import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.PagesParDefaut
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
-import fr.coprofirst.app.fonctions.profil.AccesSimules
 import java.time.Instant
-import kotlinx.coroutines.CompletableDeferred
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Rule
@@ -77,7 +77,7 @@ class AdminInterfaceTest {
                 override fun deconnecter() = Unit
                 override fun oublierTout() = Unit
             },
-            apparence = Apparence(object : StockageApparence {
+            apparence = Apparence(object : ChaineGardee {
                 override fun lire(): String? = null
                 override fun ecrire(valeur: String) = Unit
             }),
