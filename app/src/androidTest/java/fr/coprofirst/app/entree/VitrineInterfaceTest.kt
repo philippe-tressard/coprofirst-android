@@ -6,9 +6,11 @@ package fr.coprofirst.app.entree
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import fr.coprofirst.app.commun.LangueDeLInterface
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.toucherTag
@@ -51,5 +53,25 @@ class VitrineInterfaceTest {
         ecran.attendreTexte("Le mot de passe de « Conseil syndical » est publié sur coprofirst.fr.")
         ecran.attendreTexte("user-cs@demo.coprofirst.fr")
         ecran.attendreTexte("Résidence de démonstration")
+    }
+
+    /**
+     * #475 : dans l'interface anglaise, la vitrine se lit dans la copie anglaise du site, hors
+     * ligne (ni `LocalVitrine` ni réseau ici). Seule la langue de l'interface (`LangueDeLInterface`)
+     * change : les ressources — les boutons — restent celles de l'exécuteur, en français.
+     */
+    @Test
+    fun enAnglaisLaVitrineSeLitDansLaCopieAnglaiseDuSite() {
+        LangueDeLInterface.langue = LangueDeLInterface.ANGLAIS
+        try {
+            ecran.toucherTexte("En savoir plus sur CoproFirst")
+            ecran.onNodeWithTag("vitrine.titre").assertTextEquals("Your building, finally in order.")
+            ecran.amenerTag("vitrine.rangee.badges")
+            ecran.attendreTexte("Access fobs")
+            ecran.toucherTexte("Essayer la démo")
+            ecran.attendreTexte("Try it without installing anything")
+        } finally {
+            LangueDeLInterface.langue = LangueDeLInterface.FRANCAIS
+        }
     }
 }

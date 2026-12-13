@@ -21,6 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.layout.WindowInfoTracker
 import fr.coprofirst.app.commun.Apparence
 import fr.coprofirst.app.commun.LangueAppliquee
+import fr.coprofirst.app.commun.LangueDeLInterface
 import fr.coprofirst.app.commun.StockageApparencePreferences
 import fr.coprofirst.app.commun.clavier.LocalRaccourcisClavier
 import fr.coprofirst.app.commun.clavier.RaccourcisClavier
@@ -63,8 +64,9 @@ class ActiviteAccueil : ComponentActivity() {
         if (savedInstanceState == null) PiecesLocales.effacer(applicationContext)
         // Le thème de l'appareil se lit une fois, ici, et se partage (Profil › Apparence).
         val apparence = Apparence(StockageApparencePreferences(applicationContext))
-        // La vitrine relue sur coprofirst.fr (#153) : posée ici, absente des tests d'interface.
-        val vitrine = VitrineDuSite.deLApp(this)
+        // La vitrine relue sur coprofirst.fr (#153), dans la langue appliquée (#475) : posée ici,
+        // absente des tests d'interface. Une autre langue recrée l'activité, et donc la relit.
+        val vitrine = VitrineDuSite.deLApp(this, LangueDeLInterface.langue)
         // Le pli d'un pliable (#242) : sa posture suit la fenêtre ; le marque-page, l'appareil.
         val pliable = MarquesPages.appareilPliable(this)
         val postures = WindowInfoTracker.getOrCreate(this).windowLayoutInfo(this).map { it.posture(pliable) }

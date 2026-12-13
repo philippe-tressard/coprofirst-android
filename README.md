@@ -27,9 +27,11 @@ rédige reste dans sa langue.
   textes sont ceux du site : `contenu.json`, relu sur coprofirst.fr une fois par lancement
   (sans cookie ni donnée de l'utilisateur) et gardé pour le suivant, la copie embarquée à
   défaut (recopiée à l'octet par `scripts/importer-vitrine.sh`) — jamais réécrits dans l'app.
+  Dans la langue de l'interface : en anglais, `en/contenu.json` du site et un aperçu du fil
+  en anglais (#475).
 - **La démo** : trois rôles (conseil syndical, copropriétaire, locataire) ; un toucher
   ouvre la connexion à la démo, l'identifiant public du rôle pré-rempli, et dit où lire
-  son mot de passe (« Voir les identifiants publics », sur coprofirst.fr).
+  son mot de passe (« Voir les identifiants publics », sur coprofirst.fr, dans la langue de l'interface).
 - **Connectez-vous à votre espace** : l'adresse de la résidence (celle de la fiche
   d'arrivée) se reconnaît pendant la saisie ; une coche paraît dans le champ et le nom
   de la résidence dessous. Sinon, une phrase dit pourquoi (adresse injoignable, pas une

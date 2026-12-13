@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.entree.vitrine
 
+import fr.coprofirst.app.commun.LangueDeLInterface
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -11,6 +12,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -20,6 +22,49 @@ import java.io.File
 /** La copie embarquée de `contenu.json` (scripts/importer-vitrine.sh) et sa mise en pages. */
 class PagesVitrineTest {
     private val embarque = File("src/main/assets/vitrine/contenu.json").readText()
+
+    /** La copie embarquée d'une langue de l'interface (#475). */
+    private fun embarquee(langue: String) = File("src/main/assets/${ContenuVitrine.source(langue).embarquee}").readText()
+
+    /** #475 : chaque langue que l'app parle a sa copie embarquée, complète — hors ligne, jamais une vitrine d'une autre langue. */
+    @Test
+    fun chaqueLangueDeLInterfaceASaCopieEmbarqueeComplete() {
+        LangueDeLInterface.LANGUES.forEach { langue ->
+            val pages = PagesVitrine.lire(embarquee(langue), langue)
+            assertNotNull("copie embarquée $langue incomplète", pages)
+            assertEquals(langue, ContenuVitrine.rangees, pages!!.enSavoirPlus.rangees.map { it.id })
+        }
+        assertNotEquals(
+            "l'anglais n'est pas le français",
+            PagesVitrine.lire(embarquee(LangueDeLInterface.FRANCAIS), LangueDeLInterface.FRANCAIS)!!.enSavoirPlus.titre,
+            PagesVitrine.lire(embarquee(LangueDeLInterface.ANGLAIS), LangueDeLInterface.ANGLAIS)!!.enSavoirPlus.titre,
+        )
+    }
+
+    /** Un contenu d'une autre langue que celle demandée ne donne pas de pages : jamais de français dans la vitrine anglaise. */
+    @Test
+    fun unContenuDUneAutreLangueSeRefuse() {
+        assertNull(PagesVitrine.lire(embarquee(LangueDeLInterface.FRANCAIS), LangueDeLInterface.ANGLAIS))
+        assertNull(PagesVitrine.lire(embarquee(LangueDeLInterface.ANGLAIS), LangueDeLInterface.FRANCAIS))
+    }
+
+    /** Le français, la langue par défaut, garde l'adresse, la copie et le cache d'avant #475 ; chaque langue a les siens. */
+    @Test
+    fun chaqueLangueASesSourcesEtLeFrancaisGardeLesSiennes() {
+        val francais = ContenuVitrine.source(LangueDeLInterface.FRANCAIS)
+        assertEquals("https://coprofirst.fr/contenu.json", francais.adresse)
+        assertEquals("vitrine/contenu.json", francais.embarquee)
+        assertEquals("contenu-vitrine.json", francais.cache)
+        assertEquals("https://coprofirst.fr/demo.html", francais.identifiantsDemo)
+        assertEquals("https://coprofirst.fr/en/contenu.json", ContenuVitrine.source(LangueDeLInterface.ANGLAIS).adresse)
+        assertEquals("https://coprofirst.fr/en/demo.html", ContenuVitrine.source(LangueDeLInterface.ANGLAIS).identifiantsDemo)
+        val sources = LangueDeLInterface.LANGUES.map(ContenuVitrine::source)
+        listOf(SourceVitrine::adresse, SourceVitrine::embarquee, SourceVitrine::cache, SourceVitrine::identifiantsDemo).forEach { champ ->
+            assertEquals("deux langues, une même source", sources.size, sources.map(champ).toSet().size)
+        }
+        sources.forEach { assertTrue(it.adresse, it.adresse.startsWith("https://coprofirst.fr/")) }
+        assertEquals("une langue inconnue : le français", francais, ContenuVitrine.source("de"))
+    }
 
     @Test
     fun laCopieEmbarqueePorteChaqueIdDontLAppDepend() {
@@ -36,7 +81,7 @@ class PagesVitrineTest {
 
     @Test
     fun laCopieEmbarqueeDonneDesPagesCompletes() {
-        val pages = PagesVitrine.lire(embarque)!!
+        val pages = PagesVitrine.lire(embarque, LangueDeLInterface.FRANCAIS)!!
         assertEquals(ContenuVitrine.rangees, pages.enSavoirPlus.rangees.map { it.id })
         assertEquals(listOf("user-cs", "user-copro", "user-loc"), pages.demo.personnages.map { it.code })
         // Le chapeau est la PREMIÈRE phrase du texte du site.
@@ -53,14 +98,14 @@ class PagesVitrineTest {
             if (objet["id"]!!.jsonPrimitive.content != ContenuVitrine.DEMO) return@map objet
             JsonObject(objet + ("elements" to JsonArray(objet["elements"]!!.jsonArray.drop(1))))
         }
-        assertNull(PagesVitrine.lire(JsonObject(racine + ("sections" to JsonArray(sections))).toString()))
+        assertNull(PagesVitrine.lire(JsonObject(racine + ("sections" to JsonArray(sections))).toString(), LangueDeLInterface.FRANCAIS))
     }
 
     @Test
     fun unFormatPlusRecentOuUnTexteIllisibleSeRefusent() {
         val racine = Json.parseToJsonElement(embarque).jsonObject
         assertNull(ContenuDuSite.lire(JsonObject(racine + ("format" to JsonPrimitive(2))).toString()))
-        assertNull(PagesVitrine.lire("pas du JSON"))
+        assertNull(PagesVitrine.lire("pas du JSON", LangueDeLInterface.FRANCAIS))
     }
 
     @Test

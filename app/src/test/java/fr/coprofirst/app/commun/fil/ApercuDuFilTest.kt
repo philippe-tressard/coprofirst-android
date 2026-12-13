@@ -5,6 +5,7 @@ package fr.coprofirst.app.commun.fil
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,6 +30,33 @@ class ApercuDuFilTest {
         assertEquals("Jour J", ramonage.echeance?.libelle)
         assertNotNull("qui la lit", ramonage.meta.lecture)
         assertEquals("Bâtiment B", ramonage.meta.lieu)
+    }
+
+    /**
+     * #475 : dans l'interface anglaise, l'aperçu se lit en anglais — rien de français au milieu de
+     * la vitrine anglaise —, et ce qui imite le serveur a sa forme anglaise servie (coprofirst v3.150.3,
+     * `messages_api.json` : « D-{jours} », « Today », `lectures`).
+     */
+    @Test
+    fun enAnglaisLApercuSeLitEnAnglaisALaFormeServie() {
+        val anglais = ApercuDuFil.elements(Instant.parse("2026-11-16T10:00:00Z"), anglais = true)
+        assertEquals(elements.map { it.id }, anglais.map { it.id })
+        val (fuite, coupure, ramonage) = anglais
+        assertEquals("Car park", fuite.meta.lieu)
+        assertEquals("D-2", coupure.echeance?.libelle)
+        assertEquals("Today", ramonage.echeance?.libelle)
+        val lecture = checkNotNull(ramonage.meta.lecture)
+        assertEquals("Co-owners", lecture.court)
+        assertEquals("Co-owners (owner-occupiers and landlords)", lecture.titre)
+        assertEquals("Read by co-owners (owner-occupiers and landlords), throughout the co-owned building.", lecture.phrase)
+        assertEquals("Not letting agents, nor tenants.", lecture.exclus)
+        val francais = Regex("[àâçéèêëîïôùûüœÀÂÇÉÈÊÎÔÙÛŒ]")
+        anglais.forEach { e ->
+            listOf(e.titre, e.detail.orEmpty(), e.meta.lieu.orEmpty(), e.echeance?.libelle.orEmpty(), e.meta.lecture?.court.orEmpty()).forEach {
+                assertFalse("du français dans l'aperçu anglais : $it", francais.containsMatchIn(it))
+            }
+        }
+        anglais.zip(elements).forEach { (en, fr) -> assertNotEquals("${fr.id} traduit", fr.titre, en.titre) }
     }
 
     @Test

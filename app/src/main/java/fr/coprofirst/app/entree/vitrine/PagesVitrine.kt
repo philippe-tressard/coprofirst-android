@@ -4,6 +4,8 @@
 package fr.coprofirst.app.entree.vitrine
 
 import android.content.Context
+import fr.coprofirst.app.commun.LangueDeLInterface
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Ce qui est PROPRE à l'app dans la vitrine, comme `ContenuVitrine` de l'iOS : les `id`
@@ -16,8 +18,29 @@ object ContenuVitrine {
     const val FONCTIONS = "fonctions"
     const val DEMO = "demo"
 
-    /** La page publique où le site publie les identifiants de la démo. */
-    const val PAGE_IDENTIFIANTS_DEMO = "https://coprofirst.fr/demo.html"
+    /**
+     * Où la vitrine se lit dans chaque langue de l'interface (#475) : le site publie un
+     * `contenu.json` par langue, de même forme, que `scripts/importer-vitrine.sh` recopie. Le
+     * français, la langue par défaut, garde l'adresse, la copie et le cache d'avant.
+     * Divergence déclarée (d'étape) : l'iOS ne lit pas encore que la vitrine française (coprofirst-ios#592).
+     */
+    val sources: Map<String, SourceVitrine> = mapOf(
+        LangueDeLInterface.FRANCAIS to SourceVitrine(
+            adresse = "https://coprofirst.fr/contenu.json",
+            embarquee = "vitrine/contenu.json",
+            cache = "contenu-vitrine.json",
+            identifiantsDemo = "https://coprofirst.fr/demo.html",
+        ),
+        LangueDeLInterface.ANGLAIS to SourceVitrine(
+            adresse = "https://coprofirst.fr/en/contenu.json",
+            embarquee = "vitrine/en/contenu.json",
+            cache = "contenu-vitrine.en.json",
+            identifiantsDemo = "https://coprofirst.fr/en/demo.html",
+        ),
+    )
+
+    /** La source d'une langue ; une langue que l'app ne parle pas : le français. */
+    fun source(langue: String): SourceVitrine = sources[langue] ?: sources.getValue(LangueDeLInterface.FRANCAIS)
 
     /** Les fonctions de « En savoir plus », dans l'ordre de l'app (les six de la maquette de l'iOS). */
     val rangees = listOf("demande", "documents", "point-syndic", "badges", "carnet", "communaute")
@@ -42,23 +65,37 @@ object ContenuVitrine {
 }
 
 /**
+ * La vitrine d'une langue : l'adresse du site (constante, jamais saisie), la copie embarquée
+ * (`assets/`), le fichier du cache, et la page publique des identifiants de la démo.
+ */
+data class SourceVitrine(val adresse: String, val embarquee: String, val cache: String, val identifiantsDemo: String)
+
+/**
  * Les deux écrans de la vitrine, mis en pages depuis `contenu.json` : « En savoir plus » et
  * la démo. Un contenu auquel manque un `id` requis, un titre ou un texte attendu ne donne
- * PAS de pages — jamais un écran à moitié vide.
+ * PAS de pages — jamais un écran à moitié vide ; un contenu d'une autre langue non plus (#475).
  */
 data class PagesVitrine(val enSavoirPlus: PageEnSavoirPlus, val demo: PageDemo) {
     companion object {
-        private const val CHEMIN = "vitrine/contenu.json"
+        /** Par langue : la langue change sans que le processus s'arrête (`LangueAppliquee.garder`). */
+        private val embarquees = ConcurrentHashMap<String, PagesVitrine>()
 
-        @Volatile private var embarquees: PagesVitrine? = null
+        /** Les pages de la copie embarquée d'une langue (`scripts/importer-vitrine.sh`), lues une fois. */
+        fun embarquees(contexte: Context, langue: String): PagesVitrine = embarquees.getOrPut(langue) {
+            val source = ContenuVitrine.source(langue)
+            checkNotNull(lire(contexte.assets.open(source.embarquee).use { it.readBytes().decodeToString() }, langue)) {
+                "copie embarquée ${source.embarquee} incomplète — PagesVitrineTest la refuse"
+            }
+        }
 
-        /** Les pages de la copie embarquée (`scripts/importer-vitrine.sh`), lues une fois. */
-        fun embarquees(contexte: Context): PagesVitrine = embarquees ?: checkNotNull(
-            lire(contexte.assets.open(CHEMIN).use { it.readBytes().decodeToString() }),
-        ) { "copie embarquée de contenu.json incomplète — PagesVitrineTest la refuse" }.also { embarquees = it }
-
-        /** Les pages d'un `contenu.json`, ou `null` s'il est illisible, d'un format inconnu ou incomplet. */
-        fun lire(texte: String): PagesVitrine? = ContenuDuSite.lire(texte)?.let(::mettreEnPages)
+        /**
+         * Les pages d'un `contenu.json` de la `langue` demandée, ou `null` s'il est illisible, d'un
+         * format inconnu, incomplet ou d'une autre langue (une langue inconnue vaut le français).
+         */
+        fun lire(texte: String, langue: String): PagesVitrine? {
+            val attendue = langue.takeIf { it in ContenuVitrine.sources } ?: LangueDeLInterface.FRANCAIS
+            return ContenuDuSite.lire(texte)?.takeIf { it.langue == attendue }?.let(::mettreEnPages)
+        }
 
         private fun mettreEnPages(contenu: ContenuDuSite): PagesVitrine? {
             val heros = contenu.section(ContenuVitrine.HEROS) ?: return null
