@@ -73,6 +73,9 @@ fun CommonExtension.reglagesCommuns() {
     compileOptions.targetCompatibility = JavaVersion.VERSION_21
     lint.warningsAsErrors = true
     lint.abortOnError = true
+    // Sans checkTestSources, aucune règle ordinaire ne s'applique aux sources de test : leur analyse
+    // coûtait 227 s de CI sans rien signaler (#562, scripts/build_ci.py).
+    lint.ignoreTestSources = true
     // Une version plus récente publiée n'est pas un défaut du dépôt : Dependabot la propose.
     lint.disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
 }

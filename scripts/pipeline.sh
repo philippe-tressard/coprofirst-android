@@ -38,5 +38,5 @@ fi
 ./gradlew -q --max-workers=2 :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease \
   :app:assembleDebugAndroidTest :client-api:test :partage:test :partage-android:lintDebug :partage-android:testDebugUnitTest \
   :montre:testDebugUnitTest :montre:lintDebug :montre:assembleDebug :montre:assembleRelease \
-  :montre:assembleDebugAndroidTest || exit 1
+  :montre:assembleDebugAndroidTest -x :app:lintVitalRelease -x :montre:lintVitalRelease || exit 1
 echo "✅ pipeline du poste vert"
