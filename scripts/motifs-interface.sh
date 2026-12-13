@@ -40,8 +40,13 @@ interdire "$GESTE_CLE_MAIN" "geste par élément recopié — passer par GestesP
 # met à envoyer quitte cette liste.
 ETAT_FEUILLE_MAIN='rememberModalBottomSheetState\('
 autotest_motif "état de feuille écrit à la main" "$ETAT_FEUILLE_MAIN" '    val etat = rememberModalBottomSheetState(skipPartiallyExpanded = true)' '    val etat = rememberEtatDeFeuille(envoi.enCours)'
+SANS_ENVOI='entree/(FeuilleConfirmationHote|FeuilleGardeSession)|fonctions/(fil/FeuilleResume|residence/FeuilleResidence)'
 interdire "$ETAT_FEUILLE_MAIN" "état de feuille écrit à la main — passer par rememberEtatDeFeuille (commun/Envoi.kt, #504)" \
-  '^app/src/main/java/fr/coprofirst/app/(commun/Envoi|entree/(FeuilleConfirmationHote|FeuilleGardeSession)|fonctions/(fil/FeuilleResume|residence/FeuilleResidence))\.kt$'
+  "^app/src/main/java/fr/coprofirst/app/(commun/Envoi|$SANS_ENVOI)\\.kt$"
+# Et son enveloppe s'écrit une fois, `FeuilleDeSaisie` (#530) : fond, encarts, marges, titre, erreur.
+autotest_motif "feuille écrite à la main" 'ModalBottomSheet\(' '    ModalBottomSheet(onDismissRequest = f, sheetState = e) {' '    FeuilleDeSaisie(envoi, etat, titre, fermer) {'
+interdire 'ModalBottomSheet\(' "feuille écrite à la main — passer par FeuilleDeSaisie (commun/FeuilleDeSaisie.kt)" \
+  "^app/src/main/java/fr/coprofirst/app/(commun/(FeuilleDeSaisie|FeuillePleine)|$SANS_ENVOI)\\.kt$"
 
 # Tirer pour actualiser s'écrit une fois, `Actualisable` (commun/Actualisable.kt), qui offre
 # aussi Ctrl+R au clavier d'une tablette (⌘R de l'iOS, #69) : un `PullToRefreshBox` nu en

@@ -4,21 +4,15 @@
 package fr.coprofirst.app.fonctions.affaires
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -43,11 +37,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
-import fr.coprofirst.app.charte.Mise
-import fr.coprofirst.app.charte.Typo
 import fr.coprofirst.app.commun.BoutonsFeuille
+import fr.coprofirst.app.commun.FeuilleDeSaisie
 import fr.coprofirst.app.commun.Libelle
-import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.commun.rememberEtatDeFeuille
 import fr.coprofirst.app.commun.texte.TexteDuSite
@@ -69,7 +61,7 @@ object ReperesFeuilles {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun FeuilleDeSaisie(
+internal fun FeuilleAffaire(
     @StringRes titre: Int,
     @StringRes verbe: Int,
     repere: String,
@@ -90,21 +82,13 @@ internal fun FeuilleDeSaisie(
             else -> portee.launch { etat.hide(); fermer() }
         }
     }
-    ModalBottomSheet(onDismissRequest = annuler, sheetState = etat, containerColor = LocalCouleurs.current.bg) {
-        Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().navigationBarsPadding()
-                .padding(horizontal = Mise.marge).padding(bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(stringResource(titre), Modifier.semantics { heading() }, style = Typo.titre(), color = LocalCouleurs.current.text)
-            envoi.erreur?.let { MessageErreur(it) }
-            champs()
-            BoutonsFeuille(envoi.enCours, repere, annuler, libelle = verbe, actif = prete) {
-                envoi.lancer {
-                    envoyer()
-                    etat.hide()
-                    fermer()
-                }
+    FeuilleDeSaisie(envoi, etat, stringResource(titre), annuler) {
+        champs()
+        BoutonsFeuille(envoi.enCours, repere, annuler, libelle = verbe, actif = prete) {
+            envoi.lancer {
+                envoyer()
+                etat.hide()
+                fermer()
             }
         }
     }
@@ -128,7 +112,7 @@ internal fun FeuilleRepondre(
     var texte by rememberSaveable(corrige?.id) { mutableStateOf(corrige?.contenuSaisi.orEmpty()) }
     val focus = remember { FocusRequester() }
     val change = corrige == null || TexteDuSite.html(texte.trim()) != corrige.contenu
-    FeuilleDeSaisie(
+    FeuilleAffaire(
         if (corrige == null) R.string.geste_repondre else R.string.historique_titre_correction,
         if (corrige == null) R.string.nouvelle_envoyer else R.string.feuille_enregistrer,
         ReperesFeuilles.REPONDRE_ENVOYER, texte.isNotBlank() && change, fermer,
@@ -170,7 +154,7 @@ internal fun FeuilleSuite(
     // En correction, le Suivi ne se montre que si la liste sait dire les deux états de l'entrée.
     val etats = if (corrigee == null || saisie.suiviCorrigeable(proposes.map { it.code })) proposes else emptyList()
     val prete = corrigee?.let { saisie.prete(it, affaire) } ?: saisie.prete
-    FeuilleDeSaisie(
+    FeuilleAffaire(
         if (corrigee == null) R.string.suite_titre else R.string.historique_titre_correction,
         R.string.feuille_enregistrer, ReperesFeuilles.SUITE_ENREGISTRER, prete, fermer,
         envoyer = {

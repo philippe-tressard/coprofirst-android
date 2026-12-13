@@ -30,8 +30,8 @@ from juges_communs import conduire  # noqa: E402
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 MODULES = ("app", "montre", "partage", "partage-android")
 FENETRE = 70
-#: Le volume mesuré après #541 ; il ne fait que descendre.
-PLAFOND = 654
+#: Le volume mesuré après #541, puis #530 ; il ne fait que descendre.
+PLAFOND = 634
 MONTRES = 8
 
 MOTS = frozenset(

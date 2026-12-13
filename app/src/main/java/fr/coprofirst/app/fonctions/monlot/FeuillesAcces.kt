@@ -4,20 +4,16 @@
 package fr.coprofirst.app.fonctions.monlot
 
 import android.content.res.Resources
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
@@ -25,7 +21,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -50,11 +45,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
-import fr.coprofirst.app.charte.Typo
 import fr.coprofirst.app.commun.BoutonPlein
+import fr.coprofirst.app.commun.FeuilleDeSaisie
 import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.acces.TypeAcces
@@ -159,16 +153,9 @@ private fun Feuille(
             fermer()
         }
     }
-    ModalBottomSheet(onDismissRequest = { if (!envoi.enCours) fermer() }, sheetState = etat) {
-        Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Mise.marge).padding(bottom = 16.dp).navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(Mise.ecart),
-        ) {
-            Text(stringResource(titre), style = Typo.titre(), color = LocalCouleurs.current.text)
-            envoi.erreur?.let { MessageErreur(it) }
-            champs(lancer)
-            BoutonPlein(R.string.monlot_enregistrer, Modifier.testTag(ReperesMonLot.ENREGISTRER), enCours = envoi.enCours, onClick = lancer)
-        }
+    FeuilleDeSaisie(envoi, etat, stringResource(titre), fermer) {
+        champs(lancer)
+        BoutonPlein(R.string.monlot_enregistrer, Modifier.testTag(ReperesMonLot.ENREGISTRER), enCours = envoi.enCours, onClick = lancer)
     }
 }
 

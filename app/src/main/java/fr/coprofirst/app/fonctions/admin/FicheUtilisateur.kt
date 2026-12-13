@@ -9,10 +9,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -24,7 +21,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -48,18 +44,17 @@ import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
-import fr.coprofirst.app.charte.Typo
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.EtatVide
+import fr.coprofirst.app.commun.FeuilleDeSaisie
 import fr.coprofirst.app.commun.Libelle
-import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.PhraseAvis
 import fr.coprofirst.app.commun.Roles
 import fr.coprofirst.app.commun.cliquable
-import fr.coprofirst.app.commun.rememberEnvoi
-import fr.coprofirst.app.commun.rememberEtatDeFeuille
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
+import fr.coprofirst.app.commun.rememberEnvoi
+import fr.coprofirst.app.commun.rememberEtatDeFeuille
 
 /**
  * La fiche d'un compte, en feuille, comme l'iOS (`FicheUtilisateurAdmin`) : ce que le
@@ -91,40 +86,22 @@ fun FicheUtilisateur(id: Int, etat: EtatUtilisateurs, contexte: ContexteOnglet, 
         }
     }
 
-    ModalBottomSheet(onDismissRequest = { if (!envoi.enCours) fermer() }, sheetState = feuille, containerColor = LocalCouleurs.current.bg) {
-        Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Mise.marge).padding(bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-        ) {
-            EnTete(compte?.nomAffiche, !envoi.enCours, fermer)
-            envoi.erreur?.let { MessageErreur(it) }
-            if (compte == null) {
-                EtatVide(stringResource(R.string.admin_utilisateurs_aucun_resultat))
-                return@Column
-            }
-            val actif = etat.enCours != compte.id
-            Column(Modifier.alpha(if (actif) 1f else 0.5f), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                Identite(compte)
-                Rattachements(compte)
-                GestesDuCompte(compte, etat, contexte, actif, ::geste)
-            }
-            RenvoiAuSite(stringResource(R.string.admin_utilisateurs_sur_le_site_sans_roles), "utilisateurs", contexte.session.installation.url)
-        }
-    }
-}
-
-@Composable
-private fun EnTete(nom: String?, fermable: Boolean, fermer: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            nom.orEmpty(),
-            style = Typo.titre(MaterialTheme.typography.titleLarge),
-            color = LocalCouleurs.current.text,
-            modifier = Modifier.weight(1f),
-        )
-        TextButton(onClick = fermer, modifier = Modifier.testTag(ReperesAdmin.FICHE_FERMER), enabled = fermable) {
+    FeuilleDeSaisie(envoi, feuille, compte?.nomAffiche.orEmpty(), fermer, actionTitre = {
+        TextButton(onClick = fermer, modifier = Modifier.testTag(ReperesAdmin.FICHE_FERMER), enabled = !envoi.enCours) {
             Text(stringResource(R.string.admin_fiche_fermer), color = LocalCouleurs.current.primary)
         }
+    }) {
+        if (compte == null) {
+            EtatVide(stringResource(R.string.admin_utilisateurs_aucun_resultat))
+            return@FeuilleDeSaisie
+        }
+        val actif = etat.enCours != compte.id
+        Column(Modifier.alpha(if (actif) 1f else 0.5f), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            Identite(compte)
+            Rattachements(compte)
+            GestesDuCompte(compte, etat, contexte, actif, ::geste)
+        }
+        RenvoiAuSite(stringResource(R.string.admin_utilisateurs_sur_le_site_sans_roles), "utilisateurs", contexte.session.installation.url)
     }
 }
 
