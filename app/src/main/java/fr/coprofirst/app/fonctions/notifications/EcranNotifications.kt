@@ -153,7 +153,7 @@ private fun ListeNotifications(parcours: ParcoursNotifications, barre: BarreDuHa
                         item(key = "push") { OffrePush(push, Modifier.animateItem()) }
                     }
                     echec?.let { phrase ->
-                        item(key = "echec") { MessageErreur(phrase, Modifier.testTag("notifications.echec")) }
+                        item(key = "echec") { MessageErreur(phrase, Modifier.testTag(ReperesNotifications.ECHEC)) }
                     }
                     if (etat.lues > 0) {
                         item(key = "lues") {

@@ -137,7 +137,7 @@ fun CarteNotification(notification: NotificationRecue, choisie: Boolean?, touche
     }
     Carte(
         modifier = Modifier
-            .testTag("notification.${notification.id}")
+            .testTag(ReperesNotifications.ligne(notification.id))
             .semantics(mergeDescendants = true) { if (!notification.lue) stateDescription = nonLue },
         ouvrir = if (action != null) toucher else null,
         action = action,
@@ -157,7 +157,7 @@ fun CarteNotification(notification: NotificationRecue, choisie: Boolean?, touche
                     TracesDuSite.icone(type.pictogramme)?.let { icone ->
                         Icon(
                             icone, contentDescription = type.libelle, tint = couleurs.textMuted,
-                            modifier = Modifier.size(18.dp).testTag("notification.${notification.id}.type"),
+                            modifier = Modifier.size(18.dp).testTag(ReperesNotifications.type(notification.id)),
                         )
                     }
                     Text(

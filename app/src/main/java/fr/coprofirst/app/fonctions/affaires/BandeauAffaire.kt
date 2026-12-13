@@ -115,7 +115,7 @@ internal fun BandeauAffaire(
                                     val phrase = if (active) ressources.getString(R.string.geste_option_retiree, option.etat) else option.etat
                                     annonce.lancer(phrase) { service.regler(affaire.id, option, !active) }
                                 },
-                                modifier = Modifier.testTag("affaire.option.${option.cle}"),
+                                modifier = Modifier.testTag(ReperesAffaires.option(option.cle)),
                             )
                         }
                     }

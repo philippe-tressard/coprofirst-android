@@ -89,7 +89,7 @@ class PersonnesMasqueesInterfaceTest {
         try {
             ecran.toucherTag(ReperesMasquage.demasquer(31))
             ecran.waitUntil(DELAI_MS) { parti }
-            ecran.toucherTag("masquees.ok")
+            ecran.toucherTag(ReperesProfil.MASQUEES_OK)
             // La fermeture va à son terme (animation comprise) AVANT que la réponse revienne.
             ecran.waitForIdle()
         } finally {

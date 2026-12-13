@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.profil
 
+import fr.coprofirst.app.commun.repondre
 import fr.coprofirst.app.commun.ConstantesDuServeur
 import fr.coprofirst.app.commun.Roles
 import fr.coprofirst.app.session.AdresseInstallation
@@ -17,7 +18,6 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -39,8 +39,6 @@ class ProfilTest {
     @After
     fun arreter() = serveur.close()
 
-    private fun repondre(code: Int, corps: String = "{}") =
-        serveur.enqueue(MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps).build())
 
     private fun corps(): JsonObject {
         val requete = serveur.takeRequest()
@@ -52,7 +50,7 @@ class ProfilTest {
 
     @Test
     fun leCompteSeLitEtSonStatutFaitSaPastille() = runTest {
-        repondre(200, FixturesProfil.MOI)
+        serveur.repondre(200, FixturesProfil.MOI)
         val moi = service.moi()
         assertEquals("Camille EXEMPLE", moi.nomAffiche)
         assertEquals(
@@ -72,13 +70,13 @@ class ProfilTest {
         assertFalse(compte.copy(email = " CAMILLE@exemple.test").changeAdresse("camille@exemple.test"))
         assertFalse("sans mot de passe", nouvelle.complete("camille@exemple.test"))
 
-        repondre(200, FixturesProfil.MOI)
+        serveur.repondre(200, FixturesProfil.MOI)
         assertFalse(service.modifierIdentite(compte.copy(telephone = "  "), "camille@exemple.test"))
         val sans = corps()
         assertTrue(nul(sans, "email"))
         assertTrue("une saisie vide part à null", nul(sans, "telephone"))
 
-        repondre(200, FixturesProfil.MOI)
+        serveur.repondre(200, FixturesProfil.MOI)
         assertTrue(service.modifierIdentite(nouvelle.copy(motDePasseActuel = "secret"), "camille@exemple.test"))
         val avec = corps()
         assertEquals("Autre@Exemple.test", avec["email"]!!.jsonPrimitive.content)
@@ -88,7 +86,7 @@ class ProfilTest {
     /** #47 : la saisie d'une affaire part seule, sur le compte, à la forme de `MeUpdate`. */
     @Test
     fun laSaisieDUneAffairePartSeule() = runTest {
-        repondre(200, FixturesProfil.MOI)
+        serveur.repondre(200, FixturesProfil.MOI)
         service.choisirSaisie("complete")
         val envoye = corps()
         assertEquals("complete", envoye["saisie_affaire"]?.jsonPrimitive?.content)
@@ -109,7 +107,7 @@ class ProfilTest {
         assertEquals(AttenteMotDePasse.Confirmation, attenteMotDePasse("ancien", assez, assez + "x"))
         assertNull(attenteMotDePasse("ancien", assez, assez))
 
-        repondre(400, """{"detail": "Mot de passe actuel incorrect."}""")
+        serveur.repondre(400, """{"detail": "Mot de passe actuel incorrect."}""")
         val refus = try {
             service.changerMotDePasse("faux", "neuf")
             null
@@ -121,13 +119,13 @@ class ProfilTest {
 
     @Test
     fun laDemandeDeSuppressionSeLitSeFaitEtSeRetire() = runTest {
-        repondre(200, FixturesProfil.ETAT_SANS_DEMANDE)
+        serveur.repondre(200, FixturesProfil.ETAT_SANS_DEMANDE)
         val etat = service.etatSuppression()
         assertNull(etat.demande)
         assertEquals(30, etat.delaiJours)
         assertTrue("ce qui reste est dit", etat.consequences.any { "Ancien résident" in it })
 
-        repondre(400, FixturesProfil.MOT_DE_PASSE_INCORRECT)
+        serveur.repondre(400, FixturesProfil.MOT_DE_PASSE_INCORRECT)
         val refus = try {
             service.demanderSuppression("refuse", "")
             null
@@ -138,16 +136,16 @@ class ProfilTest {
         serveur.takeRequest()
         serveur.takeRequest()
 
-        repondre(201, FixturesProfil.DEMANDE)
+        serveur.repondre(201, FixturesProfil.DEMANDE)
         service.demanderSuppression("secret", "  ")
         val envoye = corps()
         assertEquals("secret", envoye["mot_de_passe"]!!.jsonPrimitive.content)
         assertTrue("un motif vide part à null", nul(envoye, "motif"))
 
-        repondre(200, FixturesProfil.ETAT_AVEC_DEMANDE)
+        serveur.repondre(200, FixturesProfil.ETAT_AVEC_DEMANDE)
         assertEquals(30, service.etatSuppression().demande?.delaiJours)
 
-        repondre(204, "")
+        serveur.repondre(204, "")
         service.retirerDemandeSuppression()
         serveur.takeRequest()
         assertEquals("DELETE", serveur.takeRequest().method)
@@ -155,7 +153,7 @@ class ProfilTest {
 
     @Test
     fun uneDemandeTraiteeOuRetireeNEstPlusEnCours() = runTest {
-        repondre(200, FixturesProfil.ETAT_AVEC_DEMANDE.replace("\"ouverte\"", "\"retiree\""))
+        serveur.repondre(200, FixturesProfil.ETAT_AVEC_DEMANDE.replace("\"ouverte\"", "\"retiree\""))
         assertNull(service.etatSuppression().demande)
     }
 }

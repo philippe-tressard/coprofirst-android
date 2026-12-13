@@ -16,6 +16,7 @@ import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.entree.vitrine.REPERE_APERCU_FIL
+import fr.coprofirst.app.entree.vitrine.ReperesVitrine
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -41,15 +42,15 @@ class VitrineInterfaceTest {
     @Test
     fun deLaVitrineALaConnexionDUnRoleDeLaDemo() {
         ecran.toucherTexte("En savoir plus sur CoproFirst")
-        ecran.onNodeWithTag("vitrine.titre").assertIsDisplayed()
+        ecran.onNodeWithTag(ReperesVitrine.TITRE).assertIsDisplayed()
         // #153 : le fil en miniature, rendu par l'app, lu d'un bloc et sans toucher.
         ecran.amenerTag(REPERE_APERCU_FIL).assertContentDescriptionEquals("Aperçu du fil d'une résidence").assertHasNoClickAction()
         // Les six fonctions de l'app, textes du site.
-        ecran.amenerTag("vitrine.rangee.communaute")
+        ecran.amenerTag(ReperesVitrine.rangee("communaute"))
         ecran.toucherTexte("Essayer la démo")
         ecran.attendreTexte("Essayez-la sans rien installer")
         serveur.residence("Résidence de démonstration")
-        ecran.toucherTag("demo.user-cs")
+        ecran.toucherTag(ReperesVitrine.demo("user-cs"))
         ecran.attendreTexte("Le mot de passe de « Conseil syndical » est publié sur coprofirst.fr.")
         ecran.attendreTexte("user-cs@demo.coprofirst.fr")
         ecran.attendreTexte("Résidence de démonstration")
@@ -65,8 +66,8 @@ class VitrineInterfaceTest {
         LangueDeLInterface.langue = LangueDeLInterface.ANGLAIS
         try {
             ecran.toucherTexte("En savoir plus sur CoproFirst")
-            ecran.onNodeWithTag("vitrine.titre").assertTextEquals("Your building, finally in order.")
-            ecran.amenerTag("vitrine.rangee.badges")
+            ecran.onNodeWithTag(ReperesVitrine.TITRE).assertTextEquals("Your building, finally in order.")
+            ecran.amenerTag(ReperesVitrine.rangee("badges"))
             ecran.attendreTexte("Access fobs")
             ecran.toucherTexte("Essayer la démo")
             ecran.attendreTexte("Try it without installing anything")

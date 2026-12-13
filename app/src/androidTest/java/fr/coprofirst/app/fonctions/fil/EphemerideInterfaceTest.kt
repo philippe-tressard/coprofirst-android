@@ -57,17 +57,17 @@ class EphemerideInterfaceTest {
         pied(320.dp)
         ecran.onNodeWithText("Veille").assertExists()
         ecran.onNodeWithText("Lendemain").assertExists()
-        ecran.onNodeWithTag("carnet.veille").assertIsEnabled()
-        ecran.onNodeWithTag("carnet.lendemain").assertIsNotEnabled()
+        ecran.onNodeWithTag(REPERE_VEILLE).assertIsEnabled()
+        ecran.onNodeWithTag(REPERE_LENDEMAIN).assertIsNotEnabled()
     }
 
     @Test
     fun surUnePageEtroiteLesChevronsSeulsGardentLeurNom() {
         pied(144.dp)
         ecran.onNodeWithText("Veille").assertDoesNotExist()
-        ecran.onNodeWithTag("carnet.veille").assert(hasContentDescription("Veille")).assertIsEnabled()
-        ecran.onNodeWithTag("carnet.lendemain").assert(hasContentDescription("Lendemain"))
-        val hauteur = ecran.onNodeWithTag("carnet.veille").getUnclippedBoundsInRoot().let { it.bottom - it.top }
+        ecran.onNodeWithTag(REPERE_VEILLE).assert(hasContentDescription("Veille")).assertIsEnabled()
+        ecran.onNodeWithTag(REPERE_LENDEMAIN).assert(hasContentDescription("Lendemain"))
+        val hauteur = ecran.onNodeWithTag(REPERE_VEILLE).getUnclippedBoundsInRoot().let { it.bottom - it.top }
         assertTrue("le bouton fait $hauteur de haut", hauteur < 80.dp)
     }
 

@@ -5,6 +5,7 @@ package fr.coprofirst.app.entree
 
 import fr.coprofirst.app.commun.Apparence
 import fr.coprofirst.app.commun.StockageApparence
+import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.session.ClientHttp
 import fr.coprofirst.app.session.Connexion
 import fr.coprofirst.app.session.Decouverte
@@ -62,10 +63,10 @@ class ServeurDeTest : AutoCloseable {
         dispatcher = object : QueueDispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val chemin = request.url.encodedPath
-                if (chemin == "/api/flux") return json(200, flux)
-                if (chemin == "/api/notifications" && request.method == "GET") return json(200, notifications)
-                fixes[chemin]?.let { return json(200, it) }
-                if (fermant) return json(503, "{}")
+                if (chemin == "/api/flux") return reponseJson(200, flux)
+                if (chemin == "/api/notifications" && request.method == "GET") return reponseJson(200, notifications)
+                fixes[chemin]?.let { return reponseJson(200, it) }
+                if (fermant) return reponseJson(503, "{}")
                 enAttente.incrementAndGet()
                 try {
                     return super.dispatch(request)
@@ -123,10 +124,7 @@ class ServeurDeTest : AutoCloseable {
 
     fun residence(nom: String) = repondre(200, """{"site_nom": "$nom"}""")
 
-    fun repondre(code: Int, corps: String = "{}") = serveur.enqueue(json(code, corps))
-
-    private fun json(code: Int, corps: String) =
-        MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps).build()
+    fun repondre(code: Int, corps: String = "{}") = serveur.enqueue(reponseJson(code, corps))
 
     /**
      * Ferme le serveur SANS fil qui écrive encore (#251). Une requête sans réponse posée dans la

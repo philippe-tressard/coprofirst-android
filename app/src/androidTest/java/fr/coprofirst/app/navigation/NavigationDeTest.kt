@@ -23,12 +23,12 @@ import fr.coprofirst.app.commun.toucherTexte
  * recopie « Plus » puis l'entrée (`verifier-depot.sh`).
  */
 fun ComposeTestRule.ouvrirLaPageDePlus(id: String) {
-    val laterale = hasTestTag("barre.$id")
+    val laterale = hasTestTag(ReperesNavigation.barre(id))
     waitUntil(DELAI_GESTE_MS) {
         onAllNodes(laterale).fetchSemanticsNodes().isNotEmpty() || onAllNodes(hasText("Plus")).fetchSemanticsNodes().isNotEmpty()
     }
     if (onAllNodes(laterale).fetchSemanticsNodes().isNotEmpty()) {
-        toucherTag("barre.$id")
+        toucherTag(ReperesNavigation.barre(id))
     } else {
         toucherTexte("Plus")
         toucherTag("plus.$id")

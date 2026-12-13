@@ -34,6 +34,7 @@
 !/montre/
 !/ressources-communes/
 !/tests-interface-communs/
+!/tests-reseau-communs/
 !/buildSrc/
 
 # 3. Exclus PARTOUT, même dans un dossier ré-inclus

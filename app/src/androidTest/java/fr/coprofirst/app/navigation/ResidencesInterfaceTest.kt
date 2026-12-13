@@ -19,12 +19,14 @@ import fr.coprofirst.app.commun.REPERE_LOGO_MARQUE
 import fr.coprofirst.app.commun.REPERE_LOGO_SERVI
 import fr.coprofirst.app.commun.attendre
 import fr.coprofirst.app.commun.attendreTexte
+import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.entree.NavigationEntree
 import fr.coprofirst.app.entree.Reperes
 import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.entree.entrerDansLaResidence
+import fr.coprofirst.app.fonctions.fil.REPERE_LOGEMENT
 import fr.coprofirst.app.fonctions.profil.FixturesProfil
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
@@ -56,17 +58,15 @@ class ResidencesInterfaceTest {
         override fun dispatch(request: RecordedRequest): MockResponse {
             val chemin = request.url.encodedPath
             return when {
-                chemin.endsWith("/config") -> json("""{"site_nom": "Les Glycines", "site_logo": "/uploads/logo.png"}""")
-                chemin.endsWith("/auth/logout") -> json("{}").also { synchronized(sorties) { sorties += chemin } }
-                chemin.endsWith("/auth/login") -> json("{}")
-                chemin.endsWith("/auth/me") -> json(FixturesProfil.MOI)
-                chemin.endsWith("/flux") -> json(ServeurDeTest.FIL_VIDE)
-                else -> MockResponse.Builder().code(404).addHeader("Content-Type", "application/json").body("""{"detail": "Introuvable."}""").build()
+                chemin.endsWith("/config") -> reponseJson(200, """{"site_nom": "Les Glycines", "site_logo": "/uploads/logo.png"}""")
+                chemin.endsWith("/auth/logout") -> reponseJson(200, "{}").also { synchronized(sorties) { sorties += chemin } }
+                chemin.endsWith("/auth/login") -> reponseJson(200, "{}")
+                chemin.endsWith("/auth/me") -> reponseJson(200, FixturesProfil.MOI)
+                chemin.endsWith("/flux") -> reponseJson(200, ServeurDeTest.FIL_VIDE)
+                else -> reponseJson(404, """{"detail": "Introuvable."}""")
             }
         }
     }
-
-    private fun json(corps: String) = MockResponse.Builder().code(200).addHeader("Content-Type", "application/json").body(corps).build()
 
     @Before
     fun ouvrir() {
@@ -112,10 +112,10 @@ class ResidencesInterfaceTest {
     @Test
     fun leLogementEnTeteDuFilOuvreMesLots() {
         ecran.waitUntil(DELAI_MS) {
-            ecran.onAllNodes(hasTestTag("fil.lot") and hasContentDescription("Mon logement : Bât. A, T3, 2ème")).fetchSemanticsNodes().isNotEmpty()
+            ecran.onAllNodes(hasTestTag(REPERE_LOGEMENT) and hasContentDescription("Mon logement : Bât. A, T3, 2ème")).fetchSemanticsNodes().isNotEmpty()
         }
-        ecran.toucherTag("fil.lot")
-        ecran.waitUntil(DELAI_MS) { ecran.onAllNodes(hasTestTag("fil.lot")).fetchSemanticsNodes().isEmpty() }
+        ecran.toucherTag(REPERE_LOGEMENT)
+        ecran.waitUntil(DELAI_MS) { ecran.onAllNodes(hasTestTag(REPERE_LOGEMENT)).fetchSemanticsNodes().isEmpty() }
     }
 
     /** Changer de résidence mène à SA connexion, pré-remplie — sans déconnecter celle qu'on quitte. */

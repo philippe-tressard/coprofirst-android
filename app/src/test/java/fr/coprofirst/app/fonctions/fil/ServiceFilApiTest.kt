@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.fil
 
+import fr.coprofirst.app.commun.repondre
 import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.commun.fil.CibleDuFil
 import fr.coprofirst.app.commun.fil.ElementDuFil
@@ -13,7 +14,6 @@ import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -39,21 +39,15 @@ class ServiceFilApiTest {
     @After
     fun arreter() = serveur.close()
 
-    private fun repondre(code: Int, corps: String) = serveur.enqueue(
-        MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps).build(),
-    )
 
     @Test
     fun leFilSeLitDuContrat() = runTest {
-        repondre(
-            200,
-            """{"delai_recent_jours": 7, "items": [
+        serveur.repondre(200, """{"delai_recent_jours": 7, "items": [
                  {"type": "ticket_ouvert", "id": "41", "date": "2026-11-15T08:30:00Z", "titre": "Fuite au parking",
                   "detail": "<p>Niveau -1</p>", "badges": ["urgent"], "registre": "urgent", "icon": "", "lien": "/tickets/41",
                   "meta": {"ticket_id": 41, "affaire": {"natures": ["activite"]}}, "me_concerne": true},
                  {"type": "point_conseil", "id": "2", "date": "2026-11-14T17:00:00Z", "titre": "Point avec le syndic"}
-               ], "sante": null}""",
-        )
+               ], "sante": null}""")
         val fil = service.fil()
         assertEquals("GET /api/flux", serveur.takeRequest().let { "${it.method} ${it.url.encodedPath}" })
         assertEquals(listOf("ticket_ouvert:41", "point_conseil:2"), fil.map { it.id })
@@ -73,24 +67,21 @@ class ServiceFilApiTest {
               "badges": ["urgent"], "registre": "fil", "meta": {"ticket_id": 41}}
            ]}"""
         val service = ServiceFilApi(session(VERSION_CONTRAT_PLANCHER))
-        repondre(200, corps)
+        serveur.repondre(200, corps)
         assertFalse(service.fil().single().urgent)
-        repondre(200, corps)
+        serveur.repondre(200, corps)
         assertFalse(service.periode(LocalDate.parse("2026-11-16"), LocalDate.parse("2026-11-22")).single().urgent)
-        repondre(200, corps.replace("\"registre\": \"fil\"", "\"registre\": \"urgent\""))
+        serveur.repondre(200, corps.replace("\"registre\": \"fil\"", "\"registre\": \"urgent\""))
         assertTrue(service.fil().single().urgent)
     }
 
     /** #286 : la semaine du carnet part en jours de Paris (`du`, `au`), et chaque carte garde son jour SERVI. */
     @Test
     fun laPeriodeSeDemandeEtSonJourServiSeGarde() = runTest {
-        repondre(
-            200,
-            """{"delai_recent_jours": 7, "items": [
+        serveur.repondre(200, """{"delai_recent_jours": 7, "items": [
                  {"type": "ticket_ouvert", "id": "41", "date": "2026-11-16T08:30:00Z", "titre": "Ramonage",
                   "meta": {"ticket_id": 41}, "jour": "2026-11-19"}
-               ]}""",
-        )
+               ]}""")
         val semaine = service.periode(LocalDate.parse("2026-11-16"), LocalDate.parse("2026-11-22"))
         val requete = serveur.takeRequest()
         assertEquals("/api/flux", requete.url.encodedPath)
@@ -101,14 +92,14 @@ class ServiceFilApiTest {
 
     @Test
     fun unFilSansElementEstVide() = runTest {
-        repondre(200, """{"delai_recent_jours": 7}""")
+        serveur.repondre(200, """{"delai_recent_jours": 7}""")
         assertEquals(emptyList<ElementDuFil>(), service.fil())
     }
 
     @Test
     fun uneSessionExpireeSeDit() = runTest {
-        repondre(401, "{}")
-        repondre(401, "{}") // POST /auth/refresh refusé (#13)
+        serveur.repondre(401, "{}")
+        serveur.repondre(401, "{}") // POST /auth/refresh refusé (#13)
         try {
             service.fil()
             fail("refusé")

@@ -89,7 +89,7 @@ fun LectureDetaillee(lecture: Lecture?, modifier: Modifier = Modifier, masculin:
     val montree = Lecture.aMontrer(lecture) ?: return
     val couleurs = LocalCouleurs.current
     Column(
-        modifier.semantics(mergeDescendants = true) {}.testTag("lecture.detail"),
+        modifier.semantics(mergeDescendants = true) {}.testTag(REPERE_LECTURE_DETAIL),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Libelle(stringResource(if (masculin) R.string.lecture_qui_le_lit else R.string.lecture_qui_la_lit), Modifier.semantics { heading() })
@@ -132,3 +132,6 @@ private const val BADGE = "badge-blue"
 
 /** Le cadenas d'un périmètre réservé (nom Lucide). */
 private const val CADENAS = "lock"
+
+/** Le détail d'une pastille de lecture (#536). */
+const val REPERE_LECTURE_DETAIL = "lecture.detail"

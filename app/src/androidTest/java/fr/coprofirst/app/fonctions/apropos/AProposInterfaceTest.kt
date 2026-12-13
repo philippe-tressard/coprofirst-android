@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreTexte
+import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.commun.toucherDescription
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
@@ -43,17 +44,14 @@ class AProposInterfaceTest {
             val chemin = request.url.encodedPath
             return when {
                 chemin.endsWith("/config") ->
-                    json(200, """{"site_nom": "Les Glycines", "pied_de_page_annee_debut": "2024", "pied_de_page_texte": "Syndicat des Glycines"}""")
+                    reponseJson(200, """{"site_nom": "Les Glycines", "pied_de_page_annee_debut": "2024", "pied_de_page_texte": "Syndicat des Glycines"}""")
                 chemin.endsWith("/config/legal") ->
-                    json(200, """{"mentions_legales": "<h2>Éditeur</h2><p>Le syndicat des copropriétaires.</p>", "politique_confidentialite": ""}""")
-                chemin.endsWith("/auth/login") -> json(200, "{}")
-                else -> json(404, """{"detail": "Introuvable."}""")
+                    reponseJson(200, """{"mentions_legales": "<h2>Éditeur</h2><p>Le syndicat des copropriétaires.</p>", "politique_confidentialite": ""}""")
+                chemin.endsWith("/auth/login") -> reponseJson(200, "{}")
+                else -> reponseJson(404, """{"detail": "Introuvable."}""")
             }
         }
     }
-
-    private fun json(code: Int, corps: String) =
-        MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps).build()
 
     @Before
     fun ouvrirAPropos() {

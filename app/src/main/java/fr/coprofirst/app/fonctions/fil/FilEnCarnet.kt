@@ -115,8 +115,8 @@ internal fun Ephemeride(jour: JourDuFil, maintenant: Instant, voirLaSemaine: (()
  */
 @Composable
 internal fun PiedDuJour(veille: (() -> Unit)?, lendemain: (() -> Unit)?) = PiedDeFeuillet(
-    stringResource(R.string.fil_veille), veille, "carnet.veille",
-    stringResource(R.string.fil_lendemain), lendemain, "carnet.lendemain",
+    stringResource(R.string.fil_veille), veille, REPERE_VEILLE,
+    stringResource(R.string.fil_lendemain), lendemain, REPERE_LENDEMAIN,
 )
 
 /**

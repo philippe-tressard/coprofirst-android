@@ -60,7 +60,7 @@ fun OffrePush(push: NotificationsPush, modifier: Modifier = Modifier) {
         }
     }
     val grand = LocalDensity.current.fontScale >= GRANDE_ECHELLE
-    Carte(modifier.testTag("push.offre")) {
+    Carte(modifier.testTag(ReperesPush.OFFRE)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(Icons.Outlined.NotificationsActive, contentDescription = null, tint = couleurs.primary, modifier = Modifier.size(28.dp))
             Text(
@@ -75,14 +75,21 @@ fun OffrePush(push: NotificationsPush, modifier: Modifier = Modifier) {
         Spacer(Modifier.height(12.dp))
         if (grand) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                BoutonPlein(R.string.push_activer, Modifier.testTag("push.activer"), onClick = activer)
-                BoutonContour(R.string.push_plus_tard, Modifier.testTag("push.plusTard"), onClick = push::reporter)
+                BoutonPlein(R.string.push_activer, Modifier.testTag(ReperesPush.ACTIVER), onClick = activer)
+                BoutonContour(R.string.push_plus_tard, Modifier.testTag(ReperesPush.PLUS_TARD), onClick = push::reporter)
             }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                BoutonPlein(R.string.push_activer, Modifier.weight(1f).testTag("push.activer"), onClick = activer)
-                BoutonContour(R.string.push_plus_tard, Modifier.weight(1f).testTag("push.plusTard"), onClick = push::reporter)
+                BoutonPlein(R.string.push_activer, Modifier.weight(1f).testTag(ReperesPush.ACTIVER), onClick = activer)
+                BoutonContour(R.string.push_plus_tard, Modifier.weight(1f).testTag(ReperesPush.PLUS_TARD), onClick = push::reporter)
             }
         }
     }
+}
+
+/** Les repères de l'offre des notifications poussées (#536). */
+object ReperesPush {
+    const val OFFRE = "push.offre"
+    const val ACTIVER = "push.activer"
+    const val PLUS_TARD = "push.plusTard"
 }
