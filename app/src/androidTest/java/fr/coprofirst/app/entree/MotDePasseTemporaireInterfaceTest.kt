@@ -23,6 +23,7 @@ import fr.coprofirst.app.commun.lignesDuTexteEntier
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.fonctions.profil.FixturesProfil
+import fr.coprofirst.app.fonctions.profil.ReperesProfil
 import fr.coprofirst.app.session.ProtectionSession
 import fr.coprofirst.app.session.SessionsGardeesEnMemoire
 import org.junit.After
@@ -82,11 +83,11 @@ class MotDePasseTemporaireInterfaceTest {
 
     /** Les champs de la porte remplis, « Choisir mon mot de passe » touché ; le serveur répond `reponses`. */
     private fun choisir(reponses: () -> Unit) {
-        ecran.onNodeWithTag("profil.motDePasse.actuel").performTextInput("temporaire-1")
-        ecran.onNodeWithTag("profil.motDePasse.nouveau").performTextInput("un-vrai-secret")
-        ecran.onNodeWithTag("profil.motDePasse.confirmation").performTextInput("un-vrai-secret")
+        ecran.onNodeWithTag(ReperesProfil.MOT_DE_PASSE_ACTUEL).performTextInput("temporaire-1")
+        ecran.onNodeWithTag(ReperesProfil.MOT_DE_PASSE_NOUVEAU).performTextInput("un-vrai-secret")
+        ecran.onNodeWithTag(ReperesProfil.MOT_DE_PASSE_CONFIRMATION).performTextInput("un-vrai-secret")
         reponses()
-        ecran.toucherTag("profil.motDePasse.modifier")
+        ecran.toucherTag(ReperesProfil.MOT_DE_PASSE_MODIFIER)
     }
 
     /** Les chemins demandés au serveur jusqu'ici (la file des requêtes se vide). */
@@ -106,7 +107,7 @@ class MotDePasseTemporaireInterfaceTest {
         ecran.toucherTexte("Me connecter à cette adresse")
 
         // La porte : le formulaire, à ses libellés, la déconnexion — ni la barre, ni « Plus ».
-        ecran.attendreTag("profil.motDePasse.actuel")
+        ecran.attendreTag(ReperesProfil.MOT_DE_PASSE_ACTUEL)
         ecran.attendreTexte("Choisir votre mot de passe")
         ecran.attendreTexte("Mot de passe temporaire")
         ecran.onNodeWithTag(ReperesPorteMotDePasse.DECONNECTER).assertExists()
@@ -120,7 +121,7 @@ class MotDePasseTemporaireInterfaceTest {
         // La résidence ouverte : le fil, et « Plus » dans la barre.
         ecran.attendreTexte("Rien de neuf")
         ecran.waitUntil(DELAI_MS) { ecran.onAllNodes(hasText("Plus")).fetchSemanticsNodes().isNotEmpty() }
-        assertEquals(0, ecran.onAllNodes(hasTestTag("profil.motDePasse.actuel")).fetchSemanticsNodes().size)
+        assertEquals(0, ecran.onAllNodes(hasTestTag(ReperesProfil.MOT_DE_PASSE_ACTUEL)).fetchSemanticsNodes().size)
         val changement = generateSequence { serveur.serveur.takeRequest(0, TimeUnit.SECONDS) }
             .firstOrNull { it.url.encodedPath == "/api/auth/change-password" }?.body?.utf8().orEmpty()
         assertTrue("le temporaire part comme l'actuel : $changement", "\"mot_de_passe_actuel\":\"temporaire-1\"" in changement)
@@ -142,7 +143,7 @@ class MotDePasseTemporaireInterfaceTest {
         assertEquals("ni la barre ni « Plus » avant le compte", 0, ecran.onAllNodes(hasText("Plus")).fetchSemanticsNodes().size)
 
         serveur.repondre(200, moi(temporaire = true))
-        ecran.attendreTag("profil.motDePasse.actuel")
+        ecran.attendreTag(ReperesProfil.MOT_DE_PASSE_ACTUEL)
         ecran.attendreTexte("Choisir votre mot de passe")
         assertEquals("« Garder la session ? » attend la porte levée", 0, ecran.onAllNodes(hasTestTag(ReperesGarde.PLUS_TARD)).fetchSemanticsNodes().size)
 
@@ -167,7 +168,7 @@ class MotDePasseTemporaireInterfaceTest {
         serveur.repondre(200) // POST /auth/login
         serveur.repondre(200, moi(temporaire = true)) // GET /auth/me : le drapeau
         ecran.toucherTexte("Me connecter à cette adresse")
-        ecran.attendreTag("profil.motDePasse.actuel")
+        ecran.attendreTag(ReperesProfil.MOT_DE_PASSE_ACTUEL)
         ecran.waitForIdle() // la transition de l'entrée finie : la mesure est celle de l'écran posé
         val titre = ecran.onNode(hasText(TITRE) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
         titre.assertExists("« $TITRE » annoncé comme titre")

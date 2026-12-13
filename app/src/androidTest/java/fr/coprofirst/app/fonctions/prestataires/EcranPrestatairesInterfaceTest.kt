@@ -6,6 +6,7 @@ package fr.coprofirst.app.fonctions.prestataires
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.hasContentDescription
 import fr.coprofirst.app.commun.attendreTexte
+import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.commun.residenceSimulee
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
@@ -74,7 +75,7 @@ class EcranPrestatairesInterfaceTest {
                 val chemin = request.url.encodedPath + (request.url.encodedQuery?.let { "?$it" } ?: "")
                 val reponse = simules.repondre(request.method, chemin, request.body?.utf8().orEmpty())
                 val (code, corps) = remplacees["${request.method} $chemin"] ?: reponse
-                return MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps).build()
+                return reponseJson(code, corps)
             }
         }
     }

@@ -3,13 +3,13 @@
 
 package fr.coprofirst.app.commun.apercu
 
+import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -31,8 +31,7 @@ class ServiceNomsTest {
     @Test
     fun leNomVientDuServeur() = runTest {
         serveur.enqueue(
-            MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
-                .body("""{"nom_affiche": "Jean-Baptiste EXEMPLE"}""").build(),
+            reponseJson(200, """{"nom_affiche": "Jean-Baptiste EXEMPLE"}"""),
         )
         assertEquals("Jean-Baptiste EXEMPLE", service.nomAffiche("jean-baptiste", "exemple"))
         val requete = serveur.takeRequest()
@@ -43,7 +42,7 @@ class ServiceNomsTest {
 
     @Test
     fun unChampVideNePartPas() = runTest {
-        serveur.enqueue(MockResponse.Builder().code(200).addHeader("Content-Type", "application/json").body("""{"nom_affiche": "EXEMPLE"}""").build())
+        serveur.enqueue(reponseJson(200, """{"nom_affiche": "EXEMPLE"}"""))
         assertEquals("EXEMPLE", service.nomAffiche(null, "exemple"))
         assertEquals("""{"nom":"exemple"}""", serveur.takeRequest().body?.utf8())
     }

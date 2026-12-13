@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.prestataires
 
+import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
@@ -42,7 +43,7 @@ class ServicePrestatairesTest {
                 } else {
                     simules.repondre(request.method, chemin, request.body?.utf8().orEmpty())
                 }
-                return MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps).build()
+                return reponseJson(code, corps)
             }
         }
         start()

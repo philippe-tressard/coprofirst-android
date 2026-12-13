@@ -5,6 +5,7 @@ package fr.coprofirst.app.session
 
 import fr.coprofirst.api.routes.ConfigApi
 import fr.coprofirst.app.commun.pieces.fichierProtege
+import fr.coprofirst.app.commun.repondre
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -36,11 +37,6 @@ class RenouvellementTest {
     @After
     fun arreter() = serveur.close()
 
-    private fun repondre(code: Int, corps: String = "{}", vararg entetes: Pair<String, String>) {
-        val r = MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps)
-        entetes.forEach { (n, v) -> r.addHeader(n, v) }
-        serveur.enqueue(r.build())
-    }
 
     @Test
     fun desRenouvellementsConcurrentsNeFontQuUnSeulEchange() = runTest {
@@ -94,9 +90,9 @@ class RenouvellementTest {
 
     @Test
     fun unRefus401SeRenouvelleEtSeRejoueUneFois() = runTest {
-        repondre(401)
-        repondre(200, "{}", "Set-Cookie" to "refresh_token=neuf; Path=/; HttpOnly")
-        repondre(200, """{"site_nom": "Les Glycines"}""")
+        serveur.repondre(401)
+        serveur.repondre(200, "{}", "Set-Cookie" to "refresh_token=neuf; Path=/; HttpOnly")
+        serveur.repondre(200, """{"site_nom": "Les Glycines"}""")
         assertEquals("Les Glycines", session.appeler { b, c -> ConfigApi(b, c).getConfig() }["site_nom"])
         assertEquals("/api/config", serveur.takeRequest().url.encodedPath)
         assertEquals("/api/auth/refresh", serveur.takeRequest().url.encodedPath)
@@ -105,8 +101,8 @@ class RenouvellementTest {
 
     @Test
     fun unFichierProtegeSeRenouvelleAussi() = runTest {
-        repondre(401)
-        repondre(200, "{}", "Set-Cookie" to "refresh_token=neuf; Path=/; HttpOnly")
+        serveur.repondre(401)
+        serveur.repondre(200, "{}", "Set-Cookie" to "refresh_token=neuf; Path=/; HttpOnly")
         serveur.enqueue(MockResponse.Builder().code(200).body("photo").build())
         assertEquals("photo", String(session.fichierProtege("/uploads/a.jpg")))
         assertEquals(3, serveur.requestCount)
@@ -115,8 +111,8 @@ class RenouvellementTest {
     @Test
     fun unRenouvellementRefuseDitLaSessionExpiree() = runTest {
         gardees.garder("residence.exemple.test", "r1")
-        repondre(401)
-        repondre(401, """{"detail": "Session expirée. Reconnectez-vous."}""")
+        serveur.repondre(401)
+        serveur.repondre(401, """{"detail": "Session expirée. Reconnectez-vous."}""")
         val erreur = runCatching { session.appeler { b, c -> ConfigApi(b, c).getConfig() } }.exceptionOrNull()
         assertEquals(ErreurService.SessionExpiree, erreur)
         assertEquals(2, serveur.requestCount)
@@ -127,9 +123,9 @@ class RenouvellementTest {
     @Test
     fun leJetonQuiTourneRemplaceCeluiQueLAppareilGarde() = runTest {
         gardees.garder("residence.exemple.test", "ancien")
-        repondre(401)
-        repondre(200, "{}", "Set-Cookie" to "refresh_token=neuf; Path=/; HttpOnly")
-        repondre(200, "{}")
+        serveur.repondre(401)
+        serveur.repondre(200, "{}", "Set-Cookie" to "refresh_token=neuf; Path=/; HttpOnly")
+        serveur.repondre(200, "{}")
         session.appeler { b, c -> ConfigApi(b, c).getConfig() }
         val lu = gardees.lire("residence.exemple.test") { c, _ -> c }
         assertEquals(LectureSession.Jeton("neuf"), lu)
@@ -137,9 +133,9 @@ class RenouvellementTest {
 
     @Test
     fun uneSessionNonGardeeNeSeGardePasAuRenouvellement() = runTest {
-        repondre(401)
-        repondre(200, "{}", "Set-Cookie" to "refresh_token=neuf; Path=/; HttpOnly")
-        repondre(200, "{}")
+        serveur.repondre(401)
+        serveur.repondre(200, "{}", "Set-Cookie" to "refresh_token=neuf; Path=/; HttpOnly")
+        serveur.repondre(200, "{}")
         session.appeler { b, c -> ConfigApi(b, c).getConfig() }
         assertFalse(gardees.contient("residence.exemple.test"))
     }

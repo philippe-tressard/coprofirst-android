@@ -77,12 +77,12 @@ fun SectionDroits(
 
     Section(stringResource(R.string.profil_droits)) {
         Note(stringResource(R.string.profil_droits_texte))
-        LigneAction(stringResource(R.string.profil_politique), "profil.droits.politique") {
+        LigneAction(stringResource(R.string.profil_politique), ReperesProfil.DROITS_POLITIQUE) {
             liens.openUri(installation.url.trimEnd('/') + "/" + CHEMIN_POLITIQUE)
         }
         val enLigne = gesteEnLigne()
         Row(
-            enLigne.modifier.fillMaxWidth().heightIn(min = Mise.cible).testTag("profil.droits.refus")
+            enLigne.modifier.fillMaxWidth().heightIn(min = Mise.cible).testTag(ReperesProfil.DROITS_REFUS)
                 .toggleable(value = refus, enabled = enLigne.actif, role = Role.Switch) { valeur ->
                     modifie(compte.copy(optOutTelemetrie = valeur))
                     avec(echec = { e ->
@@ -102,13 +102,13 @@ fun SectionDroits(
         }
         val pret = export
         if (pret != null) {
-            LigneAction(stringResource(R.string.profil_partager_export), "profil.droits.partager") {
+            LigneAction(stringResource(R.string.profil_partager_export), ReperesProfil.DROITS_PARTAGER) {
                 val envoi = Intent(Intent.ACTION_SEND).setType("application/json").putExtra(Intent.EXTRA_TEXT, pret)
                 contexte.startActivity(Intent.createChooser(envoi, null))
             }
         } else {
             val geste = gesteEnLigne(!exportation.enCours)
-            LigneAction(stringResource(R.string.profil_exporter), "profil.droits.exporter", actif = geste.actif, modifier = geste.modifier) {
+            LigneAction(stringResource(R.string.profil_exporter), ReperesProfil.DROITS_EXPORTER, actif = geste.actif, modifier = geste.modifier) {
                 // La phrase se partage avec les autres gestes de la section : l'échec y va aussi.
                 exportation.lancer(echec = { phrase = Phrase.Erreur(it) }) {
                     export = service.exporterTelemetrie()
@@ -118,7 +118,7 @@ fun SectionDroits(
         }
         val effacement = gesteEnLigne()
         LigneAction(
-            stringResource(R.string.profil_effacer), "profil.droits.effacer", detruit = true, actif = effacement.actif, modifier = effacement.modifier,
+            stringResource(R.string.profil_effacer), ReperesProfil.DROITS_EFFACER, detruit = true, actif = effacement.actif, modifier = effacement.modifier,
         ) { effacer = true }
         phrase?.let { Note(it.texte()) }
     }

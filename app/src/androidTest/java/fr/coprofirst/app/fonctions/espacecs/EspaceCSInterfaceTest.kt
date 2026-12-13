@@ -19,6 +19,7 @@ import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.onglets.ReperesOnglets
+import fr.coprofirst.app.commun.repartiteur
 import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucher
 import fr.coprofirst.app.commun.toucherTag
@@ -29,9 +30,6 @@ import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.PagesParDefaut
 import fr.coprofirst.app.fonctions.profil.AccesSimules
-import mockwebserver3.Dispatcher
-import mockwebserver3.MockResponse
-import mockwebserver3.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -51,13 +49,7 @@ class EspaceCSInterfaceTest {
     val ecran = createComposeRule()
     private val residence = ResidenceSimuleeCS()
     private val serveur = ServeurDeTest().apply {
-        serveur.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse {
-                val chemin = request.url.encodedPath + request.url.encodedQuery?.let { "?$it" }.orEmpty()
-                val (code, corps) = residence.repondre(request.method, chemin, request.body?.utf8().orEmpty())
-                return MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps).build()
-            }
-        }
+        serveur.dispatcher = repartiteur(requete = true, repondre = residence::repondre)
     }
 
     @Before

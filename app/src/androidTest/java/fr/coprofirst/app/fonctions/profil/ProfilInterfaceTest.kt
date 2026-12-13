@@ -16,11 +16,13 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import fr.coprofirst.app.commun.REPERE_CONFIRMER_SORTIE
 import fr.coprofirst.app.commun.Roles
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.lignesDuTexteEntier
+import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.commun.toucherDescription
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
@@ -78,31 +80,31 @@ class ProfilInterfaceTest {
         override fun dispatch(request: RecordedRequest): MockResponse {
             val chemin = request.url.encodedPath
             return when {
-                chemin.endsWith("/config") -> json(200, """{"site_nom": "Les Glycines"}""")
-                chemin.endsWith("/auth/logout") && logoutInjoignable -> json(503, "{}")
-                chemin.endsWith("/auth/login") || chemin.endsWith("/auth/logout") -> json(200, "{}")
+                chemin.endsWith("/config") -> reponseJson(200, """{"site_nom": "Les Glycines"}""")
+                chemin.endsWith("/auth/logout") && logoutInjoignable -> reponseJson(503, "{}")
+                chemin.endsWith("/auth/login") || chemin.endsWith("/auth/logout") -> reponseJson(200, "{}")
                 chemin.endsWith("/auth/me") -> {
                     val corps = request.body?.utf8().orEmpty()
                     if (request.method == "PATCH") synchronized(saisies) { saisies += corps }
                     // #324 : un prénom que le serveur refuse, pour la phrase du refus.
-                    if ("Refusé" in corps) json(400, REFUS_IDENTITE) else json(200, FixturesProfil.MOI)
+                    if ("Refusé" in corps) reponseJson(400, REFUS_IDENTITE) else reponseJson(200, FixturesProfil.MOI)
                 }
                 chemin.endsWith("/auth/change-password") -> if ("\"mauvais\"" in request.body?.utf8().orEmpty()) {
-                    json(400, REFUS_MOT_DE_PASSE)
+                    reponseJson(400, REFUS_MOT_DE_PASSE)
                 } else {
                     MockResponse.Builder().code(204).build()
                 }
                 chemin.endsWith("/auth/me/demande-modification") ->
-                    if ("refuse" in request.body?.utf8().orEmpty()) json(400, REFUS_DEMANDE) else json(201, DEMANDE_MODIFICATION)
-                chemin.endsWith("/auth/me/telemetrie") -> if (exportRefuse) json(400, REFUS_EXPORT) else json(200, """{"pages": []}""")
+                    if ("refuse" in request.body?.utf8().orEmpty()) reponseJson(400, REFUS_DEMANDE) else reponseJson(201, DEMANDE_MODIFICATION)
+                chemin.endsWith("/auth/me/telemetrie") -> if (exportRefuse) reponseJson(400, REFUS_EXPORT) else reponseJson(200, """{"pages": []}""")
                 chemin.endsWith("/auth/demande-suppression") -> suppression(request)
                 chemin.endsWith("/noms/affiche") -> {
                     synchronized(nomsDemandes) { nomsDemandes += 1 }
                     val saisi = Json.parseToJsonElement(request.body?.utf8().orEmpty()).jsonObject
                     val nom = listOf(saisi.texte("prenom"), saisi.texte("nom").uppercase()).filter { it.isNotEmpty() }.joinToString(" ")
-                    json(200, """{"nom_affiche": "$nom"}""")
+                    reponseJson(200, """{"nom_affiche": "$nom"}""")
                 }
-                else -> json(404, """{"detail": "Introuvable."}""")
+                else -> reponseJson(404, """{"detail": "Introuvable."}""")
             }
         }
     }
@@ -112,21 +114,18 @@ class ProfilInterfaceTest {
             val corps = request.body?.utf8().orEmpty()
             synchronized(motsDePasseRecus) { motsDePasseRecus += corps }
             if ("\"refuse\"" in corps) {
-                json(400, FixturesProfil.MOT_DE_PASSE_INCORRECT)
+                reponseJson(400, FixturesProfil.MOT_DE_PASSE_INCORRECT)
             } else {
                 demandeOuverte = true
-                json(201, FixturesProfil.DEMANDE)
+                reponseJson(201, FixturesProfil.DEMANDE)
             }
         }
         "DELETE" -> {
             demandeOuverte = false
             MockResponse.Builder().code(204).build()
         }
-        else -> json(200, if (demandeOuverte) FixturesProfil.ETAT_AVEC_DEMANDE else FixturesProfil.ETAT_SANS_DEMANDE)
+        else -> reponseJson(200, if (demandeOuverte) FixturesProfil.ETAT_AVEC_DEMANDE else FixturesProfil.ETAT_SANS_DEMANDE)
     }
-
-    private fun json(code: Int, corps: String) =
-        MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps).build()
 
     @Before
     fun ouvrirLeProfil() {
@@ -154,7 +153,7 @@ class ProfilInterfaceTest {
      */
     @Test
     fun sansLeContratDesTVMesTVNeParaitPas() {
-        ecran.attendreTag("profil.theme")
+        ecran.attendreTag(ReperesProfil.THEME)
         assertTrue(
             "Mes TV offert sans le contrat 2.18.0",
             ecran.onAllNodes(hasTestTag(ReperesTelevisions.PROFIL), useUnmergedTree = true).fetchSemanticsNodes().isEmpty(),
@@ -164,49 +163,49 @@ class ProfilInterfaceTest {
     /** Le thème de l'appareil se choisit au Profil ; la sortie y est, et se confirme. */
     @Test
     fun leThemeSeChoisitEtLaSortieSeConfirme() {
-        ecran.toucherTag("profil.theme.sombre")
-        ecran.toucherTag("profil.deconnecter")
-        ecran.toucherTag("sortie.confirmer")
+        ecran.toucherTag(ReperesProfil.theme("sombre"))
+        ecran.toucherTag(ReperesProfil.DECONNECTER)
+        ecran.toucherTag(REPERE_CONFIRMER_SORTIE)
         ecran.attendreTexte("Connectez-vous à votre espace")
     }
 
     @Test
     fun laDemandeSeFaitAvecLeMotDePasseEtSeRetire() {
-        ecran.toucherTag("profil.suppression.demander")
+        ecran.toucherTag(ReperesProfil.SUPPRESSION_DEMANDER)
 
         // La feuille dit ce qui sera effacé (phrases servies) avant de demander quoi que ce soit.
         ecran.attendreTexte("Ancien résident")
-        ecran.onNodeWithTag("suppression.confirmer").assertIsNotEnabled()
+        ecran.onNodeWithTag(ReperesProfil.FEUILLE_SUPPRESSION_CONFIRMER).assertIsNotEnabled()
 
         // Un mot de passe refusé par le serveur : sa phrase, la feuille reste.
-        val motDePasse = ecran.onNodeWithTag("suppression.motDePasse")
+        val motDePasse = ecran.onNodeWithTag(ReperesProfil.FEUILLE_SUPPRESSION_MOT_DE_PASSE)
         motDePasse.performTextInput("refuse")
-        ecran.toucherTag("suppression.confirmer")
+        ecran.toucherTag(ReperesProfil.FEUILLE_SUPPRESSION_CONFIRMER)
         ecran.attendreTexte("Mot de passe incorrect.")
 
         // Le bon mot de passe : la demande part, la feuille se ferme, on peut la retirer.
         motDePasse.performTextClearance()
         motDePasse.performTextInput("secret")
-        ecran.toucherTag("suppression.confirmer")
+        ecran.toucherTag(ReperesProfil.FEUILLE_SUPPRESSION_CONFIRMER)
         ecran.attendreTexte("Un accusé de réception vous est adressé.")
-        ecran.amenerTag("profil.suppression.retirer")
-        assertTrue(ecran.onAllNodes(hasTestTag("profil.suppression.demander")).fetchSemanticsNodes().isEmpty())
+        ecran.amenerTag(ReperesProfil.SUPPRESSION_RETIRER)
+        assertTrue(ecran.onAllNodes(hasTestTag(ReperesProfil.SUPPRESSION_DEMANDER)).fetchSemanticsNodes().isEmpty())
         assertTrue("le mot de passe est parti, au serveur local seul", motsDePasseRecus.size == 2)
 
         // Retirée : le compte est conservé, le geste revient.
-        ecran.toucherTag("profil.suppression.retirer")
+        ecran.toucherTag(ReperesProfil.SUPPRESSION_RETIRER)
         ecran.attendreTexte("votre compte est conservé")
-        ecran.amenerTag("profil.suppression.demander")
+        ecran.amenerTag(ReperesProfil.SUPPRESSION_DEMANDER)
     }
 
     /** #47 : un nouveau mot de passe trop court se dit avant l'envoi, à la longueur du serveur. */
     @Test
     fun unMotDePasseTropCourtSeDitAvantLEnvoi() {
-        ecran.toucherTag("profil.motDePasse")
-        ecran.onNodeWithTag("profil.motDePasse.actuel").performTextInput("ancien")
-        ecran.onNodeWithTag("profil.motDePasse.nouveau").performTextInput("court")
+        ecran.toucherTag(ReperesProfil.MOT_DE_PASSE)
+        ecran.onNodeWithTag(ReperesProfil.MOT_DE_PASSE_ACTUEL).performTextInput("ancien")
+        ecran.onNodeWithTag(ReperesProfil.MOT_DE_PASSE_NOUVEAU).performTextInput("court")
         ecran.attendreTexte("caractères au minimum")
-        ecran.onNodeWithTag("profil.motDePasse.modifier").assertIsNotEnabled()
+        ecran.onNodeWithTag(ReperesProfil.MOT_DE_PASSE_MODIFIER).assertIsNotEnabled()
     }
 
     /** #47 : la saisie d'une affaire se choisit au Profil, part sur le compte, et la pastille suit. */
@@ -262,11 +261,11 @@ class ProfilInterfaceTest {
      */
     @Test
     fun leNomAfficheSuitLaSaisieDeLIdentite() {
-        ecran.toucherTag("profil.modifierIdentite")
+        ecran.toucherTag(ReperesProfil.MODIFIER_IDENTITE)
         ecran.waitUntil(DELAI_MS) { ecran.onAllNodes(hasTestTag(REPERE_NOM) and hasText("Camille EXEMPLE", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         assertTrue("le nom du compte ne se redemande pas", synchronized(nomsDemandes) { nomsDemandes.isEmpty() })
-        ecran.onNodeWithTag("profil.identite.prenom").performTextClearance()
-        ecran.onNodeWithTag("profil.identite.prenom").performTextInput("Dominique")
+        ecran.onNodeWithTag(ReperesProfil.IDENTITE_PRENOM).performTextClearance()
+        ecran.onNodeWithTag(ReperesProfil.IDENTITE_PRENOM).performTextInput("Dominique")
         ecran.waitUntil(DELAI_MS) { ecran.onAllNodes(hasTestTag(REPERE_NOM) and hasText("Dominique EXEMPLE", substring = true)).fetchSemanticsNodes().isNotEmpty() }
     }
 
@@ -276,15 +275,15 @@ class ProfilInterfaceTest {
      */
     @Test
     fun lIdentiteSEnregistreOuDitLeRefusDuServeur() {
-        ecran.toucherTag("profil.modifierIdentite")
-        val prenom = ecran.onNodeWithTag("profil.identite.prenom")
+        ecran.toucherTag(ReperesProfil.MODIFIER_IDENTITE)
+        val prenom = ecran.onNodeWithTag(ReperesProfil.IDENTITE_PRENOM)
         prenom.performTextClearance()
         prenom.performTextInput("Refusé")
-        ecran.toucherTag("profil.identite.enregistrer")
+        ecran.toucherTag(ReperesProfil.IDENTITE_ENREGISTRER)
         ecran.attendreTexte("Ce prénom n'est pas accepté.")
         prenom.performTextClearance()
         prenom.performTextInput("Dominique")
-        ecran.toucherTag("profil.identite.enregistrer")
+        ecran.toucherTag(ReperesProfil.IDENTITE_ENREGISTRER)
         ecran.attendreTexte("Profil mis à jour")
         assertTrue(synchronized(saisies) { saisies.any { "Dominique" in it } })
     }
@@ -292,16 +291,16 @@ class ProfilInterfaceTest {
     /** #324 : « Modifier le mot de passe » : le refus du serveur se dit, puis le changement réussi se confirme. */
     @Test
     fun leMotDePasseSeChangeOuDitLeRefusDuServeur() {
-        ecran.toucherTag("profil.motDePasse")
-        val actuel = ecran.onNodeWithTag("profil.motDePasse.actuel")
+        ecran.toucherTag(ReperesProfil.MOT_DE_PASSE)
+        val actuel = ecran.onNodeWithTag(ReperesProfil.MOT_DE_PASSE_ACTUEL)
         actuel.performTextInput("mauvais")
-        ecran.onNodeWithTag("profil.motDePasse.nouveau").performTextInput(NOUVEAU_MOT_DE_PASSE)
-        ecran.onNodeWithTag("profil.motDePasse.confirmation").performTextInput(NOUVEAU_MOT_DE_PASSE)
-        ecran.toucherTag("profil.motDePasse.modifier")
+        ecran.onNodeWithTag(ReperesProfil.MOT_DE_PASSE_NOUVEAU).performTextInput(NOUVEAU_MOT_DE_PASSE)
+        ecran.onNodeWithTag(ReperesProfil.MOT_DE_PASSE_CONFIRMATION).performTextInput(NOUVEAU_MOT_DE_PASSE)
+        ecran.toucherTag(ReperesProfil.MOT_DE_PASSE_MODIFIER)
         ecran.attendreTexte("Mot de passe actuel incorrect.")
         actuel.performTextClearance()
         actuel.performTextInput("ancien")
-        ecran.toucherTag("profil.motDePasse.modifier")
+        ecran.toucherTag(ReperesProfil.MOT_DE_PASSE_MODIFIER)
         ecran.attendreTexte("Mot de passe modifié")
     }
 
@@ -311,16 +310,16 @@ class ProfilInterfaceTest {
      */
     @Test
     fun laDemandeDeModificationPartOuDitLeRefusDuServeur() {
-        ecran.toucherTag("profil.demandeModification")
-        ecran.toucherTag("profil.demande.statut")
+        ecran.toucherTag(ReperesProfil.DEMANDE_MODIFICATION)
+        ecran.toucherTag(ReperesProfil.DEMANDE_STATUT)
         ecran.toucherTexte(Roles.statut("locataire").libelle)
-        val motif = ecran.onNodeWithTag("profil.demande.motif")
+        val motif = ecran.onNodeWithTag(ReperesProfil.DEMANDE_MOTIF)
         motif.performTextInput("refuse")
-        ecran.toucherTag("profil.demande.envoyer")
+        ecran.toucherTag(ReperesProfil.DEMANDE_ENVOYER)
         ecran.attendreTexte("Une demande est déjà en attente.")
         motif.performTextClearance()
         motif.performTextInput("Changement de bail")
-        ecran.toucherTag("profil.demande.envoyer")
+        ecran.toucherTag(ReperesProfil.DEMANDE_ENVOYER)
         ecran.attendreTexte("Demande envoyée au conseil syndical")
         ecran.onAllNodesWithText("Une demande est déjà en attente.").assertCountEquals(0)
     }
@@ -329,20 +328,20 @@ class ProfilInterfaceTest {
     @Test
     fun lExportSePrepareOuDitLeRefusDuServeur() {
         exportRefuse = true
-        ecran.toucherTag("profil.droits.exporter")
+        ecran.toucherTag(ReperesProfil.DROITS_EXPORTER)
         ecran.attendreTexte("L'export n'est pas disponible.")
         exportRefuse = false
-        ecran.toucherTag("profil.droits.exporter")
+        ecran.toucherTag(ReperesProfil.DROITS_EXPORTER)
         ecran.attendreTexte("Export prêt.")
-        ecran.amenerTag("profil.droits.partager")
+        ecran.amenerTag(ReperesProfil.DROITS_PARTAGER)
     }
 
     /** #177 : une déconnexion sans réponse du serveur se dit sur la connexion, sans empêcher d'en sortir. */
     @Test
     fun uneDeconnexionSansReponseLeDitSurLaConnexion() {
         logoutInjoignable = true
-        ecran.toucherTag("profil.deconnecter")
-        ecran.toucherTag("sortie.confirmer")
+        ecran.toucherTag(ReperesProfil.DECONNECTER)
+        ecran.toucherTag(REPERE_CONFIRMER_SORTIE)
         ecran.waitUntil(DELAI_MS) { ecran.onAllNodes(hasTestTag(REPERE_AVIS_SORTIE)).fetchSemanticsNodes().isNotEmpty() }
         ecran.attendreTexte("Le serveur n'a pas répondu")
     }
@@ -356,7 +355,7 @@ class ProfilInterfaceTest {
      */
     @Test
     fun lesTitresDesFeuillesSeLisentEnEntier() {
-        for ((ouvrir, titre) in listOf("profil.modifierIdentite" to "Informations personnelles", "profil.demandeModification" to "Demande de modification")) {
+        for ((ouvrir, titre) in listOf(ReperesProfil.MODIFIER_IDENTITE to "Informations personnelles", ReperesProfil.DEMANDE_MODIFICATION to "Demande de modification")) {
             ecran.toucherTag(ouvrir)
             ecran.waitForIdle()
             val enTete = hasText(titre) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)

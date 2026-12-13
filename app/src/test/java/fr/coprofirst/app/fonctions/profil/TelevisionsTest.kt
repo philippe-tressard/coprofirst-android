@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.profil
 
+import fr.coprofirst.app.commun.repondre
 import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.ErreurService
@@ -17,7 +18,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -41,15 +41,10 @@ class TelevisionsTest {
     @After
     fun arreter() = serveur.close()
 
-    private fun repondre(code: Int, corps: String = "") =
-        serveur.enqueue(MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps).build())
 
     @Test
     fun lesTVSeLisentSansLeurJeton() = runTest {
-        repondre(
-            200,
-            """[{"id": 4, "nom": "Salon", "cree_le": "2026-11-02T10:00:00Z", "vu_le": null, "expire_le": "2026-12-30T10:00:00Z"}]""",
-        )
+        serveur.repondre(200, """[{"id": 4, "nom": "Salon", "cree_le": "2026-11-02T10:00:00Z", "vu_le": null, "expire_le": "2026-12-30T10:00:00Z"}]""")
         val tv = service.televisions().single()
         assertEquals("GET /api/televisions", serveur.takeRequest().let { "${it.method} ${it.url.encodedPath}" })
         assertEquals(TelevisionDuCompte(4, "Salon", Instant.parse("2026-11-02T10:00:00Z"), null, Instant.parse("2026-12-30T10:00:00Z")), tv)
@@ -58,7 +53,7 @@ class TelevisionsTest {
 
     @Test
     fun lAppairageEnvoieLesLettresEtLeNom() = runTest {
-        repondre(201, """{"nom": "Salon"}""")
+        serveur.repondre(201, """{"nom": "Salon"}""")
         assertEquals("Salon", service.appairer(SaisieTelevision(" bcdf-ghjk ", "  Salon ")))
         val requete = serveur.takeRequest()
         assertEquals("POST /api/televisions", "${requete.method} ${requete.url.encodedPath}")
@@ -69,7 +64,7 @@ class TelevisionsTest {
 
     @Test
     fun unCodeInconnuRendLaPhraseDuServeur() = runTest {
-        repondre(422, """{"detail": "Code inconnu ou expiré — affichez un nouveau code sur la TV."}""")
+        serveur.repondre(422, """{"detail": "Code inconnu ou expiré — affichez un nouveau code sur la TV."}""")
         try {
             service.appairer(SaisieTelevision("BCDFGHJK", "Salon"))
             fail("un code inconnu passe")
@@ -80,7 +75,7 @@ class TelevisionsTest {
 
     @Test
     fun leRetraitViseSaTV() = runTest {
-        repondre(204)
+        serveur.repondre(204, "")
         service.retirer(4)
         assertEquals("DELETE /api/televisions/4", serveur.takeRequest().let { "${it.method} ${it.url.encodedPath}" })
     }

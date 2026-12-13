@@ -81,7 +81,7 @@ fun EcranAccueil(parcours: ActionsEntree) {
             BoutonContour(R.string.accueil_demo, onClick = parcours::entrerDemo)
             TextButton(
                 onClick = parcours::enSavoirPlus,
-                modifier = Modifier.fillMaxWidth().heightIn(min = Mise.cible).testTag("accueil.enSavoirPlus"),
+                modifier = Modifier.fillMaxWidth().heightIn(min = Mise.cible).testTag(REPERE_EN_SAVOIR_PLUS),
             ) {
                 Text(
                     stringResource(R.string.accueil_en_savoir_plus),
@@ -98,3 +98,6 @@ fun EcranAccueil(parcours: ActionsEntree) {
 private fun ApercuAccueil() {
     ThemeCoproFirst { EcranAccueil(ActionsEntree.Inertes) }
 }
+
+/** « En savoir plus » de l'accueil (#536). */
+const val REPERE_EN_SAVOIR_PLUS = "accueil.enSavoirPlus"

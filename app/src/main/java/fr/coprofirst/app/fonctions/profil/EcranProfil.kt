@@ -205,7 +205,7 @@ private fun SectionResidence(installation: Installation, compte: UserRead, deman
         compte.derniereConnexion?.let {
             LigneValeur(stringResource(R.string.profil_derniere_connexion), FormatsDuSite.dateHeure(it.toInstant()))
         }
-        LigneAction(stringResource(R.string.profil_demander_modification), "profil.demandeModification", onClick = demander)
+        LigneAction(stringResource(R.string.profil_demander_modification), ReperesProfil.DEMANDE_MODIFICATION, onClick = demander)
     }
 }
 
@@ -226,13 +226,53 @@ private fun SectionIdentite(compte: UserRead, modifier: () -> Unit) {
         compte.societe?.let { LigneValeur(stringResource(R.string.profil_societe), it) }
         compte.fonction?.let { LigneValeur(stringResource(R.string.profil_fonction), it) }
         val geste = gesteEnLigne()
-        LigneAction(stringResource(R.string.profil_modifier_informations), "profil.modifierIdentite", actif = geste.actif, modifier = geste.modifier, onClick = modifier)
+        LigneAction(stringResource(R.string.profil_modifier_informations), ReperesProfil.MODIFIER_IDENTITE, actif = geste.actif, modifier = geste.modifier, onClick = modifier)
     }
 }
 
 @Composable
 private fun SectionSecurite(modifier: () -> Unit) {
     Section(stringResource(R.string.profil_securite)) {
-        LigneAction(stringResource(R.string.profil_modifier_mot_de_passe), "profil.motDePasse", onClick = modifier)
+        LigneAction(stringResource(R.string.profil_modifier_mot_de_passe), ReperesProfil.MOT_DE_PASSE, onClick = modifier)
     }
+}
+
+/** Les repères du Profil — les identifiants d'accessibilité de l'iOS, lus par le code et les tests (#536). */
+object ReperesProfil {
+    const val DEMANDE_ENVOYER = "profil.demande.envoyer"
+    const val MOT_DE_PASSE_MODIFIER = "profil.motDePasse.modifier"
+    const val DROITS_REFUS = "profil.droits.refus"
+    const val SUPPRESSION_INCONNUE = "profil.suppression.inconnue"
+    const val DECONNECTER = "profil.deconnecter"
+    const val DEMANDE_BATIMENT = "profil.demande.batiment"
+    const val DEMANDE_MODIFICATION = "profil.demandeModification"
+    const val DEMANDE_MOTIF = "profil.demande.motif"
+    const val DEMANDE_STATUT = "profil.demande.statut"
+    const val DROITS_EFFACER = "profil.droits.effacer"
+    const val DROITS_EXPORTER = "profil.droits.exporter"
+    const val DROITS_PARTAGER = "profil.droits.partager"
+    const val DROITS_POLITIQUE = "profil.droits.politique"
+    const val IDENTITE_EMAIL = "profil.identite.email"
+    const val IDENTITE_ENREGISTRER = "profil.identite.enregistrer"
+    const val IDENTITE_FONCTION = "profil.identite.fonction"
+    const val IDENTITE_MOT_DE_PASSE = "profil.identite.motDePasse"
+    const val IDENTITE_NOM = "profil.identite.nom"
+    const val IDENTITE_PRENOM = "profil.identite.prenom"
+    const val IDENTITE_SOCIETE = "profil.identite.societe"
+    const val IDENTITE_TELEPHONE = "profil.identite.telephone"
+    const val IDENTITE_TITRE = "profil.identite.titre"
+    const val MASQUEES_OK = "masquees.ok"
+    const val MODIFIER_IDENTITE = "profil.modifierIdentite"
+    const val MOT_DE_PASSE = "profil.motDePasse"
+    const val MOT_DE_PASSE_ACTUEL = "profil.motDePasse.actuel"
+    const val MOT_DE_PASSE_CONFIRMATION = "profil.motDePasse.confirmation"
+    const val MOT_DE_PASSE_NOUVEAU = "profil.motDePasse.nouveau"
+    const val OUBLIER_TOUT = "profil.oublierTout"
+    const val FEUILLE_SUPPRESSION_CONFIRMER = "suppression.confirmer"
+    const val SUPPRESSION_DEMANDER = "profil.suppression.demander"
+    const val FEUILLE_SUPPRESSION_MOTIF = "suppression.motif"
+    const val FEUILLE_SUPPRESSION_MOT_DE_PASSE = "suppression.motDePasse"
+    const val SUPPRESSION_RETIRER = "profil.suppression.retirer"
+    const val THEME = "profil.theme"
+    fun theme(valeur: String) = "$THEME.$valeur"
 }

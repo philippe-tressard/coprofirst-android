@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.admin
 
+import fr.coprofirst.app.commun.repondre
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
@@ -10,7 +11,6 @@ import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -37,13 +37,10 @@ class ServiceAdminApiTest {
     @After
     fun arreter() = serveur.close()
 
-    private fun repondre(code: Int, corps: String) = serveur.enqueue(
-        MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps).build(),
-    )
 
     @Test
     fun laSanteDesTachesSeLitDuContrat() = runTest {
-        repondre(200, FixturesAdmin.SANTE)
+        serveur.repondre(200, FixturesAdmin.SANTE)
         val sante = service.santeTaches()
         assertEquals("GET /api/admin/maintenance/sante", serveur.takeRequest().let { "${it.method} ${it.url.encodedPath}" })
         assertEquals(3, sante.taches.size)
@@ -58,17 +55,17 @@ class ServiceAdminApiTest {
 
     @Test
     fun leDernierExportSeLitDuContrat() = runTest {
-        repondre(200, """{"archive": "export-2026-11-09.tar.gz", "cree_le": "2026-11-09T02:40:00Z", "octets": 48234496, "lignes": 152340, "fichiers": 318}""")
+        serveur.repondre(200, """{"archive": "export-2026-11-09.tar.gz", "cree_le": "2026-11-09T02:40:00Z", "octets": 48234496, "lignes": 152340, "fichiers": 318}""")
         val export = service.dernierExport()
         assertEquals("GET /api/admin/export-copropriete/dernier", serveur.takeRequest().let { "${it.method} ${it.url.encodedPath}" })
         assertEquals(DernierExport("export-2026-11-09.tar.gz", Instant.parse("2026-11-09T02:40:00Z"), 48234496, 152340, 318), export)
-        repondre(200, "{}")
+        serveur.repondre(200, "{}")
         assertEquals("aucun export : rien n'est servi", DernierExport(null, null, 0, 0, 0), service.dernierExport())
     }
 
     @Test
     fun leTableauDemandeSaVueEtSonFiltre() = runTest {
-        repondre(200, FixturesAdmin.tableau())
+        serveur.repondre(200, FixturesAdmin.tableau())
         val tableau = service.tableauTelemetrie(PorteeTelemetrie.Annee, sansGestionnaire = true)
         val requete = serveur.takeRequest()
         assertEquals("/api/telemetry/dashboard", requete.url.encodedPath)
@@ -80,7 +77,7 @@ class ServiceAdminApiTest {
         assertEquals("Camille EXEMPLE", tableau.utilisateurs.single().nom)
         assertEquals(TableauTelemetrie.FiltreGestionnaire(true, true, sansApplique = false, nonDistingueJusquAu = null), tableau.filtre)
 
-        repondre(200, FixturesAdmin.tableau())
+        serveur.repondre(200, FixturesAdmin.tableau())
         service.tableauTelemetrie(PorteeTelemetrie.Jour, sansGestionnaire = false)
         assertEquals("avec", serveur.takeRequest().url.queryParameter("gestionnaire"))
     }
@@ -88,7 +85,7 @@ class ServiceAdminApiTest {
     /** #127 : la répartition par accès (contrat ≥ 1.31.0), servie et lue telle quelle — rien ne se recalcule. */
     @Test
     fun laRepartitionParAccesSeLitTelleQuelle() = runTest {
-        repondre(200, FixturesAdmin.tableau(canaux = true))
+        serveur.repondre(200, FixturesAdmin.tableau(canaux = true))
         val tableau = service.tableauTelemetrie(PorteeTelemetrie.Jour, sansGestionnaire = false)
         assertEquals(
             listOf(
@@ -106,7 +103,7 @@ class ServiceAdminApiTest {
     /** Un serveur sans la répartition (contrat < 1.31.0) : aucun bloc, aucune colonne. */
     @Test
     fun sansRepartitionRienNeSAjoute() = runTest {
-        repondre(200, FixturesAdmin.tableau())
+        serveur.repondre(200, FixturesAdmin.tableau())
         val tableau = service.tableauTelemetrie(PorteeTelemetrie.Jour, sansGestionnaire = false)
         assertEquals(emptyList<TableauTelemetrie.PartCanal>(), tableau.canaux)
         assertFalse(tableau.plusieursCanauxParPage)
@@ -114,7 +111,7 @@ class ServiceAdminApiTest {
 
     @Test
     fun unRefusSortAvecSaPhrase() = runTest {
-        repondre(403, """{"detail": "Réservé à l'opérateur de la plateforme."}""")
+        serveur.repondre(403, """{"detail": "Réservé à l'opérateur de la plateforme."}""")
         try {
             service.santeTaches()
             fail("un refus est une erreur")

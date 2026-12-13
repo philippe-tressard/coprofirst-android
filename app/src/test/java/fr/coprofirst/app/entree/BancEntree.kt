@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.entree
 
+import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.session.Connexion
 import fr.coprofirst.app.session.Decouverte
 import fr.coprofirst.app.session.Installation
@@ -37,7 +38,7 @@ abstract class BancEntree {
     protected val serveur = MockWebServer().apply {
         dispatcher = object : QueueDispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse =
-                if (request.url.encodedPath == "/api/auth/me") json(compte?.let { 200 } ?: 404, compte ?: "{}") else super.dispatch(request)
+                if (request.url.encodedPath == "/api/auth/me") reponseJson(compte?.let { 200 } ?: 404, compte ?: "{}") else super.dispatch(request)
         }
     }
     protected val ordonnanceur = StandardTestDispatcher()
@@ -76,12 +77,9 @@ abstract class BancEntree {
         Dispatchers.resetMain()
     }
 
-    protected fun residence(nom: String) = serveur.enqueue(json(200, """{"site_nom": "$nom"}"""))
+    protected fun residence(nom: String) = serveur.enqueue(reponseJson(200, """{"site_nom": "$nom"}"""))
 
-    protected fun ok() = serveur.enqueue(json(200, "{}"))
-
-    private fun json(code: Int, corps: String) =
-        MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps).build()
+    protected fun ok() = serveur.enqueue(reponseJson(200, "{}"))
 
     /** Reconnaît la résidence et remplit les identifiants. */
     protected fun TestScope.pret(hote: String) {

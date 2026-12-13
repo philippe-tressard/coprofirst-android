@@ -116,6 +116,8 @@ subprojects {
             // Le geste et les attentes des tests d'interface, écrits une fois pour le téléphone et la
             // montre (#216) : `toucher` amène l'élément à l'écran avant de toucher.
             sourceSets.getByName("androidTest").kotlin.srcDir(rootProject.file("tests-interface-communs"))
+            // Les réponses du serveur simulé, écrites une fois (#532) : les tests JVM des deux apps les lisent.
+            sourceSets.getByName("test").kotlin.srcDir(rootProject.file("tests-reseau-communs"))
             buildFeatures { compose = true }
         }
         // Un PLANCHER, pas une dépendance : fragment n'entre que si une bibliothèque le tire

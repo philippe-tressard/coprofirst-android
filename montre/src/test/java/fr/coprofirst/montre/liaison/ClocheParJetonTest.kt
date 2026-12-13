@@ -3,10 +3,10 @@
 
 package fr.coprofirst.montre.liaison
 
+import fr.coprofirst.app.commun.repondre
 import fr.coprofirst.api.infrastructure.ApiClient
 import fr.coprofirst.api.routes.NotificationsApi
 import kotlinx.coroutines.test.runTest
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -22,13 +22,10 @@ class ClocheParJetonTest {
     @After
     fun arreter() = serveur.close()
 
-    private fun repondre(code: Int, corps: String) = serveur.enqueue(
-        MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps).build(),
-    )
 
     @Test
     fun laClocheSeLitAvecLeJetonEnPorteur() = runTest {
-        repondre(200, """[{"id": 5, "type": "ticket_update", "titre": "Votre affaire avance", "corps": "<p>x</p>",
+        serveur.repondre(200, """[{"id": 5, "type": "ticket_update", "titre": "Votre affaire avance", "corps": "<p>x</p>",
             "lien": "/tickets/12", "lue": false, "urgente": true, "cree_le": "2026-11-17T08:30:00Z"}]""")
         val alertes = cloche.lire()
         val requete = serveur.takeRequest()
@@ -44,8 +41,8 @@ class ClocheParJetonTest {
      */
     @Test
     fun leJetonNeFuitPasVersLesAutresRequetes() = runTest {
-        repondre(200, "[]")
-        repondre(200, "[]")
+        serveur.repondre(200, "[]")
+        serveur.repondre(200, "[]")
         cloche.lire()
         assertNull(ApiClient.accessToken)
         NotificationsApi(serveur.url("/api").toString()).getNotifications()
@@ -55,7 +52,7 @@ class ClocheParJetonTest {
 
     @Test
     fun unJetonRefuse_seDit() = runTest {
-        repondre(401, """{"detail": "Non authentifié"}""")
+        serveur.repondre(401, """{"detail": "Non authentifié"}""")
         try {
             cloche.lire()
             fail("401 attendu")

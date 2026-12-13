@@ -62,7 +62,7 @@ import java.time.Instant
 internal fun FeuillePersonnesMasquees(service: ServiceMasquages, fermer: () -> Unit) {
     val avis = remember { AvisDuGeste() }
     val envoi = rememberEnvoi()
-    FeuillePleine(stringResource(R.string.masquage_titre_liste), "masquees.ok", fermer, enCours = envoi.enCours) {
+    FeuillePleine(stringResource(R.string.masquage_titre_liste), ReperesProfil.MASQUEES_OK, fermer, enCours = envoi.enCours) {
         AvisEphemere(avis) {
             Chargement(
                 charger = { service.masques() },

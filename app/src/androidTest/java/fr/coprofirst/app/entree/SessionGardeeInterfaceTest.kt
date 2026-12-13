@@ -8,11 +8,11 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.commun.attendreTexte
+import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.session.ProtectionSession
 import fr.coprofirst.app.session.SessionsGardeesEnMemoire
-import mockwebserver3.MockResponse
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -75,8 +75,7 @@ class SessionGardeeInterfaceTest {
         ecran.entrerDansLaResidence("residence.exemple.test", "Les Glycines") {
             // POST /auth/login : le serveur pose le jeton de rafraîchissement, que « Activer » garde.
             serveur.serveur.enqueue(
-                MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
-                    .addHeader("Set-Cookie", "refresh_token=r1; Path=/; Secure; HttpOnly").body("{}").build(),
+                reponseJson(200, "{}", "Set-Cookie" to "refresh_token=r1; Path=/; Secure; HttpOnly"),
             )
             serveur.repondre(404) // GET /auth/me, lu à la connexion (#391)
             serveur.repondre(404) // GET /auth/me relu par la résidence : sans profil, la barre reste celle de tous

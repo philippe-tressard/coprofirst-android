@@ -39,7 +39,7 @@ internal fun Intercalaires(pages: List<PageDeNavigation>, ouverte: String?, choi
                     onClick = { choisir(page.id) },
                     icon = { Icon(PagesDePlus.icone(page), contentDescription = null) },
                     label = { Text(page.libelle, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    modifier = Modifier.testTag("carnet.${page.id}"),
+                    modifier = Modifier.testTag(ReperesNavigation.carnet(page.id)),
                 )
             }
         }

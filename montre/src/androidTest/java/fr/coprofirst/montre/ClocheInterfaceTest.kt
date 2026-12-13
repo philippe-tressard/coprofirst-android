@@ -52,10 +52,10 @@ class ClocheInterfaceTest {
     @Test
     fun laResidenceEnTeteEtLesUrgentesDevant() {
         montrer(reliee, listOf(alerte(1, "Ascenseur réparé"), alerte(2, "Fuite au sous-sol", urgente = true)))
-        ecran.attendreTag("montre.residence")
+        ecran.attendreTag(ReperesMontre.RESIDENCE)
         ecran.onNodeWithText("Les Tilleuls").assertIsDisplayed()
-        val urgente = ecran.amenerTag("montre.alerte.2").fetchSemanticsNode().boundsInRoot.top
-        val ordinaire = ecran.amenerTag("montre.alerte.1").fetchSemanticsNode().boundsInRoot.top
+        val urgente = ecran.amenerTag(ReperesMontre.alerte(2)).fetchSemanticsNode().boundsInRoot.top
+        val ordinaire = ecran.amenerTag(ReperesMontre.alerte(1)).fetchSemanticsNode().boundsInRoot.top
         assertTrue("l'urgente (servie après) passe devant", urgente < ordinaire)
         ecran.onNodeWithText("Urgent").assertIsDisplayed()
     }
@@ -63,57 +63,57 @@ class ClocheInterfaceTest {
     @Test
     fun dejaLuesRepliee_seDeplieAuToucher() {
         montrer(reliee, listOf(alerte(1, "Nouvelle"), alerte(2, "Ancienne", lue = true)))
-        ecran.attendreTag("montre.alerte.1")
-        ecran.onNodeWithTag("montre.alerte.2").assertDoesNotExist()
-        ecran.toucherTag("montre.dejaLues")
-        ecran.amenerTag("montre.alerte.2").assertIsDisplayed()
+        ecran.attendreTag(ReperesMontre.alerte(1))
+        ecran.onNodeWithTag(ReperesMontre.alerte(2)).assertDoesNotExist()
+        ecran.toucherTag(ReperesMontre.DEJA_LUES)
+        ecran.amenerTag(ReperesMontre.alerte(2)).assertIsDisplayed()
     }
 
     @Test
     fun aucuneAlerteNonLue() {
         montrer(reliee, listOf(alerte(1, "Ancienne", lue = true)))
-        ecran.attendreTag("montre.aucuneAlerte")
+        ecran.attendreTag(ReperesMontre.AUCUNE_ALERTE)
         ecran.onNodeWithText("Aucune alerte").assertIsDisplayed()
-        assertTrue(ecran.onAllNodesWithTag("montre.alerte.1").fetchSemanticsNodes().isEmpty())
+        assertTrue(ecran.onAllNodesWithTag(ReperesMontre.alerte(1)).fetchSemanticsNodes().isEmpty())
     }
 
     @Test
     fun leToucherOuvreLeDetail_sansRienMarquerCommeLu() {
         montrer(reliee, listOf(alerte(7, "Coupure d'eau jeudi")))
-        ecran.toucherTag("montre.alerte.7")
-        ecran.attendreTag("montre.detail.7")
+        ecran.toucherTag(ReperesMontre.alerte(7))
+        ecran.attendreTag(ReperesMontre.detail(7))
         ecran.onNodeWithText("Coupure d'eau jeudi").assertIsDisplayed()
     }
 
     @Test
     fun continuerSurLeTelephone_seulementQuandLAlerteViseUnePage() {
         montrer(reliee, listOf(alerte(7, "Votre affaire avance", lien = "/tickets/12"), alerte(8, "Bienvenue")))
-        ecran.toucherTag("montre.alerte.7")
-        ecran.attendreTag("montre.detail.7")
-        ecran.amenerTag("montre.continuer")
+        ecran.toucherTag(ReperesMontre.alerte(7))
+        ecran.attendreTag(ReperesMontre.detail(7))
+        ecran.amenerTag(ReperesMontre.CONTINUER)
         ecran.onNodeWithText("Continuer sur le téléphone").assertIsDisplayed()
     }
 
     @Test
     fun sansLien_pasDeContinuer() {
         montrer(reliee, listOf(alerte(8, "Bienvenue")))
-        ecran.toucherTag("montre.alerte.8")
-        ecran.attendreTag("montre.detail.8")
-        ecran.onNodeWithTag("montre.continuer").assertDoesNotExist()
+        ecran.toucherTag(ReperesMontre.alerte(8))
+        ecran.attendreTag(ReperesMontre.detail(8))
+        ecran.onNodeWithTag(ReperesMontre.CONTINUER).assertDoesNotExist()
     }
 
     @Test
     fun leDetailMontreLeCorpsEnEntier() {
         montrer(reliee, listOf(alerte(9, "Coupure d'eau", corps = "<p>L'eau sera coupée <strong>jeudi</strong> de 8 h à 12 h.</p>")))
-        ecran.toucherTag("montre.alerte.9")
-        ecran.amenerTag("montre.corps")
+        ecran.toucherTag(ReperesMontre.alerte(9))
+        ecran.amenerTag(ReperesMontre.CORPS)
         ecran.onNodeWithText("L'eau sera coupée jeudi de 8 h à 12 h.").assertIsDisplayed()
     }
 
     @Test
     fun chaqueLignePorteLIconeDeSonType() {
         montrer(reliee, listOf(alerte(4, "Nouveau sondage").copy(type = "sondage")))
-        ecran.attendreTag("montre.alerte.4")
-        ecran.amenerTag("montre.type.sondage", useUnmergedTree = true)
+        ecran.attendreTag(ReperesMontre.alerte(4))
+        ecran.amenerTag(ReperesMontre.type("sondage"), useUnmergedTree = true)
     }
 }
