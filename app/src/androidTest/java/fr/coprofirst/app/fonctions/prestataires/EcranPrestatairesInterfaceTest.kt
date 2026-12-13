@@ -23,6 +23,7 @@ import fr.coprofirst.app.commun.Apparence
 import fr.coprofirst.app.commun.GestesDeSortie
 import fr.coprofirst.app.commun.LangueDeLInterface
 import fr.coprofirst.app.commun.StockageApparence
+import fr.coprofirst.app.commun.attendreDescription
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexteOuDescription
@@ -42,6 +43,9 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * « Prestataires » (#19) à l'écran, comme l'iOS (`PrestatairesUITests`) : les trois onglets
@@ -53,11 +57,23 @@ class EcranPrestatairesInterfaceTest {
     @get:Rule
     val ecran = createComposeRule()
     private val simules = PrestatairesSimules()
+
+    /** Posée, elle retient chaque requête de la méthode [methodeRetenue] jusqu'à ce qu'on la libère (#488). */
+    @Volatile
+    private var retenue: CountDownLatch? = null
+
+    @Volatile
+    private var methodeRetenue = "GET"
+
+    /** Des réponses qui remplacent celles du simulateur (« GET /api/chemin » → code et corps), #488. */
+    private val remplacees = ConcurrentHashMap<String, Pair<Int, String>>()
     private val serveur = ServeurDeTest().apply {
         serveur.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
+                if (request.method == methodeRetenue) retenue?.await(DELAI_MS, TimeUnit.MILLISECONDS)
                 val chemin = request.url.encodedPath + (request.url.encodedQuery?.let { "?$it" } ?: "")
-                val (code, corps) = simules.repondre(request.method, chemin, request.body?.utf8().orEmpty())
+                val reponse = simules.repondre(request.method, chemin, request.body?.utf8().orEmpty())
+                val (code, corps) = remplacees["${request.method} $chemin"] ?: reponse
                 return MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps).build()
             }
         }
@@ -249,6 +265,65 @@ class EcranPrestatairesInterfaceTest {
         ecran.toucherTag(ReperesSaisieAvis.retirer(12))
         ecran.attendreTexte("La suppression est définitive")
         ecran.toucherTag(ReperesSaisieAvis.CONFIRMER_RETRAIT)
+        ecran.attendreTexte("Avis retiré.")
+        assertTrue(simules.recues.contains("DELETE /api/prestataires/notations/12"))
+    }
+
+    /**
+     * #488, l'ordre que la CI lente rend possible, forcé : les relectures qui suivent la correction
+     * (le récapitulatif, la liste) reviennent APRÈS l'ouverture de la confirmation du retrait — et
+     * changent l'écran (un avis de plus au compteur), qu'on attend : elles sont appliquées, pas
+     * seulement servies. La confirmation doit rester, et le retrait partir.
+     */
+    @Test
+    fun laConfirmationDuRetraitSurvitAuxRelectures() {
+        afficher(echelle = 2f)
+        ecran.toucherTag(ReperesPrestataires.prestataire(1))
+        ecran.toucherTag(ReperesAvis.avis(12))
+        ecran.toucherTag(ReperesSaisieAvis.modifier(12))
+        ecran.toucherTag(ReperesSaisieAvis.etat("neutre"))
+        val verrou = CountDownLatch(1).also { retenue = it }
+        try {
+            ecran.toucherTag(ReperesSaisieAvis.ENREGISTRER)
+            ecran.attendreTexte("Avis modifié")
+            ecran.toucherTag(ReperesSaisieAvis.retirer(12))
+            ecran.attendreTexte("La suppression est définitive")
+            val relue = FixturesPrestataires.PRESTATAIRES.replace("\"nb_notations\": 3", "\"nb_notations\": 4")
+            check(relue != FixturesPrestataires.PRESTATAIRES) { "la fixture ne porte plus « nb_notations »: 3 »" }
+            remplacees["GET /api/prestataires"] = 200 to relue
+        } finally {
+            retenue = null
+            verrou.countDown()
+        }
+        ecran.attendreDescription("4 avis")
+        ecran.attendreTexte("La suppression est définitive")
+        ecran.toucherTag(ReperesSaisieAvis.CONFIRMER_RETRAIT)
+        ecran.attendreTexte("Avis retiré.")
+        assertTrue(simules.recues.contains("DELETE /api/prestataires/notations/12"))
+    }
+
+    /**
+     * #488, la cause lue dans l'arbre du rouge de la CI (PR #502) : la confirmation fermée, le retrait
+     * ne se disait pas et l'avis restait ouvert. Le retrait partait dans le scope du DIALOGUE, annulé
+     * quand il quitte l'écran : un serveur plus lent qu'une image (la CI) et le retrait était perdu
+     * en silence. Forcé ici : la réponse du retrait revient APRÈS la fermeture de la confirmation.
+     */
+    @Test
+    fun leRetraitAboutitApresLaFermetureDeLaConfirmation() {
+        afficher()
+        ecran.toucherTag(ReperesPrestataires.prestataire(1))
+        ecran.toucherTag(ReperesAvis.avis(12))
+        ecran.toucherTag(ReperesSaisieAvis.retirer(12))
+        ecran.attendreTexte("La suppression est définitive")
+        methodeRetenue = "DELETE"
+        val verrou = CountDownLatch(1).also { retenue = it }
+        try {
+            ecran.toucherTag(ReperesSaisieAvis.CONFIRMER_RETRAIT)
+            ecran.attendreDisparitionTag(ReperesSaisieAvis.CONFIRMER_RETRAIT)
+        } finally {
+            retenue = null
+            verrou.countDown()
+        }
         ecran.attendreTexte("Avis retiré.")
         assertTrue(simules.recues.contains("DELETE /api/prestataires/notations/12"))
     }
