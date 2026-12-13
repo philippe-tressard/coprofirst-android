@@ -168,4 +168,5 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-andro
   un ticket, une PR jamais, #345) et chaque émulateur s'arrête en temps borné
   (`scripts/arreter_emulateur.py`, #315), après le juge des rapports de ses tests : aucun test joué
   ou une instrumentation tombée rend rouge, aucun rapport rend INCONNU — le code de Gradle ne fait
-  pas foi (#477) — `scripts/verifier_ci.py` refuse un job sans l'un ou l'autre.
+  pas foi (#477) — `scripts/verifier_ci.py` refuse un job sans l'un ou l'autre, et un cache de build ouvert : fermé
+  sur la mesure de #537 (`CACHE_FERME`).

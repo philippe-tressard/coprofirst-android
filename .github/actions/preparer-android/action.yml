@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
 #
 # La préparation commune des jobs Android de la CI, écrite UNE fois (#232) : Java,
-# Gradle et son cache, la plateforme de compileSdk — et, pour un job d'émulateur,
+# Gradle et le cache de ses dépendances (setup-gradle ; le cache de build reste fermé,
+# #537), la plateforme de compileSdk — et, pour un job d'émulateur,
 # l'accélération KVM et l'image système, restaurée du cache ou téléchargée avec un
 # réessai borné (scripts/installer-sdk.sh). Chaque job Gradle de ci.yml l'appelle ;
 # scripts/verifier_ci.py le tient.
