@@ -56,6 +56,8 @@ data class EtatResidence(
     val droits: DroitsOnglet = DroitsOnglet(),
     /** Le refus de la mesure d'audience (`opt_out_telemetrie`) ; `null` tant qu'il n'est pas lu. */
     val refusMesure: Boolean? = null,
+    /** L'identifiant du compte ici (`id` de GET /auth/me) : « votre compte » d'une fiche (#538) ; `null` tant qu'il n'est pas lu. */
+    val idDuCompte: Int? = null,
     /** Le statut et les rôles du compte ici (GET /auth/me), pour « Vous êtes ici » (#180) ; `null` tant qu'ils ne sont pas lus. */
     val roles: RolesConnus? = null,
     /** La saisie d'une affaire du compte (`saisie_affaire_effective`, #178) ; `null` tant qu'elle n'est pas lue. */
@@ -106,21 +108,23 @@ class ParcoursResidence(
      * Relit les droits du compte (GET /auth/me) — à l'ouverture, et depuis un écran après un
      * geste qui les change (un rôle qu'on se retire : `ContexteDeMenu.relireDroits`, #87),
      * comme `rafraichirProfil` de l'iOS. La barre et les onglets suivent aussitôt. Un échec
-     * garde les droits d'avant ; le serveur tranche de toute façon. Rend `false` sur un échec :
-     * la porte du mot de passe temporaire le dit (#371), les autres appelants l'ignorent.
+     * garde les droits d'avant ; le serveur tranche de toute façon. Rend le compte relu, `null`
+     * sur un échec : la porte du mot de passe temporaire le dit (#371), un écran qui relit à son
+     * ouverture (Mes lots, comme `AccesView` de l'iOS) lit ce compte-là, le sien étant d'avant
+     * la relecture (#538) ; les autres appelants l'ignorent.
      */
-    suspend fun relireDroits(): Boolean {
+    suspend fun relireDroits(): UserRead? {
         // Sans profil : les droits d'avant restent (ceux de tous, à l'ouverture).
-        val moi = compte.moiOuRien() ?: return false
+        val moi = compte.moiOuRien() ?: return null
         appliquer(moi)
-        return true
+        return moi
     }
 
     private fun appliquer(moi: UserRead) {
         val roles = RolesConnus(moi.statut.value, (moi.roles.orEmpty() + moi.role.value).distinct())
         _etat.update {
             it.copy(
-                droits = DroitsOnglet.depuis(moi), refusMesure = moi.optOutTelemetrie, roles = roles,
+                droits = DroitsOnglet.depuis(moi), idDuCompte = moi.id, refusMesure = moi.optOutTelemetrie, roles = roles,
                 saisieAffaire = moi.saisieAffaireEffective, logement = moi.libelleLogement?.takeIf { l -> l.isNotBlank() },
                 motDePasseAChanger = moi.motDePasseAChanger == true,
                 langueDuCompte = moi.langue?.takeIf { l -> l.isNotBlank() }, langueLue = true,

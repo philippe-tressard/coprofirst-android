@@ -13,11 +13,9 @@ import fr.coprofirst.api.modeles.CommandeAccesCreate
 import fr.coprofirst.api.modeles.DeclarerBadgeBody
 import fr.coprofirst.api.modeles.SignalerPerduBody
 import fr.coprofirst.api.routes.AccesApi
-import fr.coprofirst.api.routes.AuthApi
 import fr.coprofirst.api.routes.BailleurApi
 import fr.coprofirst.api.routes.LotsApi
 import fr.coprofirst.app.commun.acces.TypeAcces
-import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.session.SessionOuverte
 
 /**
@@ -27,9 +25,6 @@ import fr.coprofirst.app.session.SessionOuverte
  * seul juge, et un refus s'affiche avec sa phrase (`ErreurService.Refus`).
  */
 interface ServiceMonLot {
-    /** GET /auth/me : ce que le compte EST (son statut), relu à chaque chargement comme l'iOS. */
-    suspend fun droits(): DroitsMonLot
-
     /** GET /lots/mes-lots : les lots du COMPTE, et seulement eux (jamais ceux d'un voisin). */
     suspend fun mesLots(): List<LotDuCompte>
 
@@ -60,11 +55,6 @@ interface ServiceMonLot {
 
 /** « Mes lots & accès » par le client généré, à travers LA porte de la résidence. */
 class ServiceMonLotApi(private val session: SessionOuverte) : ServiceMonLot {
-    override suspend fun droits() = session.appeler { b, c ->
-        val moi = AuthApi(b, c).getAuthMe()
-        DroitsMonLot(moi.statut.value, DroitsOnglet.depuis(moi))
-    }
-
     override suspend fun mesLots() = session.appeler { b, c -> LotsApi(b, c).getLotsMesLots().map { it.lu() } }
 
     /**

@@ -3,8 +3,11 @@
 
 package fr.coprofirst.app.fonctions.monlot
 
+import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.navigation.DroitsOnglet
+import fr.coprofirst.app.navigation.ServiceCompteApi
+import fr.coprofirst.app.navigation.moiOuRien
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
@@ -40,13 +43,15 @@ class ServiceMonLotTest {
         }
         start()
     }
-    private val service = ServiceMonLotApi(
-        SessionOuverte(
-            Installation("https://residence.test", "Les Glycines"),
-            SessionsParHote(OkHttpClient()),
-            Dispatchers.Unconfined,
-        ) { _: AdresseInstallation -> serveur.url("/api").toString() },
-    )
+    private val session = SessionOuverte(
+        Installation("https://residence.test", "Les Glycines"),
+        SessionsParHote(OkHttpClient()),
+        Dispatchers.Unconfined,
+    ) { _: AdresseInstallation -> serveur.url("/api").toString() }
+    private val service = ServiceMonLotApi(session)
+
+    /** Le compte relu par la résidence (`ContexteDeMenu.relireDroits`, #538) : le service ne le relit plus. */
+    private val relire: suspend () -> UserRead? = { ServiceCompteApi(session).moiOuRien() }
 
     @After
     fun arreter() = serveur.close()
@@ -95,11 +100,12 @@ class ServiceMonLotTest {
 
     @Test
     fun lesDroitsSeLisentDansLeProfilServi() = runTest {
-        assertTrue(service.droits().conseil)
+        assertTrue(DonneesMonLot.lire(service, DroitsOnglet(), relire).droits.conseil)
         residence.moi = FixturesMonLot.moiBailleur
-        assertTrue(service.droits().bailleur)
+        assertTrue(DonneesMonLot.lire(service, DroitsOnglet(), relire).droits.bailleur)
         residence.moi = FixturesMonLot.moiLocataire
-        assertTrue(service.droits().locataire)
+        assertTrue(DonneesMonLot.lire(service, DroitsOnglet(), relire).droits.locataire)
+        assertEquals("le compte se relit à chaque chargement, par la résidence seule", 3, residence.recues.count { it == "GET /api/auth/me" })
     }
 
     /** « Pas de bail » est un 200 qui porte `null`, ou un 404 : ni l'un ni l'autre n'est une erreur. */
@@ -145,20 +151,20 @@ class ServiceMonLotTest {
     /** L'échec des lots ne bloque pas l'écran ; le bail et les baux suivent les droits. */
     @Test
     fun lesDonneesSuiventCeQueLeCompteEst() = runTest {
-        val conseil = DonneesMonLot.lire(service, DroitsOnglet())
+        val conseil = DonneesMonLot.lire(service, DroitsOnglet(), relire)
         assertEquals(3, conseil.baux.size)
         assertNull(conseil.bail)
         assertEquals(listOf("lots", "badges", "telecommandes", "location"), conseil.onglets.map { it.id })
         residence.moi = FixturesMonLot.moiLocataire
         residence.monBail = FixturesMonLot.MON_BAIL
-        val locataire = DonneesMonLot.lire(service, DroitsOnglet())
+        val locataire = DonneesMonLot.lire(service, DroitsOnglet(), relire)
         assertEquals(emptyList<Bail>(), locataire.baux)
         assertEquals(3, locataire.bail?.id)
         assertEquals(listOf("lots", "badges", "telecommandes"), locataire.onglets.map { it.id })
         assertEquals(1, DonneesAcces.lire(service, locataire.droits).recus.size)
         assertEquals(0, DonneesAcces.lire(service, conseil.droits).recus.size)
         serveur.close()
-        val horsLigne = DonneesMonLot.lire(service, DroitsOnglet(cs = true))
+        val horsLigne = DonneesMonLot.lire(service, DroitsOnglet(cs = true), relire)
         assertTrue(horsLigne.droits.conseil)
         assertEquals(ErreurService.Injoignable, horsLigne.erreurLots)
     }

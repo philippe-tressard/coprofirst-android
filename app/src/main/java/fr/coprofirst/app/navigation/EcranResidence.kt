@@ -108,7 +108,7 @@ fun EcranResidence(
         label = "porte",
     ) { temporaire ->
         if (temporaire) {
-            PorteMotDePasseTemporaire(session, sortie, parcours::relireDroits)
+            PorteMotDePasseTemporaire(session, sortie) { parcours.relireDroits() != null }
         } else {
             ResidenceOuverte(session, sortie, apparence, lien, lienSuivi, parcours, etat)
             parDessus()
@@ -209,6 +209,10 @@ private fun ResidenceOuverte(
         }
         aiguillage != Aiguillage.Aucun
     }
+    // Ce qu'un écran de menu reçoit : la page, sa barre, et le compte tel que la résidence l'a lu (#538).
+    fun contexteDe(page: PageDeNavigation, barreDeLEcran: BarreDuHaut) = ContexteDeMenu(
+        page, session, etat.droits, sortie, apparence, barreDeLEcran, ouvrir, parcours::relireDroits, etat.logement, etat.idDuCompte,
+    )
     // Le marque-page d'un pliable (#242) : rouvrir où l'on avait refermé ; un lien, posé après, l'emporte.
     val ici = MarquePage(onglet, pageDePlus, ficheNature, ficheId, jourDuCarnet.value, colonne.occupee && ficheId != null, pageDuCarnet.value)
     MarquePageDeLaResidence(residence, ici) { marque ->
@@ -303,13 +307,12 @@ private fun ResidenceOuverte(
                 },
             ) {
                 val id = ficheId
-                fun contexteDePage(page: PageDeNavigation) =
-                    ContexteDeMenu(page, session, etat.droits, sortie, apparence, barreDuHaut, ouvrir, parcours::relireDroits, etat.logement)
+                fun contexteDePage(page: PageDeNavigation) = contexteDe(page, barreDuHaut)
                 val contexteDeFiche: (BarreDuHaut) -> ContexteDeMenu? = { barreFiche ->
                     // La fiche reçoit une page à son titre : elle n'est pas une page de la barre.
                     titreFiche?.let {
                         val page = PageDeNavigation(ficheNature.orEmpty(), "", it, it, "")
-                        ContexteDeMenu(page, session, etat.droits, sortie, apparence, barreFiche, ouvrir, parcours::relireDroits, etat.logement)
+                        contexteDe(page, barreFiche)
                     }
                 }
                 // Une fiche hors colonne (téléphone, ou page sans liste) : la barre de la page est la sienne.
@@ -344,7 +347,7 @@ private fun ResidenceOuverte(
             if (clocheOuverte && notifications != null) {
                 FeuilleNotifications(
                     notifications,
-                    contexte = { barre -> ContexteDeMenu(notifications, session, etat.droits, sortie, apparence, barre, ouvrir, parcours::relireDroits, etat.logement) },
+                    contexte = { barre -> contexteDe(notifications, barre) },
                     fermer = { clocheOuverte = false },
                 )
             }

@@ -11,7 +11,7 @@ object ServiceAbsent : ServiceAdmin {
     override suspend fun dernierExport() = absent()
     override suspend fun tableauTelemetrie(portee: PorteeTelemetrie, sansGestionnaire: Boolean) = absent()
     override suspend fun utilisateurs() = absent()
-    override suspend fun lecteur() = absent()
+    override suspend fun instanceCommune() = absent()
     override suspend fun changerRole(id: Int, geste: GesteDeRole) = absent()
     override suspend fun bannirCommunaute(id: Int, interdit: Boolean) = absent()
     override suspend fun relancerRapprochement(id: Int) = absent()
