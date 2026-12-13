@@ -27,12 +27,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,10 +56,10 @@ import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.PhraseAvis
 import fr.coprofirst.app.commun.Roles
 import fr.coprofirst.app.commun.cliquable
+import fr.coprofirst.app.commun.rememberEnvoi
+import fr.coprofirst.app.commun.rememberEtatDeFeuille
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
-import fr.coprofirst.app.session.ErreurService
-import kotlinx.coroutines.launch
 
 /**
  * La fiche d'un compte, en feuille, comme l'iOS (`FicheUtilisateurAdmin`) : ce que le
@@ -71,36 +69,35 @@ import kotlinx.coroutines.launch
  * tels que le serveur les sert (`gestes_roles`).
  *
  * Un geste réussi ferme la fiche, et son annonce suit la fermeture ; refusé, la phrase du
- * serveur reste dans la fiche.
+ * serveur reste dans la fiche. Pendant un geste, la fiche ne se ferme pas (`rememberEtatDeFeuille`,
+ * #504) : fermée, elle l'aurait annulé sans rien dire.
+ *
+ * Divergence déclarée (définitive) : l'iOS laisse fermer la fiche et son `Task` finit seul ; ici
+ * la portée d'un composable meurt avec lui — la fiche attend donc la fin du geste, comme les
+ * feuilles d'envoi de l'app.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FicheUtilisateur(id: Int, etat: EtatUtilisateurs, contexte: ContexteOnglet, fermer: () -> Unit) {
-    val feuille = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val portee = rememberCoroutineScope()
-    var echec by remember(id) { mutableStateOf<ErreurService?>(null) }
+    val envoi = rememberEnvoi()
+    val feuille = rememberEtatDeFeuille(envoi.enCours)
     val compte = etat.compte(id)
 
     /** Un geste : son annonce après la fermeture, ou la phrase du serveur ici. */
     fun geste(faire: suspend () -> PhraseAvis) {
-        portee.launch {
-            try {
-                val annonce = faire()
-                contexte.avis.direApresFermeture(annonce)
-                fermer()
-            } catch (e: ErreurService) {
-                echec = e
-            }
+        envoi.lancer {
+            contexte.avis.direApresFermeture(faire())
+            fermer()
         }
     }
 
-    ModalBottomSheet(onDismissRequest = fermer, sheetState = feuille, containerColor = LocalCouleurs.current.bg) {
+    ModalBottomSheet(onDismissRequest = { if (!envoi.enCours) fermer() }, sheetState = feuille, containerColor = LocalCouleurs.current.bg) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Mise.marge).padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            EnTete(compte?.nomAffiche, fermer)
-            echec?.let { MessageErreur(it) }
+            EnTete(compte?.nomAffiche, !envoi.enCours, fermer)
+            envoi.erreur?.let { MessageErreur(it) }
             if (compte == null) {
                 EtatVide(stringResource(R.string.admin_utilisateurs_aucun_resultat))
                 return@Column
@@ -117,7 +114,7 @@ fun FicheUtilisateur(id: Int, etat: EtatUtilisateurs, contexte: ContexteOnglet, 
 }
 
 @Composable
-private fun EnTete(nom: String?, fermer: () -> Unit) {
+private fun EnTete(nom: String?, fermable: Boolean, fermer: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             nom.orEmpty(),
@@ -125,7 +122,7 @@ private fun EnTete(nom: String?, fermer: () -> Unit) {
             color = LocalCouleurs.current.text,
             modifier = Modifier.weight(1f),
         )
-        TextButton(onClick = fermer, modifier = Modifier.testTag(ReperesAdmin.FICHE_FERMER)) {
+        TextButton(onClick = fermer, modifier = Modifier.testTag(ReperesAdmin.FICHE_FERMER), enabled = fermable) {
             Text(stringResource(R.string.admin_fiche_fermer), color = LocalCouleurs.current.primary)
         }
     }

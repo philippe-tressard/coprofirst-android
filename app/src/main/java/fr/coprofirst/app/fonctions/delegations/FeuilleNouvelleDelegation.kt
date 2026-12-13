@@ -23,12 +23,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,6 +51,7 @@ import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.rememberEnvoi
+import fr.coprofirst.app.commun.rememberEtatDeFeuille
 import fr.coprofirst.app.session.ErreurService
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -76,7 +75,7 @@ internal fun FeuilleNouvelleDelegation(service: ServiceDelegations, fermer: () -
     var residents by remember { mutableStateOf<List<ResidentDelegable>>(emptyList()) }
     var residentsEnErreur by remember { mutableStateOf(false) }
     val envoi = rememberEnvoi()
-    val etat = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { it != SheetValue.Hidden || !envoi.enCours })
+    val etat = rememberEtatDeFeuille(envoi.enCours)
     val portee = rememberCoroutineScope()
     val couleurs = LocalCouleurs.current
     val partir: () -> Unit = { portee.launch { etat.hide() }.invokeOnCompletion { fermer() } }

@@ -3,12 +3,17 @@
 
 package fr.coprofirst.app.commun
 
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import fr.coprofirst.app.session.ErreurService
 import kotlinx.coroutines.CoroutineScope
@@ -93,6 +98,21 @@ private class ClesDeGeste<K : Any> : GestesParElement<K> {
             enCours = null
         }
     }
+}
+
+/**
+ * L'état d'une feuille qui envoie (#504) : tant que son geste tourne, ni le glissé, ni le toucher
+ * hors d'elle ne la ferment (et son `onDismissRequest` attend aussi, `if (!envoi.enCours)`).
+ * Fermée, elle emporterait sa portée, et le geste avec elle, sans rien dire — ni la réponse, ni
+ * l'annonce, ni l'échec. Comme l'iOS (`interactiveDismissDisabled(envoi)`) ; « Annuler » de
+ * `BoutonsFeuille` se grise de même. `retenue` : la fermer se confirme ailleurs (une saisie entamée).
+ * L'état lu à chaque geste, jamais figé : la feuille n'est pas recréée quand il change.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun rememberEtatDeFeuille(enCours: Boolean, retenue: Boolean = false): SheetState {
+    val bloquee by rememberUpdatedState(enCours || retenue)
+    return rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { it != SheetValue.Hidden || !bloquee })
 }
 
 /** L'envoi d'un écran, lié à sa composition : il s'annule quand l'écran se quitte. */

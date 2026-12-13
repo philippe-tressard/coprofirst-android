@@ -46,7 +46,8 @@ fun BoutonsFeuille(
             enCours = envoi,
             onClick = envoyer,
         )
-        TextButton(onClick = annuler, modifier = Modifier.fillMaxWidth()) {
+        // Grisé pendant l'envoi : la feuille fermée l'annulerait sans rien dire (#504).
+        TextButton(onClick = annuler, modifier = Modifier.fillMaxWidth(), enabled = !envoi) {
             Text(stringResource(R.string.annuler))
         }
     }

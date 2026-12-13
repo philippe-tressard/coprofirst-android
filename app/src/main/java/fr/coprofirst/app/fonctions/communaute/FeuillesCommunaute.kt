@@ -27,7 +27,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +44,7 @@ import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.BoutonsFeuille
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.rememberEnvoi
+import fr.coprofirst.app.commun.rememberEtatDeFeuille
 
 /**
  * Une feuille de saisie de la Communauté (`PiedFormulaire` de l'iOS) : le titre, l'erreur
@@ -62,8 +62,8 @@ fun FeuilleSaisie(
     envoyer: suspend () -> String,
     champs: @Composable ColumnScope.() -> Unit,
 ) {
-    val etat = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val envoi = rememberEnvoi()
+    val etat = rememberEtatDeFeuille(envoi.enCours)
     val quitter = {
         avis.feuilleFermee()
         fermer()
@@ -77,7 +77,7 @@ fun FeuilleSaisie(
             Text(stringResource(titre), style = Typo.titre(), color = LocalCouleurs.current.text)
             envoi.erreur?.let { MessageErreur(it) }
             champs()
-            BoutonsFeuille(envoi.enCours, ReperesCommunaute.ENREGISTRER, annuler = { if (!envoi.enCours) quitter() }, actif = complete) {
+            BoutonsFeuille(envoi.enCours, ReperesCommunaute.ENREGISTRER, annuler = quitter, actif = complete) {
                 envoi.lancer(effacer = true) {
                     avis.direApresFermeture(envoyer())
                     etat.hide()

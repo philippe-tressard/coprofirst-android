@@ -14,6 +14,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -50,6 +51,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.Instant
 import java.time.temporal.ChronoUnit
+import kotlinx.coroutines.CompletableDeferred
 
 /** « Mes affaires », comme les tests d'interface de l'iOS (`AffairesUITests`). */
 @RunWith(AndroidJUnit4::class)
@@ -319,6 +321,31 @@ class AffairesInterfaceTest {
         el(ReperesFeuilles.REPONDRE_ENVOYER).toucher()
         ecran.attendreTexte("Réponse envoyée", useUnmergedTree = true)
         assertEquals(listOf(1 to "Merci !"), service.reponses)
+    }
+
+    /**
+     * #504 : « Annuler » touché pendant l'envoi fermait la feuille, et l'envoi s'annulait avec sa
+     * portée — ni la réponse rendue, ni « Réponse envoyée ». La feuille attend la fin de l'envoi.
+     */
+    @Test
+    fun laFeuilleAttendLaFinDeSonEnvoi() {
+        val service = ouvrirFiche(1)
+        ecran.attendreTag(repereGeste(GesteAffaire.Repondre), useUnmergedTree = true)
+        el(repereGeste(GesteAffaire.Repondre)).toucher()
+        ecran.attendreTag(ReperesFeuilles.REPONDRE_TEXTE, useUnmergedTree = true)
+        el(ReperesFeuilles.REPONDRE_TEXTE).performTextInput("Merci !")
+        val reponse = CompletableDeferred<Unit>().also { service.retenue = it }
+        try {
+            el(ReperesFeuilles.REPONDRE_ENVOYER).toucher()
+            ecran.waitUntil(DELAI_MS) { service.reponses.isNotEmpty() }
+            ecran.onNode(hasText("Annuler") and hasClickAction()).toucher()
+            // La fermeture va à son terme (animation comprise) AVANT que la réponse revienne.
+            ecran.waitForIdle()
+        } finally {
+            reponse.complete(Unit)
+        }
+        ecran.attendreTexte("Réponse envoyée", useUnmergedTree = true)
+        ecran.attendreDisparitionTag(ReperesFeuilles.REPONDRE_TEXTE, useUnmergedTree = true)
     }
 
     /** « ⋯ » d'une entrée : la corriger (l'affaire n'a pas suivi : l'alerte propose l'état servi), puis la supprimer. */

@@ -12,6 +12,7 @@ import fr.coprofirst.app.commun.perimetres.Perimetre
 import fr.coprofirst.app.session.ErreurService
 import java.time.Instant
 import java.time.temporal.ChronoUnit
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 
 /**
@@ -94,8 +95,13 @@ internal class AffairesSimulees : ServiceAffaires {
         creees += saisie
         return affaires.first().copy(id = 9, numero = "A-0009", titre = saisie.titre.trim(), urgente = false, colonne = null, suiviKanban = false)
     }
+    /** Posée, la réponse du serveur à `repondre` attend qu'on la rende (#504). */
+    @Volatile
+    var retenue: CompletableDeferred<Unit>? = null
+
     override suspend fun repondre(id: Int, texte: String) {
         reponses += id to texte
+        retenue?.await()
     }
     override suspend fun ajouterSuite(id: Int, suite: SaisieSuite) {
         suites += id to suite

@@ -30,7 +30,6 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,6 +52,7 @@ import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.rememberEnvoi
+import fr.coprofirst.app.commun.rememberEtatDeFeuille
 import java.time.Instant
 
 /**
@@ -70,9 +70,9 @@ internal fun FeuilleAnnuaire(
     complete: Boolean = true,
     champs: @Composable ColumnScope.() -> Unit,
 ) {
-    val etat = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val envoi = rememberEnvoi()
-    ModalBottomSheet(onDismissRequest = fermer, sheetState = etat) {
+    val etat = rememberEtatDeFeuille(envoi.enCours)
+    ModalBottomSheet(onDismissRequest = { if (!envoi.enCours) fermer() }, sheetState = etat) {
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Mise.marge).padding(bottom = 16.dp)
                 .navigationBarsPadding().testTag(repere),
