@@ -4,6 +4,7 @@
 package fr.coprofirst.app.entree
 
 import fr.coprofirst.api.routes.ConfigApi
+import fr.coprofirst.app.commun.repondre
 import fr.coprofirst.app.session.AbonneSession
 import fr.coprofirst.app.session.AbonnesSession
 import fr.coprofirst.app.session.CoffreEnMemoire
@@ -26,7 +27,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -90,19 +90,14 @@ class ParcoursSessionRefuseeTest {
         ) { PreuveHote.Declaree }.also { it.deverrouillage = Deverrouillage { chiffre, _ -> chiffre } }
     }
 
-    private fun repondre(code: Int, vararg entetes: Pair<String, String>) {
-        val r = MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body("{}")
-        entetes.forEach { (n, v) -> r.addHeader(n, v) }
-        serveur.enqueue(r.build())
-    }
 
     private fun test(corps: suspend TestScope.() -> Unit) = runTest(ordonnanceur) { corps() }
 
     /** La dernière résidence rouverte par la biométrie : l'espace, sa session en ligne. */
     private suspend fun TestScope.ouvrir(): ParcoursEntree {
         val parcours = lancer()
-        repondre(200, "Set-Cookie" to "refresh_token=r2; Path=/; HttpOnly")
-        repondre(200) // GET /config, relu à la reprise (#451) : sans nom, la résidence connue reste
+        serveur.repondre(200, "{}", "Set-Cookie" to "refresh_token=r2; Path=/; HttpOnly")
+        serveur.repondre(200) // GET /config, relu à la reprise (#451) : sans nom, la résidence connue reste
         parcours.ouvrirSessionGardee()
         advanceUntilIdle()
         assertEquals(EcranEntree.Espace, parcours.etat.value.ecran)
@@ -116,8 +111,8 @@ class ParcoursSessionRefuseeTest {
     @Test
     fun unRenouvellementRefuseRameneALaConnexionPreRemplie() = test {
         val parcours = ouvrir()
-        repondre(401) // la lecture
-        repondre(401) // POST /auth/refresh, refusé à son tour
+        serveur.repondre(401) // la lecture
+        serveur.repondre(401) // POST /auth/refresh, refusé à son tour
         assertEquals(ErreurService.SessionExpiree, parcours.lire())
         advanceUntilIdle()
         val etat = parcours.etat.value
@@ -137,7 +132,7 @@ class ParcoursSessionRefuseeTest {
         val parcours = ouvrir()
         val premier = parcours.sessionOuverte()!!
         val second = parcours.sessionOuverte()!!
-        repeat(4) { repondre(401) }
+        repeat(4) { serveur.repondre(401) }
         runCatching { premier.appeler { b, c -> ConfigApi(b, c).getConfig() } }
         runCatching { second.appeler { b, c -> ConfigApi(b, c).getConfig() } }
         advanceUntilIdle()
@@ -149,9 +144,9 @@ class ParcoursSessionRefuseeTest {
     @Test
     fun unRefusAuRejeuApresUnRenouvellementAccepteRameneAussi() = test {
         val parcours = ouvrir()
-        repondre(401)
-        repondre(200, "Set-Cookie" to "refresh_token=r3; Path=/; HttpOnly")
-        repondre(401) // la lecture rejouée, refusée encore
+        serveur.repondre(401)
+        serveur.repondre(200, "{}", "Set-Cookie" to "refresh_token=r3; Path=/; HttpOnly")
+        serveur.repondre(401) // la lecture rejouée, refusée encore
         assertEquals(ErreurService.SessionExpiree, parcours.lire())
         advanceUntilIdle()
         assertEquals(EcranEntree.Connexion, parcours.etat.value.ecran)
@@ -161,7 +156,7 @@ class ParcoursSessionRefuseeTest {
     @Test
     fun unRefusQuiNEstPasUn401LaisseLaResidenceOuverte() = test {
         val parcours = ouvrir()
-        repondre(403)
+        serveur.repondre(403)
         parcours.lire()
         advanceUntilIdle()
         assertEquals(EcranEntree.Espace, parcours.etat.value.ecran)
@@ -173,7 +168,7 @@ class ParcoursSessionRefuseeTest {
     @Test
     fun unRenouvellementSansReseauLaisseLaResidenceOuverte() = test {
         val parcours = ouvrir()
-        repondre(401)
+        serveur.repondre(401)
         serveur.close() // le renouvellement ne joint plus personne
         assertEquals(ErreurService.Injoignable, parcours.lire())
         advanceUntilIdle()
@@ -187,8 +182,8 @@ class ParcoursSessionRefuseeTest {
     fun lesAbonnesSuiventLOuvertureEtLeRefus() = test {
         val parcours = ouvrir()
         assertEquals(listOf("ouverte https://connue.exemple.test"), prevenus)
-        repondre(401)
-        repondre(401)
+        serveur.repondre(401)
+        serveur.repondre(401)
         parcours.lire()
         advanceUntilIdle()
         assertEquals(listOf("ouverte https://connue.exemple.test", "fermée https://connue.exemple.test après 4"), prevenus) // la reprise, sa relecture (#451), la lecture, le refresh
@@ -199,7 +194,7 @@ class ParcoursSessionRefuseeTest {
     fun lesAbonnesSontPrevenusAvantLaDeconnexion() = test {
         val parcours = ouvrir()
         val avant = serveur.requestCount
-        repondre(200) // POST /auth/logout
+        serveur.repondre(200) // POST /auth/logout
         parcours.deconnecter()
         advanceUntilIdle()
         assertEquals("fermée https://connue.exemple.test après $avant", prevenus.last())

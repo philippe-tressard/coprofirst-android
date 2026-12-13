@@ -22,6 +22,7 @@ import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.lignesDuTexteEntier
+import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.commun.toucherDescription
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
@@ -79,31 +80,31 @@ class ProfilInterfaceTest {
         override fun dispatch(request: RecordedRequest): MockResponse {
             val chemin = request.url.encodedPath
             return when {
-                chemin.endsWith("/config") -> json(200, """{"site_nom": "Les Glycines"}""")
-                chemin.endsWith("/auth/logout") && logoutInjoignable -> json(503, "{}")
-                chemin.endsWith("/auth/login") || chemin.endsWith("/auth/logout") -> json(200, "{}")
+                chemin.endsWith("/config") -> reponseJson(200, """{"site_nom": "Les Glycines"}""")
+                chemin.endsWith("/auth/logout") && logoutInjoignable -> reponseJson(503, "{}")
+                chemin.endsWith("/auth/login") || chemin.endsWith("/auth/logout") -> reponseJson(200, "{}")
                 chemin.endsWith("/auth/me") -> {
                     val corps = request.body?.utf8().orEmpty()
                     if (request.method == "PATCH") synchronized(saisies) { saisies += corps }
                     // #324 : un prénom que le serveur refuse, pour la phrase du refus.
-                    if ("Refusé" in corps) json(400, REFUS_IDENTITE) else json(200, FixturesProfil.MOI)
+                    if ("Refusé" in corps) reponseJson(400, REFUS_IDENTITE) else reponseJson(200, FixturesProfil.MOI)
                 }
                 chemin.endsWith("/auth/change-password") -> if ("\"mauvais\"" in request.body?.utf8().orEmpty()) {
-                    json(400, REFUS_MOT_DE_PASSE)
+                    reponseJson(400, REFUS_MOT_DE_PASSE)
                 } else {
                     MockResponse.Builder().code(204).build()
                 }
                 chemin.endsWith("/auth/me/demande-modification") ->
-                    if ("refuse" in request.body?.utf8().orEmpty()) json(400, REFUS_DEMANDE) else json(201, DEMANDE_MODIFICATION)
-                chemin.endsWith("/auth/me/telemetrie") -> if (exportRefuse) json(400, REFUS_EXPORT) else json(200, """{"pages": []}""")
+                    if ("refuse" in request.body?.utf8().orEmpty()) reponseJson(400, REFUS_DEMANDE) else reponseJson(201, DEMANDE_MODIFICATION)
+                chemin.endsWith("/auth/me/telemetrie") -> if (exportRefuse) reponseJson(400, REFUS_EXPORT) else reponseJson(200, """{"pages": []}""")
                 chemin.endsWith("/auth/demande-suppression") -> suppression(request)
                 chemin.endsWith("/noms/affiche") -> {
                     synchronized(nomsDemandes) { nomsDemandes += 1 }
                     val saisi = Json.parseToJsonElement(request.body?.utf8().orEmpty()).jsonObject
                     val nom = listOf(saisi.texte("prenom"), saisi.texte("nom").uppercase()).filter { it.isNotEmpty() }.joinToString(" ")
-                    json(200, """{"nom_affiche": "$nom"}""")
+                    reponseJson(200, """{"nom_affiche": "$nom"}""")
                 }
-                else -> json(404, """{"detail": "Introuvable."}""")
+                else -> reponseJson(404, """{"detail": "Introuvable."}""")
             }
         }
     }
@@ -113,21 +114,18 @@ class ProfilInterfaceTest {
             val corps = request.body?.utf8().orEmpty()
             synchronized(motsDePasseRecus) { motsDePasseRecus += corps }
             if ("\"refuse\"" in corps) {
-                json(400, FixturesProfil.MOT_DE_PASSE_INCORRECT)
+                reponseJson(400, FixturesProfil.MOT_DE_PASSE_INCORRECT)
             } else {
                 demandeOuverte = true
-                json(201, FixturesProfil.DEMANDE)
+                reponseJson(201, FixturesProfil.DEMANDE)
             }
         }
         "DELETE" -> {
             demandeOuverte = false
             MockResponse.Builder().code(204).build()
         }
-        else -> json(200, if (demandeOuverte) FixturesProfil.ETAT_AVEC_DEMANDE else FixturesProfil.ETAT_SANS_DEMANDE)
+        else -> reponseJson(200, if (demandeOuverte) FixturesProfil.ETAT_AVEC_DEMANDE else FixturesProfil.ETAT_SANS_DEMANDE)
     }
-
-    private fun json(code: Int, corps: String) =
-        MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps).build()
 
     @Before
     fun ouvrirLeProfil() {

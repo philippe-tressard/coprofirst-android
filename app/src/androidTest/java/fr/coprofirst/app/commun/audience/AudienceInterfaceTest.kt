@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.commun.attendreTexte
+import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.entree.NavigationEntree
@@ -57,21 +58,18 @@ class AudienceInterfaceTest {
         override fun dispatch(request: RecordedRequest): MockResponse {
             val chemin = request.url.encodedPath
             return when {
-                chemin.endsWith("/config") -> json(200, """{"site_nom": "Les Glycines", "version_contrat": "$VERSION_CONTRAT_PLANCHER"}""")
-                chemin.endsWith("/auth/login") -> json(200, "{}")
+                chemin.endsWith("/config") -> reponseJson(200, """{"site_nom": "Les Glycines", "version_contrat": "$VERSION_CONTRAT_PLANCHER"}""")
+                chemin.endsWith("/auth/login") -> reponseJson(200, "{}")
                 chemin.endsWith("/auth/me") ->
-                    json(200, FixturesProfil.MOI.replace("\"opt_out_telemetrie\": false", "\"opt_out_telemetrie\": $refus"))
+                    reponseJson(200, FixturesProfil.MOI.replace("\"opt_out_telemetrie\": false", "\"opt_out_telemetrie\": $refus"))
                 chemin.endsWith("/telemetry/collect") -> {
                     lots += request.body?.utf8().orEmpty()
                     MockResponse.Builder().code(204).build()
                 }
-                else -> json(404, """{"detail": "Introuvable."}""")
+                else -> reponseJson(404, """{"detail": "Introuvable."}""")
             }
         }
     }
-
-    private fun json(code: Int, corps: String) =
-        MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps).build()
 
     /** Ouvre la résidence, la première page de la barre, puis le Profil ; et passe en arrière-plan. */
     private fun deuxPagesPuisArrierePlan(refus: Boolean) {

@@ -19,6 +19,7 @@ import fr.coprofirst.app.commun.REPERE_LOGO_MARQUE
 import fr.coprofirst.app.commun.REPERE_LOGO_SERVI
 import fr.coprofirst.app.commun.attendre
 import fr.coprofirst.app.commun.attendreTexte
+import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.entree.NavigationEntree
@@ -57,17 +58,15 @@ class ResidencesInterfaceTest {
         override fun dispatch(request: RecordedRequest): MockResponse {
             val chemin = request.url.encodedPath
             return when {
-                chemin.endsWith("/config") -> json("""{"site_nom": "Les Glycines", "site_logo": "/uploads/logo.png"}""")
-                chemin.endsWith("/auth/logout") -> json("{}").also { synchronized(sorties) { sorties += chemin } }
-                chemin.endsWith("/auth/login") -> json("{}")
-                chemin.endsWith("/auth/me") -> json(FixturesProfil.MOI)
-                chemin.endsWith("/flux") -> json(ServeurDeTest.FIL_VIDE)
-                else -> MockResponse.Builder().code(404).addHeader("Content-Type", "application/json").body("""{"detail": "Introuvable."}""").build()
+                chemin.endsWith("/config") -> reponseJson(200, """{"site_nom": "Les Glycines", "site_logo": "/uploads/logo.png"}""")
+                chemin.endsWith("/auth/logout") -> reponseJson(200, "{}").also { synchronized(sorties) { sorties += chemin } }
+                chemin.endsWith("/auth/login") -> reponseJson(200, "{}")
+                chemin.endsWith("/auth/me") -> reponseJson(200, FixturesProfil.MOI)
+                chemin.endsWith("/flux") -> reponseJson(200, ServeurDeTest.FIL_VIDE)
+                else -> reponseJson(404, """{"detail": "Introuvable."}""")
             }
         }
     }
-
-    private fun json(corps: String) = MockResponse.Builder().code(200).addHeader("Content-Type", "application/json").body(corps).build()
 
     @Before
     fun ouvrir() {

@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.entree
 
+import fr.coprofirst.app.commun.repondre
 import fr.coprofirst.api.routes.FluxApi
 import fr.coprofirst.app.session.ChiffrementAesGcm
 import fr.coprofirst.app.session.CoffreEnMemoire
@@ -26,7 +27,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -95,8 +95,6 @@ class ParcoursHorsLigneTest {
         ) { PreuveHote.Declaree }.also { it.deverrouillage = Deverrouillage { chiffre, _ -> chiffre } }
     }
 
-    private fun repondre(code: Int) =
-        serveur.enqueue(MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body("{}").build())
 
     private fun test(corps: suspend TestScope.() -> Unit) = runTest(ordonnanceur) { corps() }
 
@@ -131,7 +129,7 @@ class ParcoursHorsLigneTest {
         parcours.ouvrirSessionGardee()
         advanceUntilIdle()
         base = serveur.url("/api").toString()
-        repondre(200) // POST /auth/refresh
+        serveur.repondre(200) // POST /auth/refresh
         parcours.reprendreEnLigne()
         advanceUntilIdle()
         assertNull(parcours.etat.value.consultation)
@@ -146,7 +144,7 @@ class ParcoursHorsLigneTest {
         parcours.ouvrirSessionGardee()
         advanceUntilIdle()
         base = serveur.url("/api").toString()
-        repondre(401)
+        serveur.repondre(401)
         parcours.reprendreEnLigne()
         advanceUntilIdle()
         val etat = parcours.etat.value

@@ -3,11 +3,11 @@
 
 package fr.coprofirst.app.session
 
+import fr.coprofirst.app.commun.repondre
 import fr.coprofirst.api.routes.ConfigApi
 import fr.coprofirst.api.routes.FluxApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -48,9 +48,6 @@ class LecturesGardeesTest {
     @After
     fun arreter() = serveur.close()
 
-    private fun repondre(code: Int, corps: String = "{}") = serveur.enqueue(
-        MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps).build(),
-    )
 
     private suspend fun fil() = session.appeler { b, c -> FluxApi(b, c).getFlux() }
 
@@ -101,9 +98,9 @@ class LecturesGardeesTest {
     @Test
     fun enLigneUneLectureDeLaListeBlancheSeGardeEtPasLesAutres() = runTest {
         gardees.garder(hote, "r1")
-        repondre(200, FIL)
+        serveur.repondre(200, FIL)
         fil()
-        repondre(200, """{"site_nom": "Les Glycines"}""")
+        serveur.repondre(200, """{"site_nom": "Les Glycines"}""")
         session.appeler { b, c -> ConfigApi(b, c).getConfig() }
         assertNotNull(lectures.lire("/api/flux", hote))
         assertNull(lectures.lire("/api/config", hote))
@@ -112,7 +109,7 @@ class LecturesGardeesTest {
     @Test
     fun enConsultationLaLectureGardeeEstServieEtRienNePart() = runTest {
         gardees.garder(hote, "r1")
-        repondre(200, FIL)
+        serveur.repondre(200, FIL)
         fil()
         assertTrue(lectures.consulter(hote) is LectureDisponible.Gardee)
         val avant = serveur.requestCount
@@ -126,9 +123,9 @@ class LecturesGardeesTest {
     @Test
     fun unElementQueLeCompteNePeutPlusOuvrirSeRetire() = runTest {
         gardees.garder(hote, "r1")
-        repondre(200, FIL)
+        serveur.repondre(200, FIL)
         fil()
-        repondre(404, "{}")
+        serveur.repondre(404, "{}")
         runCatching { fil() }
         assertNull(lectures.lire("/api/flux", hote))
     }
@@ -136,10 +133,10 @@ class LecturesGardeesTest {
     @Test
     fun uneSessionRefuseeEfaceToutCeQuiEstGarde() = runTest {
         gardees.garder(hote, "r1")
-        repondre(200, FIL)
+        serveur.repondre(200, FIL)
         fil()
-        repondre(401)
-        repondre(401) // POST /auth/refresh refusé
+        serveur.repondre(401)
+        serveur.repondre(401) // POST /auth/refresh refusé
         runCatching { fil() }
         assertEquals(LectureDisponible.Aucune, lectures.consulter(hote))
     }

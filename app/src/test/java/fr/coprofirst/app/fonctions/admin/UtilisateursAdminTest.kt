@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.admin
 
+import fr.coprofirst.app.commun.repondre
 import fr.coprofirst.app.commun.PhraseAvis
 import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.session.AdresseInstallation
@@ -17,7 +18,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -169,9 +169,6 @@ class ServiceUtilisateursApiTest {
     @After
     fun arreter() = serveur.close()
 
-    private fun repondre(code: Int, corps: String) = serveur.enqueue(
-        MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps).build(),
-    )
 
     /**
      * Le corps d'une requête, champ → valeur, un champ `null` et un champ absent confondus
@@ -189,7 +186,7 @@ class ServiceUtilisateursApiTest {
 
     @Test
     fun laListeSeLitAvecSesGestesServis() = runTest {
-        repondre(200, "[${FixturesUtilisateurs.CAMILLE}]")
+        serveur.repondre(200, "[${FixturesUtilisateurs.CAMILLE}]")
         val camille = service.utilisateurs().single()
         assertEquals("GET /api/admin/utilisateurs", requete())
         assertEquals("Camille EXEMPLE", camille.nomAffiche)
@@ -205,55 +202,52 @@ class ServiceUtilisateursApiTest {
 
     @Test
     fun chaqueGestePartParSaRoute() = runTest {
-        repondre(200, FixturesUtilisateurs.USER)
+        serveur.repondre(200, FixturesUtilisateurs.USER)
         service.changerRole(11, GesteDeRole("conseil_syndical", GesteRole.Ajouter))
         assertEquals("""POST /api/admin/utilisateurs/11/ajouter-role {"role":"conseil_syndical"}""", requete())
-        repondre(200, FixturesUtilisateurs.USER)
+        serveur.repondre(200, FixturesUtilisateurs.USER)
         service.changerRole(11, GesteDeRole("admin", GesteRole.Retirer))
         assertEquals("""POST /api/admin/utilisateurs/11/retirer-role {"role":"admin"}""", requete())
-        repondre(200, FixturesUtilisateurs.USER)
+        serveur.repondre(200, FixturesUtilisateurs.USER)
         val ban = service.bannirCommunaute(11, interdit = true)
         assertEquals("""PATCH /api/admin/utilisateurs/11/ban-communaute {"interdit":true}""", requete())
         assertTrue(ban.banni)
-        repondre(200, """{"ok": true, "auto_match": {"lots": 0}, "annonce": {"ton": "warning", "texte": "Aucun lot trouvé."}}""")
+        serveur.repondre(200, """{"ok": true, "auto_match": {"lots": 0}, "annonce": {"ton": "warning", "texte": "Aucun lot trouvé."}}""")
         assertEquals(PhraseAvis("Aucun lot trouvé.", TonAvis.Avertissement), service.relancerRapprochement(11))
         assertEquals("POST /api/admin/utilisateurs/11/auto-match", requete())
-        repondre(204, "")
+        serveur.repondre(204, "")
         service.supprimerUtilisateur(11)
         assertEquals("DELETE /api/admin/utilisateurs/11", requete())
     }
 
     @Test
     fun lesDemandesDeProfilSeTraitentParLeurRoute() = runTest {
-        repondre(
-            200,
-            """[{"id": 41, "utilisateur_id": 31, "statut_demande": "en_attente", "statut_souhaite": "copropriétaire_bailleur",
+        serveur.repondre(200, """[{"id": 41, "utilisateur_id": 31, "statut_demande": "en_attente", "statut_souhaite": "copropriétaire_bailleur",
                "motif": "Je mets mon appartement en location.", "cree_le": "2026-11-05T09:30:00Z",
                "utilisateur_nom": "Sacha EXEMPLE", "utilisateur_email": "sacha@exemple.test",
-               "statut_actuel": "copropriétaire_résident", "batiment_actuel": "Bâtiment A"}]""",
-        )
+               "statut_actuel": "copropriétaire_résident", "batiment_actuel": "Bâtiment A"}]""")
         val demande = service.demandesProfil().single()
         assertEquals("GET /api/admin/demandes-profil", requete())
         assertEquals("copropriétaire_bailleur", demande.statutSouhaite)
         assertEquals("Bâtiment A", demande.batimentActuel)
 
-        repondre(200, """{"statut": "approuvee", "annonce": {"ton": "success", "texte": "Demande approuvée."}}""")
+        serveur.repondre(200, """{"statut": "approuvee", "annonce": {"ton": "success", "texte": "Demande approuvée."}}""")
         assertEquals(PhraseAvis("Demande approuvée.", TonAvis.Succes), service.traiterDemandeProfil(41, approuver = true, motif = "ignoré"))
         assertEquals(mapOf("action" to "approuver", "motif_refus" to null), corps("POST /api/admin/demandes-profil/41/traiter"))
-        repondre(200, """{"statut": "rejetee", "annonce": {"ton": "success", "texte": "Demande rejetée."}}""")
+        serveur.repondre(200, """{"statut": "rejetee", "annonce": {"ton": "success", "texte": "Demande rejetée."}}""")
         service.traiterDemandeProfil(41, approuver = false, motif = "  Bail non fourni ")
         assertEquals(mapOf("action" to "rejeter", "motif_refus" to "Bail non fourni"), corps("POST /api/admin/demandes-profil/41/traiter"))
-        repondre(200, """{"statut": "rejetee", "annonce": {"ton": "success", "texte": "Demande rejetée."}}""")
+        serveur.repondre(200, """{"statut": "rejetee", "annonce": {"ton": "success", "texte": "Demande rejetée."}}""")
         service.traiterDemandeProfil(41, approuver = false, motif = " ")
         assertEquals("un motif vide ne s'envoie pas", mapOf("action" to "rejeter", "motif_refus" to null), corps("POST /api/admin/demandes-profil/41/traiter"))
     }
 
     @Test
     fun lInstanceCommuneSeLitSeuleDansLaConfiguration() = runTest {
-        repondre(200, """{"operateur_par_exploitant": "1", "site_nom": "Les Glycines"}""")
+        serveur.repondre(200, """{"operateur_par_exploitant": "1", "site_nom": "Les Glycines"}""")
         assertTrue(service.instanceCommune())
         assertEquals("le compte ne se relit pas ici : la résidence l'a lu (#538)", "GET /api/config", requete())
-        repondre(500, "{}")
+        serveur.repondre(500, "{}")
         assertFalse("illisible, l'instance n'est pas commune", service.instanceCommune())
     }
 

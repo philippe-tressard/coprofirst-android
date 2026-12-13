@@ -5,6 +5,7 @@ package fr.coprofirst.app.commun.detail.sondage
 
 import fr.coprofirst.app.commun.CibleSignalement
 import fr.coprofirst.app.commun.ServiceSignalementsApi
+import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
@@ -45,7 +46,7 @@ class ServiceSondageApiTest {
                 val cle = "${request.method} ${request.url.encodedPath}"
                 recues += "$cle ${request.body?.utf8().orEmpty()}".trim()
                 val (code, corps) = routes[cle] ?: (404 to """{"detail": "Not Found"}""")
-                return MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps).build()
+                return reponseJson(code, corps)
             }
         }
         start()
