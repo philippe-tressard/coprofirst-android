@@ -25,7 +25,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -47,6 +46,7 @@ import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.cliquable
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.session.ErreurService
 
@@ -79,7 +79,7 @@ internal fun RecapitulatifAvis(prestataire: Prestataire, service: ServicePrestat
     var corrige by remember(prestataire.id) { mutableStateOf<AvisPrestataire?>(null) }
     var aRetirer by remember(prestataire.id) { mutableStateOf<AvisPrestataire?>(null) }
     // Le retrait vit ici, pas dans sa confirmation qui se ferme avant la réponse (#488).
-    val portee = rememberCoroutineScope()
+    val retrait = rememberEnvoi()
     // Le récapitulatif se relit après un geste, la liste aussi (`gestes.apres`).
     val apres = GestesAvis(gestes.conseil, gestes.avis) {
         lecture++
@@ -101,7 +101,7 @@ internal fun RecapitulatifAvis(prestataire: Prestataire, service: ServicePrestat
         }
     }
     aRetirer?.let { avis ->
-        ConfirmationRetrait(avis, service, apres, portee, fermer = { aRetirer = null }) { avisOuvert = null }
+        ConfirmationRetrait(avis, service, apres, retrait, fermer = { aRetirer = null }) { avisOuvert = null }
     }
     if (exercices.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

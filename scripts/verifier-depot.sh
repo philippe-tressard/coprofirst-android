@@ -212,6 +212,15 @@ autotest_motif "geste par élément recopié dans un écran" "$GESTE_CLE_MAIN" '
 interdire "$GESTE_CLE_MAIN" "geste par élément recopié — passer par GestesParElement (commun/Envoi.kt)" \
   '^app/src/main/java/fr/coprofirst/app/commun/(Envoi|pieces/Ouverture)\.kt$'
 
+# Une feuille qui envoie ne se ferme pas pendant son envoi (#504) : fermée, elle emportait sa
+# portée et l'envoi avec, sans rien dire. Son état s'écrit une fois, `rememberEtatDeFeuille`
+# (commun/Envoi.kt). Les feuilles sans envoi en sont dispensées, nommément : une feuille qui se
+# met à envoyer quitte cette liste.
+ETAT_FEUILLE_MAIN='rememberModalBottomSheetState\('
+autotest_motif "état de feuille écrit à la main" "$ETAT_FEUILLE_MAIN" '    val etat = rememberModalBottomSheetState(skipPartiallyExpanded = true)' '    val etat = rememberEtatDeFeuille(envoi.enCours)'
+interdire "$ETAT_FEUILLE_MAIN" "état de feuille écrit à la main — passer par rememberEtatDeFeuille (commun/Envoi.kt, #504)" \
+  '^app/src/main/java/fr/coprofirst/app/(commun/(Envoi|FeuillePleine)|entree/(FeuilleConfirmationHote|FeuilleGardeSession)|fonctions/(fil/FeuilleResume|residence/FeuilleResidence))\.kt$'
+
 # Tirer pour actualiser s'écrit une fois, `Actualisable` (commun/Actualisable.kt), qui offre
 # aussi Ctrl+R au clavier d'une tablette (⌘R de l'iOS, #69) : un `PullToRefreshBox` nu en
 # priverait son écran — le `.refreshable` nu que refuse l'iOS.

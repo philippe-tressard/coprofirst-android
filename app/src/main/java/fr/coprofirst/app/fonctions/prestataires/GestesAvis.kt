@@ -37,12 +37,10 @@ import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.GRANDE_ECHELLE
 import fr.coprofirst.app.commun.TonAvis
+import fr.coprofirst.app.commun.Envoi
 import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.phrase
 import fr.coprofirst.app.commun.texte.Separateur
-import fr.coprofirst.app.session.ErreurService
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 
 /**
  * « ⭐ Noter » (`GesteNoter.svelte`), sur la fiche d'un prestataire et sur la carte d'un
@@ -97,16 +95,17 @@ internal fun GestesDeLAvis(avis: AvisPrestataire, retirable: Boolean, modifier: 
  * Retirer un avis (`NotationsPrestataire.supprimer`) : définitif, donc confirmé avec les
  * mots du site ; la moyenne se recalcule au serveur. `retire` suit un retrait réussi.
  *
- * Le retrait part dans [portee], celle de l'APPELANT, qui reste à l'écran : la confirmation se
+ * Le retrait part par [envoi], celui de l'APPELANT, qui reste à l'écran : la confirmation se
  * ferme au toucher, et un scope pris ici serait annulé avec elle — le retrait perdu en silence
- * dès que le serveur répond après la fermeture (#488, rouge de la CI lu dans son arbre).
+ * dès que le serveur répond après la fermeture (#488, rouge de la CI lu dans son arbre). Un
+ * envoi à la fois : deux touchers avant que la confirmation parte n'en lancent qu'un (#504).
  */
 @Composable
 internal fun ConfirmationRetrait(
     avis: AvisPrestataire,
     service: ServicePrestataires,
     gestes: GestesAvis,
-    portee: CoroutineScope,
+    envoi: Envoi,
     fermer: () -> Unit,
     retire: () -> Unit,
 ) {
@@ -124,15 +123,11 @@ internal fun ConfirmationRetrait(
             TextButton(
                 onClick = {
                     fermer()
-                    portee.launch {
-                        try {
-                            service.retirer(avis.id)
-                            gestes.avis.dire(dit)
-                            retire()
-                            gestes.apres()
-                        } catch (e: ErreurService) {
-                            gestes.avis.dire(e.phrase(ressources), TonAvis.Erreur)
-                        }
+                    envoi.lancer(echec = { gestes.avis.dire(it.phrase(ressources), TonAvis.Erreur) }) {
+                        service.retirer(avis.id)
+                        gestes.avis.dire(dit)
+                        retire()
+                        gestes.apres()
                     }
                 },
                 modifier = Modifier.testTag(ReperesSaisieAvis.CONFIRMER_RETRAIT),
