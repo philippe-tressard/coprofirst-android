@@ -22,7 +22,7 @@ object ContenuVitrine {
      * Où la vitrine se lit dans chaque langue de l'interface (#475) : le site publie un
      * `contenu.json` par langue, de même forme, que `scripts/importer-vitrine.sh` recopie. Le
      * français, la langue par défaut, garde l'adresse, la copie et le cache d'avant.
-     * Divergence déclarée (d'étape) : l'iOS ne lit pas encore que la vitrine française (coprofirst-ios#592).
+     * Divergence déclarée (d'étape) : pour l'heure, l'iOS ne lit que la vitrine française (coprofirst-ios#592).
      */
     val sources: Map<String, SourceVitrine> = mapOf(
         LangueDeLInterface.FRANCAIS to SourceVitrine(
