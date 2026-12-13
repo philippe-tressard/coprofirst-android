@@ -92,4 +92,15 @@ object FixturesEspaceCS {
            "cree_le": "2026-05-09T09:00:00"}
         ]
     """
+
+    /** Le premier identifiant des badges d'un grand parc (#539) : `vigik-1000` et suivants. */
+    const val PREMIER_DU_GRAND_PARC = 1000
+
+    /** GET /acces/admin/vigiks d'un grand parc : `n` badges actifs, un porteur chacun, au rang de leur ordre (#539). */
+    fun grandParc(n: Int): String = (0 until n).joinToString(",", "[", "]") { i ->
+        val id = PREMIER_DU_GRAND_PARC + i
+        """{"id": $id, "code": "G$id", "porteur_id": $id, "porteur_nom": "Alix Exemple", "porteur_rang": $i,
+           "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "", "statut": "actif",
+           "chez_locataire": false, "cree_le": "2026-02-10T09:00:00"}"""
+    }
 }

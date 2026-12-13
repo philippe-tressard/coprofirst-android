@@ -3,13 +3,13 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Home
@@ -41,7 +41,7 @@ import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.ChampRecherche
-import fr.coprofirst.app.commun.Chargement
+import fr.coprofirst.app.commun.EtatChargement
 import fr.coprofirst.app.commun.EtatVide
 import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.Pastille
@@ -50,6 +50,11 @@ import fr.coprofirst.app.commun.acces.LibellesAcces
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
+import fr.coprofirst.app.commun.onglets.ListeDOnglet
+import fr.coprofirst.app.commun.onglets.blocDOnglet
+import fr.coprofirst.app.commun.onglets.chargementDOnglet
+import fr.coprofirst.app.commun.onglets.lignesDOnglet
+import fr.coprofirst.app.commun.rememberChargement
 
 /**
  * « Badges & télécommandes » (onglet `badges`, `BadgesCopropriete.svelte`), comme l'iOS
@@ -63,37 +68,48 @@ import fr.coprofirst.app.commun.onglets.ContexteOnglet
 @Composable
 fun OngletBadges(contexte: ContexteOnglet) {
     val service = remember(contexte.session) { ServiceBadgesApi(contexte.session) }
-    OngletBadges(service, contexte.actualisation)
-}
-
-@Composable
-fun OngletBadges(service: ServiceBadges, actualisation: Int) {
-    Chargement(charger = { service.parc() }, cle = actualisation, squelette = { SqueletteParc() }) { parc, _ ->
-        if (parc.isEmpty()) {
-            EtatVide(
-                stringResource(R.string.espacecs_badges_vide_titre),
-                icone = Icons.Outlined.VpnKeyOff,
-                explication = stringResource(R.string.espacecs_badges_vide_message),
-            )
-        } else {
-            Parc(parc)
+    val chargeur = rememberChargement({ service.parc() }, contexte.actualisation)
+    var recherche by rememberSaveable { mutableStateOf("") }
+    var type by rememberSaveable { mutableStateOf<TypeAcces?>(null) }
+    val charge = (chargeur.etat as? EtatChargement.Pret)?.valeur
+    val filtres = remember(charge, type, recherche) { charge.orEmpty().filtrer(type, recherche) }
+    // Le parc croît avec la résidence (deux accès par lot occupé) : une liste paresseuse (#539).
+    ListeDOnglet(contexte, espacement = Mise.ecart) {
+        chargementDOnglet(chargeur, squelette = { SqueletteParc() }) { parc ->
+            if (parc.isEmpty()) {
+                blocDOnglet("vide") {
+                    EtatVide(
+                        stringResource(R.string.espacecs_badges_vide_titre),
+                        icone = Icons.Outlined.VpnKeyOff,
+                        explication = stringResource(R.string.espacecs_badges_vide_message),
+                    )
+                }
+            } else {
+                parc(parc, filtres, recherche, { recherche = it }, type) { type = it }
+            }
         }
     }
 }
 
-@Composable
-private fun Parc(parc: List<AccesDuParc>) {
-    val c = LocalCouleurs.current
-    var recherche by rememberSaveable { mutableStateOf("") }
-    var type by rememberSaveable { mutableStateOf<TypeAcces?>(null) }
-    val filtres = remember(parc, type, recherche) { parc.filtrer(type, recherche) }
-    Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
-        ChampRecherche(recherche, { recherche = it }, stringResource(R.string.espacecs_badges_recherche), ReperesEspaceCS.BADGES_RECHERCHE)
-        FiltreTypes(type) { type = it }
-        if (filtres.isEmpty()) {
-            Text(stringResource(R.string.espacecs_badges_aucun_resultat), style = MaterialTheme.typography.bodyMedium, color = c.textMuted)
+private fun LazyListScope.parc(
+    parc: List<AccesDuParc>,
+    filtres: List<AccesDuParc>,
+    recherche: String,
+    chercher: (String) -> Unit,
+    type: TypeAcces?,
+    choisirType: (TypeAcces?) -> Unit,
+) {
+    blocDOnglet("recherche") {
+        ChampRecherche(recherche, chercher, stringResource(R.string.espacecs_badges_recherche), ReperesEspaceCS.BADGES_RECHERCHE)
+    }
+    blocDOnglet("types") { FiltreTypes(type, choisirType) }
+    if (filtres.isEmpty()) {
+        blocDOnglet("aucun") {
+            Text(stringResource(R.string.espacecs_badges_aucun_resultat), style = MaterialTheme.typography.bodyMedium, color = LocalCouleurs.current.textMuted)
         }
-        filtres.forEach { CarteAccesDuParc(it) }
+    }
+    lignesDOnglet(filtres, { it.id }) { CarteAccesDuParc(it) }
+    blocDOnglet("compte") {
         val n = filtres.size
         Text(
             if (n == parc.size) {
@@ -102,7 +118,7 @@ private fun Parc(parc: List<AccesDuParc>) {
                 pluralStringResource(R.plurals.espacecs_badges_compte_sur, n, FormatsDuSite.nombre(n), FormatsDuSite.nombre(parc.size))
             },
             style = MaterialTheme.typography.bodySmall,
-            color = c.textMuted,
+            color = LocalCouleurs.current.textMuted,
             modifier = Modifier.testTag(ReperesEspaceCS.BADGES_COMPTE),
         )
     }

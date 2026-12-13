@@ -20,9 +20,10 @@ import java.net.URI
 
 /**
  * Ce qu'un onglet d'une page à onglets reçoit du cadre (`CadreAOnglets`), comme
- * `ContexteOnglet` de l'iOS. L'onglet rend son CONTENU (une `Column`, jamais une liste
- * paresseuse : le cadre porte le défilement, la barre d'onglets et le descriptif) et peut
- * poser ses actions dans la barre du haut (`ActionsDeBarre(contexte.barre) { … }`).
+ * `ContexteOnglet` de l'iOS. L'onglet rend son CONTENU (une `Column` : le cadre porte le
+ * défilement, la barre d'onglets et le descriptif) et peut poser ses actions dans la barre du
+ * haut (`ActionsDeBarre(contexte.barre) { … }`). Un onglet inscrit `enListe` rend sa liste
+ * paresseuse (`ListeDOnglet`, #539), ouverte par `entete`.
  */
 data class ContexteOnglet(
     /** La page du menu (titre, route…). */
@@ -44,6 +45,8 @@ data class ContexteOnglet(
     val relireDroits: suspend () -> UserRead? = { null },
     /** L'identifiant du compte, celui du menu (`ContexteDeMenu.idDuCompte`, #538). */
     val idDuCompte: Int? = null,
+    /** La barre d'onglets et le descriptif, pour l'onglet inscrit `enListe`, qui les pose en tête de sa liste (#539). */
+    val entete: (@Composable () -> Unit)? = null,
 )
 
 /**
@@ -58,6 +61,9 @@ data class ContexteOnglet(
  * Les descriptifs et les adresses des onglets sont ceux du site (`OngletsDuSite`, générés).
  * `descriptifs` ne sert qu'aux onglets RESTÉS au site (« Sur le site ») : l'onglet affiché
  * lit le sien par `DescriptifsRelus.affiche`, relu (#418).
+ *
+ * `enListe` : les onglets dont la liste croît avec la résidence, qui portent leur propre liste
+ * paresseuse (`ListeDOnglet`, #539) ; le cadre ne les fait pas défiler.
  */
 class PageAOnglets(
     val id: String,
@@ -66,6 +72,7 @@ class PageAOnglets(
     val renvoieAuSite: Boolean = false,
     val descriptifs: Map<String, String> = OngletsDuSite.descriptifs[id].orEmpty(),
     val routes: Map<String, String> = OngletsDuSite.routes[id].orEmpty(),
+    val enListe: Set<String> = emptySet(),
 )
 
 /**

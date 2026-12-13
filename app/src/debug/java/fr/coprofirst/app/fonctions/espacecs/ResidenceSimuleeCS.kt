@@ -30,6 +30,9 @@ class ResidenceSimuleeCS {
     /** Le statut à rendre à la prochaine lecture du parc (`null` : la réponse servie). */
     var parcEnEchec: Int? = null
 
+    /** Le nombre de badges d'un grand parc à servir à la place des badges ordinaires (`0` : ceux-ci, #539). */
+    var grandParc: Int = 0
+
     @Synchronized
     fun repondre(methode: String, chemin: String, corps: String): Pair<Int, String> {
         recues += "$methode $chemin $corps".trim()
@@ -43,7 +46,7 @@ class ResidenceSimuleeCS {
             "GET /admin/comptes-en-attente" -> 200 to JsonArray(comptes).toString()
             "GET /admin/commandes-acces" -> 200 to JsonArray(commandes).toString()
             "GET /acces/admin/vigiks" -> parcEnEchec?.let { it to """{"detail": "Accès réservé au conseil syndical"}""" }
-                ?: (200 to FixturesEspaceCS.VIGIKS)
+                ?: (200 to if (grandParc > 0) FixturesEspaceCS.grandParc(grandParc) else FixturesEspaceCS.VIGIKS)
             "GET /acces/admin/telecommandes" -> 200 to FixturesEspaceCS.TELECOMMANDES
             "GET /courriels-affaires" -> 200 to FixturesAnnoncesCourriels.JOURNAL
             "GET /suivi-affaires" -> 200 to if (chemin.contains("mode=entretien")) FixturesReporting.ENTRETIEN else FixturesReporting.AFFAIRES
