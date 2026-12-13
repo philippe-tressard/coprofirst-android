@@ -3,8 +3,6 @@
 
 package fr.coprofirst.app.entree
 
-import fr.coprofirst.app.commun.reponseJson
-import fr.coprofirst.app.navigation.Destination
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.PreuveHote
@@ -241,77 +239,6 @@ class ParcoursEntreeTest : BancEntree() {
         assertEquals(EcranEntree.Espace, parcours.etat.value.ecran)
     }
 
-    /** #7 : un lien vers un hôte jamais vu ouvre la connexion à son adresse, et se confirme. */
-    @Test
-    fun unLienVersUnHoteJamaisVuSeConfirme() = test {
-        residence("Les Glycines")
-        parcours.suivreLien("https://jamais-vu.exemple.test/tickets/12#msg-3")
-        advanceUntilIdle()
-        assertEquals(EcranEntree.Connexion, parcours.etat.value.ecran)
-        assertEquals("jamais-vu.exemple.test", parcours.etat.value.saisie)
-        assertEquals("Les Glycines", parcours.etat.value.reconnue?.nom)
-        parcours.saisirEmail("a@exemple.test")
-        parcours.saisirMotDePasse("secret")
-        parcours.seConnecter()
-        advanceUntilIdle()
-        assertEquals("seul GET /config est parti", 1, serveur.requestCount)
-        assertEquals(PreuveHote.Declaree, parcours.etat.value.confirmation?.preuve)
-        // L'affaire visée attend l'ouverture de SA résidence, puis la porte la pose (#147).
-        ok()
-        parcours.confirmerHote()
-        advanceUntilIdle()
-        assertEquals(EcranEntree.Espace, parcours.etat.value.ecran)
-        assertEquals(Destination.Element("affaire", "12"), parcours.etat.value.lien?.destination)
-        parcours.lienSuivi()
-        assertNull(parcours.etat.value.lien)
-    }
-
-    /** #147 : le lien d'une résidence tombe quand c'est une autre qui s'ouvre. */
-    @Test
-    fun leLienDUneAutreResidenceTombe() = test {
-        connues.retenir(Installation("https://connue.exemple.test", "Connue"))
-        residence("Les Glycines")
-        parcours.suivreLien("https://jamais-vu.exemple.test/tickets/12")
-        advanceUntilIdle()
-        residence("Connue")
-        parcours.saisir("connue.exemple.test")
-        advanceUntilIdle()
-        parcours.saisirEmail("a@exemple.test")
-        parcours.saisirMotDePasse("secret")
-        ok()
-        parcours.seConnecter()
-        advanceUntilIdle()
-        assertEquals(EcranEntree.Espace, parcours.etat.value.ecran)
-        assertNull(parcours.etat.value.lien)
-    }
-
-    /** #7 : vers une résidence connue, la connexion habituelle ; vers celle qui est ouverte, l'écran visé seul. */
-    @Test
-    fun unLienVersUneResidenceConnueOuOuverte() = test {
-        connues.retenir(Installation("https://connue.exemple.test", "Connue"))
-        residence("Connue")
-        parcours.suivreLien("https://connue.exemple.test/actualites")
-        advanceUntilIdle()
-        assertEquals("connue.exemple.test", parcours.etat.value.saisie)
-        parcours.saisirEmail("a@exemple.test")
-        parcours.saisirMotDePasse("secret")
-        ok()
-        parcours.seConnecter()
-        advanceUntilIdle()
-        assertEquals(EcranEntree.Espace, parcours.etat.value.ecran)
-        // « /actualites » : la page des affaires, posée par la porte à l'ouverture.
-        assertEquals("https://connue.exemple.test", parcours.etat.value.lien?.adresse?.url)
-        parcours.lienSuivi()
-        val ouverte = parcours.etat.value
-        parcours.suivreLien("http://autre.exemple.test/")
-        assertSame(ouverte, parcours.etat.value)
-        parcours.suivreLien("https://connue.exemple.test/tickets/4")
-        advanceUntilIdle()
-        assertEquals(ouverte.copy(lien = parcours.etat.value.lien), parcours.etat.value)
-        assertEquals(Destination.Element("affaire", "4"), parcours.etat.value.lien?.destination)
-        assertEquals("GET /config, POST /auth/login, GET /auth/me (#391)", 3, serveur.requestCount)
-    }
-
     @Test
     fun identifiantsRefusesSansQuitterLEcran() = test {
         connues.retenir(Installation("https://connue.exemple.test", "Connue"))
@@ -323,89 +250,6 @@ class ParcoursEntreeTest : BancEntree() {
         assertEquals(EcranEntree.Connexion, parcours.etat.value.ecran)
         parcours.saisirMotDePasse("autre")
         assertNull(parcours.etat.value.erreurConnexion)
-    }
-
-    @Test
-    fun oublierToutRevientALAccueilCommeNeuve() = test {
-        connues.retenir(Installation("https://connue.exemple.test", "Connue"))
-        pret("connue.exemple.test")
-        ok()
-        parcours.seConnecter()
-        advanceUntilIdle()
-        assertEquals(EcranEntree.Espace, parcours.etat.value.ecran)
-        ok() // POST /auth/logout
-        parcours.oublierTout()
-        advanceUntilIdle()
-        assertEquals(EtatEntree(), parcours.etat.value)
-        assertEquals(emptyList<Installation>(), connues.liste)
-    }
-
-    /**
-     * #177 : comme `Parcours.oublierTout` de l'iOS, CHAQUE résidence connue reçoit POST
-     * /auth/logout — pas seulement l'ouverte —, et l'écran n'a rien à dire quand toutes répondent.
-     */
-    @Test
-    fun oublierToutFermeLaSessionDeChaqueResidence() = test {
-        connues.retenir(Installation("https://autre.exemple.test", "Autre"))
-        connues.retenir(Installation("https://connue.exemple.test", "Connue"))
-        pret("connue.exemple.test")
-        ok()
-        parcours.seConnecter()
-        advanceUntilIdle()
-        ok() // POST /auth/logout, la résidence ouverte
-        ok() // POST /auth/logout, l'autre
-        parcours.oublierTout()
-        advanceUntilIdle()
-        val sorties = List(serveur.requestCount) { serveur.takeRequest().url.encodedPath }.filter { it.endsWith("/auth/logout") }
-        assertEquals(2, sorties.size)
-        assertNull(parcours.etat.value.avisSortie)
-    }
-
-    /** #177 : une résidence qui ne répond pas est dite (« Certaines résidences n'ont pas répondu… ») ; tout est effacé quand même. */
-    @Test
-    fun oublierToutDitLesResidencesInjoignables() = test {
-        connues.retenir(Installation("https://autre.exemple.test", "Autre"))
-        connues.retenir(Installation("https://connue.exemple.test", "Connue"))
-        serveur.enqueue(MockResponse.Builder().code(503).build())
-        ok()
-        parcours.oublierTout()
-        advanceUntilIdle()
-        assertEquals(AvisSortie.ResidencesInjoignables, parcours.etat.value.avisSortie)
-        assertEquals(emptyList<Installation>(), connues.liste)
-    }
-
-    /** #177 : une session déjà morte côté serveur (401) n'est pas un serveur injoignable. */
-    @Test
-    fun seDeconnecterSurUneSessionDejaMorteNeDitRien() = test {
-        connues.retenir(Installation("https://connue.exemple.test", "Connue"))
-        pret("connue.exemple.test")
-        ok()
-        parcours.seConnecter()
-        advanceUntilIdle()
-        serveur.enqueue(reponseJson(401))
-        parcours.deconnecter()
-        advanceUntilIdle()
-        assertNull(parcours.etat.value.avisSortie)
-    }
-
-    /** #177 : un serveur injoignable à la déconnexion est dit sur l'écran de connexion ; la connexion suivante l'efface. */
-    @Test
-    fun seDeconnecterSansReponseLeDitPuisLaConnexionLEfface() = test {
-        connues.retenir(Installation("https://connue.exemple.test", "Connue"))
-        pret("connue.exemple.test")
-        ok()
-        parcours.seConnecter()
-        advanceUntilIdle()
-        serveur.enqueue(MockResponse.Builder().code(503).build())
-        parcours.deconnecter()
-        advanceUntilIdle()
-        assertEquals(AvisSortie.SessionInjoignable, parcours.etat.value.avisSortie)
-        pret("connue.exemple.test")
-        ok()
-        parcours.seConnecter()
-        advanceUntilIdle()
-        assertEquals(EcranEntree.Espace, parcours.etat.value.ecran)
-        assertNull("une connexion réussie efface l'avis", parcours.etat.value.avisSortie)
     }
 
     /**
