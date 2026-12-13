@@ -54,10 +54,9 @@ class FaqInterfaceTest {
         }
     }
 
-    private fun liens(langue: String, logiciel: String?) =
-        LiensFaq.depuis("/faq", residenceSimulee("https://residence.test", logiciel = logiciel), langue)
+    private fun liens(langue: String) = LiensFaq.depuis("/faq", residenceSimulee("https://residence.test"), langue)
 
-    private fun ouvrir(redige: Boolean?, liens: () -> LiensFaq = { liens(LangueDeLInterface.FRANCAIS, null) }) = ecran.setContent {
+    private fun ouvrir(redige: Boolean?, liens: () -> LiensFaq = { liens(LangueDeLInterface.FRANCAIS) }) = ecran.setContent {
         CompositionLocalProvider(LocalUriHandler provides navigateur) {
             ThemeCoproFirst { EcranFaq(FaqSimulee(redige), liens()) }
         }
@@ -84,28 +83,24 @@ class FaqInterfaceTest {
     }
 
     /**
-     * #485 : « Ouvrir le manuel » ouvre celui de la langue de l'interface, si le serveur le sert
-     * (v3.147.0) ; sur un serveur plus ancien, ou en français, le manuel français.
+     * #485, #471 : « Ouvrir le manuel » ouvre celui de la langue de l'interface, sans porte — le
+     * plancher sert le manuel anglais ; une résidence qui ne dit pas son logiciel l'ouvre aussi.
      */
     @Test
-    fun leManuelSOuvreDansLaLangueQuandLeServeurLeSert() {
+    fun leManuelSOuvreDansLaLangueDeLInterface() {
         val cas = listOf(
-            Triple(LangueDeLInterface.ANGLAIS, "3.147.0", "https://residence.test/manuel-utilisateur.en.html"),
-            Triple(LangueDeLInterface.ANGLAIS, "3.146.0", "https://residence.test/manuel-utilisateur.html"),
-            Triple(LangueDeLInterface.FRANCAIS, "3.147.0", "https://residence.test/manuel-utilisateur.html"),
-            Triple(LangueDeLInterface.FRANCAIS, "3.146.0", "https://residence.test/manuel-utilisateur.html"),
+            LangueDeLInterface.ANGLAIS to "https://residence.test/manuel-utilisateur.en.html",
+            LangueDeLInterface.FRANCAIS to "https://residence.test/manuel-utilisateur.html",
         )
         var langue by mutableStateOf(cas.first().first)
-        var logiciel by mutableStateOf(cas.first().second)
-        ouvrir(redige = false) { liens(langue, logiciel) }
+        ouvrir(redige = false) { liens(langue) }
         ecran.attendreTag(ReperesFaq.MANUEL)
-        cas.forEach { (l, v, attendue) ->
+        cas.forEach { (l, attendue) ->
             langue = l
-            logiciel = v
             ecran.waitForIdle()
             ecran.toucherTag(ReperesFaq.MANUEL)
             ecran.waitForIdle()
-            assertEquals("$l, $v", attendue, ouvertes.last())
+            assertEquals(l, attendue, ouvertes.last())
         }
     }
 

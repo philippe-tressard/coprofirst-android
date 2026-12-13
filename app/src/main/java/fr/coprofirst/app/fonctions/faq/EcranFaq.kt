@@ -60,7 +60,6 @@ import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.navigation.Destination
 import fr.coprofirst.app.navigation.PagesParDefaut
 import fr.coprofirst.app.session.Installation
-import fr.coprofirst.app.session.VersionContrat
 
 /** Les repères des tests d'interface : les identifiants d'accessibilité de l'iOS. */
 object ReperesFaq {
@@ -77,25 +76,15 @@ data class LiensFaq(val faq: String?, val manuel: String?, val affaires: String?
 
     companion object {
         /**
-         * Le logiciel qui sert le manuel anglais (#485) ; un serveur plus ancien rend 404, et l'on
-         * garde le français. Une porte LOGICIELLE : v3.146.0 et v3.147.0 servent le même contrat
-         * (3.4.0). Morte quand le plancher l'atteint (`FaqTest`) : on la retire.
-         *
-         * L'iOS ouvre aussi le manuel anglais (coprofirst-ios#554), derrière le contrat 3.5.0 (v3.148.0) :
-         * ⚠️ Divergence déclarée, définitive : l'Android lit la version logicielle servie, plus précise ;
-         * seule une installation en v3.147 ouvre le français sur l'iPhone et l'anglais ici.
-         */
-        internal val MANUEL_ANGLAIS = VersionContrat(3, 147, 0)
-
-        /**
-         * Le manuel de [langue] si l'installation le sert, le français sinon. Le chemin de chaque langue
+         * Le manuel de [langue], le français pour une langue sans manuel. Le chemin de chaque langue
          * est la constante du serveur (`cheminsDuManuel`, constantes 1.7.0, coprofirst#3355, #497),
-         * servi à la racine du site aux mêmes ancres, comme le site (`manuel.adresse`).
+         * servi à la racine du site aux mêmes ancres, comme le site (`manuel.adresse`). Toute
+         * installation le sert : le plancher (v3.149.3, #471) a passé la v3.147.0 qui l'apporte (#485),
+         * et sa porte est retirée — comme l'iOS (coprofirst-ios#554), qui l'ouvre au contrat 3.5.0.
          */
-        internal fun cheminDuManuel(langue: String, installation: Installation): String {
+        internal fun cheminDuManuel(langue: String): String {
             val chemins = ConstantesDuServeur.cheminsDuManuel
-            val servie = langue.takeIf { it == LangueDeLInterface.FRANCAIS || installation.sertLeLogiciel(MANUEL_ANGLAIS) }
-            return chemins[servie] ?: chemins.getValue(LangueDeLInterface.FRANCAIS)
+            return chemins[langue] ?: chemins.getValue(LangueDeLInterface.FRANCAIS)
         }
 
         /** La page des affaires : celle que « Créer une affaire » ouvre. */
@@ -106,7 +95,7 @@ data class LiensFaq(val faq: String?, val manuel: String?, val affaires: String?
             val adresse = installation.url
             return LiensFaq(
                 OngletsSurLeSite.lien(route, adresse),
-                OngletsSurLeSite.lien(cheminDuManuel(langue, installation), adresse),
+                OngletsSurLeSite.lien(cheminDuManuel(langue), adresse),
                 PagesParDefaut.toutes.firstOrNull { it.id == PAGE_AFFAIRES }?.let { OngletsSurLeSite.lien(it.route, adresse) },
             )
         }
