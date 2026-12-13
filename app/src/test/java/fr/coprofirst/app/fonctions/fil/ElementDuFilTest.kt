@@ -130,6 +130,22 @@ class ElementDuFilTest {
         assertNull(un(item("ticket_ouvert", meta = """{"affaire": {"echeance": {"etat": "a_venir"}}}""")).echeance)
     }
 
+    /**
+     * #500 (coprofirst#3389, v3.150.0) : le délai arrive dans la langue de la requête (« D-8 »,
+     * « Today », « In progress », « Past ») ; l'app l'affiche tel quel, et sa teinte suit l'état
+     * servi (`etat`), jamais le mot.
+     */
+    @Test
+    fun lEcheanceServieEnAnglaisSAfficheTelleQuelle() {
+        fun echeance(etat: String, libelle: String) = un(
+            item("ticket_mis_a_jour", meta = AFFAIRE_DATEE.replace("\"etat\": \"a_venir\", \"jours\": 8, \"libelle\": \"J-8\"", "\"etat\": \"$etat\", \"libelle\": \"$libelle\"")),
+        ).echeance
+        assertEquals("D-8" to false, echeance("a_venir", "D-8")?.let { it.libelle to it.passee })
+        assertEquals("Today" to false, echeance("jour_j", "Today")?.let { it.libelle to it.passee })
+        assertEquals("In progress" to false, echeance("en_cours", "In progress")?.let { it.libelle to it.passee })
+        assertEquals("Past" to true, echeance("passee", "Past")?.let { it.libelle to it.passee })
+    }
+
     @Test
     fun laNatureEnPastilleNeRepetePasLaRubrique() {
         val activite = un(item("ticket_mis_a_jour", meta = """{"affaire": {"natures": ["activite"]}}"""))

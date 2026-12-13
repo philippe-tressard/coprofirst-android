@@ -281,6 +281,39 @@ class ServiceAffairesApiTest {
         }
     }
 
+    /**
+     * #500 (coprofirst#3389, v3.150.0) : l'état d'une affaire arrive dans la langue de la requête.
+     * L'app l'affiche TEL QUE SERVI — liste, fiche, Suite, issue d'une correction — même quand les
+     * référentiels, servis à part, parlent encore français (coprofirst#3392) : le libellé servi
+     * passe devant eux, aucune table de l'app ne le remplace.
+     */
+    @Test
+    fun lEtatServiEnAnglaisSAfficheTelQuel() = runTest {
+        val anglaise = ticket(4, statutLibelle = "Open", categorieLibelle = "Fault")
+        val suite = EVOLUTION.replace("\"nouveau_statut_libelle\": \"\"", "\"nouveau_statut_libelle\": \"Resolved\"")
+        val corrigee = suite.replace(
+            "\"etat_propose_libelle\": \"\"",
+            "\"affaire_suivie\": false, \"affaire_suivie_libelle\": \"The matter has moved on.\", \"etat_propose\": \"résolu\", \"etat_propose_libelle\": \"Resolved\"",
+        )
+        routes(
+            "GET /api/tickets" to (200 to "[$anglaise]"),
+            "GET /api/tickets/4" to (200 to anglaise),
+            "GET /api/tickets/4/evolutions" to (200 to "[$suite]"),
+            "GET /api/tickets/4/messages" to (200 to "[]"),
+            "GET /api/tickets/referentiels" to (200 to REFERENTIELS),
+            "GET /api/points-conseil/affaires/4" to (200 to "[]"),
+            "PATCH /api/tickets/4/evolutions/11" to (200 to corrigee),
+        )
+        val affaire = service.affaires().single()
+        assertEquals("Open" to "Fault", affaire.statutLibelle to affaire.categorieLibelle)
+        val fiche = service.affaire(4)
+        assertEquals("Open", fiche.etat?.libelle)
+        // L'ancien état se lit encore aux référentiels, que le serveur sert en français (coprofirst#3392).
+        assertEquals("Ouvert →\u00A0Resolved", fiche.suites.single().changementDEtat(fiche.referentiels))
+        val issue = service.corrigerSuite(4, 11, CorrectionSuite(suivi = CorrectionSuite.Suivi("etat", "en_cours")))
+        assertEquals("Resolved", fiche.referentiels.libelle("résolu", issue?.etatProposeLibelle))
+    }
+
     /** Un champ du corps JSON d'une requête reçue : `null` s'il est absent. */
     private fun champ(recue: String, cle: String): String? =
         Json.parseToJsonElement(recue.substringAfter(' ').substringAfter(' ')).jsonObject[cle]
@@ -294,9 +327,11 @@ class ServiceAffairesApiTest {
             close: Boolean = false,
             categorie: String = "panne",
             prestataires: String = """[{"id": 8, "nom": "Ascenseurs du Parc"}]""",
+            statutLibelle: String = "Ouvert",
+            categorieLibelle: String = "Panne",
         ) = """{"id": $id, "numero": "A-000$id", "titre": "Fuite $id", "description": "<p>Une fuite</p>", "categorie": "$categorie",
             "statut": "ouvert", "priorite": "normale", "cree_le": "2026-11-02T09:00:00Z", "urgente": false,
-            "categorie_libelle": "Panne", "statut_libelle": "Ouvert", "suivi_actualite_libelle": "", "close": $close,
+            "categorie_libelle": "$categorieLibelle", "statut_libelle": "$statutLibelle", "suivi_actualite_libelle": "", "close": $close,
             "colonne_kanban": $colonne, "frequence_libelle": "", "nouveau": false, "nom_proprietaire": "",
             "perimetre_libelle": "Bât. A", "archivee": $archivee, "suivi_kanban": true, "prestataires": $prestataires,
             "peut_archiver": true, "peut_deplacer_au_kanban": true}"""

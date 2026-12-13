@@ -67,7 +67,10 @@ data class MetaDuFil(
  * Une installation qui ne sert ni `echeance` ni `debut` : pas d'échéance.
  */
 data class EcheanceDuFil(
-    /** « J-8 », « Jour J », « En cours », « Passé » — tel que servi ; `null` pour une affaire close. */
+    /**
+     * « J-8 », « Jour J », « En cours », « Passé » — tel que servi, dans la langue de la requête
+     * (« D-8 », « Past », coprofirst#3389) ; `null` pour une affaire close.
+     */
     val libelle: String?,
     /** `etat == "passee"` : le délai perd la teinte de la nature. */
     val passee: Boolean,
