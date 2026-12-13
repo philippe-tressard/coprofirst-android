@@ -27,8 +27,8 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.ComposeTestRule
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.printToString
@@ -408,11 +408,11 @@ fun ComposeTestRule.toucherDescription(description: String) = toucher(hasContent
  * le refuse. `useUnmergedTree` : un repère posé sous un nœud fusionné.
  */
 fun ComposeTestRule.attendre(critere: SemanticsMatcher, useUnmergedTree: Boolean = false, delaiMs: Long = DELAI_GESTE_MS) =
-    waitUntil(delaiMs) { onAllNodes(critere, useUnmergedTree).fetchSemanticsNodes().isNotEmpty() }
+    attendreQue("« ${critere.description} »", delaiMs) { onAllNodes(critere, useUnmergedTree).fetchSemanticsNodes().isNotEmpty() }
 
 /** Attend qu'aucun nœud ne réponde plus au critère : un élément retiré, une feuille fermée. */
 fun ComposeTestRule.attendreDisparition(critere: SemanticsMatcher, useUnmergedTree: Boolean = false, delaiMs: Long = DELAI_GESTE_MS) =
-    waitUntil(delaiMs) { onAllNodes(critere, useUnmergedTree).fetchSemanticsNodes().isEmpty() }
+    attendreQue("la disparition de « ${critere.description} »", delaiMs) { onAllNodes(critere, useUnmergedTree).fetchSemanticsNodes().isEmpty() }
 
 /** Par repère ; `texte` : le repère, et ce texte en lui (une partie suffit). */
 fun ComposeTestRule.attendreTag(
@@ -438,13 +438,17 @@ fun ComposeTestRule.attendreTexteOuDescription(texte: String) =
 
 /**
  * Attend une condition nommée : l'échec dit ce qu'on attendait, `contexte` ce que le test en
- * sait, et l'arbre de l'écran — le rapport de la CI le garde.
+ * sait, et l'arbre de CHAQUE fenêtre (la page, une feuille, un dialogue) — le rapport de la CI
+ * le garde. Un rouge intermittent se lit alors sans le rejouer : le délai dépassé nu de #488 ne
+ * disait pas si l'onglet montrait son squelette, son erreur, une carte repliée ou rien de changé.
  */
 fun ComposeTestRule.attendreQue(quoi: String, delaiMs: Long = DELAI_GESTE_MS, contexte: () -> String = { "" }, condition: () -> Boolean) {
     try {
         waitUntil(delaiMs, condition)
     } catch (e: ComposeTimeoutException) {
         val dit = contexte().takeIf { it.isNotEmpty() }?.let { " ; $it" }.orEmpty()
-        throw AssertionError("$quoi : non vu en $delaiMs ms$dit\n${onRoot().printToString(maxDepth = Int.MAX_VALUE)}", e)
+        // L'arbre illisible (plus aucune fenêtre Compose) ne remplace pas l'échec qu'il illustre.
+        val arbre = runCatching { onAllNodes(isRoot()).printToString(maxDepth = Int.MAX_VALUE) }.getOrElse { "arbre illisible : ${it.message}" }
+        throw AssertionError("$quoi : non vu en $delaiMs ms$dit\n$arbre", e)
     }
 }
