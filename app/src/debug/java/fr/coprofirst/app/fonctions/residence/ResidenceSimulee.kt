@@ -84,7 +84,7 @@ class ResidenceSimulee(private val acces: Boolean = true) : ServiceResidence {
             id = 1, question = "Puis-je installer une climatisation sur mon balcon ?",
             reponse = "<p>Oui, <strong>sous conditions</strong> : une autorisation de l'assemblée générale [R1].</p>",
             reponseSansRenvois = "<p>Oui, <strong>sous conditions</strong> : une autorisation de l'assemblée générale.</p>",
-            verdictLibelle = "Sous conditions", verdictTon = "alerte", poseeLe = jour("2026-10-20T08:05:00")!!,
+            verdictLibelle = "Sous conditions", verdictTon = "alerte", poseeLe = jour("2026-10-20T06:05:00Z")!!,
             selonReglement = "<p>L'aspect extérieur ne se modifie pas sans l'accord de l'assemblée [R1].</p>",
             selonAG = "<p>La résolution 12 autorise les unités extérieures [AG1].</p>",
             reserves = "<p>Le bruit de l'unité reste soumis aux règles de voisinage.</p>",
@@ -109,7 +109,7 @@ class ResidenceSimulee(private val acces: Boolean = true) : ServiceResidence {
             id = 2, question = "Puis-je poser une jardinière sur le garde-corps ?",
             reponse = "<p><strong>Non</strong> : le règlement interdit tout objet en surplomb de la façade.</p>",
             reponseSansRenvois = "<p><strong>Non</strong> : le règlement interdit tout objet en surplomb de la façade.</p>",
-            verdictLibelle = "Non", verdictTon = "danger", poseeLe = jour("2026-06-02T18:40:00")!!,
+            verdictLibelle = "Non", verdictTon = "danger", poseeLe = jour("2026-06-02T16:40:00Z")!!,
             selonReglement = "<p>L'article 11 interdit les objets suspendus aux garde-corps.</p>", dansLaFAQ = true,
             extraits = listOf(
                 ExtraitReglement("Il ne pourra être suspendu aucun objet aux garde-corps des balcons.", verifie = true, reference = "Art. 11", source = "reglement"),

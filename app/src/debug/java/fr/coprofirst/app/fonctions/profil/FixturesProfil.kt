@@ -18,9 +18,9 @@ object FixturesProfil {
       "acces_menu": ["tous", "resident", "cs", "cs-ou-aidant"],
       "actif": true, "onboarding_complete": true, "onboarding_etape": 0,
       "preferences_notifications": "{\"autres_batiments_mail\": true}", "restreindre_a_mes_batiments": false,
-      "cree_le": "2026-03-02T10:00:00", "nom_affiche": "Camille EXEMPLE", "nom_aide_affiche": "",
+      "cree_le": "2026-03-02T10:00:00Z", "nom_affiche": "Camille EXEMPLE", "nom_aide_affiche": "",
       "telephone": "+33 6 39 98 00 00", "batiment_nom": "Bât. A", "libelle_logement": "Bât. A, T3, 2ème",
-      "derniere_connexion": "2026-11-14T18:30:00", "opt_out_telemetrie": false, "est_moderateur": true
+      "derniere_connexion": "2026-11-14T18:30:00Z", "opt_out_telemetrie": false, "est_moderateur": true
     }"""
 
     /** GET /auth/demande-suppression, sans demande en cours → `EtatDemandeSuppression`. */
@@ -36,7 +36,7 @@ object FixturesProfil {
     }"""
 
     /** POST /auth/demande-suppression, la demande ouverte → `DemandeSuppressionRead`. */
-    const val DEMANDE = """{"id": 1, "statut": "ouverte", "cree_le": "2026-11-12T09:00:00", "traitee_le": null, "delai_annonce_jours": 30}"""
+    const val DEMANDE = """{"id": 1, "statut": "ouverte", "cree_le": "2026-11-12T09:00:00Z", "traitee_le": null, "delai_annonce_jours": 30}"""
 
     /** GET /auth/demande-suppression, la demande en cours → `EtatDemandeSuppression`. */
     const val ETAT_AVEC_DEMANDE = """{"delai_annonce_jours": 30, "consequences": [], "demande": $DEMANDE}"""

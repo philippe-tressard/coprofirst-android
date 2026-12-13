@@ -40,12 +40,14 @@ class FormatsDuSiteTest {
 
     @Test
     fun lectureCommeLeNavigateur() {
-        // Un jour seul est minuit UTC ; sans fuseau, l'heure de Paris ; avec Z, absolu.
+        // Un jour seul est minuit UTC ; un horodatage avec Z ou un décalage, absolu ; sans fuseau, UTC,
+        // l'heure de la base, comme le client (#552) — l'heure de Paris, avant, décalait d'une à deux heures.
         assertEquals(Instant.parse("2026-04-10T00:00:00Z"), F.lire("2026-04-10"))
-        assertEquals(Instant.parse("2026-04-10T14:00:00Z"), F.lire("2026-04-10T16:00:00"))
+        assertEquals(Instant.parse("2026-04-10T16:00:00Z"), F.lire("2026-04-10T16:00:00"))
         assertEquals(Instant.parse("2026-04-10T16:00:00Z"), F.lire("2026-04-10T16:00:00Z"))
         assertEquals(Instant.parse("2026-04-10T14:00:00Z"), F.lire("2026-04-10T16:00:00+02:00"))
-        assertEquals(Instant.parse("2026-04-10T14:00:00.123456Z"), F.lire("2026-04-10T16:00:00.123456"))
+        assertEquals(Instant.parse("2026-04-10T16:00:00.123456Z"), F.lire("2026-04-10T16:00:00.123456"))
+        assertEquals(null, F.lire("hier"))
     }
 
     @Test

@@ -24,8 +24,8 @@ object FixturesSondage {
     const val FICHES = """[
       {"id": 12, "question": "Quel jour pour la fête des voisins ?",
        "description": "<p>Trois dates sont proposées. Les réponses sont ouvertes jusqu'à <strong>vendredi</strong>.</p>",
-       "auteur_id": 1, "cloture": false, "cloture_forcee": false, "cloture_le": "2026-11-20T18:00:00",
-       "cree_le": "2026-11-08T09:00:00", "mon_vote": null, "nouveau": true, "perimetre_cible": [],
+       "auteur_id": 1, "cloture": false, "cloture_forcee": false, "cloture_le": "2026-11-20T18:00:00Z",
+       "cree_le": "2026-11-08T09:00:00Z", "mon_vote": null, "nouveau": true, "perimetre_cible": [],
        "public_cible": [], "resultats_publics": true, "resultats_visibles": true,
        "options": [
          {"id": 1, "libelle": "Samedi 6 juin", "ordre": 0, "champ_libre": false, "nb_votes": 14, "part": 48},
@@ -36,18 +36,18 @@ object FixturesSondage {
        ],
        "commentaires": [
          {"id": 31, "auteur_id": 1, "contenu": "Le conseil syndical fournira les tables et les chaises.",
-          "cree_le": "2026-11-08T10:00:00", "auteur_nom": "Conseil syndical", "auteur_batiment": "Bât. A",
+          "cree_le": "2026-11-08T10:00:00Z", "auteur_nom": "Conseil syndical", "auteur_batiment": "Bât. A",
           "auteur_role": "Conseil syndical", "est_cs": true, "peut_supprimer": false},
          {"id": 32, "auteur_id": 5, "contenu": "Le 13 juin tombe pendant le marché : je préfère le 6.",
-          "cree_le": "2026-11-09T18:30:00", "auteur_nom": "Voisin du bât. A", "auteur_batiment": "Bât. A",
+          "cree_le": "2026-11-09T18:30:00Z", "auteur_nom": "Voisin du bât. A", "auteur_batiment": "Bât. A",
           "auteur_role": "Résident", "est_cs": false, "peut_supprimer": false},
          {"id": 33, "auteur_id": 7, "contenu": "J'apporterai des guirlandes pour la cour.",
-          "cree_le": "2026-11-09T20:15:00", "auteur_nom": "Camille Essai", "auteur_batiment": "Bât. B",
+          "cree_le": "2026-11-09T20:15:00Z", "auteur_nom": "Camille Essai", "auteur_batiment": "Bât. B",
           "auteur_role": "Résident", "est_cs": false, "peut_supprimer": true}
        ]},
       {"id": 11, "question": "Faut-il installer des arceaux à vélos devant le bâtiment B ?",
        "description": "<p>Le devis est joint à l'affaire correspondante.</p>", "auteur_id": 1,
-       "cloture": false, "cloture_forcee": false, "cloture_le": null, "cree_le": "2026-11-01T09:00:00",
+       "cloture": false, "cloture_forcee": false, "cloture_le": null, "cree_le": "2026-11-01T09:00:00Z",
        "mon_vote": null, "nouveau": false, "perimetre_cible": [], "public_cible": [],
        "resultats_publics": false, "resultats_visibles": false,
        "options": [
@@ -57,8 +57,8 @@ object FixturesSondage {
        ],
        "commentaires": []},
       {"id": 9, "question": "Horaires d'ouverture du local à vélos", "description": null, "auteur_id": 1,
-       "cloture": true, "cloture_forcee": false, "cloture_le": "2026-10-21T18:00:00",
-       "cree_le": "2026-10-01T09:00:00", "mon_vote": 26, "nouveau": false, "perimetre_cible": [],
+       "cloture": true, "cloture_forcee": false, "cloture_le": "2026-10-21T18:00:00Z",
+       "cree_le": "2026-10-01T09:00:00Z", "mon_vote": 26, "nouveau": false, "perimetre_cible": [],
        "public_cible": [], "resultats_publics": true, "resultats_visibles": true,
        "options": [
          {"id": 25, "libelle": "De 7 h à 22 h", "ordre": 0, "champ_libre": false, "nb_votes": 29, "part": 71},
@@ -68,7 +68,7 @@ object FixturesSondage {
        ],
        "commentaires": [
          {"id": 41, "auteur_id": 1, "contenu": "Les nouveaux horaires s'appliquent dès lundi.",
-          "cree_le": "2026-10-22T09:00:00", "auteur_nom": "Conseil syndical", "auteur_batiment": "Bât. A",
+          "cree_le": "2026-10-22T09:00:00Z", "auteur_nom": "Conseil syndical", "auteur_batiment": "Bât. A",
           "auteur_role": "Conseil syndical", "est_cs": true, "peut_supprimer": false}
        ]}
     ]"""

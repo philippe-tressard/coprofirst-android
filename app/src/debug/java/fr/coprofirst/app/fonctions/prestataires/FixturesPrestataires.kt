@@ -96,27 +96,27 @@ object FixturesPrestataires {
            "compte": {"excellent": 2},
            "interventions": [
              {"ticket_id": 45, "numero": "A-0045", "titre": "Contrôle annuel de l'ascenseur",
-              "date": "2026-11-10T13:00:00",
+              "date": "2026-11-10T13:00:00Z",
               "avis": [{"id": 11, "prestataire_id": 1, "note": 5, "etat": "excellent",
                         "commentaire": "Points forts : délai respecté, travail soigné. Points faibles : retard.\nDeux relances avant le passage.",
-                        "auteur_nom": "Conseil syndical", "cree_le": "2026-11-12T09:00:00",
+                        "auteur_nom": "Conseil syndical", "cree_le": "2026-11-12T09:00:00Z",
                         "ticket_id": 45, "ticket_titre": "Contrôle annuel de l'ascenseur",
                         "exercice_annee": 2026, "exercice_libelle": "2026", "peut_modifier": false}]},
              {"ticket_id": 38, "numero": "A-0038", "titre": "Cabine bloquée au 3e étage",
-              "date": "2026-03-02T08:30:00", "avis": []}
+              "date": "2026-03-02T08:30:00Z", "avis": []}
            ],
            "avis_generaux": [{"id": 12, "prestataire_id": 1, "note": 5, "etat": "excellent",
                               "commentaire": "Astreinte joignable de nuit.",
-                              "auteur_nom": "Conseil syndical", "cree_le": "2026-06-20T18:00:00",
+                              "auteur_nom": "Conseil syndical", "cree_le": "2026-06-20T18:00:00Z",
                               "exercice_annee": 2026, "exercice_libelle": "2026", "peut_modifier": true}]},
           {"annee": 2025, "libelle": "2025", "nb_interventions": 1, "nb_notees": 1,
            "compte": {"neutre": 1, "mauvais": 0},
            "interventions": [
              {"ticket_id": 21, "numero": "A-0021", "titre": "Porte palière qui grince",
-              "date": "2025-09-14T10:00:00",
+              "date": "2025-09-14T10:00:00Z",
               "avis": [{"id": 9, "prestataire_id": 1, "note": 3, "etat": "neutre",
                         "commentaire": "Points faibles : retard, bruit.\nÀ revoir.",
-                        "auteur_nom": "Conseil syndical", "cree_le": "2025-09-30T11:00:00",
+                        "auteur_nom": "Conseil syndical", "cree_le": "2025-09-30T11:00:00Z",
                         "exercice_annee": 2025, "exercice_libelle": "2025", "peut_modifier": false}]}
            ],
            "avis_generaux": []}
@@ -139,7 +139,7 @@ object FixturesPrestataires {
     const val DOCUMENTS = """
         [
           {"id": 41, "titre": "Contrat signé", "fichier_nom": "contrat-ascenseurs.pdf", "mime_type": "application/pdf",
-           "perimetre": "residence", "publie_le": "2024-01-02T09:00:00", "perimetre_libelle": "Résidence",
+           "perimetre": "residence", "publie_le": "2024-01-02T09:00:00Z", "perimetre_libelle": "Résidence",
            "taille_octets": 245000, "contrat_id": 1}
         ]
     """
@@ -155,9 +155,9 @@ object FixturesPrestataires {
     /** GET /prestataires/releves?type_compteur=eau_froide → `[ReleveRead]`. */
     const val RELEVES_EAU_FROIDE = """
         [
-          {"id": 11, "type_compteur": "eau_froide", "date_releve": "2026-10-01", "cree_le": "2026-10-01T10:00:00",
+          {"id": 11, "type_compteur": "eau_froide", "date_releve": "2026-10-01", "cree_le": "2026-10-01T10:00:00Z",
            "index": 47047, "note": "Relevé du syndic"},
-          {"id": 10, "type_compteur": "eau_froide", "date_releve": "2025-10-01", "cree_le": "2025-10-01T10:00:00",
+          {"id": 10, "type_compteur": "eau_froide", "date_releve": "2025-10-01", "cree_le": "2025-10-01T10:00:00Z",
            "index": 41020}
         ]
     """
@@ -183,7 +183,7 @@ object FixturesPrestataires {
 
     /** POST et PATCH /prestataires/notations → `NotationRead`. */
     const val NOTATION = """
-        {"id": 20, "prestataire_id": 1, "note": 5, "etat": "excellent", "cree_le": "2026-11-16T10:00:00",
+        {"id": 20, "prestataire_id": 1, "note": 5, "etat": "excellent", "cree_le": "2026-11-16T10:00:00Z",
          "peut_modifier": true, "auteur_nom": "Conseil syndical"}
     """
 }
