@@ -48,6 +48,15 @@ autotest_motif "feuille écrite à la main" 'ModalBottomSheet\(' '    ModalBotto
 interdire 'ModalBottomSheet\(' "feuille écrite à la main — passer par FeuilleDeSaisie (commun/FeuilleDeSaisie.kt)" \
   "^app/src/main/java/fr/coprofirst/app/(commun/(FeuilleDeSaisie|FeuillePleine)|$SANS_ENVOI)\\.kt$"
 
+# La confirmation d'un geste s'écrit une fois, `ConfirmationDeGeste` (#531) : un seul « Annuler », le verbe
+# grisé hors ligne. Dispensées : les boîtes de saisie, l'abandon d'un brouillon, une proposition, un avis sans geste.
+BOITES_A_PART='commun/(ConfirmationDeGeste|SignalementAuConseil|validations/GestesValidations)'
+BOITES_A_PART+='|fonctions/(admin/OngletATraiter|affaires/(FeuilleNouvelleAffaire|GestesHistorique)|profil/(ElementsProfil|FormulairesProfil))'
+autotest_motif "confirmation écrite à la main" 'AlertDialog\(' '    AlertDialog(onDismissRequest = f,' \
+  '    ConfirmationDeGeste(titre, null, verbe, repere, fermer) { agir() }'
+interdire 'AlertDialog\(' "confirmation écrite à la main — passer par ConfirmationDeGeste (commun/ConfirmationDeGeste.kt)" \
+  "^app/src/main/java/fr/coprofirst/app/($BOITES_A_PART)\\.kt$"
+
 # Tirer pour actualiser s'écrit une fois, `Actualisable` (commun/Actualisable.kt), qui offre
 # aussi Ctrl+R au clavier d'une tablette (⌘R de l'iOS, #69) : un `PullToRefreshBox` nu en
 # priverait son écran — le `.refreshable` nu que refuse l'iOS.

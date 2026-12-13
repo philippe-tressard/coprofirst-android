@@ -97,7 +97,6 @@ La traduction anglaise de values/strings_admin.xml (#470) : mêmes noms, même o
     <string name="admin_fiche_rapprochement">Rerun unit auto-matching</string>
     <string name="admin_fiche_supprimer">Delete the account</string>
     <string name="admin_fiche_confirmer_suppression">The account of %1$s (%2$s) will be permanently deleted.</string>
-    <string name="admin_fiche_annuler">Cancel</string>
     <string name="admin_fiche_roles">Roles</string>
     <string name="admin_fiche_role_ajouter">Add the %1$s role</string>
     <string name="admin_fiche_role_retirer">Remove the %1$s role</string>

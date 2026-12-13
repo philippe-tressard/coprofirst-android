@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,6 +30,7 @@ import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.Carte
+import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.Intertitre
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.NoteEnCarte
@@ -66,27 +66,25 @@ fun VueParLocataire(
         groupes.forEach { groupe -> CarteGroupe(groupe) { aRecuperer = groupe } }
     }
     aRecuperer?.let { groupe ->
-        AlertDialog(
-            onDismissRequest = { aRecuperer = null },
-            title = { Text(stringResource(R.string.monlot_tout_recuperer_question)) },
-            text = { Text(groupe.nom) },
-            confirmButton = {
-                TextButton(onClick = {
-                    aRecuperer = null
-                    portee.launch {
-                        try {
-                            groupe.bauxIds.forEach { service.recupererAcces(it) }
-                            erreur = null
-                            annoncer(R.string.monlot_acces_recuperes)
-                            recharger()
-                        } catch (e: ErreurService) {
-                            erreur = e
-                        }
-                    }
-                }) { Text(stringResource(R.string.monlot_tout_recuperer)) }
-            },
-            dismissButton = { TextButton(onClick = { aRecuperer = null }) { Text(stringResource(R.string.monlot_annuler)) } },
-        )
+        ConfirmationDeGeste(
+            stringResource(R.string.monlot_tout_recuperer_question),
+            groupe.nom,
+            stringResource(R.string.monlot_tout_recuperer),
+            null,
+            fermer = { aRecuperer = null },
+            danger = false,
+        ) {
+            portee.launch {
+                try {
+                    groupe.bauxIds.forEach { service.recupererAcces(it) }
+                    erreur = null
+                    annoncer(R.string.monlot_acces_recuperes)
+                    recharger()
+                } catch (e: ErreurService) {
+                    erreur = e
+                }
+            }
+        }
     }
 }
 

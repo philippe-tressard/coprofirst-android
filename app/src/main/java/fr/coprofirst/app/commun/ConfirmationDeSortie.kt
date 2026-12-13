@@ -3,14 +3,8 @@
 
 package fr.coprofirst.app.commun
 
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.session.Installation
@@ -68,21 +62,9 @@ fun ConfirmationDeSortie(geste: GesteDeSortie?, sortie: GestesDeSortie, fermer: 
             stringResource(R.string.sortie_oublier_bouton),
         )
     }
-    AlertDialog(
-        onDismissRequest = fermer,
-        title = { Text(titre) },
-        text = { Text(message) },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    fermer()
-                    if (geste is GesteDeSortie.Deconnecter) sortie.deconnecter() else sortie.oublierTout()
-                },
-                modifier = Modifier.testTag(REPERE_CONFIRMER_SORTIE),
-            ) { Text(bouton, color = danger, fontWeight = FontWeight.SemiBold) }
-        },
-        dismissButton = { TextButton(onClick = fermer) { Text(stringResource(R.string.annuler)) } },
-    )
+    ConfirmationDeGeste(titre, message, bouton, REPERE_CONFIRMER_SORTIE, fermer, auServeur = false) {
+        if (geste is GesteDeSortie.Deconnecter) sortie.deconnecter() else sortie.oublierTout()
+    }
 }
 
 /** Le bouton qui confirme une sortie (#536). */

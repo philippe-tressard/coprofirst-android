@@ -14,7 +14,6 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.SettingsRemote
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,6 +37,7 @@ import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.Chargement
+import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.Intertitre
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.NoteEnCarte
@@ -103,30 +103,24 @@ private fun ContenuAcces(
         }
     }
     aSignaler?.let { lu ->
-        AlertDialog(
-            onDismissRequest = { aSignaler = null },
-            title = { Text(stringResource(R.string.monlot_signaler_perdu_question)) },
-            text = { Text(lu.code, fontFamily = FontFamily.Monospace) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        aSignaler = null
-                        portee.launch {
-                            try {
-                                service.signalerPerdu(lu)
-                                acces = acces.marquerPerdu(lu)
-                                erreur = null
-                                annoncer(R.string.monlot_signalement_enregistre)
-                            } catch (e: ErreurService) {
-                                erreur = e
-                            }
-                        }
-                    },
-                    modifier = Modifier.testTag(ReperesMonLot.PERDU_CONFIRMER),
-                ) { Text(stringResource(R.string.monlot_signaler_perdu), color = LocalCouleurs.current.danger) }
-            },
-            dismissButton = { TextButton(onClick = { aSignaler = null }) { Text(stringResource(R.string.monlot_annuler)) } },
-        )
+        ConfirmationDeGeste(
+            stringResource(R.string.monlot_signaler_perdu_question),
+            lu.code,
+            stringResource(R.string.monlot_signaler_perdu),
+            ReperesMonLot.PERDU_CONFIRMER,
+            fermer = { aSignaler = null },
+        ) {
+            portee.launch {
+                try {
+                    service.signalerPerdu(lu)
+                    acces = acces.marquerPerdu(lu)
+                    erreur = null
+                    annoncer(R.string.monlot_signalement_enregistre)
+                } catch (e: ErreurService) {
+                    erreur = e
+                }
+            }
+        }
     }
 }
 

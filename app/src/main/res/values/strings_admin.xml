@@ -111,7 +111,6 @@ GÉNÉRÉS (`TablesAdmin`).
     <string name="admin_fiche_rapprochement">Rejouer l\'auto-match des lots</string>
     <string name="admin_fiche_supprimer">Supprimer le compte</string>
     <string name="admin_fiche_confirmer_suppression">Le compte de %1$s (%2$s) sera supprimé définitivement.</string>
-    <string name="admin_fiche_annuler">Annuler</string>
     <string name="admin_fiche_roles">Rôles</string>
     <string name="admin_fiche_role_ajouter">Ajouter le rôle %1$s</string>
     <string name="admin_fiche_role_retirer">Retirer le rôle %1$s</string>

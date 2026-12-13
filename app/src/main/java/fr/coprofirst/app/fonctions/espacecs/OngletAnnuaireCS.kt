@@ -15,13 +15,11 @@ import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +36,7 @@ import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.Carte
+import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.cliquable
 import fr.coprofirst.app.commun.formats.FormatsDuSite
@@ -137,19 +136,12 @@ internal fun BoutonAjout(libelle: Int, repere: String, ajouter: () -> Unit) {
 /** Retirer une fiche : la question du site, puis « Supprimer » (en rouge) ou « Annuler ». */
 @Composable
 internal fun ConfirmationRetrait(fermer: () -> Unit, retirer: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = fermer,
-        title = { Text(stringResource(R.string.espacecs_annuaire_retirer_titre)) },
-        text = { Text(stringResource(R.string.espacecs_annuaire_retirer_message)) },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    fermer()
-                    retirer()
-                },
-                modifier = Modifier.testTag(ReperesEspaceCS.ANNUAIRE_RETIRER_CONFIRMER),
-            ) { Text(stringResource(R.string.espacecs_supprimer), color = LocalCouleurs.current.danger) }
-        },
-        dismissButton = { TextButton(onClick = fermer) { Text(stringResource(R.string.espacecs_annuler)) } },
+    ConfirmationDeGeste(
+        stringResource(R.string.espacecs_annuaire_retirer_titre),
+        stringResource(R.string.espacecs_annuaire_retirer_message),
+        stringResource(R.string.espacecs_supprimer),
+        ReperesEspaceCS.ANNUAIRE_RETIRER_CONFIRMER,
+        fermer,
+        confirmer = retirer,
     )
 }

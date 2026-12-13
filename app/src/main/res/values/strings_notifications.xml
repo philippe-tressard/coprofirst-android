@@ -17,7 +17,6 @@ Les textes de l'écran des notifications, écrits une fois — ceux du site
     <string name="notifications_vide_detail">Vous êtes à jour !</string>
     <string name="notifications_confirmer_titre">Supprimer définitivement</string>
     <string name="notifications_irreversible">Cette action est irréversible.</string>
-    <string name="notifications_annuler">Annuler</string>
     <string name="notifications_supprimer">Supprimer</string>
     <string name="notifications_supprimer_nombre">Supprimer (%1$d)</string>
     <string name="notifications_supprimer_lues">Supprimer les lues</string>

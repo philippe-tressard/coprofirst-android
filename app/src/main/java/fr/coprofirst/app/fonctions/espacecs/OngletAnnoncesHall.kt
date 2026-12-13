@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +29,7 @@ import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.Chargement
+import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.EtatVide
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.Pastille
@@ -138,26 +137,14 @@ private fun ArchivesAnnoncesHall(service: ServiceAnnoncesHall, avis: AvisDuGeste
             }
         }
         aSupprimer?.let { annonce ->
-            AlertDialog(
-                onDismissRequest = { aSupprimer = null },
-                title = { Text(stringResource(R.string.espacecs_annonces_supprimer_question, annonce.titre)) },
-                text = {
-                    Text(
-                        stringResource(R.string.espacecs_annonces_supprimer_message) +
-                            if (annonce.destinataires.isEmpty()) "" else " " + stringResource(R.string.espacecs_annonces_supprimer_deja_envoyee),
-                    )
-                },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            aSupprimer = null
-                            faire(GesteAnnonceHall.Supprimer, annonce)
-                        },
-                        modifier = Modifier.testTag(ReperesEspaceCS.ANNONCE_SUPPRIMER_CONFIRMER),
-                    ) { Text(stringResource(R.string.espacecs_annonces_supprimer), color = LocalCouleurs.current.danger) }
-                },
-                dismissButton = { TextButton(onClick = { aSupprimer = null }) { Text(stringResource(R.string.espacecs_annuler)) } },
-            )
+            ConfirmationDeGeste(
+                stringResource(R.string.espacecs_annonces_supprimer_question, annonce.titre),
+                stringResource(R.string.espacecs_annonces_supprimer_message) +
+                    if (annonce.destinataires.isEmpty()) "" else " " + stringResource(R.string.espacecs_annonces_supprimer_deja_envoyee),
+                stringResource(R.string.espacecs_annonces_supprimer),
+                ReperesEspaceCS.ANNONCE_SUPPRIMER_CONFIRMER,
+                fermer = { aSupprimer = null },
+            ) { faire(GesteAnnonceHall.Supprimer, annonce) }
         }
     }
 }
