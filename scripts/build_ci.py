@@ -12,10 +12,13 @@ au chemin critique. Sur huit passages de `main`, « Build » a duré de 7,4 à 1
 - **R8 gardé à chaque PR** (`assembleRelease` des deux apps, 346 + 77 s) : il n'y a pas de file de
   fusion, et le filet est la CI de chaque commit de `main` (CLAUDE.md). Une PR, Dependabot comprise,
   qui casserait R8 fusionnerait verte et rougirait `main` après coup.
-- **Lint vital exclu de la CI** (`-x <app>:lintVitalRelease` : 186 + 36 s et plus) : il refait, sur
-  les sources de `main` seules, une partie de ce que `lintDebug` juge déjà en erreurs
-  (`warningsAsErrors`). Aucun `src/release` n'existe. La construction pour le magasin le garde
-  (`construire-release.sh`, sans `-x`), et `checkReleaseBuilds = false` est refusé.
+- **Lint vital exclu des PR seulement** (`-x <app>:lintVitalRelease` : 186 + 36 s et plus) : il refait,
+  sur les sources de `main` seules, une partie de ce que `lintDebug` juge déjà en erreurs
+  (`warningsAsErrors`). Aucun `src/release` n'existe. Il tourne à chaque push sur `main` (l'exclusion
+  ne vaut qu'en `pull_request`), dont un rouge ouvre un ticket par l'alerte du job : une faute se voit
+  au commit qui l'apporte, pas au moment de publier. La construction pour le magasin le garde aussi
+  (`construire-release.sh`, sans `-x`), et `checkReleaseBuilds = false` est refusé. Le poste rejoue
+  une PR (`pipeline.sh`, avec l'exclusion).
 - **Lint des sources de test coupé** (`lint.ignoreTestSources = true` : 117 + 110 s) : sans
   `checkTestSources`, aucune règle ordinaire n'y est appliquée. Une faute plantée (`DefaultLocale`)
   dans `src/test` et `src/androidTest` passait sous `lintDebug` vert ; la même faute dans `src/main`
@@ -33,6 +36,9 @@ import sys
 
 CI, PIPELINE, RELEASE = ".github/workflows/ci.yml", "scripts/pipeline.sh", "scripts/construire-release.sh"
 EXCLUES = frozenset({":app:lintVitalRelease", ":montre:lintVitalRelease"})
+#: L'exclusion du job « Build », en PR seulement : un push sur `main` joue le lint vital.
+EN_PR = "${{ github.event_name == 'pull_request' && '-x :app:lintVitalRelease -x :montre:lintVitalRelease' || '' }}"
+PUSH_MAIN = re.compile(r"^  push:\n    branches: \[main\]$", re.M)
 GARDEES = (":app:assembleRelease", ":montre:assembleRelease", ":app:lintDebug", ":montre:lintDebug",
            ":partage-android:lintDebug")
 EXCLUSION = re.compile(r"(?<!\S)(?:-x|--exclude-task)(?:\s+|=)(\S+)")
@@ -54,10 +60,13 @@ def juger_textes(ci: str, pipeline: str, release: str, gradles: dict[str, str]) 
         return [f"{CI} : job « build » sans ./gradlew"]
     fautes = [f"{CI} : {t} absente du job Build — R8 et lint gardés à chaque PR (#562)"
               for t in GARDEES if not re.search(rf"(?<!\S){re.escape(t)}(?!\S)", commande)]
-    for ou, texte in ((CI, commande), (PIPELINE, pipeline)):
-        exclues = set(EXCLUSION.findall(texte))
-        if exclues != EXCLUES:
-            fautes.append(f"{ou} : exclut {sorted(exclues)}, la décision de #562 est {sorted(EXCLUES)}")
+    if commande.count(EN_PR) != 1 or EXCLUSION.search(commande.replace(EN_PR, " ")):
+        fautes.append(f"{CI} : le job Build n'exclut que le lint vital, en PR seulement ({EN_PR}) — joué à chaque push sur main (#562)")
+    if not PUSH_MAIN.search(ci):
+        fautes.append(f"{CI} : « push: branches: [main] » attendu — le lint vital y tourne (#562)")
+    exclues = set(EXCLUSION.findall(pipeline))
+    if exclues != EXCLUES:
+        fautes.append(f"{PIPELINE} : exclut {sorted(exclues)}, le poste rejoue une PR : {sorted(EXCLUES)} (#562)")
     if EXCLUSION.search(release):
         fautes.append(f"{RELEASE} : la construction pour le magasin n'exclut rien — elle garde le lint vital (#562)")
     for chemin, texte in gradles.items():
@@ -74,14 +83,18 @@ def juger(racine: pathlib.Path) -> list[str]:
     return juger_textes(*((racine / p).read_text(encoding="utf-8") for p in (CI, PIPELINE, RELEASE)), gradles)
 
 
-CI_BON = """jobs:
+CI_BON = """on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
   depot:
     steps:
       - run: bash scripts/verifier-depot.sh
   build:
     steps:
       - run: ./gradlew :app:assembleRelease :app:lintDebug :partage-android:lintDebug :montre:assembleRelease \
-:montre:lintDebug -x :app:lintVitalRelease -x :montre:lintVitalRelease
+:montre:lintDebug ${{ github.event_name == 'pull_request' && '-x :app:lintVitalRelease -x :montre:lintVitalRelease' || '' }}
   interface:
     steps:
       - run: ./gradlew -x :app:lintDebug :app:connectedDebugAndroidTest
@@ -96,15 +109,16 @@ def autotest() -> bool:
     fautifs = {
         "R8 retiré": (CI_BON.replace(":montre:assembleRelease ", ""), PIPELINE_BON, RELEASE_BON, bon[3]),
         "lint d'un module retiré": (CI_BON.replace(":partage-android:lintDebug ", ""), PIPELINE_BON, RELEASE_BON, bon[3]),
-        "exclusion de plus": (CI_BON.replace("-x :app:lintVitalRelease", "-x :app:lintVitalRelease -x :app:lintDebug"),
-                              PIPELINE_BON, RELEASE_BON, bon[3]),
-        "exclusion en forme longue": (CI_BON.replace("-x :app:lintVitalRelease", "-x :app:lintVitalRelease --exclude-task :app:lintDebug"),
+        "exclusion de plus": (CI_BON.replace(":montre:lintDebug $", ":montre:lintDebug -x :app:lintDebug $"), PIPELINE_BON, RELEASE_BON, bon[3]),
+        "exclusion en forme longue": (CI_BON.replace(":montre:lintDebug $", ":montre:lintDebug --exclude-task :app:lintDebug $"),
                                       PIPELINE_BON, RELEASE_BON, bon[3]),
-        "exclusion collée": (CI_BON.replace("-x :app:lintVitalRelease", "-x :app:lintVitalRelease -x=:app:assembleRelease"),
-                             PIPELINE_BON, RELEASE_BON, bon[3]),
-        "exclusion sur une ligne continuée": (CI_BON.replace(":montre:lintDebug -x", ":montre:lintDebug \\\n          -x :app:lintDebug -x"),
+        "exclusion collée": (CI_BON.replace(":montre:lintDebug $", ":montre:lintDebug -x=:app:assembleRelease $"), PIPELINE_BON, RELEASE_BON, bon[3]),
+        "exclusion sur une ligne continuée": (CI_BON.replace(":montre:lintDebug $", ":montre:lintDebug \\\n          -x :app:lintDebug $"),
                                               PIPELINE_BON, RELEASE_BON, bon[3]),
-        "lint vital rejoué en CI": (CI_BON.replace(" -x :montre:lintVitalRelease", ""), PIPELINE_BON, RELEASE_BON, bon[3]),
+        "lint vital exclu aussi sur main": (CI_BON.replace(EN_PR, "-x :app:lintVitalRelease -x :montre:lintVitalRelease"),
+                                            PIPELINE_BON, RELEASE_BON, bon[3]),
+        "lint vital rejoué en PR": (CI_BON.replace(EN_PR, ""), PIPELINE_BON, RELEASE_BON, bon[3]),
+        "pas de passage sur main": (CI_BON.replace("  push:\n    branches: [main]\n", ""), PIPELINE_BON, RELEASE_BON, bon[3]),
         "pipeline désaccordé": (CI_BON, PIPELINE_BON.replace(" -x :montre:lintVitalRelease", ""), RELEASE_BON, bon[3]),
         "magasin sans lint vital": (CI_BON, PIPELINE_BON, RELEASE_BON.replace("\n", " -x :app:lintVitalRelease\n"), bon[3]),
         "lint vital coupé au build": (CI_BON, PIPELINE_BON, RELEASE_BON,
