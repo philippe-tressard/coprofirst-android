@@ -11,6 +11,7 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import generer_tables as g  # noqa: E402
+import tables_charte as tch  # noqa: E402
 import tables_communes as tc  # noqa: E402
 from catalogue_de_test import RECOPIE  # noqa: E402
 
@@ -171,7 +172,7 @@ class Natures(unittest.TestCase):
                 "teinteNature": t({"calendrier": {"--nature-fort": "var(--color-violet)"}} if teintes is None else teintes)}
 
     def test_les_teintes_sont_des_jetons_de_couleurs(self):
-        texte = g.kotlin_natures(self.tables(), "test.json")
+        texte = tch.kotlin_natures(self.tables(), "test.json")
         self.assertIn("package fr.coprofirst.app.charte", texte)
         self.assertIn('"ticket_ouvert" to NatureDuFil("Affaire", Couleurs::filRouge, Couleurs::filRougeFond, "wrench"),', texte)
         self.assertIn('NatureAffaire("calendrier", "Calendrier", "calendar-days", "badge-purple"),', texte)
@@ -194,11 +195,11 @@ class Natures(unittest.TestCase):
         ]
         for mauvaise in mauvaises:
             with self.assertRaises(g.TableInattendue, msg=repr(mauvaise)[:200]):
-                g.kotlin_natures(mauvaise, "t")
+                tch.kotlin_natures(mauvaise, "t")
 
     def test_le_plancher_se_genere(self):
         tables = json.loads((RACINE / "contrat" / "tables-clients.json").read_text(encoding="utf-8"))["tables"]
-        texte = g.kotlin_natures(tables, "tables-clients.json")
+        texte = tch.kotlin_natures(tables, "tables-clients.json")
         self.assertIn('"publication" to NatureDuFil(selon("Actualité", "News"), Couleurs::primary, Couleurs::primaryLight, "newspaper"),', texte)
         self.assertIn('"annonce" to NatureDuFil(selon("Petite annonce", "Classified ad"), Couleurs::orange, Couleurs::orangeFond, "heart-handshake"),', texte)
         for nature in ("actualite", "calendrier", "activite"):
@@ -210,7 +211,7 @@ class Separateurs(unittest.TestCase):
 
     def test_la_table_publiee(self):
         tables = json.loads((RACINE / "contrat" / "tables-clients.json").read_text(encoding="utf-8"))["tables"]
-        texte = g.kotlin_separateurs(tables, "tables-clients.json")
+        texte = tch.kotlin_separateurs(tables, "tables-clients.json")
         self.assertIn('const val point = " ·\\u00A0"', texte)
         self.assertIn('const val tiret = " —\\u00A0"', texte)
         self.assertIn('const val fleche = " →\\u00A0"', texte)
@@ -221,7 +222,7 @@ class Separateurs(unittest.TestCase):
                        {"point": " ·\u00a0", "tiret": "—\u00a0", "fleche": " →\u00a0"},
                        {"point": "  \u00a0", "tiret": " —\u00a0", "fleche": " →\u00a0"}):
             with self.assertRaises(g.TableInattendue, msg=repr(valeur)):
-                g.kotlin_separateurs({"separateurs": {"valeur": valeur}}, "t")
+                tch.kotlin_separateurs({"separateurs": {"valeur": valeur}}, "t")
 
 
 class Acces(unittest.TestCase):

@@ -30,10 +30,10 @@ CODE = (".kt", ".kts", ".py", ".sh")
 
 def dispenses_du_script(script: str, fichiers: list[str]) -> set[str]:
     """Les fichiers suivis que `DISPENSES_REQUETE` dispense ; aucun = la regex n'a pas été lue."""
-    m = re.search(r"^DISPENSES_REQUETE='([^']+)'", script, flags=re.M)
-    if not m:
+    parts = re.findall(r"^DISPENSES_REQUETE\+?='([^']+)'", script, flags=re.M)  # la définition, puis ses suites (+=)
+    if not parts:
         raise AssertionError("DISPENSES_REQUETE introuvable dans verifier-depot.sh")
-    motif = re.compile(m.group(1))
+    motif = re.compile("".join(parts))
     trouves = {f for f in fichiers if motif.search(f)}
     if not trouves:
         raise AssertionError("DISPENSES_REQUETE ne dispense aucun fichier suivi : contrôle INCONNU")
