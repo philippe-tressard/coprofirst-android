@@ -3,11 +3,13 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -15,6 +17,7 @@ import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.Apparence
 import fr.coprofirst.app.commun.ChaineGardee
 import fr.coprofirst.app.commun.GestesDeSortie
+import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
@@ -136,12 +139,29 @@ class EspaceCSInterfaceTest {
     fun chercherUnBadge() {
         ecran.toucherTag(ReperesOnglets.onglet("badges"))
         ecran.attendreTag(ReperesEspaceCS.badge("vigik-1"))
-        ecran.attendreTexte("5 badges")
+        // Le compte clôt la liste paresseuse : il ne se compose qu'une fois amené (#539).
+        ecran.amenerTag(ReperesEspaceCS.BADGES_COMPTE)
+        ecran.attendreTag(ReperesEspaceCS.BADGES_COMPTE, "5 badges")
         ecran.toucherTag(ReperesEspaceCS.BADGES_RECHERCHE)
         ecran.onNodeWithTag(ReperesEspaceCS.BADGES_RECHERCHE).performTextInput("celeste")
         ecran.attendreTag(ReperesEspaceCS.badge("vigik-4"))
         ecran.attendreDisparitionTag(ReperesEspaceCS.badge("vigik-1"))
-        ecran.attendreTexte("1 badge sur 5")
+        ecran.amenerTag(ReperesEspaceCS.BADGES_COMPTE)
+        ecran.attendreTag(ReperesEspaceCS.BADGES_COMPTE, "1 badge sur 5")
+    }
+
+    /**
+     * #539 : le parc croît avec la résidence. Il se compose à la fenêtre visible : le dernier de
+     * 200 badges n'existe pas avant d'être amené, puis le geste commun l'atteint.
+     */
+    @Test
+    fun leParcSeComposeALaDemande() {
+        residence.grandParc = 200
+        ecran.toucherTag(ReperesOnglets.onglet("badges"))
+        ecran.attendreTag(ReperesEspaceCS.badge("vigik-${FixturesEspaceCS.PREMIER_DU_GRAND_PARC}"))
+        val dernier = ReperesEspaceCS.badge("vigik-${FixturesEspaceCS.PREMIER_DU_GRAND_PARC + 199}")
+        assertTrue("le dernier badge est composé avant d'être amené", ecran.onAllNodesWithTag(dernier).fetchSemanticsNodes().isEmpty())
+        ecran.amenerTag(dernier).assertIsDisplayed()
     }
 
     @Test
