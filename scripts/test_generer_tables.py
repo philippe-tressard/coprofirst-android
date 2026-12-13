@@ -285,6 +285,14 @@ class Traduction(unittest.TestCase):
         with self.assertRaises(g.TableInattendue):
             g.libelles({})
 
+    def test_une_cle_a_contexte_ne_s_affiche_jamais(self):
+        """#508 : `Titre|rubrique` départage une notion au catalogue ; dans une table, il s'afficherait tel quel."""
+        libelle = g.libelles({"catalogueAnglais": t({**self.CATALOGUE["valeur"], "Titre|rubrique": "Heading"})})
+        with self.assertRaises(g.TableInattendue):
+            libelle("Titre|rubrique", "t")
+        self.assertIsNone(g.CONTEXTE.search("A | B"), "une barre entre deux mots n'est pas un contexte")
+        self.assertEqual(g.CONTEXTE.search("en cours|envoi").group(1), "envoi")
+
     def test_la_table_se_calcule_a_la_lecture(self):
         texte = g.kotlin({"pages": t([{"id": "tableau-de-bord", "href": "/", "navLabel": "Accueil", "titre": "FAQ",
                                        "icone": "i", "acces": "tous"}]),
