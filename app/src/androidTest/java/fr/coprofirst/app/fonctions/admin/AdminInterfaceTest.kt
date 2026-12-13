@@ -28,6 +28,7 @@ import fr.coprofirst.app.commun.PhraseAvis
 import fr.coprofirst.app.commun.StockageApparence
 import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.commun.amenerTag
+import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreQue
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.onglets.CadreAOnglets
@@ -43,6 +44,7 @@ import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
 import fr.coprofirst.app.fonctions.profil.AccesSimules
 import java.time.Instant
+import kotlinx.coroutines.CompletableDeferred
 import java.util.concurrent.CopyOnWriteArrayList
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -159,6 +161,30 @@ class AdminInterfaceTest {
         ecran.onNodeWithTag(ReperesAdmin.FICHE_COMMUNAUTE).toucher()
         ecran.waitUntil(DELAI_MS) { service.lectures.contains("ban-12") }
         ecran.waitUntil(DELAI_MS) { ecran.onAllNodesWithTag(ReperesAdmin.FICHE_FERMER).fetchSemanticsNodes().isEmpty() }
+    }
+
+    /**
+     * #504 : « Fermer » touché pendant un geste fermait la fiche, et le geste s'annulait avec sa
+     * portée — ni la réponse rendue, ni son annonce. La fiche attend la fin de son geste.
+     */
+    @Test
+    fun laFicheAttendLaFinDeSonGeste() {
+        ouvrir(administrateur)
+        ecran.onNodeWithTag(ReperesOnglets.onglet("utilisateurs")).toucher()
+        ecran.waitUntil(DELAI_MS) { service.lectures.contains("utilisateurs") }
+        ecran.onNodeWithTag(ReperesAdmin.utilisateur(12)).toucher()
+        val reponse = CompletableDeferred<Unit>().also { service.retenue = it }
+        try {
+            ecran.onNodeWithTag(ReperesAdmin.FICHE_COMMUNAUTE).toucher()
+            ecran.waitUntil(DELAI_MS) { service.lectures.contains("ban-12") }
+            ecran.onNodeWithTag(ReperesAdmin.FICHE_FERMER).toucher()
+            // La fermeture va à son terme (animation comprise) AVANT que la réponse revienne.
+            ecran.waitForIdle()
+        } finally {
+            reponse.complete(Unit)
+        }
+        ecran.attendreTexte("de la communauté")
+        ecran.attendreDisparitionTag(ReperesAdmin.FICHE_FERMER)
     }
 
     @Test
@@ -289,8 +315,13 @@ class AdminInterfaceTest {
             lectures += "role-$id-${geste.role}"
         }
 
+        /** Posée, la réponse de `bannirCommunaute` attend qu'on la rende (#504). */
+        @Volatile
+        var retenue: CompletableDeferred<Unit>? = null
+
         override suspend fun bannirCommunaute(id: Int, interdit: Boolean): BanCommunaute {
             lectures += "ban-$id"
+            retenue?.await()
             return BanCommunaute(banni = interdit, jusquAu = Instant.parse("2026-12-15T10:00:00Z"))
         }
 

@@ -21,9 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,6 +49,7 @@ import fr.coprofirst.app.commun.BoutonsFeuille
 import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.rememberEnvoi
+import fr.coprofirst.app.commun.rememberEtatDeFeuille
 import fr.coprofirst.app.commun.texte.TexteDuSite
 import kotlinx.coroutines.launch
 
@@ -81,10 +80,16 @@ internal fun FeuilleDeSaisie(
     demanderAbandon: () -> Unit = fermer,
     champs: @Composable ColumnScope.() -> Unit,
 ) {
-    val etat = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { it != SheetValue.Hidden || !retenue })
-    val portee = rememberCoroutineScope()
     val envoi = rememberEnvoi()
-    val annuler: () -> Unit = { if (retenue) demanderAbandon() else portee.launch { etat.hide(); fermer() } }
+    val etat = rememberEtatDeFeuille(envoi.enCours, retenue)
+    val portee = rememberCoroutineScope()
+    val annuler: () -> Unit = {
+        when {
+            envoi.enCours -> Unit // la fermer annulerait l'envoi (#504)
+            retenue -> demanderAbandon()
+            else -> portee.launch { etat.hide(); fermer() }
+        }
+    }
     ModalBottomSheet(onDismissRequest = annuler, sheetState = etat, containerColor = LocalCouleurs.current.bg) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().navigationBarsPadding()

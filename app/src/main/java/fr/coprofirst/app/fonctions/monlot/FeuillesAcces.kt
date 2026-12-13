@@ -29,7 +29,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -61,6 +60,7 @@ import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.rememberEnvoi
+import fr.coprofirst.app.commun.rememberEtatDeFeuille
 import fr.coprofirst.app.session.ErreurService
 
 /** La quantité qu'une demande admet (le pas de l'iOS). */
@@ -149,9 +149,9 @@ private fun Feuille(
     envoyer: suspend (Resources) -> Unit,
     champs: @Composable ColumnScope.(envoyer: () -> Unit) -> Unit,
 ) {
-    val etat = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val ressources = LocalResources.current
     val envoi = rememberEnvoi()
+    val etat = rememberEtatDeFeuille(envoi.enCours)
     val lancer: () -> Unit = {
         envoi.lancer {
             envoyer(ressources)
@@ -159,7 +159,7 @@ private fun Feuille(
             fermer()
         }
     }
-    ModalBottomSheet(onDismissRequest = fermer, sheetState = etat) {
+    ModalBottomSheet(onDismissRequest = { if (!envoi.enCours) fermer() }, sheetState = etat) {
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Mise.marge).padding(bottom = 16.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(Mise.ecart),

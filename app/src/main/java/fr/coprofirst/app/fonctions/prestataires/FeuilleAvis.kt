@@ -13,9 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +34,7 @@ import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.BoutonsFeuille
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.rememberEnvoi
+import fr.coprofirst.app.commun.rememberEtatDeFeuille
 import fr.coprofirst.app.session.ErreurService
 import kotlinx.coroutines.launch
 
@@ -74,12 +73,9 @@ internal fun FeuilleAvis(
     var affaires by remember { mutableStateOf<List<AffaireANoter>>(emptyList()) }
     val envoi = rememberEnvoi()
     var depart by remember { mutableStateOf(false) }
-    // Une saisie commencée ne se perd pas d'un glissé (l'iOS : `interactiveDismissDisabled`) ;
-    // « Annuler » et l'envoi réussi, eux, ferment.
-    val etat = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true,
-        confirmValueChange = { it != SheetValue.Hidden || depart || (!envoi.enCours && saisie == initiale) },
-    )
+    // Une saisie commencée ne se perd pas d'un glissé (l'iOS : `interactiveDismissDisabled`), ni
+    // l'envoi en cours (#504) ; le départ (« Annuler », l'envoi réussi), lui, ferme.
+    val etat = rememberEtatDeFeuille(enCours = !depart && envoi.enCours, retenue = !depart && saisie != initiale)
     val portee = rememberCoroutineScope()
     val couleurs = LocalCouleurs.current
     val partir: () -> Unit = {

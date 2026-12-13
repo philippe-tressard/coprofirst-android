@@ -27,7 +27,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +51,7 @@ import fr.coprofirst.app.commun.BoutonsFeuille
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.PhraseAvis
 import fr.coprofirst.app.commun.rememberEnvoi
+import fr.coprofirst.app.commun.rememberEtatDeFeuille
 
 /** Rejeter un compte ou une demande : la question, puis « Rejeter » (en rouge) ou « Annuler ». */
 @Composable
@@ -120,12 +120,12 @@ internal fun FeuilleValidationCompte(
     fermer: () -> Unit,
     fait: (PhraseAvis?) -> Unit,
 ) {
-    val etat = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val c = LocalCouleurs.current
     var nouvelArrivant by rememberSaveable { mutableStateOf(false) }
     var batiment by rememberSaveable { mutableStateOf("") }
     var ancien by rememberSaveable { mutableStateOf("") }
     val envoi = rememberEnvoi()
+    val etat = rememberEtatDeFeuille(envoi.enCours)
     val envoyer: () -> Unit = {
         envoi.lancer {
             val annonce = valider(if (nouvelArrivant) AccueilArrivant(batiment, ancien) else null)
@@ -134,7 +134,7 @@ internal fun FeuilleValidationCompte(
             fermer()
         }
     }
-    ModalBottomSheet(onDismissRequest = fermer, sheetState = etat) {
+    ModalBottomSheet(onDismissRequest = { if (!envoi.enCours) fermer() }, sheetState = etat) {
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Mise.marge).padding(bottom = 16.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(Mise.ecart),
