@@ -62,6 +62,9 @@ class JugeDesFixtures(unittest.TestCase):
                '"cree_le": "2026-11-0${id}T09:00:00",']
         for ligne in nus:
             self.assertEqual(len(v.horodatages_nus({"F.kt": ligne})), 1, ligne)
+        # Une réponse jugée ne se signale qu'une fois, par le juge des réponses ; la ligne d'après garde son numéro.
+        texte = '    /** → `Lot`. */\n    const val A = """{"id": 1,\n "cree_le": "2026-11-06T08:00:00"}"""\n x("2026-11-06T08:00")\n'
+        self.assertEqual([e.split(" : ")[1] for e in v.horodatages_nus({"F.kt": texte})], ["4"])
         for ligne in ('compte(1, "2026-11-06T08:00:00Z")', '"cree_le": "2026-11-0${id}T09:00:00Z"', 'jour("2027-03-31")',
                       'jour("2026-06-02T18:40:00+02:00")'):
             self.assertEqual(v.horodatages_nus({"F.kt": ligne}), [], ligne)

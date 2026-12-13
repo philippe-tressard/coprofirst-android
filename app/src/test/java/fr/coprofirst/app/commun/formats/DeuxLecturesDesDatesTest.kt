@@ -9,7 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * #552 (parité coprofirst-ios#603) : une seule règle pour un horodatage servi. La même chaîne lue
+ * #552 (parité attendue : coprofirst-ios#603) : une seule règle pour un horodatage servi. La même chaîne lue
  * par un champ `date-time` du client et servie en texte (`FormatsDuSite.lire`) donne le même instant,
  * avec ou sans fuseau — sans fuseau, l'écart était d'une à deux heures (Paris contre UTC).
  */

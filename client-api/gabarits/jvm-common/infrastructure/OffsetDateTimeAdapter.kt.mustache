@@ -3,7 +3,9 @@ SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
 
 Gabarit de REMPLACEMENT de celui d'openapi-generator (kotlin-client, kotlinx.serialization,
-java.time) : le seul écart, la LECTURE d'une date sans fuseau (coprofirst-android#44).
+java.time) : le seul écart, la LECTURE d'une date sans fuseau (coprofirst-android#44), écrite
+une fois dans `lireHorodatage`, publique : `FormatsDuSite.lire` l'appelle aussi (#552) — à garder
+à toute montée d'openapi-generator.
 }}
 package {{packageName}}.infrastructure
 

@@ -42,7 +42,7 @@ REPONSE = re.compile(r'(/\*\*(?:(?!\*/).)*\*/)?\s*(?:(?:private|internal)\s+)?(?
                      flags=re.S)
 DECLARATION = re.compile(r"→\s*(?:`(\[?)([A-Z]\w*)\]?`|(erreur))")
 #: Un horodatage sans fuseau : le serveur ajoute « Z » à toute date d'une réponse (`UTCJSONResponse`,
-#: coprofirst v3.149.3) ; une réponse simulée le sert comme lui (#552, comme l'iOS, coprofirst-ios#603).
+#: coprofirst v3.149.3) ; une réponse simulée le sert comme lui (#552 ; parité attendue : coprofirst-ios#603).
 NAIF = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?")
 NU_DANS_LE_CODE = re.compile(r'"\d{4}-\d{2}-[^"\s]{1,8}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?"')
 TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "array": list, "object": dict}
@@ -130,7 +130,12 @@ def horodatages_nus(fichiers: dict[str, str]) -> list[str]:
     """Les horodatages sans fuseau écrits hors des réponses jugées (paramètre, constante, modèle `${id}`)."""
     return [f"{nom} : {n} : horodatage sans fuseau {m.group(0)} — le serveur sert « Z » (#552)"
             for nom, texte in sorted(fichiers.items())
-            for n, ligne in enumerate(texte.splitlines(), 1) for m in NU_DANS_LE_CODE.finditer(ligne)]
+            for n, ligne in enumerate(hors_des_reponses(texte).splitlines(), 1) for m in NU_DANS_LE_CODE.finditer(ligne)]
+
+
+def hors_des_reponses(texte: str) -> str:
+    """Le texte, chaque réponse jugée blanchie (ses lignes gardées, pour que les numéros restent justes)."""
+    return REPONSE.sub(lambda m: "\n" * m.group(0).count("\n"), texte)
 
 
 def fixtures() -> dict[str, str]:
