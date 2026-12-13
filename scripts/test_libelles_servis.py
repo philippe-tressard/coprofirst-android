@@ -20,7 +20,10 @@ v3.150.4, le type, la nature, le nom et l'étage d'un lot aussi (coprofirst#3392
 Ce juge refuse, dans le Kotlin de `src/main` (téléphone, montre, code partagé), hors d'un
 commentaire, toute valeur dont le nom porte « libelle » (`statutLibelle`, `libelleStatut`,
 `echeance.libelle`…), « badges », « phraseServie » (un refus, `ErreurService.Refus`),
-« description », « nomDuLot », ou qui est `typeLu`/`etageLu` d'un lot (`TEXTE_SERVI`) :
+« description », « nomDuLot », ou qui est `typeLu`/`etageLu` d'un lot (`TEXTE_SERVI`) — depuis la v3.151.2,
+le rôle et le nom d'un auteur (`auteurRole`, `auteurNom`, coprofirst#3392), le motif du refus de la Communauté
+(`communauteMotifRefus`, coprofirst#3307), les étiquettes d'une carte du fil et la période du reporting
+(`etiquettes`, `.periode`, coprofirst#3424, #3392 ; #543, #545, #547) :
 
 - comparée à un texte non vide (`== "…"`, `!= "…"`, dans un sens ou dans l'autre) ;
 - passée à `startsWith`, `endsWith`, `contains`, `equals` ou `matches` avec un texte ;
@@ -49,7 +52,8 @@ PORTEE = ("app/src/main", "montre/src/main", "partage/src/main", "partage-androi
 #: le bâtiment et le logement d'un compte (`batimentNom`, `libelleLogement`, `auteurBatiment`, `lotLabel`, #526) ;
 #: le titre et le détail d'une carte du fil (`.titre`, `.detail`, #528) — un titre saisi ne se compare pas davantage.
 TEXTE_SERVI = (r"[\w.?]*(?:[Ll]ibelle|[Bb]adges|[Pp]hraseServie|[Dd]escription|[Nn]omDuLot|\b[Tt]ypeLu|\b[Ee]tageLu"
-               r"|[Bb]atimentNom|[Ll]ibelleLogement|[Aa]uteurBatiment|[Ll]otLabel|\.titre\b|\.detail\b)\w*")
+               r"|[Bb]atimentNom|[Ll]ibelleLogement|[Aa]uteurBatiment|[Ll]otLabel|\.titre\b|\.detail\b"
+               r"|[Aa]uteurRole|[Aa]uteurNom|[Mm]otifRefus|[Ee]tiquettes|\.periode\b)\w*")
 #: Un texte littéral non vide.
 TEXTE = r'"(?:[^"\\\n]|\\.)+"'
 FORMES = (
@@ -124,13 +128,22 @@ def autotest() -> None:
         "detail_fil": ('if (item.detail == "Compte rendu approuvé") x()', 1),
         "titre_affiche": ('Text(element.titre)', 0),
         "titre_vide": ('if (saisie.titre == "") x()', 0),
+        "role_auteur": ('val conseil = reponse.auteurRole == "Conseil syndical"', 1),
+        "role_when": ('when (avis.auteurRole) {', 1),
+        "auteur_disparu": ('if (idee.auteurNom?.startsWith("Ancien") == true) x()', 1),
+        "motif_communaute": ('val bloque = moi.communauteMotifRefus?.contains("conseil") == true', 1),
+        "etiquette_faq": ('if (carte.etiquettes.contains("Recherche")) x()', 1),
+        "periode_adoption": ('val mois = adoption.periode == "30 derniers jours"', 1),
+        "role_code": ('val conseil = reponse.estCs == true', 0),
+        "role_affiche": ('Text(reponse.auteurRole.orEmpty())', 0),
     }
     for nom, (ligne, attendu) in cas.items():
         trouve = len(refus("x.kt", ligne))
         assert trouve == attendu, f"autotest {nom} : {trouve} refus, {attendu} attendu"
     with tempfile.TemporaryDirectory() as d:
         assert juger(pathlib.Path(d))[0] == 2, "un juge qui ne lit rien ne prouve rien"
-    print("✅ test_libelles_servis --autotest : un texte servi (libellé, badge, refus, description, lot, bâtiment, carte du fil) comparé à un "
+    print("✅ test_libelles_servis --autotest : un texte servi (libellé, badge, refus, description, lot, bâtiment, carte du fil, auteur, "
+          "motif, période) comparé à un "
           "texte est refusé, le code et le vide passent")
 
 
