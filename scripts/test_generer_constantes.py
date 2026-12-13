@@ -101,14 +101,15 @@ class Appareils(unittest.TestCase):
     """`AppareilAudience` (coprofirst#2774, #77) : les classes d'appareil du canal android."""
 
     def test_chaque_classe_devient_une_entree(self):
-        texte = g.kotlin_appareils({"appareilsParCanal": c({"ios": ["iphone"], "android": ["telephone", "tv"]})}, "t")
+        texte = g.kotlin_appareils({"appareilsParCanal": c({"ios": ["iphone"], "android": ["telephone", "tv"]})}, "t", 20)
         self.assertIn('    TELEPHONE("telephone"),', texte)
         self.assertIn('    TV("tv"),', texte)
         self.assertNotIn("iphone", texte)
 
     def test_le_plancher_se_genere(self):
         publiees = json.loads((RACINE / "contrat" / "constantes-clients.json").read_text(encoding="utf-8"))["constantes"]
-        texte = g.kotlin_appareils(publiees, "constantes-clients.json")
+        contrat = json.loads((RACINE / "contrat" / "openapi.json").read_text(encoding="utf-8"))
+        texte = g.kotlin_appareils(publiees, "constantes-clients.json", g.bornes(contrat)["appareil"])
         for attendu in ("TELEPHONE(", "TABLETTE(", "TV(", "MONTRE(", "VOITURE(", "ORDINATEUR("):
             self.assertIn(attendu, texte)
 
@@ -116,7 +117,13 @@ class Appareils(unittest.TestCase):
         for valeur in ({"ios": ["iphone"]}, {"android": []}, {"android": ["telephone", "telephone"]},
                        {"android": ["Téléphone"]}, {"android": "telephone"}, ["telephone"]):
             with self.assertRaises(TableInattendue, msg=str(valeur)):
-                g.kotlin_appareils({"appareilsParCanal": c(valeur)}, "t")
+                g.kotlin_appareils({"appareilsParCanal": c(valeur)}, "t", 20)
+
+    def test_une_classe_plus_longue_que_le_contrat_arrete(self):
+        """Le serveur refuserait le lot (422) : le build s'arrête, comme l'iOS (#534)."""
+        g.kotlin_appareils({"appareilsParCanal": c({"android": ["telephone"]})}, "t", 9)
+        with self.assertRaises(TableInattendue):
+            g.kotlin_appareils({"appareilsParCanal": c({"android": ["telephone"]})}, "t", 8)
 
 
 class Fichiers(unittest.TestCase):

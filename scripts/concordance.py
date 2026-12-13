@@ -26,12 +26,15 @@ Deux verdicts, jamais confondus :
    branche oubliée après sa fusion (la suppression à la fusion n'agit que depuis son réglage).
    Une information du résumé, jamais un rouge (sortie 0) ; une liste illisible, INCONNU.
 
+4. `--jumeaux` (#534) — ce que ce dépôt et coprofirst-ios écrivent chacun à l'identique
+   (`jumeaux_ios.py`, la seule liste) : ROUGE (sortie 1) sur une divergence non déclarée.
+
 Une release, une pièce ou une installation illisible : INCONNU (sortie 2), jamais vert.
 
    `--release vX.Y.Z` vise une release précise plutôt que la dernière (une montée
    qui s'arrête sous la dernière, parce qu'une installation ne la sert pas encore).
 
-Usage : concordance.py [--plancher | --montee [--release vX.Y.Z] | --branches | --autotest]
+Usage : concordance.py [--plancher | --montee [--release vX.Y.Z] | --branches | --jumeaux | --autotest]
                        [--rapport FICHIER.md] [--simuler-ecart]
 """
 
@@ -49,6 +52,8 @@ import tempfile
 import urllib.request
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RACINE / "scripts"))
+import jumeaux_ios  # noqa: E402
 DEPOT = "philippe-tressard/coprofirst"
 PIECES = ("openapi.json", "tables-clients.json", "constantes-clients.json", "glossaire.json")
 ROUGE, INCONNU, INFORMATION = 1, 2, 3
@@ -282,6 +287,15 @@ def verdict_branches(depot: str) -> tuple[int, list[str]]:
                *(f"- `{b}`" for b in seules)]
 
 
+def lire_ios(chemin: str) -> str:
+    """Un fichier de la branche `main` de l'iOS, par GitHub : jamais un clone local (#534)."""
+    lu = subprocess.run(["gh", "api", f"repos/{jumeaux_ios.DEPOT_IOS}/contents/{chemin}",
+                         "-H", "Accept: application/vnd.github.raw"], capture_output=True, text=True)
+    if lu.returncode != 0 or not lu.stdout.strip():
+        raise Illisible(f"{jumeaux_ios.DEPOT_IOS}:{chemin} illisible (gh auth status ?)")
+    return lu.stdout
+
+
 # ── Autotest : un écart posé exprès est vu, un cas zéro passe ───────────────────────
 
 
@@ -303,6 +317,7 @@ def autotest() -> int:
     assert cles_neuves({"tables": {"a": 1}}, {"tables": {"a": 1}}, "tables") == []
     assert branches_sans_pr(["main", "x", "y"], {"y"}) == ["x"]
     assert branches_sans_pr(["main"], set()) == []
+    jumeaux_ios.autotest()
     print("✅ autotest : un écart posé exprès est vu, un cas zéro passe")
     return 0
 
@@ -313,6 +328,7 @@ def main(argv: list[str]) -> int:
     mode.add_argument("--plancher", action="store_true")
     mode.add_argument("--montee", action="store_true")
     mode.add_argument("--branches", action="store_true")
+    mode.add_argument("--jumeaux", action="store_true")
     mode.add_argument("--autotest", action="store_true")
     p.add_argument("--release", help="la release visée par --montee (défaut : la dernière)")
     p.add_argument("--rapport", type=pathlib.Path)
@@ -321,13 +337,15 @@ def main(argv: list[str]) -> int:
     if args.autotest:
         return autotest()
     try:
-        if args.branches:
+        if args.jumeaux:
+            code, lignes = jumeaux_ios.verdict(RACINE, lire_ios)
+        elif args.branches:
             code, lignes = verdict_branches(os.environ.get("GITHUB_REPOSITORY", "philippe-tressard/coprofirst-android"))
         else:
             code, lignes = verdict_montee(args.release) if args.montee else verdict_plancher(args.simuler_ecart)
     except (Illisible, OSError, ValueError, KeyError) as e:
         code, lignes = INCONNU, [f"❓ INCONNU : {e}"]
-    titre = "Branches sans PR ouverte" if args.branches else "Montée possible" if args.montee else "Écart au plancher"
+    titre = "Jumeaux de l'iOS" if args.jumeaux else "Branches sans PR ouverte" if args.branches else "Montée possible" if args.montee else "Écart au plancher"
     texte = "\n".join(["## " + titre, "", *lignes, ""])
     print(texte)
     if args.rapport:

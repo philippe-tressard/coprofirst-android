@@ -15,6 +15,8 @@
 # Elle juge aussi que les tickets qu'attend un commentaire du dépôt sont ouverts (#338) : un
 # commentaire qui attend un ticket clos renvoie au vide (scripts/test_divergences.py --tickets).
 # Et elle compte les branches distantes sans PR ouverte, au résumé, sans rougir (#340).
+# Et elle compare les jumeaux de l'iOS (scripts/jumeaux_ios.py, #534) : une divergence non déclarée
+# rougit, l'alerte la porte ; l'iOS illisible, INCONNU.
 name: Concordance avec CoproFirst
 
 on:
@@ -65,8 +67,14 @@ jobs:
           echo "code=$?" >> "$GITHUB_OUTPUT"
       - name: Branches sans PR ouverte (une information, jamais un rouge ; illisible, INCONNU au résumé, #340)
         run: python3 -I scripts/concordance.py --branches --rapport "$RUNNER_TEMP/branches.md" || true
+      - name: Jumeaux de l'iOS (une divergence non déclarée rougit ; l'iOS illisible, INCONNU, #534)
+        id: jumeaux
+        run: |
+          set +e
+          python3 -I scripts/concordance.py --jumeaux --rapport "$RUNNER_TEMP/jumeaux.md"
+          echo "code=$?" >> "$GITHUB_OUTPUT"
       - name: Résumé
-        run: cat "$RUNNER_TEMP/plancher.md" "$RUNNER_TEMP/montee.md" "$RUNNER_TEMP/branches.md" >> "$GITHUB_STEP_SUMMARY"
+        run: cat "$RUNNER_TEMP/plancher.md" "$RUNNER_TEMP/montee.md" "$RUNNER_TEMP/branches.md" "$RUNNER_TEMP/jumeaux.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Tickets (écart au plancher ; montée possible, « a-monter »)
         if: ${{ !inputs.simuler_ecart }}
         env:
@@ -78,14 +86,16 @@ jobs:
         env:
           PLANCHER: ${{ steps.plancher.outputs.code }}
           MONTEE: ${{ steps.montee.outputs.code }}
+          JUMEAUX: ${{ steps.jumeaux.outputs.code }}
         run: |
-          echo "plancher=$PLANCHER montee=$MONTEE"
+          echo "plancher=$PLANCHER montee=$MONTEE jumeaux=$JUMEAUX"
           # Un écart au plancher SEUL a déjà son ticket (le pas précédent) : l'alerte ne le double pas.
-          if [ "$PLANCHER" = 1 ] && { [ "$MONTEE" = 0 ] || [ "$MONTEE" = 3 ]; }; then
+          # Des jumeaux qui divergent n'en ont pas : l'alerte le porte (#534).
+          if [ "$PLANCHER" = 1 ] && { [ "$MONTEE" = 0 ] || [ "$MONTEE" = 3 ]; } && [ "$JUMEAUX" = 0 ]; then
             echo "tenu=oui" >> "$GITHUB_OUTPUT"
           fi
-          # Un vert se prouve : plancher 0, montée 0 ou 3 ; un code vide ou inattendu est INCONNU.
-          [ "$PLANCHER" = 0 ] && { [ "$MONTEE" = 0 ] || [ "$MONTEE" = 3 ]; }
+          # Un vert se prouve : plancher 0, montée 0 ou 3, jumeaux 0 ; un code vide ou inattendu est INCONNU.
+          [ "$PLANCHER" = 0 ] && { [ "$MONTEE" = 0 ] || [ "$MONTEE" = 3 ]; } && [ "$JUMEAUX" = 0 ]
       - name: Tickets attendus encore ouverts (une divergence d'étape, un « d'ici là » qui cite un ticket clos, #338)
         id: attendus
         if: success() || failure()

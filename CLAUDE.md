@@ -54,6 +54,8 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-andro
   l'Android tend vers elle — mêmes écrans, mêmes parcours, mêmes libellés, mêmes choix
   (`philippe-tressard/coprofirst-ios`, `Parite/PARITE.md`). Une question technique se
   tranche par le choix que l'iOS a fait ; on en reprend le comportement, jamais le code.
+  Une règle d'outillage écrite des deux côtés (jumeau) se déclare dans `scripts/jumeaux_ios.py`, la seule
+  liste, que la concordance quotidienne compare à l'iOS (`--jumeaux`, #534).
   Une divergence se **déclare** (« Divergence déclarée ») dans le commentaire du code et dans
   la PR : **définitive** (une contrainte d'Android), avec sa raison et sans ticket ; **d'étape**
   (« pas encore », « d'ici là »…), avec le ticket OUVERT qui la résorbe — `scripts/test_divergences.py`

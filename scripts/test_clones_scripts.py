@@ -7,8 +7,8 @@
 les cas).
 
 Refuse deux fonctions de `scripts/*.py`, dans deux fichiers, de SEUIL lignes ou plus, dont les
-corps sont identiques une fois normalisés (arbre syntaxique, noms et chaînes effacés : ce qui ne
-diffère que par un nom de fichier ou un libellé est la même conduite). La conduite commune va dans
+corps ont la même empreinte (`empreintes.py` : arbre syntaxique, noms et chaînes effacés — ce qui
+ne diffère que par un nom de fichier ou un libellé est la même conduite). La conduite commune va dans
 un module voisin — `tables_communes.lancer` pour les générateurs, `juges_communs` pour les juges.
 Un jumeau voulu se déclare dans EXCEPTIONS, avec sa raison ; une exception qui ne sert plus est
 refusée. Zéro fichier ou zéro fonction lue : INCONNU (sortie 2), jamais conforme.
@@ -19,7 +19,6 @@ Le seuil est celui du ticket : plus bas, des tests qui ne diffèrent que par leu
 
 from __future__ import annotations
 
-import ast
 import collections
 import io
 import pathlib
@@ -28,6 +27,7 @@ import tempfile
 from contextlib import redirect_stderr, redirect_stdout
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from empreintes import empreinte, fonctions  # noqa: E402
 from juges_communs import conduire  # noqa: E402
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
@@ -36,26 +36,13 @@ SEUIL = 8
 EXCEPTIONS: dict[tuple[str, ...], str] = {}
 
 
-class _Effacer(ast.NodeTransformer):
-    def visit_Name(self, n: ast.Name) -> ast.AST:
-        return ast.copy_location(ast.Name(id="_", ctx=n.ctx), n)
-
-    def visit_arg(self, n: ast.arg) -> ast.AST:
-        n.arg, n.annotation = "_", None
-        return n
-
-    def visit_Constant(self, n: ast.Constant) -> ast.AST:
-        return ast.copy_location(ast.Constant(value="_" if isinstance(n.value, str) else n.value), n)
-
-
 def empreintes(textes: dict[str, str]) -> dict[str, list[str]]:
     """Le corps normalisé → les « fichier:fonction » qui l'ont, pour chaque fonction de SEUIL lignes."""
     groupes: dict[str, list[str]] = collections.defaultdict(list)
     for nom, texte in textes.items():
-        for n in ast.walk(ast.parse(texte)):
-            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.end_lineno - n.lineno + 1 >= SEUIL:
-                corps = ast.Module(body=[_Effacer().visit(ast.parse(ast.unparse(i)).body[0]) for i in n.body], type_ignores=[])
-                groupes[ast.dump(corps)].append(f"{nom}:{n.name}")
+        for n in fonctions(texte):
+            if n.end_lineno - n.lineno + 1 >= SEUIL:
+                groupes[empreinte(n)].append(f"{nom}:{n.name}")
     return groupes
 
 
