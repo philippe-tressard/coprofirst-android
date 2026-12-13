@@ -61,6 +61,10 @@ JETON = re.compile(r"^var\(--([a-z][a-z0-9-]*)\)$")
 BADGE_PAR_COULEUR = {"info": "badge-blue", "violet": "badge-purple", "orange": "badge-orange",
                      "success": "badge-green", "danger": "badge-red"}
 NOM_DE_BALISE = re.compile(r"^[a-z][a-z0-9-]*$")
+#: Le contexte d'une clé du catalogue (`Titre|rubrique`, tables 1.22.0, coprofirst#3382) : un mot en
+#: minuscules collé derrière une barre, qui départage deux notions et ne s'affiche JAMAIS — la règle du
+#: site (`MOTIF` de `front/src/lib/i18n/contexte.ts`). « A | B » n'en a pas.
+CONTEXTE = re.compile(r"(?<=\S)\|([a-z][a-z-]*)$")
 RESERVES = {"proprioOuCS": "ProprioOuCS", "nonLocataire": "NonLocataire", "operateur": "Operateur",
             "nonGestionnaire": "NonGestionnaire"}
 
@@ -103,12 +107,15 @@ SELON = "import fr.coprofirst.app.commun.LangueDeLInterface.selon"
 def anglais_de(tables: dict):
     """`fr → en` du catalogue du site (`catalogueAnglais`, la clé est le texte français tel que la
     table l'écrit, émoji compris : « 🏢 Fiche » et « 📄 Fiche » diffèrent). Une clé absente arrête
-    la génération : un libellé ne retombe jamais sur le français faute de traduction (#474)."""
+    la génération : un libellé ne retombe jamais sur le français faute de traduction (#474). Un texte de
+    table qui porte un contexte (`CONTEXTE`) l'arrête aussi : il s'afficherait tel quel (#508)."""
     catalogue = valeur(tables, "catalogueAnglais")
     if not isinstance(catalogue, dict):
         raise TableInattendue("catalogueAnglais n'est pas un dictionnaire")
 
     def anglais(fr: str, lieu: str) -> str:
+        if CONTEXTE.search(fr):
+            raise TableInattendue(f"« {fr} » porte un contexte, qui ne s'affiche jamais ({lieu})")
         en = catalogue.get(fr)
         if not isinstance(en, str) or not en.strip():
             raise TableInattendue(f"catalogueAnglais : « {fr} » sans traduction ({lieu})")

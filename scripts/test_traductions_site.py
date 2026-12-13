@@ -15,6 +15,13 @@ La clé se compare à la forme près (NFC, apostrophe droite ou courbe), la trad
 juge lit les textes simples (`<string>`) : un pluriel ou un texte à paramètres n'est pas une clé
 du catalogue (`{n}` au site, `%1$s` ici), il échappe à cette règle.
 
+Un mot français à deux notions a, pour la minoritaire, une clé à CONTEXTE (`Titre|rubrique` → « Heading »,
+la clé nue « Titre » → « Title », tables 1.22.0 et 1.23.0, #508, #510) : un texte qui porte cette notion
+se déclare dans `CONTEXTES` (nom de ressource → contexte) et se confronte à sa clé à contexte — absente du
+catalogue, ou déclaration qui ne sert plus : refusées. Le contexte ne s'affiche jamais : un texte de
+`values/` ou de `values-en/` qui en porte un (`CONTEXTE` de `generer_tables.py`, la règle du site) est
+refusé.
+
 Une divergence VOULUE se déclare dans `DIVERGENCES` (nom de ressource → raison) : la même source
 française qui porte ici une autre notion que la clé du site, ou un site en faute au regard du
 glossaire, avec le ticket coprofirst qui l'y corrige. Une déclaration qui ne sert plus est
@@ -33,26 +40,36 @@ import unicodedata
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 TABLES = "contrat/tables-clients.json"
 
-# Toutes définitives : les divergences d'étape de l'affiche de hall (coprofirst#3375) et du gestionnaire
-# du site (coprofirst#3367) sont résorbées par les tables 1.21.0 (#497).
-_TITRE = ("le titre d'une affaire ou d'une contribution reste « Title » (#492) ; la clé « Titre » du site "
-          "est celui d'une affiche (« Heading »)")
+#: Nom de ressource → contexte de sa clé au catalogue : le texte porte la notion minoritaire du mot.
+CONTEXTES: dict[str, str] = {
+    "espacecs_annonces_titre": "rubrique",   # le titre d'une affiche de hall (FormulaireAnnonceHall.svelte)
+}
+
+# Toutes définitives : le titre d'une affaire ou d'une contribution (#492) dit ce que dit le site depuis
+# les tables 1.22.0 (coprofirst#3382, #508).
 #: Nom de ressource → raison : la traduction diffère de celle du site, voulue.
 DIVERGENCES: dict[str, str] = {
-    "communaute_titre": _TITRE,
-    "nouvelle_champ_titre": _TITRE,
     "residence_nature_ag": "l'abrégé d'une gouttière (« MEETING », la forme courte du glossaire en capitales) : "
                            "le catalogue traduit « AG » en entier (« General meeting »), qui n'y tient pas ; "
                            "RubriqueDocuments.svelte ne passe pas son abrégé par la traduction",
 }
 
 
-def _juge_des_traductions():
-    """`test_traductions.py`, voisin : sa lecture des ressources (`lire`) et ses modules (`MODULES`)."""
-    spec = importlib.util.spec_from_file_location("test_traductions", RACINE / "scripts/test_traductions.py")
+def _voisin(nom: str):
+    """Un script voisin, chargé comme module."""
+    spec = importlib.util.spec_from_file_location(nom, RACINE / f"scripts/{nom}.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+#: La règle du contexte, écrite une fois (`generer_tables.py`, qui la tient de celle du site).
+CONTEXTE = _voisin("generer_tables").CONTEXTE
+
+
+def _juge_des_traductions():
+    """`test_traductions.py`, voisin : sa lecture des ressources (`lire`) et ses modules (`MODULES`)."""
+    return _voisin("test_traductions")
 
 
 def forme(texte: str) -> str:
@@ -69,12 +86,23 @@ def index(catalogue: dict[str, str]) -> dict[str, set[str]]:
     return sortie
 
 
-def fautes(simples: list[tuple[str, str, str, str]], catalogue: dict[str, str], divergences: dict[str, str]) -> tuple[int, list[str]]:
+def fautes(simples: list[tuple[str, str, str, str]], catalogue: dict[str, str], divergences: dict[str, str],
+           contextes: dict[str, str] | None = None) -> tuple[int, list[str]]:
     """`simples` : `(lieu, nom, français, anglais)`. → (textes confrontés au site, fautes). PURE."""
+    contextes = contextes or {}
     idx = index(catalogue)
-    sortie, servies, alignees, confrontes = [], set(), set(), 0
+    sortie, servies, alignees, confrontes, lus = [], set(), set(), 0, set()
     for lieu, nom, fr, en in simples:
-        admises = idx.get(forme(fr))
+        sortie += [f"{lieu} : « {nom} » → « {texte} » porte un contexte, qui ne s'affiche jamais"
+                   for texte in (fr, en) if CONTEXTE.search(texte)]
+        cle = fr
+        if nom in contextes:
+            lus.add(nom)
+            cle = f"{fr}|{contextes[nom]}"
+            if forme(cle) not in idx:
+                sortie.append(f"CONTEXTES : « {nom} » : « {cle} » n'est pas une clé du catalogue")
+                continue
+        admises = idx.get(forme(cle))
         if admises is None:
             continue
         confrontes += 1
@@ -91,6 +119,7 @@ def fautes(simples: list[tuple[str, str, str, str]], catalogue: dict[str, str], 
                       "aligner, ou déclarer la divergence dans DIVERGENCES avec sa raison")
     sortie += [f"DIVERGENCES : « {n} » ne sert plus" for n in divergences
                if n not in servies and n not in alignees]
+    sortie += [f"CONTEXTES : « {n} » ne sert plus" for n in contextes if n not in lus]
     return confrontes, sortie
 
 
@@ -112,29 +141,38 @@ def juger(racine: pathlib.Path) -> tuple[int, list[str]]:
             lieu = cible.relative_to(racine).as_posix()
             simples += [(lieu, nom, formes[""], anglais[nom][""]) for nom, formes in juge.lire(source).items()
                         if "" in formes and "" in anglais.get(nom, {})]
-    confrontes, erreurs = fautes(simples, catalogue, DIVERGENCES)
+    confrontes, erreurs = fautes(simples, catalogue, DIVERGENCES, CONTEXTES)
     if not confrontes:
         return 2, ["❓ INCONNU : aucun texte de values/ n'est une clé du catalogue du site — le juge ne lit plus rien"]
     return (1 if erreurs else 0), erreurs + ([] if erreurs else [f"{confrontes} textes confrontés au site"])
 
 
 def autotest() -> None:
-    cat = {"Aucune annonce": "No ads", "L’accès": "Access", "Titre": "Heading"}
+    cat = {"Aucune annonce": "No ads", "L’accès": "Access", "Titre": "Title", "Titre|rubrique": "Heading"}
     cas = {
         "aligné": ([("x", "a", "Aucune annonce", "No ads")], {}, 0),
         "divergent": ([("x", "a", "Aucune annonce", "No listings")], {}, 1),
         "apostrophe": ([("x", "a", "L'accès", "Access")], {}, 0),
         "hors catalogue": ([("x", "a", "Bonjour", "Hello")], {}, 0),
-        "déclaré": ([("x", "a", "Titre", "Title")], {"a": "r"}, 0),
-        "déclaré aligné": ([("x", "a", "Titre", "Heading")], {"a": "r"}, 1),
+        "déclaré": ([("x", "a", "Titre", "Heading")], {"a": "r"}, 0),
+        "déclaré aligné": ([("x", "a", "Titre", "Title")], {"a": "r"}, 1),
         "déclaration morte": ([("x", "a", "Bonjour", "Hello")], {"b": "r"}, 1),
+        "clé nue": ([("x", "a", "Titre", "Title")], {}, 0),
+        "notion minoritaire sans contexte": ([("x", "a", "Titre", "Heading")], {}, 1),
+        "contexte": ([("x", "a", "Titre", "Heading")], {}, 0, {"a": "rubrique"}),
+        "contexte mal traduit": ([("x", "a", "Titre", "Title")], {}, 1, {"a": "rubrique"}),
+        "contexte absent du catalogue": ([("x", "a", "Titre", "Heading")], {}, 1, {"a": "affiche"}),
+        "contexte mort": ([("x", "a", "Bonjour", "Hello")], {}, 1, {"b": "rubrique"}),
+        "contexte affiché": ([("x", "a", "Titre|rubrique", "Heading")], {}, 1),
+        "barre entre deux mots": ([("x", "a", "A | B", "A | B")], {}, 0),
     }
-    for nom, (simples, div, attendu) in cas.items():
-        trouve = len(fautes(simples, cat, div)[1])
+    for nom, (simples, div, attendu, *ctx) in cas.items():
+        trouve = len(fautes(simples, cat, div, *ctx)[1])
         assert trouve == attendu, f"autotest {nom} : {trouve} fautes, {attendu} attendue(s)"
     with tempfile.TemporaryDirectory() as d:
         assert juger(pathlib.Path(d))[0] == 2, "un juge qui ne lit rien ne prouve rien"
-    print("✅ test_traductions_site --autotest : divergence au site refusée, déclaration morte refusée")
+    print("✅ test_traductions_site --autotest : divergence au site refusée, déclaration morte refusée, "
+          "contexte confronté à sa clé, jamais affiché")
 
 
 def main() -> int:
@@ -145,7 +183,8 @@ def main() -> int:
     for m in messages[:-1] if code == 0 else messages:
         print(("❌ " if code == 1 else "") + m, file=sys.stderr)
     if code == 0:
-        print(f"✅ traductions du site : values-en dit ce que dit le site ({messages[-1]}), {len(DIVERGENCES)} divergences déclarées")
+        print(f"✅ traductions du site : values-en dit ce que dit le site ({messages[-1]}), "
+              f"{len(CONTEXTES)} clés à contexte, {len(DIVERGENCES)} divergences déclarées")
     return code
 
 
