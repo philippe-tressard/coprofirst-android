@@ -81,7 +81,9 @@ data class LiensFaq(val faq: String?, val manuel: String?, val affaires: String?
          * garde le français. Une porte LOGICIELLE : v3.146.0 et v3.147.0 servent le même contrat
          * (3.4.0). Morte quand le plancher l'atteint (`FaqTest`) : on la retire.
          *
-         * ⚠️ Divergence déclarée : l'iOS n'ouvre pas encore le manuel anglais (coprofirst-ios#554).
+         * L'iOS ouvre aussi le manuel anglais (coprofirst-ios#554), derrière le contrat 3.5.0 (v3.148.0) :
+         * ⚠️ Divergence déclarée, définitive : l'Android lit la version logicielle servie, plus précise ;
+         * seule une installation en v3.147 ouvre le français sur l'iPhone et l'anglais ici.
          */
         internal val MANUEL_ANGLAIS = VersionContrat(3, 147, 0)
 
