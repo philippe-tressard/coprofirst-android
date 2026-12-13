@@ -16,6 +16,7 @@ import okhttp3.Call
 import okhttp3.CacheControl
 import okhttp3.Request
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * La vitrine lit le contenu de coprofirst.fr (#153), comme l'iOS (`Vitrine`) : une seule
@@ -24,11 +25,16 @@ import java.io.File
  * l'une et l'autre si elle donne des pages complètes. Un échec (hors ligne, réponse refusée,
  * contenu incomplet) ne change rien à l'écran.
  *
+ * Une vitrine par langue de l'interface (#475) : sa copie embarquée, son adresse et son cache
+ * (`ContenuVitrine.sources`) ; un contenu d'une autre langue ne s'affiche ni ne se garde.
+ *
  * Ce n'est pas l'API de CoproFirst (client généré) : un fichier statique du site, lu sans
  * cookie ni jeton par le client commun (sans redirection), dont l'app n'affiche que le texte.
  */
 class VitrineDuSite(
     embarquees: PagesVitrine,
+    /** La langue des textes attendus (`LangueDeLInterface`). */
+    private val langue: String,
     /** Lit le site : le statut et le corps (au plus [TAILLE_MAX] + 1 octets) ; `null` sans réponse. */
     private val lecteur: (suspend () -> Pair<Int, ByteArray>?)?,
     private val cache: File?,
@@ -43,14 +49,14 @@ class VitrineDuSite(
         if (lue || lire == null) return@withLock
         val (statut, corps) = lire() ?: return@withLock
         if (statut != 200 || corps.size > TAILLE_MAX) return@withLock
-        val lues = PagesVitrine.lire(corps.decodeToString()) ?: return@withLock
+        val lues = PagesVitrine.lire(corps.decodeToString(), langue) ?: return@withLock
         lue = true
         _pages.value = lues
         cache?.let { ecrireCache(it, corps) }
     }
 
     private fun lireCache(fichier: File): PagesVitrine? =
-        runCatching { fichier.takeIf { it.isFile }?.readText()?.let(PagesVitrine::lire) }.getOrNull()
+        runCatching { fichier.takeIf { it.isFile }?.readText()?.let { PagesVitrine.lire(it, langue) } }.getOrNull()
 
     /** Écrit puis renomme : un cache à moitié écrit ne se relit jamais. */
     private fun ecrireCache(fichier: File, corps: ByteArray) {
@@ -62,20 +68,21 @@ class VitrineDuSite(
     }
 
     companion object {
-        const val ADRESSE = "https://coprofirst.fr/contenu.json"
-
         /** Au-delà, ce n'est pas le contenu de l'accueil (16 Ko le 08/11/2026). */
         const val TAILLE_MAX = 1_000_000
 
-        @Volatile private var deLApp: VitrineDuSite? = null
+        /** Par langue : la langue change sans que le processus s'arrête (`LangueAppliquee.garder`). */
+        private val deLApp = ConcurrentHashMap<String, VitrineDuSite>()
 
-        /** La vitrine de l'app : le site, par le client commun, et le cache de l'appareil. */
-        fun deLApp(contexte: Context): VitrineDuSite = deLApp ?: synchronized(this) {
-            deLApp ?: VitrineDuSite(
-                PagesVitrine.embarquees(contexte),
-                lecteur = { lire() },
-                cache = File(contexte.applicationContext.cacheDir, "contenu-vitrine.json"),
-            ).also { deLApp = it }
+        /** La vitrine de l'app dans une langue : le site, par le client commun, et le cache de l'appareil. */
+        fun deLApp(contexte: Context, langue: String): VitrineDuSite = deLApp.computeIfAbsent(langue) {
+            val source = ContenuVitrine.source(langue)
+            VitrineDuSite(
+                PagesVitrine.embarquees(contexte, langue),
+                langue,
+                lecteur = { lire(adresse = source.adresse) },
+                cache = File(contexte.applicationContext.cacheDir, source.cache),
+            )
         }
 
         /**
@@ -83,7 +90,7 @@ class VitrineDuSite(
          * (dispense nommée de `verifier-depot.sh`) : un GET public, sans cookie, sans
          * redirection, qui n'envoie rien de l'utilisateur.
          */
-        suspend fun lire(client: Call.Factory = ClientHttp.partage, adresse: String = ADRESSE): Pair<Int, ByteArray>? = withContext(Dispatchers.IO) {
+        suspend fun lire(client: Call.Factory = ClientHttp.partage, adresse: String): Pair<Int, ByteArray>? = withContext(Dispatchers.IO) {
             val requete = Request.Builder().url(adresse).cacheControl(CacheControl.FORCE_NETWORK).build()
             runCatching {
                 client.newCall(requete).execute().use { reponse ->

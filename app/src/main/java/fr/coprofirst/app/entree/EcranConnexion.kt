@@ -60,6 +60,7 @@ import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.charte.largeurDeLecture
 import fr.coprofirst.app.commun.BandeauInstallationSuspendue
+import fr.coprofirst.app.commun.LangueDeLInterface
 import fr.coprofirst.app.commun.LogoResidence
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.entree.vitrine.ContenuVitrine
@@ -203,7 +204,7 @@ private fun AideDemo(role: String) {
             Icon(Icons.Filled.Info, contentDescription = null, tint = couleurs.primary, modifier = Modifier.size(20.dp))
             Text(stringResource(R.string.demo_aide, role), style = MaterialTheme.typography.bodyMedium, color = couleurs.text)
         }
-        TextButton(onClick = { site.openUri(ContenuVitrine.PAGE_IDENTIFIANTS_DEMO) }) {
+        TextButton(onClick = { site.openUri(ContenuVitrine.source(LangueDeLInterface.langue).identifiantsDemo) }) {
             Text(
                 stringResource(R.string.demo_identifiants),
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),

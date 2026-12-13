@@ -58,11 +58,11 @@ SPDX-FileCopyrightText = [
 ]
 SPDX-License-Identifier = "AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins AND ISC AND MIT AND CC0-1.0"
 
-# Le contenu de la vitrine (« En savoir plus », la démo) : site/contenu.json de
-# coprofirst-site (même auteur, seul titulaire des droits), recopié à l'octet par
-# scripts/importer-vitrine.sh. Le JSON n'admet pas d'en-tête.
+# Le contenu de la vitrine (« En savoir plus », la démo) : site/contenu.json et
+# site/en/contenu.json de coprofirst-site (même auteur, seul titulaire des droits), recopiés
+# à l'octet par scripts/importer-vitrine.sh. Le JSON n'admet pas d'en-tête.
 [[annotations]]
-path = "app/src/main/assets/vitrine/contenu.json"
+path = ["app/src/main/assets/vitrine/contenu.json", "app/src/main/assets/vitrine/en/contenu.json"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Philippe TRESSARD"
 SPDX-License-Identifier = "AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins"

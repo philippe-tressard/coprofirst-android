@@ -49,7 +49,8 @@ EXCEPTIONS: dict[str, str] = {
         "`:partage` est du Kotlin pur, sans ressources",
     "app/src/main/java/fr/coprofirst/app/commun/fil/ApercuDuFil.kt":
         "le fil en miniature de la vitrine (`EcransVitrine`) : un contenu de démonstration, en "
-        "français comme la vitrine qu'il illustre (recopiée du site, `importer-vitrine.sh`)",
+        "français à côté de son anglais (`LangueDeLInterface`), comme la vitrine qu'il illustre (#475) ; "
+        "cet anglais échappe au glossaire de `test_traductions.py`, qui ne lit que values-en/",
     "app/src/main/java/fr/coprofirst/app/commun/onglets/DescriptifsRelus.kt":
         "les raisons d'une relecture de descriptif, pour le développeur (jamais affichées)",
     "app/src/main/java/fr/coprofirst/app/entree/vitrine/PagesVitrine.kt":

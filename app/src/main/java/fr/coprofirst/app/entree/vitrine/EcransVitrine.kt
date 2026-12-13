@@ -60,6 +60,7 @@ import fr.coprofirst.app.commun.BoutonContour
 import fr.coprofirst.app.commun.BoutonPlein
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.GRANDE_ECHELLE
+import fr.coprofirst.app.commun.LangueDeLInterface
 import fr.coprofirst.app.commun.fil.ApercuDuFil
 import fr.coprofirst.app.commun.fil.CarteDuFil
 import fr.coprofirst.app.entree.ActionsEntree
@@ -89,7 +90,8 @@ private fun pages(): PagesVitrine {
     val vitrine = LocalVitrine.current
     if (vitrine == null) {
         val contexte = LocalContext.current
-        return remember { PagesVitrine.embarquees(contexte.applicationContext) }
+        val langue = LangueDeLInterface.langue
+        return remember(langue) { PagesVitrine.embarquees(contexte.applicationContext, langue) }
     }
     LaunchedEffect(vitrine) { vitrine.actualiser() }
     return vitrine.pages.collectAsStateWithLifecycle().value

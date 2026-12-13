@@ -9,10 +9,11 @@ import kotlinx.serialization.json.Json
 /**
  * Le contenu de l'accueil de coprofirst.fr, tel que le site le publie (`contenu.json`,
  * coprofirst-site#42), comme `ContenuDuSite` de l'iOS. Un champ inconnu s'ignore ; un
- * `format` plus récent que [FORMAT_CONNU] se refuse.
+ * `format` plus récent que [FORMAT_CONNU] se refuse. `langue` : celle des textes (`fr`, `en`),
+ * que la vitrine confronte à la langue demandée (#475).
  */
 @Serializable
-data class ContenuDuSite(val format: Int, val sections: List<BlocDeContenu>) {
+data class ContenuDuSite(val format: Int, val langue: String? = null, val sections: List<BlocDeContenu>) {
     fun section(id: String): BlocDeContenu? = sections.firstOrNull { it.id == id }
 
     companion object {

@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.entree.vitrine
 
+import fr.coprofirst.app.commun.LangueDeLInterface
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -18,20 +19,50 @@ import java.io.File
 
 /** La relecture de coprofirst.fr (#153), comme l'iOS (`Vitrine.actualiser`) : une fois par lancement réussie, le cache sinon l'embarquée. */
 class VitrineDuSiteTest {
+    private companion object {
+        const val FR = LangueDeLInterface.FRANCAIS
+        const val EN = LangueDeLInterface.ANGLAIS
+    }
+
     @get:Rule
     val dossier = TemporaryFolder()
 
     private val embarque = File("src/main/assets/vitrine/contenu.json").readText()
-    private val embarquees = checkNotNull(PagesVitrine.lire(embarque))
+    private val embarquees = checkNotNull(PagesVitrine.lire(embarque, FR))
 
     /** Le contenu du site, avec un titre changé : ce que la relecture doit montrer. */
     private val du_site = embarque.replaceFirst(embarquees.enSavoirPlus.titre, "Titre relu sur le site")
-    private val relues = checkNotNull(PagesVitrine.lire(du_site))
+    private val relues = checkNotNull(PagesVitrine.lire(du_site, FR))
 
-    private fun vitrine(cache: File? = null, vararg reponses: Pair<Int, ByteArray>?): Pair<VitrineDuSite, MutableList<Int>> {
+    private fun vitrine(cache: File? = null, vararg reponses: Pair<Int, ByteArray>?): Pair<VitrineDuSite, MutableList<Int>> =
+        vitrineEn(FR, embarquees, cache, *reponses)
+
+    private fun vitrineEn(
+        langue: String, embarquees: PagesVitrine, cache: File?, vararg reponses: Pair<Int, ByteArray>?,
+    ): Pair<VitrineDuSite, MutableList<Int>> {
         val appels = mutableListOf<Int>()
         val file = ArrayDeque(reponses.toList())
-        return VitrineDuSite(embarquees, lecteur = { appels += 1; file.removeFirstOrNull() }, cache = cache) to appels
+        return VitrineDuSite(embarquees, langue, lecteur = { appels += 1; file.removeFirstOrNull() }, cache = cache) to appels
+    }
+
+    /**
+     * #475 : la vitrine anglaise refuse un contenu français — servi par erreur, ou le cache de
+     * l'autre langue — et n'écrit pas son cache ; hors ligne, elle reste l'embarquée anglaise.
+     */
+    @Test
+    fun laVitrineAnglaiseNeSeRemplitJamaisDeFrancais() = runTest {
+        val anglais = File("src/main/assets/${ContenuVitrine.source(EN).embarquee}").readText()
+        val embarqueesEn = checkNotNull(PagesVitrine.lire(anglais, EN))
+        val cacheFr = File(dossier.root, ContenuVitrine.source(FR).cache).apply { writeText(du_site) }
+        val cacheEn = File(dossier.root, ContenuVitrine.source(EN).cache)
+        assertEquals("le cache français ne se lit pas en anglais", embarqueesEn, vitrineEn(EN, embarqueesEn, cacheFr).first.pages.value)
+        val (v, _) = vitrineEn(EN, embarqueesEn, cacheEn, 200 to du_site.toByteArray(), null)
+        v.actualiser()
+        assertEquals(embarqueesEn, v.pages.value)
+        assertFalse("un contenu français ne s'écrit pas au cache anglais", cacheEn.isFile)
+        v.actualiser()
+        assertEquals("hors ligne : l'embarquée anglaise", embarqueesEn, v.pages.value)
+        assertEquals("le cache français est intact", du_site, cacheFr.readText())
     }
 
     @Test
