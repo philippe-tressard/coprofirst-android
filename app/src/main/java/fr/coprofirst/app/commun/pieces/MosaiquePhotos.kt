@@ -104,7 +104,7 @@ private fun Tuile(
         modifier
             .cliquable(stringResource(R.string.pieces_ouvrir_photo), ouvrir)
             .clearAndSetSemantics { contentDescription = libelle }
-            .testTag("pieces.photo.$rang"),
+            .testTag(ReperesPieces.photo(rang)),
         contentAlignment = Alignment.Center,
     ) {
         PhotoProtegee(chemins[rang], session, Modifier.fillMaxSize())

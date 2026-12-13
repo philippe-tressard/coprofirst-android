@@ -43,13 +43,13 @@ import fr.coprofirst.app.commun.Section
 fun SectionApparence(apparence: Apparence) {
     val choix by apparence.choix.collectAsStateWithLifecycle()
     Section(stringResource(R.string.profil_apparence), note = stringResource(R.string.profil_apparence_note)) {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().testTag("profil.theme")) {
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().testTag(ReperesProfil.THEME)) {
             apparence.options.forEachIndexed { i, option ->
                 SegmentedButton(
                     selected = option.valeur == choix,
                     onClick = { apparence.choisir(option.valeur) },
                     shape = SegmentedButtonDefaults.itemShape(i, apparence.options.size),
-                    modifier = Modifier.heightIn(min = Mise.cible).testTag("profil.theme.${option.valeur}")
+                    modifier = Modifier.heightIn(min = Mise.cible).testTag(ReperesProfil.theme(option.valeur))
                         .semantics { stateDescription = option.description },
                 ) { Text(option.libelle, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
@@ -67,12 +67,12 @@ fun SectionSortie(nomResidence: String, sortie: GestesDeSortie) {
     var geste by remember { mutableStateOf<GesteDeSortie?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Section(titre = null) {
-            LigneAction(stringResource(R.string.se_deconnecter), "profil.deconnecter", detruit = true) {
+            LigneAction(stringResource(R.string.se_deconnecter), ReperesProfil.DECONNECTER, detruit = true) {
                 geste = GesteDeSortie.Deconnecter(nomResidence)
             }
         }
         Box(Modifier.padding(horizontal = Mise.marge + 4.dp)) {
-            LigneAction(stringResource(R.string.sortie_oublier_bouton), "profil.oublierTout", discret = true) {
+            LigneAction(stringResource(R.string.sortie_oublier_bouton), ReperesProfil.OUBLIER_TOUT, discret = true) {
                 geste = GesteDeSortie.OublierTout
             }
         }

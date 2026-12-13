@@ -40,7 +40,9 @@ import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.fonctions.fil.FilInterfaceTest
 import fr.coprofirst.app.fonctions.fil.REPERE_EPHEMERIDE
 import fr.coprofirst.app.fonctions.fil.REPERE_JOUR
+import fr.coprofirst.app.fonctions.fil.REPERE_LENDEMAIN
 import fr.coprofirst.app.fonctions.fil.REPERE_SEMAINE
+import fr.coprofirst.app.fonctions.fil.REPERE_VEILLE
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -115,15 +117,15 @@ class CarnetInterfaceTest {
     @Test
     fun lesIntercalairesRemplacentLesBarres() {
         ouvrir()
-        ecran.attendreTag("carnet.${LibellesBarre.ID_FIL}")
-        ecran.attendreTag("carnet.profil")
-        ecran.attendreTag("carnet.a-propos")
-        ecran.onNodeWithTag("carnet.${LibellesBarre.ID_FIL}").assertIsSelected()
-        ecran.attendreDisparition(hasTestTag("barre.profil"))
+        ecran.attendreTag(ReperesNavigation.carnet(LibellesBarre.ID_FIL))
+        ecran.attendreTag(ReperesNavigation.carnet("profil"))
+        ecran.attendreTag(ReperesNavigation.carnet("a-propos"))
+        ecran.onNodeWithTag(ReperesNavigation.carnet(LibellesBarre.ID_FIL)).assertIsSelected()
+        ecran.attendreDisparition(hasTestTag(ReperesNavigation.barre("profil")))
         ecran.attendreDisparition(hasText("Plus"))
-        ecran.toucherTag("carnet.a-propos")
+        ecran.toucherTag(ReperesNavigation.carnet("a-propos"))
         ecran.attendreTexte("À propos")
-        ecran.onNodeWithTag("carnet.a-propos").assertIsSelected()
+        ecran.onNodeWithTag(ReperesNavigation.carnet("a-propos")).assertIsSelected()
         ecran.attendreDisparition(hasContentDescription("Retour"))
     }
 
@@ -165,16 +167,16 @@ class CarnetInterfaceTest {
         ouvrir(deuxJours(maintenant))
         ecran.attendreTag(REPERE_EPHEMERIDE)
         ecran.attendreDisparitionTag(AVANT)
-        ecran.onNodeWithTag("carnet.lendemain").assertIsNotEnabled()
-        ecran.toucherTag("carnet.veille")
+        ecran.onNodeWithTag(REPERE_LENDEMAIN).assertIsNotEnabled()
+        ecran.toucherTag(REPERE_VEILLE)
         ecran.attendreTag(AVANT)
         ecran.attendreDisparitionTag(CARTE)
-        ecran.onNodeWithTag("carnet.veille").assertIsNotEnabled()
+        ecran.onNodeWithTag(REPERE_VEILLE).assertIsNotEnabled()
         ecran.runOnUiThread { affiche = false }
         ecran.waitForIdle()
         ecran.runOnUiThread { affiche = true }
         ecran.attendreTag(AVANT)
-        ecran.toucherTag("carnet.lendemain")
+        ecran.toucherTag(REPERE_LENDEMAIN)
         ecran.attendreTag(CARTE)
         ecran.attendreDisparitionTag(AVANT)
     }

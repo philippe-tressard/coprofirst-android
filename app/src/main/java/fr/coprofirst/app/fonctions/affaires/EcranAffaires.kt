@@ -68,6 +68,7 @@ object ReperesAffaires {
     fun annee(annee: Int) = "archives.annee.$annee"
     fun archive(numero: String) = "archives.carte.$numero"
     fun etape(cle: EtapeFil.Cle) = "fil.etape.${cle.repere}"
+    fun option(cle: String) = "affaire.option.$cle"
     fun element(id: String) = "fil.element.$id"
     fun message(id: Int) = "affaire.message.$id"
     fun gestesSuite(id: Int) = "historique.gestes.$id"

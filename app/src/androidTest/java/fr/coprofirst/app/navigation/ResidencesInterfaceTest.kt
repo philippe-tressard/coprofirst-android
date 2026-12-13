@@ -26,6 +26,7 @@ import fr.coprofirst.app.entree.NavigationEntree
 import fr.coprofirst.app.entree.Reperes
 import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.entree.entrerDansLaResidence
+import fr.coprofirst.app.fonctions.fil.REPERE_LOGEMENT
 import fr.coprofirst.app.fonctions.profil.FixturesProfil
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
@@ -111,10 +112,10 @@ class ResidencesInterfaceTest {
     @Test
     fun leLogementEnTeteDuFilOuvreMesLots() {
         ecran.waitUntil(DELAI_MS) {
-            ecran.onAllNodes(hasTestTag("fil.lot") and hasContentDescription("Mon logement : Bât. A, T3, 2ème")).fetchSemanticsNodes().isNotEmpty()
+            ecran.onAllNodes(hasTestTag(REPERE_LOGEMENT) and hasContentDescription("Mon logement : Bât. A, T3, 2ème")).fetchSemanticsNodes().isNotEmpty()
         }
-        ecran.toucherTag("fil.lot")
-        ecran.waitUntil(DELAI_MS) { ecran.onAllNodes(hasTestTag("fil.lot")).fetchSemanticsNodes().isEmpty() }
+        ecran.toucherTag(REPERE_LOGEMENT)
+        ecran.waitUntil(DELAI_MS) { ecran.onAllNodes(hasTestTag(REPERE_LOGEMENT)).fetchSemanticsNodes().isEmpty() }
     }
 
     /** Changer de résidence mène à SA connexion, pré-remplie — sans déconnecter celle qu'on quitte. */

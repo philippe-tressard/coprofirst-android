@@ -148,3 +148,7 @@ const val REPERE_SEMAINE = "carnet.semaine"
 /** Le repère de la page du jour du carnet (`carnet.jour` de l'iOS). */
 const val REPERE_JOUR = "carnet.jour"
 
+/** Les boutons « ‹ Veille » et « Lendemain › » du pied de la page du jour (`carnet.veille`, `carnet.lendemain` de l'iOS). */
+const val REPERE_VEILLE = "carnet.veille"
+const val REPERE_LENDEMAIN = "carnet.lendemain"
+

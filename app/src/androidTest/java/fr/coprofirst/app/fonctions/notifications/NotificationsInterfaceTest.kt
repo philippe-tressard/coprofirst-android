@@ -25,6 +25,7 @@ import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.toucher
 import fr.coprofirst.app.commun.toucherTag
+import fr.coprofirst.app.fonctions.notifications.push.ReperesPush
 import fr.coprofirst.app.navigation.ActionsDeclarees
 import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.EnTeteDeBarre
@@ -126,9 +127,9 @@ class NotificationsInterfaceTest {
     @Test
     fun chaqueLignePorteLIconeDeSonType() {
         ouvrir()
-        ecran.attendreTag("notification.3.type", useUnmergedTree = true)
-        el("notification.3.type").assertContentDescriptionEquals(TypesNotification.de("sondage").libelle)
-        el("notification.5.type").assertContentDescriptionEquals(TypesNotification.parDefaut.libelle)
+        ecran.attendreTag(ReperesNotifications.type(3), useUnmergedTree = true)
+        el(ReperesNotifications.type(3)).assertContentDescriptionEquals(TypesNotification.de("sondage").libelle)
+        el(ReperesNotifications.type(5)).assertContentDescriptionEquals(TypesNotification.parDefaut.libelle)
     }
 
     /**
@@ -138,15 +139,15 @@ class NotificationsInterfaceTest {
     @Test
     fun toutSeMarqueLu() {
         ouvrir()
-        ecran.attendreTag("notifications.toutMarquerLu")
-        el("notifications.toutMarquerLu").assertIsDisplayed()
-        el("notifications.modifier").assertIsDisplayed()
+        ecran.attendreTag(ReperesNotifications.TOUT_MARQUER_LU)
+        el(ReperesNotifications.TOUT_MARQUER_LU).assertIsDisplayed()
+        el(ReperesNotifications.MODIFIER).assertIsDisplayed()
         // Relais éteint (#280, `RelaisPush`) : l'offre des notifications push ne paraît pas.
-        el("push.offre").assertDoesNotExist()
+        el(ReperesPush.OFFRE).assertDoesNotExist()
         ecran.attendreTag(BarreDuHaut.REPERE_SOUS_TITRE)
         el(BarreDuHaut.REPERE_SOUS_TITRE).assertTextEquals("12 non lues")
-        toucher("notifications.toutMarquerLu")
-        ecran.attendreDisparitionTag("notifications.toutMarquerLu")
+        toucher(ReperesNotifications.TOUT_MARQUER_LU)
+        ecran.attendreDisparitionTag(ReperesNotifications.TOUT_MARQUER_LU)
         ecran.attendreDisparitionTag(BarreDuHaut.REPERE_SOUS_TITRE)
     }
 
@@ -157,35 +158,35 @@ class NotificationsInterfaceTest {
     @Test
     fun plusieursNotificationsSeSuppriment() {
         val boite = ouvrir()
-        ecran.attendreTag("notifications.modifier")
-        toucher("notifications.modifier")
-        ecran.attendreTag("notifications.supprimerSelection")
-        el("notifications.supprimerSelection").assertIsNotEnabled()
-        listOf(5, 4, 3).forEach { ecran.toucherTag("notification.$it") }
+        ecran.attendreTag(ReperesNotifications.MODIFIER)
+        toucher(ReperesNotifications.MODIFIER)
+        ecran.attendreTag(ReperesNotifications.SUPPRIMER_SELECTION)
+        el(ReperesNotifications.SUPPRIMER_SELECTION).assertIsNotEnabled()
+        listOf(5, 4, 3).forEach { ecran.toucherTag(ReperesNotifications.ligne(it)) }
         ecran.attendreTexte("Supprimer (3)")
-        el("notifications.supprimerSelection").assertIsDisplayed().toucher()
-        ecran.attendreTag("notifications.confirmerSuppression")
-        toucher("notifications.confirmerSuppression")
-        ecran.attendreDisparitionTag("notification.5")
+        el(ReperesNotifications.SUPPRIMER_SELECTION).assertIsDisplayed().toucher()
+        ecran.attendreTag(ReperesNotifications.CONFIRMER_SUPPRESSION)
+        toucher(ReperesNotifications.CONFIRMER_SUPPRESSION)
+        ecran.attendreDisparitionTag(ReperesNotifications.ligne(5))
         assertEquals(listOf(3), boite.selections)
         ecran.attendreTexte("10 non lues")
-        toucher("notifications.modifier")
-        ecran.amenerTag("notification.2").assertIsDisplayed()
+        toucher(ReperesNotifications.MODIFIER)
+        ecran.amenerTag(ReperesNotifications.ligne(2)).assertIsDisplayed()
     }
 
     /** « Supprimer les lues » : direct, confirmé — la confirmation dit ce qui part —, dit par l'avis, puis absent. */
     @Test
     fun lesLuesSeSupprimentDUnGeste() {
         ouvrir()
-        ecran.attendreTag("notifications.supprimerLues")
-        el("notifications.supprimerLues").assertIsDisplayed().toucher()
+        ecran.attendreTag(ReperesNotifications.SUPPRIMER_LUES)
+        el(ReperesNotifications.SUPPRIMER_LUES).assertIsDisplayed().toucher()
         ecran.attendreTexte("Les 138 notifications lues")
-        toucher("notifications.confirmerSuppression")
+        toucher(ReperesNotifications.CONFIRMER_SUPPRESSION)
         ecran.attendreTexte("Notifications lues supprimées")
         el(REPERE_AVIS).assertIsDisplayed()
-        ecran.attendreDisparitionTag("notification.3")
-        ecran.amenerTag("notification.5").assertIsDisplayed()
-        ecran.attendreDisparitionTag("notifications.supprimerLues")
+        ecran.attendreDisparitionTag(ReperesNotifications.ligne(3))
+        ecran.amenerTag(ReperesNotifications.ligne(5)).assertIsDisplayed()
+        ecran.attendreDisparitionTag(ReperesNotifications.SUPPRIMER_LUES)
     }
 
     /** Plus d'alertes choisies qu'une requête n'en accepte : tout part, sans erreur. */
@@ -193,12 +194,12 @@ class NotificationsInterfaceTest {
     fun uneGrandeSelectionSeSupprimeEntiere() {
         val nombre = NOTIFICATIONS_SELECTION_PAR_REQUETE + 20
         val boite = ouvrir(BoiteSimulee(nombre))
-        ecran.attendreTag("notifications.modifier")
-        toucher("notifications.modifier")
-        toucher("notifications.toutSelectionner")
+        ecran.attendreTag(ReperesNotifications.MODIFIER)
+        toucher(ReperesNotifications.MODIFIER)
+        toucher(ReperesNotifications.TOUT_SELECTIONNER)
         ecran.attendreTexte("Supprimer ($nombre)")
-        toucher("notifications.supprimerSelection")
-        toucher("notifications.confirmerSuppression")
+        toucher(ReperesNotifications.SUPPRIMER_SELECTION)
+        toucher(ReperesNotifications.CONFIRMER_SUPPRESSION)
         ecran.attendreTexte("Aucune notification")
         assertEquals(listOf(NOTIFICATIONS_SELECTION_PAR_REQUETE, 20), boite.selections)
     }
