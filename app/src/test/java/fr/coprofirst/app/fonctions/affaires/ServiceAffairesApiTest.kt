@@ -6,6 +6,7 @@ package fr.coprofirst.app.fonctions.affaires
 import fr.coprofirst.app.commun.CibleSignalement
 import fr.coprofirst.app.commun.masquages.AuteurAMasquer
 import fr.coprofirst.app.commun.perimetres.Perimetre
+import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
@@ -53,7 +54,7 @@ class ServiceAffairesApiTest {
                 val cle = "${request.method} ${request.url.encodedPath}"
                 synchronized(recues) { recues += "$cle ${request.body?.utf8().orEmpty()}".trim() }
                 val (code, corps) = table[cle] ?: (404 to """{"detail": "Introuvable"}""")
-                return MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps).build()
+                return reponseJson(code, corps)
             }
         }
     }

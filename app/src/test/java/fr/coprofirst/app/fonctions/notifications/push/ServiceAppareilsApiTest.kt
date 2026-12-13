@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.notifications.push
 
+import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
@@ -12,7 +13,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -34,7 +34,7 @@ class ServiceAppareilsApiTest {
 
     @Test
     fun lAppareilSeDitAndroid() = runTest {
-        serveur.enqueue(MockResponse.Builder().code(201).addHeader("Content-Type", "application/json").body("{}").build())
+        serveur.enqueue(reponseJson(201))
         ServiceAppareilsApi.enregistrer(AppareilPush(JetonPush("jeton-fcm"), EnvironnementPush.PRODUCTION, "abonnement-1"), session)
         val requete = serveur.takeRequest()
         assertEquals("POST /api/appareils", "${requete.method} ${requete.url.encodedPath}")

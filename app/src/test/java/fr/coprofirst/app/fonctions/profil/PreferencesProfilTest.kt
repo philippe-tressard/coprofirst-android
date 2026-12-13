@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.profil
 
 import fr.coprofirst.app.commun.ConstantesDuServeur
+import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
@@ -14,7 +15,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -80,7 +80,7 @@ class PreferencesProfilTest {
             val session = SessionOuverte(
                 Installation("https://residence.exemple.test", "Les Glycines"), SessionsParHote(OkHttpClient()), Dispatchers.Unconfined, base,
             )
-            serveur.enqueue(MockResponse.Builder().code(200).addHeader("Content-Type", "application/json").body(FixturesProfil.MOI).build())
+            serveur.enqueue(reponseJson(200, FixturesProfil.MOI))
             ServiceProfilApi(session).enregistrerPreferences("""{"a":true}""", restreindre = true)
             val requete = serveur.takeRequest()
             assertEquals("PATCH", requete.method)

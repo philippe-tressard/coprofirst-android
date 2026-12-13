@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.delegations
 
+import fr.coprofirst.app.commun.repondre
 import fr.coprofirst.app.commun.LibelleTeinte
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.texte.ReplisServis
@@ -13,7 +14,6 @@ import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -42,15 +42,12 @@ class ServiceDelegationsApiTest {
     @After
     fun arreter() = serveur.close()
 
-    private fun repondre(code: Int, corps: String) = serveur.enqueue(
-        MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps).build(),
-    )
 
     private fun requete(): String = serveur.takeRequest().let { "${it.method} ${it.url.encodedPath}" }
 
     @Test
     fun laListeSeLitDuContratAvecSesGestesServis() = runTest {
-        repondre(200, "[$EN_ATTENTE, $REVOQUEE]")
+        serveur.repondre(200, "[$EN_ATTENTE, $REVOQUEE]")
         val liste = service.delegations()
         assertEquals("GET /api/delegations", requete())
         assertEquals(
@@ -66,19 +63,19 @@ class ServiceDelegationsApiTest {
 
     @Test
     fun lesGestesPartentParLeursRoutes() = runTest {
-        repondre(200, EN_ATTENTE.replace("en_attente", "active").replace("\"peut_accepter\": true", "\"peut_accepter\": false"))
+        serveur.repondre(200, EN_ATTENTE.replace("en_attente", "active").replace("\"peut_accepter\": true", "\"peut_accepter\": false"))
         val acceptee = service.accepter(12)
         assertEquals("POST /api/delegations/12/accepter", requete())
         assertEquals("active", acceptee.statut)
         assertFalse("la réponse porte les gestes d'après", acceptee.peutAccepter)
-        repondre(200, REVOQUEE)
+        serveur.repondre(200, REVOQUEE)
         service.revoquer(5)
         assertEquals("POST /api/delegations/5/revoquer", requete())
     }
 
     @Test
     fun laCreationEnvoieLeCorpsDuContrat() = runTest {
-        repondre(201, EN_ATTENTE)
+        serveur.repondre(201, EN_ATTENTE)
         service.creer(SaisieDelegation(mandant = 3, aidant = 7, motif = "  Assistance  ", dateFin = LocalDate.of(2027, 2, 4)))
         val envoi = serveur.takeRequest()
         assertEquals("POST /api/delegations", "${envoi.method} ${envoi.url.encodedPath}")
@@ -90,7 +87,7 @@ class ServiceDelegationsApiTest {
 
     @Test
     fun lesResidentsSeLisentParLeurNomServi() = runTest {
-        repondre(200, "[${resident(3, "Lucie", "Exemple", "Lucie EXEMPLE", actif = true)}, ${resident(9, "Paul", "Fictif", "", actif = false)}]")
+        serveur.repondre(200, "[${resident(3, "Lucie", "Exemple", "Lucie EXEMPLE", actif = true)}, ${resident(9, "Paul", "Fictif", "", actif = false)}]")
         val residents = service.residentsDelegables()
         assertEquals("GET /api/admin/utilisateurs", requete())
         assertEquals(ResidentDelegable(3, "Lucie EXEMPLE", "lucie@exemple.test", true), residents[0])
@@ -102,7 +99,7 @@ class ServiceDelegationsApiTest {
 
     @Test
     fun unRefusDitLaPhraseDuServeur() = runTest {
-        repondre(400, """{"detail": "Une délégation active existe déjà."}""")
+        serveur.repondre(400, """{"detail": "Une délégation active existe déjà."}""")
         try {
             service.creer(SaisieDelegation(3, 7))
             fail("refusé")

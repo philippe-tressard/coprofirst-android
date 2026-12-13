@@ -3,10 +3,10 @@
 
 package fr.coprofirst.montre.liaison
 
+import fr.coprofirst.app.commun.repondre
 import fr.coprofirst.app.session.Chiffrement
 import fr.coprofirst.app.session.LecturesGardees
 import kotlinx.coroutines.test.runTest
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -54,9 +54,6 @@ class LectureMontreTest {
     @After
     fun arreter() = serveur.close()
 
-    private fun repondre(code: Int, corps: String) = serveur.enqueue(
-        MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps).build(),
-    )
 
     private val deux = """[
         {"id": 1, "type": "ticket_update", "titre": "A", "corps": "", "lue": false, "urgente": true, "cree_le": "2026-11-17T08:00:00Z"},
@@ -64,7 +61,7 @@ class LectureMontreTest {
 
     @Test
     fun enLigne_laClocheSeLitEtSeGarde() = runTest {
-        repondre(200, deux)
+        serveur.repondre(200, deux)
         val etat = lecture().lire() as EtatLecture.Lue
         assertEquals("Les Tilleuls", etat.residence)
         assertEquals(listOf(1), etat.cloche.nonLues.map { it.id })
@@ -73,7 +70,7 @@ class LectureMontreTest {
 
     @Test
     fun horsLigne_laDerniereLectureGardeeDatee() = runTest {
-        repondre(200, deux)
+        serveur.repondre(200, deux)
         lecture().lire()
         serveur.close()
         maintenant = maintenant.plusSeconds(3_600)
@@ -90,9 +87,9 @@ class LectureMontreTest {
 
     @Test
     fun jetonRefuse_liaisonEtLecturesEffacees() = runTest {
-        repondre(200, deux)
+        serveur.repondre(200, deux)
         lecture().lire()
-        repondre(401, """{"detail": "Non authentifié"}""")
+        serveur.repondre(401, """{"detail": "Non authentifié"}""")
         assertEquals(EtatLecture.NonReliee, lecture().lire())
         assertNull(coffre.gardee)
         assertTrue(lectures.consulter(adresse) is fr.coprofirst.app.session.LectureDisponible.Aucune)

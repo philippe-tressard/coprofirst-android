@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.session
 
+import fr.coprofirst.app.commun.repondre
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
@@ -30,11 +31,6 @@ class DecouverteTest {
     @After
     fun arreter() = serveur.close()
 
-    private fun repondre(code: Int, corps: String = "", entetes: Map<String, String> = emptyMap()) {
-        val reponse = MockResponse.Builder().code(code).body(corps)
-        entetes.forEach { (nom, valeur) -> reponse.addHeader(nom, valeur) }
-        serveur.enqueue(reponse.build())
-    }
 
     private suspend fun echec(): ErreurService = try {
         decouverte.decouvrir(adresse)
@@ -45,7 +41,7 @@ class DecouverteTest {
 
     @Test
     fun residenceReconnue() = runTest {
-        repondre(200, """{"site_nom": "Les Glycines", "version_contrat": "99.0.0"}""", mapOf("Content-Type" to "application/json"))
+        serveur.repondre(200, """{"site_nom": "Les Glycines", "version_contrat": "99.0.0"}""")
         val installation = decouverte.decouvrir(adresse)
         assertEquals("Les Glycines", installation.nom)
         assertEquals("/api/config", serveur.takeRequest().url.encodedPath)
@@ -53,26 +49,26 @@ class DecouverteTest {
 
     @Test
     fun aucuneResidenceInstallee() = runTest {
-        repondre(421)
+        serveur.enqueue(MockResponse.Builder().code(421).build())
         assertSame(ErreurService.HoteInconnu, echec())
     }
 
     @Test
     fun pageQuiNEstPasLApi() = runTest {
-        repondre(200, "<html>Bienvenue</html>", mapOf("Content-Type" to "application/json"))
+        serveur.repondre(200, "<html>Bienvenue</html>")
         assertSame(ErreurService.PasCoproFirst, echec())
     }
 
     @Test
     fun redirectionNonSuivie() = runTest {
-        repondre(302, entetes = mapOf("Location" to "https://ailleurs.test/api/config"))
+        serveur.enqueue(MockResponse.Builder().code(302).addHeader("Location", "https://ailleurs.test/api/config").build())
         assertSame(ErreurService.PasCoproFirst, echec())
         assertEquals(1, serveur.requestCount)
     }
 
     @Test
     fun erreurDuServeur() = runTest {
-        repondre(500)
+        serveur.enqueue(MockResponse.Builder().code(500).build())
         assertSame(ErreurService.Inattendue, echec())
     }
 

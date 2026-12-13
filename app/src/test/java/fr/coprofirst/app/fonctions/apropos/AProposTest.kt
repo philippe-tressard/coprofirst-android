@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.apropos
 
+import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
@@ -60,7 +61,7 @@ class AProposTest {
                 } else {
                     """{"site_nom": "Les Glycines", "pied_de_page_annee_debut": "2024"}"""
                 }
-                return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json").body(corps).build()
+                return reponseJson(200, corps)
             }
         }
         val service = ServiceAProposApi(

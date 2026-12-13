@@ -5,6 +5,7 @@ package fr.coprofirst.app.fonctions.monlot
 
 import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.app.commun.acces.TypeAcces
+import fr.coprofirst.app.commun.repartiteur
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.ServiceCompteApi
 import fr.coprofirst.app.navigation.moiOuRien
@@ -15,10 +16,7 @@ import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
-import mockwebserver3.Dispatcher
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
-import mockwebserver3.RecordedRequest
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -35,12 +33,7 @@ import org.junit.Test
 class ServiceMonLotTest {
     private val residence = ResidenceSimulee()
     private val serveur = MockWebServer().apply {
-        dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse {
-                val (code, corps) = residence.repondre(request.method, request.url.encodedPath, request.body?.utf8().orEmpty())
-                return MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps).build()
-            }
-        }
+        dispatcher = repartiteur(repondre = residence::repondre)
         start()
     }
     private val session = SessionOuverte(
