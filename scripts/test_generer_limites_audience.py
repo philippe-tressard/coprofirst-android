@@ -21,7 +21,8 @@ SCHEMA = {
     "paths": {g.ROUTE: {"post": {"requestBody": {"content": {"application/json": {
         "schema": {"$ref": f"#/components/schemas/{g.LOT}"}}}}}}},
     "components": {"schemas": {
-        g.LOT: {"properties": {"events": {"items": {"$ref": f"#/components/schemas/{g.EVENEMENT}"}, "maxItems": 7}}},
+        g.LOT: {"properties": {"events": {"items": {"$ref": f"#/components/schemas/{g.EVENEMENT}"}, "maxItems": 7},
+                               "appareil": {"anyOf": [{"type": "string", "maxLength": 12}, {"type": "null"}]}}},
         g.EVENEMENT: {"properties": {"page": {"maxLength": 50}, "action": {"maxLength": 9}}},
     }},
 }
@@ -57,9 +58,22 @@ class LimitesAudience(unittest.TestCase):
         def absente(s):
             del s["paths"][g.ROUTE]
 
-        for casse in (corps, items, booleen, zero, absente):
+        def appareil_sans_borne(s):
+            s["components"]["schemas"][g.LOT]["properties"]["appareil"] = {"anyOf": [{"type": "string"}, {"type": "null"}]}
+
+        def appareil_autre_forme(s):
+            s["components"]["schemas"][g.LOT]["properties"]["appareil"] = {"anyOf": [{"type": "string", "maxLength": 12},
+                                                                                     {"type": "integer"}]}
+
+        for casse in (corps, items, booleen, zero, absente, appareil_sans_borne, appareil_autre_forme):
             with self.assertRaises(TableInattendue, msg=casse.__name__):
                 g.kotlin(schema(casse), "t")
+
+    def test_la_borne_de_la_classe_d_appareil(self):
+        """`LotAudience.appareil`, facultatif (`anyOf: [chaîne, null]`) : sa longueur, comme l'iOS (#534)."""
+        self.assertEqual(12, g.bornes(schema())["appareil"])
+        nue = schema(lambda s: s["components"]["schemas"][g.LOT]["properties"].__setitem__("appareil", {"type": "string", "maxLength": 5}))
+        self.assertEqual(5, g.bornes(nue)["appareil"])
 
     def test_lit_openapi_a_cote_des_tables(self):
         with tempfile.TemporaryDirectory() as d:
@@ -74,6 +88,7 @@ class LimitesAudience(unittest.TestCase):
         texte = g.kotlin(publie, "openapi.json")
         self.assertIn("const val EVENEMENTS_PAR_LOT: Int = 20", texte)
         self.assertIn("const val PAGE: Int = 200", texte)
+        self.assertEqual(20, g.bornes(publie)["appareil"])
 
 
 if __name__ == "__main__":

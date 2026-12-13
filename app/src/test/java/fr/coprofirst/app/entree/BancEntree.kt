@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.entree
 
+import fr.coprofirst.app.commun.ChaineGardee
 import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.session.Connexion
 import fr.coprofirst.app.session.Decouverte
@@ -10,7 +11,6 @@ import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.InstallationsConnues
 import fr.coprofirst.app.session.PreuveHote
 import fr.coprofirst.app.session.SessionsParHote
-import fr.coprofirst.app.session.StockageResidences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -42,7 +42,7 @@ abstract class BancEntree {
         }
     }
     protected val ordonnanceur = StandardTestDispatcher()
-    private val stockage = object : StockageResidences {
+    private val stockage = object : ChaineGardee {
         var valeur: String? = null
         override fun lire() = valeur
         override fun ecrire(valeur: String) { this.valeur = valeur }

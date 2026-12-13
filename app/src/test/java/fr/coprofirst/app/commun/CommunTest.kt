@@ -34,7 +34,7 @@ class CommunTest {
         assertTrue(Roles.demandables.map { it.first }.contains("locataire"))
     }
 
-    private class EnMemoire(var valeur: String? = null) : StockageApparence {
+    private class EnMemoire(var valeur: String? = null) : ChaineGardee {
         override fun lire() = valeur
         override fun ecrire(valeur: String) { this.valeur = valeur }
     }

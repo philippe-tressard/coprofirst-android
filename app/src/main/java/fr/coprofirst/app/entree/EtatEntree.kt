@@ -3,11 +3,12 @@
 
 package fr.coprofirst.app.entree
 
-import fr.coprofirst.app.session.ErreurService
-import fr.coprofirst.app.navigation.OuvertureResidence
 import fr.coprofirst.app.navigation.Destination
+import fr.coprofirst.app.navigation.OuvertureResidence
 import fr.coprofirst.app.session.AdresseInstallation
+import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
+import fr.coprofirst.app.session.LectureDisponible
 import fr.coprofirst.app.session.OrigineAdresse
 import fr.coprofirst.app.session.PreuveHote
 import fr.coprofirst.app.session.ProtectionSession
@@ -90,6 +91,41 @@ data class EtatEntree(
 
     /** Vers cet écran, celui-ci gardé pour le retour. */
     fun vers(suivant: EcranEntree): EtatEntree = copy(ecran = suivant, pile = pile + ecran)
+
+    /** Vers la connexion d'une autre résidence (un lien, une notification) : l'ouverte est quittée sans être fermée. */
+    fun versUneAutreResidence(enAttente: LienEnAttente?): EtatEntree = copy(
+        ecran = EcranEntree.Connexion, pile = emptyList(), aideDemo = null,
+        ouverte = null, ouverture = null, confirmation = null, venue = null,
+        motDePasse = "", connexionEnCours = false, erreurConnexion = null, lien = enAttente,
+    )
+
+    /** Déconnecté de `ouverte` : sa connexion, reconnue et pré-remplie (`email` : son identifiant retenu). */
+    fun deconnectee(ouverte: Installation, email: String?): EtatEntree = copy(
+        ouverte = null, ouverture = null, ecran = EcranEntree.Connexion, parMotDePasse = true, proposerGarde = false, consultation = null,
+        issueGarde = null, reconnue = ouverte, saisie = ouverte.adresse?.enSaisie ?: saisie,
+        email = email ?: this.email, lien = null, pile = emptyList(),
+    )
+
+    /** « Changer de résidence » : la connexion vierge, l'ouverte quittée sans être fermée (#180). */
+    fun versUneResidence(): EtatEntree = copy(
+        ecran = EcranEntree.Connexion, pile = emptyList(), ouverte = null, ouverture = null, consultation = null, confirmation = null,
+        venue = null, proposerGarde = false, issueGarde = null, lien = null, aideDemo = null, reconnue = null,
+        saisie = "", email = "", motDePasse = "", parMotDePasse = false, connexionEnCours = false,
+        erreurConnexion = null, avisSortie = null,
+    )
+
+    /** La résidence quittée sur un refus du serveur : la connexion dit pourquoi. */
+    fun sessionQuittee(): EtatEntree = copy(
+        ouverte = null, ouverture = null, consultation = null, proposerGarde = false, issueGarde = null,
+        erreurConnexion = ErreurService.SessionExpiree,
+    )
+
+    /** Une reprise manquée faute de réseau : une lecture gardée ouvre la consultation (#28) ; sans lecture, `null`. */
+    fun horsLigne(installation: Installation, lecture: LectureDisponible): EtatEntree? = when (lecture) {
+        is LectureDisponible.Gardee -> ouvrir(installation).copy(repriseEnCours = false, consultation = lecture.aJourAu)
+        LectureDisponible.Perimee -> copy(repriseEnCours = false, lecturePerimee = true)
+        LectureDisponible.Aucune -> null
+    }
 
     /** « Se connecter » répond : une résidence reconnue, un courriel, un mot de passe. */
     val connexionPossible: Boolean

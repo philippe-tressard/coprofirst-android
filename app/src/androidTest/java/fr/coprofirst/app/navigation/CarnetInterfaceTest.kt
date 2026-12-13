@@ -28,6 +28,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.charte.Palettes
 import fr.coprofirst.app.commun.GestesDeSortie
+import fr.coprofirst.app.commun.ReglagesEnMemoire
 import fr.coprofirst.app.commun.attendreDisparition
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
@@ -43,13 +44,13 @@ import fr.coprofirst.app.fonctions.fil.REPERE_JOUR
 import fr.coprofirst.app.fonctions.fil.REPERE_LENDEMAIN
 import fr.coprofirst.app.fonctions.fil.REPERE_SEMAINE
 import fr.coprofirst.app.fonctions.fil.REPERE_VEILLE
+import java.time.Duration
+import java.time.Instant
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.time.Duration
-import java.time.Instant
 
 /**
  * #242, comme le carnet de l'iOS (coprofirst-ios#119) : un pliable déplié EN LIVRE — les
@@ -81,17 +82,7 @@ class CarnetInterfaceTest {
     private val droite = gauche + (16 * densite).toInt()
     private val posture = Posture.depuis(true, listOf(Pli(vertical = true, gauche = gauche, droite = droite, aPlat = false)))
 
-    private val disque = mutableMapOf<String, String>()
-    private val marques = MarquesPages(
-        object : StockageMarquePage {
-            override fun lire(cle: String) = disque[cle]
-
-            override fun ecrire(cle: String, valeur: String?) {
-                if (valeur == null) disque.remove(cle) else disque[cle] = valeur
-            }
-        },
-        pliable = true,
-    )
+    private val marques = MarquesPages(ReglagesEnMemoire(), pliable = true)
 
     /** L'écran affiché ; `false` le temps de le refermer (l'app arrêtée, rien de sauvé). */
     private var affiche by mutableStateOf(true)
