@@ -175,10 +175,8 @@ internal fun <T : Any> essaisDuToucher(
     throw AssertionError("Toucher : rien n'a été touché en $essais essais — le clavier ouvert au moment du clic, ou le nœud déplacé entre le contrôle et la relecture.")
 }
 
-/** Le clavier est-il ouvert, pour l'app ou pour l'accessibilité ? (L'API des encarts date de l'API 30.) */
-private fun clavierOuvert(): Boolean =
-    Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
-        etatDuClavier(InstrumentationRegistry.getInstrumentation().uiAutomation) != null
+/** Le clavier est-il ouvert pour l'app (son encart, [attendreLeClavierFerme]) ? L'API des encarts date de l'API 30. */
+private fun clavierOuvert(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && encartLu() != null
 
 /**
  * Le clic d'UN SEUL tour du fil principal (#468) : le clavier lu fermé pour l'app, la partie
@@ -289,7 +287,8 @@ private fun SemanticsNodeInteraction.attendreImmobile(): SemanticsNodeInteractio
  * la page (`imePadding`). La liste des fenêtres de l'accessibilité (UiAutomation) le dit aussi,
  * mais en retard sur un émulateur chargé : le clavier était ouvert pour l'app, absent de cette
  * liste, le geste ne le fermait pas, et le bouton restait sous lui (#255 — journal de la CI :
- * clavier montré, aucune demande de fermeture avant l'échec). Les deux se lisent ; l'un suffit.
+ * clavier montré, aucune demande de fermeture avant l'échec). Seul l'encart juge (#478) : la
+ * liste ne se lit plus que pour dire l'état en cas d'échec ([attendreLeClavierFerme]).
  *
  * Il se cache par l'API des encarts sur CHAQUE fenêtre de l'app (celle qui l'a montré n'a pas
  * forcément le focus), et par `InputMethodManager` sur celle qui a le focus. Puis on attend
@@ -298,20 +297,15 @@ private fun SemanticsNodeInteraction.attendreImmobile(): SemanticsNodeInteractio
  * « non affiché » sans cause.
  */
 private fun fermerLeClavier() {
+    // L'API des encarts date de l'API 30 ; les tests tournent sur l'API 35 (CI et poste).
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
     val instrumentation = InstrumentationRegistry.getInstrumentation()
     val automate = instrumentation.uiAutomation
     automate.serviceInfo = automate.serviceInfo.apply { flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
-    // L'API des encarts date de l'API 30 ; les tests tournent sur l'API 35 (CI et poste).
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || etatDuClavier(automate) == null) return
-    val limite = System.nanoTime() + CLAVIER_MS * 1_000_000
-    var fermeDepuis = 0
-    while (fermeDepuis < 3) {
-        val ouvert = etatDuClavier(automate)
-        if (ouvert == null) {
-            fermeDepuis++
-        } else {
-            fermeDepuis = 0
-            check(System.nanoTime() < limite) { "Toucher : le clavier est encore ouvert après $CLAVIER_MS ms ($ouvert)." }
+    attendreLeClavierFerme(
+        encart = ::encartLu,
+        fenetre = { fenetreDuClavier(automate) },
+        cacher = {
             instrumentation.runOnMainSync {
                 val saisie = instrumentation.targetContext.getSystemService(InputMethodManager::class.java)
                 WindowInspector.getGlobalWindowViews().forEach { vue ->
@@ -319,8 +313,44 @@ private fun fermerLeClavier() {
                     if (vue.hasWindowFocus()) saisie.hideSoftInputFromWindow(vue.windowToken, 0)
                 }
             }
+        },
+    )
+}
+
+/**
+ * La boucle de [fermerLeClavier], ses sondes en paramètres : `FermetureDuClavierTest` la rejoue
+ * sur un écran simulé. Ouvert ([encart] non nul) : [cacher], puis relire ; fermé trois lectures
+ * de suite, c'est fini ; toujours ouvert au bout de [CLAVIER_MS] : l'échec qui le dit.
+ *
+ * Seul l'encart juge : la liste des fenêtres de l'accessibilité ([fenetre]) ne se lit que pour
+ * l'échec. Elle retarde dans les DEUX sens sur un émulateur chargé — un clavier ouvert pour l'app
+ * qu'elle ne montre pas encore (#255), une fenêtre qu'elle liste encore 3 s après une fermeture
+ * que le serveur confirme (#478 : chaque nouvelle demande annulée, « déjà caché ») — et le geste
+ * touche la vue de l'app ([toucherDUnTrait], #468), qu'aucune autre fenêtre ne recouvre.
+ */
+internal fun attendreLeClavierFerme(
+    encart: () -> String?,
+    fenetre: () -> Boolean,
+    cacher: () -> Unit,
+    horloge: () -> Long = System::nanoTime,
+    attendre: () -> Unit = { Thread.sleep(PAS_CLAVIER_MS) },
+) {
+    if (encart() == null) return
+    val limite = horloge() + CLAVIER_MS * 1_000_000
+    var fermeDepuis = 0
+    while (fermeDepuis < 3) {
+        val lu = encart()
+        if (lu == null) {
+            fermeDepuis++
+        } else {
+            fermeDepuis = 0
+            check(horloge() < limite) {
+                val liste = if (fenetre()) "listée" else "absente"
+                "Toucher : le clavier est encore ouvert après $CLAVIER_MS ms ($lu ; fenêtre du clavier $liste de l'accessibilité)."
+            }
+            cacher()
         }
-        Thread.sleep(PAS_CLAVIER_MS)
+        attendre()
     }
 }
 
@@ -329,16 +359,25 @@ private const val CLAVIER_MS = 3_000L
 private const val PAS_CLAVIER_MS = 50L
 
 /**
- * Le clavier est-il ouvert ? `null` : fermé ; sinon, qui le voit (l'encart d'une fenêtre de
- * l'app, sa hauteur ; la fenêtre du clavier) — pour le dire en cas d'échec.
+ * Ce qu'on sait du clavier, pour le dire dans un échec (« non affiché ») : `null`, rien ne le
+ * montre ; sinon l'encart d'une fenêtre de l'app (sa hauteur), ou la fenêtre que liste
+ * l'accessibilité. Il ne juge rien : [clavierOuvert] et [attendreLeClavierFerme] lisent l'encart.
  */
 @RequiresApi(Build.VERSION_CODES.R)
-private fun etatDuClavier(automate: android.app.UiAutomation): String? {
+private fun etatDuClavier(automate: android.app.UiAutomation): String? =
+    encartLu() ?: if (fenetreDuClavier(automate)) "fenêtre du clavier" else null
+
+/** L'encart du clavier, lu sur le fil principal ([encartDuClavier]). */
+@RequiresApi(Build.VERSION_CODES.R)
+private fun encartLu(): String? {
     var encart: String? = null
     InstrumentationRegistry.getInstrumentation().runOnMainSync { encart = encartDuClavier() }
-    val fenetre = automate.windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
-    return encart ?: if (fenetre) "fenêtre du clavier" else null
+    return encart
 }
+
+/** La liste des fenêtres de l'accessibilité montre-t-elle celle du clavier ? */
+private fun fenetreDuClavier(automate: android.app.UiAutomation): Boolean =
+    automate.windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
 
 /** Sur le fil principal : l'encart `ime` ouvert d'une fenêtre de l'app, celui qui rétrécit la page (#255). */
 @RequiresApi(Build.VERSION_CODES.R)
