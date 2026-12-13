@@ -73,6 +73,7 @@ object OngletsAdmin {
         ),
         reserve = R.string.admin_reserve,
         renvoieAuSite = true,
+        enListe = setOf("utilisateurs"),
     )
 }
 

@@ -1,0 +1,71 @@
+// SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+// SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+package fr.coprofirst.app.commun.onglets
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import fr.coprofirst.app.charte.Mise
+import fr.coprofirst.app.charte.largeurDeLecture
+import fr.coprofirst.app.commun.Chargeur
+import fr.coprofirst.app.commun.EtatChargement
+import fr.coprofirst.app.commun.MessageErreur
+import fr.coprofirst.app.commun.SqueletteEstompe
+
+/**
+ * La liste paresseuse d'un onglet dont la liste croît avec la résidence (#539) — les comptes, le
+ * parc des accès —, comme le `LazyVStack` de l'iOS : seules les lignes visibles se composent.
+ * L'onglet s'inscrit dans `PageAOnglets.enListe` ; le cadre ne le fait alors plus défiler et lui
+ * remet sa barre d'onglets et son descriptif (`ContexteOnglet.entete`), qui ouvrent la liste et
+ * défilent avec elle. Chaque état de l'onglet (squelette, erreur, contenu) en est un élément :
+ * la barre reste là pour changer d'onglet.
+ *
+ * Une ligne qui sort de l'écran perd son état : ce qui doit survivre (un envoi, un choix) vit
+ * au-dessus de la liste, et chaque ligne a sa clé (`lignesDOnglet`).
+ */
+@Composable
+fun ListeDOnglet(contexte: ContexteOnglet, espacement: Dp = 10.dp, contenu: LazyListScope.() -> Unit) {
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 32.dp),
+        verticalArrangement = Arrangement.spacedBy(espacement),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        contexte.entete?.let { entete -> item(key = "entete") { Box(Modifier.largeurDeLecture().fillMaxWidth()) { entete() } } }
+        contenu()
+    }
+}
+
+/** Un bloc de la liste (filtres, état vide, renvoi au site), dans la largeur de lecture et les marges du cadre. */
+fun LazyListScope.blocDOnglet(cle: String, contenu: @Composable () -> Unit) =
+    item(key = cle) { DansLesMarges(contenu) }
+
+/** Les lignes de la liste, une par élément, chacune à sa clé. */
+fun <T> LazyListScope.lignesDOnglet(liste: List<T>, cle: (T) -> Any, ligne: @Composable (T) -> Unit) =
+    items(liste, key = cle) { element -> DansLesMarges { ligne(element) } }
+
+/** Un chargement en éléments de liste : le squelette estompé, l'erreur et « Réessayer », puis le contenu. */
+fun <T> LazyListScope.chargementDOnglet(chargeur: Chargeur<T>, squelette: @Composable () -> Unit, contenu: LazyListScope.(T) -> Unit) {
+    when (val etat = chargeur.etat) {
+        EtatChargement.EnCours -> blocDOnglet("chargement") { SqueletteEstompe(squelette) }
+        is EtatChargement.Echec -> blocDOnglet("erreur") { MessageErreur(etat.erreur, reessayer = chargeur::reessayer) }
+        is EtatChargement.Pret -> contenu(etat.valeur)
+    }
+}
+
+@Composable
+private fun DansLesMarges(contenu: @Composable () -> Unit) {
+    Box(Modifier.largeurDeLecture().fillMaxWidth().padding(horizontal = Mise.marge)) { contenu() }
+}

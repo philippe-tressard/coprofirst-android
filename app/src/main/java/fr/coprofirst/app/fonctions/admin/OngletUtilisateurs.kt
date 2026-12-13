@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -48,9 +49,13 @@ import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.Pastille
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.Roles
+import fr.coprofirst.app.commun.SqueletteEstompe
 import fr.coprofirst.app.commun.TablesCommunes
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
+import fr.coprofirst.app.commun.onglets.ListeDOnglet
+import fr.coprofirst.app.commun.onglets.blocDOnglet
+import fr.coprofirst.app.commun.onglets.lignesDOnglet
 
 /**
  * « Utilisateurs » (onglet `utilisateurs`), comme l'iOS (`OngletUtilisateursAdmin`) : tous
@@ -68,10 +73,13 @@ fun OngletUtilisateurs(contexte: ContexteOnglet, service: ServiceAdmin) {
     LaunchedEffect(etat, contexte.actualisation, essai) { etat.charger() }
     val comptes = etat.comptes
     val erreur = etat.erreur
-    when {
-        erreur != null -> MessageErreur(erreur) { essai++ }
-        comptes == null -> Squelette()
-        else -> Liste(etat, contexte) { ouvert = it }
+    // Les comptes croissent avec la résidence : une liste paresseuse (#539).
+    ListeDOnglet(contexte) {
+        when {
+            erreur != null -> blocDOnglet("erreur") { MessageErreur(erreur) { essai++ } }
+            comptes == null -> blocDOnglet("chargement") { Squelette() }
+            else -> liste(etat, contexte) { ouvert = it }
+        }
     }
     ouvert?.let { id ->
         FicheUtilisateur(id, etat, contexte) {
@@ -81,17 +89,14 @@ fun OngletUtilisateurs(contexte: ContexteOnglet, service: ServiceAdmin) {
     }
 }
 
-@Composable
-private fun Liste(etat: EtatUtilisateurs, contexte: ContexteOnglet, ouvrir: (Int) -> Unit) {
+private fun LazyListScope.liste(etat: EtatUtilisateurs, contexte: ContexteOnglet, ouvrir: (Int) -> Unit) {
     val affiches = etat.affiches
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Filtres(etat, affiches.size)
-        if (affiches.isEmpty()) {
-            EtatVide(stringResource(R.string.admin_utilisateurs_aucun_resultat), icone = Icons.Outlined.SearchOff)
-        }
-        affiches.forEach { compte -> LigneUtilisateur(compte) { ouvrir(compte.id) } }
-        RenvoiAuSite(stringResource(R.string.admin_utilisateurs_sur_le_site), "utilisateurs", contexte.session.installation.url)
+    blocDOnglet("filtres") { Filtres(etat, affiches.size) }
+    if (affiches.isEmpty()) {
+        blocDOnglet("vide") { EtatVide(stringResource(R.string.admin_utilisateurs_aucun_resultat), icone = Icons.Outlined.SearchOff) }
     }
+    lignesDOnglet(affiches, { it.id }) { compte -> LigneUtilisateur(compte) { ouvrir(compte.id) } }
+    blocDOnglet("site") { RenvoiAuSite(stringResource(R.string.admin_utilisateurs_sur_le_site), "utilisateurs", contexte.session.installation.url) }
 }
 
 /** La recherche, le type (menu, comme la pastille déroulante du site), l'état du compte et le compteur. */
@@ -227,12 +232,13 @@ fun PastillesCompte(compte: UtilisateurAdmin) {
 /** Le squelette : quatre comptes grisés. */
 @Composable
 private fun Squelette() {
-    val annonce = stringResource(R.string.chargement)
-    Column(Modifier.alpha(0.35f).semantics(mergeDescendants = true) { contentDescription = annonce }, verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
-        repeat(4) {
-            Carte {
-                Text(stringResource(R.string.admin_utilisateurs_squelette_nom), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.admin_utilisateurs_squelette_email), style = MaterialTheme.typography.bodyMedium)
+    SqueletteEstompe {
+        Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
+            repeat(4) {
+                Carte {
+                    Text(stringResource(R.string.admin_utilisateurs_squelette_nom), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.admin_utilisateurs_squelette_email), style = MaterialTheme.typography.bodyMedium)
+                }
             }
         }
     }

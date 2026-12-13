@@ -9,6 +9,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -99,28 +101,57 @@ private fun Contenu(
         ?: stringResource(R.string.onglets_sur_le_site_descriptif).takeIf { actif.id == OngletsSurLeSite.ID }
     AvisEphemere(avis, modifier) {
         Actualisable(enCours = false, actualiser = { actualisation += 1 }, modifier = Modifier.fillMaxSize()) {
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-                Column(Modifier.largeurDeLecture().fillMaxWidth().padding(bottom = 32.dp)) {
-                    BarreOnglets(onglets.barre, actif.id, marges = PaddingValues(horizontal = Mise.marge), choisir = choisir)
-                    Column(
-                        Modifier.padding(horizontal = Mise.marge).padding(top = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
+            if (actif.id in page.enListe) {
+                // L'onglet porte sa liste paresseuse, ouverte par la barre et le descriptif (#539).
+                val entete = @Composable {
+                    Column {
+                        BarreOnglets(onglets.barre, actif.id, marges = PaddingValues(horizontal = Mise.marge), choisir = choisir)
                         if (descriptif != null) {
-                            Text(
-                                TexteDuSite.apercu(descriptif),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = LocalCouleurs.current.textMuted,
-                            )
-                        }
-                        Crossfade(actif, animationSpec = tween(DUREE_TRANSITION_MS), label = "onglet") { onglet ->
-                            Onglet(contexte, page, onglets, onglet, avis, actualisation)
+                            Descriptif(descriptif, Modifier.padding(horizontal = Mise.marge).padding(top = 12.dp, bottom = 6.dp))
+                        } else {
+                            Spacer(Modifier.height(2.dp))
                         }
                     }
+                }
+                Onglet(contexte, page, onglets, actif, avis, actualisation, entete)
+            } else {
+                Defilant(contexte, page, onglets, actif, avis, actualisation, descriptif, choisir)
+            }
+        }
+    }
+}
+
+/** Le chemin ordinaire : le cadre fait défiler la barre, le descriptif et l'onglet. */
+@Composable
+private fun Defilant(
+    contexte: ContexteDeMenu,
+    page: PageAOnglets,
+    onglets: OngletsDeLaPage,
+    actif: OngletDuSite,
+    avis: AvisDuGeste,
+    actualisation: Int,
+    descriptif: String?,
+    choisir: (String) -> Unit,
+) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.largeurDeLecture().fillMaxWidth().padding(bottom = 32.dp)) {
+            BarreOnglets(onglets.barre, actif.id, marges = PaddingValues(horizontal = Mise.marge), choisir = choisir)
+            Column(
+                Modifier.padding(horizontal = Mise.marge).padding(top = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                if (descriptif != null) Descriptif(descriptif)
+                Crossfade(actif, animationSpec = tween(DUREE_TRANSITION_MS), label = "onglet") { onglet ->
+                    Onglet(contexte, page, onglets, onglet, avis, actualisation)
                 }
             }
         }
     }
+}
+
+@Composable
+private fun Descriptif(texte: String, modifier: Modifier = Modifier) {
+    Text(TexteDuSite.apercu(texte), modifier, style = MaterialTheme.typography.bodyMedium, color = LocalCouleurs.current.textMuted)
 }
 
 @Composable
@@ -131,13 +162,14 @@ private fun Onglet(
     onglet: OngletDuSite,
     avis: AvisDuGeste,
     actualisation: Int,
+    entete: (@Composable () -> Unit)? = null,
 ) {
     val ecran = page.ecrans[onglet.id]
     when {
         onglet.id == OngletsSurLeSite.ID ->
             OngletSurLeSite(onglets.ailleurs, page.descriptifs, page.routes, contexte.session.installation.url)
         ecran != null ->
-            ecran(ContexteOnglet(contexte.page, onglet, contexte.session, contexte.droits, avis, actualisation, contexte.barre, contexte.ouvrir, contexte.relireDroits, contexte.idDuCompte))
+            ecran(ContexteOnglet(contexte.page, onglet, contexte.session, contexte.droits, avis, actualisation, contexte.barre, contexte.ouvrir, contexte.relireDroits, contexte.idDuCompte, entete))
         else -> OngletBientot(onglet)
     }
 }

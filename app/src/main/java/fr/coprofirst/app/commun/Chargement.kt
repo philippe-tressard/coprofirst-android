@@ -49,32 +49,61 @@ fun <T> Chargement(
     squelette: @Composable () -> Unit,
     contenu: @Composable (valeur: T, recharger: () -> Unit) -> Unit,
 ) {
-    var essai by remember { mutableIntStateOf(0) }
-    var etat by remember(cle) { mutableStateOf<EtatChargement<T>>(EtatChargement.EnCours) }
-    LaunchedEffect(cle, essai) {
-        etat = try {
-            EtatChargement.Pret(charger())
-        } catch (erreur: ErreurService) {
-            EtatChargement.Echec(erreur)
-        }
-    }
-    val annonce = stringResource(R.string.chargement)
+    val chargeur = rememberChargement(charger, cle)
     AnimatedContent(
-        targetState = etat,
+        targetState = chargeur.etat,
         transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(120)) },
         contentKey = { it::class },
         modifier = modifier,
         label = "chargement",
     ) { courant ->
         when (courant) {
-            EtatChargement.EnCours -> Box(Modifier.alpha(0.35f).semantics(mergeDescendants = true) { contentDescription = annonce }) {
-                squelette()
-            }
-            is EtatChargement.Pret -> contenu(courant.valeur) { essai++ }
-            is EtatChargement.Echec -> MessageErreur(courant.erreur, Modifier.padding(Mise.marge)) {
-                etat = EtatChargement.EnCours
-                essai++
-            }
+            EtatChargement.EnCours -> SqueletteEstompe(squelette)
+            is EtatChargement.Pret -> contenu(courant.valeur, chargeur::relire)
+            is EtatChargement.Echec -> MessageErreur(courant.erreur, Modifier.padding(Mise.marge), reessayer = chargeur::reessayer)
         }
     }
+}
+
+/**
+ * L'état d'un chargement et ses relances, pour qui le rend lui-même — une liste paresseuse, dont
+ * chaque état est un élément (`chargementDOnglet`, #539) ; `Chargement` le rend en un bloc.
+ */
+class Chargeur<T> internal constructor() {
+    var etat by mutableStateOf<EtatChargement<T>>(EtatChargement.EnCours)
+        internal set
+    internal var essai by mutableIntStateOf(0)
+        private set
+
+    /** Relit sans repasser par le squelette : le contenu reste jusqu'à la réponse. */
+    fun relire() {
+        essai++
+    }
+
+    /** Après une erreur : le squelette, puis la relecture. */
+    fun reessayer() {
+        etat = EtatChargement.EnCours
+        essai++
+    }
+}
+
+/** Charge à la composition, puis à chaque `cle` nouvelle et à chaque relance. */
+@Composable
+fun <T> rememberChargement(charger: suspend () -> T, cle: Any? = Unit): Chargeur<T> {
+    val chargeur = remember(cle) { Chargeur<T>() }
+    LaunchedEffect(chargeur, chargeur.essai) {
+        chargeur.etat = try {
+            EtatChargement.Pret(charger())
+        } catch (erreur: ErreurService) {
+            EtatChargement.Echec(erreur)
+        }
+    }
+    return chargeur
+}
+
+/** Le squelette d'un chargement : estompé, sans toucher, annoncé « Chargement » au lecteur d'écran. */
+@Composable
+fun SqueletteEstompe(squelette: @Composable () -> Unit) {
+    val annonce = stringResource(R.string.chargement)
+    Box(Modifier.alpha(0.35f).semantics(mergeDescendants = true) { contentDescription = annonce }) { squelette() }
 }
