@@ -68,6 +68,28 @@ class ServiceMonLotTest {
         assertEquals(listOf("cle"), baux[0].objets.map { it.type })
     }
 
+    /**
+     * #517 : depuis la v3.150.4, le serveur sert le type, la nature, le nom et l'étage d'un lot dans
+     * la langue de la requête (coprofirst#3392, #3413). L'app les affiche tels que servis — aucune
+     * table locale ne les remplace, aucun écran ne les compare (`scripts/test_libelles_servis.py`).
+     */
+    @Test
+    fun lesLibellesDUnLotServisEnAnglaisSAffichentTelsQuels() = runTest {
+        residence.mesLots = FixturesMonLot.MES_LOTS
+            .replace("\"Appartement – T3\"", "\"Flat – T3\"").replace("\"2ème\"", "\"2nd floor\"")
+            .replace("\"libelle_type_complet\": \"Cave\"", "\"libelle_type_complet\": \"Cellar\"").replace("\"SS 1\"", "\"Basement 1\"")
+        val lots = service.mesLots()
+        assertEquals(listOf("Flat – T3", "Cellar", "Parking"), lots.map { it.typeLu })
+        assertEquals(listOf("2nd floor", "Basement 1", "SS 2"), lots.map { it.etageLu })
+        residence.moi = FixturesMonLot.moiLocataire
+        residence.monBail = FixturesMonLot.MON_BAIL.replace(
+            "\"lot_etage_libelle\": \"2ème\"", "\"lot_etage_libelle\": \"2nd\", \"lot_libelle_type_complet\": \"Flat – T3\"",
+        )
+        val lot = checkNotNull(service.monBail()).lot
+        assertEquals("Flat – T3", lot.typeLu)
+        assertEquals("2nd", lot.etageLu)
+    }
+
     @Test
     fun lesDroitsSeLisentDansLeProfilServi() = runTest {
         assertTrue(service.droits().conseil)
