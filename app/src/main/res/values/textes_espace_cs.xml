@@ -142,7 +142,11 @@ strings_validations.xml.
     <string name="espacecs_renouvellements_permanent_badge">✓ Permanent</string>
     <string name="espacecs_renouvellements_echeances_annee">Échéances contrats en %1$s</string>
     <string name="espacecs_renouvellements_contrats_titre">Contrats prestataires — échéances %1$s</string>
-    <string name="espacecs_renouvellements_contrats_intro">Contrats dont la fin ou le préavis tombe en %1$s. Préavis de %2$s mois.</string>
+    <plurals name="espacecs_renouvellements_contrats_intro">
+        <item quantity="one">Contrats dont la fin ou le préavis tombe en %1$s. Préavis de %2$s mois.</item>
+        <item quantity="many">Contrats dont la fin ou le préavis tombe en %1$s. Préavis de %2$s mois.</item>
+        <item quantity="other">Contrats dont la fin ou le préavis tombe en %1$s. Préavis de %2$s mois.</item>
+    </plurals>
     <string name="espacecs_renouvellements_aucune_echeance">Aucune échéance de contrat en %1$s</string>
     <string name="espacecs_renouvellements_diagnostics_titre">Diagnostics et Contrôles Réglementaires —\u00A0%1$s–%2$s</string>
     <string name="espacecs_renouvellements_a_faire_en">À faire en %1$s</string>

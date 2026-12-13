@@ -119,7 +119,10 @@ La traduction anglaise de values/textes_espace_cs.xml (#470) : mêmes noms, mêm
     <string name="espacecs_renouvellements_permanent_badge">✓ Permanent</string>
     <string name="espacecs_renouvellements_echeances_annee">Contract due dates in %1$s</string>
     <string name="espacecs_renouvellements_contrats_titre">Contractor contracts — due dates in %1$s</string>
-    <string name="espacecs_renouvellements_contrats_intro">Contracts whose end or notice period falls in %1$s. Notice period: %2$s months.</string>
+    <plurals name="espacecs_renouvellements_contrats_intro">
+        <item quantity="one">Contracts whose end or notice period falls in %1$s. Notice period: %2$s month.</item>
+        <item quantity="other">Contracts whose end or notice period falls in %1$s. Notice period: %2$s months.</item>
+    </plurals>
     <string name="espacecs_renouvellements_aucune_echeance">No contract due dates in %1$s</string>
     <string name="espacecs_renouvellements_diagnostics_titre">Property reports and regulatory inspections — %1$s–%2$s</string>
     <string name="espacecs_renouvellements_a_faire_en">To do in %1$s</string>
