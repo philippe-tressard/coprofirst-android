@@ -45,6 +45,7 @@ import fr.coprofirst.app.commun.masquages.Masquage
 import fr.coprofirst.app.commun.masquages.ReperesMasquage
 import fr.coprofirst.app.commun.masquages.ServiceMasquages
 import fr.coprofirst.app.commun.phrase
+import fr.coprofirst.app.commun.Envoi
 import fr.coprofirst.app.commun.rememberEnvoi
 import java.time.Instant
 
@@ -54,23 +55,25 @@ import java.time.Instant
  * masquer ». Le masque se POSE depuis une publication ; il se défait ici, et seulement ici —
  * l'endroit qu'annonce la confirmation. Une liste vide, en erreur ou en cours : `Chargement`,
  * jamais un « personne » qui prendrait un échec pour une absence. Celui qu'on ne masque plus
- * quitte la liste sans la relire (le site fait de même).
+ * quitte la liste sans la relire (le site fait de même). Un geste à la fois, tenu par la
+ * feuille : elle ne se ferme pas avant sa fin (#506).
  */
 @Composable
 internal fun FeuillePersonnesMasquees(service: ServiceMasquages, fermer: () -> Unit) {
     val avis = remember { AvisDuGeste() }
-    FeuillePleine(stringResource(R.string.masquage_titre_liste), "masquees.ok", fermer) {
+    val envoi = rememberEnvoi()
+    FeuillePleine(stringResource(R.string.masquage_titre_liste), "masquees.ok", fermer, enCours = envoi.enCours) {
         AvisEphemere(avis) {
             Chargement(
                 charger = { service.masques() },
-                squelette = { ListeDesMasques(listOf(Masquage(0, stringResource(R.string.squelette_prenom_nom_affiche), Instant.EPOCH)), service, avis) },
-            ) { masques, _ -> ListeDesMasques(masques, service, avis) }
+                squelette = { ListeDesMasques(listOf(Masquage(0, stringResource(R.string.squelette_prenom_nom_affiche), Instant.EPOCH)), service, avis, envoi) },
+            ) { masques, _ -> ListeDesMasques(masques, service, avis, envoi) }
         }
     }
 }
 
 @Composable
-private fun ListeDesMasques(masques: List<Masquage>, service: ServiceMasquages, avis: AvisDuGeste) {
+private fun ListeDesMasques(masques: List<Masquage>, service: ServiceMasquages, avis: AvisDuGeste, envoi: Envoi) {
     val couleurs = LocalCouleurs.current
     var retires by remember { mutableStateOf(emptySet<Int>()) }
     val restants = masques.filter { it.auteurId !in retires }
@@ -85,17 +88,16 @@ private fun ListeDesMasques(masques: List<Masquage>, service: ServiceMasquages, 
                 explication = stringResource(R.string.masquage_ou_se_trouve),
             )
         }
-        restants.forEach { masque -> LigneMasque(masque, service, avis) { retires = retires + masque.auteurId } }
+        restants.forEach { masque -> LigneMasque(masque, service, avis, envoi) { retires = retires + masque.auteurId } }
         Text(stringResource(R.string.masquage_aide), style = MaterialTheme.typography.bodySmall, color = couleurs.textMuted)
     }
 }
 
 /** Le nom, depuis quand, puis « Ne plus masquer ». */
 @Composable
-private fun LigneMasque(masque: Masquage, service: ServiceMasquages, avis: AvisDuGeste, retire: () -> Unit) {
+private fun LigneMasque(masque: Masquage, service: ServiceMasquages, avis: AvisDuGeste, envoi: Envoi, retire: () -> Unit) {
     val couleurs = LocalCouleurs.current
     val ressources = LocalResources.current
-    val envoi = rememberEnvoi()
     Row(Modifier.fillMaxWidth().testTag(ReperesMasquage.masque(masque.auteurId)), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(masque.auteur, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = couleurs.text)
