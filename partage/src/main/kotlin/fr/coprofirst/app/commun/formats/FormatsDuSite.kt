@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.commun.formats
 
+import fr.coprofirst.api.infrastructure.lireHorodatage
 import fr.coprofirst.app.commun.LangueDeLInterface
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -11,11 +12,8 @@ import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
-import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Currency
@@ -143,19 +141,15 @@ object FormatsDuSite {
     private fun annee(valeur: Instant) = valeur.atZone(PARIS).year
 
     /**
-     * Une chaîne ISO lue comme le navigateur la lit (`new Date(d)`) : un JOUR seul est
-     * minuit UTC ; un horodatage avec `Z` ou un décalage est absolu ; SANS fuseau, c'est
-     * l'heure de Paris.
+     * Une chaîne ISO servie : un JOUR seul est minuit UTC, comme le lit le navigateur (`new Date(d)`) ;
+     * un horodatage se lit par le transcodeur du client (`lireHorodatage`) — avec `Z` ou un
+     * décalage, absolu ; SANS fuseau, UTC, l'heure de la base (#552, comme l'iOS, coprofirst-ios#603).
+     * Une seule règle : la même chaîne lue par un champ `date-time` ou servie en texte donne le même instant.
      */
     fun lire(iso: String?): Instant? {
         if (iso.isNullOrEmpty()) return null
         return runCatching {
-            when {
-                iso.length == 10 -> LocalDate.parse(iso).atStartOfDay(ZoneOffset.UTC).toInstant()
-                iso.endsWith("Z") || Regex("[+-]\\d{2}:?\\d{2}$").containsMatchIn(iso.substringAfter('T')) ->
-                    OffsetDateTime.parse(iso).toInstant()
-                else -> ZonedDateTime.of(LocalDateTime.parse(iso), PARIS).toInstant()
-            }
+            if (iso.length == 10) LocalDate.parse(iso).atStartOfDay(ZoneOffset.UTC).toInstant() else lireHorodatage(iso).toInstant()
         }.getOrNull()
     }
 

@@ -22,9 +22,9 @@ object FixturesEspaceCS {
 
     /** GET /admin/comptes-en-attente → `[UserRead]`. Le 503 est un aidant, avec son aidé. */
     val COMPTES = "[" + listOf(
-        compte(501, "Camille", "Exemple", "copropriétaire_résident", "propriétaire", "2026-11-06T08:00:00", """, "batiment_nom": "Bâtiment A""""),
-        compte(502, "Dominique", "Fictif", "locataire", "résident", "2026-11-07T08:00:00", """, "batiment_nom": "Bâtiment B""""),
-        compte(503, "Alix", "Modèle", "aidant", "externe", "2026-11-08T07:00:00", """, "prenom_aide": "Claude", "nom_aide": "Fictif"""", aide = "Claude FICTIF"),
+        compte(501, "Camille", "Exemple", "copropriétaire_résident", "propriétaire", "2026-11-06T08:00:00Z", """, "batiment_nom": "Bâtiment A""""),
+        compte(502, "Dominique", "Fictif", "locataire", "résident", "2026-11-07T08:00:00Z", """, "batiment_nom": "Bâtiment B""""),
+        compte(503, "Alix", "Modèle", "aidant", "externe", "2026-11-08T07:00:00Z", """, "prenom_aide": "Claude", "nom_aide": "Fictif"""", aide = "Claude FICTIF"),
     ).joinToString(",") + "]"
 
     /** GET /admin/commandes-acces → `[CommandeAccesEnAttente]`. */
@@ -32,10 +32,10 @@ object FixturesEspaceCS {
         [
           {"id": 71, "user_id": 31, "lot_id": 12, "type": "vigik", "quantite": 2, "statut": "en_attente",
            "demandeur_nom": "Sacha Exemple", "lot": "Lot 12 — appartement", "batiment": "Bâtiment A",
-           "cree_le": "2026-11-03T10:00:00"},
+           "cree_le": "2026-11-03T10:00:00Z"},
           {"id": 72, "user_id": 32, "lot_id": 104, "type": "telecommande", "quantite": 1, "statut": "en_attente",
            "demandeur_nom": "Morgan Fictif", "lot": "Lot 104 — parking", "batiment": null,
-           "cree_le": "2026-11-07T15:00:00"}
+           "cree_le": "2026-11-07T15:00:00Z"}
         ]
     """
 
@@ -49,7 +49,7 @@ object FixturesEspaceCS {
             id == 502 -> """{"ton": "warning", "texte": "Compte activé. ⚠️ Aucun lot trouvé dans l'import."}"""
             else -> """{"ton": "success", "texte": "Compte activé — 1 lot rattaché."}"""
         }
-        return """{"user": ${compte(id, "Compte", "Traite", "copropriétaire_résident", "propriétaire", "2026-11-06T08:00:00")}, "annonce": $annonce}"""
+        return """{"user": ${compte(id, "Compte", "Traite", "copropriétaire_résident", "propriétaire", "2026-11-06T08:00:00Z")}, "annonce": $annonce}"""
     }
 
     /** POST /admin/utilisateurs/{id}/accueil-arrivant → `AccueilArrivantResultat`. */
@@ -68,14 +68,14 @@ object FixturesEspaceCS {
           {"id": 1, "code": "4521", "porteur_id": 21, "porteur_nom": "Alix Exemple", "porteur_rang": 2,
            "lot_id": 12, "lot_libelle": "Lot 12 — appartement", "perimetre_cible": ["copropriete", "bat_a"],
            "perimetre_libelle": "Bât. A", "statut": "actif", "chez_locataire": false,
-           "cree_le": "2026-02-10T09:00:00"},
+           "cree_le": "2026-02-10T09:00:00Z"},
           {"id": 2, "code": "417D5927", "porteur_id": 22, "porteur_nom": "Basile Fictif", "porteur_rang": 1,
            "lot_id": 21, "lot_libelle": "Lot 21 — appartement", "perimetre_cible": ["copropriete", "bat_b"],
            "perimetre_libelle": "Bât. B", "statut": "perdu", "chez_locataire": true,
-           "cree_le": "2026-03-02T09:00:00"},
+           "cree_le": "2026-03-02T09:00:00Z"},
           {"id": 4, "code": "7731", "porteur_id": 23, "porteur_nom": "Céleste Inventé", "porteur_rang": 3,
            "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "", "statut": "suspendu",
-           "chez_locataire": false, "cree_le": "2025-12-01T09:00:00"}
+           "chez_locataire": false, "cree_le": "2025-12-01T09:00:00Z"}
         ]
     """
 
@@ -85,11 +85,11 @@ object FixturesEspaceCS {
           {"id": 3, "code": "TC-0042", "porteur_id": 21, "porteur_nom": "Alix Exemple", "porteur_rang": 2,
            "lot_id": 104, "lot_libelle": "Lot 104 — parking", "perimetre_cible": ["parking"],
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
-           "cree_le": "2026-04-18T09:00:00"},
+           "cree_le": "2026-04-18T09:00:00Z"},
           {"id": 5, "code": "TC-0007", "porteur_id": null, "porteur_nom": "", "porteur_rang": 0,
            "lot_id": 105, "lot_libelle": "Lot 105 — parking", "perimetre_cible": ["parking"],
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
-           "cree_le": "2026-05-09T09:00:00"}
+           "cree_le": "2026-05-09T09:00:00Z"}
         ]
     """
 
@@ -101,6 +101,6 @@ object FixturesEspaceCS {
         val id = PREMIER_DU_GRAND_PARC + i
         """{"id": $id, "code": "G$id", "porteur_id": $id, "porteur_nom": "Alix Exemple", "porteur_rang": $i,
            "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "", "statut": "actif",
-           "chez_locataire": false, "cree_le": "2026-02-10T09:00:00"}"""
+           "chez_locataire": false, "cree_le": "2026-02-10T09:00:00Z"}"""
     }
 }

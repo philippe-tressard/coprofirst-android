@@ -18,6 +18,10 @@ que le serveur ne sert pas, un champ requis absent, une valeur hors de son énum
 un type faux font échouer. Une réponse sans déclaration échoue aussi : elle échapperait
 au juge. Une `erreur` est le corps d'un refus de FastAPI (`{"detail": …}`).
 
+Un horodatage s'y sert avec son fuseau, comme le serveur (« Z », #552) : nu, il échoue — dans une
+réponse jugée, et partout ailleurs dans les doublures (`compte(…, "2026-11-06T08:00:00")`, `jour("…")`),
+que le juge des réponses ne lit pas.
+
 Une réponse peut citer une autre réponse du MÊME fichier (`$DEMANDE`) : elle se juge
 remplacée. Tout autre modèle Kotlin (`${f(x)}`, une variable) ne se juge pas : la réponse
 s'écrit en entier. Hors du juge, nommément : les réponses construites par une fonction
@@ -37,6 +41,10 @@ RACINE = pathlib.Path(__file__).resolve().parent.parent
 REPONSE = re.compile(r'(/\*\*(?:(?!\*/).)*\*/)?\s*(?:(?:private|internal)\s+)?(?:const\s+)?val\s+(\w+)(?:\s*:\s*String)?\s*=\s*"""(.*?)"""',
                      flags=re.S)
 DECLARATION = re.compile(r"→\s*(?:`(\[?)([A-Z]\w*)\]?`|(erreur))")
+#: Un horodatage sans fuseau : le serveur ajoute « Z » à toute date d'une réponse (`UTCJSONResponse`,
+#: coprofirst v3.149.3) ; une réponse simulée le sert comme lui (#552, comme l'iOS, coprofirst-ios#603).
+NAIF = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?")
+NU_DANS_LE_CODE = re.compile(r'"\d{4}-\d{2}-[^"\s]{1,8}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?"')
 TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "array": list, "object": dict}
 
 
@@ -58,6 +66,9 @@ def juger(valeur, schema: dict, schemas: dict, chemin: str) -> list[str]:
     if "enum" in schema and valeur not in schema["enum"]:
         return [f"{chemin} : {valeur!r} hors de l'énumération {schema['enum']}"]
     genre = schema.get("type")
+    if genre == "string" and isinstance(valeur, str) and NAIF.fullmatch(valeur):
+        sorte = "date-time" if schema.get("format") == "date-time" else "texte"
+        return [f"{chemin} : horodatage sans fuseau {valeur!r} ({sorte}) — le serveur sert « Z » (#552)"]
     if genre == "null":
         return [] if valeur is None else [f"{chemin} : null attendu"]
     if genre in TYPES:
@@ -115,6 +126,13 @@ def verifier(fichiers: dict[str, str], schemas: dict) -> list[str]:
     return erreurs
 
 
+def horodatages_nus(fichiers: dict[str, str]) -> list[str]:
+    """Les horodatages sans fuseau écrits hors des réponses jugées (paramètre, constante, modèle `${id}`)."""
+    return [f"{nom} : {n} : horodatage sans fuseau {m.group(0)} — le serveur sert « Z » (#552)"
+            for nom, texte in sorted(fichiers.items())
+            for n, ligne in enumerate(texte.splitlines(), 1) for m in NU_DANS_LE_CODE.finditer(ligne)]
+
+
 def fixtures() -> dict[str, str]:
     return {str(f.relative_to(RACINE)): f.read_text(encoding="utf-8")
             for f in sorted((RACINE / "app/src/debug").rglob("*.kt"))}
@@ -131,7 +149,7 @@ def main(argv: list[str]) -> int:
     if not any(reponses(t) for t in lues.values()):
         print("❓ INCONNU : aucune réponse simulée trouvée — le juge ne prouverait rien", file=sys.stderr)
         return 2
-    erreurs = verifier(lues, schemas)
+    erreurs = verifier(lues, schemas) + horodatages_nus(lues)
     for e in erreurs:
         print(f"❌ {e}", file=sys.stderr)
     return 1 if erreurs else 0

@@ -13,7 +13,10 @@ import verifier_fixtures as v  # noqa: E402
 SCHEMAS = {
     "Lot": {"type": "object", "required": ["id", "type"], "properties": {
         "id": {"type": "integer"}, "type": {"type": "string", "enum": ["appartement", "cave"]},
-        "etage": {"anyOf": [{"type": "integer"}, {"type": "null"}]}}},
+        "etage": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
+        "cree_le": {"type": "string", "format": "date-time"},
+        "livre_le": {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "null"}]},
+        "note": {"type": "string"}}},
 }
 
 
@@ -42,6 +45,26 @@ class JugeDesFixtures(unittest.TestCase):
         }
         for nom, (declaration, corps) in cas.items():
             self.assertTrue(v.verifier(fichier(declaration, corps), SCHEMAS), nom)
+
+    def test_un_horodatage_se_sert_avec_son_fuseau(self):
+        # #552 : le serveur ajoute « Z » à toute date ; un horodatage nu ne se sert pas, champ date-time ou texte.
+        for valeur in ("2026-11-12T09:00:00Z", "2026-11-12T09:00:00.123456Z", "2026-11-12T10:00:00+01:00"):
+            self.assertEqual(v.verifier(fichier("→ `Lot`", f'{{"id": 1, "type": "cave", "cree_le": "{valeur}"}}'), SCHEMAS), [], valeur)
+        self.assertEqual(v.verifier(fichier("→ `Lot`", '{"id": 1, "type": "cave", "note": "2026-11-12"}'), SCHEMAS), [])
+        for champ in ("cree_le", "livre_le", "note"):
+            for valeur in ("2026-11-12T09:00:00", "2026-11-12T09:00"):
+                erreurs = v.verifier(fichier("→ `Lot`", f'{{"id": 1, "type": "cave", "{champ}": "{valeur}"}}'), SCHEMAS)
+                self.assertEqual(len(erreurs), 1, (champ, valeur, erreurs))
+                self.assertIn("sans fuseau", erreurs[0])
+
+    def test_un_horodatage_nu_se_refuse_aussi_hors_des_reponses(self):
+        nus = ['compte(1, "2026-11-06T08:00:00", aide = null)', 'jour("2026-06-02T18:40")',
+               '"cree_le": "2026-11-0${id}T09:00:00",']
+        for ligne in nus:
+            self.assertEqual(len(v.horodatages_nus({"F.kt": ligne})), 1, ligne)
+        for ligne in ('compte(1, "2026-11-06T08:00:00Z")', '"cree_le": "2026-11-0${id}T09:00:00Z"', 'jour("2027-03-31")',
+                      'jour("2026-06-02T18:40:00+02:00")'):
+            self.assertEqual(v.horodatages_nus({"F.kt": ligne}), [], ligne)
 
     def test_une_reponse_du_meme_fichier_se_cite(self):
         texte = ('    /** → `Lot`. */\n    const val A = """{"id": 1, "type": "cave"}"""\n'

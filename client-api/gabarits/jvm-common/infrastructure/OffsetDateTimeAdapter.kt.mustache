@@ -31,12 +31,17 @@ object OffsetDateTimeAdapter : KSerializer<OffsetDateTime> {
         encoder.encodeString(DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(value))
     }
 
-    override fun deserialize(decoder: Decoder): OffsetDateTime = lire(decoder.decodeString())
+    override fun deserialize(decoder: Decoder): OffsetDateTime = lireHorodatage(decoder.decodeString())
+}
 
-    fun lire(texte: String): OffsetDateTime = try {
-        OffsetDateTime.parse(texte, DateTimeFormatter.ISO_OFFSET_DATE_TIME)
-    } catch (_: DateTimeParseException) {
-        // Sans fuseau : UTC.
-        LocalDateTime.parse(texte, DateTimeFormatter.ISO_LOCAL_DATE_TIME).atOffset(ZoneOffset.UTC)
-    }
+/**
+ * La lecture d'un horodatage servi, la seule de l'app (#552) : le client la fait par l'adaptateur, et
+ * `FormatsDuSite.lire` pour une date servie en texte. Hors de l'adaptateur pour qu'un module sans
+ * kotlinx.serialization (`:partage`) l'appelle.
+ */
+fun lireHorodatage(texte: String): OffsetDateTime = try {
+    OffsetDateTime.parse(texte, DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+} catch (_: DateTimeParseException) {
+    // Sans fuseau : UTC.
+    LocalDateTime.parse(texte, DateTimeFormatter.ISO_LOCAL_DATE_TIME).atOffset(ZoneOffset.UTC)
 }

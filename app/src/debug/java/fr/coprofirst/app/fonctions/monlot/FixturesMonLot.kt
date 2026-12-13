@@ -22,7 +22,7 @@ object FixturesMonLot {
         {"id": 7, "nom": "Exemple", "prenom": "Compte", "email": "compte@exemple.test", "statut": "$statut",
          "role": "$role", "roles": ["$role"], "est_moderateur": $moderateur, "actif": true,
          "onboarding_complete": true, "onboarding_etape": 0, "preferences_notifications": "{}",
-         "cree_le": "2025-01-01T09:00:00", "nom_affiche": "Compte EXEMPLE", "nom_aide_affiche": ""}
+         "cree_le": "2025-01-01T09:00:00Z", "nom_affiche": "Compte EXEMPLE", "nom_aide_affiche": ""}
     """.trimIndent()
 
     /** Le compte du conseil syndical, sans lot à louer : les quatre onglets, la vue standard. */
@@ -62,11 +62,11 @@ object FixturesMonLot {
     const val MES_VIGIKS = """
         [
           {"id": 11, "code": "A4F21C07", "statut": "actif", "chez_locataire": false, "lot_id": 15,
-           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15", "cree_le": "2025-01-10T09:00:00"},
+           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15", "cree_le": "2025-01-10T09:00:00Z"},
           {"id": 12, "code": "A4F21C08", "statut": "actif", "chez_locataire": false, "lot_id": 15,
-           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15", "cree_le": "2025-01-10T09:00:00"},
+           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15", "cree_le": "2025-01-10T09:00:00Z"},
           {"id": 13, "code": "9B0E33D1", "statut": "perdu", "chez_locataire": true, "bail_id": 3, "lot_id": 15,
-           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15", "cree_le": "2024-06-02T14:30:00"}
+           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15", "cree_le": "2024-06-02T14:30:00Z"}
         ]
     """
 
@@ -74,7 +74,7 @@ object FixturesMonLot {
     const val MES_TELECOMMANDES = """
         [
           {"id": 21, "code": "TC-2048", "statut": "actif", "chez_locataire": false, "lot_id": 450,
-           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Place 450", "cree_le": "2025-03-01T10:00:00"}
+           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Place 450", "cree_le": "2025-03-01T10:00:00Z"}
         ]
     """
 
@@ -82,7 +82,7 @@ object FixturesMonLot {
     const val ACCES_RECUS = """
         [
           {"id": 31, "code": "A4F21C09", "type": "vigik", "lot_id": 15, "statut": "actif", "chez_locataire": true,
-           "bail_id": 3, "cree_le": "2025-09-01T10:00:00"}
+           "bail_id": 3, "cree_le": "2025-09-01T10:00:00Z"}
         ]
     """
 
@@ -95,28 +95,28 @@ object FixturesMonLot {
            "locataire_telephone": "01 99 00 00 15", "date_entree": "2025-09-01", "date_sortie_prevue": null,
            "date_sortie_reelle": null, "statut": "actif",
            "notes": "<p>Préavis d'<strong>un mois</strong> (zone tendue).</p>",
-           "cree_le": "2025-08-20T10:00:00", "mis_a_jour_le": "2025-09-01T10:00:00",
+           "cree_le": "2025-08-20T10:00:00Z", "mis_a_jour_le": "2025-09-01T10:00:00Z",
            "objets": [
              {"id": 1, "bail_id": 3, "type": "cle", "libelle": "Clé de la porte palière", "quantite": 2,
               "reference": null, "statut": "en_possession", "remis_le": "2025-09-01", "rendu_le": null,
-              "notes": null, "cree_le": "2025-09-01T10:00:00"}
+              "notes": null, "cree_le": "2025-09-01T10:00:00Z"}
            ]},
           {"id": 4, "lot_id": 32, "bailleur_id": 71, "locataire_id": null, "locataire_nom": "du lot 32",
            "locataire_prenom": "Locataire", "locataire_email": null, "locataire_telephone": null,
            "locataire_nom_affiche": "Locataire DU LOT 32",
            "date_entree": "2023-02-15", "date_sortie_prevue": "2026-11-30", "date_sortie_reelle": null,
-           "statut": "en_cours_sortie", "notes": null, "cree_le": "2023-02-01T10:00:00",
-           "mis_a_jour_le": "2026-10-01T10:00:00", "objets": []},
+           "statut": "en_cours_sortie", "notes": null, "cree_le": "2023-02-01T10:00:00Z",
+           "mis_a_jour_le": "2026-10-01T10:00:00Z", "objets": []},
           {"id": 2, "lot_id": 15, "bailleur_id": 70, "locataire_id": 80, "locataire_nom": "du lot 15",
            "locataire_prenom": "Ancien locataire", "locataire_email": null, "locataire_telephone": null,
            "locataire_nom_affiche": "Ancien locataire DU LOT 15",
            "date_entree": "2021-03-01", "date_sortie_prevue": "2025-06-30", "date_sortie_reelle": "2025-07-02",
-           "statut": "termine", "notes": null, "cree_le": "2021-02-15T10:00:00",
-           "mis_a_jour_le": "2025-07-02T10:00:00",
+           "statut": "termine", "notes": null, "cree_le": "2021-02-15T10:00:00Z",
+           "mis_a_jour_le": "2025-07-02T10:00:00Z",
            "objets": [
              {"id": 3, "bail_id": 2, "type": "telecommande", "libelle": "Télécommande du parking", "quantite": 1,
               "reference": null, "statut": "rendu", "remis_le": "2021-03-01", "rendu_le": "2025-07-02",
-              "notes": null, "cree_le": "2021-03-01T10:00:00"}
+              "notes": null, "cree_le": "2021-03-01T10:00:00Z"}
            ]}
         ]
     """
@@ -131,7 +131,7 @@ object FixturesMonLot {
     """
 
     /** POST /acces/commandes → `CommandeAccesRead`. */
-    const val COMMANDE = """{"id": 5, "user_id": 7, "lot_id": 15, "type": "vigik", "quantite": 1, "statut": "en_attente", "cree_le": "2026-11-15T10:00:00"}"""
+    const val COMMANDE = """{"id": 5, "user_id": 7, "lot_id": 15, "type": "vigik", "quantite": 1, "statut": "en_attente", "cree_le": "2026-11-15T10:00:00Z"}"""
 
     /** POST /acces/declarer-badge → `BadgeDeclare`. */
     fun declare(code: String, type: String, importResolu: Boolean = false) =

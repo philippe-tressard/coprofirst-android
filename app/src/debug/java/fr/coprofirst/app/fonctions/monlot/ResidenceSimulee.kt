@@ -79,7 +79,7 @@ class ResidenceSimulee(
             put("chez_locataire", false)
             put("perimetre_cible", JsonArray(emptyList()))
             put("perimetre_libelle", "")
-            put("cree_le", "2026-11-15T10:00:00")
+            put("cree_le", "2026-11-15T10:00:00Z")
         }
         return 201 to FixturesMonLot.declare(code, type, importResolu = code.startsWith("IMPORT"))
     }

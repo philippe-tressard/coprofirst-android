@@ -103,7 +103,8 @@ Les formats du site (`FormatsDuSite`), fr-FR, à l'heure de Paris ; « — » po
 valeur absente. Dates : `date`, `dateCourte`, `dateLongue`, `dateHeure`,
 `dateHeureCourte`, `heure`, `jourCourt`, `jourIso` (envoyé), `moisAnnee`, `moisCourt`,
 `relatif` (« hier », « il y a 3 jours », comme `.relative(presentation: .named)` de l'iOS) —
-chacune prend un `Instant` ou la chaîne ISO servie (`lire` la lit comme le navigateur).
+chacune prend un `Instant` ou la chaîne ISO servie (`lire` : un jour seul à minuit UTC, un horodatage
+par le transcodeur du client — sans fuseau, UTC, #552).
 Nombres : `nombre`, `montant`, `octets`. Personnes : `nomServi(servi)` — le « Prénom NOM »
 servi (`nom_affiche`, `locataire_nom_affiche`…), jamais composé dans un écran, sans repli ;
 `nom(affiche, prenom, nom)`, son repli prénom-nom, est réservé à l'annuaire (une fiche pas
