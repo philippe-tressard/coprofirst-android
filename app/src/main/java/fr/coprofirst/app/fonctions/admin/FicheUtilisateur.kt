@@ -17,7 +17,6 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material.icons.outlined.Sync
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,13 +37,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.Carte
+import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.EtatVide
 import fr.coprofirst.app.commun.FeuilleDeSaisie
 import fr.coprofirst.app.commun.Libelle
@@ -229,11 +228,11 @@ private fun GestesDuCompte(
         }
     }
     if (aSupprimer) {
-        Confirmation(
-            titre = stringResource(R.string.admin_fiche_confirmer_suppression, nom, compte.email),
-            texte = null,
-            action = stringResource(R.string.admin_fiche_supprimer),
-            teinte = couleurs.danger,
+        ConfirmationDeGeste(
+            stringResource(R.string.admin_fiche_confirmer_suppression, nom, compte.email),
+            null,
+            stringResource(R.string.admin_fiche_supprimer),
+            ReperesAdmin.FICHE_CONFIRMER,
             fermer = { aSupprimer = false },
         ) {
             aSupprimer = false
@@ -250,29 +249,14 @@ private fun GestesDuCompte(
 private fun ConfirmationDeRole(offert: GesteDeRole, compte: UtilisateurAdmin, lecteur: Int?, fermer: () -> Unit, confirmer: () -> Unit) {
     val confirmation = ConfirmationRole.de(offert, compte, lecteur)
     val destinataire = if (confirmation.pourSoi) stringResource(R.string.admin_fiche_votre_compte) else compte.nomAffiche
-    Confirmation(
-        titre = stringResource(TextesRoles.question(offert), TextesRoles.libelle(offert.role), destinataire),
-        texte = confirmation.suite?.let { stringResource(TextesRoles.suite(it)) },
-        action = stringResource(R.string.admin_fiche_confirmer),
-        teinte = if (offert.geste == GesteRole.Retirer) LocalCouleurs.current.danger else LocalCouleurs.current.primary,
-        fermer = fermer,
+    ConfirmationDeGeste(
+        stringResource(TextesRoles.question(offert), TextesRoles.libelle(offert.role), destinataire),
+        confirmation.suite?.let { stringResource(TextesRoles.suite(it)) },
+        stringResource(R.string.admin_fiche_confirmer),
+        ReperesAdmin.FICHE_CONFIRMER,
+        fermer,
+        danger = offert.geste == GesteRole.Retirer,
         confirmer = confirmer,
-    )
-}
-
-@Composable
-private fun Confirmation(titre: String, texte: String?, action: String, teinte: Color, fermer: () -> Unit, confirmer: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = fermer,
-        title = { Text(titre, style = MaterialTheme.typography.titleMedium) },
-        text = texte?.let { { Text(it) } },
-        confirmButton = {
-            TextButton(onClick = confirmer, modifier = Modifier.testTag(ReperesAdmin.FICHE_CONFIRMER)) {
-                Text(action, color = teinte, fontWeight = FontWeight.SemiBold)
-            }
-        },
-        dismissButton = { TextButton(onClick = fermer) { Text(stringResource(R.string.admin_fiche_annuler)) } },
-        containerColor = LocalCouleurs.current.surface,
     )
 }
 

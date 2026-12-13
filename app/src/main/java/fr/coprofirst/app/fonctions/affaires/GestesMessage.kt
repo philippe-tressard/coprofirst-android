@@ -3,21 +3,16 @@
 
 package fr.coprofirst.app.fonctions.affaires
 
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.AvisDuGeste
-import fr.coprofirst.app.commun.gesteEnLigne
+import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.texte.TexteDuSite
 
 /** Le texte du message à RÉÉCRIRE, s'il se réenregistre sans rien perdre (`TexteDuSite.saisi`) ; sinon `null`. */
@@ -83,21 +78,12 @@ internal fun GestesDesMessages(affaire: DetailAffaire, choix: ChoixDeMessage, se
     }
 
     choix.aSupprimer?.let { message ->
-        AlertDialog(
-            onDismissRequest = { choix.aSupprimer = null },
-            title = { Text(stringResource(R.string.message_question)) },
-            confirmButton = {
-                val geste = gesteEnLigne()
-                TextButton(
-                    onClick = {
-                        choix.aSupprimer = null
-                        annonce.lancer(ressources.getString(R.string.message_supprime)) { service.supprimerMessage(affaire.id, message.id) }
-                    },
-                    enabled = geste.actif,
-                    modifier = geste.modifier.testTag(ReperesAffaires.CONFIRMER_SUPPRESSION_MESSAGE),
-                ) { Text(stringResource(R.string.message_confirmer), color = LocalCouleurs.current.danger) }
-            },
-            dismissButton = { TextButton(onClick = { choix.aSupprimer = null }) { Text(stringResource(R.string.annuler)) } },
-        )
+        ConfirmationDeGeste(
+            stringResource(R.string.message_question),
+            null,
+            stringResource(R.string.message_confirmer),
+            ReperesAffaires.CONFIRMER_SUPPRESSION_MESSAGE,
+            fermer = { choix.aSupprimer = null },
+        ) { annonce.lancer(ressources.getString(R.string.message_supprime)) { service.supprimerMessage(affaire.id, message.id) } }
     }
 }

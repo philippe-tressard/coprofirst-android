@@ -89,7 +89,6 @@ OngletGestionLocative, InventaireBail), repris de l'iOS (TextesAcces).
     <string name="monlot_acces_enregistre">Accès enregistré</string>
     <string name="monlot_acces_enregistre_import">Accès enregistré (import mis à jour)</string>
     <string name="monlot_enregistrer">Enregistrer</string>
-    <string name="monlot_annuler">Annuler</string>
 
     <!-- Gestion locative -->
     <string name="monlot_baux_actifs">Baux actifs (%1$d)</string>

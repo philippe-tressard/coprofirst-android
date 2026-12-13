@@ -13,11 +13,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.People
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -31,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
@@ -42,6 +39,7 @@ import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.AvisEphemere
 import fr.coprofirst.app.commun.BoutonContour
 import fr.coprofirst.app.commun.Chargement
+import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.EtatVide
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.gestesParElement
@@ -148,19 +146,13 @@ private fun ListeDesDelegations(liste: List<Delegation>, service: ServiceDelegat
         }
     }
     aRevoquer?.let { delegation ->
-        AlertDialog(
-            onDismissRequest = { aRevoquer = null },
-            title = { Text(stringResource(R.string.delegations_revoquer_question)) },
-            confirmButton = {
-                TextButton(
-                    onClick = { geste(delegation, R.string.delegations_revoquee, service::revoquer) },
-                    modifier = Modifier.testTag(ReperesDelegations.REVOQUER_CONFIRMER),
-                ) {
-                    Text(stringResource(R.string.delegations_revoquer), color = LocalCouleurs.current.danger, fontWeight = FontWeight.SemiBold)
-                }
-            },
-            dismissButton = { TextButton(onClick = { aRevoquer = null }) { Text(stringResource(R.string.annuler)) } },
-        )
+        ConfirmationDeGeste(
+            stringResource(R.string.delegations_revoquer_question),
+            null,
+            stringResource(R.string.delegations_revoquer),
+            ReperesDelegations.REVOQUER_CONFIRMER,
+            fermer = { aRevoquer = null },
+        ) { geste(delegation, R.string.delegations_revoquee, service::revoquer) }
     }
 }
 

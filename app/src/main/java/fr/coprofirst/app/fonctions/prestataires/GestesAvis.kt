@@ -12,12 +12,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,9 +33,10 @@ import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
+import fr.coprofirst.app.commun.ConfirmationDeGeste
+import fr.coprofirst.app.commun.Envoi
 import fr.coprofirst.app.commun.GRANDE_ECHELLE
 import fr.coprofirst.app.commun.TonAvis
-import fr.coprofirst.app.commun.Envoi
 import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.phrase
 import fr.coprofirst.app.commun.texte.Separateur
@@ -115,26 +114,20 @@ internal fun ConfirmationRetrait(
     val message = stringResource(R.string.notation_retrait_etat, EtatAvis.teinte(avis.etat).libelle, auteur) +
         (avis.commentaire?.let { "${Separateur.tiret}« ${CommentaireAvis.lu(it)} »" } ?: "") +
         "\n\n" + stringResource(R.string.notation_retrait_definitif)
-    AlertDialog(
-        onDismissRequest = fermer,
-        title = { Text(stringResource(R.string.notation_retirer)) },
-        text = { Text(message) },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    fermer()
-                    envoi.lancer(echec = { gestes.avis.dire(it.phrase(ressources), TonAvis.Erreur) }) {
-                        service.retirer(avis.id)
-                        gestes.avis.dire(dit)
-                        retire()
-                        gestes.apres()
-                    }
-                },
-                modifier = Modifier.testTag(ReperesSaisieAvis.CONFIRMER_RETRAIT),
-            ) { Text(stringResource(R.string.notation_confirmer_retrait), color = LocalCouleurs.current.danger) }
-        },
-        dismissButton = { TextButton(onClick = fermer) { Text(stringResource(R.string.annuler)) } },
-    )
+    ConfirmationDeGeste(
+        stringResource(R.string.notation_retirer),
+        message,
+        stringResource(R.string.notation_confirmer_retrait),
+        ReperesSaisieAvis.CONFIRMER_RETRAIT,
+        fermer,
+    ) {
+        envoi.lancer(echec = { gestes.avis.dire(it.phrase(ressources), TonAvis.Erreur) }) {
+            service.retirer(avis.id)
+            gestes.avis.dire(dit)
+            retire()
+            gestes.apres()
+        }
+    }
 }
 
 /** Un geste nommé, bordé (`.bordered` de l'iOS), à la largeur de son libellé ; grisé hors ligne. */

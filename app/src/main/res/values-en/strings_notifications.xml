@@ -16,7 +16,6 @@ La traduction anglaise de values/strings_notifications.xml (#470) : mêmes noms,
     <string name="notifications_vide_detail">You’re all caught up!</string>
     <string name="notifications_confirmer_titre">Delete permanently</string>
     <string name="notifications_irreversible">This action cannot be undone.</string>
-    <string name="notifications_annuler">Cancel</string>
     <string name="notifications_supprimer">Delete</string>
     <string name="notifications_supprimer_nombre">Delete (%1$d)</string>
     <string name="notifications_supprimer_lues">Delete read ones</string>

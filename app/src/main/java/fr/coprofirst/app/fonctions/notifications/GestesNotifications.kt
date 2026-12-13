@@ -17,8 +17,6 @@ import androidx.compose.material.icons.filled.Deselect
 import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,6 +38,7 @@ import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.BoutonPleinDestructif
+import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.cliquable
 import fr.coprofirst.app.navigation.ActionsDeBarre
 import fr.coprofirst.app.navigation.BarreDuHaut
@@ -147,20 +146,13 @@ fun BarreDeSuppression(nombre: Int, demander: () -> Unit) {
 @Composable
 fun ConfirmationSuppression(demande: SuppressionDemandee, annuler: () -> Unit, confirmer: () -> Unit) {
     val couleurs = LocalCouleurs.current
-    AlertDialog(
-        onDismissRequest = annuler,
-        title = { Text(stringResource(R.string.notifications_confirmer_titre)) },
-        text = { Text(TextesNotifications.message(demande)) },
-        confirmButton = {
-            TextButton(
-                onClick = confirmer,
-                colors = ButtonDefaults.textButtonColors(contentColor = couleurs.danger),
-                modifier = Modifier.testTag(ReperesNotifications.CONFIRMER_SUPPRESSION),
-            ) { Text(TextesNotifications.libelle(demande), fontWeight = FontWeight.SemiBold) }
-        },
-        dismissButton = {
-            TextButton(onClick = annuler) { Text(stringResource(R.string.notifications_annuler)) }
-        },
+    ConfirmationDeGeste(
+        stringResource(R.string.notifications_confirmer_titre),
+        TextesNotifications.message(demande),
+        TextesNotifications.libelle(demande),
+        ReperesNotifications.CONFIRMER_SUPPRESSION,
+        annuler,
+        confirmer = confirmer,
     )
 }
 

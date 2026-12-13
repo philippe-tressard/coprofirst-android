@@ -3,10 +3,6 @@
 
 package fr.coprofirst.app.fonctions.communaute
 
-import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.ui.platform.LocalResources
-import fr.coprofirst.app.commun.masquages.AuteurAMasquer
-import fr.coprofirst.app.commun.masquages.ConfirmationMasquage
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,12 +11,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -39,10 +35,13 @@ import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.charte.Typo
+import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.Pastille
 import fr.coprofirst.app.commun.cliquable
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.masquages.AuteurAMasquer
+import fr.coprofirst.app.commun.masquages.ConfirmationMasquage
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
 import fr.coprofirst.app.commun.pieces.PiecesJointes
 import fr.coprofirst.app.commun.pieces.PiecesJointesVue
@@ -123,24 +122,18 @@ fun DetailAnnonce(
         fermer = { aMasquer = null },
     )
     if (aSupprimer && annonce != null) {
-        AlertDialog(
-            onDismissRequest = { aSupprimer = false },
-            title = { Text(stringResource(R.string.annonces_supprimer_titre)) },
-            text = { Text(stringResource(R.string.annonces_supprimer_message, annonce.titre)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        aSupprimer = false
-                        gestesDeLaListe.agir(R.string.annonces_supprimee, apres = { reussi -> if (reussi) { fermer(); recharger() } }) {
-                            service.supprimerAnnonce(annonce.id)
-                            null
-                        }
-                    },
-                    modifier = Modifier.testTag(ReperesCommunaute.ANNONCE_CONFIRMER),
-                ) { Text(stringResource(R.string.annonces_supprimer), color = LocalCouleurs.current.danger) }
-            },
-            dismissButton = { TextButton(onClick = { aSupprimer = false }) { Text(stringResource(R.string.annuler)) } },
-        )
+        ConfirmationDeGeste(
+            stringResource(R.string.annonces_supprimer_titre),
+            stringResource(R.string.annonces_supprimer_message, annonce.titre),
+            stringResource(R.string.annonces_supprimer),
+            ReperesCommunaute.ANNONCE_CONFIRMER,
+            fermer = { aSupprimer = false },
+        ) {
+            gestesDeLaListe.agir(R.string.annonces_supprimee, apres = { reussi -> if (reussi) { fermer(); recharger() } }) {
+                service.supprimerAnnonce(annonce.id)
+                null
+            }
+        }
     }
 }
 

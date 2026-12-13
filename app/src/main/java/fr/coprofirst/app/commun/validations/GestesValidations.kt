@@ -42,6 +42,7 @@ import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.BoutonsFeuille
+import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.FeuilleDeSaisie
 import fr.coprofirst.app.commun.PhraseAvis
 import fr.coprofirst.app.commun.rememberEnvoi
@@ -50,20 +51,7 @@ import fr.coprofirst.app.commun.rememberEtatDeFeuille
 /** Rejeter un compte ou une demande : la question, puis « Rejeter » (en rouge) ou « Annuler ». */
 @Composable
 internal fun ConfirmationRejet(question: String, fermer: () -> Unit, rejeter: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = fermer,
-        title = { Text(question) },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    fermer()
-                    rejeter()
-                },
-                modifier = Modifier.testTag(ReperesValidations.REJET_CONFIRMER),
-            ) { Text(stringResource(R.string.espacecs_rejeter), color = LocalCouleurs.current.danger) }
-        },
-        dismissButton = { TextButton(onClick = fermer) { Text(stringResource(R.string.espacecs_annuler)) } },
-    )
+    ConfirmationDeGeste(question, null, stringResource(R.string.espacecs_rejeter), ReperesValidations.REJET_CONFIRMER, fermer, confirmer = rejeter)
 }
 
 /** Accepter une commande : les codes des badges remis, s'ils sont connus (le champ peut rester vide). */
