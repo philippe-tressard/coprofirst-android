@@ -22,6 +22,9 @@ import re
 import sys
 import tempfile
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from juges_communs import conduire  # noqa: E402
+
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 PORTEE = ("app/src/main", "montre/src/main", "partage/src/main", "partage-android/src/main")
 #: Les lieux de la lecture : la résidence et le Profil.
@@ -88,17 +91,5 @@ def autotest() -> None:
           "dispenses, commentaires et routes voisines passent")
 
 
-def main() -> int:
-    autotest()
-    if "--autotest" in sys.argv:
-        return 0
-    code, erreurs = juger(RACINE)
-    for e in erreurs:
-        print(("❌ " if code == 1 else "") + e, file=sys.stderr)
-    if code == 0:
-        print("✅ lecture du compte : par la résidence et le Profil seuls, hors dispenses nommées")
-    return code
-
-
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(conduire(autotest, juger, RACINE, "✅ lecture du compte : par la résidence et le Profil seuls, hors dispenses nommées"))

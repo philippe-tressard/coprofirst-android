@@ -22,6 +22,9 @@ import re
 import sys
 import tempfile
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from juges_communs import conduire  # noqa: E402
+
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 MODULES = ("app", "montre", "partage", "partage-android")
 ENSEMBLES = ("test", "androidTest", "debug")
@@ -86,17 +89,5 @@ def autotest() -> None:
           "l'aide commune, les résidences simulées et les réponses non JSON passent")
 
 
-def main() -> int:
-    autotest()
-    if "--autotest" in sys.argv:
-        return 0
-    code, erreurs = juger(RACINE)
-    for e in erreurs:
-        print(("❌ " if code == 1 else "") + e, file=sys.stderr)
-    if code == 0:
-        print("✅ réponses simulées : écrites une fois, dans tests-reseau-communs")
-    return code
-
-
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(conduire(autotest, juger, RACINE, "✅ réponses simulées : écrites une fois, dans tests-reseau-communs"))

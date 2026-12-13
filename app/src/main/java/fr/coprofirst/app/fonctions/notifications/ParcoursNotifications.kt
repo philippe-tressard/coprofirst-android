@@ -6,14 +6,15 @@ package fr.coprofirst.app.fonctions.notifications
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.coprofirst.api.NOTIFICATIONS_SELECTION_PAR_REQUETE
+import fr.coprofirst.app.commun.relireEnVue
 import fr.coprofirst.app.session.ErreurService
+import java.time.Duration
+import java.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.Duration
-import java.time.Instant
 
 /** Ce que montre l'écran des notifications. */
 data class EtatNotifications(
@@ -111,13 +112,7 @@ class ParcoursNotifications(
     private fun noter() = noterNonLues(_etat.value.nonLues)
 
     /** Tirée du haut de la liste : la relecture se voit, son échec se dit. */
-    fun rafraichir() {
-        viewModelScope.launch {
-            _etat.update { it.copy(rafraichissement = true) }
-            relire()
-            _etat.update { it.copy(rafraichissement = false) }
-        }
-    }
+    fun rafraichir() = relireEnVue(_etat, { copy(rafraichissement = it) }, ::relire)
 
     private suspend fun relire() {
         try {

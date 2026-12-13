@@ -13,8 +13,8 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.Apparence
+import fr.coprofirst.app.commun.ChaineGardee
 import fr.coprofirst.app.commun.GestesDeSortie
-import fr.coprofirst.app.commun.StockageApparence
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
@@ -25,11 +25,11 @@ import fr.coprofirst.app.commun.toucher
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.validations.ReperesValidations
 import fr.coprofirst.app.entree.ServeurDeTest
+import fr.coprofirst.app.fonctions.profil.AccesSimules
 import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.PagesParDefaut
-import fr.coprofirst.app.fonctions.profil.AccesSimules
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -63,7 +63,7 @@ class EspaceCSInterfaceTest {
                 override fun deconnecter() = Unit
                 override fun oublierTout() = Unit
             },
-            apparence = Apparence(object : StockageApparence {
+            apparence = Apparence(object : ChaineGardee {
                 override fun lire(): String? = null
                 override fun ecrire(valeur: String) = Unit
             }),

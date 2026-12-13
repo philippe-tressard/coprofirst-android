@@ -6,10 +6,12 @@
 import json
 import pathlib
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import generer_tables as g  # noqa: E402
+import tables_charte as tch  # noqa: E402
 import tables_communes as tc  # noqa: E402
 from catalogue_de_test import RECOPIE  # noqa: E402
 
@@ -170,7 +172,7 @@ class Natures(unittest.TestCase):
                 "teinteNature": t({"calendrier": {"--nature-fort": "var(--color-violet)"}} if teintes is None else teintes)}
 
     def test_les_teintes_sont_des_jetons_de_couleurs(self):
-        texte = g.kotlin_natures(self.tables(), "test.json")
+        texte = tch.kotlin_natures(self.tables(), "test.json")
         self.assertIn("package fr.coprofirst.app.charte", texte)
         self.assertIn('"ticket_ouvert" to NatureDuFil("Affaire", Couleurs::filRouge, Couleurs::filRougeFond, "wrench"),', texte)
         self.assertIn('NatureAffaire("calendrier", "Calendrier", "calendar-days", "badge-purple"),', texte)
@@ -193,11 +195,11 @@ class Natures(unittest.TestCase):
         ]
         for mauvaise in mauvaises:
             with self.assertRaises(g.TableInattendue, msg=repr(mauvaise)[:200]):
-                g.kotlin_natures(mauvaise, "t")
+                tch.kotlin_natures(mauvaise, "t")
 
     def test_le_plancher_se_genere(self):
         tables = json.loads((RACINE / "contrat" / "tables-clients.json").read_text(encoding="utf-8"))["tables"]
-        texte = g.kotlin_natures(tables, "tables-clients.json")
+        texte = tch.kotlin_natures(tables, "tables-clients.json")
         self.assertIn('"publication" to NatureDuFil(selon("Actualité", "News"), Couleurs::primary, Couleurs::primaryLight, "newspaper"),', texte)
         self.assertIn('"annonce" to NatureDuFil(selon("Petite annonce", "Classified ad"), Couleurs::orange, Couleurs::orangeFond, "heart-handshake"),', texte)
         for nature in ("actualite", "calendrier", "activite"):
@@ -209,7 +211,7 @@ class Separateurs(unittest.TestCase):
 
     def test_la_table_publiee(self):
         tables = json.loads((RACINE / "contrat" / "tables-clients.json").read_text(encoding="utf-8"))["tables"]
-        texte = g.kotlin_separateurs(tables, "tables-clients.json")
+        texte = tch.kotlin_separateurs(tables, "tables-clients.json")
         self.assertIn('const val point = " ·\\u00A0"', texte)
         self.assertIn('const val tiret = " —\\u00A0"', texte)
         self.assertIn('const val fleche = " →\\u00A0"', texte)
@@ -220,7 +222,7 @@ class Separateurs(unittest.TestCase):
                        {"point": " ·\u00a0", "tiret": "—\u00a0", "fleche": " →\u00a0"},
                        {"point": "  \u00a0", "tiret": " —\u00a0", "fleche": " →\u00a0"}):
             with self.assertRaises(g.TableInattendue, msg=repr(valeur)):
-                g.kotlin_separateurs({"separateurs": {"valeur": valeur}}, "t")
+                tch.kotlin_separateurs({"separateurs": {"valeur": valeur}}, "t")
 
 
 class Acces(unittest.TestCase):
@@ -333,6 +335,40 @@ class StatutsAffaire(unittest.TestCase):
     def test_le_plancher_se_genere(self):
         publiees = json.loads((RACINE / "contrat" / "tables-clients.json").read_text(encoding="utf-8"))["tables"]
         self.assertIn('"ouvert" to "badge-', tc.kotlin_statuts_affaire(publiees, "tables-clients.json"))
+
+
+
+class Lancer(unittest.TestCase):
+    """`lancer` (#533) : la conduite commune des onze générateurs de table."""
+
+    def lancer(self, dossier: pathlib.Path, tables: dict, produire=lambda t, source: f"// {source} {sorted(t)}\n", argv=None):
+        entree = dossier / "tables-clients.json"
+        entree.write_text(json.dumps({"tables": tables}), encoding="utf-8")
+        return tc.lancer(argv or ["g", str(entree), str(dossier / "sortie")], "doc\nusage : g <entrée> <sortie>",
+                         "fr.exemple.menu", "Tables.kt", produire)
+
+    def test_le_kotlin_s_ecrit_dans_le_paquet(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(0, self.lancer(pathlib.Path(d), {"a": {}}))
+            self.assertEqual("// tables-clients.json ['a']\n",
+                             (pathlib.Path(d) / "sortie" / "fr/exemple/menu" / "Tables.kt").read_text(encoding="utf-8"))
+
+    def test_une_table_illisible_arrete_sans_rien_ecrire(self):
+        def illisible(tables, source):
+            raise g.TableInattendue("x absente")
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(1, self.lancer(pathlib.Path(d), {}, illisible))
+            self.assertFalse((pathlib.Path(d) / "sortie").exists())
+
+    def test_un_appel_mal_forme_arrete(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(2, self.lancer(pathlib.Path(d), {}, argv=["g"]))
+
+    def test_chaque_generateur_de_table_passe_par_lancer(self):
+        scripts = sorted(RACINE.glob("scripts/generer_tables_*.py")) + [RACINE / "scripts" / "generer_mesures.py"]
+        self.assertGreater(len(scripts), 1, "aucun générateur de table lu")
+        for script in scripts:
+            self.assertIn("sys.exit(lancer(sys.argv, __doc__, ", script.read_text(encoding="utf-8"), script.name)
 
 
 if __name__ == "__main__":

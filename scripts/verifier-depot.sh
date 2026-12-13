@@ -81,6 +81,7 @@ while IFS= read -r f; do
   if ! [[ "$f" =~ $DISPENSES_LONGUEUR ]]; then
     n=$(wc -l < "$f" | tr -d ' ')
     [ "$n" -le 500 ] || echec "$f : $n lignes (> 500) — découper (standards/02 §6)"
+    [ "$n" -gt 500 ] || [ "$n" -lt 470 ] || echo "⚠️  $f : $n lignes — à découper avant 500 (#535), par la structure"
   fi
   [ "$(head -c 3 "$f" | od -An -tx1 | tr -d " \n")" != "efbbbf" ] || echec "$f : BOM UTF-8"
   ! grep -q $'\r' "$f" || echec "$f : fins de ligne CRLF"
@@ -156,7 +157,8 @@ interdire "$SIGNATURE_EN_CLAIR" "mot de passe de signature écrit en clair" '' '
 # Un outil des contrôles s'épingle dans scripts/requirements.txt, que Dependabot suit (#339) :
 # écrit en ligne dans un workflow, il ne monterait jamais.
 OUTIL_EN_LIGNE='pip[0-9]*"?[[:space:]]+install[^#]*[A-Za-z0-9_.-]+(\[[^]]*\])?=='
-autotest_motif "outil épinglé en ligne" "$OUTIL_EN_LIGNE" '          "$V/bin/pip" install --quiet "reuse[charset-normalizer]==6.2.0"' '          "$V/bin/pip" install --quiet -r scripts/requirements.txt'
+autotest_motif "outil épinglé en ligne" "$OUTIL_EN_LIGNE" \
+  '          "$V/bin/pip" install --quiet "reuse[charset-normalizer]==6.2.0"' '          "$V/bin/pip" install --quiet -r scripts/requirements.txt'
 interdire "$OUTIL_EN_LIGNE" "outil Python épinglé en ligne dans un workflow — scripts/requirements.txt (Dependabot, #339)" '' '^\.github/'
 SIGNATURE_EN_CI='COPROFIRST_SIGNATURE|coprofirst\.signature\.|construire-release'
 autotest_motif "signature en CI" "$SIGNATURE_EN_CI" '  COPROFIRST_SIGNATURE_MDP: x' '  run: ./gradlew :app:assembleRelease'
@@ -181,129 +183,19 @@ autotest_motif "routes en dur" "$REQUETE_MAIN" 'val u = "https://" + hote + "/ap
 # - le décorateur du client généré qui envoie un champ à `null` pour l'effacer (#209) : il
 #   rejoue la requête que le client généré a construite, sans route ni hôte à lui
 #   (client-api/src/main/kotlin/fr/coprofirst/api/NulsExplicites.kt).
-DISPENSES_REQUETE='^(app/src/main/java/fr/coprofirst/app/(session/PreuveHote|commun/pieces/FichierProtege|entree/vitrine/VitrineDuSite)|client-api/src/main/kotlin/fr/coprofirst/api/NulsExplicites)\.kt$'
+DISPENSES_REQUETE='^(app/src/main/java/fr/coprofirst/app/(session/PreuveHote|commun/pieces/FichierProtege|entree/vitrine/VitrineDuSite)'
+DISPENSES_REQUETE+='|client-api/src/main/kotlin/fr/coprofirst/api/NulsExplicites)\.kt$'
 interdire "$REQUETE_MAIN" "requête ou route écrite à la main — passer par le client généré (client-api)" "$DISPENSES_REQUETE"
 
-# Le bouton plein (texte `surPlein` sur un fond plein de la charte, comme le `.plein` de
-# l'iOS) s'écrit une fois, dans `Boutons.kt` (`BoutonPlein`, `BoutonPleinDestructif`) : un
-# `Button(` de Material ailleurs reprendrait les couleurs par défaut, illisibles au sombre
-# (constaté le 15/11/2026).
-BOUTON_PLEIN='(^|[^A-Za-z])Button\('
-autotest_motif "bouton plein" "$BOUTON_PLEIN" '    Button(onClick = f) { Text("x") }' '    TextButton(onClick = f) { Text("x") }'
-interdire "$BOUTON_PLEIN" "bouton plein écrit à la main — passer par BoutonPlein ou BoutonPleinDestructif" '^app/src/main/java/fr/coprofirst/app/commun/Boutons\.kt$'
+# Les motifs des composants communs de l'interface, puis ceux des tests d'interface : chaque famille
+# dans son fichier (#535), lu ici — un seul point d'entrée, pour le pre-commit et la CI. Un fichier
+# absent rend INCONNU : `.` d'un fichier manquant ne ferait qu'un message, et ses motifs se tairaient.
+for famille in scripts/motifs-interface.sh scripts/motifs-tests-interface.sh; do
+  [ -f "$famille" ] || { echo "❓ INCONNU : $famille introuvable"; exit 2; }
+  # shellcheck source=/dev/null
+  . "$famille"
+done
 
-# La machine d'envoi d'un geste (drapeau levé, appel, erreur gardée, drapeau rendu) s'écrit
-# une fois, `Envoi` (commun/Envoi.kt, #324) : recopiée dans vingt sites, elle divergeait déjà
-# (fermeture avant ou après le drapeau, double envoi gardé ou non). Deux lectures en sont
-# dispensées, nommément : elles ne sont pas des envois (une relecture que la suivante remplace,
-# une recherche à la frappe dont l'échec se tait).
-ENVOI_MAIN='^[[:space:]]*(envoi|enCours)[A-Za-z]* = true[[:space:]]*$|var (envoi|enCours)[A-Za-z]* by (remember \{ )?mutableStateOf\(false\)'
-autotest_motif "envoi recopié" "$ENVOI_MAIN" '                envoi = true' '    val envoi = rememberEnvoi()'
-autotest_motif "drapeau d'envoi recopié" "$ENVOI_MAIN" '    var enCours by remember { mutableStateOf(false) }' '            enCours = true,'
-interdire "$ENVOI_MAIN" "machine d'envoi recopiée — passer par Envoi (commun/Envoi.kt)" \
-  '^app/src/main/java/fr/coprofirst/app/(commun/Envoi|fonctions/admin/OngletTelemetrie|fonctions/prestataires/ChoixAffaireAvis)\.kt$'
-# Le geste tenu PAR ÉLÉMENT (`enCours` = l'identifiant de la carte, #378) s'écrit une fois aussi :
-# `GestesParElement` (commun/Envoi.kt). Quatre files le recopiaient, clé posée puis rendue au
-# `finally`. Ouverture (commun/pieces/Ouverture.kt) en est dispensée nommément : c'est une
-# ouverture de document, une seule à la fois, qui garde son échec par document — une autre machine.
-GESTE_CLE_MAIN='var (envoi|enCours)[A-Za-z]* by (remember \{ )?mutableStateOf<[A-Za-z]+\?>\(null\)'
-autotest_motif "geste par élément recopié" "$GESTE_CLE_MAIN" '    var enCours by mutableStateOf<Int?>(null)' '    class EtatFile : GestesParElement<Int> by gestesParElement()'
-autotest_motif "geste par élément recopié dans un écran" "$GESTE_CLE_MAIN" '    var enCours by remember { mutableStateOf<Int?>(null) }' '    val gestes = remember { gestesParElement<Int>() }'
-interdire "$GESTE_CLE_MAIN" "geste par élément recopié — passer par GestesParElement (commun/Envoi.kt)" \
-  '^app/src/main/java/fr/coprofirst/app/commun/(Envoi|pieces/Ouverture)\.kt$'
-
-# Une feuille qui envoie ne se ferme pas pendant son envoi (#504) : fermée, elle emportait sa
-# portée et l'envoi avec, sans rien dire. Son état s'écrit une fois, `rememberEtatDeFeuille`
-# (commun/Envoi.kt). Les feuilles sans envoi en sont dispensées, nommément : une feuille qui se
-# met à envoyer quitte cette liste.
-ETAT_FEUILLE_MAIN='rememberModalBottomSheetState\('
-autotest_motif "état de feuille écrit à la main" "$ETAT_FEUILLE_MAIN" '    val etat = rememberModalBottomSheetState(skipPartiallyExpanded = true)' '    val etat = rememberEtatDeFeuille(envoi.enCours)'
-SANS_ENVOI='entree/(FeuilleConfirmationHote|FeuilleGardeSession)|fonctions/(fil/FeuilleResume|residence/FeuilleResidence)'
-interdire "$ETAT_FEUILLE_MAIN" "état de feuille écrit à la main — passer par rememberEtatDeFeuille (commun/Envoi.kt, #504)" \
-  "^app/src/main/java/fr/coprofirst/app/(commun/Envoi|$SANS_ENVOI)\\.kt$"
-# Et son enveloppe s'écrit une fois, `FeuilleDeSaisie` (#530) : fond, encarts, marges, titre, erreur.
-autotest_motif "feuille écrite à la main" 'ModalBottomSheet\(' '    ModalBottomSheet(onDismissRequest = f, sheetState = e) {' '    FeuilleDeSaisie(envoi, etat, titre, fermer) {'
-interdire 'ModalBottomSheet\(' "feuille écrite à la main — passer par FeuilleDeSaisie (commun/FeuilleDeSaisie.kt)" \
-  "^app/src/main/java/fr/coprofirst/app/(commun/(FeuilleDeSaisie|FeuillePleine)|$SANS_ENVOI)\\.kt$"
-
-# Tirer pour actualiser s'écrit une fois, `Actualisable` (commun/Actualisable.kt), qui offre
-# aussi Ctrl+R au clavier d'une tablette (⌘R de l'iOS, #69) : un `PullToRefreshBox` nu en
-# priverait son écran — le `.refreshable` nu que refuse l'iOS.
-TIRER_NU='PullToRefreshBox\('
-autotest_motif "tirer pour actualiser nu" "$TIRER_NU" '    PullToRefreshBox(isRefreshing = false, onRefresh = f) {' '    Actualisable(enCours = false, actualiser = f) {'
-interdire "$TIRER_NU" "PullToRefreshBox nu — passer par Actualisable (Ctrl+R)" '^app/src/main/java/fr/coprofirst/app/commun/Actualisable\.kt$'
-# La largeur de lecture (`Mise.lecture`, `Mise.formulaire`) se pose par `largeurDeLecture()`,
-# qui suit la taille du texte (#69) : treize `widthIn(max = …)` recopiés divergeaient
-# déjà (480, 640, 720). Une petite borne de composant (moins de 400 dp) n'est pas une lecture.
-LECTURE_MAIN='widthIn\(max = ([4-9][0-9]{2}|[0-9]{4,})\.dp'
-autotest_motif "largeur de lecture à la main" "$LECTURE_MAIN" '    Column(Modifier.widthIn(max = 720.dp)) {' '    Text(t, Modifier.widthIn(max = 120.dp))'
-interdire "$LECTURE_MAIN" "largeur de lecture écrite à la main — passer par largeurDeLecture() (charte/Mise.kt)"
-
-# Le libellé en capitales (`.styleLibelle()` de l'iOS) s'écrit une fois, `Libelle` de
-# commun/Fiche.kt : recopié à la main dans une vingtaine d'écrans, il divergeait déjà —
-# ici sans capitales, là marqué titre, ailleurs en `titleSmall` (#84).
-LIBELLE_MAIN='Typo\.libelle\('
-autotest_motif "libellé à la main" "$LIBELLE_MAIN" '    Text(t.uppercase(), style = Typo.libelle())' '    Libelle(t, Modifier.semantics { heading() })'
-interdire "$LIBELLE_MAIN" "libellé en capitales écrit à la main — passer par Libelle (commun/Fiche.kt)" '^app/src/main/java/fr/coprofirst/app/commun/Fiche\.kt$'
-# Le titre de section aussi (#323) : deux niveaux, ceux de l'iOS — `Intertitre` (serif) et
-# `TitreDeBloc` (titleMedium) —, réécrits cinq fois sous d'autres noms et déjà en deux styles.
-TITRE_MAIN='fun (Intertitre|TitreDeBloc|Titre(De)?(Section|File))[[:space:]]*\(|titleMedium.*heading\(\)'
-autotest_motif "titre de section à la main" "$TITRE_MAIN" 'private fun TitreSection(texte: Int) {' '    Intertitre(stringResource(t), ecartAuDessus = 0.dp)'
-autotest_motif "titre de bloc à la main" "$TITRE_MAIN" '    Text(t, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })' '    TitreDeBloc(t, intro = i)'
-interdire "$TITRE_MAIN" "titre de section écrit à la main — passer par Intertitre ou TitreDeBloc (commun/Fiche.kt)" '^app/src/main/java/fr/coprofirst/app/commun/Fiche\.kt$'
-
-# Une feuille s'ouvre ENTIÈRE (`rememberModalBottomSheetState(skipPartiallyExpanded = true)`,
-# passé en `sheetState`) : à mi-hauteur, son bouton de pied restait sous le bord sur un petit
-# écran (« Me connecter à cette adresse », #119). Le défaut de Material est la mi-hauteur.
-feuille_mi_hauteur() {  # $1 : un fichier ; écrit les lignes fautives
-  grep -nE 'ModalBottomSheet\(' "$1" | grep -v 'sheetState' || true
-  grep -nE 'rememberModalBottomSheetState\(\)' "$1" || true
-}
-d=$(mktemp -d)
-printf '    ModalBottomSheet(onDismissRequest = fermer) {\n' > "$d/sans.kt"
-printf '    val etat = rememberModalBottomSheetState()\n' > "$d/defaut.kt"
-printf '    val etat = rememberModalBottomSheetState(skipPartiallyExpanded = true)\n    ModalBottomSheet(onDismissRequest = fermer, sheetState = etat) {\n' > "$d/sain.kt"
-{ [ -n "$(feuille_mi_hauteur "$d/sans.kt")" ] && [ -n "$(feuille_mi_hauteur "$d/defaut.kt")" ] && [ -z "$(feuille_mi_hauteur "$d/sain.kt")" ]; } \
-  || echec "verifier-depot.sh : autotest « feuille à mi-hauteur » en échec"
-rm -rf "${d:?}"
-while IFS= read -r f; do
-  [ -f "$f" ] || continue
-  fautes=$(feuille_mi_hauteur "$f")
-  [ -z "$fautes" ] || echec "$f : feuille ouverte à mi-hauteur — sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true) ($fautes)"
-done < <(grep -E "^($MODULES_CODE)/src/main/.*\\.kt$" <<< "$FICHIERS")
-
-# Les dates et les nombres s'écrivent par `FormatsDuSite`, seul, à la règle du site
-# (fr-FR, Paris) : aucun écran ne compose son propre format.
-FORMAT_MAIN='DateTimeFormatter|SimpleDateFormat|NumberFormat|DecimalFormat|String\.format\(|"%[0-9.]*[df]"'
-autotest_motif "formats" "$FORMAT_MAIN" 'val t = DateTimeFormatter.ofPattern("dd/MM")' 'val t = FormatsDuSite.dateCourte(instant)'
-interdire "$FORMAT_MAIN" "format de date ou de nombre écrit à la main — passer par FormatsDuSite" '^partage/src/main/kotlin/fr/coprofirst/app/commun/formats/FormatsDuSite\.kt$'
-
-# Le texte riche du site passe par SA porte, `commun/texte` (`TexteDuSite`, `TexteRiche`) :
-# un lecteur maison sur la liste blanche générée, qui ne charge ni n'exécute rien. Une vue
-# web ou le lecteur HTML d'Android chargeraient des ressources distantes — l'iOS refuse de
-# même WKWebView et l'import HTML de NSAttributedString. Aucune dispense.
-HTML_MAIN='WebView|Html\.fromHtml|HtmlCompat|loadData\('
-autotest_motif "HTML hors de TexteDuSite" "$HTML_MAIN" '    Text(HtmlCompat.fromHtml(html, 0).toString())' '    TexteRiche(html = affaire.description)'
-autotest_motif "vue web" "$HTML_MAIN" '    AndroidView(factory = { WebView(it) })' '    Text(TexteDuSite.apercu(html))'
-interdire "$HTML_MAIN" "texte HTML rendu hors de commun/texte (vue web, lecteur HTML d'Android) — passer par TexteDuSite ou TexteRiche"
-
-# Les tests d'interface touchent par LE geste commun, `toucher` (androidTest, commun/Gestes.kt) :
-# il amène l'élément à l'écran (liste paresseuse, page ou barre qui défile), vérifie qu'il
-# est affiché, puis touche. Un `performClick` direct sur un élément hors de l'écran se
-# perd, et le test tombe plus loin sans dire pourquoi (trois chutes le même soir, #119).
-# Le geste lui-même touche d'un trait, par `dispatchTouchEvent` (#468) : cette voie lui reste.
-CLIC_DIRECT='\.performClick\(|\.dispatchTouchEvent\('
-autotest_motif "toucher hors du geste commun" "$CLIC_DIRECT" '        ecran.onNodeWithTag(r).performClick()' '        ecran.toucherTag(r)'
-autotest_motif "toucher injecté hors du geste commun" "$CLIC_DIRECT" '        vue.dispatchTouchEvent(appui)' '        ecran.toucherTag(r)'
-interdire "$CLIC_DIRECT" "toucher écrit à la main dans un test d'interface — passer par toucher (commun/Gestes.kt)" \
-  '^tests-interface-communs/fr/coprofirst/app/commun/Gestes\.kt$' '^((app|montre)/src/androidTest|tests-interface-communs)/.*\.kt$'
-# Le retour du système passe par `retourDuSysteme` (androidTest, navigation/NavigationDeTest.kt) :
-# `Espresso.pressBack()` attend que la fenêtre ait le focus, jusqu'à 10 s, et rougissait la
-# tablette de la CI sans rien dire de l'écran (RootViewWithoutFocusException, #364).
-RETOUR_ESPRESSO='Espresso\.pressBack|pressBackUnconditionally|^import androidx\.test\.espresso\.Espresso\.pressBack'
-autotest_motif "retour par Espresso" "$RETOUR_ESPRESSO" '        Espresso.pressBack()' '        ecran.retourDuSysteme()'
-interdire "$RETOUR_ESPRESSO" "retour du système par Espresso dans un test d'interface — passer par retourDuSysteme (navigation/NavigationDeTest.kt)" \
-  '' '^((app|montre)/src/androidTest|tests-interface-communs)/.*\.kt$'
 
 # Kotlin IMBRIQUE ses commentaires : un « /* » dans un commentaire (un chemin `/ecrans/moi/*`)
 # en ouvre un second que rien ne ferme, et le fichier ne compile plus (#293). Au poste, le
@@ -311,30 +203,6 @@ interdire "$RETOUR_ESPRESSO" "retour du système par Espresso dans un test d'int
 COMMENTAIRE_IMBRIQUE='^[[:space:]]*(/\*\*?|\*).*/\*'
 autotest_motif "commentaire imbriqué" "$COMMENTAIRE_IMBRIQUE" ' * la part de l écran (`/ecrans/moi/*`) n est pas' ' * la part de l écran (`/ecrans/moi/…`) n est pas'
 interdire "$COMMENTAIRE_IMBRIQUE" "« /* » dans un commentaire Kotlin — il ouvre un commentaire imbriqué jamais fermé" '' '\.kts?$'
-
-# Une page de « Plus » s'ouvre par LE geste des tests (#69) : la barre latérale d'une fenêtre large
-# (la tablette de la CI), sinon « Plus » puis l'entrée. Recopier « Plus » fait tomber la tablette.
-PLUS_MAIN='toucherTexte\("Plus"\)'
-autotest_motif "« Plus » hors du geste commun" "$PLUS_MAIN" '        ecran.toucherTexte("Plus")' '        ecran.ouvrirLaPageDePlus("profil")'
-interdire "$PLUS_MAIN" "« Plus » touché à la main dans un test d'interface — passer par ouvrirLaPageDePlus (navigation/NavigationDeTest.kt)" \
-  '^app/src/androidTest/java/fr/coprofirst/app/navigation/NavigationDeTest\.kt$' '^app/src/androidTest/.*\.kt$'
-
-# Les tests d'interface ATTENDENT par les attentes communes (commun/Gestes.kt : attendre,
-# attendreTag, attendreTexte, attendreDisparition…, attendreQue) : 24 aides privées les
-# recopiaient — chacune son délai, son arbre fusionné ou non, son message (#139).
-ATTENTE_PRIVEE='private fun (attendre|disparait|disparu|absent)[A-Za-z]*\('
-autotest_motif "attente recopiée" "$ATTENTE_PRIVEE" '    private fun attendre(tag: String) = ecran.waitUntil(DELAI_MS) {' '        ecran.attendreTag(tag)'
-interdire "$ATTENTE_PRIVEE" "attente écrite à la main dans un test d'interface — passer par les attentes de commun/Gestes.kt" \
-  "" '^((app|montre)/src/androidTest|tests-interface-communs)/.*\.kt$'
-
-# La règle des tests d'interface est la v2 (`junit4.v2.createComposeRule`) : ses effets
-# tournent sur un `StandardTestDispatcher`, au fil principal. La v1 (dépréciée) les menait
-# sur un `UnconfinedTestDispatcher` : un chargement revenu du fil d'E/S ou une animation
-# reprenait sur un autre fil, et Compose y observait des lectures — « Detected
-# multithreaded access to SnapshotStateObserver », par intermittence (CI de #80, #119).
-REGLE_V1='androidx\.compose\.ui\.test\.junit4\.create[A-Za-z]*ComposeRule'
-autotest_motif "règle de test v1" "$REGLE_V1" 'import androidx.compose.ui.test.junit4.createComposeRule' 'import androidx.compose.ui.test.junit4.v2.createComposeRule'
-interdire "$REGLE_V1" "règle de test v1 (dépréciée, effets hors du fil principal) — junit4.v2" "" '^((app|montre)/src/(androidTest|test)|tests-interface-communs)/.*\.kt$'
 
 # La version se DÉDUIT de git (build racine, commun au téléphone et à la montre) : aucune
 # PR ne l'écrit. Un `versionCode`/`versionName` littéral reviendrait au conflit des PR
@@ -350,17 +218,11 @@ done
 # Une version de contrat ÉCRITE dans un test ou l'API simulée vieillit au premier plancher
 # qui monte : l'installation simulée ne s'ouvre plus (#203, Audience). Elle se lit dans
 # VERSION_CONTRAT_PLANCHER ; seule une version « à venir » (99.x) s'écrit.
-CONTRAT_ECRIT='(version_contrat"?[[:space:]]*:[[:space:]]*|"version_contrat"[[:space:]]+to[[:space:]]+|versionContrat[[:space:]]*=[[:space:]]*|contrat: String\?[[:space:]]*=[[:space:]]*)"([0-8][0-9]?|9[0-8]?)\.[0-9]+\.[0-9]+"'
+CONTRAT_ECRIT='(version_contrat"?[[:space:]]*:[[:space:]]*|"version_contrat"[[:space:]]+to[[:space:]]+|versionContrat[[:space:]]*=[[:space:]]*'
+CONTRAT_ECRIT+='|contrat: String\?[[:space:]]*=[[:space:]]*)"([0-8][0-9]?|9[0-8]?)\.[0-9]+\.[0-9]+"'
 autotest_motif "contrat écrit" "$CONTRAT_ECRIT" '    """{"site_nom": "G", "version_contrat": "2.0.0"}"""' '    """{"site_nom": "G", "version_contrat": "$VERSION_CONTRAT_PLANCHER"}"""'
 autotest_motif "contrat écrit (Installation)" "$CONTRAT_ECRIT" '    Installation(a, "G", versionContrat = "2.1.0")' '    mapOf("version_contrat" to "99.0.0")'
 interdire "$CONTRAT_ECRIT" "version de contrat écrite à la main — VERSION_CONTRAT_PLANCHER" "" '^app/src/(test|androidTest|debug)/.*\.kt$'
-
-# La résidence simulée des tests d'interface SERT LE PLANCHER (#311, leçon de coprofirst-ios#333) :
-# une `Installation(` sans contrat y cache ce que le plancher offre par défaut (signaler,
-# masquer), et un test affirme l'absence d'un geste que la vraie app montre. `residenceSimulee`.
-INSTALLATION_NUE='(^|[^[:alnum:]_])Installation\('
-autotest_motif "installation simulée" "$INSTALLATION_NUE" '    SessionOuverte(Installation("https://r.test", "G"), s)' '    SessionOuverte(residenceSimulee("https://r.test", "G"), s)'
-interdire "$INSTALLATION_NUE" "Installation construite à la main dans un test d'interface — residenceSimulee (elle sert le plancher)" '/commun/ResidenceSimulee\.kt$' '^app/src/androidTest/.*\.kt$'
 
 # UN client HTTP pour le téléphone ET la montre (#206) : `ClientHttp.partage`, qui ne suit
 # aucune redirection. Un client construit ailleurs échapperait à ces réglages.

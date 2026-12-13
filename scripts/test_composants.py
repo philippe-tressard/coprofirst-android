@@ -22,8 +22,11 @@ from __future__ import annotations
 import collections
 import pathlib
 import re
-import subprocess
+import sys
 import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from juges_communs import suivis  # noqa: E402
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 APP = "app/src/main/java/fr/coprofirst/app/"
@@ -42,13 +45,6 @@ HORS_CODE: dict[str, str] = {
     "minLength": "le mot du contrat OpenAPI dont le seuil est généré (contrat/openapi.json)",
 }
 
-
-def suivis(racine: pathlib.Path) -> list[str]:
-    sortie = subprocess.run(["git", "ls-files", "--cached"], cwd=racine, capture_output=True,
-                            text=True, check=True).stdout.splitlines()
-    if not sortie:
-        raise AssertionError("INCONNU : git ne connaît aucun fichier")
-    return sortie
 
 
 def catalogue(fichiers: list[str]) -> list[str]:

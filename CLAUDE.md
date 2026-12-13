@@ -42,7 +42,7 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-andro
   recopiée à l'octet par `bash scripts/importer-contrat.sh` ; la CI rejoue
   `--verifier`. Rien de généré n'est versionné. Les chemins s'entendent sous `/api`. Une valeur
   d'énumération qu'une installation plus récente ajoute se lit `UNKNOWN_DEFAULT_OPEN_API`, jamais une
-  réponse qui tombe (#424, `EnumerationsInconnuesTest`) : un `when` sur une énumération générée la traite, et une valeur inconnue se dit par `ReplisServis`, jamais par son code (#430, `scripts/test_replis_servis.py`) ; un texte servi — libellé, référentiel, badge du fil, phrase d'un refus, type et étage d'un lot, bâtiment et logement d'un compte, titre et détail d'une carte du fil — (dans la langue de la requête : `Accept-Language` de `ClientHttp`) s'affiche tel quel et ne se compare à aucun texte — une décision se prend sur le code servi (#500, #512, #517, #526, #528, `scripts/test_libelles_servis.py`).
+  réponse qui tombe (#424, `EnumerationsInconnuesTest`) : un `when` sur une énumération générée la traite, et une valeur inconnue se dit par `ReplisServis`, jamais par son code (#430, `scripts/test_replis_servis.py`) ; un texte servi — libellé, référentiel, badge du fil, phrase d'un refus, type et étage d'un lot, bâtiment et logement d'un compte, titre, détail et étiquettes d'une carte du fil, rôle et nom d'un auteur, motif d'un refus de la Communauté, période du reporting — (dans la langue de la requête : `Accept-Language` de `ClientHttp`) s'affiche tel quel et ne se compare à aucun texte — une décision se prend sur le code servi (#500, #512, #517, #526, #528, #543, #545, #547, `scripts/test_libelles_servis.py`).
   **Au-dessus du plancher** (#282, comme l'iOS) : `AU_DESSUS`, `GREFFES` et `CHAMPS` de
   `contrat/plancher.env` greffent au client des chemins nommés et des champs facultatifs (#412) d'une release plus récente
   (recopiée dans contrat/au-dessus/, qui n'existe que tant que `AU_DESSUS` est posé), appelés derrière une porte (`VersionContrat`, `Installation.sert`) — une nouveauté que le contrat ne date pas (un fichier du site,
@@ -54,6 +54,8 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-andro
   l'Android tend vers elle — mêmes écrans, mêmes parcours, mêmes libellés, mêmes choix
   (`philippe-tressard/coprofirst-ios`, `Parite/PARITE.md`). Une question technique se
   tranche par le choix que l'iOS a fait ; on en reprend le comportement, jamais le code.
+  Une règle d'outillage écrite des deux côtés (jumeau) se déclare dans `scripts/jumeaux_ios.py`, la seule
+  liste, que la concordance quotidienne compare à l'iOS (`--jumeaux`, #534).
   Une divergence se **déclare** (« Divergence déclarée ») dans le commentaire du code et dans
   la PR : **définitive** (une contrainte d'Android), avec sa raison et sans ticket ; **d'étape**
   (« pas encore », « d'ici là »…), avec le ticket OUVERT qui la résorbe — `scripts/test_divergences.py`
@@ -140,10 +142,13 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-andro
   ancien ne s'ouvre pas.
 - **Sauvegarde** : rien ne quitte l'appareil (`ressources-communes/xml/regles_extraction.xml`,
   `regles_sauvegarde.xml`, communes au téléphone et à la montre) — la session se relit par l'API.
-- **Contrôles** : `bash scripts/verifier-depot.sh` (500 lignes, encodage, modes,
+- **Contrôles** : `bash scripts/verifier-depot.sh` (500 lignes, signalées dès 470, et aucune ligne de script de plus de 200 caractères —
+  `scripts/test_lignes_scripts.py`, #535 ; ses motifs par famille dans `scripts/motifs-*.sh`, qu'il lit seul ; encodage, modes,
   syntaxe, LICENSE, couleurs et requêtes écrites à la main, règles servies recopiées — `scripts/test_regles_servies.py`, #334,
   pendant de celui de l'iOS ; code mort — une déclaration livrée que rien de livré ne nomme, une doublure de test vivant
-  dans `app/src/debug`, que les tests JVM et d'interface lisent tous deux : `scripts/test_code_mort.py`, #540) et `reuse lint`, rejoués par le hook
+  dans `app/src/debug`, que les tests JVM et d'interface lisent tous deux : `scripts/test_code_mort.py`, #540 ; une fonction des scripts écrite deux
+  fois — sa conduite commune dans un voisin, `tables_communes.lancer` des générateurs, `juges_communs` des juges : `scripts/test_clones_scripts.py`, #533 ;
+  clones — les blocs recopiés du Kotlin livré, même renommés, sous un plafond qui ne fait que descendre : `scripts/test_clones_kotlin.py`, #541) et `reuse lint`, rejoués par le hook
   pre-commit (armé par `git config core.hooksPath .githooks`) et par la CI ;
   `bash scripts/pipeline.sh` (la CI hors émulateur : le job « Dépôt », puis les tâches du job « Build » et la compilation
   des tests d'interface des deux apps, lint en erreurs — `scripts/verifier_ci.py` le tient égal à `ci.yml` ; `pipeline.sh <tâches>` pour une partie) —

@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.navigation
 
+import fr.coprofirst.app.commun.ReglagesEnMemoire
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
@@ -16,14 +17,8 @@ import org.junit.Test
 
 /** #242 : le marque-page du pliable — sur l'appareil seul, par résidence, effacé à la fermeture. */
 class MarquesPagesTest {
-    private val disque = mutableMapOf<String, String>()
-    private val stockage = object : StockageMarquePage {
-        override fun lire(cle: String) = disque[cle]
-
-        override fun ecrire(cle: String, valeur: String?) {
-            if (valeur == null) disque.remove(cle) else disque[cle] = valeur
-        }
-    }
+    private val stockage = ReglagesEnMemoire()
+    private val disque = stockage.valeurs
     private val marque = MarquePage("PLUS", pageDePlus = "profil", ficheNature = "ticket", ficheId = "41", jour = "2026-11-17", enColonne = true, page = "rubrique.plans")
 
     @Test

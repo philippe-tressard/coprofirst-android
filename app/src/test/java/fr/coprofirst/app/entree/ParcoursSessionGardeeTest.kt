@@ -4,6 +4,7 @@
 package fr.coprofirst.app.entree
 
 import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
+import fr.coprofirst.app.commun.ChaineGardee
 import fr.coprofirst.app.commun.repondre
 import fr.coprofirst.app.session.CoffreEnMemoire
 import fr.coprofirst.app.session.Connexion
@@ -16,7 +17,6 @@ import fr.coprofirst.app.session.PreuveHote
 import fr.coprofirst.app.session.ProtectionSession
 import fr.coprofirst.app.session.SessionsGardeesEnMemoire
 import fr.coprofirst.app.session.SessionsParHote
-import fr.coprofirst.app.session.StockageResidences
 import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -44,7 +44,7 @@ import org.junit.Test
 class ParcoursSessionGardeeTest {
     private val serveur = MockWebServer()
     private val ordonnanceur = StandardTestDispatcher()
-    private val stockage = object : StockageResidences {
+    private val stockage = object : ChaineGardee {
         var valeur: String? = null
         override fun lire() = valeur
         override fun ecrire(valeur: String) { this.valeur = valeur }
