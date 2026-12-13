@@ -60,7 +60,7 @@ object ContenuVitrine {
     )
 
     /** Chaque `id` dont l'app dépend (`section` ou `section/élément`), protégé par le site (coprofirst-site#66). */
-    val idsRequis: List<String> =
+    internal val idsRequis: List<String> =
         listOf(HEROS, FONCTIONS) + rangees.map { "$FONCTIONS/$it" } + DEMO + roles.map { "$DEMO/${it.id}" }
 }
 

@@ -134,7 +134,6 @@ object ReperesTelevisions {
     const val FEUILLE = "televisions.feuille"
     const val FEUILLE_CODE = "televisions.feuille.code"
     const val FEUILLE_NOM = "televisions.feuille.nom"
-    const val FEUILLE_ENREGISTRER = "televisions.feuille.enregistrer"
     fun television(id: Int) = "television.$id"
     fun retirer(id: Int) = "television.$id.retirer"
 }
