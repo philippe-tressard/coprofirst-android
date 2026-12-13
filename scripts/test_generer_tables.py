@@ -6,6 +6,7 @@
 import json
 import pathlib
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -333,6 +334,40 @@ class StatutsAffaire(unittest.TestCase):
     def test_le_plancher_se_genere(self):
         publiees = json.loads((RACINE / "contrat" / "tables-clients.json").read_text(encoding="utf-8"))["tables"]
         self.assertIn('"ouvert" to "badge-', tc.kotlin_statuts_affaire(publiees, "tables-clients.json"))
+
+
+
+class Lancer(unittest.TestCase):
+    """`lancer` (#533) : la conduite commune des onze générateurs de table."""
+
+    def lancer(self, dossier: pathlib.Path, tables: dict, produire=lambda t, source: f"// {source} {sorted(t)}\n", argv=None):
+        entree = dossier / "tables-clients.json"
+        entree.write_text(json.dumps({"tables": tables}), encoding="utf-8")
+        return tc.lancer(argv or ["g", str(entree), str(dossier / "sortie")], "doc\nusage : g <entrée> <sortie>",
+                         "fr.exemple.menu", "Tables.kt", produire)
+
+    def test_le_kotlin_s_ecrit_dans_le_paquet(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(0, self.lancer(pathlib.Path(d), {"a": {}}))
+            self.assertEqual("// tables-clients.json ['a']\n",
+                             (pathlib.Path(d) / "sortie" / "fr/exemple/menu" / "Tables.kt").read_text(encoding="utf-8"))
+
+    def test_une_table_illisible_arrete_sans_rien_ecrire(self):
+        def illisible(tables, source):
+            raise g.TableInattendue("x absente")
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(1, self.lancer(pathlib.Path(d), {}, illisible))
+            self.assertFalse((pathlib.Path(d) / "sortie").exists())
+
+    def test_un_appel_mal_forme_arrete(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(2, self.lancer(pathlib.Path(d), {}, argv=["g"]))
+
+    def test_chaque_generateur_de_table_passe_par_lancer(self):
+        scripts = sorted(RACINE.glob("scripts/generer_tables_*.py")) + [RACINE / "scripts" / "generer_mesures.py"]
+        self.assertEqual(11, len(scripts))
+        for script in scripts:
+            self.assertIn("sys.exit(lancer(sys.argv, __doc__, ", script.read_text(encoding="utf-8"), script.name)
 
 
 if __name__ == "__main__":
