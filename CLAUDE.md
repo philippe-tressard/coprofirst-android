@@ -20,7 +20,8 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-andro
   glossaire du serveur (`contrat/glossaire.json` : terme, forme courte admise, traductions retirées
   refusées partout ; les notions tranchées par le serveur y sont depuis 1.2.0, un autre emploi du mot se
   déclare dans `HORS_GLOSSAIRE`, #497) et sans
-  homonyme — un anglais par notion, comme `lint:catalogue` (`HOMONYMES_ADMIS`, #491) — par
+  homonyme — un anglais par notion, comme `lint:catalogue` (`HOMONYMES_ADMIS`, #491) ; un nombre suivi d'un nom
+  invariable (mois, avis) en `<plurals>`, l'anglais s'accordant à 1 comme la forme `|singulier` du site (#524) — par
   `scripts/test_traductions.py` — et, pour la même source française, dit ce que dit le site
   (`catalogueAnglais` des tables, sauf `DIVERGENCES` déclarées ; la notion minoritaire d'un mot, à sa clé à
   contexte — `Titre|rubrique`, déclarée dans `CONTEXTES`, jamais affichée, #508 : `scripts/test_traductions_site.py`,

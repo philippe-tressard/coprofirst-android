@@ -52,6 +52,10 @@ MODULES = ("app", "montre", "partage-android")
 GLOSSAIRE = "contrat/glossaire.json"
 QUANTITES_EN = ("one", "other")
 PARAMETRE = re.compile(r"%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[sdfxXc%]")
+#: Un nombre suivi d'un nom que le français n'accorde pas (« 1 mois », « 2 mois ») : l'anglais, lui, s'accorde.
+#: Le site lit pour 1 la forme `|singulier` de la clé (`$tn`, coprofirst#3333, #524) ; l'app, un `<plurals>`
+#: (one/other). Les noms : ceux que le catalogue publie avec leur forme `|singulier` (tables 1.25.0).
+NOMBRE_INVARIABLE = re.compile(r"%(?:\d+\$)?[sd]\)?\s*\(?(?:mois|avis)\b")
 ACCENT = re.compile(r"[àâäçéèêëîïôöùûüÿœæÀÂÇÉÈÊËÎÏÔÖÙÛÜŒ]")
 
 #: Nom de ressource → raison : la traduction est le texte français, voulu.
@@ -278,6 +282,9 @@ def fautes(source: dict, traduction: dict, glossaire: dict, lieu: str, servies: 
             for q in QUANTITES_EN:
                 if q not in en:
                     sortie.append(f"{lieu} : « {nom} » sans la quantité anglaise « {q} »")
+        if not pluriel and NOMBRE_INVARIABLE.search(formes[""]):
+            sortie.append(f"{lieu} : « {nom} » : un nombre suivi d'un nom invariable (mois, avis) se dit par un "
+                          "<plurals> — l'anglais s'accorde au singulier pour 1 (`|singulier` du site, #524)")
         fr_ref = formes.get("other", formes.get(""))
         for q, texte_en in en.items():
             fr = formes.get(q, fr_ref)
@@ -389,6 +396,11 @@ def autotest() -> None:
         "bord_tenu": ({"a": s("u0020— lot %1$s")}, {"a": s("u0020— unit %1$s")}, 0),
         "pluriel_one": ({"p": {"one": "%d lot", "other": "%d lots"}}, {"p": {"other": "%d units"}}, 1),
         "pluriel": ({"p": {"one": "Un lot", "many": "%d lots", "other": "%d lots"}}, {"p": {"one": "One unit", "other": "%d units"}}, 0),
+        "invariable": ({"a": s("Préavis de %1$s mois.")}, {"a": s("Notice period: %1$s months.")}, 1),
+        "invariable_avis": ({"a": s("★ %1$s (%2$d avis)")}, {"a": s("★ %1$s (%2$d reviews)")}, 1),
+        "invariable_pluriel": ({"p": {"one": "Préavis de %1$s mois.", "other": "Préavis de %1$s mois."}},
+                               {"p": {"one": "Notice period: %1$s month.", "other": "Notice period: %1$s months."}}, 0),
+        "invariable_sans_nombre": ({"a": s("Moy. vues / mois")}, {"a": s("Avg. views / month")}, 0),
         # #481 : la forme courte du glossaire est admise, une traduction retirée refusée partout.
         "court": ({"a": s("AG")}, {"a": s("Meeting")}, 0),
         "retiree_sigle": ({"a": s("AG")}, {"a": s("GM")}, 2),

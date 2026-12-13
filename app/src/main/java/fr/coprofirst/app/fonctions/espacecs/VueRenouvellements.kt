@@ -68,7 +68,9 @@ private fun SectionContrats(releve: Renouvellements) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         TitreDeBloc(
             stringResource(R.string.espacecs_renouvellements_contrats_titre, annee),
-            intro = stringResource(R.string.espacecs_renouvellements_contrats_intro, annee, FormatsDuSite.nombre(releve.preavisMois)),
+            intro = pluralStringResource(
+                R.plurals.espacecs_renouvellements_contrats_intro, releve.preavisMois, annee, FormatsDuSite.nombre(releve.preavisMois),
+            ),
         )
         if (releve.contratsDeLAnnee.isEmpty()) {
             Text(stringResource(R.string.espacecs_renouvellements_aucune_echeance, annee), style = MaterialTheme.typography.bodyMedium, color = c.textMuted)
