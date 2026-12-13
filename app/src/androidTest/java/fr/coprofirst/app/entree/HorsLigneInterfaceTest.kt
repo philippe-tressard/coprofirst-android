@@ -87,7 +87,7 @@ class HorsLigneInterfaceTest {
         ecran.ouvrirLaPageDePlus("profil")
         ecran.attendreTexte("Camille EXEMPLE")
         ecran.onNodeWithTag(REPERE_BANDEAU).assertExists()
-        ecran.amenerTag("profil.modifierIdentite").assertIsNotEnabled()
+        ecran.amenerTag(ReperesProfil.MODIFIER_IDENTITE).assertIsNotEnabled()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, RAISON))
         ecran.amenerTag(ReperesSaisie.option("complete")).assertIsNotEnabled()
         ecran.amenerTag(ReperesProfil.DROITS_REFUS).assertIsNotEnabled()

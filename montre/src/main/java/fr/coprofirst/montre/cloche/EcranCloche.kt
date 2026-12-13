@@ -58,7 +58,7 @@ fun EcranCloche(residence: String, lecture: LectureCloche, ouvrir: (Int) -> Unit
             item { ListHeader(modifier = Modifier.testTag(ReperesMontre.RESIDENCE)) { Text(residence, textAlign = TextAlign.Center) } }
             when (lecture) {
                 LectureCloche.EnCours -> item { Chargement() }
-                LectureCloche.Injoignable -> item { Message(stringResource(R.string.montre_injoignable), "montre.injoignable") }
+                LectureCloche.Injoignable -> item { Message(stringResource(R.string.montre_injoignable), ReperesMontre.INJOIGNABLE) }
                 is LectureCloche.Lue -> cloche(lecture.cloche, luesOuvertes, { luesOuvertes = !luesOuvertes }, ouvrir)
                 is LectureCloche.HorsLigne -> {
                     item { HorsLigneDate(lecture.aJourAu) }
@@ -134,11 +134,11 @@ private fun BoutonDejaLues(nombre: Int, ouvertes: Boolean, basculer: () -> Unit)
 @Composable
 private fun HorsLigneDate(aJourAu: Instant) = Message(
     stringResource(RCommun.string.hors_ligne_a_jour, FormatsDuSite.dateCourte(aJourAu), FormatsDuSite.heure(aJourAu)),
-    "montre.horsLigne",
+    ReperesMontre.HORS_LIGNE,
 )
 
 @Composable
-private fun Vide() = Message(stringResource(R.string.montre_aucune_alerte), "montre.aucuneAlerte")
+private fun Vide() = Message(stringResource(R.string.montre_aucune_alerte), ReperesMontre.AUCUNE_ALERTE)
 
 @Composable
 private fun Message(texte: String, repere: String) {

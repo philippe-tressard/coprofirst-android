@@ -67,12 +67,12 @@ fun SectionSortie(nomResidence: String, sortie: GestesDeSortie) {
     var geste by remember { mutableStateOf<GesteDeSortie?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Section(titre = null) {
-            LigneAction(stringResource(R.string.se_deconnecter), "profil.deconnecter", detruit = true) {
+            LigneAction(stringResource(R.string.se_deconnecter), ReperesProfil.DECONNECTER, detruit = true) {
                 geste = GesteDeSortie.Deconnecter(nomResidence)
             }
         }
         Box(Modifier.padding(horizontal = Mise.marge + 4.dp)) {
-            LigneAction(stringResource(R.string.sortie_oublier_bouton), "profil.oublierTout", discret = true) {
+            LigneAction(stringResource(R.string.sortie_oublier_bouton), ReperesProfil.OUBLIER_TOUT, discret = true) {
                 geste = GesteDeSortie.OublierTout
             }
         }

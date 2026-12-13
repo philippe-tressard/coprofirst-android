@@ -84,8 +84,8 @@ fun FormulaireIdentite(compte: UserRead, service: ServiceProfil, fermer: () -> U
     FeuilleProfil(
         titre = stringResource(R.string.profil_informations),
         fermer = fermer,
-        repereTitre = "profil.identite.titre",
-        geste = GesteDeFeuille(stringResource(R.string.profil_enregistrer), "profil.identite.enregistrer", saisie.complete(compte.email), envoi.enCours) {
+        repereTitre = ReperesProfil.IDENTITE_TITRE,
+        geste = GesteDeFeuille(stringResource(R.string.profil_enregistrer), ReperesProfil.IDENTITE_ENREGISTRER, saisie.complete(compte.email), envoi.enCours) {
             envoi.lancer {
                 val lien = service.modifierIdentite(saisie, compte.email)
                 fermer()
@@ -98,8 +98,8 @@ fun FormulaireIdentite(compte: UserRead, service: ServiceProfil, fermer: () -> U
     ) {
         envoi.erreur?.let { MessageErreur(it, Modifier.padding(horizontal = Mise.marge)) }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ChampProfil(saisie.prenom, stringResource(R.string.profil_prenom), "profil.identite.prenom") { saisie = saisie.copy(prenom = it) }
-            ChampProfil(saisie.nom, stringResource(R.string.profil_nom), "profil.identite.nom") { saisie = saisie.copy(nom = it) }
+            ChampProfil(saisie.prenom, stringResource(R.string.profil_prenom), ReperesProfil.IDENTITE_PRENOM) { saisie = saisie.copy(prenom = it) }
+            ChampProfil(saisie.nom, stringResource(R.string.profil_nom), ReperesProfil.IDENTITE_NOM) { saisie = saisie.copy(nom = it) }
             // Le nom tel qu'il sera affiché, rendu par le serveur (`NomDeLaSaisie` de l'iOS) : celui du compte d'emblée.
             NomDeLaSaisie(
                 saisie.prenom, saisie.nom, service, "profil.identite.nom-affiche",
@@ -107,12 +107,12 @@ fun FormulaireIdentite(compte: UserRead, service: ServiceProfil, fermer: () -> U
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ChampProfil(saisie.email, stringResource(R.string.profil_email), "profil.identite.email", clavier = KeyboardType.Email) {
+            ChampProfil(saisie.email, stringResource(R.string.profil_email), ReperesProfil.IDENTITE_EMAIL, clavier = KeyboardType.Email) {
                 saisie = saisie.copy(email = it)
             }
             AnimatedVisibility(nouvelle) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ChampProfil(saisie.motDePasseActuel, stringResource(R.string.profil_mot_de_passe_actuel), "profil.identite.motDePasse", secret = true) {
+                    ChampProfil(saisie.motDePasseActuel, stringResource(R.string.profil_mot_de_passe_actuel), ReperesProfil.IDENTITE_MOT_DE_PASSE, secret = true) {
                         saisie = saisie.copy(motDePasseActuel = it)
                     }
                     Note(stringResource(R.string.profil_changement_adresse), Modifier.padding(horizontal = Mise.marge + 4.dp))
@@ -120,13 +120,13 @@ fun FormulaireIdentite(compte: UserRead, service: ServiceProfil, fermer: () -> U
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ChampProfil(saisie.telephone, stringResource(R.string.profil_telephone), "profil.identite.telephone", exemple = stringResource(R.string.profil_exemple_telephone), clavier = KeyboardType.Phone) {
+            ChampProfil(saisie.telephone, stringResource(R.string.profil_telephone), ReperesProfil.IDENTITE_TELEPHONE, exemple = stringResource(R.string.profil_exemple_telephone), clavier = KeyboardType.Phone) {
                 saisie = saisie.copy(telephone = it)
             }
-            ChampProfil(saisie.societe, stringResource(R.string.profil_societe), "profil.identite.societe", exemple = stringResource(R.string.profil_exemple_societe)) {
+            ChampProfil(saisie.societe, stringResource(R.string.profil_societe), ReperesProfil.IDENTITE_SOCIETE, exemple = stringResource(R.string.profil_exemple_societe)) {
                 saisie = saisie.copy(societe = it)
             }
-            ChampProfil(saisie.fonction, stringResource(R.string.profil_fonction), "profil.identite.fonction", exemple = stringResource(R.string.profil_exemple_fonction)) {
+            ChampProfil(saisie.fonction, stringResource(R.string.profil_fonction), ReperesProfil.IDENTITE_FONCTION, exemple = stringResource(R.string.profil_exemple_fonction)) {
                 saisie = saisie.copy(fonction = it)
             }
         }
@@ -175,12 +175,12 @@ fun ChampsMotDePasse(service: ServiceProfil, temporaire: Boolean, reussi: suspen
         Triple(R.string.profil_mot_de_passe_actuel, R.string.profil_mot_de_passe_aide, R.string.profil_modifier_mot_de_passe)
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ChampProfil(actuel, stringResource(libelleActuel), "profil.motDePasse.actuel", secret = true) { actuel = it }
+        ChampProfil(actuel, stringResource(libelleActuel), ReperesProfil.MOT_DE_PASSE_ACTUEL, secret = true) { actuel = it }
         Note(stringResource(aide), Modifier.padding(horizontal = Mise.marge + 4.dp))
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ChampProfil(nouveau, stringResource(R.string.profil_nouveau_mot_de_passe), "profil.motDePasse.nouveau", secret = true) { nouveau = it }
-        ChampProfil(confirmation, stringResource(R.string.profil_confirmation), "profil.motDePasse.confirmation", secret = true) { confirmation = it }
+        ChampProfil(nouveau, stringResource(R.string.profil_nouveau_mot_de_passe), ReperesProfil.MOT_DE_PASSE_NOUVEAU, secret = true) { nouveau = it }
+        ChampProfil(confirmation, stringResource(R.string.profil_confirmation), ReperesProfil.MOT_DE_PASSE_CONFIRMATION, secret = true) { confirmation = it }
         val marge = Modifier.padding(horizontal = Mise.marge + 4.dp)
         when {
             confirmation.isNotEmpty() && confirmation != nouveau ->

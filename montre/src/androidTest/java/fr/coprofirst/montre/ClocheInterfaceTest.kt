@@ -72,7 +72,7 @@ class ClocheInterfaceTest {
     @Test
     fun aucuneAlerteNonLue() {
         montrer(reliee, listOf(alerte(1, "Ancienne", lue = true)))
-        ecran.attendreTag("montre.aucuneAlerte")
+        ecran.attendreTag(ReperesMontre.AUCUNE_ALERTE)
         ecran.onNodeWithText("Aucune alerte").assertIsDisplayed()
         assertTrue(ecran.onAllNodesWithTag(ReperesMontre.alerte(1)).fetchSemanticsNodes().isEmpty())
     }

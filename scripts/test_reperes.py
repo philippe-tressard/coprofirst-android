@@ -11,6 +11,9 @@ déclare dans son objet (`ReperesAffaires`, `ReperesNotifications`…) ou en con
 et le code comme les tests les citent. Ce juge refuse :
 - dans le Kotlin livré, un `testTag("…")` dont la chaîne commence par un littéral (une
   concaténation depuis une constante, `"$repere.gestes"`, reste permise) ;
+- dans le Kotlin livré, une chaîne qu'un test cherche comme repère (`toucherTag("profil.x")`,
+  `hasTestTag(…)`, `attendreTag(…)`…) écrite en littéral, passée par exemple en paramètre d'une aide
+  (`LigneAction(…, "profil.x")`) — une chaîne pointée seulement, pour épargner les clés JSON ;
 - dans les tests, la chaîne d'un repère déclaré (`const val … = "…"` d'un objet `Reperes…` ou
   d'une constante `REPERE_…`) recopiée au lieu de la constante.
 Une ligne qui cite aussi la constante l'épingle (`assertEquals("reponses.x", ReperesReponses.X)` : la
@@ -31,6 +34,8 @@ TESTS = ("test", "androidTest")
 LITTERAL = re.compile(r'testTag\("(?!\$)[^"]*"')
 OBJET = re.compile(r"^(?:internal )?object (Reperes\w*)\s*\{(.*?)^\}", re.S | re.M)
 CONSTANTE = re.compile(r'const val (\w+) = "([^"$]+)"')
+CHERCHE = re.compile(r'(?:Tag|toucher|el|amener|attendre\w*)\(\s*"([^"$]+\.[^"$]+)"')
+DECLARATION = re.compile(r'const val |^\s*fun \w+\(')
 REPERE_SEUL = re.compile(r'^(?:internal )?const val (REPERE_\w+) = "([^"$]+)"', re.M)
 
 
@@ -58,6 +63,14 @@ def refus(livres: dict[str, str], tests: dict[str, str], servies: set | None = N
         for numero, ligne in enumerate(texte.splitlines(), 1):
             if LITTERAL.search(ligne):
                 sortie.append(f"{chemin}:{numero} : repère écrit en littéral — le déclarer dans l'objet du menu (#536)")
+    cherches = {v for texte in tests.values() for v in CHERCHE.findall(texte)}
+    for chemin, texte in livres.items():
+        for numero, ligne in enumerate(texte.splitlines(), 1):
+            if DECLARATION.search(ligne):
+                continue
+            for valeur in re.findall(r'"([^"$]+)"', ligne):
+                if valeur in cherches:
+                    sortie.append(f"{chemin}:{numero} : repère « {valeur} » écrit en littéral — le déclarer dans l'objet du menu (#536)")
     connus = declares(livres)
     for chemin, texte in tests.items():
         for numero, ligne in enumerate(texte.splitlines(), 1):
@@ -101,6 +114,10 @@ def autotest() -> None:
         "citee_en_test": ({"a.kt": objet}, {"t.kt": "toucher(ReperesCloche.MODIFIER)"}, 0),
         "repere_seul": ({"a.kt": 'const val REPERE_AVIS = "avis"'}, {"t.kt": 'attendreTag("avis")'}, 1),
         "epinglee": ({"a.kt": objet}, {"t.kt": 'assertEquals("notifications.modifier", ReperesCloche.MODIFIER)'}, 0),
+        "parametre": ({"a.kt": 'LigneAction(titre, "profil.motDePasse")'}, {"t.kt": 'toucherTag("profil.motDePasse")'}, 1),
+        "parametre_declare": ({"a.kt": 'object ReperesProfil {\n    const val MOT_DE_PASSE = "profil.motDePasse"\n}\nLigneAction(titre, ReperesProfil.MOT_DE_PASSE)'},
+                              {"t.kt": "toucherTag(ReperesProfil.MOT_DE_PASSE)"}, 0),
+        "cle_json": ({"a.kt": 'champ("etat")'}, {"t.kt": 'el("etat")'}, 0),
         "autre_chaine": ({"a.kt": objet}, {"t.kt": 'assertEquals("notifications", x)'}, 0),
     }
     for nom, (livres, tests, attendu) in cas.items():

@@ -66,7 +66,7 @@ fun SectionSuppressionCompte(service: ServiceProfil) {
             demande != null && demande.inconnue -> Note(demandeEnvoyee(demande) + " ${ReplisServis.ETAT}.", Modifier.testTag(ReperesProfil.SUPPRESSION_INCONNUE))
             demande != null -> {
                 Note(demandeEnvoyee(demande))
-                LigneAction(stringResource(R.string.profil_retirer_demande), "profil.suppression.retirer", actif = !retrait.enCours) {
+                LigneAction(stringResource(R.string.profil_retirer_demande), ReperesProfil.SUPPRESSION_RETIRER, actif = !retrait.enCours) {
                     // La phrase se partage avec la demande : l'échec y va aussi.
                     retrait.lancer(echec = { phrase = Phrase.Erreur(it) }) {
                         service.retirerDemandeSuppression()
@@ -77,7 +77,7 @@ fun SectionSuppressionCompte(service: ServiceProfil) {
             }
             lu != null -> {
                 Note(invitation(lu.delaiJours))
-                LigneAction(stringResource(R.string.profil_demander_suppression), "profil.suppression.demander", detruit = true) {
+                LigneAction(stringResource(R.string.profil_demander_suppression), ReperesProfil.SUPPRESSION_DEMANDER, detruit = true) {
                     formulaire = true
                 }
             }
@@ -118,7 +118,7 @@ private fun FeuilleSuppression(etat: EtatSuppressionCompte, fermer: () -> Unit, 
     FeuilleProfil(
         titre = stringResource(R.string.profil_supprimer_compte),
         fermer = fermer,
-        geste = GesteDeFeuille(stringResource(R.string.profil_confirmer_demande), "suppression.confirmer", motDePasse.isNotEmpty(), envoi.enCours) {
+        geste = GesteDeFeuille(stringResource(R.string.profil_confirmer_demande), ReperesProfil.FEUILLE_SUPPRESSION_CONFIRMER, motDePasse.isNotEmpty(), envoi.enCours) {
             envoi.lancer {
                 demander(motDePasse, motif)
                 fermer()
@@ -130,8 +130,8 @@ private fun FeuilleSuppression(etat: EtatSuppressionCompte, fermer: () -> Unit, 
                 etat.consequences.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
             }
         }
-        ChampProfil(motDePasse, stringResource(R.string.profil_mot_de_passe_confirmer), "suppression.motDePasse", secret = true) { motDePasse = it }
-        ChampProfil(motif, stringResource(R.string.profil_motif_facultatif), "suppression.motif", lignes = 2) { motif = it }
+        ChampProfil(motDePasse, stringResource(R.string.profil_mot_de_passe_confirmer), ReperesProfil.FEUILLE_SUPPRESSION_MOT_DE_PASSE, secret = true) { motDePasse = it }
+        ChampProfil(motif, stringResource(R.string.profil_motif_facultatif), ReperesProfil.FEUILLE_SUPPRESSION_MOTIF, lignes = 2) { motif = it }
         envoi.erreur?.let { MessageErreur(it, Modifier.fillMaxWidth().padding(horizontal = Mise.marge)) }
     }
 }

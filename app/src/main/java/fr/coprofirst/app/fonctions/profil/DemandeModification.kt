@@ -96,16 +96,16 @@ private fun FormulaireDemande(service: ServiceProfil, batiments: List<BatimentPu
             libelle = stringResource(R.string.profil_nouveau_profil),
             choix = listOf(null to stringResource(R.string.profil_inchange)) + Roles.demandables.map { (v, l) -> v to l.libelle },
             choisi = statut,
-            repere = "profil.demande.statut",
+            repere = ReperesProfil.DEMANDE_STATUT,
         ) { statut = it }
         Choix(
             libelle = stringResource(R.string.profil_batiment_souhaite),
             choix = listOf(null to stringResource(R.string.profil_inchange_tirets)) +
                 batiments.map { it.id to stringResource(R.string.profil_batiment_numero, it.numero) },
             choisi = batiment,
-            repere = "profil.demande.batiment",
+            repere = ReperesProfil.DEMANDE_BATIMENT,
         ) { batiment = it }
-        ChampProfil(motif, stringResource(R.string.profil_motif), "profil.demande.motif", exemple = stringResource(R.string.profil_motif_exemple), lignes = 3) {
+        ChampProfil(motif, stringResource(R.string.profil_motif), ReperesProfil.DEMANDE_MOTIF, exemple = stringResource(R.string.profil_motif_exemple), lignes = 3) {
             motif = it
         }
         Note(stringResource(R.string.profil_validation_cs), Modifier.padding(horizontal = Mise.marge + 4.dp))

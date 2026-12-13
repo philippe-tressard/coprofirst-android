@@ -39,7 +39,7 @@ class PorteMontreInterfaceTest {
     @Test
     fun horsLigne_laDerniereLectureGardeeDatee() {
         ouvrir(reliee, EtatLecture.HorsLigne("Les Tilleuls", adresse, cloche, Instant.parse("2026-11-17T13:32:00Z")))
-        ecran.attendreTag("montre.horsLigne")
+        ecran.attendreTag(ReperesMontre.HORS_LIGNE)
         ecran.attendreTag(ReperesMontre.alerte(3))
     }
 
@@ -52,7 +52,7 @@ class PorteMontreInterfaceTest {
     @Test
     fun residenceInjoignableSansLectureGardee_seDit() {
         ouvrir(reliee, EtatLecture.Injoignable("Les Tilleuls", adresse))
-        ecran.attendreTag("montre.injoignable")
+        ecran.attendreTag(ReperesMontre.INJOIGNABLE)
     }
 
     @Test

@@ -166,46 +166,46 @@ class ProfilInterfaceTest {
     @Test
     fun leThemeSeChoisitEtLaSortieSeConfirme() {
         ecran.toucherTag(ReperesProfil.theme("sombre"))
-        ecran.toucherTag("profil.deconnecter")
+        ecran.toucherTag(ReperesProfil.DECONNECTER)
         ecran.toucherTag(REPERE_CONFIRMER_SORTIE)
         ecran.attendreTexte("Connectez-vous à votre espace")
     }
 
     @Test
     fun laDemandeSeFaitAvecLeMotDePasseEtSeRetire() {
-        ecran.toucherTag("profil.suppression.demander")
+        ecran.toucherTag(ReperesProfil.SUPPRESSION_DEMANDER)
 
         // La feuille dit ce qui sera effacé (phrases servies) avant de demander quoi que ce soit.
         ecran.attendreTexte("Ancien résident")
-        ecran.onNodeWithTag("suppression.confirmer").assertIsNotEnabled()
+        ecran.onNodeWithTag(ReperesProfil.FEUILLE_SUPPRESSION_CONFIRMER).assertIsNotEnabled()
 
         // Un mot de passe refusé par le serveur : sa phrase, la feuille reste.
-        val motDePasse = ecran.onNodeWithTag("suppression.motDePasse")
+        val motDePasse = ecran.onNodeWithTag(ReperesProfil.FEUILLE_SUPPRESSION_MOT_DE_PASSE)
         motDePasse.performTextInput("refuse")
-        ecran.toucherTag("suppression.confirmer")
+        ecran.toucherTag(ReperesProfil.FEUILLE_SUPPRESSION_CONFIRMER)
         ecran.attendreTexte("Mot de passe incorrect.")
 
         // Le bon mot de passe : la demande part, la feuille se ferme, on peut la retirer.
         motDePasse.performTextClearance()
         motDePasse.performTextInput("secret")
-        ecran.toucherTag("suppression.confirmer")
+        ecran.toucherTag(ReperesProfil.FEUILLE_SUPPRESSION_CONFIRMER)
         ecran.attendreTexte("Un accusé de réception vous est adressé.")
-        ecran.amenerTag("profil.suppression.retirer")
-        assertTrue(ecran.onAllNodes(hasTestTag("profil.suppression.demander")).fetchSemanticsNodes().isEmpty())
+        ecran.amenerTag(ReperesProfil.SUPPRESSION_RETIRER)
+        assertTrue(ecran.onAllNodes(hasTestTag(ReperesProfil.SUPPRESSION_DEMANDER)).fetchSemanticsNodes().isEmpty())
         assertTrue("le mot de passe est parti, au serveur local seul", motsDePasseRecus.size == 2)
 
         // Retirée : le compte est conservé, le geste revient.
-        ecran.toucherTag("profil.suppression.retirer")
+        ecran.toucherTag(ReperesProfil.SUPPRESSION_RETIRER)
         ecran.attendreTexte("votre compte est conservé")
-        ecran.amenerTag("profil.suppression.demander")
+        ecran.amenerTag(ReperesProfil.SUPPRESSION_DEMANDER)
     }
 
     /** #47 : un nouveau mot de passe trop court se dit avant l'envoi, à la longueur du serveur. */
     @Test
     fun unMotDePasseTropCourtSeDitAvantLEnvoi() {
-        ecran.toucherTag("profil.motDePasse")
-        ecran.onNodeWithTag("profil.motDePasse.actuel").performTextInput("ancien")
-        ecran.onNodeWithTag("profil.motDePasse.nouveau").performTextInput("court")
+        ecran.toucherTag(ReperesProfil.MOT_DE_PASSE)
+        ecran.onNodeWithTag(ReperesProfil.MOT_DE_PASSE_ACTUEL).performTextInput("ancien")
+        ecran.onNodeWithTag(ReperesProfil.MOT_DE_PASSE_NOUVEAU).performTextInput("court")
         ecran.attendreTexte("caractères au minimum")
         ecran.onNodeWithTag(ReperesProfil.MOT_DE_PASSE_MODIFIER).assertIsNotEnabled()
     }
@@ -263,11 +263,11 @@ class ProfilInterfaceTest {
      */
     @Test
     fun leNomAfficheSuitLaSaisieDeLIdentite() {
-        ecran.toucherTag("profil.modifierIdentite")
+        ecran.toucherTag(ReperesProfil.MODIFIER_IDENTITE)
         ecran.waitUntil(DELAI_MS) { ecran.onAllNodes(hasTestTag(REPERE_NOM) and hasText("Camille EXEMPLE", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         assertTrue("le nom du compte ne se redemande pas", synchronized(nomsDemandes) { nomsDemandes.isEmpty() })
-        ecran.onNodeWithTag("profil.identite.prenom").performTextClearance()
-        ecran.onNodeWithTag("profil.identite.prenom").performTextInput("Dominique")
+        ecran.onNodeWithTag(ReperesProfil.IDENTITE_PRENOM).performTextClearance()
+        ecran.onNodeWithTag(ReperesProfil.IDENTITE_PRENOM).performTextInput("Dominique")
         ecran.waitUntil(DELAI_MS) { ecran.onAllNodes(hasTestTag(REPERE_NOM) and hasText("Dominique EXEMPLE", substring = true)).fetchSemanticsNodes().isNotEmpty() }
     }
 
@@ -277,15 +277,15 @@ class ProfilInterfaceTest {
      */
     @Test
     fun lIdentiteSEnregistreOuDitLeRefusDuServeur() {
-        ecran.toucherTag("profil.modifierIdentite")
-        val prenom = ecran.onNodeWithTag("profil.identite.prenom")
+        ecran.toucherTag(ReperesProfil.MODIFIER_IDENTITE)
+        val prenom = ecran.onNodeWithTag(ReperesProfil.IDENTITE_PRENOM)
         prenom.performTextClearance()
         prenom.performTextInput("Refusé")
-        ecran.toucherTag("profil.identite.enregistrer")
+        ecran.toucherTag(ReperesProfil.IDENTITE_ENREGISTRER)
         ecran.attendreTexte("Ce prénom n'est pas accepté.")
         prenom.performTextClearance()
         prenom.performTextInput("Dominique")
-        ecran.toucherTag("profil.identite.enregistrer")
+        ecran.toucherTag(ReperesProfil.IDENTITE_ENREGISTRER)
         ecran.attendreTexte("Profil mis à jour")
         assertTrue(synchronized(saisies) { saisies.any { "Dominique" in it } })
     }
@@ -293,11 +293,11 @@ class ProfilInterfaceTest {
     /** #324 : « Modifier le mot de passe » : le refus du serveur se dit, puis le changement réussi se confirme. */
     @Test
     fun leMotDePasseSeChangeOuDitLeRefusDuServeur() {
-        ecran.toucherTag("profil.motDePasse")
-        val actuel = ecran.onNodeWithTag("profil.motDePasse.actuel")
+        ecran.toucherTag(ReperesProfil.MOT_DE_PASSE)
+        val actuel = ecran.onNodeWithTag(ReperesProfil.MOT_DE_PASSE_ACTUEL)
         actuel.performTextInput("mauvais")
-        ecran.onNodeWithTag("profil.motDePasse.nouveau").performTextInput(NOUVEAU_MOT_DE_PASSE)
-        ecran.onNodeWithTag("profil.motDePasse.confirmation").performTextInput(NOUVEAU_MOT_DE_PASSE)
+        ecran.onNodeWithTag(ReperesProfil.MOT_DE_PASSE_NOUVEAU).performTextInput(NOUVEAU_MOT_DE_PASSE)
+        ecran.onNodeWithTag(ReperesProfil.MOT_DE_PASSE_CONFIRMATION).performTextInput(NOUVEAU_MOT_DE_PASSE)
         ecran.toucherTag(ReperesProfil.MOT_DE_PASSE_MODIFIER)
         ecran.attendreTexte("Mot de passe actuel incorrect.")
         actuel.performTextClearance()
@@ -312,10 +312,10 @@ class ProfilInterfaceTest {
      */
     @Test
     fun laDemandeDeModificationPartOuDitLeRefusDuServeur() {
-        ecran.toucherTag("profil.demandeModification")
-        ecran.toucherTag("profil.demande.statut")
+        ecran.toucherTag(ReperesProfil.DEMANDE_MODIFICATION)
+        ecran.toucherTag(ReperesProfil.DEMANDE_STATUT)
         ecran.toucherTexte(Roles.statut("locataire").libelle)
-        val motif = ecran.onNodeWithTag("profil.demande.motif")
+        val motif = ecran.onNodeWithTag(ReperesProfil.DEMANDE_MOTIF)
         motif.performTextInput("refuse")
         ecran.toucherTag(ReperesProfil.DEMANDE_ENVOYER)
         ecran.attendreTexte("Une demande est déjà en attente.")
@@ -330,19 +330,19 @@ class ProfilInterfaceTest {
     @Test
     fun lExportSePrepareOuDitLeRefusDuServeur() {
         exportRefuse = true
-        ecran.toucherTag("profil.droits.exporter")
+        ecran.toucherTag(ReperesProfil.DROITS_EXPORTER)
         ecran.attendreTexte("L'export n'est pas disponible.")
         exportRefuse = false
-        ecran.toucherTag("profil.droits.exporter")
+        ecran.toucherTag(ReperesProfil.DROITS_EXPORTER)
         ecran.attendreTexte("Export prêt.")
-        ecran.amenerTag("profil.droits.partager")
+        ecran.amenerTag(ReperesProfil.DROITS_PARTAGER)
     }
 
     /** #177 : une déconnexion sans réponse du serveur se dit sur la connexion, sans empêcher d'en sortir. */
     @Test
     fun uneDeconnexionSansReponseLeDitSurLaConnexion() {
         logoutInjoignable = true
-        ecran.toucherTag("profil.deconnecter")
+        ecran.toucherTag(ReperesProfil.DECONNECTER)
         ecran.toucherTag(REPERE_CONFIRMER_SORTIE)
         ecran.waitUntil(DELAI_MS) { ecran.onAllNodes(hasTestTag(REPERE_AVIS_SORTIE)).fetchSemanticsNodes().isNotEmpty() }
         ecran.attendreTexte("Le serveur n'a pas répondu")
@@ -357,7 +357,7 @@ class ProfilInterfaceTest {
      */
     @Test
     fun lesTitresDesFeuillesSeLisentEnEntier() {
-        for ((ouvrir, titre) in listOf("profil.modifierIdentite" to "Informations personnelles", "profil.demandeModification" to "Demande de modification")) {
+        for ((ouvrir, titre) in listOf(ReperesProfil.MODIFIER_IDENTITE to "Informations personnelles", ReperesProfil.DEMANDE_MODIFICATION to "Demande de modification")) {
             ecran.toucherTag(ouvrir)
             ecran.waitForIdle()
             val enTete = hasText(titre) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
