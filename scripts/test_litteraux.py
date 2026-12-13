@@ -31,6 +31,9 @@ import re
 import sys
 import tempfile
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from juges_communs import conduire  # noqa: E402
+
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 PORTEE = ("app/src/main", "montre/src/main", "partage/src/main", "partage-android/src/main")
 CHAINE = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
@@ -117,17 +120,5 @@ def autotest() -> None:
     print("✅ test_litteraux --autotest : un texte accentué en dur est refusé, selon(…) et les commentaires passent")
 
 
-def main() -> int:
-    autotest()
-    if "--autotest" in sys.argv:
-        return 0
-    code, erreurs = juger(RACINE)
-    for e in erreurs:
-        print(("❌ " if code == 1 else "") + e, file=sys.stderr)
-    if code == 0:
-        print("✅ littéraux : aucun texte français affiché n'est écrit dans le Kotlin")
-    return code
-
-
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(conduire(autotest, juger, RACINE, "✅ littéraux : aucun texte français affiché n'est écrit dans le Kotlin"))
