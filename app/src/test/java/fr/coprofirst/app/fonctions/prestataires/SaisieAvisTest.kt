@@ -25,6 +25,25 @@ class SaisieAvisTest {
         assertNull("une case cochée justifie « Mauvais »", SaisieAvis(etat = "mauvais", faibles = setOf("retard")).refus(false))
     }
 
+    /**
+     * #521 (coprofirst#3334, point 3 : « la phrase de notation est un rendu ») : l'aperçu se lit dans
+     * la langue de l'auteur, comme la relecture de l'historique ; ce qui part reste la phrase française,
+     * celle que `decomposer` relit. Les cas de l'e2e du site (`avis-langue-lecteur.spec.ts`).
+     */
+    @Test
+    fun lApercuSuitLaLangueDeLAuteurEtLEnvoiResteFrancais() {
+        val saisie = SaisieAvis(etat = "excellent", forts = setOf("délai respecté"), libre = "Très bien.")
+        assertEquals("Strengths: on time.", saisie.apercu(anglais = true))
+        assertEquals("Points forts : délai respecté.\nTrès bien.", saisie.commentaire)
+        assertEquals("Points forts : délai respecté.", saisie.apercu(anglais = false))
+        assertEquals("rien de coché : aucun aperçu", "", SaisieAvis(libre = "Très bien.").apercu(anglais = true))
+        assertEquals(
+            "une table d'avant la règle : l'aperçu tel qu'il part",
+            "Points forts : délai respecté.",
+            saisie.apercu(anglais = true, rendu = emptyMap()),
+        )
+    }
+
     @Test
     fun lesEtatsSontCeuxDuContrat() {
         assertEquals(listOf("mauvais", "neutre", "excellent"), SaisieAvis.etats)
