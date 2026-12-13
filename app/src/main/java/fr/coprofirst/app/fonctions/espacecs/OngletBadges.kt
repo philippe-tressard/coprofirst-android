@@ -41,6 +41,7 @@ import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.ChampRecherche
+import fr.coprofirst.app.commun.EtatChargement
 import fr.coprofirst.app.commun.EtatVide
 import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.Pastille
@@ -70,6 +71,8 @@ fun OngletBadges(contexte: ContexteOnglet) {
     val chargeur = rememberChargement({ service.parc() }, contexte.actualisation)
     var recherche by rememberSaveable { mutableStateOf("") }
     var type by rememberSaveable { mutableStateOf<TypeAcces?>(null) }
+    val charge = (chargeur.etat as? EtatChargement.Pret)?.valeur
+    val filtres = remember(charge, type, recherche) { charge.orEmpty().filtrer(type, recherche) }
     // Le parc croît avec la résidence (deux accès par lot occupé) : une liste paresseuse (#539).
     ListeDOnglet(contexte, espacement = Mise.ecart) {
         chargementDOnglet(chargeur, squelette = { SqueletteParc() }) { parc ->
@@ -82,7 +85,7 @@ fun OngletBadges(contexte: ContexteOnglet) {
                     )
                 }
             } else {
-                parc(parc, recherche, { recherche = it }, type) { type = it }
+                parc(parc, filtres, recherche, { recherche = it }, type) { type = it }
             }
         }
     }
@@ -90,12 +93,12 @@ fun OngletBadges(contexte: ContexteOnglet) {
 
 private fun LazyListScope.parc(
     parc: List<AccesDuParc>,
+    filtres: List<AccesDuParc>,
     recherche: String,
     chercher: (String) -> Unit,
     type: TypeAcces?,
     choisirType: (TypeAcces?) -> Unit,
 ) {
-    val filtres = parc.filtrer(type, recherche)
     blocDOnglet("recherche") {
         ChampRecherche(recherche, chercher, stringResource(R.string.espacecs_badges_recherche), ReperesEspaceCS.BADGES_RECHERCHE)
     }

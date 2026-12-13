@@ -5,9 +5,12 @@ package fr.coprofirst.app.commun.onglets
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -43,18 +46,26 @@ fun ListeDOnglet(contexte: ContexteOnglet, espacement: Dp = 10.dp, contenu: Lazy
         verticalArrangement = Arrangement.spacedBy(espacement),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        contexte.entete?.let { entete -> item(key = "entete") { Box(Modifier.largeurDeLecture().fillMaxWidth()) { entete() } } }
+        // L'en-tête finit 12 dp au-dessus du premier bloc, comme dans le cadre ordinaire, quel que soit l'espacement.
+        contexte.entete?.let { entete ->
+            item(key = "entete") {
+                Column(Modifier.largeurDeLecture().fillMaxWidth()) {
+                    entete()
+                    Spacer(Modifier.height((ECART_SOUS_ENTETE - espacement).coerceAtLeast(0.dp)))
+                }
+            }
+        }
         contenu()
     }
 }
 
 /** Un bloc de la liste (filtres, état vide, renvoi au site), dans la largeur de lecture et les marges du cadre. */
 fun LazyListScope.blocDOnglet(cle: String, contenu: @Composable () -> Unit) =
-    item(key = cle) { DansLesMarges(contenu) }
+    item(key = cle) { DansLesMarges(Modifier.animateItem(), contenu) }
 
 /** Les lignes de la liste, une par élément, chacune à sa clé. */
 fun <T> LazyListScope.lignesDOnglet(liste: List<T>, cle: (T) -> Any, ligne: @Composable (T) -> Unit) =
-    items(liste, key = cle) { element -> DansLesMarges { ligne(element) } }
+    items(liste, key = cle) { element -> DansLesMarges(Modifier.animateItem()) { ligne(element) } }
 
 /** Un chargement en éléments de liste : le squelette estompé, l'erreur et « Réessayer », puis le contenu. */
 fun <T> LazyListScope.chargementDOnglet(chargeur: Chargeur<T>, squelette: @Composable () -> Unit, contenu: LazyListScope.(T) -> Unit) {
@@ -65,7 +76,10 @@ fun <T> LazyListScope.chargementDOnglet(chargeur: Chargeur<T>, squelette: @Compo
     }
 }
 
+/** Un filtre change les lignes : elles glissent et s'estompent, comme le `animateContentSize` d'une colonne. */
 @Composable
-private fun DansLesMarges(contenu: @Composable () -> Unit) {
-    Box(Modifier.largeurDeLecture().fillMaxWidth().padding(horizontal = Mise.marge)) { contenu() }
+private fun DansLesMarges(modifier: Modifier, contenu: @Composable () -> Unit) {
+    Box(modifier.largeurDeLecture().fillMaxWidth().padding(horizontal = Mise.marge)) { contenu() }
 }
+
+private val ECART_SOUS_ENTETE = 12.dp

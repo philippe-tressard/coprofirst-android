@@ -9,8 +9,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -106,10 +104,9 @@ private fun Contenu(
                 val entete = @Composable {
                     Column {
                         BarreOnglets(onglets.barre, actif.id, marges = PaddingValues(horizontal = Mise.marge), choisir = choisir)
+                        // 16 dp sous le descriptif, 12 sous la barre seule : `ListeDOnglet` pose les 12 communs.
                         if (descriptif != null) {
-                            Descriptif(descriptif, Modifier.padding(horizontal = Mise.marge).padding(top = 12.dp, bottom = 6.dp))
-                        } else {
-                            Spacer(Modifier.height(2.dp))
+                            Descriptif(descriptif, Modifier.padding(horizontal = Mise.marge).padding(top = 12.dp, bottom = 4.dp))
                         }
                     }
                 }
