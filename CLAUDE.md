@@ -41,7 +41,7 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-andro
   recopiée à l'octet par `bash scripts/importer-contrat.sh` ; la CI rejoue
   `--verifier`. Rien de généré n'est versionné. Les chemins s'entendent sous `/api`. Une valeur
   d'énumération qu'une installation plus récente ajoute se lit `UNKNOWN_DEFAULT_OPEN_API`, jamais une
-  réponse qui tombe (#424, `EnumerationsInconnuesTest`) : un `when` sur une énumération générée la traite, et une valeur inconnue se dit par `ReplisServis`, jamais par son code (#430, `scripts/test_replis_servis.py`) ; un libellé servi (dans la langue de la requête : `Accept-Language` de `ClientHttp`) s'affiche tel quel et ne se compare à aucun texte — une décision se prend sur le code servi (#500, `scripts/test_libelles_servis.py`).
+  réponse qui tombe (#424, `EnumerationsInconnuesTest`) : un `when` sur une énumération générée la traite, et une valeur inconnue se dit par `ReplisServis`, jamais par son code (#430, `scripts/test_replis_servis.py`) ; un texte servi — libellé, référentiel, badge du fil, phrase d'un refus — (dans la langue de la requête : `Accept-Language` de `ClientHttp`) s'affiche tel quel et ne se compare à aucun texte — une décision se prend sur le code servi (#500, #512, `scripts/test_libelles_servis.py`).
   **Au-dessus du plancher** (#282, comme l'iOS) : `AU_DESSUS`, `GREFFES` et `CHAMPS` de
   `contrat/plancher.env` greffent au client des chemins nommés et des champs facultatifs (#412) d'une release plus récente
   (recopiée dans contrat/au-dessus/, qui n'existe que tant que `AU_DESSUS` est posé), appelés derrière une porte (`VersionContrat`, `Installation.sert`) — une nouveauté que le contrat ne date pas (un fichier du site,

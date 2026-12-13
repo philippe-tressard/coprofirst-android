@@ -284,8 +284,8 @@ class ServiceAffairesApiTest {
     /**
      * #500 (coprofirst#3389, v3.150.0) : l'état d'une affaire arrive dans la langue de la requête.
      * L'app l'affiche TEL QUE SERVI — liste, fiche, Suite, issue d'une correction — même quand les
-     * référentiels, servis à part, parlent encore français (coprofirst#3392) : le libellé servi
-     * passe devant eux, aucune table de l'app ne le remplace.
+     * référentiels, servis à part, parlent encore français (v3.150.0 et v3.150.1, avant coprofirst#3392) :
+     * le libellé servi passe devant eux, aucune table de l'app ne le remplace.
      */
     @Test
     fun lEtatServiEnAnglaisSAfficheTelQuel() = runTest {
@@ -308,10 +308,40 @@ class ServiceAffairesApiTest {
         assertEquals("Open" to "Fault", affaire.statutLibelle to affaire.categorieLibelle)
         val fiche = service.affaire(4)
         assertEquals("Open", fiche.etat?.libelle)
-        // L'ancien état se lit encore aux référentiels, que le serveur sert en français (coprofirst#3392).
+        // L'ancien état se lit aux référentiels, qu'un serveur antérieur à v3.150.2 sert en français.
         assertEquals("Ouvert →\u00A0Resolved", fiche.suites.single().changementDEtat(fiche.referentiels))
         val issue = service.corrigerSuite(4, 11, CorrectionSuite(suivi = CorrectionSuite.Suivi("etat", "en_cours")))
         assertEquals("Resolved", fiche.referentiels.libelle("résolu", issue?.etatProposeLibelle))
+    }
+
+    /**
+     * #512 (coprofirst#3392, v3.150.2) : les référentiels arrivent eux aussi dans la langue de la requête.
+     * Colonnes du Kanban (libellé et forme courte), états, catégories et leur description, options
+     * « Suivi » et ancien état d'une Suite : tout se lit tel que servi, aucune traduction de l'app.
+     */
+    @Test
+    fun lesReferentielsServisEnAnglaisSAffichentTelsQuels() = runTest {
+        val anglais = REFERENTIELS.replace("\"Panne\", \"emoji\": \"🛠️\", \"description\": \"\"", "\"Fault\", \"emoji\": \"🛠️\", \"description\": \"Something broken\"")
+            .replace("\"Ouvert\"", "\"Open\"").replace("\"Résolu\"", "\"Resolved\"")
+            .replace("\"CS (en cours)\", \"libelle_court\": \"CS\"", "\"Board (ongoing)\", \"libelle_court\": \"Board\"")
+            .replace("\"Terminé\", \"libelle_court\": \"Terminé\"", "\"Done\", \"libelle_court\": \"Done\"")
+        val suite = EVOLUTION.replace("\"nouveau_statut_libelle\": \"\"", "\"nouveau_statut_libelle\": \"Resolved\"")
+        val affaire = ticket(4, statutLibelle = "Open", categorieLibelle = "Fault")
+        routes(
+            "GET /api/tickets/referentiels" to (200 to anglais),
+            "GET /api/tickets" to (200 to "[$affaire]"),
+            "GET /api/tickets/4" to (200 to affaire),
+            "GET /api/tickets/4/evolutions" to (200 to "[$suite]"),
+            "GET /api/tickets/4/messages" to (200 to "[]"),
+            "GET /api/points-conseil/affaires/4" to (200 to "[]"),
+        )
+        val r = service.referentiels()
+        assertEquals(listOf("Board (ongoing)" to "Board", "Done" to "Done"), r.colonnes.map { it.libelle to it.libelleCourt })
+        assertEquals(listOf("Open", "Resolved"), r.statuts.map { it.libelle })
+        assertEquals("Fault" to "Something broken", r.categorie("panne")?.let { it.libelle to it.description })
+        assertEquals(listOf("Open"), OptionDeSuivi.presentes(service.affaires(), r.statuts).map { it.libelle })
+        val fiche = service.affaire(4)
+        assertEquals("Open →\u00A0Resolved", fiche.suites.single().changementDEtat(fiche.referentiels))
     }
 
     /** Un champ du corps JSON d'une requête reçue : `null` s'il est absent. */

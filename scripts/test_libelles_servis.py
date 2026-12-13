@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
-"""Un libellé s'affiche, il ne se compare jamais à un texte (#500).
+"""Un texte servi s'affiche, il ne se compare jamais à un texte (#500, #512).
 
 `python3 -I scripts/test_libelles_servis.py` (joué par verifier-depot.sh ; `--autotest` seul pour
 les cas).
@@ -11,11 +11,14 @@ Le serveur sert ses libellés dans la langue de la requête : l'état d'une affa
 avant eux (coprofirst#3301). Un écran qui décide sur le MOT (`echeance.libelle == "Passé"`,
 `statutLibelle.startsWith("J-")`) décide juste en français et faux en anglais — et faux
 aussi le jour où le site reformule. La décision se prend sur le CODE servi (`statut`,
-`echeance.etat`) ; le libellé ne sert qu'à être lu.
+`echeance.etat`) ; le libellé ne sert qu'à être lu. Depuis la v3.150.2, les référentiels des
+affaires suivent (libellé, description d'une catégorie, coprofirst#3392), comme les badges du fil
+(coprofirst#3325) et la phrase d'un refus (coprofirst#3307) : la même règle les tient (#512).
 
 Ce juge refuse, dans le Kotlin de `src/main` (téléphone, montre, code partagé), hors d'un
 commentaire, toute valeur dont le nom porte « libelle » (`statutLibelle`, `libelleStatut`,
-`echeance.libelle`…) :
+`echeance.libelle`…), « badges », « phraseServie » (un refus, `ErreurService.Refus`) ou
+« description » (`TEXTE_SERVI`) :
 
 - comparée à un texte non vide (`== "…"`, `!= "…"`, dans un sens ou dans l'autre) ;
 - passée à `startsWith`, `endsWith`, `contains`, `equals` ou `matches` avec un texte ;
@@ -36,15 +39,15 @@ import tempfile
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 PORTEE = ("app/src/main", "montre/src/main", "partage/src/main", "partage-android/src/main")
 
-#: Une valeur nommée « …libelle… » (un accès compris : `echeance.libelle`, `x?.statutLibelle`).
-LIBELLE = r"[\w.?]*[Ll]ibelle\w*"
+#: Un texte servi, par son nom (un accès compris : `echeance.libelle`, `x?.statutLibelle`, `element.badges`).
+TEXTE_SERVI = r"[\w.?]*(?:[Ll]ibelle|[Bb]adges|[Pp]hraseServie|[Dd]escription)\w*"
 #: Un texte littéral non vide.
 TEXTE = r'"(?:[^"\\\n]|\\.)+"'
 FORMES = (
-    re.compile(rf"{LIBELLE}\s*[!=]=\s*{TEXTE}"),
-    re.compile(rf"{TEXTE}\s*[!=]=\s*{LIBELLE}"),
-    re.compile(rf"{LIBELLE}\??\.(startsWith|endsWith|contains|equals|matches)\(\s*{TEXTE}"),
-    re.compile(rf"\bwhen\s*\(\s*{LIBELLE}\s*\)"),
+    re.compile(rf"{TEXTE_SERVI}\s*[!=]=\s*{TEXTE}"),
+    re.compile(rf"{TEXTE}\s*[!=]=\s*{TEXTE_SERVI}"),
+    re.compile(rf"{TEXTE_SERVI}\??\.(startsWith|endsWith|contains|equals|matches)\(\s*{TEXTE}"),
+    re.compile(rf"\bwhen\s*\(\s*{TEXTE_SERVI}\s*\)"),
     re.compile(rf'"\w*libelle\w*"\s*[)\]][\w.?()]*\s*[!=]=\s*{TEXTE}'),
 )
 COMMENTAIRE = re.compile(r"^\s*(//|\*|/\*)")
@@ -60,7 +63,7 @@ def refus(chemin: str, texte: str) -> list[str]:
             m = forme.search(code)
             if m:
                 sortie.append(
-                    f"{chemin}:{numero} : « {m.group(0)[:60]} » — un libellé ne se compare à aucun texte : "
+                    f"{chemin}:{numero} : « {m.group(0)[:60]} » — un texte servi ne se compare à aucun texte : "
                     "décider sur le code servi (#500)"
                 )
                 break
@@ -94,13 +97,21 @@ def autotest() -> None:
         "commentaire": ('// echeance.libelle == "Passé" serait faux en anglais', 0),
         "kdoc": (' * `statutLibelle.startsWith("J-")`', 0),
         "fin_de_ligne": ('val a = 1 // libelle == "Passé"', 0),
+        "badge": ('val urgent = element.badges.contains("Urgent")', 1),
+        "badge_inverse": ('if ("Nouveau" == badges.first()) x()', 1),
+        "refus": ('if (erreur.phraseServie.startsWith("Le mot de passe")) x()', 1),
+        "refus_when": ('when (refus.phraseServie) {', 1),
+        "description": ('val vide = categorie.description == "Aucune"', 1),
+        "refus_code": ('if (refus.code == "mot_de_passe_a_changer") x()', 0),
+        "badges_affiches": ('badges.forEach { Pastille(it) }', 0),
     }
     for nom, (ligne, attendu) in cas.items():
         trouve = len(refus("x.kt", ligne))
         assert trouve == attendu, f"autotest {nom} : {trouve} refus, {attendu} attendu"
     with tempfile.TemporaryDirectory() as d:
         assert juger(pathlib.Path(d))[0] == 2, "un juge qui ne lit rien ne prouve rien"
-    print("✅ test_libelles_servis --autotest : un libellé comparé à un texte est refusé, le code et le vide passent")
+    print("✅ test_libelles_servis --autotest : un texte servi (libellé, badge, refus, description) comparé à un "
+          "texte est refusé, le code et le vide passent")
 
 
 def main() -> int:
@@ -111,7 +122,7 @@ def main() -> int:
     for e in erreurs:
         print(("❌ " if code == 1 else "") + e, file=sys.stderr)
     if code == 0:
-        print("✅ libellés : aucun n'est comparé à un texte, les décisions se prennent sur le code servi")
+        print("✅ textes servis : aucun n'est comparé à un texte, les décisions se prennent sur le code servi")
     return code
 
 
