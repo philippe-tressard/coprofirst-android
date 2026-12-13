@@ -27,7 +27,7 @@ import subprocess
 import sys
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
-PARTAGES = ("ressources-communes", "tests-interface-communs")
+PARTAGES = ("ressources-communes", "tests-interface-communs", "tests-reseau-communs")
 EXTENSIONS = (".kt", ".kts", ".xml", ".json")
 DOMAINE = re.compile(r"(?<![\w.-])((?:[a-z0-9-]+\.)+(?:fr|com|org|net|io|dev|eu|be|ch|app))(?![\w-]|\.\w)",
                      re.IGNORECASE)

@@ -4,6 +4,7 @@
 package fr.coprofirst.app.entree
 
 import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
+import fr.coprofirst.app.commun.repondre
 import fr.coprofirst.app.session.CoffreEnMemoire
 import fr.coprofirst.app.session.Connexion
 import fr.coprofirst.app.session.Decouverte
@@ -25,7 +26,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -80,11 +80,6 @@ class ParcoursSessionGardeeTest {
         ) { PreuveHote.Declaree }.also { it.deverrouillage = Deverrouillage { chiffre, _ -> chiffre } }
     }
 
-    private fun repondre(code: Int, corps: String = "{}", vararg entetes: Pair<String, String>) {
-        val r = MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps)
-        entetes.forEach { (n, v) -> r.addHeader(n, v) }
-        serveur.enqueue(r.build())
-    }
 
     private fun test(corps: suspend TestScope.() -> Unit) = runTest(ordonnanceur) { corps() }
 
@@ -94,8 +89,8 @@ class ParcoursSessionGardeeTest {
         gardees.garder(hote, "r1")
         val parcours = lancer()
         assertEquals(EcranEntree.Retour, parcours.etat.value.ecran)
-        repondre(200, "{}", "Set-Cookie" to "refresh_token=r2; Path=/; HttpOnly")
-        repondre(200, """{"site_nom": "Connue"}""") // GET /config, relu à la reprise (#451)
+        serveur.repondre(200, "{}", "Set-Cookie" to "refresh_token=r2; Path=/; HttpOnly")
+        serveur.repondre(200, """{"site_nom": "Connue"}""") // GET /config, relu à la reprise (#451)
         parcours.ouvrirDOffice()
         advanceUntilIdle()
         assertEquals(EcranEntree.Espace, parcours.etat.value.ecran)
@@ -115,15 +110,15 @@ class ParcoursSessionGardeeTest {
         connues.retenir(residence)
         gardees.garder(hote, "r1")
         val parcours = lancer()
-        repondre(200, "{}", "Set-Cookie" to "refresh_token=r2; Path=/; HttpOnly")
-        repondre(200, """{"site_nom": "Connue"}""") // GET /config, relu à la reprise (#451)
+        serveur.repondre(200, "{}", "Set-Cookie" to "refresh_token=r2; Path=/; HttpOnly")
+        serveur.repondre(200, """{"site_nom": "Connue"}""") // GET /config, relu à la reprise (#451)
         parcours.ouvrirDOffice()
         advanceUntilIdle()
         val premiere = parcours.etat.value.ouverture
         assertTrue("une ouverture, sans compte lu : la résidence le lira", premiere != null && premiere.compte == null)
-        repondre(200, """{"site_nom": "Connue"}""")
-        repondre(200, "{}", "Set-Cookie" to "refresh_token=r3; Path=/; HttpOnly")
-        repondre(200, """{"site_nom": "Connue"}""") // GET /config, relu à la reprise (#451)
+        serveur.repondre(200, """{"site_nom": "Connue"}""")
+        serveur.repondre(200, "{}", "Set-Cookie" to "refresh_token=r3; Path=/; HttpOnly")
+        serveur.repondre(200, """{"site_nom": "Connue"}""") // GET /config, relu à la reprise (#451)
         parcours.changerDeResidence(residence)
         advanceUntilIdle()
         assertEquals(EcranEntree.Espace, parcours.etat.value.ecran)
@@ -142,11 +137,8 @@ class ParcoursSessionGardeeTest {
         connues.retenir(gardee)
         gardees.garder(hote, "r1")
         val parcours = lancer()
-        repondre(200, "{}", "Set-Cookie" to "refresh_token=r2; Path=/; HttpOnly")
-        repondre(
-            200,
-            """{"site_nom": "Autre nom", "version_contrat": "$VERSION_CONTRAT_PLANCHER", "version_logicielle": "3.147.0", "installation_suspendue": "1"}""",
-        )
+        serveur.repondre(200, "{}", "Set-Cookie" to "refresh_token=r2; Path=/; HttpOnly")
+        serveur.repondre(200, """{"site_nom": "Autre nom", "version_contrat": "$VERSION_CONTRAT_PLANCHER", "version_logicielle": "3.147.0", "installation_suspendue": "1"}""")
         parcours.ouvrirDOffice()
         advanceUntilIdle()
         val servie = gardee.copy(versionContrat = VERSION_CONTRAT_PLANCHER, versionLogicielle = "3.147.0", suspendue = true)
@@ -162,8 +154,8 @@ class ParcoursSessionGardeeTest {
         connues.retenir(gardee)
         gardees.garder(hote, "r1")
         val parcours = lancer()
-        repondre(200, "{}", "Set-Cookie" to "refresh_token=r2; Path=/; HttpOnly")
-        repondre(503)
+        serveur.repondre(200, "{}", "Set-Cookie" to "refresh_token=r2; Path=/; HttpOnly")
+        serveur.repondre(503)
         parcours.ouvrirDOffice()
         advanceUntilIdle()
         assertEquals(EcranEntree.Espace, parcours.etat.value.ecran)
@@ -177,7 +169,7 @@ class ParcoursSessionGardeeTest {
         connues.retenirIdentifiant("a@exemple.test", residence)
         gardees.garder(hote, "r1")
         val parcours = lancer()
-        repondre(401)
+        serveur.repondre(401)
         parcours.ouvrirSessionGardee()
         advanceUntilIdle()
         val etat = parcours.etat.value
@@ -213,7 +205,7 @@ class ParcoursSessionGardeeTest {
     fun sansSessionGardeeLaDerniereResidenceOuvreLaConnexionPreRemplie() = test {
         connues.retenir(residence)
         connues.retenirIdentifiant("a@exemple.test", residence)
-        repondre(200, """{"site_nom": "Connue"}""")
+        serveur.repondre(200, """{"site_nom": "Connue"}""")
         val parcours = lancer()
         advanceUntilIdle()
         val etat = parcours.etat.value
@@ -226,13 +218,13 @@ class ParcoursSessionGardeeTest {
     @Test
     fun gardeProposeeUneFoisApresLaConnexionPuisActivee() = test {
         connues.retenir(residence)
-        repondre(200, """{"site_nom": "Connue"}""")
+        serveur.repondre(200, """{"site_nom": "Connue"}""")
         val parcours = lancer()
         advanceUntilIdle()
         parcours.saisirEmail("a@exemple.test")
         parcours.saisirMotDePasse("secret")
-        repondre(200, "{}", "Set-Cookie" to "refresh_token=r1; Path=/; HttpOnly")
-        repondre(404) // GET /auth/me, lu sitôt connecté (#391)
+        serveur.repondre(200, "{}", "Set-Cookie" to "refresh_token=r1; Path=/; HttpOnly")
+        serveur.repondre(404) // GET /auth/me, lu sitôt connecté (#391)
         parcours.seConnecter()
         advanceUntilIdle()
         assertTrue(parcours.etat.value.proposerGarde)
@@ -244,7 +236,7 @@ class ParcoursSessionGardeeTest {
         parcours.fermerGarde()
         assertFalse(parcours.etat.value.proposerGarde)
         // Se déconnecter efface la session gardée, garde le courriel, et repropose la garde.
-        repondre(200)
+        serveur.repondre(200)
         parcours.deconnecter()
         advanceUntilIdle()
         assertFalse(gardees.contient(hote))
@@ -258,7 +250,7 @@ class ParcoursSessionGardeeTest {
         connues.retenirIdentifiant("a@exemple.test", residence)
         gardees.garder(hote, "r1")
         val parcours = lancer()
-        repondre(200) // POST /auth/logout (#177)
+        serveur.repondre(200) // POST /auth/logout (#177)
         parcours.oublierTout()
         advanceUntilIdle()
         assertEquals(EtatEntree(), parcours.etat.value)

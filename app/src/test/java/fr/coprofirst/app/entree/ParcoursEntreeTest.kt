@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.entree
 
+import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.navigation.Destination
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
@@ -381,7 +382,7 @@ class ParcoursEntreeTest : BancEntree() {
         ok()
         parcours.seConnecter()
         advanceUntilIdle()
-        serveur.enqueue(MockResponse.Builder().code(401).addHeader("Content-Type", "application/json").body("{}").build())
+        serveur.enqueue(reponseJson(401))
         parcours.deconnecter()
         advanceUntilIdle()
         assertNull(parcours.etat.value.avisSortie)

@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.residence
 
+import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
@@ -40,7 +41,7 @@ class ServiceResidenceTest {
                 val requete = request.url.encodedQuery?.let { "$route?$it" } ?: route
                 recues += "${request.method} $requete ${request.body?.utf8().orEmpty()}".trim()
                 val (code, corps) = if (route in enEchec) 500 to """{"detail": "Erreur"}""" else repondre(request.method, route, request.url.queryParameter("categorie"), request.url.queryParameter("annexes_de"))
-                return MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(corps).build()
+                return reponseJson(code, corps)
             }
         }
         start()

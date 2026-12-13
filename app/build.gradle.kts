@@ -43,6 +43,8 @@ android {
     // La langue se choisit dans l'app (Profil, #470) : le magasin livre toutes les langues, sans
     // découpage par langue de l'appareil — sinon « English » n'aurait rien à afficher.
     bundle { language { enableSplit = false } }
+    // Les réponses du serveur simulé (#532), communes aux tests JVM : les tests d'interface du téléphone les lisent aussi.
+    sourceSets.getByName("androidTest").kotlin.srcDir(rootProject.file("tests-reseau-communs"))
     namespace = "fr.coprofirst.app"
 
     // La configuration Firebase entre en ressources générées (`configFirebase`).

@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.commun.perimetres
 
+import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
@@ -45,7 +46,7 @@ class BancPerimetres : AutoCloseable {
                     )
                     else -> 404 to """{"detail": "Not Found"}"""
                 }
-                return MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(reponse).build()
+                return reponseJson(code, reponse)
             }
         }
         start()

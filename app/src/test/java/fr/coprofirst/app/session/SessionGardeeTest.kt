@@ -3,9 +3,9 @@
 
 package fr.coprofirst.app.session
 
+import fr.coprofirst.app.commun.repondre
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -28,17 +28,12 @@ class SessionGardeeTest {
     @After
     fun arreter() = serveur.close()
 
-    private fun repondre(code: Int, vararg entetes: Pair<String, String>) {
-        val r = MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body("{}")
-        entetes.forEach { (n, v) -> r.addHeader(n, v) }
-        serveur.enqueue(r.build())
-    }
 
     private suspend fun reprise(): Throwable? = runCatching { connexion.reprendre(residence, deverrouillage) }.exceptionOrNull()
 
     @Test
     fun activerGardeLeJetonDeRafraichissementEtDitSaProtection() = runTest {
-        repondre(200, "Set-Cookie" to "access_token=a; Path=/; HttpOnly", "Set-Cookie" to "refresh_token=r1; Path=/; HttpOnly")
+        serveur.repondre(200, "{}", "Set-Cookie" to "access_token=a; Path=/; HttpOnly", "Set-Cookie" to "refresh_token=r1; Path=/; HttpOnly")
         connexion.connecter(residence, "a@exemple.test", "secret")
         assertEquals(ProtectionSession.CodeAppareil, connexion.garder(residence))
         assertTrue(connexion.aUneSessionGardee(residence))
@@ -54,7 +49,7 @@ class SessionGardeeTest {
     @Test
     fun laRepriseRenouvelleAvecLeJetonGardeEtGardeLeNeuf() = runTest {
         gardees.garder(hote, "r1")
-        repondre(200, "Set-Cookie" to "refresh_token=r2; Path=/; HttpOnly")
+        serveur.repondre(200, "{}", "Set-Cookie" to "refresh_token=r2; Path=/; HttpOnly")
         assertNull(reprise())
         val requete = serveur.takeRequest()
         assertEquals("/api/auth/refresh", requete.url.encodedPath)
@@ -65,7 +60,7 @@ class SessionGardeeTest {
     @Test
     fun unJetonRefuseEfaceLaSessionGardee() = runTest {
         gardees.garder(hote, "r1")
-        repondre(401)
+        serveur.repondre(401)
         assertEquals(ReprisePerdue, reprise())
         assertFalse(connexion.aUneSessionGardee(residence))
     }
@@ -90,7 +85,7 @@ class SessionGardeeTest {
     @Test
     fun laDeconnexionEfaceLaSessionGardee() = runTest {
         gardees.garder(hote, "r1")
-        repondre(200)
+        serveur.repondre(200)
         connexion.deconnecter(residence)
         assertFalse(connexion.aUneSessionGardee(residence))
     }

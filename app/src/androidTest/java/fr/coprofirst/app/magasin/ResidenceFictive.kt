@@ -4,6 +4,7 @@
 package fr.coprofirst.app.magasin
 
 import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
+import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.fonctions.fil.FilInterfaceTest
 import fr.coprofirst.app.fonctions.monlot.FixturesMonLot
 import fr.coprofirst.app.fonctions.profil.FixturesProfil
@@ -35,7 +36,7 @@ class ResidenceFictive : Dispatcher() {
     override fun dispatch(request: RecordedRequest): MockResponse {
         val chemin = request.url.encodedPath.removePrefix("/api")
         val corps = routes[chemin] ?: return MockResponse.Builder().code(404).body("""{"detail": "Introuvable."}""").build()
-        return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json").body(corps).build()
+        return reponseJson(200, corps)
     }
 
     companion object {

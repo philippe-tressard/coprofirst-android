@@ -220,6 +220,14 @@ fun EcranProfil(service: ServiceProfil) {
 }
 ```
 
+## Serveur simulé — `tests-reseau-communs/…/commun/ReponsesSimulees.kt` (tests JVM des deux apps, tests d'interface du téléphone, #532)
+
+Une réponse du serveur simulé s'écrit une fois : `reponseJson(code, corps, en-têtes…)` (corps `""` :
+aucun, pour un 204), `serveur.repondre(code, corps, en-têtes…)` la met en file, et
+`repartiteur(requete) { méthode, chemin, corps -> code to corps }` sert un menu par route — celui
+d'une résidence simulée (`ResidenceSimulee::repondre`), commun au test JVM et au test d'interface.
+`scripts/test_reponses_simulees.py` refuse une réponse JSON ou une aide `repondre` écrite ailleurs.
+
 ## Tests d'interface — `tests-interface-communs/…/commun/Gestes.kt` (téléphone et montre, #216)
 
 Chaque écran a ses tests d'interface (`app/src/androidTest`, serveur local, repères = les
