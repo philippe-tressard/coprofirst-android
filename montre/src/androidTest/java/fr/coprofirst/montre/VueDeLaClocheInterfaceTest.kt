@@ -51,7 +51,7 @@ class VueDeLaClocheInterfaceTest {
                 }
             }
         }
-        ecran.attendreTag("montre.residence")
+        ecran.attendreTag(ReperesMontre.RESIDENCE)
     }
 
     @Test
@@ -67,8 +67,8 @@ class VueDeLaClocheInterfaceTest {
     @Test
     fun leDetailDUneAlerteNeSeNotePas() {
         montrer()
-        ecran.toucherTag("montre.alerte.7")
-        ecran.attendreTag("montre.detail.7")
+        ecran.toucherTag(ReperesMontre.alerte(7))
+        ecran.attendreTag(ReperesMontre.detail(7))
         ecran.waitForIdle()
         assertEquals(1, vues.get())
     }

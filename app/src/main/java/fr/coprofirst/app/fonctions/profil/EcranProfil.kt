@@ -236,3 +236,13 @@ private fun SectionSecurite(modifier: () -> Unit) {
         LigneAction(stringResource(R.string.profil_modifier_mot_de_passe), "profil.motDePasse", onClick = modifier)
     }
 }
+
+/** Les repères du Profil — les identifiants d'accessibilité de l'iOS, lus par le code et les tests (#536). */
+object ReperesProfil {
+    const val DEMANDE_ENVOYER = "profil.demande.envoyer"
+    const val MOT_DE_PASSE_MODIFIER = "profil.motDePasse.modifier"
+    const val DROITS_REFUS = "profil.droits.refus"
+    const val SUPPRESSION_INCONNUE = "profil.suppression.inconnue"
+    const val THEME = "profil.theme"
+    fun theme(valeur: String) = "$THEME.$valeur"
+}

@@ -78,9 +78,12 @@ fun ConfirmationDeSortie(geste: GesteDeSortie?, sortie: GestesDeSortie, fermer: 
                     fermer()
                     if (geste is GesteDeSortie.Deconnecter) sortie.deconnecter() else sortie.oublierTout()
                 },
-                modifier = Modifier.testTag("sortie.confirmer"),
+                modifier = Modifier.testTag(REPERE_CONFIRMER_SORTIE),
             ) { Text(bouton, color = danger, fontWeight = FontWeight.SemiBold) }
         },
         dismissButton = { TextButton(onClick = fermer) { Text(stringResource(R.string.annuler)) } },
     )
 }
+
+/** Le bouton qui confirme une sortie (#536). */
+const val REPERE_CONFIRMER_SORTIE = "sortie.confirmer"

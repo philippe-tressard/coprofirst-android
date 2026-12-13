@@ -82,7 +82,7 @@ fun SectionDroits(
         }
         val enLigne = gesteEnLigne()
         Row(
-            enLigne.modifier.fillMaxWidth().heightIn(min = Mise.cible).testTag("profil.droits.refus")
+            enLigne.modifier.fillMaxWidth().heightIn(min = Mise.cible).testTag(ReperesProfil.DROITS_REFUS)
                 .toggleable(value = refus, enabled = enLigne.actif, role = Role.Switch) { valeur ->
                     modifie(compte.copy(optOutTelemetrie = valeur))
                     avec(echec = { e ->

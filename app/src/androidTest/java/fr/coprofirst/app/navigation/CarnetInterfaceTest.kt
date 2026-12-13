@@ -115,15 +115,15 @@ class CarnetInterfaceTest {
     @Test
     fun lesIntercalairesRemplacentLesBarres() {
         ouvrir()
-        ecran.attendreTag("carnet.${LibellesBarre.ID_FIL}")
-        ecran.attendreTag("carnet.profil")
-        ecran.attendreTag("carnet.a-propos")
-        ecran.onNodeWithTag("carnet.${LibellesBarre.ID_FIL}").assertIsSelected()
-        ecran.attendreDisparition(hasTestTag("barre.profil"))
+        ecran.attendreTag(ReperesNavigation.carnet(LibellesBarre.ID_FIL))
+        ecran.attendreTag(ReperesNavigation.carnet("profil"))
+        ecran.attendreTag(ReperesNavigation.carnet("a-propos"))
+        ecran.onNodeWithTag(ReperesNavigation.carnet(LibellesBarre.ID_FIL)).assertIsSelected()
+        ecran.attendreDisparition(hasTestTag(ReperesNavigation.barre("profil")))
         ecran.attendreDisparition(hasText("Plus"))
-        ecran.toucherTag("carnet.a-propos")
+        ecran.toucherTag(ReperesNavigation.carnet("a-propos"))
         ecran.attendreTexte("À propos")
-        ecran.onNodeWithTag("carnet.a-propos").assertIsSelected()
+        ecran.onNodeWithTag(ReperesNavigation.carnet("a-propos")).assertIsSelected()
         ecran.attendreDisparition(hasContentDescription("Retour"))
     }
 

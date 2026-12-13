@@ -112,7 +112,7 @@ private fun FormulaireDemande(service: ServiceProfil, batiments: List<BatimentPu
         val geste = gesteEnLigne(statut != null || batiment != null)
         BoutonPlein(
             R.string.profil_envoyer_demande,
-            geste.modifier.padding(horizontal = Mise.marge).testTag("profil.demande.envoyer"),
+            geste.modifier.padding(horizontal = Mise.marge).testTag(ReperesProfil.DEMANDE_ENVOYER),
             actif = geste.actif,
             enCours = envoi.enCours,
         ) {

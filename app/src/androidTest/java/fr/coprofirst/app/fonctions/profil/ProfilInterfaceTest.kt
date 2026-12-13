@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import fr.coprofirst.app.commun.REPERE_CONFIRMER_SORTIE
 import fr.coprofirst.app.commun.Roles
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreTag
@@ -154,7 +155,7 @@ class ProfilInterfaceTest {
      */
     @Test
     fun sansLeContratDesTVMesTVNeParaitPas() {
-        ecran.attendreTag("profil.theme")
+        ecran.attendreTag(ReperesProfil.THEME)
         assertTrue(
             "Mes TV offert sans le contrat 2.18.0",
             ecran.onAllNodes(hasTestTag(ReperesTelevisions.PROFIL), useUnmergedTree = true).fetchSemanticsNodes().isEmpty(),
@@ -164,9 +165,9 @@ class ProfilInterfaceTest {
     /** Le thème de l'appareil se choisit au Profil ; la sortie y est, et se confirme. */
     @Test
     fun leThemeSeChoisitEtLaSortieSeConfirme() {
-        ecran.toucherTag("profil.theme.sombre")
+        ecran.toucherTag(ReperesProfil.theme("sombre"))
         ecran.toucherTag("profil.deconnecter")
-        ecran.toucherTag("sortie.confirmer")
+        ecran.toucherTag(REPERE_CONFIRMER_SORTIE)
         ecran.attendreTexte("Connectez-vous à votre espace")
     }
 
@@ -206,7 +207,7 @@ class ProfilInterfaceTest {
         ecran.onNodeWithTag("profil.motDePasse.actuel").performTextInput("ancien")
         ecran.onNodeWithTag("profil.motDePasse.nouveau").performTextInput("court")
         ecran.attendreTexte("caractères au minimum")
-        ecran.onNodeWithTag("profil.motDePasse.modifier").assertIsNotEnabled()
+        ecran.onNodeWithTag(ReperesProfil.MOT_DE_PASSE_MODIFIER).assertIsNotEnabled()
     }
 
     /** #47 : la saisie d'une affaire se choisit au Profil, part sur le compte, et la pastille suit. */
@@ -297,11 +298,11 @@ class ProfilInterfaceTest {
         actuel.performTextInput("mauvais")
         ecran.onNodeWithTag("profil.motDePasse.nouveau").performTextInput(NOUVEAU_MOT_DE_PASSE)
         ecran.onNodeWithTag("profil.motDePasse.confirmation").performTextInput(NOUVEAU_MOT_DE_PASSE)
-        ecran.toucherTag("profil.motDePasse.modifier")
+        ecran.toucherTag(ReperesProfil.MOT_DE_PASSE_MODIFIER)
         ecran.attendreTexte("Mot de passe actuel incorrect.")
         actuel.performTextClearance()
         actuel.performTextInput("ancien")
-        ecran.toucherTag("profil.motDePasse.modifier")
+        ecran.toucherTag(ReperesProfil.MOT_DE_PASSE_MODIFIER)
         ecran.attendreTexte("Mot de passe modifié")
     }
 
@@ -316,11 +317,11 @@ class ProfilInterfaceTest {
         ecran.toucherTexte(Roles.statut("locataire").libelle)
         val motif = ecran.onNodeWithTag("profil.demande.motif")
         motif.performTextInput("refuse")
-        ecran.toucherTag("profil.demande.envoyer")
+        ecran.toucherTag(ReperesProfil.DEMANDE_ENVOYER)
         ecran.attendreTexte("Une demande est déjà en attente.")
         motif.performTextClearance()
         motif.performTextInput("Changement de bail")
-        ecran.toucherTag("profil.demande.envoyer")
+        ecran.toucherTag(ReperesProfil.DEMANDE_ENVOYER)
         ecran.attendreTexte("Demande envoyée au conseil syndical")
         ecran.onAllNodesWithText("Une demande est déjà en attente.").assertCountEquals(0)
     }
@@ -342,7 +343,7 @@ class ProfilInterfaceTest {
     fun uneDeconnexionSansReponseLeDitSurLaConnexion() {
         logoutInjoignable = true
         ecran.toucherTag("profil.deconnecter")
-        ecran.toucherTag("sortie.confirmer")
+        ecran.toucherTag(REPERE_CONFIRMER_SORTIE)
         ecran.waitUntil(DELAI_MS) { ecran.onAllNodes(hasTestTag(REPERE_AVIS_SORTIE)).fetchSemanticsNodes().isNotEmpty() }
         ecran.attendreTexte("Le serveur n'a pas répondu")
     }

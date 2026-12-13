@@ -23,6 +23,7 @@ import fr.coprofirst.app.commun.lignesDuTexteEntier
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.fonctions.profil.FixturesProfil
+import fr.coprofirst.app.fonctions.profil.ReperesProfil
 import fr.coprofirst.app.session.ProtectionSession
 import fr.coprofirst.app.session.SessionsGardeesEnMemoire
 import org.junit.After
@@ -86,7 +87,7 @@ class MotDePasseTemporaireInterfaceTest {
         ecran.onNodeWithTag("profil.motDePasse.nouveau").performTextInput("un-vrai-secret")
         ecran.onNodeWithTag("profil.motDePasse.confirmation").performTextInput("un-vrai-secret")
         reponses()
-        ecran.toucherTag("profil.motDePasse.modifier")
+        ecran.toucherTag(ReperesProfil.MOT_DE_PASSE_MODIFIER)
     }
 
     /** Les chemins demandés au serveur jusqu'ici (la file des requêtes se vide). */

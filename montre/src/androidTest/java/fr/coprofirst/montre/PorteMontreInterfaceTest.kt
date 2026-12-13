@@ -33,20 +33,20 @@ class PorteMontreInterfaceTest {
     fun relieeLaClocheSeLit() {
         ouvrir(reliee, EtatLecture.Lue("Les Tilleuls", adresse, cloche))
         ecran.attendreTexte("Les Tilleuls")
-        ecran.attendreTag("montre.alerte.3")
+        ecran.attendreTag(ReperesMontre.alerte(3))
     }
 
     @Test
     fun horsLigne_laDerniereLectureGardeeDatee() {
         ouvrir(reliee, EtatLecture.HorsLigne("Les Tilleuls", adresse, cloche, Instant.parse("2026-11-17T13:32:00Z")))
         ecran.attendreTag("montre.horsLigne")
-        ecran.attendreTag("montre.alerte.3")
+        ecran.attendreTag(ReperesMontre.alerte(3))
     }
 
     @Test
     fun jetonRefuse_laMontreAttendLeTelephone() {
         ouvrir(reliee, EtatLecture.NonReliee)
-        ecran.attendreTag("montre.nonReliee")
+        ecran.attendreTag(ReperesMontre.NON_RELIEE)
     }
 
     @Test
@@ -58,6 +58,6 @@ class PorteMontreInterfaceTest {
     @Test
     fun pasReliee_laMontreAttendLeTelephone() {
         ouvrir(EtatMontre.NonReliee, EtatLecture.Lue("Les Tilleuls", adresse, cloche))
-        ecran.attendreTag("montre.nonReliee")
+        ecran.attendreTag(ReperesMontre.NON_RELIEE)
     }
 }

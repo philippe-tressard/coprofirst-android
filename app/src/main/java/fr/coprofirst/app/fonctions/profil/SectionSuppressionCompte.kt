@@ -63,7 +63,7 @@ fun SectionSuppressionCompte(service: ServiceProfil) {
         when {
             erreur != null -> Note(stringResource(R.string.profil_suppression_illisible, erreur!!.phrase()))
             // Un statut inconnu de l'app (#446) : la demande se dit, sans geste à offrir.
-            demande != null && demande.inconnue -> Note(demandeEnvoyee(demande) + " ${ReplisServis.ETAT}.", Modifier.testTag("profil.suppression.inconnue"))
+            demande != null && demande.inconnue -> Note(demandeEnvoyee(demande) + " ${ReplisServis.ETAT}.", Modifier.testTag(ReperesProfil.SUPPRESSION_INCONNUE))
             demande != null -> {
                 Note(demandeEnvoyee(demande))
                 LigneAction(stringResource(R.string.profil_retirer_demande), "profil.suppression.retirer", actif = !retrait.enCours) {

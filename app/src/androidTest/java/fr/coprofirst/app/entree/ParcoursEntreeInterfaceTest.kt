@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import fr.coprofirst.app.commun.REPERE_CONFIRMER_SORTIE
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.toucher
 import fr.coprofirst.app.commun.toucherTag
@@ -96,7 +97,7 @@ class ParcoursEntreeInterfaceTest {
         ecran.ouvrirLaPageDePlus("profil")
         ecran.waitUntil(DELAI_MS) { ecran.onAllNodes(hasTestTag("profil.deconnecter")).fetchSemanticsNodes().isNotEmpty() }
         ecran.toucherTag("profil.deconnecter")
-        ecran.toucherTag("sortie.confirmer")
+        ecran.toucherTag(REPERE_CONFIRMER_SORTIE)
         ecran.attendreTexte("Connectez-vous à votre espace")
     }
 

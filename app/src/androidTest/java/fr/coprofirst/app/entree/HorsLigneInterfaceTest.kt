@@ -19,6 +19,7 @@ import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.fonctions.profil.FixturesProfil
+import fr.coprofirst.app.fonctions.profil.ReperesProfil
 import fr.coprofirst.app.fonctions.profil.ReperesSaisie
 import fr.coprofirst.app.navigation.ouvrirLaPageDePlus
 import fr.coprofirst.app.session.ChiffrementAesGcm
@@ -89,9 +90,9 @@ class HorsLigneInterfaceTest {
         ecran.amenerTag("profil.modifierIdentite").assertIsNotEnabled()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, RAISON))
         ecran.amenerTag(ReperesSaisie.option("complete")).assertIsNotEnabled()
-        ecran.amenerTag("profil.droits.refus").assertIsNotEnabled()
+        ecran.amenerTag(ReperesProfil.DROITS_REFUS).assertIsNotEnabled()
         // Ce qui ne demande rien au serveur reste offert.
-        ecran.amenerTag("profil.theme.sombre").assertIsEnabled()
+        ecran.amenerTag(ReperesProfil.theme("sombre")).assertIsEnabled()
     }
 
     private companion object {

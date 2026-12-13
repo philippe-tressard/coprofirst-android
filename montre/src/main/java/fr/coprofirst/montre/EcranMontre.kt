@@ -36,8 +36,21 @@ private fun NonReliee() {
                 stringResource(R.string.montre_non_reliee),
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.testTag("montre.nonReliee"),
+                modifier = Modifier.testTag(ReperesMontre.NON_RELIEE),
             )
         }
     }
+}
+
+/** Les repères de la montre, lus par le code et ses tests (#536). */
+object ReperesMontre {
+    const val NON_RELIEE = "montre.nonReliee"
+    const val CLOCHE = "montre.cloche"
+    const val RESIDENCE = "montre.residence"
+    const val DEJA_LUES = "montre.dejaLues"
+    const val CORPS = "montre.corps"
+    const val CONTINUER = "montre.continuer"
+    fun alerte(id: Int) = "montre.alerte.$id"
+    fun detail(id: Int) = "montre.detail.$id"
+    fun type(type: String) = "montre.type.$type"
 }

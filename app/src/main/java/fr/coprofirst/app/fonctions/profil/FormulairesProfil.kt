@@ -191,7 +191,7 @@ fun ChampsMotDePasse(service: ServiceProfil, temporaire: Boolean, reussi: suspen
     envoi.erreur?.let { MessageErreur(it, Modifier.padding(horizontal = Mise.marge)) }
     BoutonPlein(
         bouton,
-        Modifier.padding(horizontal = Mise.marge).testTag("profil.motDePasse.modifier"),
+        Modifier.padding(horizontal = Mise.marge).testTag(ReperesProfil.MOT_DE_PASSE_MODIFIER),
         actif = attente == null,
         enCours = envoi.enCours,
     ) {

@@ -43,13 +43,13 @@ import fr.coprofirst.app.commun.Section
 fun SectionApparence(apparence: Apparence) {
     val choix by apparence.choix.collectAsStateWithLifecycle()
     Section(stringResource(R.string.profil_apparence), note = stringResource(R.string.profil_apparence_note)) {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().testTag("profil.theme")) {
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().testTag(ReperesProfil.THEME)) {
             apparence.options.forEachIndexed { i, option ->
                 SegmentedButton(
                     selected = option.valeur == choix,
                     onClick = { apparence.choisir(option.valeur) },
                     shape = SegmentedButtonDefaults.itemShape(i, apparence.options.size),
-                    modifier = Modifier.heightIn(min = Mise.cible).testTag("profil.theme.${option.valeur}")
+                    modifier = Modifier.heightIn(min = Mise.cible).testTag(ReperesProfil.theme(option.valeur))
                         .semantics { stateDescription = option.description },
                 ) { Text(option.libelle, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }

@@ -73,21 +73,21 @@ class BarreLateraleInterfaceTest {
     @Test
     fun uneFenetreLargePorteToutesLesPagesEtProfilSansRetour() {
         ouvrir(LARGE)
-        ecran.attendreTag("barre.profil")
-        ecran.attendreTag("barre.a-propos")
+        ecran.attendreTag(ReperesNavigation.barre("profil"))
+        ecran.attendreTag(ReperesNavigation.barre("a-propos"))
         ecran.attendreDisparition(hasText("Plus"))
-        ecran.toucherTag("barre.profil")
-        ecran.attendreTag("barre.profil")
-        ecran.onNode(hasTestTag("barre.profil")).assertIsSelected()
+        ecran.toucherTag(ReperesNavigation.barre("profil"))
+        ecran.attendreTag(ReperesNavigation.barre("profil"))
+        ecran.onNode(hasTestTag(ReperesNavigation.barre("profil"))).assertIsSelected()
         ecran.attendreDisparition(hasContentDescription("Retour"))
     }
 
     @Test
     fun repasserEnFenetreEtroiteGardeLaPageOuverte() {
         ouvrir(LARGE)
-        ecran.toucherTag("barre.a-propos")
+        ecran.toucherTag(ReperesNavigation.barre("a-propos"))
         ecran.runOnUiThread { largeur = 400.dp }
-        ecran.attendreDisparition(hasTestTag("barre.a-propos"))
+        ecran.attendreDisparition(hasTestTag(ReperesNavigation.barre("a-propos")))
         // La même page, dans « Plus » : la barre du bas, et le retour vers la liste de « Plus ».
         ecran.attendreTexte("Plus")
         ecran.attendre(hasContentDescription("Retour"))
