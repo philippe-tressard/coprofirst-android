@@ -42,7 +42,7 @@ RACINE = pathlib.Path(__file__).resolve().parent.parent
 PORTEE = ("app/src/main", "montre/src/main", "partage/src/main", "partage-android/src/main")
 
 #: Un texte servi, par son nom (un accès compris : `echeance.libelle`, `x?.statutLibelle`, `element.badges`) ;
-#: `typeLu` et `etageLu` d'un lot (`LotDuCompte`) en sont la lecture, `nom_du_lot` est servi (#517).
+#: `typeLu` et `etageLu` d'un lot (`LotDuCompte`) en sont la lecture ; `nomDuLot`, servi mais pas encore lu, est tenu d'avance (#517).
 TEXTE_SERVI = r"[\w.?]*(?:[Ll]ibelle|[Bb]adges|[Pp]hraseServie|[Dd]escription|[Nn]omDuLot|\b[Tt]ypeLu|\b[Ee]tageLu)\w*"
 #: Un texte littéral non vide.
 TEXTE = r'"(?:[^"\\\n]|\\.)+"'
