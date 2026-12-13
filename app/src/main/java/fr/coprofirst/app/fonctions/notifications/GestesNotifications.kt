@@ -74,19 +74,19 @@ fun ActionsNotifications(
     val bascule = stringResource(if (enEdition) R.string.notifications_terminer else R.string.notifications_modifier)
     ActionsDeBarre(barre) {
         if (enEdition) {
-            IconButton(onClick = { toutChoisir(toutesChoisies) }, modifier = Modifier.testTag("notifications.toutSelectionner")) {
+            IconButton(onClick = { toutChoisir(toutesChoisies) }, modifier = Modifier.testTag(ReperesNotifications.TOUT_SELECTIONNER)) {
                 Icon(if (toutesChoisies) Icons.Filled.Deselect else Icons.Filled.SelectAll, contentDescription = choisir)
             }
         } else if (etat.nonLues > 0) {
             IconButton(
                 onClick = toutMarquerLu,
-                modifier = Modifier.testTag("notifications.toutMarquerLu").semantics { stateDescription = nonLues },
+                modifier = Modifier.testTag(ReperesNotifications.TOUT_MARQUER_LU).semantics { stateDescription = nonLues },
             ) {
                 Icon(Icons.Filled.DoneAll, contentDescription = marquer)
             }
         }
         if (etat.liste.isNotEmpty()) {
-            TextButton(onClick = basculer, modifier = Modifier.testTag("notifications.modifier")) {
+            TextButton(onClick = basculer, modifier = Modifier.testTag(ReperesNotifications.MODIFIER)) {
                 Text(bascule, fontWeight = if (enEdition) FontWeight.SemiBold else FontWeight.Normal)
             }
         }
@@ -106,7 +106,7 @@ fun GesteSurLesLues(actif: Boolean, demander: () -> Unit) {
     val libelle = stringResource(R.string.notifications_supprimer_lues)
     Row(
         modifier = Modifier
-            .testTag("notifications.supprimerLues")
+            .testTag(ReperesNotifications.SUPPRIMER_LUES)
             .heightIn(min = Mise.cible)
             .clip(forme)
             .background(couleurs.surface)
@@ -135,7 +135,7 @@ fun BarreDeSuppression(nombre: Int, demander: () -> Unit) {
     ) {
         BoutonPleinDestructif(
             TextesNotifications.supprimerSelection(nombre),
-            Modifier.testTag("notifications.supprimerSelection"),
+            Modifier.testTag(ReperesNotifications.SUPPRIMER_SELECTION),
             actif = nombre > 0,
             icone = Icons.Outlined.Delete,
             onClick = demander,
@@ -155,11 +155,24 @@ fun ConfirmationSuppression(demande: SuppressionDemandee, annuler: () -> Unit, c
             TextButton(
                 onClick = confirmer,
                 colors = ButtonDefaults.textButtonColors(contentColor = couleurs.danger),
-                modifier = Modifier.testTag("notifications.confirmerSuppression"),
+                modifier = Modifier.testTag(ReperesNotifications.CONFIRMER_SUPPRESSION),
             ) { Text(TextesNotifications.libelle(demande), fontWeight = FontWeight.SemiBold) }
         },
         dismissButton = {
             TextButton(onClick = annuler) { Text(stringResource(R.string.notifications_annuler)) }
         },
     )
+}
+
+/** Les repères de la cloche — les identifiants d'accessibilité de l'iOS, lus par le code et les tests (#536). */
+object ReperesNotifications {
+    const val ECHEC = "notifications.echec"
+    const val CONFIRMER_SUPPRESSION = "notifications.confirmerSuppression"
+    const val MODIFIER = "notifications.modifier"
+    const val SUPPRIMER_LUES = "notifications.supprimerLues"
+    const val SUPPRIMER_SELECTION = "notifications.supprimerSelection"
+    const val TOUT_MARQUER_LU = "notifications.toutMarquerLu"
+    const val TOUT_SELECTIONNER = "notifications.toutSelectionner"
+    fun ligne(id: Int) = "notification.$id"
+    fun type(id: Int) = "notification.$id.type"
 }

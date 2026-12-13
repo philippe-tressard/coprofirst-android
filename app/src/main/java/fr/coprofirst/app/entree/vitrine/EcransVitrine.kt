@@ -119,7 +119,7 @@ fun EcranEnSavoirPlus(parcours: ActionsEntree) {
                 page.titre,
                 style = Typo.titre(MaterialTheme.typography.headlineLarge),
                 color = couleurs.text,
-                modifier = Modifier.semantics { heading() }.testTag("vitrine.titre"),
+                modifier = Modifier.semantics { heading() }.testTag(ReperesVitrine.TITRE),
             )
             Text(page.chapeau, style = MaterialTheme.typography.titleMedium, color = couleurs.textMuted)
         }
@@ -137,7 +137,7 @@ fun EcranEnSavoirPlus(parcours: ActionsEntree) {
             page.rangees.forEach { rangee ->
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    modifier = Modifier.semantics(mergeDescendants = true) {}.testTag("vitrine.rangee.${rangee.id}"),
+                    modifier = Modifier.semantics(mergeDescendants = true) {}.testTag(ReperesVitrine.rangee(rangee.id)),
                 ) {
                     icones[rangee.id]?.let { Icon(it, contentDescription = null, tint = couleurs.primary, modifier = Modifier.size(30.dp)) }
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -210,7 +210,7 @@ private fun CartePersonnage(personnage: PageDemo.Personnage, grand: Boolean, ent
     Carte(
         ouvrir = entrer,
         action = stringResource(R.string.demo_entrer),
-        modifier = Modifier.testTag("demo.${personnage.code}"),
+        modifier = Modifier.testTag(ReperesVitrine.demo(personnage.code)),
     ) {
         // Aux grandes tailles de texte, le rôle passe sous son pictogramme au lieu de se couper.
         val pictogramme = @Composable {
@@ -277,4 +277,11 @@ private fun PageAuPied(retour: () -> Unit, pied: (@Composable ColumnScope.() -> 
             }
         }
     }
+}
+
+/** Les repères de la vitrine et de la démo (#536). */
+object ReperesVitrine {
+    const val TITRE = "vitrine.titre"
+    fun rangee(id: String) = "vitrine.rangee.$id"
+    fun demo(code: String) = "demo.$code"
 }

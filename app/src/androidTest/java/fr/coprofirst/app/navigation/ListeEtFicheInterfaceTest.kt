@@ -209,6 +209,6 @@ class ListeEtFicheInterfaceTest {
         val PORTRAIT = 1000.dp
 
         /** Profil, toujours dans la barre latérale (`barre.<id>`, le repère de l'iOS). */
-        const val BARRE_LATERALE = "barre.profil"
+        val BARRE_LATERALE = ReperesNavigation.barre("profil")
     }
 }

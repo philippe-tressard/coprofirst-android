@@ -83,7 +83,7 @@ internal fun BarreLaterale(pages: List<PageDeNavigation>, ouverte: String?, choi
                     icon = { Icon(PagesDePlus.icone(page), contentDescription = null) },
                     selected = page.id == ouverte,
                     onClick = { choisir(page.id) },
-                    modifier = Modifier.testTag("barre.${page.id}"),
+                    modifier = Modifier.testTag(ReperesNavigation.barre(page.id)),
                 )
             }
         }
@@ -101,4 +101,10 @@ private val LARGEUR = 260.dp
 @Composable
 internal fun FicheEnColonne(titre: String, barre: BarreDuHaut, contenu: @Composable () -> Unit) {
     PanneauDeColonne(barre.titre ?: titre, barre.sousTitre, actions = { ActionsDeclarees(barre) }) { contenu() }
+}
+
+/** Les repères des pages de la barre latérale et du carnet (#536). */
+object ReperesNavigation {
+    fun barre(id: String) = "barre.$id"
+    fun carnet(id: String) = "carnet.$id"
 }

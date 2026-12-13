@@ -40,6 +40,7 @@ import fr.coprofirst.app.fonctions.notifications.NotificationRecue
 import fr.coprofirst.app.fonctions.notifications.TypesNotification
 import fr.coprofirst.montre.R
 import fr.coprofirst.app.partage.R as RCommun
+import fr.coprofirst.montre.ReperesMontre
 import java.time.Instant
 
 /**
@@ -52,12 +53,12 @@ fun EcranCloche(residence: String, lecture: LectureCloche, ouvrir: (Int) -> Unit
     val etat = rememberTransformingLazyColumnState()
     var luesOuvertes by rememberSaveable { mutableStateOf(false) }
     ScreenScaffold(scrollState = etat) { marges ->
-        TransformingLazyColumn(state = etat, contentPadding = marges, modifier = Modifier.testTag("montre.cloche")) {
+        TransformingLazyColumn(state = etat, contentPadding = marges, modifier = Modifier.testTag(ReperesMontre.CLOCHE)) {
             // Le repère va sur l'en-tête : il fusionne ses enfants, un repère posé sur le texte s'y perd.
-            item { ListHeader(modifier = Modifier.testTag("montre.residence")) { Text(residence, textAlign = TextAlign.Center) } }
+            item { ListHeader(modifier = Modifier.testTag(ReperesMontre.RESIDENCE)) { Text(residence, textAlign = TextAlign.Center) } }
             when (lecture) {
                 LectureCloche.EnCours -> item { Chargement() }
-                LectureCloche.Injoignable -> item { Message(stringResource(R.string.montre_injoignable), "montre.injoignable") }
+                LectureCloche.Injoignable -> item { Message(stringResource(R.string.montre_injoignable), ReperesMontre.INJOIGNABLE) }
                 is LectureCloche.Lue -> cloche(lecture.cloche, luesOuvertes, { luesOuvertes = !luesOuvertes }, ouvrir)
                 is LectureCloche.HorsLigne -> {
                     item { HorsLigneDate(lecture.aJourAu) }
@@ -97,7 +98,7 @@ private fun LigneAlerte(alerte: NotificationRecue, ouvrir: (Int) -> Unit) {
         } else {
             null
         },
-        modifier = Modifier.fillMaxWidth().testTag("montre.alerte.${alerte.id}"),
+        modifier = Modifier.fillMaxWidth().testTag(ReperesMontre.alerte(alerte.id)),
     )
 }
 
@@ -114,7 +115,7 @@ private fun IconeDuType(type: String) {
         contentDescription = decrit.libelle,
         // La teinte du téléphone (#252) : textMuted de la charte (ThemeMontre : onSurfaceVariant).
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(end = 6.dp).size(18.dp).testTag("montre.type.$type"),
+        modifier = Modifier.padding(end = 6.dp).size(18.dp).testTag(ReperesMontre.type(type)),
     )
 }
 
@@ -125,7 +126,7 @@ private fun BoutonDejaLues(nombre: Int, ouvertes: Boolean, basculer: () -> Unit)
         onClick = basculer,
         label = { Text(stringResource(R.string.montre_deja_lues)) },
         secondaryLabel = { Text(nombre.toString()) },
-        modifier = Modifier.fillMaxWidth().testTag("montre.dejaLues").semantics { stateDescription = etat },
+        modifier = Modifier.fillMaxWidth().testTag(ReperesMontre.DEJA_LUES).semantics { stateDescription = etat },
     )
 }
 
@@ -133,11 +134,11 @@ private fun BoutonDejaLues(nombre: Int, ouvertes: Boolean, basculer: () -> Unit)
 @Composable
 private fun HorsLigneDate(aJourAu: Instant) = Message(
     stringResource(RCommun.string.hors_ligne_a_jour, FormatsDuSite.dateCourte(aJourAu), FormatsDuSite.heure(aJourAu)),
-    "montre.horsLigne",
+    ReperesMontre.HORS_LIGNE,
 )
 
 @Composable
-private fun Vide() = Message(stringResource(R.string.montre_aucune_alerte), "montre.aucuneAlerte")
+private fun Vide() = Message(stringResource(R.string.montre_aucune_alerte), ReperesMontre.AUCUNE_ALERTE)
 
 @Composable
 private fun Message(texte: String, repere: String) {

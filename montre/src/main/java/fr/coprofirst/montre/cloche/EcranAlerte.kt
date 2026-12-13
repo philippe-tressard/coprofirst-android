@@ -25,6 +25,7 @@ import androidx.wear.compose.material3.curvedText
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.fonctions.notifications.NotificationRecue
 import fr.coprofirst.montre.R
+import fr.coprofirst.montre.ReperesMontre
 import fr.coprofirst.montre.telephone.OuvrirSurLeTelephone
 
 /**
@@ -40,11 +41,11 @@ fun EcranAlerte(alerte: NotificationRecue, url: String?) {
     var ouverte by rememberSaveable { mutableStateOf(false) }
     val confirmation = stringResource(R.string.montre_ouvert_sur_le_telephone)
     ScreenScaffold(scrollState = etat) { marges ->
-        TransformingLazyColumn(state = etat, contentPadding = marges, modifier = Modifier.testTag("montre.detail.${alerte.id}")) {
+        TransformingLazyColumn(state = etat, contentPadding = marges, modifier = Modifier.testTag(ReperesMontre.detail(alerte.id))) {
             item { ListHeader { Text(alerte.titre, style = MaterialTheme.typography.titleMedium) } }
             item { Text(FormatsDuSite.dateHeure(alerte.creeLe), style = MaterialTheme.typography.bodySmall) }
             if (alerte.corps.isNotBlank()) {
-                item { Text(CorpsDeLAlerte.de(alerte.corps), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("montre.corps")) }
+                item { Text(CorpsDeLAlerte.de(alerte.corps), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag(ReperesMontre.CORPS)) }
             }
             if (url != null) {
                 item {
@@ -54,7 +55,7 @@ fun EcranAlerte(alerte: NotificationRecue, url: String?) {
                             ouverte = true
                         },
                         label = { Text(stringResource(R.string.montre_continuer_sur_le_telephone)) },
-                        modifier = Modifier.fillMaxWidth().testTag("montre.continuer"),
+                        modifier = Modifier.fillMaxWidth().testTag(ReperesMontre.CONTINUER),
                     )
                 }
             }

@@ -7,7 +7,7 @@
 pour les cas).
 
 Le code livré (`src/main` des modules) se lit en jetons, chaque identifiant, chaîne et nombre
-effacé : un bloc recopié puis renommé reste le même. Le VOLUME est le nombre de fenêtres de
+effacé : un bloc recopié puis renommé reste le même. Les lignes de table (`TABLE`) ne comptent pas. Le VOLUME est le nombre de fenêtres de
 `FENETRE` jetons qu'on retrouve ailleurs (un autre fichier, ou plus loin dans le même). Il ne
 dépasse pas `PLAFOND` — un clone ajouté le fait monter, et se factorise — et il le vaut : une
 factorisation le fait baisser, et le plafond descend avec elle dans le même lot (jamais une
@@ -28,7 +28,7 @@ RACINE = pathlib.Path(__file__).resolve().parent.parent
 MODULES = ("app", "montre", "partage", "partage-android")
 FENETRE = 70
 #: Le volume mesuré après #541 ; il ne fait que descendre.
-PLAFOND = 684
+PLAFOND = 654
 MONTRES = 8
 
 MOTS = frozenset(
@@ -36,6 +36,9 @@ MOTS = frozenset(
     "is in as null true false this super private internal public protected override open abstract sealed data "
     "enum companion const suspend inline lateinit by get set where typealias init constructor".split()
 )
+#: Une ligne de table — une constante ou une fonction d'une ligne qui rend un littéral (les objets de repères) :
+#: une liste de déclarations de même forme n'est pas un bloc recopié.
+TABLE = re.compile(r'^(?:(?:private |internal )?const val \w+(?:: \w+)? = .+|fun \w+\(\w+: \w+\) = "[^"]*")$')
 JETON = re.compile(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)\'|\d+(?:\.\d+)?[fFL]?|[A-Za-z_]\w*'
                    r"|==|!=|<=|>=|->|\?\.|\?:|&&|\|\||::|\.\.|[^\s\w]")
 
@@ -46,7 +49,7 @@ def jetons(texte: str) -> list[tuple[int, str]]:
     sortie = []
     for numero, ligne in enumerate(texte.splitlines(), 1):
         nette = ligne.strip()
-        if nette.startswith(("//", "import ", "package ")):
+        if nette.startswith(("//", "import ", "package ")) or TABLE.match(nette):
             continue
         for j in JETON.findall(re.sub(r"//.*$", "", nette)):
             if j[0] in "\"'":
@@ -113,6 +116,8 @@ def autotest() -> None:
         "recopie_renommee": ({"A.kt": corps.format(n="f", t="x"), "B.kt": corps.format(n="g", t="autre")}, True),
         "meme_fichier": ({"A.kt": corps.format(n="f", t="x") + corps.format(n="g", t="y")}, True),
         "different": ({"A.kt": corps.format(n="f", t="x"), "B.kt": autre}, False),
+        "table": ({"A.kt": "".join(f'    const val R{i} = "a.{i}"\n' for i in range(40)),
+                   "B.kt": "".join(f'    fun r{i}(id: Int) = "b.$id.{i}"\n' for i in range(40))}, False),
         "commentaire": ({"A.kt": corps.format(n="f", t="x"), "B.kt": "/*\n" + corps.format(n="g", t="y") + "*/\n"}, False),
     }
     for nom, (textes, clone) in cas.items():

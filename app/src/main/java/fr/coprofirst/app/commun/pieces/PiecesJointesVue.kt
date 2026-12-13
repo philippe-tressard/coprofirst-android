@@ -81,7 +81,7 @@ fun PiecesJointesVue(
             Column {
                 pieces.documents.forEachIndexed { rang, chemin ->
                     if (rang > 0) HorizontalDivider(color = couleurs.border)
-                    LigneDocument(chemin, enCours = ouverture.enCours == chemin, modifier = Modifier.testTag("pieces.document.$rang")) {
+                    LigneDocument(chemin, enCours = ouverture.enCours == chemin, modifier = Modifier.testTag(ReperesPieces.document(rang))) {
                         ouverture.piece(chemin)
                     }
                 }
@@ -142,4 +142,10 @@ fun LigneDocument(
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = couleurs.textMuted)
         }
     }
+}
+
+/** Les repères des pièces jointes, par rang (#536). */
+object ReperesPieces {
+    fun photo(rang: Int) = "pieces.photo.$rang"
+    fun document(rang: Int) = "pieces.document.$rang"
 }

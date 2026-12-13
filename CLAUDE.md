@@ -149,7 +149,7 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-andro
   `bash scripts/pipeline.sh` (la CI hors émulateur : le job « Dépôt », puis les tâches du job « Build » et la compilation
   des tests d'interface des deux apps, lint en erreurs — `scripts/verifier_ci.py` le tient égal à `ci.yml` ; `pipeline.sh <tâches>` pour une partie) —
   **au poste, aucun `./gradlew` lourd en direct** : il passe par `pipeline.sh`, sous le verrou commun ; tests d'interface (`app/src/androidTest`, serveur local en HTTPS,
-  repères = identifiants d'accessibilité de l'iOS ; tout toucher passe par `toucher`,
+  repères = identifiants d'accessibilité de l'iOS, déclarés une fois dans l'objet du menu et cités par le code et les tests — `scripts/test_reperes.py`, #536 ; tout toucher passe par `toucher`,
   `tests-interface-communs/…/commun/Gestes.kt`, commun au téléphone et à la montre (#216), qui amène l'élément à l'écran avant de toucher — un
   `performClick` direct se perd hors de l'écran, `verifier-depot.sh` le refuse, comme le retour par Espresso — `retourDuSysteme`, #364 ; règle
   `junit4.v2.createComposeRule`, effets au fil principal — la v1 est refusée) ; une réponse du serveur simulé s'écrit une fois, `tests-reseau-communs` (`reponseJson`, `repondre`, `repartiteur`, #532) en CI, job « Interface », et au poste
