@@ -42,8 +42,11 @@ RACINE = pathlib.Path(__file__).resolve().parent.parent
 PORTEE = ("app/src/main", "montre/src/main", "partage/src/main", "partage-android/src/main")
 
 #: Un texte servi, par son nom (un accès compris : `echeance.libelle`, `x?.statutLibelle`, `element.badges`) ;
-#: `typeLu` et `etageLu` d'un lot (`LotDuCompte`) en sont la lecture ; `nomDuLot`, servi mais pas encore lu, est tenu d'avance (#517).
-TEXTE_SERVI = r"[\w.?]*(?:[Ll]ibelle|[Bb]adges|[Pp]hraseServie|[Dd]escription|[Nn]omDuLot|\b[Tt]ypeLu|\b[Ee]tageLu)\w*"
+#: `typeLu` et `etageLu` d'un lot (`LotDuCompte`) en sont la lecture ; `nomDuLot`, servi mais pas encore lu, est tenu d'avance (#517) ;
+#: le bâtiment et le logement d'un compte (`batimentNom`, `libelleLogement`, `auteurBatiment`, `lotLabel`, #526) ;
+#: le titre et le détail d'une carte du fil (`.titre`, `.detail`, #528) — un titre saisi ne se compare pas davantage.
+TEXTE_SERVI = (r"[\w.?]*(?:[Ll]ibelle|[Bb]adges|[Pp]hraseServie|[Dd]escription|[Nn]omDuLot|\b[Tt]ypeLu|\b[Ee]tageLu"
+               r"|[Bb]atimentNom|[Ll]ibelleLogement|[Aa]uteurBatiment|[Ll]otLabel|\.titre\b|\.detail\b)\w*")
 #: Un texte littéral non vide.
 TEXTE = r'"(?:[^"\\\n]|\\.)+"'
 FORMES = (
@@ -112,13 +115,19 @@ def autotest() -> None:
         "nom_lot": ('if (lot.nomDuLot.contains("Logement")) x()', 1),
         "type_code": ('if (lot.type == "appartement") x()', 0),
         "type_affiche": ('Text(lot.typeLu)', 0),
+        "batiment": ('val a = compte.batimentNom?.startsWith("Bât.") == true', 1),
+        "logement": ('if (moi.libelleLogement == "Bât. A, T3, 2ème") x()', 1),
+        "titre_fil": ('val resolue = element.titre.startsWith("Résolue en")', 1),
+        "detail_fil": ('if (item.detail == "Compte rendu approuvé") x()', 1),
+        "titre_affiche": ('Text(element.titre)', 0),
+        "titre_vide": ('if (saisie.titre == "") x()', 0),
     }
     for nom, (ligne, attendu) in cas.items():
         trouve = len(refus("x.kt", ligne))
         assert trouve == attendu, f"autotest {nom} : {trouve} refus, {attendu} attendu"
     with tempfile.TemporaryDirectory() as d:
         assert juger(pathlib.Path(d))[0] == 2, "un juge qui ne lit rien ne prouve rien"
-    print("✅ test_libelles_servis --autotest : un texte servi (libellé, badge, refus, description, lot) comparé à un "
+    print("✅ test_libelles_servis --autotest : un texte servi (libellé, badge, refus, description, lot, bâtiment, carte du fil) comparé à un "
           "texte est refusé, le code et le vide passent")
 
 

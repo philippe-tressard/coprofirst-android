@@ -78,7 +78,10 @@ class ServiceMonLotTest {
         residence.mesLots = FixturesMonLot.MES_LOTS
             .replace("\"Appartement – T3\"", "\"Flat – T3\"").replace("\"2ème\"", "\"2nd floor\"")
             .replace("\"libelle_type_complet\": \"Cave\"", "\"libelle_type_complet\": \"Cellar\"").replace("\"SS 1\"", "\"Basement 1\"")
+            .replace("\"Bât. A\"", "\"Block A\"")
         val lots = service.mesLots()
+        // #526 : le bâtiment servi dans la langue de la requête, tel quel dans l'en-tête de la carte.
+        assertEquals(listOf("Block A / 15", "Block A / 417", "Bât. B / 450"), lots.map { it.intitule })
         assertEquals(listOf("Flat – T3", "Cellar", "Parking"), lots.map { it.typeLu })
         assertEquals(listOf("2nd floor", "Basement 1", "SS 2"), lots.map { it.etageLu })
         residence.moi = FixturesMonLot.moiLocataire
