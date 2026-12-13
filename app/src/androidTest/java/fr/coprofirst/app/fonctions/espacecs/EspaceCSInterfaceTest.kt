@@ -217,7 +217,7 @@ class EspaceCSInterfaceTest {
         ecran.attendreTexte("Camille EXEMPLE")
         ecran.toucherTag(ReperesEspaceCS.ANNUAIRE_CONSEIL_MODIFIER)
         ecran.attendreTag(ReperesEspaceCS.FEUILLE_ENTETE_CONSEIL)
-        ecran.onNodeWithTag("${ReperesEspaceCS.FEUILLE_ENTETE_CONSEIL}.enregistrer").toucher()
+        ecran.onNodeWithTag(repereEnregistrer(ReperesEspaceCS.FEUILLE_ENTETE_CONSEIL)).toucher()
         ecran.attendreDisparitionTag(ReperesEspaceCS.FEUILLE_ENTETE_CONSEIL)
         ecran.attendreTexte("Conseil Syndical enregistré")
         assertTrue(residence.recues.any { it.startsWith("PUT /api/admin/annuaire/cs") && it.contains("\"ag_annee\":2026") })

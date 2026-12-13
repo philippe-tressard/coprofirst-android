@@ -60,6 +60,9 @@ import java.time.Instant
  * serveur si l'enregistrement est refusé, ses champs, puis « Enregistrer » et « Annuler ».
  * Sur un succès, elle se ferme ; `complete` : faux tant que la fiche ne se nomme pas.
  */
+/** Le repère du bouton « Enregistrer » de la feuille [feuille] : le code et les tests le lisent (#540). */
+internal fun repereEnregistrer(feuille: String) = "$feuille.enregistrer"
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FeuilleAnnuaire(
@@ -81,7 +84,7 @@ internal fun FeuilleAnnuaire(
             Text(titre, style = Typo.titre(), color = LocalCouleurs.current.text)
             envoi.erreur?.let { MessageErreur(it) }
             champs()
-            BoutonsFeuille(envoi = envoi.enCours, repere = "$repere.enregistrer", annuler = fermer, actif = complete) {
+            BoutonsFeuille(envoi = envoi.enCours, repere = repereEnregistrer(repere), annuler = fermer, actif = complete) {
                 envoi.lancer {
                     envoyer()
                     etat.hide()

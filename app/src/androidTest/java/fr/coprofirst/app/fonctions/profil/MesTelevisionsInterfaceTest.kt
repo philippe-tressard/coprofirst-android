@@ -13,6 +13,7 @@ import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.toucherTag
+import fr.coprofirst.app.fonctions.espacecs.repereEnregistrer
 import fr.coprofirst.app.session.ErreurService
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -58,13 +59,13 @@ class MesTelevisionsInterfaceTest {
         ecran.attendreTag(ReperesTelevisions.FEUILLE_CODE)
         ecran.onNodeWithTag(ReperesTelevisions.FEUILLE_CODE).performTextInput("bcdf-ghj")
         ecran.onNodeWithTag(ReperesTelevisions.FEUILLE_NOM).performTextInput("Chambre")
-        ecran.onNodeWithTag(ReperesTelevisions.FEUILLE_ENREGISTRER).assertIsNotEnabled()
+        ecran.onNodeWithTag(repereEnregistrer(ReperesTelevisions.FEUILLE)).assertIsNotEnabled()
         ecran.onNodeWithTag(ReperesTelevisions.FEUILLE_CODE).performTextInput("k")
-        ecran.toucherTag(ReperesTelevisions.FEUILLE_ENREGISTRER)
+        ecran.toucherTag(repereEnregistrer(ReperesTelevisions.FEUILLE))
         ecran.attendreTexte("Code inconnu ou expiré — affichez un nouveau code sur la TV.")
 
         codeConnu = true
-        ecran.toucherTag(ReperesTelevisions.FEUILLE_ENREGISTRER)
+        ecran.toucherTag(repereEnregistrer(ReperesTelevisions.FEUILLE))
         ecran.attendreTexte("« Chambre » est appairée : la TV reçoit son accès dans quelques secondes.")
         assertEquals(listOf("BCDFGHJK" to "Chambre"), synchronized(appairees) { appairees.map { it.lettres to it.nomSaisi } })
     }

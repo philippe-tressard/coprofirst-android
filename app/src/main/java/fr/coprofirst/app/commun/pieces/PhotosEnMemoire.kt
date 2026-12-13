@@ -130,7 +130,7 @@ class CacheBorne<K : Any, V : Any>(private val plafond: Long, private val poids:
     }
 
     /** Le poids gardé. */
-    val poidsTotal: Long @Synchronized get() = total
+    internal val poidsTotal: Long @Synchronized get() = total
 
     val nombre: Int @Synchronized get() = entrees.size
 }

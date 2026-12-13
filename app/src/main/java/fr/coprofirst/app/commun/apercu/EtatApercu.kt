@@ -84,11 +84,6 @@ class EtatApercu<E : Any, S : Any>(
         enCours = null
     }
 
-    /** Attend la fin de la demande en route — pour les tests. */
-    suspend fun demandeEnCours() {
-        demande?.join()
-    }
-
     private fun recevoir(sortie: S, entree: E, numero: Int) {
         // La réponse vaut pour SA saisie, même périmée : y revenir la montrera sans redemander.
         servies[entree] = sortie
