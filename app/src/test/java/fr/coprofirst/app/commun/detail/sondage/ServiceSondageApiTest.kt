@@ -5,12 +5,15 @@ package fr.coprofirst.app.commun.detail.sondage
 
 import fr.coprofirst.app.commun.CibleSignalement
 import fr.coprofirst.app.commun.ServiceSignalementsApi
+import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
+import java.time.Instant
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -26,7 +29,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
-import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Chaque geste de la fiche d'un sondage part par SA route du contrat, par le client généré
@@ -79,6 +81,19 @@ class ServiceSondageApiTest {
         assertTrue(sondage.peutVoter)
         assertEquals(listOf(33), sondage.commentaires.map { it.id })
         assertEquals(true, sondage.commentaires.single().peutSupprimer)
+    }
+
+    /**
+     * #554 (serveur #3474) : `cloture_le` est un instant UTC. Une clôture à 23 h 30 UTC tombe le
+     * lendemain à Paris, et c'est ce jour-là que la fiche affiche, pas celui de l'heure UTC.
+     */
+    @Test
+    fun laClotureSeLitAuJourDeParis() = runTest {
+        routes["GET /api/sondages/12"] = 200 to FICHE.replace("\"cloture_le\": \"2026-11-20T18:00:00\"", "\"cloture_le\": \"2026-11-20T23:30:00Z\"")
+        routes["GET /api/auth/me"] = 200 to MOI
+        val fin = service.sondage(12).clotureLe
+        assertEquals(Instant.parse("2026-11-20T23:30:00Z"), fin)
+        assertEquals("21/11/2026", FormatsDuSite.dateCourte(fin))
     }
 
     @Test
