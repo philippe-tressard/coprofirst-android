@@ -21,9 +21,8 @@ import java.time.ZoneId
  *
  * Dans la langue de l'interface (#475), comme la vitrine qu'il illustre : l'anglais de ce que le
  * serveur sert (échéance, pastille de lecture) est celui de coprofirst v3.150.3
- * (`messages_api.json` : « D-{jours} », « Today », `lectures`), le reste un contenu inventé.
- *
- * Divergence déclarée (d'étape) : l'iOS n'a pas encore son aperçu en anglais (coprofirst-ios#592).
+ * (`messages_api.json` : « D-{jours} », « Today », `lectures`), le reste un contenu inventé. Comme
+ * l'iOS (coprofirst-ios#637).
  */
 object ApercuDuFil {
     fun elements(maintenant: Instant = Instant.now(), anglais: Boolean = LangueDeLInterface.anglais): List<ElementDuFil> {
