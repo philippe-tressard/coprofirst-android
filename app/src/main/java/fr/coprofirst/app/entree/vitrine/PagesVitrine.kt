@@ -21,8 +21,8 @@ object ContenuVitrine {
     /**
      * Où la vitrine se lit dans chaque langue de l'interface (#475) : le site publie un
      * `contenu.json` par langue, de même forme, que `scripts/importer-vitrine.sh` recopie. Le
-     * français, la langue par défaut, garde l'adresse, la copie et le cache d'avant.
-     * Divergence déclarée (d'étape) : pour l'heure, l'iOS ne lit que la vitrine française (coprofirst-ios#592).
+     * français, la langue par défaut, garde l'adresse, la copie et le cache d'avant. Comme l'iOS
+     * (coprofirst-ios#637).
      */
     val sources: Map<String, SourceVitrine> = mapOf(
         LangueDeLInterface.FRANCAIS to SourceVitrine(
@@ -90,7 +90,8 @@ data class PagesVitrine(val enSavoirPlus: PageEnSavoirPlus, val demo: PageDemo) 
 
         /**
          * Les pages d'un `contenu.json` de la `langue` demandée, ou `null` s'il est illisible, d'un
-         * format inconnu, incomplet ou d'une autre langue (une langue inconnue vaut le français).
+         * format inconnu, incomplet, d'une autre langue ou qui ne dit pas la sienne (une langue
+         * demandée inconnue vaut le français) — comme l'iOS (coprofirst-ios#637, #580).
          */
         fun lire(texte: String, langue: String): PagesVitrine? {
             val attendue = langue.takeIf { it in ContenuVitrine.sources } ?: LangueDeLInterface.FRANCAIS

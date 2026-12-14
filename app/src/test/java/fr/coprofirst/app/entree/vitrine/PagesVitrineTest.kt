@@ -48,6 +48,16 @@ class PagesVitrineTest {
         assertNull(PagesVitrine.lire(embarquee(LangueDeLInterface.ANGLAIS), LangueDeLInterface.FRANCAIS))
     }
 
+    /** Un contenu qui ne dit pas sa langue ne donne pas de pages, dans aucune langue : comme l'iOS (coprofirst-ios#637, #580). */
+    @Test
+    fun unContenuSansLangueSeRefuse() {
+        LangueDeLInterface.LANGUES.forEach { langue ->
+            val sans = JsonObject(Json.parseToJsonElement(embarquee(langue)).jsonObject - "langue").toString()
+            assertNotNull("la copie $langue se lit", PagesVitrine.lire(embarquee(langue), langue))
+            assertNull("sans langue, $langue", PagesVitrine.lire(sans, langue))
+        }
+    }
+
     /** Le français, la langue par défaut, garde l'adresse, la copie et le cache d'avant #475 ; chaque langue a les siens. */
     @Test
     fun chaqueLangueASesSourcesEtLeFrancaisGardeLesSiennes() {
