@@ -194,6 +194,23 @@ class TexteDuSiteTest {
         }
     }
 
+    /**
+     * Le jeton d'un nom protégé, que le serveur met à la place du nom (v3.152.0, coprofirst#3562, #582) :
+     * du texte, tel que servi — ni un lien, ni un renvoi, ni une balise —, à côté d'un vrai renvoi « [R2] ».
+     */
+    @Test
+    fun leJetonDUnNomMasqueSAfficheTelQuel() {
+        for (jeton in listOf("[nom masqué]", "[name withheld]")) {
+            val html = "<p>Selon $jeton, le bail est clos [R2].</p><ul><li>$jeton</li></ul>"
+            val attendu = "Selon $jeton, le bail est clos [R2]."
+            assertEquals("$attendu • $jeton", TexteDuSite.apercu(html))
+            val blocs = TexteDuSite.blocs(html)
+            assertEquals(listOf(attendu, jeton), blocs.map { it.texte.text })
+            blocs.forEach { assertEquals(jeton, emptyList<String>(), liens(it.texte)) }
+            assertEquals("$jeton seul", jeton, TexteDuSite.riche(jeton).text)
+        }
+    }
+
     @Test
     fun uneImageDevientSonTexteDeRemplacement() {
         assertEquals("Plan du parking", TexteDuSite.apercu("<p><img src=\"https://x.exemple.test/p.png\" alt=\"Plan du parking\"></p>"))
