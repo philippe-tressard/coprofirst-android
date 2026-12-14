@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.notifications.push
 
 import android.annotation.SuppressLint
+import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -17,8 +18,9 @@ import fr.coprofirst.app.partage.R as RCommun
 /**
  * L'avertissement sur le téléphone (#280) : un canal, « Alertes de la résidence », qui SONNE
  * (importance haute) — seule l'alerte d'une actualité ⚡ urgente du conseil syndical part
- * vers un téléphone (coprofirst v3.120.0, spec push §12). Le texte est celui, fixe, du
- * relais ; l'icône, le logo de CoproFirst que le système teinte (comme la complication de
+ * vers un téléphone (coprofirst v3.120.0, spec push §12). Le relais n'envoie aucun texte
+ * (coprofirst#3506) : l'app compose la bannière, sa phrase fixe (`CORPS` du serveur) dans la langue
+ * appliquée (#501) — rien de l'alerte ; l'icône, le logo de CoproFirst que le système teinte (comme la complication de
  * la montre). Le toucher ouvre l'app avec l'abonnement, et l'app la cloche de sa résidence.
  * Un avertissement par résidence : le suivant remplace le précédent (étiquette =
  * l'abonnement, comme `collapse_key`).
@@ -43,28 +45,32 @@ object AvertissementPush {
             .putExtra(NotificationsPush.CLE_ABONNEMENT, abonnement)
 
     /**
-     * Montre l'avertissement d'une notification arrivée app ouverte. `silencieux` : la
-     * résidence est à l'écran — rangé sans bruit, comme le `.list` de l'iOS. Sans
-     * autorisation, rien ne se montre (le système le refuserait).
+     * Montre l'avertissement d'une notification arrivée. `silencieux` : la résidence est à
+     * l'écran — rangé sans bruit, comme le `.list` de l'iOS. Sans autorisation, rien ne se
+     * montre (le système le refuserait).
      */
     @SuppressLint("MissingPermission") // l'autorisation se lit juste avant (areNotificationsEnabled)
-    fun montrer(contexte: Context, abonnement: String, titre: String?, texte: String?, silencieux: Boolean) {
+    fun montrer(contexte: Context, abonnement: String, silencieux: Boolean) {
         val centre = NotificationManagerCompat.from(contexte)
         if (!centre.areNotificationsEnabled()) return
         creerCanal(contexte)
+        centre.notify(abonnement, ID, composer(contexte, abonnement, silencieux))
+    }
+
+    /** La bannière : le nom de l'app et la phrase fixe, dans la langue de `contexte` (#501). */
+    fun composer(contexte: Context, abonnement: String, silencieux: Boolean): Notification {
         val toucher = PendingIntent.getActivity(
             contexte, abonnement.hashCode(), ouverture(contexte, abonnement),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val avertissement = NotificationCompat.Builder(contexte, CANAL)
+        return NotificationCompat.Builder(contexte, CANAL)
             .setSmallIcon(RCommun.drawable.logo)
-            .setContentTitle(titre ?: contexte.getString(R.string.nom_app))
-            .setContentText(texte ?: contexte.getString(R.string.push_texte))
+            .setContentTitle(contexte.getString(R.string.nom_app))
+            .setContentText(contexte.getString(R.string.push_texte))
             .setContentIntent(toucher)
             .setAutoCancel(true)
             .setSilent(silencieux)
             .build()
-        centre.notify(abonnement, ID, avertissement)
     }
 
     private const val ID = 1

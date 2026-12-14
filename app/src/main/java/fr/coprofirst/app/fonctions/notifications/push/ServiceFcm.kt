@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.notifications.push
 
+import android.app.ActivityManager
 import android.content.Context
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
@@ -11,11 +12,11 @@ import fr.coprofirst.app.navigation.CompteurNonLues
 import kotlinx.coroutines.launch
 
 /**
- * Ce que Firebase Messaging remet à l'app (#280). La charge ne porte que le texte fixe du
- * relais et l'abonnement opaque (`data.a`, spec push §5 et §11) : rien de la résidence, rien
- * de l'alerte. App fermée ou en arrière-plan, Android montre lui-même l'avertissement (canal
- * `AvertissementPush.CANAL`) et le toucher ouvre l'app avec l'abonnement
- * (`ActiviteAccueil`) ; app ouverte, `onMessageReceived` décide (`NotificationsPush.arrivee`).
+ * Ce que Firebase Messaging remet à l'app (#280). Un message de DONNÉES (coprofirst#3506, #501) :
+ * l'abonnement opaque seul (`data.a`, spec push §5 et §11) — ni texte, ni rien de la résidence
+ * ou de l'alerte. `onMessageReceived` le reçoit au premier plan comme en arrière-plan ou app
+ * fermée, décide (`NotificationsPush.arrivee`) et compose la bannière dans la langue appliquée
+ * (`AvertissementPush`) ; le toucher ouvre l'app avec l'abonnement (`ActiviteAccueil`).
  * Rien ne se journalise.
  */
 class ServiceFcm : FirebaseMessagingService() {
@@ -38,13 +39,16 @@ class ServiceFcm : FirebaseMessagingService() {
         val push = NotificationsPush.de(this)
         if (!push.relaisActif) return
         val abonnement = message.data[NotificationsPush.CLE_ABONNEMENT] ?: return
-        val arrivee = push.arrivee(abonnement)
+        val arrivee = push.arrivee(abonnement, auPremierPlan())
         if (arrivee is ArriveePush.ResidenceOuverte) CompteurNonLues.partage.demanderRelecture(arrivee.residence)
         if (arrivee != ArriveePush.Ignoree) {
-            AvertissementPush.montrer(
-                this, abonnement, message.notification?.title, message.notification?.body,
-                silencieux = arrivee is ArriveePush.ResidenceOuverte,
-            )
+            AvertissementPush.montrer(this, abonnement, silencieux = arrivee is ArriveePush.ResidenceOuverte)
         }
+    }
+
+    /** L'app est-elle à l'écran ? Hors de l'écran, un avis sonne toujours (#501). */
+    private fun auPremierPlan(): Boolean {
+        val processus = ActivityManager.RunningAppProcessInfo().also(ActivityManager::getMyMemoryState)
+        return processus.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
     }
 }

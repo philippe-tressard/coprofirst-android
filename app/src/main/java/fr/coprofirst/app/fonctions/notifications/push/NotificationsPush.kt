@@ -20,15 +20,15 @@ import kotlinx.coroutines.flow.update
 import java.time.Duration
 import java.time.Instant
 
-/** Ce que l'app fait d'une notification arrivée app ouverte. */
+/** Ce que l'app fait d'une notification arrivée (`ServiceFcm`), au premier plan ou non. */
 sealed interface ArriveePush {
     /** L'abonnement n'est plus de cet appareil : rien. */
     data object Ignoree : ArriveePush
 
-    /** La résidence à l'écran : sa cloche se relit, l'avis se range sans bruit. */
+    /** La résidence à l'écran, app au premier plan : sa cloche se relit, l'avis se range sans bruit. */
     data class ResidenceOuverte(val residence: String) : ArriveePush
 
-    /** Une autre résidence de l'appareil : l'avertissement sonne. */
+    /** Une autre résidence de l'appareil, ou l'app hors de l'écran : l'avertissement sonne. */
     data object Avertir : ArriveePush
 }
 
@@ -45,7 +45,7 @@ data class EtatPush(val autorisation: AutorisationPush = AutorisationPush.INCONN
  * - il se RETIRE à la déconnexion (DELETE /appareils/{abonnement}), avant elle ;
  * - une notification touchée mène à la cloche de SA résidence, retrouvée par son seul
  *   abonnement (`residenceDe`) : le détail se lit par l'API, jamais dans la charge ;
- * - arrivée app ouverte, sur la résidence à l'écran : la cloche se relit, sans bruit
+ * - arrivée app au premier plan, sur la résidence à l'écran : la cloche se relit, sans bruit
  *   (`arrivee`) ; pour une autre, l'avertissement sonne (`AvertissementPush`).
  *
  * Seule une résidence qui dit servir le plancher reçoit le jeton (`Installation.sertLePlancher`) :
@@ -168,13 +168,16 @@ class NotificationsPush(
     fun residenceDe(abonnement: String?): String? = abonnement?.let(abonnements::residence)
 
     /**
-     * Une notification arrivée app ouverte (`ServiceFcm`) : ce que l'app en fait, comme
-     * `presentation` de l'iOS — la résidence à l'écran se relit sans bruit, une autre sonne,
-     * un abonnement inconnu (résidence quittée) ne montre rien.
+     * Une notification arrivée (`ServiceFcm`) : ce que l'app en fait, comme `presentation` de
+     * l'iOS — app au premier plan, la résidence à l'écran se relit sans bruit, une autre sonne ;
+     * hors de l'écran, tout avis sonne (#501 : le relais n'envoie qu'un message de données,
+     * reçu par l'app même en arrière-plan, coprofirst#3506) ; un abonnement inconnu (résidence
+     * quittée) ne montre rien.
      */
-    fun arrivee(abonnement: String?): ArriveePush {
+    fun arrivee(abonnement: String?, auPremierPlan: Boolean): ArriveePush {
         val residence = residenceDe(abonnement) ?: return ArriveePush.Ignoree
-        return if (ouverte?.installation?.url == residence) ArriveePush.ResidenceOuverte(residence) else ArriveePush.Avertir
+        val aLEcran = auPremierPlan && ouverte?.installation?.url == residence
+        return if (aLEcran) ArriveePush.ResidenceOuverte(residence) else ArriveePush.Avertir
     }
 
     companion object {

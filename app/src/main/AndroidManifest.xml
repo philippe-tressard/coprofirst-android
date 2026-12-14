@@ -74,9 +74,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
              Firebase ne s'initialise JAMAIS au lancement : son fournisseur d'initialisation
              est retiré, l'initialisation automatique de Messaging éteinte — le jeton ne se
              demande qu'après « Activer », relais allumé (`RelaisPush`, `ConfigFirebase`).
-             App en arrière-plan, Android montre l'avertissement sur le canal « alertes »
-             (`AvertissementPush`), avec le logo ; le toucher ouvre `ActiviteAccueil` avec le
-             seul abonnement. -->
+             Le relais n'envoie qu'un message de données (coprofirst#3506, #501) : l'app compose
+             elle-même l'avertissement sur le canal « alertes » (`AvertissementPush`), en
+             arrière-plan aussi ; le canal et l'icône par défaut ne servent qu'à un bloc
+             `notification` qu'un relais enverrait encore. Le toucher ouvre `ActiviteAccueil`
+             avec le seul abonnement. -->
         <provider
             android:name="com.google.firebase.provider.FirebaseInitProvider"
             android:authorities="${applicationId}.firebaseinitprovider"
