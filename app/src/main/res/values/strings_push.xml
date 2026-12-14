@@ -12,6 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="push_plus_tard">Plus tard</string>
     <string name="push_canal">Alertes de la résidence</string>
     <string name="push_canal_description">Les alertes urgentes publiées par le conseil syndical ou l\'administration. Le message ne dit rien de son contenu : vous le lisez dans l\'app.</string>
-    <!-- Si le relais n'a pas donné son texte (il le donne toujours) : rien de l'alerte. -->
-    <string name="push_texte">Une alerte vous attend dans la cloche de votre résidence.</string>
+    <!-- La bannière que l'app compose (#501) : le relais n'envoie aucun texte (coprofirst#3506).
+         La phrase fixe du serveur (`CORPS`), la `loc-key` de l'iOS : rien de l'alerte. -->
+    <string name="push_texte">Vous avez une nouvelle notification.</string>
 </resources>
