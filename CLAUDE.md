@@ -26,7 +26,8 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-andro
   (`catalogueAnglais` des tables, sauf `DIVERGENCES` déclarées ; la notion minoritaire d'un mot, à sa clé à
   contexte — `Titre|rubrique`, déclarée dans `CONTEXTES`, jamais affichée, #508 : `scripts/test_traductions_site.py`,
   #489) ; aucun texte
-  affiché n'est écrit dans le Kotlin (`scripts/test_litteraux.py`) ; un libellé GÉNÉRÉ d'une table se lit
+  affiché n'est écrit dans le Kotlin (`scripts/test_litteraux.py`), et une phrase ne se recolle pas de deux ressources
+  (`scripts/test_phrases_entieres.py`, #565, comme le site) ; un libellé GÉNÉRÉ d'une table se lit
   dans la langue de l'interface, `selon(fr, en)` d'une table calculée à la lecture, l'anglais lu au
   `catalogueAnglais` du site au build — une clé absente l'arrête (`libelles` de `scripts/generer_tables.py`, #474). La langue appliquée est le
   choix du compte (Profil › Langue), sinon celle de l'appareil (`LangueAppliquee`, comme l'iOS) ;

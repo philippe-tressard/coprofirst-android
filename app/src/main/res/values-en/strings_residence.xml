@@ -60,11 +60,10 @@ La traduction anglaise de values/strings_residence.xml (#470) : mêmes noms, mê
     <string name="carnet_perimetre">Scope</string>
     <string name="carnet_tous">The whole residence</string>
     <string name="carnet_bilan_sur_le_site">The financial year\'s report, reserved for the co-owners\' council, is available on the site.</string>
-    <plurals name="carnet_visites_attendues">
-        <item quantity="one">%1$d expected visit</item>
-        <item quantity="other">%1$d expected visits</item>
+    <plurals name="carnet_visites_echeance_depassee">
+        <item quantity="one">%1$d expected visit past their due date:</item>
+        <item quantity="other">%1$d expected visits past their due date:</item>
     </plurals>
-    <string name="carnet_echeance_depassee">past their due date:</string>
     <string name="carnet_a_venir">Upcoming</string>
     <string name="carnet_voir_affaire">View the case</string>
     <string name="carnet_ouvrir_sur_le_site">Open on the site</string>

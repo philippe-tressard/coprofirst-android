@@ -150,8 +150,7 @@ private fun EncartAlerte(entrees: List<EntreeCarnet>) {
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
-            "⚠️ " + pluralStringResource(R.plurals.carnet_visites_attendues, entrees.size, entrees.size) + " " +
-                stringResource(R.string.carnet_echeance_depassee),
+            "⚠️ " + pluralStringResource(R.plurals.carnet_visites_echeance_depassee, entrees.size, entrees.size),
             fontWeight = FontWeight.SemiBold, color = couleurs.warningTexte,
         )
         entrees.forEach { entree ->
