@@ -135,10 +135,25 @@ class NotificationsPushTest {
         val deTilleuls = p.abonnements.existant(tilleuls.installation.url)!!
         p.residenceOuverte(glycines)
         val deGlycines = p.abonnements.existant(glycines.installation.url)!!
-        assertEquals(ArriveePush.ResidenceOuverte(glycines.installation.url), p.arrivee(deGlycines))
-        assertEquals(ArriveePush.Avertir, p.arrivee(deTilleuls))
-        assertEquals(ArriveePush.Ignoree, p.arrivee("inconnu-de-cet-appareil"))
-        assertEquals(ArriveePush.Ignoree, p.arrivee(null))
+        assertEquals(ArriveePush.ResidenceOuverte(glycines.installation.url), p.arrivee(deGlycines, auPremierPlan = true))
+        assertEquals(ArriveePush.Avertir, p.arrivee(deTilleuls, auPremierPlan = true))
+        assertEquals(ArriveePush.Ignoree, p.arrivee("inconnu-de-cet-appareil", auPremierPlan = true))
+        assertEquals(ArriveePush.Ignoree, p.arrivee(null, auPremierPlan = true))
+    }
+
+    /**
+     * App en arrière-plan, la résidence restée ouverte SONNE (#501) : le relais n'envoie plus qu'un
+     * message de données (coprofirst#3506), que l'app reçoit même hors de l'écran — comme l'iOS, seul
+     * le premier plan range l'avis sans bruit. Un abonnement inconnu ne montre toujours rien.
+     */
+    @Test
+    fun enArrierePlanLaResidenceOuverteSonne() = runTest {
+        val p = push()
+        p.jetonRecu(JetonPush("abc"))
+        p.residenceOuverte(glycines)
+        val deGlycines = p.abonnements.existant(glycines.installation.url)!!
+        assertEquals(ArriveePush.Avertir, p.arrivee(deGlycines, auPremierPlan = false))
+        assertEquals(ArriveePush.Ignoree, p.arrivee("inconnu-de-cet-appareil", auPremierPlan = false))
     }
 
     @Test
