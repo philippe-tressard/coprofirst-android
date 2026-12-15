@@ -129,6 +129,15 @@ object ReglesPrestataires {
             .map { (code, liste) -> code to liste.sortedWith(parEcheance) }
     }
 
+    /**
+     * Les documents d'un contrat sont-ils à lire ? Le nombre servi (contrat 3.9.0, #577) suffit à la
+     * capsule : ils ne se lisent qu'au dépliage. Sans lui, à l'apparition de la carte, comme avant.
+     */
+    fun documentsALire(contrat: Contrat, deplie: Boolean): Boolean = contrat.nbDocuments == null || deplie
+
+    /** Le « 📄 N » de la carte : les documents lus, plus frais ; sinon le nombre servi ; `null` : rien à dire. */
+    fun compteDocuments(contrat: Contrat, documents: List<DocumentContrat>?): Int? = documents?.size ?: contrat.nbDocuments
+
     /** Le compte des contrats sans échéance (le résumé en tête de l'onglet). */
     fun sansEcheance(contrats: List<Contrat>): Int = contrats.count { it.prochaineVisite == null }
 

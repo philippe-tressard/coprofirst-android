@@ -122,7 +122,10 @@ private fun CarteContrat(
     basculer: () -> Unit,
 ) {
     var documents by remember(contrat.id) { mutableStateOf<List<DocumentContrat>?>(null) }
-    LaunchedEffect(contrat.id) {
+    // Le nombre servi suffit à la capsule (#577) : la liste ne se lit qu'au dépliage ; sans lui, à l'apparition.
+    val aLire = documents == null && ReglesPrestataires.documentsALire(contrat, deplie)
+    LaunchedEffect(contrat.id, aLire) {
+        if (!aLire) return@LaunchedEffect
         documents = try {
             service.documents(contrat.id)
         } catch (_: ErreurService) {
@@ -149,12 +152,14 @@ private fun CarteContrat(
                     PastilleTeinte(stringResource(R.string.prestataires_sans_echeance), "badge-gray", compacte = true)
                 }
                 frequence?.let { PastilleTeinte(it, "badge-gray", compacte = true) }
-                documents?.takeIf { it.isNotEmpty() }?.let { PastilleTeinte("📄 ${FormatsDuSite.nombre(it.size)}", "badge-gray", compacte = true) }
+                ReglesPrestataires.compteDocuments(contrat, documents)?.takeIf { it > 0 }?.let {
+                    PastilleTeinte("📄 ${FormatsDuSite.nombre(it)}", "badge-gray", compacte = true)
+                }
             }
             // Noter le prestataire du contrat (`CarteContrat.svelte`) : le conseil syndical, et
             // seulement s'il y a un intervenant à noter.
             if (gestes.conseil && prestataire != null) BoutonNoter(prestataire, contrat.id, service, gestes)
-            Depliage(deplie) { DetailContrat(contrat, frequence, documents.orEmpty(), ouverture) }
+            Depliage(deplie) { DetailContrat(contrat, frequence, documents, ouverture) }
         }
     }
 }
@@ -187,7 +192,7 @@ private fun pastillesRemplacement(r: RemplacementContrat): List<String> {
 private fun lie(contrat: ContratLie): String = stringResource(R.string.prestataires_lie, contrat.libelle, contrat.prestataireNom)
 
 @Composable
-private fun DetailContrat(contrat: Contrat, frequence: String?, documents: List<DocumentContrat>, ouverture: Ouverture) {
+private fun DetailContrat(contrat: Contrat, frequence: String?, documents: List<DocumentContrat>?, ouverture: Ouverture) {
     HorizontalDivider(color = LocalCouleurs.current.border)
     Libelle(stringResource(R.string.prestataires_le_contrat), Modifier.semantics { heading() })
     LigneFiche(stringResource(R.string.prestataires_debut), "📅 ${FormatsDuSite.dateCourte(contrat.dateDebut)}")
@@ -205,11 +210,13 @@ private fun DetailContrat(contrat: Contrat, frequence: String?, documents: List<
         Libelle(stringResource(R.string.prestataires_description), Modifier.padding(top = 4.dp).semantics { heading() })
         TexteRiche(it, style = MaterialTheme.typography.bodyMedium)
     }
-    Libelle(stringResource(R.string.prestataires_documents, FormatsDuSite.nombre(documents.size)), Modifier.padding(top = 4.dp).semantics { heading() })
-    if (documents.isEmpty()) {
+    // Le nombre servi titre la liste pendant qu'elle se lit (#577) ; « aucun » seulement quand il n'y en a pas.
+    val nombre = ReglesPrestataires.compteDocuments(contrat, documents) ?: 0
+    Libelle(stringResource(R.string.prestataires_documents, FormatsDuSite.nombre(nombre)), Modifier.padding(top = 4.dp).semantics { heading() })
+    if (nombre == 0 && documents.isNullOrEmpty()) {
         Text(stringResource(R.string.prestataires_aucun_document), style = MaterialTheme.typography.bodyMedium, color = LocalCouleurs.current.textMuted)
     }
-    documents.forEach { d ->
+    documents.orEmpty().forEach { d ->
         val cle = Ouverture.cleDocument(d.id)
         LigneDocument(d.fichierNom, ouverture.enCours == cle, Modifier.documentChoisi(cle), taille = d.taille) { ouverture.document(d.id, d.fichierNom) }
     }

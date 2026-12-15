@@ -77,4 +77,19 @@ class ReglesPrestatairesTest {
         assertNull(ReglesPrestataires.numeroAppel("à demander"))
         assertNull(ReglesPrestataires.numeroAppel(null))
     }
+
+    /** #577 : le compte servi (contrat 3.9.0) épargne une lecture par contrat ; sans lui, la lecture d'avant. */
+    @Test
+    fun lesDocumentsSeLisentAuDepliageQuandLeCompteEstServi() {
+        val servi = Contrat(1, 1, "Ascenseurs", "ascenseur", "2024-01-01", nbDocuments = 2)
+        assertFalse("compte servi : rien à lire avant le dépliage", ReglesPrestataires.documentsALire(servi, deplie = false))
+        assertTrue(ReglesPrestataires.documentsALire(servi, deplie = true))
+        assertEquals("la capsule dit le compte servi", 2, ReglesPrestataires.compteDocuments(servi, documents = null))
+        val lus = listOf(DocumentContrat(41, "Contrat", "c.pdf", null))
+        assertEquals("dépliée, la liste lue fait foi", 1, ReglesPrestataires.compteDocuments(servi, lus))
+        val ancien = servi.copy(nbDocuments = null)
+        assertTrue("un serveur sous 3.9.0 : la lecture à l'apparition", ReglesPrestataires.documentsALire(ancien, deplie = false))
+        assertEquals(1, ReglesPrestataires.compteDocuments(ancien, lus))
+        assertNull("rien de lu, rien à compter", ReglesPrestataires.compteDocuments(ancien, documents = null))
+    }
 }
