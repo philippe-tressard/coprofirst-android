@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "3.5.0"
+  "version": "3.8.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -214,7 +214,7 @@
      "auth"
     ],
     "summary": "Verifier Acces",
-    "description": "Réservé au `forward_auth` de Caddy : 204 si CE fichier se lit, 401 ou 404 sinon.\n\nCaddy interroge cet endpoint avant de servir un fichier de `/uploads/*`, qui\nétait jusqu'ici public. Il ne renvoie **aucun contenu** : seul le code compte,\net un corps vide évite d'exposer quoi que ce soit sur le porteur du cookie.\n\n🔴 Il juge le FICHIER, plus seulement la session (#2154, 23/10/2026) : Caddy\ntransmet l'adresse demandée (`X-Forwarded-Uri`), et `exiger_fichier_lisible`\napplique le droit de lire l'objet qui le cite. Une session valide lisait\njusque-là la pièce jointe d'une affaire qu'elle ne voyait pas. Sans adresse\n(un appel direct), la réponse est 404 : il n'y a rien à autoriser.\n\nIl s'appuie volontairement sur la dépendance d'authentification commune\n(`lecteur_du_compte` : la session, ou le jeton d'une TV, #3182 — Caddy transmet\nl'en-tête `Authorization` de la requête d'origine), et non sur une vérification\nallégée maison. Une seconde façon de valider\nune session serait une seconde sémantique à maintenir — et à faire diverger. Le\ncoût dominant est le trajet HTTP interne, pas la lecture en base qu'elle effectue :\nl'économiser ne rapporterait presque rien et laisserait un compte désactivé\nconserver l'accès jusqu'à l'expiration de son jeton (120 min).\n\n🔴 Sur une installation COMMUNE, toujours 404 (claude-config#604) : Caddy n'y sert\npas les fichiers, il les relaie à l'API (`installation_commune/fichiers`), qui lit\nla racine de la copropriété que l'hôte désigne. Une configuration de Caddy qui\nservirait encore sa racine unique ne sert donc rien — le sens fermé.",
+    "description": "Réservé au `forward_auth` de Caddy : 204 si CE fichier se lit, 401 ou 404 sinon.\n\nCaddy interroge cet endpoint avant de servir un fichier de `/uploads/*`, qui\nétait jusqu'ici public. Il ne renvoie **aucun contenu** : seul le code compte,\net un corps vide évite d'exposer quoi que ce soit sur le porteur du cookie.\n\n🔴 Il juge le FICHIER, plus seulement la session (#2154, 23/10/2026) : Caddy\ntransmet l'adresse demandée (`X-Forwarded-Uri`), et `exiger_fichier_lisible`\napplique le droit de lire l'objet qui le cite. Une session valide lisait\njusque-là la pièce jointe d'une affaire qu'elle ne voyait pas. Sans adresse\n(un appel direct), la réponse est 404 : il n'y a rien à autoriser.\n\nIl s'appuie volontairement sur la dépendance d'authentification commune\n(`lecteur_du_compte` : la session, ou le jeton d'une TV, #3182 — Caddy transmet\nl'en-tête `Authorization` de la requête d'origine), et non sur une vérification\nallégée maison. Une seconde façon de valider\nune session serait une seconde sémantique à maintenir — et à faire diverger, et\nlaisserait un compte désactivé conserver l'accès jusqu'à l'expiration de son jeton\n(120 min). Juger le fichier coûte trois requêtes — le compte, les citations de\ntoutes les tables en une, la ligne qui cite —, quel que soit le nombre de tables\nqui joignent des fichiers (#3429, 🔒 `test_requetes_fichier_servi.py`).\n\n🔴 Sur une installation COMMUNE, toujours 404 (claude-config#604) : Caddy n'y sert\npas les fichiers, il les relaie à l'API (`installation_commune/fichiers`), qui lit\nla racine de la copropriété que l'hôte désigne. Une configuration de Caddy qui\nservirait encore sa racine unique ne sert donc rien — le sens fermé.",
     "operationId": "get_auth_verifier_acces",
     "security": [
      {
@@ -892,7 +892,7 @@
      "lots"
     ],
     "summary": "Mes Charges",
-    "description": "Le tableau de mes charges selon le règlement, rangé et additionné (#2507).\n\nIl ne lit que MES lots (`rattachements_actifs`), et seulement ceux dont le lien\nmontre les tantièmes (`lit_les_tantiemes`) : un locataire reçoit un tableau vide.\nAucun `lot_id` n'est reçu — il n'y a pas d'autre lot à demander.",
+    "description": "Le tableau de mes charges selon le règlement, rangé et additionné (#2507).\n\nIl ne lit que MES lots (`rattachements_du_compte`), et seulement ceux dont le lien\nmontre les tantièmes (`lit_les_tantiemes`) : un locataire reçoit un tableau vide.\nAucun `lot_id` n'est reçu — il n'y a pas d'autre lot à demander.",
     "operationId": "get_lots_mes_charges",
     "parameters": [
      {
@@ -1956,7 +1956,7 @@
      "lots"
     ],
     "summary": "Lire Le Reglement",
-    "description": "L'assistant lit le règlement versé et remplit l'atelier, en tâche de fond (#2218).\n\nRend aussitôt l'état « lecture en cours » : l'écran le relit jusqu'à l'issue.\nLe fichier en attente est remplacé ; rien ne touche au patrimoine avant « Appliquer ».",
+    "description": "L'assistant lit le règlement versé et remplit l'atelier, en tâche de fond (#2218).\n\nLe règlement et les décisions d'AG sont réservés à l'administration\n(`utils/visibility/documents.CATEGORIES_ADMIN_SEUL`), et le conseil lance pourtant\ncette lecture : c'est voulu. Ce qu'elle extrait — lots, nature, tantièmes, page\nsource — est lisible par le conseil ; le texte ne lui est jamais servi, et la réponse\nne porte aucun nom de personne. Décision de Philippe du 14/12/2026 ; 🔒\n`tests/test_etat_descriptif_sans_nom.py`.\n\nRend aussitôt l'état « lecture en cours » : l'écran le relit jusqu'à l'issue.\nLe fichier en attente est remplacé ; rien ne touche au patrimoine avant « Appliquer ».",
     "operationId": "post_lots_admin_etat_descriptif_lire_reglement",
     "parameters": [
      {
@@ -2555,7 +2555,7 @@
      "tickets"
     ],
     "summary": "Referentiels",
-    "description": "Catégories (grille, carnet, réserve, permises à ce compte), états, colonnes, natures.",
+    "description": "Catégories (grille, carnet, réserve, permises à ce compte), états, colonnes, natures,\ndans la langue de la requête.",
     "operationId": "get_tickets_referentiels",
     "parameters": [
      {
@@ -4069,7 +4069,7 @@
      "tickets"
     ],
     "summary": "Produire Synthese",
-    "description": "« Produire la synthèse » — une affaire du carnet close qui n'en a pas.",
+    "description": "« Produire la synthèse » — une affaire du carnet close qui n'en a pas.\n\nLa base hors de la boucle (#3481) : seule la rédaction s'y attend.",
     "operationId": "post_tickets_ticket_id_synthese_produire",
     "parameters": [
      {
@@ -13076,7 +13076,9 @@
       "description": "Successful Response",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/SyntheseProposee"
+        }
        }
       }
      },
@@ -14857,6 +14859,7 @@
      "sondages"
     ],
     "summary": "Get Sondage",
+    "description": "Le détail d'un sondage. La TV d'un compte (portée « tv ») le lit aussi, sans le vote\ndu compte (`mon_vote` nul), ni commentaires, ni réponses libres (#3390) : la retenue\nest déclarée dans `auth/jetons_appareil.PORTEES`.",
     "operationId": "get_sondages_sondage_id",
     "security": [
      {
@@ -23321,66 +23324,6 @@
     }
    }
   },
-  "/perimetres/libelle": {
-   "post": {
-    "tags": [
-     "perimetres"
-    ],
-    "summary": "Nommer Une Selection",
-    "description": "Comment se nomme cette sélection (#2633) — l'aperçu d'une saisie : le\nformulaire ne compose plus le lieu, il le demande (arbitrage du 11/11/2026).",
-    "operationId": "post_perimetres_libelle",
-    "parameters": [
-     {
-      "name": "access_token",
-      "in": "cookie",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "title": "Access Token"
-      }
-     }
-    ],
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/LibellePerimetreEntree"
-       }
-      }
-     }
-    },
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/LibellePerimetre"
-        }
-       }
-      }
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
   "/perimetres/{perimetre_id}": {
    "patch": {
     "tags": [
@@ -23702,6 +23645,66 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/PerimetreRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/perimetres/libelle": {
+   "post": {
+    "tags": [
+     "perimetres"
+    ],
+    "summary": "Nommer Une Selection",
+    "description": "Comment se nomme cette sélection — le lieu et son badge, dans la langue du lecteur.",
+    "operationId": "post_perimetres_libelle",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LibellePerimetreEntree"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LibellePerimetre"
         }
        }
       }
@@ -24281,6 +24284,66 @@
     }
    }
   },
+  "/reglement/noms-proteges": {
+   "put": {
+    "tags": [
+     "reglement"
+    ],
+    "summary": "Modifier Noms Proteges",
+    "description": "Les noms qu'une citation ne montre qu'à l'administration — elle les déclare avec\nles fichiers qu'elle joint. Rend l'état de l'onglet relu.",
+    "operationId": "put_reglement_noms_proteges",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NomsProtegesUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EtatReglement"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/reglement/questions": {
    "get": {
     "tags": [
@@ -24399,7 +24462,7 @@
      "reglement"
     ],
     "summary": "Publier Dans La Faq",
-    "description": "Publie dans la FAQ la réponse RELUE — le texte envoyé est celui que le\nconseil a corrigé, jamais la réponse brute de l'assistant. Une entrée de FAQ\nne porte aucun auteur ; c'est au conseil de retirer de la question ce qui\ndésignerait qui l'a posée.",
+    "description": "Publie dans la FAQ la réponse RELUE — le texte envoyé est celui que le\nconseil a corrigé, jamais la réponse brute de l'assistant. Une entrée de FAQ\nne porte aucun auteur ; c'est au conseil de retirer de la question ce qui\ndésignerait qui l'a posée. La FAQ se lit par tous, au-delà de l'auteur : la\nquestion et la réponse y entrent comme les lit qui ne franchit pas la réserve, leurs\nnoms protégés masqués (`question_reglement/redige`).",
     "operationId": "post_reglement_questions_question_id_faq",
     "parameters": [
      {
@@ -25209,6 +25272,7 @@
      "points-conseil"
     ],
     "summary": "Annuaire et lieux (CS/Admin)",
+    "description": "Libellés dans la langue de la requête (#3392, #3404) ; les clés ne se traduisent pas.",
     "operationId": "get_points_conseil_participants",
     "parameters": [
      {
@@ -25701,7 +25765,7 @@
      "points-conseil"
     ],
     "summary": "Terminer le point (CS/Admin)",
-    "description": "Le CR passe à valider, et part aux présents joignables (#2042).",
+    "description": "Le CR passe à valider, et part aux présents joignables (#2042).\n\nLa base hors de la boucle (#3481) : seuls les envois s'y attendent.",
     "operationId": "post_points_conseil_point_id_terminer",
     "parameters": [
      {
@@ -26755,7 +26819,7 @@
      "perimetre_libelle": {
       "type": "string",
       "title": "Perimetre Libelle",
-      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.",
+      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.\n\n⚠️ En français pour tout lecteur (#3528) : ce champ ne voit pas la requête, et les\nhuit schémas qui le mêlent ne portent pas encore `schemas_libelles_langue` — leurs\nroutes rendent souvent l'objet de la base, que FastAPI convertit sans langue.\nSeul le repli d'un nœud supprimé en dépend : le libellé de l'arbre reste tel\nqu'écrit dans toutes les langues.",
       "readOnly": true
      }
     },
@@ -26955,7 +27019,7 @@
      "perimetre_libelle": {
       "type": "string",
       "title": "Perimetre Libelle",
-      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.",
+      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.\n\n⚠️ En français pour tout lecteur (#3528) : ce champ ne voit pas la requête, et les\nhuit schémas qui le mêlent ne portent pas encore `schemas_libelles_langue` — leurs\nroutes rendent souvent l'objet de la base, que FastAPI convertit sans langue.\nSeul le repli d'un nœud supprimé en dépend : le libellé de l'arbre reste tel\nqu'écrit dans toutes les langues.",
       "readOnly": true
      }
     },
@@ -27606,7 +27670,7 @@
      "perimetre_libelle": {
       "type": "string",
       "title": "Perimetre Libelle",
-      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.",
+      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.\n\n⚠️ En français pour tout lecteur (#3528) : ce champ ne voit pas la requête, et les\nhuit schémas qui le mêlent ne portent pas encore `schemas_libelles_langue` — leurs\nroutes rendent souvent l'objet de la base, que FastAPI convertit sans langue.\nSeul le repli d'un nœud supprimé en dépend : le libellé de l'arbre reste tel\nqu'écrit dans toutes les langues.",
       "readOnly": true
      }
     },
@@ -28190,7 +28254,7 @@
      "perimetre_libelle": {
       "type": "string",
       "title": "Perimetre Libelle",
-      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.",
+      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.\n\n⚠️ En français pour tout lecteur (#3528) : ce champ ne voit pas la requête, et les\nhuit schémas qui le mêlent ne portent pas encore `schemas_libelles_langue` — leurs\nroutes rendent souvent l'objet de la base, que FastAPI convertit sans langue.\nSeul le repli d'un nœud supprimé en dépend : le libellé de l'arbre reste tel\nqu'écrit dans toutes les langues.",
       "readOnly": true
      }
     },
@@ -28424,7 +28488,7 @@
      "perimetre_libelle": {
       "type": "string",
       "title": "Perimetre Libelle",
-      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.",
+      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.\n\n⚠️ En français pour tout lecteur (#3528) : ce champ ne voit pas la requête, et les\nhuit schémas qui le mêlent ne portent pas encore `schemas_libelles_langue` — leurs\nroutes rendent souvent l'objet de la base, que FastAPI convertit sans langue.\nSeul le repli d'un nœud supprimé en dépend : le libellé de l'arbre reste tel\nqu'écrit dans toutes les langues.",
       "readOnly": true
      }
     },
@@ -35840,7 +35904,7 @@
      "perimetre_libelle": {
       "type": "string",
       "title": "Perimetre Libelle",
-      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.",
+      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.\n\n⚠️ En français pour tout lecteur (#3528) : ce champ ne voit pas la requête, et les\nhuit schémas qui le mêlent ne portent pas encore `schemas_libelles_langue` — leurs\nroutes rendent souvent l'objet de la base, que FastAPI convertit sans langue.\nSeul le repli d'un nœud supprimé en dépend : le libellé de l'arbre reste tel\nqu'écrit dans toutes les langues.",
       "readOnly": true
      }
     },
@@ -36908,6 +36972,20 @@
        }
       ],
       "title": "Provenance"
+     },
+     "noms_proteges": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Noms Proteges"
      }
     },
     "type": "object",
@@ -36938,6 +37016,33 @@
      "pvs"
     ],
     "title": "EtatTranscriptions"
+   },
+   "EtiquetteFil": {
+    "properties": {
+     "texte": {
+      "type": "string",
+      "title": "Texte"
+     },
+     "teinte": {
+      "type": "string",
+      "enum": [
+       "badge-green",
+       "badge-red",
+       "badge-orange",
+       "badge-gray",
+       "badge-purple",
+       "badge-blue"
+      ],
+      "title": "Teinte"
+     }
+    },
+    "type": "object",
+    "required": [
+     "texte",
+     "teinte"
+    ],
+    "title": "EtiquetteFil",
+    "description": "Un badge servi : son texte dans la langue du lecteur, sa teinte."
    },
    "EtiquettesCompte": {
     "properties": {
@@ -37651,6 +37756,14 @@
       },
       "type": "array",
       "title": "Badges",
+      "default": []
+     },
+     "etiquettes": {
+      "items": {
+       "$ref": "#/components/schemas/EtiquetteFil"
+      },
+      "type": "array",
+      "title": "Etiquettes",
       "default": []
      },
      "icon": {
@@ -38396,7 +38509,7 @@
      "perimetre_libelle": {
       "type": "string",
       "title": "Perimetre Libelle",
-      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.",
+      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.\n\n⚠️ En français pour tout lecteur (#3528) : ce champ ne voit pas la requête, et les\nhuit schémas qui le mêlent ne portent pas encore `schemas_libelles_langue` — leurs\nroutes rendent souvent l'objet de la base, que FastAPI convertit sans langue.\nSeul le repli d'un nœud supprimé en dépend : le libellé de l'arbre reste tel\nqu'écrit dans toutes les langues.",
       "readOnly": true
      }
     },
@@ -41031,6 +41144,24 @@
     "type": "object",
     "title": "NomSaisi",
     "description": "Ce que la saisie dit de la personne."
+   },
+   "NomsProtegesUpdate": {
+    "properties": {
+     "noms": {
+      "items": {
+       "type": "string",
+       "maxLength": 120
+      },
+      "type": "array",
+      "maxItems": 100,
+      "title": "Noms"
+     }
+    },
+    "type": "object",
+    "required": [
+     "noms"
+    ],
+    "title": "NomsProtegesUpdate"
    },
    "NotationCreate": {
     "properties": {
@@ -46826,7 +46957,7 @@
      "perimetre_libelle": {
       "type": "string",
       "title": "Perimetre Libelle",
-      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.",
+      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.\n\n⚠️ En français pour tout lecteur (#3528) : ce champ ne voit pas la requête, et les\nhuit schémas qui le mêlent ne portent pas encore `schemas_libelles_langue` — leurs\nroutes rendent souvent l'objet de la base, que FastAPI convertit sans langue.\nSeul le repli d'un nœud supprimé en dépend : le libellé de l'arbre reste tel\nqu'écrit dans toutes les langues.",
       "readOnly": true
      }
     },
@@ -47540,6 +47671,25 @@
     "type": "object",
     "title": "SyntheseModification",
     "description": "« Modifier » : les trois textes, tout facultatif (PATCH partiel)."
+   },
+   "SyntheseProposee": {
+    "properties": {
+     "synthese": {
+      "type": "string",
+      "title": "Synthese"
+     },
+     "s_appuie_sur_reserve": {
+      "type": "boolean",
+      "title": "S Appuie Sur Reserve",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "synthese"
+    ],
+    "title": "SyntheseProposee",
+    "description": "La synthèse ✨ d'un contrat, PROPOSÉE : rien n'est enregistré."
    },
    "SyntheseRelance": {
     "properties": {
