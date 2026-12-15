@@ -54,8 +54,15 @@ JUMEAUX: tuple[Fonctions | Lignes, ...] = (
             "la permission des magasins d'Android (GPL §7), la sienne côté iOS",
     }),
     # Longueur, BOM et fins de ligne de chaque fichier suivi.
+    # Divergence déclarée, d'étape : l'avertissement des 470 lignes n'est pas encore dans le
+    # verifier-depot.sh de l'iOS, qui l'ajoute au lot de coprofirst-ios#611 — à retirer quand il
+    # y est : la concordance refuse alors cette déclaration, qui ne sert plus.
     Lignes("scripts/verifier-depot.sh", "scripts/verifier-depot.sh",
-           'if ! [[ "$f" =~ $DISPENSES_LONGUEUR ]]', 'done <<< "$FICHIERS"'),
+           'if ! [[ "$f" =~ $DISPENSES_LONGUEUR ]]', 'done <<< "$FICHIERS"', {
+               '[ "$n" -gt 500 ] || [ "$n" -lt 470 ] || echo "⚠️  $f : $n lignes — à découper avant 500 (#535), '
+               'par la structure"':
+                   "l'avertissement des 470 lignes, pas encore côté iOS (coprofirst-ios#611)",
+           }),
     # Les modes : un script a son bit d'exécution, rien d'autre ne l'a.
     Lignes("scripts/verifier-depot.sh", "scripts/verifier-depot.sh", "# `git ls-files --stage`",
            "done < <(git ls-files --stage)", {
