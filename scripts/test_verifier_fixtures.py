@@ -3,8 +3,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
 """Tests du juge des réponses simulées : `python3 -I scripts/test_verifier_fixtures.py`."""
 
+import json
 import pathlib
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -73,6 +75,20 @@ class JugeDesFixtures(unittest.TestCase):
         texte = ('    /** → `Lot`. */\n    const val A = """{"id": 1, "type": "cave"}"""\n'
                  '    /** → `[Lot]`. */\n    const val B = """[$A, ${A}]"""\n')
         self.assertEqual(v.verifier({"F.kt": texte}, SCHEMAS), [])
+
+    def test_un_champ_greffe_se_juge_au_contrat_d_au_dessus(self):
+        """#577 : un champ de `CHAMPS` est servi au-dessus du plancher ; il se juge à son schéma d'en haut."""
+        haut = {"components": {"schemas": {"Lot": {"properties": {"nb": {"anyOf": [{"type": "integer"}, {"type": "null"}]}}}}}}
+        with tempfile.TemporaryDirectory() as d:
+            chemin = pathlib.Path(d, "openapi.json")
+            chemin.write_text(json.dumps(haut), encoding="utf-8")
+            greffes = v.greffer(SCHEMAS, {"CHAMPS": "Lot.nb"}, chemin)
+        corps = '{"id": 1, "type": "cave", "nb": 2}'
+        self.assertTrue(v.verifier(fichier("→ `Lot`", corps), SCHEMAS), "au plancher seul, le champ est inconnu")
+        self.assertEqual(v.verifier(fichier("→ `Lot`", corps), greffes), [])
+        self.assertTrue(v.verifier(fichier("→ `Lot`", '{"id": 1, "type": "cave", "nb": "2"}'), greffes), "son type se juge")
+        self.assertNotIn("nb", SCHEMAS["Lot"]["properties"], "le plancher n'est pas réécrit")
+        self.assertIs(v.greffer(SCHEMAS, {"CHAMPS": ""}, pathlib.Path("absent")), SCHEMAS)
 
     def test_le_depot_est_conforme(self):
         self.assertEqual(v.main(["x"]), 0)

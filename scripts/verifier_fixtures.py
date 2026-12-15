@@ -22,6 +22,9 @@ Un horodatage s'y sert avec son fuseau, comme le serveur (« Z », #552) : nu, i
 réponse jugée, et partout ailleurs dans les doublures (`compte(…, "2026-11-06T08:00:00")`, `jour("…")`),
 que le juge des réponses ne lit pas.
 
+Un champ greffé au-dessus du plancher (`CHAMPS` de `contrat/plancher.env`, #412) est un champ
+que le serveur sert : il se juge au schéma de `contrat/au-dessus/openapi.json` (#577).
+
 Une réponse peut citer une autre réponse du MÊME fichier (`$DEMANDE`) : elle se juge
 remplacée. Tout autre modèle Kotlin (`${f(x)}`, une variable) ne se juge pas : la réponse
 s'écrit en entier. Hors du juge, nommément : les réponses construites par une fonction
@@ -36,6 +39,9 @@ import json
 import pathlib
 import re
 import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from concordance import lire_env  # noqa: E402 — la seule lecture de plancher.env
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 REPONSE = re.compile(r'(/\*\*(?:(?!\*/).)*\*/)?\s*(?:(?:private|internal)\s+)?(?:const\s+)?val\s+(\w+)(?:\s*:\s*String)?\s*=\s*"""(.*?)"""',
@@ -138,6 +144,18 @@ def hors_des_reponses(texte: str) -> str:
     return REPONSE.sub(lambda m: "\n" * m.group(0).count("\n"), texte)
 
 
+def greffer(schemas: dict, env: dict[str, str], au_dessus: pathlib.Path) -> dict:
+    """Les schémas du plancher, plus les champs de `CHAMPS` lus au contrat d'au-dessus."""
+    champs = env.get("CHAMPS", "").split()
+    if not champs:
+        return schemas
+    hauts = json.loads(au_dessus.read_text(encoding="utf-8"))["components"]["schemas"]
+    greffes = json.loads(json.dumps(schemas))
+    for nom, champ in (c.split(".", 1) for c in champs):
+        greffes[nom].setdefault("properties", {})[champ] = hauts[nom]["properties"][champ]
+    return greffes
+
+
 def fixtures() -> dict[str, str]:
     return {str(f.relative_to(RACINE)): f.read_text(encoding="utf-8")
             for f in sorted((RACINE / "app/src/debug").rglob("*.kt"))}
@@ -147,6 +165,8 @@ def main(argv: list[str]) -> int:
     contrat = pathlib.Path(argv[1]) if len(argv) > 1 else RACINE / "contrat/openapi.json"
     try:
         schemas = json.loads(contrat.read_text(encoding="utf-8"))["components"]["schemas"]
+        if len(argv) == 1:
+            schemas = greffer(schemas, lire_env(RACINE / "contrat/plancher.env"), RACINE / "contrat/au-dessus/openapi.json")
         lues = fixtures()
     except (OSError, ValueError, KeyError) as e:
         print(f"❓ INCONNU : fixtures ou contrat illisibles — {e}", file=sys.stderr)

@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.Apparence
 import fr.coprofirst.app.commun.ChaineGardee
@@ -34,6 +35,7 @@ import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.PagesParDefaut
 import fr.coprofirst.app.session.SessionOuverte
+import fr.coprofirst.app.session.VersionContrat
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -42,6 +44,7 @@ import mockwebserver3.MockResponse
 import mockwebserver3.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -82,8 +85,11 @@ class EcranPrestatairesInterfaceTest {
     private val conseil = DroitsOnglet.depuis(listOf("conseil_syndical"), null, "copropriétaire_résident", estModerateur = true, accesMenu = AccesSimules.CONSEIL)
 
     @Before
-    fun ouvrir() {
-        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
+    fun ouvrir() = monter()
+
+    /** La session et le menu, face à une résidence qui sert `contrat` (le plancher, par défaut). */
+    private fun monter(contrat: String = VERSION_CONTRAT_PLANCHER) {
+        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat))
         val contexte = ContexteDeMenu(
             page = PagesParDefaut.toutes.first { it.id == "prestataires" },
             session = session,
@@ -143,6 +149,23 @@ class EcranPrestatairesInterfaceTest {
         // « 47 047 » : l'espace insécable de `FormatsDuSite.nombre`.
         ecran.attendreTexteOuDescription("Index 47")
         ecran.attendreTexteOuDescription("🔧 Eaux de la Ville")
+    }
+
+    /**
+     * #577 : au contrat 3.9.0, la capsule « 📄 N » dit `nb_documents` servi, et les documents d'un
+     * contrat ne se lisent qu'à son dépliage — plus une requête par carte à l'ouverture de l'onglet.
+     */
+    @Test
+    fun auContratQuiLeSertLesDocumentsSeLisentAuDepliage() {
+        monter(VersionContrat.DOCUMENTS_COMPTES.toString())
+        afficher()
+        ecran.toucherTag("onglet.contrats")
+        ecran.attendreTexteOuDescription("📄 1")
+        val lectures = { synchronized(simules) { simules.recues.filter { it.startsWith("GET /api/documents?") } } }
+        assertFalse("aucune lecture par contrat à l'ouverture : ${lectures()}", lectures().isNotEmpty())
+        ecran.toucherTag(ReperesPrestataires.contrat(1))
+        ecran.attendreTexteOuDescription("contrat-ascenseurs")
+        assertEquals(listOf("GET /api/documents?contrat_id=1"), lectures())
     }
 
     /** Le récapitulatif servi : l'exercice le plus récent ouvert, un badge qui déplie l'avis. */

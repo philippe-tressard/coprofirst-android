@@ -47,7 +47,8 @@ object FixturesPrestataires {
     /**
      * GET /prestataires/contrats → `[ContratRead]` : le contrat des extincteurs est résilié
      * au 30 novembre et remplacé par celui d'un autre prestataire dès le 1er décembre — les
-     * deux cartes le disent (celles de l'iOS).
+     * deux cartes le disent (celles de l'iOS). `nb_documents` (contrat 3.9.0, greffé, #577) :
+     * l'app ne le lit que derrière sa porte.
      */
     const val CONTRATS = """
         [
@@ -55,7 +56,7 @@ object FixturesPrestataires {
            "libelle": "Maintenance des deux ascenseurs", "numero_contrat": "ASC-2024-118",
            "date_debut": "2024-01-01", "duree_initiale_valeur": 3, "duree_initiale_unite": "ans",
            "frequence_type": "mois", "frequence_valeur": 1, "frequence_libelle": "↺ Mensuel",
-           "prochaine_visite": "2026-11-18", "actif": true,
+           "prochaine_visite": "2026-11-18", "actif": true, "nb_documents": 1,
            "notes": "<p>Visite mensuelle ; remplacement des câbles prévu en 2027.</p>"},
           {"id": 2, "copropriete_id": 1, "prestataire_id": 2, "type_equipement": "incendie",
            "libelle": "Vérification des extincteurs", "date_debut": "2023-06-01", "frequence_type": "fois_par_an",
@@ -63,15 +64,15 @@ object FixturesPrestataires {
            "resilie_le": "2026-11-30", "remplace_par_id": 4, "resilie": false,
            "remplace_par": {"id": 4, "libelle": "Vérification des extincteurs", "prestataire_id": 5,
                             "prestataire_nom": "Protection Incendie Exemple", "date_debut": "2026-12-01"},
-           "remplace": []},
+           "remplace": [], "nb_documents": 0},
           {"id": 3, "copropriete_id": 1, "prestataire_id": 3, "type_equipement": "autre",
-           "libelle": "Abonnement eau froide", "date_debut": "2020-01-01", "actif": true},
+           "libelle": "Abonnement eau froide", "date_debut": "2020-01-01", "actif": true, "nb_documents": 0},
           {"id": 4, "copropriete_id": 1, "prestataire_id": 5, "type_equipement": "incendie",
            "libelle": "Vérification des extincteurs", "date_debut": "2026-12-01", "frequence_type": "fois_par_an",
            "frequence_valeur": 1, "frequence_libelle": "↺ 1×/an", "prochaine_visite": "2026-12-15", "actif": true,
            "remplace": [{"id": 2, "libelle": "Vérification des extincteurs", "prestataire_id": 2,
                          "prestataire_nom": "Contrôles Sécurité Exemple", "date_debut": "2023-06-01",
-                         "resilie_le": "2026-11-30"}]}
+                         "resilie_le": "2026-11-30"}], "nb_documents": 0}
         ]
     """
 
@@ -79,7 +80,8 @@ object FixturesPrestataires {
     const val CONTRATS_ARCHIVES = """
         [
           {"id": 8, "copropriete_id": 1, "prestataire_id": 9, "type_equipement": "espaces_verts",
-           "libelle": "Entretien des espaces verts", "date_debut": "2019-03-01", "actif": false, "archivee": true}
+           "libelle": "Entretien des espaces verts", "date_debut": "2019-03-01", "actif": false, "archivee": true,
+           "nb_documents": 0}
         ]
     """
 

@@ -62,6 +62,8 @@ data class Contrat(
     val notes: String? = null,
     /** La résiliation et le remplacement servis (contrat ≥ 1.29.0). */
     val remplacement: RemplacementContrat = RemplacementContrat(),
+    /** Le nombre de documents SERVI (`nb_documents`, contrat 3.9.0, #577) ; `null` : à compter en les lisant. */
+    val nbDocuments: Int? = null,
 )
 
 /** Le contrat à l'autre bout d'un remplacement (`ContratLie`) : de quoi le nommer et le dater. */
@@ -118,7 +120,8 @@ internal fun PrestataireRead.lu() = Prestataire(
 private fun PrestataireContactLu.lu() =
     ContactPrestataire(prenom, nom, fonction, telephone, email, nomAffiche)
 
-internal fun ContratRead.lu() = Contrat(
+/** `compte` : l'installation sert `nb_documents` (`VersionContrat.DOCUMENTS_COMPTES`) ; sinon, il s'ignore. */
+internal fun ContratRead.lu(compte: Boolean) = Contrat(
     id = id,
     prestataireId = prestataireId,
     libelle = libelle,
@@ -136,6 +139,7 @@ internal fun ContratRead.lu() = Contrat(
         remplacePar = remplacePar?.lu(),
         remplace = remplace.orEmpty().map { it.lu() },
     ),
+    nbDocuments = nbDocuments.takeIf { compte },
 )
 
 private fun fr.coprofirst.api.modeles.ContratLie.lu() =

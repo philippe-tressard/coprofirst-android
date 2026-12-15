@@ -10,6 +10,7 @@ import fr.coprofirst.api.routes.EquipementsApi
 import fr.coprofirst.api.routes.PrestatairesApi
 import fr.coprofirst.api.routes.TicketsApi
 import fr.coprofirst.app.session.SessionOuverte
+import fr.coprofirst.app.session.VersionContrat
 
 /**
  * Ce que « Prestataires » demande à la résidence (#19), comme l'iOS (`ServicePrestataires`).
@@ -67,7 +68,8 @@ class ServicePrestatairesApi(private val session: SessionOuverte) : ServicePrest
 
     override suspend fun contrats(archives: Boolean) = session.appeler { b, c ->
         val api = PrestatairesApi(b, c)
-        (if (archives) api.getPrestatairesContratsArchives() else api.getPrestatairesContrats()).map { it.lu() }
+        val compte = session.installation.sert(VersionContrat.DOCUMENTS_COMPTES)
+        (if (archives) api.getPrestatairesContratsArchives() else api.getPrestatairesContrats()).map { it.lu(compte) }
     }
 
     override suspend fun interventions(prestataire: Int) =
