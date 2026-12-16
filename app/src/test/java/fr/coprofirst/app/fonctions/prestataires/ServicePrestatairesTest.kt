@@ -9,7 +9,6 @@ import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -50,15 +49,9 @@ class ServicePrestatairesTest {
         start()
     }
     private val base = { _: AdresseInstallation -> serveur.url("/api").toString() }
-    private fun service(contrat: String? = null) = ServicePrestatairesApi(
-        SessionOuverte(
-            Installation("https://residence.exemple.test", "Les Glycines", versionContrat = contrat),
-            SessionsParHote(OkHttpClient()),
-            Dispatchers.Unconfined,
-            base,
-        ),
+    private val service = ServicePrestatairesApi(
+        SessionOuverte(Installation("https://residence.exemple.test", "Les Glycines"), SessionsParHote(OkHttpClient()), Dispatchers.Unconfined, base),
     )
-    private val service = service()
 
     @After
     fun arreter() = serveur.close()
@@ -199,13 +192,11 @@ class ServicePrestatairesTest {
         )
     }
 
-    /** #577 : `nb_documents` (contrat 3.9.0, greffé) ne se lit que derrière sa porte. */
+    /** #577 : `nb_documents`, au plancher depuis v3.153.2 (#471), se lit tel que servi. */
     @Test
-    fun leNombreDeDocumentsSeLitDerriereSaPorte() = runTest {
-        assertEquals("porte fermée : le compte servi s'ignore", listOf(null, null, null, null), service.contrats(archives = false).map { it.nbDocuments })
-        val recente = service(VersionContrat.DOCUMENTS_COMPTES.toString())
-        assertEquals(listOf(1, 0, 0, 0), recente.contrats(archives = false).map { it.nbDocuments })
-        assertEquals(listOf(0), recente.contrats(archives = true).map { it.nbDocuments })
+    fun leNombreDeDocumentsSeLitTelQueServi() = runTest {
+        assertEquals(listOf(1, 0, 0, 0), service.contrats(archives = false).map { it.nbDocuments })
+        assertEquals(listOf(0), service.contrats(archives = true).map { it.nbDocuments })
     }
 
     private fun json(texte: String) = Json.parseToJsonElement(texte).jsonObject

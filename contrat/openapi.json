@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "3.8.0"
+  "version": "3.9.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -20675,112 +20675,6 @@
     }
    }
   },
-  "/config/smtp-test": {
-   "post": {
-    "tags": [
-     "config"
-    ],
-    "summary": "Smtp Test",
-    "description": "Envoie un e-mail de test à l'adresse fournie en utilisant la config SMTP actuelle (admin uniquement).",
-    "operationId": "post_config_smtp_test",
-    "parameters": [
-     {
-      "name": "access_token",
-      "in": "cookie",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "title": "Access Token"
-      }
-     }
-    ],
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/SmtpTestPayload"
-       }
-      }
-     }
-    },
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {}
-       }
-      }
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "/config/imap-test": {
-   "post": {
-    "tags": [
-     "config"
-    ],
-    "summary": "Imap Test",
-    "description": "Ouvre la boîte des réponses et rend ce qu'elle contient (admin uniquement).\n\n🔴 Ce test existe parce qu'un réglage qu'on ne peut pas éprouver est un\nréglage qu'on croit bon. Il ne se contente pas de se connecter : il compte les\nmessages **non lus**, c'est-à-dire exactement ce que la relève traitera.\n\n⚠️ Il ne TRAITE rien et ne marque rien comme lu — le lancer dix fois ne change\nrien à l'état de la boîte. C'est ce qui le rend utilisable pour tâtonner sur\nles paramètres OVH sans conséquence.",
-    "operationId": "post_config_imap_test",
-    "parameters": [
-     {
-      "name": "access_token",
-      "in": "cookie",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "title": "Access Token"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {}
-       }
-      }
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
   "/config/llm-usages": {
    "get": {
     "tags": [
@@ -21002,6 +20896,112 @@
     "summary": "Llm Consommation",
     "description": "Ce que l'assistant a consommé, par mois, usage et modèle (#1383).\n\nJetons, appels, échecs et refus avant l'envoi — et le coût estimé au tarif\nque l'administrateur a saisi pour chaque usage, `None` sans tarif. Des\ncompteurs seulement : aucune question ni réponse n'est conservée\n(`models/ia.py`). Et les LIMITES de chaque usage — appels du mois, premier\nessai (`llm_limites.suivi`) —, que l'onglet de l'assistant montre aussi.",
     "operationId": "get_config_llm_consommation",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/config/smtp-test": {
+   "post": {
+    "tags": [
+     "config"
+    ],
+    "summary": "Smtp Test",
+    "description": "Envoie un e-mail de test à l'adresse fournie en utilisant la config SMTP actuelle (admin uniquement).",
+    "operationId": "post_config_smtp_test",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SmtpTestPayload"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/config/imap-test": {
+   "post": {
+    "tags": [
+     "config"
+    ],
+    "summary": "Imap Test",
+    "description": "Ouvre la boîte des réponses et rend ce qu'elle contient (admin uniquement).\n\n🔴 Ce test existe parce qu'un réglage qu'on ne peut pas éprouver est un\nréglage qu'on croit bon. Il ne se contente pas de se connecter : il compte les\nmessages **non lus**, c'est-à-dire exactement ce que la relève traitera.\n\n⚠️ Il ne TRAITE rien et ne marque rien comme lu — le lancer dix fois ne change\nrien à l'état de la boîte. C'est ce qui le rend utilisable pour tâtonner sur\nles paramètres OVH sans conséquence.",
+    "operationId": "post_config_imap_test",
     "parameters": [
      {
       "name": "access_token",
@@ -32961,6 +32961,17 @@
       "title": "Equipement Effectif",
       "default": "autre"
      },
+     "nb_documents": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nb Documents"
+     },
      "prestataire_nom": {
       "type": "string",
       "title": "Prestataire Nom"
@@ -33616,6 +33627,17 @@
       "type": "string",
       "title": "Equipement Effectif",
       "default": "autre"
+     },
+     "nb_documents": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nb Documents"
      }
     },
     "type": "object",
