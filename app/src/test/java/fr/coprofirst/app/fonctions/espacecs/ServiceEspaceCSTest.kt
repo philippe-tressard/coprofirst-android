@@ -11,6 +11,7 @@ import fr.coprofirst.app.commun.validations.ServiceValidationsApi
 import fr.coprofirst.app.commun.validations.codesSaisis
 import fr.coprofirst.app.commun.validations.file
 import fr.coprofirst.app.session.ErreurService
+import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -109,9 +110,9 @@ class ServiceEspaceCSTest {
     @Test
     fun leParcSeLitEtSeRangeParPorteur() = runTest {
         val parc = badges.parc()
-        assertEquals(5, parc.size)
-        // Le rang servi (nom puis prénom), Vigik et télécommandes mêlés ; sans porteur, en dernier.
-        assertEquals(listOf("vigik-2", "vigik-1", "telecommande-3", "vigik-4", "telecommande-5"), parc.filtrer(null, "").map { it.id })
+        assertEquals(6, parc.size)
+        // Au plancher : le rang servi (nom puis prénom), Vigik et télécommandes mêlés ; sans porteur, en dernier.
+        assertEquals(listOf("vigik-2", "vigik-1", "telecommande-3", "vigik-4", "vigik-6", "telecommande-5"), parc.filtrer(null, "").map { it.id })
         assertEquals(listOf("telecommande-3", "telecommande-5"), parc.filtrer(TypeAcces.Telecommande, "").map { it.id })
         // La recherche : tous les mots, sans accents ni casse, sur ce que la ligne affiche.
         assertEquals(listOf("vigik-4"), parc.filtrer(null, "celeste").map { it.id })
@@ -119,6 +120,32 @@ class ServiceEspaceCSTest {
         val sansLieu = parc.first { it.id == "vigik-4" }
         assertNull(sansLieu.lieu)
         assertEquals("Bât. A", parc.first { it.id == "vigik-1" }.lieu)
+    }
+
+    /**
+     * #593 (coprofirst#3607) : au contrat 3.10.0, le rang servi se lit parmi toutes les personnes
+     * connues et range seul — le badge du lot sans compte à son nom, le stock en dernier ; le
+     * porteur sans compte se dit (`porteur_sans_compte`).
+     */
+    @Test
+    fun auContratDesRangsLeRangServiRangeSeul() = runTest {
+        ServeurCS(VersionContrat.PORTEURS_CLASSES.toString()).use { recent ->
+            val parc = ServiceBadgesApi(recent.session).parc()
+            assertEquals(listOf("vigik-2", "vigik-1", "telecommande-3", "vigik-6", "vigik-4", "telecommande-5"), parc.filtrer(null, "").map { it.id })
+            assertEquals(listOf("vigik-6"), parc.filter { it.porteurSansCompte }.map { it.id })
+        }
+    }
+
+    /**
+     * #593 : sous le contrat 3.10.0, le stock est servi au rang 0 — le rang seul le mettrait en tête.
+     * Les lignes sans porteur restent en fin, et « sans compte » s'ignore.
+     */
+    @Test
+    fun auPlancherLesLignesSansPorteurRestentEnFin() = runTest {
+        residence.telecommandes = FixturesEspaceCS.TELECOMMANDES.replace("\"porteur_rang\": 5", "\"porteur_rang\": 0")
+        val parc = badges.parc()
+        assertEquals(listOf("vigik-2", "vigik-1", "telecommande-3", "vigik-4", "telecommande-5", "vigik-6"), parc.filtrer(null, "").map { it.id })
+        assertEquals(emptyList<String>(), parc.filter { it.porteurSansCompte }.map { it.id })
     }
 
     @Test

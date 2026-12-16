@@ -56,9 +56,19 @@ val greffer by tasks.registering {
                 is List<*> -> noeud.flatMap { cites(it) }
                 else -> emptyList()
             }
+            // Une description n'est pas un type : le client n'en fait qu'un commentaire (#593 : celle de
+            // `AccesAdminOut.perimetre_libelle` raccourcie en v3.153.4). Elle s'écarte du jugement.
+            fun sansDescriptions(noeud: Any?): Any? = when (noeud) {
+                // Une PROPRIÉTÉ nommée « description » est un objet, et se juge : seul le texte s'écarte.
+                is Map<*, *> -> noeud.filter { (cle, valeur) -> !(cle == "description" && valeur is String) }
+                    .mapValues { sansDescriptions(it.value) }
+                is List<*> -> noeud.map { sansDescriptions(it) }
+                else -> noeud
+            }
             val aGreffer = ArrayDeque<String>()
             // Un champ facultatif AJOUTÉ à un schéma du plancher (#412) : le schéma d'en haut,
-            // moins ses champs greffés, doit être celui du plancher, à l'octet près.
+            // moins ses champs greffés, doit être celui du plancher, à l'octet près hors des
+            // descriptions ; le plancher garde les siennes, seuls les champs greffés s'y ajoutent.
             val greffesParSchema = champs.groupBy({ it.substringBefore('.') }, { it.substringAfter('.') })
             greffesParSchema.forEach { (nom, noms) ->
                 @Suppress("UNCHECKED_CAST")
@@ -73,8 +83,10 @@ val greffer by tasks.registering {
                     require(champ !in (haute["required"] as? List<*>).orEmpty()) { "CHAMPS : $nom.$champ est requis — une installation plus ancienne ne le sert pas" }
                 }
                 val sansGreffes = haute.toMutableMap().apply { put("properties", hautes.filterKeys { it !in noms }) }
-                require(sansGreffes == bas) { "schéma $nom changé au-dessus du plancher hors de CHAMPS : la greffe ne réécrit pas le plancher" }
-                schemas[nom] = haute
+                require(sansDescriptions(sansGreffes) == sansDescriptions(bas)) {
+                    "schéma $nom changé au-dessus du plancher hors de CHAMPS : la greffe ne réécrit pas le plancher"
+                }
+                noms.forEach { proprietes[it] = hautes[it] }
                 aGreffer += noms.flatMap { cites(hautes[it]) }
             }
             chemins.forEach { chemin ->

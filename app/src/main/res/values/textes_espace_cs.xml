@@ -21,6 +21,7 @@ strings_validations.xml.
     <string name="espacecs_badges_vide_message">Les badges apparaissent ici une fois l’import Excel résolu, ou déclarés par leurs porteurs.</string>
     <string name="espacecs_badges_aucun_resultat">Aucun badge ne correspond à cette recherche.</string>
     <string name="espacecs_badges_chez_locataire">Confié au locataire</string>
+    <string name="espacecs_badges_sans_compte">Sans compte</string>
     <plurals name="espacecs_badges_compte">
         <item quantity="one">%1$s badge</item>
         <item quantity="many">%1$s badges</item>

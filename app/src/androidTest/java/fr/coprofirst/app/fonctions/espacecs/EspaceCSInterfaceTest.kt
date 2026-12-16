@@ -3,7 +3,12 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -13,10 +18,12 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.Apparence
 import fr.coprofirst.app.commun.ChaineGardee
 import fr.coprofirst.app.commun.GestesDeSortie
+import fr.coprofirst.app.commun.amener
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
@@ -33,7 +40,9 @@ import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.PagesParDefaut
+import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -55,10 +64,19 @@ class EspaceCSInterfaceTest {
         serveur.dispatcher = repartiteur(requete = true, repondre = residence::repondre)
     }
 
+    /** Le menu affiché ; un test le remonte face à un autre contrat (`monter`, #593). */
+    private var contexte by mutableStateOf<ContexteDeMenu?>(null)
+
     @Before
     fun ouvrir() {
-        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
-        val contexte = ContexteDeMenu(
+        monter()
+        ecran.setContent { ThemeCoproFirst { contexte?.let { key(it.session) { EcranEspaceCS(it) } } } }
+    }
+
+    /** La session et le menu, face à une résidence qui sert `contrat` (le plancher, par défaut). */
+    private fun monter(contrat: String = VERSION_CONTRAT_PLANCHER) {
+        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat))
+        contexte = ContexteDeMenu(
             page = PagesParDefaut.toutes.first { it.id == "espace-cs" },
             session = session,
             droits = DroitsOnglet.depuis(listOf("conseil_syndical"), null, "copropriétaire_résident", estModerateur = true, accesMenu = AccesSimules.CONSEIL),
@@ -72,7 +90,6 @@ class EspaceCSInterfaceTest {
             }),
             barre = BarreDuHaut(),
         )
-        ecran.setContent { ThemeCoproFirst { EcranEspaceCS(contexte) } }
     }
 
     @After
@@ -141,13 +158,28 @@ class EspaceCSInterfaceTest {
         ecran.attendreTag(ReperesEspaceCS.badge("vigik-1"))
         // Le compte clôt la liste paresseuse : il ne se compose qu'une fois amené (#539).
         ecran.amenerTag(ReperesEspaceCS.BADGES_COMPTE)
-        ecran.attendreTag(ReperesEspaceCS.BADGES_COMPTE, "5 badges")
+        ecran.attendreTag(ReperesEspaceCS.BADGES_COMPTE, "6 badges")
         ecran.toucherTag(ReperesEspaceCS.BADGES_RECHERCHE)
         ecran.onNodeWithTag(ReperesEspaceCS.BADGES_RECHERCHE).performTextInput("celeste")
         ecran.attendreTag(ReperesEspaceCS.badge("vigik-4"))
         ecran.attendreDisparitionTag(ReperesEspaceCS.badge("vigik-1"))
         ecran.amenerTag(ReperesEspaceCS.BADGES_COMPTE)
-        ecran.attendreTag(ReperesEspaceCS.BADGES_COMPTE, "1 badge sur 5")
+        ecran.attendreTag(ReperesEspaceCS.BADGES_COMPTE, "1 badge sur 6")
+    }
+
+    /**
+     * #593 (coprofirst#3607) : au contrat 3.10.0, le porteur sans compte se dit en pastille ;
+     * au plancher, le champ s'ignore.
+     */
+    @Test
+    fun lePorteurSansCompteSeDitEnPastille() {
+        val sansCompte = hasTestTag(ReperesEspaceCS.badge("vigik-6")) and hasAnyDescendant(hasText("Sans compte"))
+        ecran.toucherTag(ReperesOnglets.onglet("badges"))
+        ecran.amenerTag(ReperesEspaceCS.badge("vigik-6"))
+        assertFalse("au plancher, aucune pastille", ecran.onAllNodes(sansCompte).fetchSemanticsNodes().isNotEmpty())
+        monter(VersionContrat.PORTEURS_CLASSES.toString())
+        ecran.toucherTag(ReperesOnglets.onglet("badges"))
+        ecran.amener(sansCompte).assertIsDisplayed()
     }
 
     /**
