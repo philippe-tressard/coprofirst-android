@@ -24,10 +24,10 @@ interface ServiceBadges {
 
 class ServiceBadgesApi(private val session: SessionOuverte) : ServiceBadges {
     override suspend fun parc(): List<AccesDuParc> = coroutineScope {
-        val classes = session.installation.sert(VersionContrat.PORTEURS_CLASSES)
+        val ditSansCompte = session.installation.sert(VersionContrat.SANS_COMPTE)
         val vigiks = async { session.appeler { b, c -> AccesApi(b, c).getAccesAdminVigiks() } }
         val telecommandes = async { session.appeler { b, c -> AccesApi(b, c).getAccesAdminTelecommandes() } }
-        vigiks.await().map { it.lu(TypeAcces.Vigik, classes) } + telecommandes.await().map { it.lu(TypeAcces.Telecommande, classes) }
+        vigiks.await().map { it.lu(TypeAcces.Vigik, ditSansCompte) } + telecommandes.await().map { it.lu(TypeAcces.Telecommande, ditSansCompte) }
     }
 }
 
@@ -39,17 +39,11 @@ data class AccesDuParc(
     val porteurNom: String,
     /**
      * Le rang du porteur affiché, nom PUIS prénom, comparable entre Vigik et télécommandes : le
-     * tri « par porteur » le lit, jamais `porteurNom` (qui commence par le prénom). Au contrat
-     * 3.10.0, il se lit parmi toutes les personnes connues, et le stock prend le dernier
-     * (coprofirst#3607, #593).
+     * tri « par porteur » le lit seul, jamais `porteurNom` (qui commence par le prénom). Toute ligne
+     * sans compte suit les comptes dès le plancher ; au contrat 3.10.0, il se lit parmi toutes les
+     * personnes connues, et seul le stock reste en fin (coprofirst#3607, #593).
      */
     val porteurRang: Int,
-    /**
-     * Le rang servi ne classe pas la ligne : sous le contrat 3.10.0, une ligne sans porteur
-     * (`porteur_id` nul) est servie au rang 0 — elle va en fin. Divergence déclarée d'étape, #593 :
-     * l'iOS (#659) lit le rang seul partout ; morte quand le plancher atteint 3.10.0.
-     */
-    val horsClassement: Boolean = false,
     val lotLibelle: String? = null,
     val statut: String,
     val chezLocataire: Boolean = false,
@@ -67,16 +61,14 @@ data class AccesDuParc(
 
 /**
  * La liste montrée : le type retenu (`null` : tous), la recherche sur ce que la ligne
- * affiche (code, porteur, lot), puis l'ordre « par porteur » du site — le rang servi, et en
- * fin ce qu'il ne classe pas (`horsClassement`).
+ * affiche (code, porteur, lot), puis l'ordre « par porteur » du site — le rang servi, seul.
  */
 fun List<AccesDuParc>.filtrer(type: TypeAcces?, recherche: String): List<AccesDuParc> =
     filter { (type == null || it.type == type) && Recherche.contientTousLesMots(listOf(it.code, it.porteurNom, it.lotLibelle), recherche) }
-        .sortedWith(compareBy({ it.horsClassement }, { it.porteurRang }))
+        .sortedBy { it.porteurRang }
 
-/** `classes` : l'installation sert le classement de coprofirst#3607 (`VersionContrat.PORTEURS_CLASSES`) ; sinon, l'ancien. */
-internal fun AccesAdminOut.lu(type: TypeAcces, classes: Boolean) = AccesDuParc(
-    type, id, code, porteurNom, porteurRang, horsClassement = !classes && porteurId == null, lotLibelle = lotLibelle,
-    statut = statut.value, chezLocataire = chezLocataire, perimetreLibelle = perimetreLibelle,
-    porteurSansCompte = classes && porteurSansCompte == true,
+/** `ditSansCompte` : l'installation sert `porteur_sans_compte` (`VersionContrat.SANS_COMPTE`) ; sinon, il s'ignore. */
+internal fun AccesAdminOut.lu(type: TypeAcces, ditSansCompte: Boolean) = AccesDuParc(
+    type, id, code, porteurNom, porteurRang, lotLibelle = lotLibelle, statut = statut.value, chezLocataire = chezLocataire,
+    perimetreLibelle = perimetreLibelle, porteurSansCompte = ditSansCompte && porteurSansCompte == true,
 )
