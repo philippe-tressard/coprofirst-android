@@ -151,7 +151,13 @@ private fun CarteAccesDuParc(acces: AccesDuParc) {
                 Text(acces.type.libelle, style = MaterialTheme.typography.bodyMedium, color = c.textMuted)
                 PastilleTeinte(LibellesAcces.statutAcces(acces.statut), compacte = true)
             }
-            if (acces.porteurNom.isNotEmpty()) Ligne(Icons.Outlined.Person, acces.porteurNom, c.text)
+            if (acces.porteurNom.isNotEmpty()) {
+                // « Sans compte » en pastille grise après le nom (`TableParcAcces.svelte`, #593) ; à la ligne si le nom est long.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                    Ligne(Icons.Outlined.Person, acces.porteurNom, c.text)
+                    if (acces.porteurSansCompte) PastilleTeinte(stringResource(R.string.espacecs_badges_sans_compte), "badge-gray", compacte = true)
+                }
+            }
             acces.lotLibelle?.let { Ligne(Icons.Outlined.Home, it, c.textMuted) }
             acces.lieu?.let { Ligne(Icons.Outlined.MeetingRoom, it, c.textMuted) }
             if (acces.chezLocataire) {

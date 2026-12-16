@@ -17,5 +17,5 @@ GÉNÉRÉ par scripts/importer-contrat.sh — NE PAS MODIFIER À LA MAIN.
 | Constantes | `constantes-clients.json` : ce que le serveur applique sans le dire dans le contrat (longueur du mot de passe, schémas de lien…) |
 | Glossaire | `glossaire.json` (philippe-tressard/coprofirst v3.153.2) : le terme anglais de chaque terme de copropriété, sa forme courte et ses traductions retirées, que l'app emploie sans le retraduire (#470, #481) |
 | Icônes | `icones-svg.json` : les tracés Lucide du site (ISC, MIT pour la part issue de Feather), le logo WhatsApp de Simple Icons (CC0-1.0) ; leurs textes dans `LICENSES/` |
-| Au-dessus du plancher | aucune greffe : `AU_DESSUS`, `GREFFES` et `CHAMPS` vides (`plancher.env`) |
+| Au-dessus du plancher | `au-dessus/openapi.json` : la pièce de v3.153.4 ; seuls ses chemins `` (et leurs schémas) et ses champs `AccesAdminOut.porteur_sans_compte` sont greffés au client, derrière une porte de version |
 | Normalisation | aucune : chaque fichier est la pièce jointe, à l'octet |

@@ -33,11 +33,17 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * l'agenda d'une affaire (2.15.0) et le registre du Fil (2.17.0), depuis v3.130.1 (#409) ;
          * la TV du compte (2.18.0, #431) et la mesure par jeton de la montre (2.19.0, #434), depuis
          * v3.133.14 (#447) ; le nombre de documents d'un contrat (3.9.0, #577), depuis v3.153.2 (#471).
-         * Aucune porte de contrat ne reste. Une nouveauté que le contrat ne date pas
+         * Une nouveauté que le contrat ne date pas
          * (un fichier du site) a sa porte LOGICIELLE (`Installation.sertLeLogiciel`, #485), qui se lit
          * comme celles-ci : trois nombres. Le manuel anglais (3.147.0) est au plancher v3.149.3 (#471) :
          * aucune porte logicielle ne reste.
          */
         val PLANCHER: VersionContrat = requireNotNull(lire(VERSION_CONTRAT_PLANCHER))
+
+        /**
+         * Le porteur d'un badge classé parmi toutes les personnes connues, et dit sans compte
+         * (coprofirst#3607, v3.153.4) : `AccesAdminOut.porteur_rang` et `porteur_sans_compte` (#593).
+         */
+        val PORTEURS_CLASSES = VersionContrat(3, 10, 0)
     }
 }
