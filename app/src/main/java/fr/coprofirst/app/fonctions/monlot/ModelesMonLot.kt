@@ -37,6 +37,8 @@ data class LotDuCompte(
     val alertes: List<ConstatDuLot> = emptyList(),
     /** « Appartement – T3 », « 2ème » : les libellés que l'API calcule. */
     val libelleTypeComplet: String? = null,
+    /** « Appartement », « Flat » : le type dans la langue du lecteur (`libelle_type`, coprofirst#3392), jamais le code. */
+    val libelleType: String? = null,
     val etageLibelle: String? = null,
 ) {
     val loue: Boolean get() = typeLien == "locataire"
@@ -44,18 +46,27 @@ data class LotDuCompte(
     /** « Bât. A / 12 » — l'en-tête de la carte d'un lot sur le site. */
     val intitule: String get() = "${batimentNom ?: FormatsDuSite.TIRET} / $numero"
 
+    /**
+     * « Bât. A / Appartement - 15 », la pastille du choix du lot (`optionsLots` du site) : le type
+     * SERVI ; sans lui, le tiret, comme pour le bâtiment — jamais le code de l'énumération (#590).
+     */
+    val pastille: String get() = "${batimentNom ?: FormatsDuSite.TIRET} / ${servi(libelleType) ?: FormatsDuSite.TIRET} - $numero"
+
     /** Le type : le libellé servi (`libelle_type_complet`), sinon la donnée brute — `lotTypeLabel` n'est jamais recopié. */
     val typeLu: String
-        get() = libelleTypeComplet?.takeIf { it.isNotEmpty() }
+        get() = servi(libelleTypeComplet)
             ?: listOfNotNull(type, typeAppartement).filter { it.isNotEmpty() }.joinToString(" ").ifEmpty { FormatsDuSite.TIRET }
 
     /** L'étage : le libellé servi (`etage_libelle`), sinon le nombre brut — `etageLabel` n'est jamais recopié. */
-    val etageLu: String? get() = etageLibelle?.takeIf { it.isNotEmpty() } ?: etage?.toString()
+    val etageLu: String? get() = servi(etageLibelle) ?: etage?.toString()
 
     /** Les périmètres d'une relation (`situe_dans`, `desservi_par`), réunis ; `null` s'il n'y en a pas. */
     fun perimetres(relation: String): String? =
         perimetres.filter { it.relation == relation }.map { it.libelle }.takeIf { it.isNotEmpty() }?.joinToString(", ")
 }
+
+/** Un libellé servi : vide, il n'est pas servi (le contrat le donne `""` par défaut). */
+private fun servi(libelle: String?): String? = libelle?.takeIf { it.isNotEmpty() }
 
 data class PerimetreDuLot(val libelle: String, val relation: String)
 
@@ -145,7 +156,7 @@ fun LotRead.lu() = LotDuCompte(
     superficie = superficie?.toDouble(), batimentNom = batimentNom, typeLien = typeLien, numeroUsage = numeroUsage,
     perimetres = perimetres.orEmpty().map { PerimetreDuLot(it.libelle, it.relation) },
     alertes = alertes.orEmpty().map { ConstatDuLot(it.code, it.gravite, it.message) },
-    libelleTypeComplet = libelleTypeComplet, etageLibelle = etageLibelle,
+    libelleTypeComplet = libelleTypeComplet, libelleType = libelleType, etageLibelle = etageLibelle,
 )
 
 /** Un accès DÉTENU (`/acces/mes-vigiks`, `/acces/mes-telecommandes`) : son type est celui de la route. */

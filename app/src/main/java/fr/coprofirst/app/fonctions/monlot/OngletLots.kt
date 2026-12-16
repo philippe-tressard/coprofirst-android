@@ -77,9 +77,8 @@ private fun LotsStandard(lots: List<LotDuCompte>) {
             Libelle(stringResource(R.string.monlot_lot_affiche))
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 lots.forEach { lot ->
-                    // « Bât. A / appartement - 15 » (`optionsLots` du site).
                     Pastille(
-                        libelle = "${lot.batimentNom ?: FormatsDuSite.TIRET} / ${lot.type ?: FormatsDuSite.TIRET} - ${lot.numero}",
+                        libelle = lot.pastille,
                         retenue = lot.id == selection?.id,
                         modifier = Modifier.testTag(ReperesMonLot.lot(lot.id)),
                     ) { choisi = lot.id }
