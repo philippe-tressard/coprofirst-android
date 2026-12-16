@@ -40,10 +40,7 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          */
         val PLANCHER: VersionContrat = requireNotNull(lire(VERSION_CONTRAT_PLANCHER))
 
-        /**
-         * Le porteur d'un badge classé parmi toutes les personnes connues, et dit sans compte
-         * (coprofirst#3607, v3.153.4) : `AccesAdminOut.porteur_rang` et `porteur_sans_compte` (#593).
-         */
-        val PORTEURS_CLASSES = VersionContrat(3, 10, 0)
+        /** Le porteur d'un badge dit sans compte (coprofirst#3607, v3.153.4) : `AccesAdminOut.porteur_sans_compte` (#593). */
+        val SANS_COMPTE = VersionContrat(3, 10, 0)
     }
 }

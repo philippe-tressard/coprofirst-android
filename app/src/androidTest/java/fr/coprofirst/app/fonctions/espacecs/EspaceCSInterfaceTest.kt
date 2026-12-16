@@ -177,7 +177,7 @@ class EspaceCSInterfaceTest {
         ecran.toucherTag(ReperesOnglets.onglet("badges"))
         ecran.amenerTag(ReperesEspaceCS.badge("vigik-6"))
         assertFalse("au plancher, aucune pastille", ecran.onAllNodes(sansCompte).fetchSemanticsNodes().isNotEmpty())
-        monter(VersionContrat.PORTEURS_CLASSES.toString())
+        monter(VersionContrat.SANS_COMPTE.toString())
         ecran.toucherTag(ReperesOnglets.onglet("badges"))
         ecran.amener(sansCompte).assertIsDisplayed()
     }
