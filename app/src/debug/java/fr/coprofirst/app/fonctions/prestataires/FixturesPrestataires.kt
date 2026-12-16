@@ -47,8 +47,8 @@ object FixturesPrestataires {
     /**
      * GET /prestataires/contrats → `[ContratRead]` : le contrat des extincteurs est résilié
      * au 30 novembre et remplacé par celui d'un autre prestataire dès le 1er décembre — les
-     * deux cartes le disent (celles de l'iOS). `nb_documents` (contrat 3.9.0, greffé, #577) :
-     * l'app ne le lit que derrière sa porte.
+     * deux cartes le disent (celles de l'iOS). `nb_documents` (#577) : le nombre
+     * de documents que `GET /documents?contrat_id=` rendrait.
      */
     const val CONTRATS = """
         [

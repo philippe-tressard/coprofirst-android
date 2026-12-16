@@ -14,7 +14,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.Apparence
 import fr.coprofirst.app.commun.ChaineGardee
@@ -35,7 +34,6 @@ import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.PagesParDefaut
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -85,11 +83,8 @@ class EcranPrestatairesInterfaceTest {
     private val conseil = DroitsOnglet.depuis(listOf("conseil_syndical"), null, "copropriétaire_résident", estModerateur = true, accesMenu = AccesSimules.CONSEIL)
 
     @Before
-    fun ouvrir() = monter()
-
-    /** La session et le menu, face à une résidence qui sert `contrat` (le plancher, par défaut). */
-    private fun monter(contrat: String = VERSION_CONTRAT_PLANCHER) {
-        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat))
+    fun ouvrir() {
+        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
         val contexte = ContexteDeMenu(
             page = PagesParDefaut.toutes.first { it.id == "prestataires" },
             session = session,
@@ -152,12 +147,11 @@ class EcranPrestatairesInterfaceTest {
     }
 
     /**
-     * #577 : au contrat 3.9.0, la capsule « 📄 N » dit `nb_documents` servi, et les documents d'un
-     * contrat ne se lisent qu'à son dépliage — plus une requête par carte à l'ouverture de l'onglet.
+     * #577 : la capsule « 📄 N » dit `nb_documents` servi (au plancher depuis v3.153.2, #471), et les
+     * documents d'un contrat ne se lisent qu'à son dépliage — plus une requête par carte à l'ouverture.
      */
     @Test
-    fun auContratQuiLeSertLesDocumentsSeLisentAuDepliage() {
-        monter(VersionContrat.DOCUMENTS_COMPTES.toString())
+    fun lesDocumentsDUnContratSeLisentAuDepliage() {
         afficher()
         ecran.toucherTag("onglet.contrats")
         ecran.attendreTexteOuDescription("📄 1")

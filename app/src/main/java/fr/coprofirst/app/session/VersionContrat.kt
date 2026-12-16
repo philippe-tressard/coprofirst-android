@@ -32,14 +32,12 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * relais des push (2.10.0) y sont depuis v3.121.2 (#311) : `Installation.sertLePlancher` ;
          * l'agenda d'une affaire (2.15.0) et le registre du Fil (2.17.0), depuis v3.130.1 (#409) ;
          * la TV du compte (2.18.0, #431) et la mesure par jeton de la montre (2.19.0, #434), depuis
-         * v3.133.14 (#447). Une nouveauté que le contrat ne date pas
+         * v3.133.14 (#447) ; le nombre de documents d'un contrat (3.9.0, #577), depuis v3.153.2 (#471).
+         * Aucune porte de contrat ne reste. Une nouveauté que le contrat ne date pas
          * (un fichier du site) a sa porte LOGICIELLE (`Installation.sertLeLogiciel`, #485), qui se lit
          * comme celles-ci : trois nombres. Le manuel anglais (3.147.0) est au plancher v3.149.3 (#471) :
          * aucune porte logicielle ne reste.
          */
         val PLANCHER: VersionContrat = requireNotNull(lire(VERSION_CONTRAT_PLANCHER))
-
-        /** Le nombre de documents d'un contrat (coprofirst#3483, v3.153.0) : `ContratRead.nb_documents` (#577). */
-        val DOCUMENTS_COMPTES = VersionContrat(3, 9, 0)
     }
 }
