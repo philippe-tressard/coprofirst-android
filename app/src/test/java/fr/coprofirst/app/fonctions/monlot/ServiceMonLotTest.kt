@@ -91,6 +91,21 @@ class ServiceMonLotTest {
         assertEquals("2nd", lot.etageLu)
     }
 
+    /**
+     * #590 : la pastille du choix du lot dit le type SERVI dans la langue du lecteur (`libelle_type`,
+     * coprofirst#3392), jamais le code de l'énumération ; sans lui, le tiret, comme pour le bâtiment.
+     */
+    @Test
+    fun laPastilleDuLotDitLeTypeServi() = runTest {
+        residence.mesLots = """
+            [{"id": 11, "numero": "A11", "type": "appartement", "batiment_nom": "Block A", "libelle_type": "Flat"},
+             {"id": 12, "numero": "P01", "type": "parking", "libelle_type": "Parking space"},
+             {"id": 13, "numero": "C02", "type": "cave", "batiment_nom": "Block B"}]
+        """
+        val pastilles = service.mesLots().map { it.pastille }
+        assertEquals(listOf("Block A / Flat - A11", "— / Parking space - P01", "Block B / — - C02"), pastilles)
+    }
+
     @Test
     fun lesDroitsSeLisentDansLeProfilServi() = runTest {
         assertTrue(DonneesMonLot.lire(service, DroitsOnglet(), relire).droits.conseil)
