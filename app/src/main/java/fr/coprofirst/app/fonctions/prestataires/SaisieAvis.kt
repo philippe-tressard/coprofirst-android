@@ -32,10 +32,7 @@ data class SaisieAvis(
     /**
      * L'aperçu « Commentaire généré » : la phrase est un RENDU (coprofirst#3334, point 3, #521) — elle
      * se lit dans la langue de l'auteur, par la règle de relecture de l'historique
-     * ([CommentaireAvis.lu]) ; ce qui part reste [genere], en français.
-     *
-     * ⚠️ Divergence déclarée (d'étape) : pour l'heure, l'iOS montre la phrase française, telle qu'elle part
-     * (coprofirst-ios#593).
+     * ([CommentaireAvis.lu]) ; ce qui part reste [genere], en français — comme l'iOS (coprofirst-ios#593).
      */
     fun apercu(anglais: Boolean = LangueDeLInterface.anglais, rendu: Map<String, String> = TablesNotations.renduAnglais): String =
         CommentaireAvis.lu(genere, anglais, rendu)
