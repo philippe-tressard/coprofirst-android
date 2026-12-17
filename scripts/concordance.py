@@ -29,12 +29,15 @@ Deux verdicts, jamais confondus :
 4. `--jumeaux` (#534) — ce que ce dépôt et coprofirst-ios écrivent chacun à l'identique
    (`jumeaux_ios.py`, la seule liste) : ROUGE (sortie 1) sur une divergence non déclarée.
 
+5. `--vitrine` (#600) — chaque copie embarquée de la vitrine contre ce que coprofirst.fr SERT
+   (`vitrine_servie.py`) : ROUGE (sortie 1) dès qu'elles diffèrent.
+
 Une release, une pièce ou une installation illisible : INCONNU (sortie 2), jamais vert.
 
    `--release vX.Y.Z` vise une release précise plutôt que la dernière (une montée
    qui s'arrête sous la dernière, parce qu'une installation ne la sert pas encore).
 
-Usage : concordance.py [--plancher | --montee [--release vX.Y.Z] | --branches | --jumeaux | --autotest]
+Usage : concordance.py [--plancher | --montee [--release vX.Y.Z] | --branches | --jumeaux | --vitrine | --autotest]
                        [--rapport FICHIER.md] [--simuler-ecart]
 """
 
@@ -54,6 +57,7 @@ import urllib.request
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE / "scripts"))
 import jumeaux_ios  # noqa: E402
+import vitrine_servie  # noqa: E402
 DEPOT = "philippe-tressard/coprofirst"
 PIECES = ("openapi.json", "tables-clients.json", "constantes-clients.json", "glossaire.json")
 ROUGE, INCONNU, INFORMATION = 1, 2, 3
@@ -129,12 +133,21 @@ def ecarts_au_plancher(plancher: tuple, servis: dict[str, tuple | None]) -> tupl
 AGENT = "CoproFirst-Android-concordance"
 
 
-def contrat_servi(hote: str) -> tuple | None:
-    requete = urllib.request.Request(f"https://{hote}/api/config", headers={"User-Agent": AGENT})
+def lire_servi(adresse: str) -> bytes | None:
+    """Ce qu'une adresse sert, sans cache intermédiaire ; illisible : None."""
+    requete = urllib.request.Request(adresse, headers={"User-Agent": AGENT, "Cache-Control": "no-cache"})
     try:
         with urllib.request.urlopen(requete, timeout=20) as reponse:
-            return version(json.load(reponse).get("version_contrat"))
-    except (OSError, ValueError):
+            return reponse.read()
+    except OSError:
+        return None
+
+
+def contrat_servi(hote: str) -> tuple | None:
+    lu = lire_servi(f"https://{hote}/api/config")
+    try:
+        return version(json.loads(lu).get("version_contrat")) if lu is not None else None
+    except (ValueError, AttributeError):
         return None
 
 
@@ -318,6 +331,7 @@ def autotest() -> int:
     assert branches_sans_pr(["main", "x", "y"], {"y"}) == ["x"]
     assert branches_sans_pr(["main"], set()) == []
     jumeaux_ios.autotest()
+    vitrine_servie.autotest()
     print("✅ autotest : un écart posé exprès est vu, un cas zéro passe")
     return 0
 
@@ -329,6 +343,7 @@ def main(argv: list[str]) -> int:
     mode.add_argument("--montee", action="store_true")
     mode.add_argument("--branches", action="store_true")
     mode.add_argument("--jumeaux", action="store_true")
+    mode.add_argument("--vitrine", action="store_true")
     mode.add_argument("--autotest", action="store_true")
     p.add_argument("--release", help="la release visée par --montee (défaut : la dernière)")
     p.add_argument("--rapport", type=pathlib.Path)
@@ -339,13 +354,15 @@ def main(argv: list[str]) -> int:
     try:
         if args.jumeaux:
             code, lignes = jumeaux_ios.verdict(RACINE, lire_ios)
+        elif args.vitrine:
+            code, lignes = vitrine_servie.verdict(RACINE, lire_servi)
         elif args.branches:
             code, lignes = verdict_branches(os.environ.get("GITHUB_REPOSITORY", "philippe-tressard/coprofirst-android"))
         else:
             code, lignes = verdict_montee(args.release) if args.montee else verdict_plancher(args.simuler_ecart)
     except (Illisible, OSError, ValueError, KeyError) as e:
         code, lignes = INCONNU, [f"❓ INCONNU : {e}"]
-    titre = "Jumeaux de l'iOS" if args.jumeaux else "Branches sans PR ouverte" if args.branches else "Montée possible" if args.montee else "Écart au plancher"
+    titre = "Jumeaux de l'iOS" if args.jumeaux else "Vitrine servie" if args.vitrine else "Branches sans PR ouverte" if args.branches else "Montée possible" if args.montee else "Écart au plancher"
     texte = "\n".join(["## " + titre, "", *lignes, ""])
     print(texte)
     if args.rapport:
