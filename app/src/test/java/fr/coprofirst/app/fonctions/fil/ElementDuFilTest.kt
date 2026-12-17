@@ -150,7 +150,7 @@ class ElementDuFilTest {
     fun laNatureEnPastilleNeRepetePasLaRubrique() {
         val activite = un(item("ticket_mis_a_jour", meta = """{"affaire": {"natures": ["activite"]}}"""))
         assertEquals("wrench", activite.pictogramme)
-        assertNull("« Affaire mise à jour » dit déjà « Affaire »", activite.natureEnPastille)
+        assertNull("« Dossier mis à jour » dit déjà « Dossier »", activite.natureEnPastille)
         val calendrier = un(item("ticket_mis_a_jour", meta = """{"affaire": {"natures": ["calendrier"]}}"""))
         assertEquals("Calendrier", calendrier.natureEnPastille?.libelle)
         assertEquals("badge-purple", calendrier.natureEnPastille?.badge)

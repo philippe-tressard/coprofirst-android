@@ -11,7 +11,7 @@ strings_validations.xml.
 <resources>
     <!-- La page -->
     <string name="espacecs_reserve">Cet espace est réservé au conseil syndical.</string>
-    <string name="espacecs_ouvrir_affaire">Ouvre l\'affaire</string>
+    <string name="espacecs_ouvrir_affaire">Ouvre le dossier</string>
 
     <!-- Badges & télécommandes -->
     <string name="espacecs_badges_recherche">4521, Dupont, appartement 12…</string>
@@ -39,9 +39,9 @@ strings_validations.xml.
     <string name="espacecs_courriels_rafraichir">Rafraîchir la liste des courriels</string>
     <string name="espacecs_courriels_deplier">Montre l’expéditeur et le motif</string>
     <string name="espacecs_courriels_replier">Replie le message</string>
-    <string name="espacecs_courriels_aide">Les %1$s derniers messages reçus à l\'adresse des affaires, du plus récent au plus ancien. Un message refusé n\'est pas perdu : corrigez ce que le motif indique (le plus souvent le numéro d\'affaire dans l\'objet), puis transférez-le de nouveau.</string>
+    <string name="espacecs_courriels_aide">Les %1$s derniers messages reçus à l\'adresse des dossiers, du plus récent au plus ancien. Un message refusé n\'est pas perdu : corrigez ce que le motif indique (le plus souvent le numéro de dossier dans l\'objet), puis transférez-le de nouveau.</string>
     <string name="espacecs_courriels_envoye">%1$s ·\u00A0envoyé le %2$s</string>
-    <string name="espacecs_courriels_affaire">Affaire #%1$s</string>
+    <string name="espacecs_courriels_affaire">Dossier #%1$s</string>
 
     <!-- Annonces Hall (OngletAnnoncesHall, HistoriqueAnnoncesHall, FormulaireAnnonceHall) -->
     <string name="espacecs_annonces_nouvelle">Nouvelle annonce</string>
@@ -97,13 +97,13 @@ strings_validations.xml.
     <string name="espacecs_reporting_par_categorie">Par catégorie</string>
     <string name="espacecs_reporting_par_batiment">Par bâtiment</string>
     <string name="espacecs_reporting_resume_assistant">Résumé de l’assistant</string>
-    <string name="espacecs_reporting_aucune_affaire">Aucune affaire ouverte.</string>
+    <string name="espacecs_reporting_aucune_affaire">Aucun dossier ouvert.</string>
     <string name="espacecs_reporting_aucun_entretien">Aucun entretien périodique ouvert.</string>
-    <string name="espacecs_reporting_sur_le_site">La relance du syndic, les points CS / Syndic et leurs comptes rendus, les résumés de l’assistant, la fusion des affaires liées, l’export PDF et la synthèse des prestataires se font sur le site.</string>
+    <string name="espacecs_reporting_sur_le_site">La relance du syndic, les points CS / Syndic et leurs comptes rendus, les résumés de l’assistant, la fusion des dossiers liés, l’export PDF et la synthèse des prestataires se font sur le site.</string>
     <plurals name="espacecs_reporting_affaires_non_fermees">
-        <item quantity="one">affaire non fermée</item>
-        <item quantity="many">affaires non fermées</item>
-        <item quantity="other">affaires non fermées</item>
+        <item quantity="one">dossier non fermé</item>
+        <item quantity="many">dossiers non fermés</item>
+        <item quantity="other">dossiers non fermés</item>
     </plurals>
     <plurals name="espacecs_reporting_entretiens_non_clos">
         <item quantity="one">entretien non clos</item>
@@ -111,9 +111,9 @@ strings_validations.xml.
         <item quantity="other">entretiens non clos</item>
     </plurals>
     <plurals name="espacecs_reporting_fusionnees">
-        <item quantity="one">affaire fusionnée</item>
-        <item quantity="many">affaires fusionnées</item>
-        <item quantity="other">affaires fusionnées</item>
+        <item quantity="one">dossier fusionné</item>
+        <item quantity="many">dossiers fusionnés</item>
+        <item quantity="other">dossiers fusionnés</item>
     </plurals>
     <string name="espacecs_reporting_anciennes">de plus de %1$s jours</string>
     <string name="espacecs_reporting_age">%1$s j</string>

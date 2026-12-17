@@ -62,8 +62,7 @@ object FixturesEspaceCS {
     /**
      * GET /acces/admin/vigiks → `[AccesAdminOut]`. Les rangs suivent le NOM : « Basile
      * Fictif » (rang 1) passe avant « Alix Exemple » (rang 2) bien que son prénom vienne après.
-     * Au contrat 3.10.0 (coprofirst#3607, #593), le rang se lit parmi toutes les personnes
-     * connues : « Désiré Modèle », nommé par le fichier des lots, n'a pas de compte
+     * Le rang se lit parmi toutes les personnes connues (coprofirst#3607, #593) : « Désiré Modèle », nommé par le fichier des lots, n'a pas de compte
      * (`porteur_sans_compte`) et se range par son nom ; le stock prend le rang qui suit le dernier.
      */
     const val VIGIKS = """
@@ -97,37 +96,6 @@ object FixturesEspaceCS {
            "lot_id": 105, "lot_libelle": "Lot 105 — parking", "perimetre_cible": ["parking"],
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
            "cree_le": "2026-05-09T09:00:00Z"}
-        ]
-    """
-
-    /**
-     * GET /acces/admin/vigiks → `[AccesAdminOut]` au plancher (v3.153.2, contrat 3.9.0), par code comme le serveur le rend : les
-     * rangs se lisent parmi les COMPTES (0, 1), et toute ligne sans compte — le badge du lot nommé
-     * par le fichier, le stock — prend le rang qui suit le dernier (2), jamais 0 (#593).
-     */
-    const val VIGIKS_AU_PLANCHER = """
-        [
-          {"id": 11, "code": "1001", "porteur_id": null, "porteur_nom": "Désiré Modèle (sans compte)", "porteur_rang": 2,
-           "lot_id": 31, "lot_libelle": "Lot 31 — appartement", "perimetre_cible": [], "perimetre_libelle": "",
-           "statut": "actif", "chez_locataire": false, "cree_le": "2026-06-11T09:00:00Z"},
-          {"id": 12, "code": "2002", "porteur_id": 22, "porteur_nom": "Basile Fictif", "porteur_rang": 0,
-           "lot_id": 21, "lot_libelle": "Lot 21 — appartement", "perimetre_cible": [], "perimetre_libelle": "",
-           "statut": "actif", "chez_locataire": false, "cree_le": "2026-03-02T09:00:00Z"},
-          {"id": 13, "code": "3003", "porteur_id": 21, "porteur_nom": "Alix Exemple", "porteur_rang": 1,
-           "lot_id": 12, "lot_libelle": "Lot 12 — appartement", "perimetre_cible": [], "perimetre_libelle": "",
-           "statut": "actif", "chez_locataire": false, "cree_le": "2026-02-10T09:00:00Z"}
-        ]
-    """
-
-    /** GET /acces/admin/telecommandes → `[AccesAdminOut]` du même parc au plancher : la 14, en stock, au rang 2 (#593). */
-    const val TELECOMMANDES_AU_PLANCHER = """
-        [
-          {"id": 14, "code": "TC-0001", "porteur_id": null, "porteur_nom": "", "porteur_rang": 2,
-           "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "",
-           "statut": "actif", "chez_locataire": false, "cree_le": "2026-05-09T09:00:00Z"},
-          {"id": 15, "code": "TC-0002", "porteur_id": 21, "porteur_nom": "Alix Exemple", "porteur_rang": 1,
-           "lot_id": 104, "lot_libelle": "Lot 104 — parking", "perimetre_cible": [], "perimetre_libelle": "",
-           "statut": "actif", "chez_locataire": false, "cree_le": "2026-04-18T09:00:00Z"}
         ]
     """
 

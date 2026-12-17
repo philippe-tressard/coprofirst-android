@@ -61,7 +61,7 @@ class LienInterfaceTest {
     fun uneAffaireViseeSOuvreDansLaResidenceOuverte() {
         ouvrir()
         ecran.runOnUiThread { lien = Destination.Element("affaire", "12") }
-        ecran.attendreTexte("Affaire")
+        ecran.attendreTexte("Dossier")
         ecran.waitForIdle()
         assertNull(lien)
         assertTrue(suivis == 1)

@@ -32,7 +32,7 @@ private class FaqSimulee(private val redige: Boolean?) : ServiceFaq {
     override suspend fun questions(): List<QuestionFaq> {
         delay(100)
         return listOf(
-            QuestionFaq(1, "🏠 Vie en résidence", "Comment signaler une panne dans les parties communes ?", "<p>Créez une affaire.</p>"),
+            QuestionFaq(1, "🏠 Vie en résidence", "Comment signaler une panne dans les parties communes ?", "<p>Créez un dossier.</p>"),
             QuestionFaq(2, "🏠 Vie en résidence", "Où déposer les encombrants ?", "<p>Au local du bâtiment B.</p><ul><li>Pas de gravats</li></ul>"),
         )
     }

@@ -52,7 +52,7 @@ object LibellesBarre {
         get() = mapOf(
             ID_FIL to PagesParDefaut.TITRE_DU_FIL,
             "residence" to selon("Résidence", "Residence"),
-            "mes-demandes" to selon("Affaires", "Cases"),
+            "mes-demandes" to selon("Dossiers", "Cases"),
             "mon-lot" to selon("Accès", "Access"),
         )
 

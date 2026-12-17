@@ -114,7 +114,7 @@ class AffairesInterfaceTest {
         ecran.attendreTag(ReperesAffaires.carte("A-0001"), useUnmergedTree = true)
         el(ReperesAffaires.RECHERCHE).performTextInput("porte")
         ecran.attendreTag(ReperesAffaires.INCLURE_ARCHIVES, useUnmergedTree = true)
-        ecran.attendreTexte("Aucune affaire trouvée", useUnmergedTree = true)
+        ecran.attendreTexte("Aucun dossier trouvé", useUnmergedTree = true)
     }
 
     /** L'appui long offre « Archiver » (`peut_archiver` servi) : la carte part aux Archives. */
@@ -136,7 +136,7 @@ class AffairesInterfaceTest {
         ecran.attendreTag("onglet.kanban", useUnmergedTree = true)
         el("onglet.kanban").toucher()
         ecran.attendreTag(ReperesAffaires.carteKanban("A-0001"), useUnmergedTree = true)
-        ecran.attendreTexte("2 affaires suivies", useUnmergedTree = true)
+        ecran.attendreTexte("2 dossiers suivis", useUnmergedTree = true)
         el(ReperesAffaires.carteKanban("A-0001")).performTouchInput { longClick() }
         ecran.attendreTag(ReperesAffaires.deplacer("A-0001", "syndic"), useUnmergedTree = true)
         el(ReperesAffaires.deplacer("A-0001", "syndic")).toucher()
@@ -360,7 +360,7 @@ class AffairesInterfaceTest {
         el(ReperesFeuilles.SUITE_TEXTE).performTextReplacement("Le syndic est prévenu. Relancé.")
         el(ReperesFeuilles.SUITE_ENREGISTRER).toucher()
         ecran.attendreTag(ReperesAffaires.APPLIQUER, useUnmergedTree = true)
-        ecran.attendreTexte("L'affaire a avancé depuis", useUnmergedTree = true)
+        ecran.attendreTexte("Le dossier a avancé depuis", useUnmergedTree = true)
         el(ReperesAffaires.APPLIQUER).toucher()
         ecran.waitUntil(DELAI_MS) { service.suites.lastOrNull()?.second?.statut == "en_cours" }
         assertEquals(true, service.corrections.single().contenuHtml?.contains("Relancé"))
@@ -382,7 +382,7 @@ class AffairesInterfaceTest {
         // Le champ est déjà rempli : on remplace son texte (une frappe s'écrirait au début).
         el(ReperesChamps.MODIFIER.titre).performTextReplacement("Fuite au local vélos")
         el(ReperesNouvelle.MODIFIER_ENREGISTRER).toucher()
-        ecran.attendreTexte("Affaire modifiée", useUnmergedTree = true)
+        ecran.attendreTexte("Dossier modifié", useUnmergedTree = true)
         assertEquals(listOf(EditionAffaire(titre = "Fuite au local vélos")), service.editions)
     }
 
@@ -403,7 +403,7 @@ class AffairesInterfaceTest {
         el(ReperesPrestatairesAffaire.retirer(AffairesSimulees.ASCENSEURS)).toucher()
         ecran.attendreDisparitionTag(ReperesPrestatairesAffaire.ligne(AffairesSimulees.ASCENSEURS), useUnmergedTree = true)
         el(ReperesNouvelle.MODIFIER_ENREGISTRER).toucher()
-        ecran.attendreTexte("Affaire modifiée", useUnmergedTree = true)
+        ecran.attendreTexte("Dossier modifié", useUnmergedTree = true)
         assertEquals(listOf(EditionAffaire(prestataires = listOf(5))), service.editions)
     }
 

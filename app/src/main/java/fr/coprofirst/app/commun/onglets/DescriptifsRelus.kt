@@ -37,7 +37,7 @@ object DescriptifsRelus {
         "mon-lot.location" to "1212e8fd",
         "espace-cs.validations" to "3da87d9a",
         "espace-cs.annuaire" to "7ebef4c5",
-        "espace-cs.courriels" to "a09331ea",
+        "espace-cs.courriels" to "9b5e203a",
         "admin.a_traiter" to "4166b969",
         "admin.telemetry" to "d6000b57",
         "prestataires.prestataires" to "a040ec49",

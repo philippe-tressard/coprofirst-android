@@ -46,7 +46,7 @@ object FixturesSondage {
           "auteur_role": "Résident", "est_cs": false, "peut_supprimer": true}
        ]},
       {"id": 11, "question": "Faut-il installer des arceaux à vélos devant le bâtiment B ?",
-       "description": "<p>Le devis est joint à l'affaire correspondante.</p>", "auteur_id": 1,
+       "description": "<p>Le devis est joint au dossier correspondant.</p>", "auteur_id": 1,
        "cloture": false, "cloture_forcee": false, "cloture_le": null, "cree_le": "2026-11-01T09:00:00Z",
        "mon_vote": null, "nouveau": false, "perimetre_cible": [], "public_cible": [],
        "resultats_publics": false, "resultats_visibles": false,

@@ -41,7 +41,7 @@ class NavigationTest {
         ).associateBy { it.id }
         assertEquals("Notre immeuble", pages.getValue("residence").libelle)
         assertEquals("Questions", pages.getValue("faq").titre)
-        assertEquals("Affaires", pages.getValue("mes-demandes").libelle)
+        assertEquals("Dossiers", pages.getValue("mes-demandes").libelle)
         assertEquals(PagesParDefaut.TITRE_DU_FIL, pages.getValue(LibellesBarre.ID_FIL).libelle)
     }
 
