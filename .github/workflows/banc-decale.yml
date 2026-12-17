@@ -1,15 +1,18 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
 #
-# Tests JVM dans un an (#599) : chaque jour, les tests JVM du téléphone, de la montre et de ce
+# Tests dans un an (#599, #605) : chaque jour, les tests JVM du téléphone, de la montre et de ce
 # qu'ils partagent rejouent avec l'horloge avancée d'un an (libfaketime,
-# scripts/horloge-du-banc.init.gradle.kts). Un test qui juge une date figée contre l'heure réelle
-# rougit ici jusqu'à un an avant le jour où il aurait rougi la CI de tout commit. Ce jour-là, le
+# scripts/horloge-du-banc.init.gradle.kts), et les tests d'interface du téléphone sur un émulateur
+# dont l'horloge est avancée d'autant (scripts/avancer-emulateur.sh). Un test qui juge une date
+# figée contre l'heure réelle rougit ici jusqu'à un an avant le jour où il aurait rougi la CI de
+# tout commit. Ce jour-là, le
 # 17/12/2026, une liaison de la montre expirée faisait tomber chaque PR (#597).
-# La sonde HorlogeDuBancTest prouve que le décalage a pris : sans lui, rouge, jamais vert. Un
-# rouge ouvre ou complète un ticket par l'alerte (#345). Les tests d'interface (émulateur) n'y sont
-# pas décalés : leur horloge est celle de l'émulateur.
-name: Tests JVM dans un an
+# Chaque banc a sa sonde (HorlogeDuBancTest, HorlogeDuBancInterfaceTest), qui prouve que le décalage
+# a pris : sans elle, INCONNU, jamais vert. Un rouge ouvre ou complète un ticket par l'alerte (#345).
+# La montre (Wear OS) n'a pas encore de banc d'interface décalé (limite déclarée, #605) ; sa lecture
+# prend déjà son horloge (#598), et ses tests JVM passent par le premier banc.
+name: Tests dans un an
 
 on:
   schedule:
@@ -20,10 +23,16 @@ on:
       - .github/workflows/banc-decale.yml
       - scripts/horloge-du-banc.init.gradle.kts
       - partage/src/test/kotlin/fr/coprofirst/app/commun/HorlogeDuBancTest.kt
+      - scripts/avancer-emulateur.sh
+      - app/src/androidTest/java/fr/coprofirst/app/commun/HorlogeDuBancInterfaceTest.kt
 
 permissions:
   contents: read
   issues: write # pour l'alerte seule (scripts/signaler_ci.py), dont le pas ne joue jamais sur une PR
+
+# L'architecture de l'émulateur ; son image se nomme au job (IMAGE_API, IMAGE_CIBLE), comme ci.yml.
+env:
+  IMAGE_ARCH: x86_64
 
 concurrency:
   group: banc-decale-${{ github.ref }}
@@ -54,6 +63,57 @@ jobs:
           sonde=partage/build/test-results/test/TEST-fr.coprofirst.app.commun.HorlogeDuBancTest.xml
           grep -q 'tests="1" skipped="0" failures="0" errors="0"' "$sonde" \
             || { echo "❓ INCONNU : la sonde du banc n'a pas prouvé le décalage ($sonde)" >&2; exit 2; }
+      - name: Alerte (un rouge de main ouvre ou complète un ticket, #345)
+        if: ${{ (failure() || cancelled()) && github.event_name != 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I scripts/signaler_ci.py --signaler --etat "${{ job.status }}"
+
+  interface-dans-un-an:
+    name: Tests d'interface dans un an (horloge de l'émulateur avancée)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      # google_apis : `adb root` y pose la date (scripts/avancer-emulateur.sh).
+      IMAGE_API: 35
+      IMAGE_CIBLE: google_apis
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Tout l'historique et les étiquettes : la version se déduit de git (build racine).
+          fetch-depth: 0
+      - uses: ./.github/actions/preparer-android
+        with:
+          emulateur: oui
+      - name: Tests d'interface, l'horloge de l'émulateur avancée d'un an
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ env.IMAGE_API }}
+          target: ${{ env.IMAGE_CIBLE }}
+          arch: ${{ env.IMAGE_ARCH }}
+          disable-animations: true
+          script: python3 -I scripts/arreter_emulateur.py -- bash scripts/avancer-emulateur.sh 365 ./gradlew --no-daemon --max-workers=4 :app:connectedDebugAndroidTest
+      - name: La sonde a joué et passé (sinon INCONNU, jamais vert)
+        if: success() || failure()
+        run: |
+          python3 -I - app/build/outputs/androidTest-results/connected <<'PY'
+          import pathlib, sys, xml.etree.ElementTree as ET
+          cas = [c for f in pathlib.Path(sys.argv[1]).rglob("TEST-*.xml") for c in ET.parse(f).iter("testcase")
+                 if c.get("name") == "leBancDecaleAvanceLHorlogeDeLEmulateur"]
+          if len(cas) != 1 or any(e.tag in ("skipped", "failure", "error") for e in cas[0]):
+              sys.exit("❓ INCONNU : la sonde du banc d'interface n'a pas prouvé le décalage")
+          print("✅ sonde : l'horloge de l'émulateur était avancée")
+          PY
+      - name: Rapport des tests d'interface (sur échec)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rapport-tests-interface-dans-un-an
+          path: |
+            app/build/reports/androidTests/
+            app/build/outputs/androidTest-results/
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Alerte (un rouge de main ouvre ou complète un ticket, #345)
         if: ${{ (failure() || cancelled()) && github.event_name != 'pull_request' }}
         env:
