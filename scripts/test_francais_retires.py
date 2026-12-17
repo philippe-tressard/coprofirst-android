@@ -38,7 +38,7 @@ from test_traductions import GLOSSAIRE, MODULES, lire, normal  # noqa: E402
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 #: Le premier argument de `selon(…)`, sur une ligne ou après un saut (le juge lit le fichier entier).
-SELON = re.compile(r'(?<![\w.])selon\(\s*"((?:[^"\\]|\\.)*)"')
+SELON = re.compile(r'(?<![\w.])(?:LangueDeLInterface\.)?selon\(\s*"((?:[^"\\]|\\.)*)"')
 
 #: Code du glossaire → (mot retiré, décision). La seule liste.
 FRANCAIS_RETIRES: dict[str, tuple[str, str]] = {
@@ -113,9 +113,9 @@ def autotest() -> None:
         kotlin = racine / "app/src/main/java/Barre.kt"
         kotlin.parent.mkdir(parents=True)
         kotlin.write_text('val a = selon("Dossiers", "Cases")\nval b = selon(\n    "Mes affaires", "My cases")\n'
-                          'val c = "/suivi-affaires"\nval d = deselon("Affaires", "Cases")\n', encoding="utf-8")
+                          'val c = "/suivi-affaires"\nval d = deselon("Affaires", "Cases")\nval e = LangueDeLInterface.selon("Affaire", "Case")\n', encoding="utf-8")
         code, erreurs = juger(racine)
-        assert code == 1 and len(erreurs) == 3, f"une quantité, un texte sur deux lignes, un selon : {erreurs}"
+        assert code == 1 and len(erreurs) == 4, f"une quantité, un texte sur deux lignes, deux selon : {erreurs}"
         assert sum(e.startswith("app/src/main/res/values/strings.xml:") for e in erreurs) == 2, erreurs
         assert any(e.startswith("app/src/main/java/Barre.kt:2 → ") for e in erreurs), erreurs
     print("✅ test_francais_retires --autotest : mot entier, pluriel, élision, plusieurs lignes, selon(…), retrait démenti")
