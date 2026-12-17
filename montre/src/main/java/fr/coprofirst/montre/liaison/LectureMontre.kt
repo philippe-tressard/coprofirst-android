@@ -45,9 +45,11 @@ class LectureMontre(
     private val lire: suspend (base: String, jeton: String, gardien: GarderLesLectures) -> List<NotificationRecue> =
         { base, jeton, gardien -> ClocheParJeton(base, jeton, gardien = gardien).lire() },
     private val actif: Boolean = LiaisonMontre.ACTIF,
+    /** L'heure à laquelle la liaison se juge encore valide (`Liaisons.valide`). */
+    private val horloge: () -> Instant = Instant::now,
 ) {
     suspend fun lire(): EtatLecture {
-        val liaison = Liaisons.valide(coffre)?.takeIf { actif } ?: return EtatLecture.NonReliee
+        val liaison = Liaisons.valide(coffre, horloge())?.takeIf { actif } ?: return EtatLecture.NonReliee
         val adresse = AdresseInstallation.relire(liaison.adresse) ?: return EtatLecture.NonReliee
         val hote = adresse.url
         val gardien = GarderLesLectures(hote, lectures, LISTE)

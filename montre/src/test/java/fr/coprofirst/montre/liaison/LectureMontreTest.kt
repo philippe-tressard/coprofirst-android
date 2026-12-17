@@ -49,6 +49,7 @@ class LectureMontreTest {
         lectures,
         { _, jeton, gardien -> ClocheParJeton(serveur.url("/api").toString(), jeton, gardien = gardien).lire() },
         actif,
+        horloge = { maintenant },
     )
 
     @After
@@ -93,6 +94,14 @@ class LectureMontreTest {
         assertEquals(EtatLecture.NonReliee, lecture().lire())
         assertNull(coffre.gardee)
         assertTrue(lectures.consulter(adresse) is fr.coprofirst.app.session.LectureDisponible.Aucune)
+    }
+
+    /** La liaison expirée à l'heure de la lecture ne lit rien : l'horloge est celle du banc, pas celle du jour (#597). */
+    @Test
+    fun liaisonExpiree_rienNeSeLit() = runTest {
+        maintenant = Instant.parse("2026-12-17T10:00:00Z")
+        assertEquals(EtatLecture.NonReliee, lecture().lire())
+        assertEquals(0, serveur.requestCount)
     }
 
     @Test
