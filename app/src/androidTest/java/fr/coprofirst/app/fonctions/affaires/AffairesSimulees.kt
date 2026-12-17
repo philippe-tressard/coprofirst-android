@@ -116,7 +116,7 @@ internal class AffairesSimulees : ServiceAffaires {
     val supprimees = mutableListOf<Int>()
     override suspend fun corrigerSuite(id: Int, suite: Int, correction: CorrectionSuite): IssueCorrection? {
         corrections += correction
-        return IssueCorrection("L'affaire a avancé depuis : elle garde son état.", "en_cours", "Chez le syndic")
+        return IssueCorrection("Le dossier a avancé depuis : il garde son état.", "en_cours", "Chez le syndic")
     }
     override suspend fun supprimerSuite(id: Int, suite: Int) {
         supprimees += suite

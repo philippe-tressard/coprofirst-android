@@ -179,11 +179,11 @@ class EspaceCSInterfaceTest {
         ecran.toucherTag(ReperesOnglets.onglet("courriels"))
         ecran.attendreTexte("Les 50 derniers messages")
         ecran.toucherTag(ReperesEspaceCS.courriel(40))
-        ecran.attendreTexte("Aucune affaire ne porte le numéro TK-E000066")
+        ecran.attendreTexte("Aucun dossier ne porte le numéro TK-E000066")
         ecran.attendreTexte("Camille Essai ·\u00A0envoyé le")
         ecran.toucherTag(ReperesEspaceCS.courriel(41))
         ecran.attendreTag(ReperesEspaceCS.courrielAffaire(41))
-        ecran.attendreTexte("Affaire #TK-A00012")
+        ecran.attendreTexte("Dossier #TK-A00012")
     }
 
     @Test
@@ -219,7 +219,7 @@ class EspaceCSInterfaceTest {
     fun leReportingEtSesModes() {
         ecran.toucherTag(ReperesOnglets.onglet("reporting"))
         ecran.attendreTag(ReperesEspaceCS.REPORTING_TOTAL)
-        ecran.attendreTexte("affaires non fermées")
+        ecran.attendreTexte("dossiers non fermés")
         ecran.attendreTag(ReperesEspaceCS.reportingAffaire(12))
         ecran.attendreTexte("Nouveau message depuis le dernier résumé")
         ecran.toucherTag(ReperesEspaceCS.reportingMode("entretien"))

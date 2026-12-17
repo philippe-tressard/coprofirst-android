@@ -50,7 +50,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="profil_preferences_enregistrees">Préférences enregistrées</string>
 
     <!-- Saisie d'une affaire (#47), comme l'iOS (SectionSaisieAffaire) et le site (ChoixSaisieAffaire.svelte) -->
-    <string name="profil_saisie">Saisie d\'une affaire</string>
+    <string name="profil_saisie">Saisie d\'un dossier</string>
     <!-- %1$s : ce que montre la saisie choisie (optionsSaisie, généré). -->
     <string name="profil_saisie_note">%1$s. En saisie essentielle, les autres sections se rangent dans « Plus de détails », avec leur valeur par défaut. Ce choix vaut pour votre compte, sur tous vos appareils.</string>
 

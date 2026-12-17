@@ -41,7 +41,7 @@ sortie dans le Play Store, Google demande qu'une douzaine de personnes l'essaien
 
 - **Rester inscrit pendant 14 jours** : c'est ce que Google compte. Vous pouvez
   désinstaller ensuite si vous le souhaitez.
-- Vous en servir comme du site : lire le fil, ouvrir une affaire, regarder vos accès.
+- Vous en servir comme du site : lire le fil, ouvrir un dossier, regarder vos accès.
 - Nous dire ce qui ne va pas ou ce qui manque, en répondant à ce message.
 
 **Vos données**

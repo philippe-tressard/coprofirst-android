@@ -13,7 +13,7 @@ caractères) : ne pas changer leur forme.
 
 Ce qui diffère de l'App Store, et pourquoi : la biométrie d'Android au lieu de Face ID ;
 la mesure d'audience de la résidence, dite et refusable (la fiche iOS 1.0 dit encore
-« aucune mesure d'audience ») ; aucune mention d'un appareil Apple ; la puce Affaires, qui
+« aucune mesure d'audience ») ; aucune mention d'un appareil Apple ; la puce Dossiers, qui
 ne promet plus de joindre photos et documents (#318) — la fiche de l'App Store porte encore
 l'ancienne phrase, jusqu'à coprofirst-ios#343.
 
@@ -28,7 +28,7 @@ CoproFirst
 
 <!-- champ:courte -->
 ```
-L'application de votre résidence : affaires, accès, communauté et conseil.
+L'application de votre résidence : dossiers, accès, communauté et conseil.
 ```
 
 ## Description complète
@@ -38,7 +38,7 @@ L'application de votre résidence : affaires, accès, communauté et conseil.
 CoproFirst est l'application de votre résidence. Elle se connecte au site de votre copropriété, installé par elle ou hébergé pour elle, et montre à chacun ce qui le concerne, et rien de plus.
 
 • Fil d'activité : ce qui se passe dans votre résidence, en un coup d'œil.
-• Affaires : signalez une panne et suivez-la jusqu'à sa résolution ; consultez ses photos et ses documents.
+• Dossiers : signalez une panne et suivez-la jusqu'à sa résolution ; consultez ses photos et ses documents.
 • Résidence : le carnet d'entretien, le règlement, les informations utiles.
 • Accès : vos lots, badges et télécommandes.
 • Communauté : annonces entre voisins, idées, sondages.
@@ -64,7 +64,7 @@ CoproFirst est un logiciel libre (AGPL-3.0) : son code est public, celui de cett
 | Prix | gratuit, sans achat intégré |
 | Annonces | l'app ne contient **pas** d'annonces |
 | Public cible | **18 ans et plus** (des copropriétaires et leurs locataires) |
-| Classification du contenu | questionnaire IARC : les utilisateurs **communiquent entre eux** (annonces, messages d'une affaire, commentaires) ; ni violence, ni contenu sexuel, ni jeux d'argent, ni substances ; partage de localisation : **non** |
+| Classification du contenu | questionnaire IARC : les utilisateurs **communiquent entre eux** (annonces, messages d'un dossier, commentaires) ; ni violence, ni contenu sexuel, ni jeux d'argent, ni substances ; partage de localisation : **non** |
 | Accès à l'app | « Toutes les fonctionnalités nécessitent un compte » : le compte de démonstration de demo.coprofirst.fr, identifiant et mot de passe saisis par Philippe (comme pour la revue d'Apple) |
 | Sécurité des données | `docs/play-store/securite-des-donnees.md` |
 | Pays | France d'abord ; la liste de l'App Store ensuite, sur décision de Philippe |

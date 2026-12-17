@@ -24,7 +24,7 @@ class PorteMontreInterfaceTest {
 
     private val adresse = "https://residence.exemple.test"
     private val reliee = EtatMontre.Reliee(adresse, "Les Tilleuls")
-    private val cloche = Cloche.de(listOf(NotificationRecue(3, "ticket_update", "Votre affaire avance", "", false, false, Instant.now())))
+    private val cloche = Cloche.de(listOf(NotificationRecue(3, "ticket_update", "Votre dossier avance", "", false, false, Instant.now())))
 
     private fun ouvrir(depart: EtatMontre, lecture: EtatLecture) =
         ecran.setContent { ThemeMontre { AppScaffold { PorteMontre(depart) { lecture } } } }

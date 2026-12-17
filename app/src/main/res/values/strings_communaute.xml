@@ -91,7 +91,7 @@ Les textes de la Communauté, écrits une fois — ceux du site et de l'iOS
     <string name="avis_vide_detail">Dites-nous ce que l\'application vous apporte : votre avis nous aide à l\'améliorer.</string>
     <string name="avis_en_cours_vide">Aucun avis en cours</string>
     <string name="avis_en_cours_vide_detail">Les avis retirés sont rangés dans les Archives, ci-dessous.</string>
-    <string name="avis_pas_un_bogue">Un problème, un bogue ? Les avis ne sont pas faits pour ça : ouvrez une affaire, elle sera suivie jusqu\'à sa résolution.</string>
+    <string name="avis_pas_un_bogue">Un problème, un bogue ? Les avis ne sont pas faits pour ça : ouvrez un dossier, il sera suivi jusqu\'à sa résolution.</string>
     <string name="avis_reponse_sur_le_site">Répondre aux avis et retenir ceux de coprofirst.fr se fait sur le site.</string>
     <string name="avis_toutes">Toutes</string>
     <string name="avis_filtre_note">%1$d ★</string>

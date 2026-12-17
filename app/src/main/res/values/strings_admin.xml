@@ -18,7 +18,7 @@ GÉNÉRÉS (`TablesAdmin`).
     <string name="admin_maintenance_intro_admin">La supervision technique de l\'installation — tâches planifiées, contrôles de fiabilité, base de données — est réservée à l\'opérateur de la plateforme.</string>
     <string name="admin_maintenance_sante_titre">Santé des tâches planifiées</string>
     <string name="admin_maintenance_export_titre">Export de la copropriété</string>
-    <string name="admin_maintenance_sur_le_site">Lancer une tâche, l\'historique de chaque exécution, les contrôles de fiabilité, le contrôle de santé, la consommation de l\'assistant IA, l\'export et sa vérification, et la conservation des affaires se font sur le site.</string>
+    <string name="admin_maintenance_sur_le_site">Lancer une tâche, l\'historique de chaque exécution, les contrôles de fiabilité, le contrôle de santé, la consommation de l\'assistant IA, l\'export et sa vérification, et la conservation des dossiers se font sur le site.</string>
     <string name="admin_maintenance_dernier_rapport">Dernier rapport : %1$s</string>
     <string name="admin_maintenance_en_retard">%1$s en retard</string>
     <string name="admin_maintenance_anomalies">%1$s exécution(s) en échec ces %2$s derniers jours.</string>

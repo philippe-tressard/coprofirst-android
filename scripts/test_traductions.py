@@ -66,6 +66,7 @@ IDENTIQUES: dict[str, str] = {
     "admin_demandes_type": "le mot est le même en anglais",
     "admin_fiche_type": "le mot est le même en anglais",
     "affaire_messages": "le mot est le même en anglais",
+    "affaires_urgente": "le mot est le même en anglais (« Urgent », comme l'iOS, #596)",
     "communaute_archives": "le mot est le même en anglais",
     "communaute_description": "le mot est le même en anglais",
     "espacecs_annonces_message": "le mot est le même en anglais",

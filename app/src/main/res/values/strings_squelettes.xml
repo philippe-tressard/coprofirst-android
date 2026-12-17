@@ -19,10 +19,10 @@ Les squelettes de chargement : des mots qui ont la forme du contenu, traduits (#
     <string name="squelette_actif">Actif</string>
 
     <!-- Les affaires : liste, tableau, fiche, suivi de l'espace CS. -->
-    <string name="squelette_affaire_titre">Une affaire de la résidence</string>
-    <string name="squelette_affaire_titre_charge">Une affaire de la résidence qui se charge</string>
-    <string name="squelette_affaire_detail">Le détail de l\'affaire arrive.</string>
-    <string name="squelette_affaire_apercu">L\'aperçu de l\'affaire arrive.</string>
+    <string name="squelette_affaire_titre">Un dossier de la résidence</string>
+    <string name="squelette_affaire_titre_charge">Un dossier de la résidence qui se charge</string>
+    <string name="squelette_affaire_detail">Le détail du dossier arrive.</string>
+    <string name="squelette_affaire_apercu">L\'aperçu du dossier arrive.</string>
     <string name="squelette_affaire_ouvert">Ouvert</string>
     <string name="squelette_affaire_categorie">Catégorie</string>
 

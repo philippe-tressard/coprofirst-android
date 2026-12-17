@@ -78,12 +78,12 @@ private class BoiteSimulee(nombre: Int = 150) : ServiceNotifications {
             val maintenant = Instant.now()
             fun il(heures: Double) = maintenant.minusSeconds((heures * 3600).toLong())
             val recentes = listOf(
-                NotificationRecue(5, "ticket", "Votre affaire avance", "<p>L'affaire est passée chez le prestataire.</p>", false, false, il(1.5)),
+                NotificationRecue(5, "ticket", "Votre dossier avance", "<p>Le dossier est passé chez le prestataire.</p>", false, false, il(1.5)),
                 NotificationRecue(4, "publication", "Coupure d'eau jeudi matin", "<p>L'eau sera coupée de 8 h à 11 h.</p>", false, true, il(5.0)),
                 NotificationRecue(3, "sondage", "Nouveau sondage", "<p>Quel jour pour la fête des voisins ?</p>", true, false, il(30.0)),
                 NotificationRecue(2, "compte", "Compte validé", "<p>Le conseil syndical a validé votre compte.</p>", true, false, il(24.0 * 6)),
             )
-            val modeles = listOf("Votre affaire avance", "Nouvelle actualité", "Sondage clôturé", "Nouveau document")
+            val modeles = listOf("Votre dossier avance", "Nouvelle actualité", "Sondage clôturé", "Nouveau document")
             val anciennes = (0 until (nombre - recentes.size).coerceAtLeast(0)).map { rang ->
                 NotificationRecue(
                     100 + rang, "t", modeles[rang % modeles.size], "<p>Une alerte plus ancienne.</p>",

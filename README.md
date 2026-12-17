@@ -40,10 +40,10 @@ rédige reste dans sa langue.
   adresse. L'icône du QR code, dans le champ, lit celui de la fiche d'arrivée avec la
   caméra (demandée à ce moment-là, l'image lue sur l'appareil, ni gardée ni envoyée) ;
   une adresse scannée se confirme toujours avant le premier mot de passe.
-- **Liens d'application** : un lien vers la démo ou 5Hostachy (une affaire, les
+- **Liens d'application** : un lien vers la démo ou 5Hostachy (un dossier, les
   actualités, l'accueil, la connexion) ouvre l'app — la résidence ouverte si c'est la
   sienne, sinon sa connexion, à son adresse ; une adresse jamais vue se confirme avant
-  le premier mot de passe. L'écran visé (une affaire, les affaires, une page) s'ouvre
+  le premier mot de passe. L'écran visé (un dossier, les dossiers, une page) s'ouvre
   ensuite dans sa résidence — le fil si le compte ne voit pas la page ; les liens à jeton
   (vérifier une adresse, choisir un mot de passe) restent au navigateur. Android
   n'associe le lien à l'app que si l'installation sert `assetlinks.json`
@@ -75,10 +75,10 @@ rédige reste dans sa langue.
   gardée ; « Oublier toutes les résidences » ferme celle de chacune et efface tout — une
   résidence qui ne répond pas est dite sur l'écran de connexion.
 - **Hors ligne** : pour une résidence dont la session est gardée, la dernière lecture du
-  fil, des affaires, du profil, de l'annuaire et des documents ou photos déjà ouverts est
+  fil, des dossiers, du profil, de l'annuaire et des documents ou photos déjà ouverts est
   gardée sur l'appareil, chiffrée, sept jours au plus. Sans réseau, la biométrie passée,
   elle s'ouvre en consultation : « Hors ligne — à jour au… » sous la barre de chaque page
-  (Fil, Affaires, Annuaire, Profil, Ma résidence, fiche d'une affaire), et les gestes qui
+  (Fil, Dossiers, Annuaire, Profil, Ma résidence, fiche d'un dossier), et les gestes qui
   ont besoin du serveur restent en place, grisés — le lecteur d'écran dit pourquoi ; rien
   d'autre ne part (« Vous êtes hors ligne… »). Le réseau revenu, la session se rouvre seule
   et tout se relit. L'appareil qui perd le réseau, l'app ouverte : « ce qui est affiché
@@ -98,14 +98,14 @@ rédige reste dans sa langue.
 - **Fil d'activité** (la première page) : en tête, son logement, qui ouvre « Mes lots &
   accès » ; puis ce qui se passe dans la résidence, jour par
   jour (« Aujourd'hui », « Hier », puis la date), le plus récent en tête. Chaque carte
-  dit sa rubrique dans sa teinte, l'heure, la nature d'une affaire, le délai et les dates
-  d'une affaire datée, le titre et le début du texte, qui la lit et son lieu, ses pièces
+  dit sa rubrique dans sa teinte, l'heure, la nature d'un dossier, le délai et les dates
+  d'un dossier daté, le titre et le début du texte, qui la lit et son lieu, ses pièces
   jointes ; une urgence se dit « Urgent », en rouge. Ce qui est urgent, la résidence le
-  sert : une affaire neuve de priorité haute, jusqu'à sa première suite, ou une actualité
-  urgente qui n'est pas close ; le liseré rouge ne marque que l'affaire, comme sur le site.
+  sert : un dossier neuf de priorité haute, jusqu'à sa première suite, ou une actualité
+  urgente qui n'est pas close ; le liseré rouge ne marque que le dossier, comme sur le site.
   Un toucher ouvre le résumé (avec « Voir
   sur le site » quand le site a une page), le document (dans l'app, comme ceux de Ma
-  résidence), la fiche d'une affaire (celle de Mes affaires), ou la fiche d'un sondage : voter
+  résidence), la fiche d'un dossier (celle de Mes dossiers), ou la fiche d'un sondage : voter
   (une réponse, sa précision si elle en demande une, un commentaire, sous la charte de
   respect), les résultats quand le serveur les montre (avant le vote, au-dessus des choix,
   « provisoires » tant que le sondage est ouvert), puis les commentaires — en publier,
@@ -125,12 +125,12 @@ rédige reste dans sa langue.
   toutes les résidences », au bas du Profil. Mes appareils › Mes TV, à tout profil (à
   partir du contrat 2.18.0, coprofirst v3.131.0) : appairer une Apple TV avec le code de
   huit lettres qu'elle affiche et un nom, la liste des TV du compte (dernière lecture, date
-  d'appairage), le retrait confirmé ; se déconnecter du téléphone ne retire pas la TV. La saisie d'une affaire, Essentielle ou
+  d'appairage), le retrait confirmé ; se déconnecter du téléphone ne retire pas la TV. La saisie d'un dossier, Essentielle ou
   Complète, sur le compte ; « Ce que j'affiche » : n'afficher que les contenus de mon ou
   mes bâtiments, et les notifications par e-mail et dans l'application, de mon ou mes
   bâtiments et des autres — une case jamais réglée prend le défaut du serveur et le dit.
 - **Notifications** : les alertes du compte, « Aujourd'hui » (les 24 dernières heures)
-  puis « Plus anciennes », chacune avec l'icône de son type (affaire, document, sondage…),
+  puis « Plus anciennes », chacune avec l'icône de son type (dossier, document, sondage…),
   dont le nom se lit au lecteur d'écran. Un toucher marque lu ; « Tout marquer lu » en haut, le
   nombre de non lues sous le titre ; « Supprimer les lues » en tête de la liste ;
   « Modifier » pour en choisir plusieurs et les supprimer — toute suppression se confirme,
@@ -142,7 +142,7 @@ rédige reste dans sa langue.
   sans rien dire de son contenu ; la toucher ouvre la cloche de sa résidence. Éteintes tant que le relais
   ne l'est pas (`RelaisPush`), et seulement auprès d'une résidence qui dit servir le plancher (`contrat/plancher.env`).
 - **FAQ** : les questions de la résidence par catégorie, une réponse dépliée à la fois ;
-  « Partager le lien » d'une question ; « Créer une affaire » et le Manuel utilisateur, dans la langue de l'interface
+  « Partager le lien » d'une question ; « Créer un dossier » et le Manuel utilisateur, dans la langue de l'interface
   quand la résidence le sert en anglais (v3.147.0), en français sinon. La rédaction reste au site,
   et l'écran ne le dit qu'à qui le serveur l'ouvre.
 - **Mes lots & accès** (onglet « Accès ») : ses lots et leurs caractéristiques (vue du
@@ -156,7 +156,7 @@ rédige reste dans sa langue.
   avis sur chaque carte (« Excellent · 4,33/5 ») ; les documents d'un contrat s'ouvrent dans
   l'app, comme ceux de Ma résidence ; les avis du conseil, par exercice et par
   intervention, chacun dans la teinte de son état. « ⭐ Noter » un prestataire, depuis sa fiche
-  ou la carte d'un contrat, en choisissant l'affaire jugée (la recherche de la page Affaires ;
+  ou la carte d'un contrat, en choisissant le dossier jugé (la recherche de la page Dossiers ;
   l'ajouter comme intervenant se confirme), en cochant ses points forts et faibles — ils
   composent la phrase du commentaire, montrée avant l'envoi, que suit le texte libre — enregistrée
   en français, elle se lit dans la langue du lecteur (« Strengths: on time. »), le texte libre tel
@@ -168,26 +168,26 @@ rédige reste dans sa langue.
   au compte ; au conseil syndical, « Nouvelle délégation » (personne aidée, proche aidant,
   motif, date de fin facultative). Une délégation est en lecture seule : l'aidant consulte,
   sans agir au nom de la personne aidée.
-- **Mes affaires** : Liste, Kanban (au conseil et aux copropriétaires) et Archives. La
+- **Mes dossiers** : Liste, Kanban (au conseil et aux copropriétaires) et Archives. La
   liste cherche au serveur (et propose les archives trouvées), se filtre par suivi, par
   nature et par « ce qui me concerne » ; un appui long copie le numéro, partage le lien
   ou archive, si le serveur le permet. Au Kanban, « Déplacer
-  vers… » change l'état — clore prévient quand des affaires liées pourraient être
-  fusionnées, ce qui se fait sur le site. Les Archives se rangent par année. La fiche montre le fil de l'affaire (la
+  vers… » change l'état — clore prévient quand des dossiers liés pourraient être
+  fusionnés, ce qui se fait sur le site. Les Archives se rangent par année. La fiche montre le fil du dossier (la
   demande, la suite, les comptes rendus, la synthèse) et ses messages ; en bas, ses gestes
   selon ce que le serveur ouvre au compte : « Partager » (copier le lien, le partager et,
-  pour une affaire datée à venir que le serveur propose, « Ajouter à mon agenda » — l'agenda
+  pour un dossier daté à venir que le serveur propose, « Ajouter à mon agenda » — l'agenda
   de l'appareil s'ouvre sur l'évènement prérempli : titre, dates, lieu, description et lien ;
-  jamais la description d'une affaire réservée au conseil, que le serveur ne sert pas — et
+  jamais la description d'un dossier réservé au conseil, que le serveur ne sert pas — et
   « Autre agenda… » : Google Agenda, Outlook.com, Outlook — Microsoft 365, Yahoo Agenda, par
   leur page préremplie), Répondre, Ajouter
   une suite (un commentaire ou un nouvel état), Modifier (seuls les champs changés
-  partent), épingler ou marquer urgente, archiver.
+  partent), épingler ou marquer urgent, archiver.
   Chaque entrée de la suite se corrige ou se supprime (« ⋯ »), si le serveur le permet ;
-  son propre message aussi, tant que l'affaire n'est pas close (un texte mis en forme sur
-  le site se modifie depuis le site). 🚩 signale l'affaire au conseil syndical à qui la lit sans pouvoir la corriger ; le
+  son propre message aussi, tant que le dossier n'est pas clos (un texte mis en forme sur
+  le site se modifie depuis le site). 🚩 signale le dossier au conseil syndical à qui la lit sans pouvoir la corriger ; le
   « ⋯ » d'une suite écrite par un autre la signale, ou masque ce que publie son auteur.
-  « Nouvelle affaire » (le « + » du haut) : catégorie, titre, description, lieu, urgence —
+  « Nouveau dossier » (le « + » du haut) : catégorie, titre, description, lieu, urgence —
   les photos et ce que le conseil désigne se règlent sur le site. « Modifier » règle aussi
   ses prestataires (ajouter, retirer, réordonner), selon le droit servi.
   En saisie Essentielle (Profil), ce qui n'est pas essentiel pour la catégorie se range
@@ -224,14 +224,14 @@ rédige reste dans sa langue.
   demandes de badges et de télécommandes, chacune approuvée (un nouvel arrivant, les codes
   remis) ou rejetée. **Badges & télécommandes** — qui détient quoi, en consultation (la
   recherche par code, porteur ou lot, puis le type) ; enregistrer ou retirer un accès reste
-  au site. **Reporting** — le suivi des affaires en lecture (chiffres, répartitions
-  croisées, la plus ancienne en tête), celui des entretiens périodiques, puis les
-  renouvellements ; toucher une affaire l'ouvre. **Annonces Hall** — créer une affiche, puis
+  au site. **Reporting** — le suivi des dossiers en lecture (chiffres, répartitions
+  croisées, le plus ancien en tête), celui des entretiens périodiques, puis les
+  renouvellements ; toucher un dossier l'ouvre. **Annonces Hall** — créer une affiche, puis
   celles en cours et archivées avec leurs gestes ; les photos, l'assistant, l'aperçu,
   WhatsApp et le PDF restent au site. **Annuaire CS & Syndic** — les fiches du conseil puis
   du syndic, à corriger, ajouter, retirer (et, pour le syndic, ordonner). **Courriels
-  affaires** — ce que la relève a fait de chaque message reçu à l'adresse des affaires, et
-  pourquoi ; « Affaire #… » ouvre l'affaire rejointe. Les écrans de hall sont coupés
+  dossiers** — ce que la relève a fait de chaque message reçu à l'adresse des dossiers, et
+  pourquoi ; « Dossier #… » ouvre le dossier rejoint. Les écrans de hall sont coupés
   (v3.134.0) : une TV s'appaire depuis Profil › Mes TV.
 - **Paramétrage** (administration et opérateur de la plateforme), en partie :
   **À traiter** (la file des comptes et des commandes d'accès, celle de l'Espace CS, puis
@@ -263,8 +263,8 @@ rédige reste dans sa langue.
   toutes les orientations et le multi-fenêtre (comme l'iPad). Dès que la fenêtre est large
   (600 dp, quel que soit l'appareil), une barre latérale liste toutes les pages, puis
   Profil et À propos, à la place de la barre du bas ; passer de l'une à l'autre garde la
-  page ouverte. Le fil, « Mes affaires » (Liste, Archives), « Ma résidence » (l'avis d'une
-  question du règlement, l'annuaire du syndic, l'affaire d'une entrée du carnet), les petites
+  page ouverte. Le fil, « Mes dossiers » (Liste, Archives), « Ma résidence » (l'avis d'une
+  question du règlement, l'annuaire du syndic, le dossier d'une entrée du carnet), les petites
   annonces, les Courriels et le Reporting de l'Espace CS, et les documents (Ma résidence,
   le fil, les contrats des prestataires) y tiennent la liste et la fiche côte à côte : la carte ouverte se souligne, « Aucune sélection » tant que rien n'est
   choisi ; la fiche ouverte reste ouverte à la rotation, au pli, au multi-fenêtre (#69).

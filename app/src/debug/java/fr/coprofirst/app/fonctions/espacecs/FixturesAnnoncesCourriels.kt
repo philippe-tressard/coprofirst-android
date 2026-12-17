@@ -14,14 +14,14 @@ object FixturesAnnoncesCourriels {
         {"limite": 50, "messages": [
           {"id": 41, "releve_le": "2026-11-15T08:00:00Z", "envoye_le": "2026-11-15T07:48:00Z",
            "expediteur": "Cabinet Syndic Exemple", "objet": "RE: [TK-A00012] Fuite au plafond du parking",
-           "decision": "accepte", "motif": "Réponse versée au fil de l'affaire TK-A00012.",
+           "decision": "accepte", "motif": "Réponse versée au fil du dossier TK-A00012.",
            "ticket_id": 12, "affaire": "TK-A00012"},
           {"id": 40, "releve_le": "2026-11-14T08:00:00Z", "envoye_le": "2026-11-14T07:30:00Z",
            "expediteur": "Camille Essai", "objet": "TR: Devis ascenseur TK-E000066", "decision": "refuse",
-           "motif": "Aucune affaire ne porte le numéro TK-E000066 : vérifiez le numéro dans l'objet."},
+           "motif": "Aucun dossier ne porte le numéro TK-E000066 : vérifiez le numéro dans l'objet."},
           {"id": 39, "releve_le": "2026-11-14T04:00:00Z", "expediteur": "Cabinet Syndic Exemple",
            "objet": "Planning des visites d'entretien", "decision": "relance",
-           "motif": "Sans numéro d'affaire : transmis au conseil syndical."},
+           "motif": "Sans numéro de dossier : transmis au conseil syndical."},
           {"id": 38, "releve_le": "2026-11-13T06:00:00Z", "expediteur": "Notification automatique",
            "objet": "", "decision": "ignore", "motif": "Message automatique (réponse d'absence) : ignoré."}
         ]}

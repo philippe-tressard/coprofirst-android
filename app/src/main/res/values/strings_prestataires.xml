@@ -73,7 +73,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
 
     <!-- Avis du conseil syndical (NotationsPrestataire.svelte, #207 de l'iOS) -->
     <string name="prestataires_avis_du_conseil">Avis du conseil syndical (%1$s)</string>
-    <string name="prestataires_avis_sans_affaire">Avis sans affaire</string>
+    <string name="prestataires_avis_sans_affaire">Avis sans dossier</string>
     <string name="prestataires_non_notee">non notée</string>
     <string name="prestataires_exercice">Exercice %1$s</string>
     <string name="prestataires_interventions_une">%1$s intervention</string>
@@ -100,19 +100,19 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="notation_aide_libre">(facultatif, sauf pour « Mauvais »)</string>
     <string name="notation_choisir_etat">Choisissez l\'état : Mauvais, Neutre ou Excellent</string>
     <string name="notation_mauvais_sans_commentaire">Un avis « Mauvais » doit être justifié par un commentaire</string>
-    <string name="notation_confirmer_ajout_refus">Confirmez l\'ajout de %1$s à l\'affaire choisie</string>
+    <string name="notation_confirmer_ajout_refus">Confirmez l\'ajout de %1$s au dossier choisi</string>
     <string name="notation_enregistree">Notation enregistrée</string>
     <string name="notation_modifie">Avis modifié</string>
     <string name="notation_retire">Avis retiré.</string>
-    <string name="notation_affaire_concernee">Affaire concernée</string>
+    <string name="notation_affaire_concernee">Dossier concerné</string>
     <string name="notation_recherche_affaire">Numéro, titre, équipement, mot du suivi…</string>
     <string name="notation_changer">Changer</string>
     <string name="notation_avec">Avec %1$s</string>
     <string name="notation_ce_prestataire">ce prestataire</string>
-    <string name="notation_autres_affaires">Autres affaires</string>
+    <string name="notation_autres_affaires">Autres dossiers</string>
     <string name="notation_recherche_en_cours">Recherche dans le suivi, les messages et les pièces jointes…</string>
-    <string name="notation_aucune_affaire">Aucune affaire ne correspond.</string>
-    <string name="notation_sans_affaire">Sans affaire, l’avis porte sur le prestataire en général.</string>
+    <string name="notation_aucune_affaire">Aucun dossier ne correspond.</string>
+    <string name="notation_sans_affaire">Sans dossier, l’avis porte sur le prestataire en général.</string>
     <string name="notation_ajouter">Ajouter %1$s comme intervenant de « %2$s » (son avis y sera rattaché)</string>
     <string name="notation_confirmer_retrait">Retirer l’avis</string>
     <string name="notation_retirer_de">Retirer l’avis de %1$s</string>

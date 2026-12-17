@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
 <!-- « Mes affaires » (#16) : les libellés de l'iOS (Fonctions/Affaires, Commun/Detail), mot pour mot. -->
 <resources>
     <!-- Liste -->
-    <string name="affaires_rechercher">Rechercher une affaire</string>
+    <string name="affaires_rechercher">Rechercher un dossier</string>
     <string name="affaires_suivi">Suivi</string>
     <string name="affaires_toutes">Toutes</string>
     <string name="affaires_filtrer">Filtrer</string>
@@ -19,45 +19,45 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="affaires_toutes_natures">Toutes les natures</string>
     <string name="affaires_me_concerne">Ce qui me concerne</string>
     <string name="affaires_inclure_archives">Inclure les archives (%1$s)</string>
-    <string name="affaires_erreur_liste">Impossible d\'afficher les affaires</string>
-    <string name="affaires_aucune_trouvee">Aucune affaire trouvée</string>
+    <string name="affaires_erreur_liste">Impossible d\'afficher les dossiers</string>
+    <string name="affaires_aucune_trouvee">Aucun dossier trouvé</string>
     <string name="affaires_aucune_trouvee_aide">Essayez un autre mot, ou incluez les Archives.</string>
-    <string name="affaires_aucune">Aucune affaire</string>
+    <string name="affaires_aucune">Aucun dossier</string>
     <string name="affaires_aucune_aide">Signalez un problème ou posez une question au conseil syndical.</string>
     <string name="affaires_archiver">Archiver</string>
     <string name="affaires_copier_numero">Copier le numéro</string>
     <string name="affaires_partager_lien">Partager le lien</string>
-    <string name="affaires_gestes">Gestes de l\'affaire</string>
-    <string name="affaires_urgente">Urgente</string>
+    <string name="affaires_gestes">Gestes du dossier</string>
+    <string name="affaires_urgente">Urgent</string>
     <string name="affaires_archivee_vocal">archivée</string>
     <string name="affaires_statut_vocal">Statut : %1$s</string>
 
     <!-- Kanban -->
     <string name="kanban_erreur">Impossible d\'afficher le Kanban</string>
     <plurals name="kanban_compte">
-        <item quantity="one">%1$d affaire suivie</item>
-        <item quantity="other">%1$d affaires suivies</item>
+        <item quantity="one">%1$d dossier suivi</item>
+        <item quantity="other">%1$d dossiers suivis</item>
     </plurals>
     <plurals name="kanban_colonne_vocal">
-        <item quantity="one">%1$s, %2$d affaire</item>
-        <item quantity="other">%1$s, %2$d affaires</item>
+        <item quantity="one">%1$s, %2$d dossier</item>
+        <item quantity="other">%1$s, %2$d dossiers</item>
     </plurals>
     <string name="kanban_deplacer_vers">Déplacer vers…</string>
     <string name="kanban_deplacer_vers_colonne">Déplacer vers %1$s</string>
-    <string name="kanban_clore_titre">Clore cette affaire ?</string>
+    <string name="kanban_clore_titre">Clore ce dossier ?</string>
     <string name="kanban_clore_sans_fusion">Clore sans fusionner</string>
     <plurals name="kanban_clore_message">
-        <item quantity="one">%1$d affaire liée pourrait y être fusionnée. La fusion se fait depuis le site.</item>
-        <item quantity="other">%1$d affaires liées pourraient y être fusionnées. La fusion se fait depuis le site.</item>
+        <item quantity="one">%1$d dossier lié pourrait y être fusionné. La fusion se fait depuis le site.</item>
+        <item quantity="other">%1$d dossiers liés pourraient y être fusionnés. La fusion se fait depuis le site.</item>
     </plurals>
 
     <!-- Archives -->
     <string name="archives_erreur">Impossible d\'afficher les archives</string>
     <string name="archives_aucune">Aucune archive</string>
-    <string name="archives_aucune_aide">Les affaires closes et les actualités passées rejoignent cet onglet.</string>
+    <string name="archives_aucune_aide">Les dossiers clos et les actualités passées rejoignent cet onglet.</string>
     <plurals name="archives_annee_vocal">
-        <item quantity="one">%1$s, %2$d affaire</item>
-        <item quantity="other">%1$s, %2$d affaires</item>
+        <item quantity="one">%1$s, %2$d dossier</item>
+        <item quantity="other">%1$s, %2$d dossiers</item>
     </plurals>
     <string name="archives_depliee">dépliée</string>
     <string name="archives_repliee">repliée</string>
@@ -65,10 +65,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="archives_replier">Replie l\'année</string>
 
     <!-- Fiche -->
-    <string name="affaire_titre">Affaire</string>
+    <string name="affaire_titre">Dossier</string>
     <string name="affaire_actualite">Actualité</string>
-    <string name="affaire_affaire">Affaire</string>
-    <string name="affaire_archivee">Archivée</string>
+    <string name="affaire_affaire">Dossier</string>
+    <string name="affaire_archivee">Archivé</string>
     <string name="affaire_messages">Messages</string>
     <string name="affaire_vous">Vous</string>
     <string name="affaire_interne">interne</string>
@@ -110,13 +110,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="affaires_fil_etat_le">%1$s le %2$s</string>
 
     <!-- Nouvelle affaire (NouvelleAffaireView, ChampsAffaire, ChoixCategorie) -->
-    <string name="nouvelle_titre">Nouvelle affaire</string>
+    <string name="nouvelle_titre">Nouveau dossier</string>
     <string name="nouvelle_envoyer">Envoyer</string>
-    <string name="nouvelle_abandonner_titre">Abandonner cette affaire ?</string>
+    <string name="nouvelle_abandonner_titre">Abandonner ce dossier ?</string>
     <string name="nouvelle_abandonner">Abandonner la saisie</string>
     <string name="nouvelle_continuer">Continuer la saisie</string>
     <string name="nouvelle_categorie">Catégorie</string>
-    <string name="nouvelle_carnet">Le liseré doré : une affaire résolue y alimente le carnet d\'entretien.</string>
+    <string name="nouvelle_carnet">Le liseré doré : un dossier résolu y alimente le carnet d\'entretien.</string>
     <string name="nouvelle_chargement_categories">Chargement des catégories</string>
     <string name="nouvelle_champ_titre">Titre</string>
     <string name="nouvelle_titre_indication">En quelques mots</string>
@@ -126,10 +126,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="nouvelle_lieu">Lieu</string>
     <string name="nouvelle_non_precise">Non précisé</string>
     <string name="nouvelle_bogue">Un bogue concerne le site, pas un lieu de la copropriété.</string>
-    <string name="nouvelle_urgente_avertissement">Une affaire urgente laisse une trace de votre signalement ; elle n\'alerte pas les secours. En cas de danger : 15 (SAMU) ·\u00A017 (Police secours) ·\u00A018 (Sapeurs-pompiers) ·\u00A0112 (urgences).</string>
+    <string name="nouvelle_urgente_avertissement">Un dossier urgent laisse une trace de votre signalement ; il n\'alerte pas les secours. En cas de danger : 15 (SAMU) ·\u00A017 (Police secours) ·\u00A018 (Sapeurs-pompiers) ·\u00A0112 (urgences).</string>
     <string name="nouvelle_depuis_le_site">Depuis le site</string>
     <string name="nouvelle_pieces_au_site">Les photos et les documents s\'ajoutent depuis le site.</string>
-    <string name="nouvelle_reserve_au_site">L\'équipement, la date, l\'intervenant, les destinataires et les affaires liées aussi.</string>
+    <string name="nouvelle_reserve_au_site">L\'équipement, la date, l\'intervenant, les destinataires et les dossiers liés aussi.</string>
     <string name="nouvelle_conseil_au_site">Le conseil syndical désigne l\'équipement, la date, l\'intervenant et les destinataires.</string>
 
     <!-- Le bandeau d'une affaire (BandeauAffaire, GesteAffaire) -->
@@ -145,7 +145,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="geste_statut_mis_a_jour">Statut mis à jour</string>
     <string name="geste_commentaire_ajoute">Commentaire ajouté</string>
     <string name="geste_option_retiree">%1$s : retiré</string>
-    <string name="geste_archivee">Affaire archivée — elle rejoint l\'onglet Archives</string>
+    <string name="geste_archivee">Dossier archivé — il rejoint l\'onglet Archives</string>
 
     <!-- Le menu « Partager » d'une affaire (PartageAffaire, coprofirst#3164) -->
     <string name="partage_agenda">Ajouter à mon agenda</string>
@@ -159,7 +159,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="repondre_votre_reponse">Votre réponse</string>
     <string name="suite_titre">Suite</string>
     <string name="suite_suivi">Suivi</string>
-    <string name="suite_changera">L\'affaire changera d\'état.</string>
+    <string name="suite_changera">Le dossier changera d\'état.</string>
     <string name="suite_garder">Garder l\'état : un commentaire seul.</string>
     <string name="suite_commentaire">Commentaire</string>
     <string name="suite_mot_facultatif">Un mot sur ce changement (facultatif)</string>
@@ -171,7 +171,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="historique_supprimer">Supprimer cette entrée</string>
     <string name="historique_signaler">Signaler cette suite au conseil syndical</string>
     <string name="historique_confirmer">Supprimer</string>
-    <string name="historique_question">L’entrée du %1$s disparaît du fil. L’état de l’affaire ne change pas.</string>
+    <string name="historique_question">L’entrée du %1$s disparaît du fil. L’état du dossier ne change pas.</string>
     <string name="historique_corrigee">Entrée corrigée</string>
     <string name="historique_supprimee">Entrée supprimée</string>
     <string name="historique_titre_correction">Modifier</string>
@@ -179,7 +179,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="historique_etat_d_avant">L\'état d\'avant l\'entrée : elle reste un commentaire.</string>
     <string name="historique_laisser">Laisser ainsi</string>
     <string name="historique_compris">OK</string>
-    <string name="historique_appliquer">Appliquer « %1$s » à l’affaire</string>
+    <string name="historique_appliquer">Appliquer « %1$s » au dossier</string>
 
     <!-- Les gestes de SON message du fil (GestesMessage, TextesMessage, #281) -->
     <string name="message_gestes">Actions sur mon message</string>
@@ -192,9 +192,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
 
     <!-- Modifier l'affaire (ModifierAffaireFeuille, ChampsAffaire) -->
     <string name="geste_modifier">Modifier</string>
-    <string name="modifier_contenu_fige">L\'affaire n\'est plus ouverte : son contenu ne se modifie plus. Son urgence, si.</string>
+    <string name="modifier_contenu_fige">Le dossier n\'est plus ouvert : son contenu ne se modifie plus. Son urgence, si.</string>
     <string name="modifier_plusieurs_lieux">Plusieurs lieux sont désignés : ils se modifient depuis le site.</string>
-    <string name="modifier_affaire_modifiee">Affaire modifiée</string>
+    <string name="modifier_affaire_modifiee">Dossier modifié</string>
     <string name="modifier_actualite_modifiee">Actualité modifiée</string>
     <!-- La saisie Essentielle ou Complète (#178), les mots de l'iOS (`FormeDeSaisie`, `LIBELLE_MODE` du site, coprofirst#2793). -->
     <string name="affaires_mode_phrase">%1$s. À changer dans votre profil.</string>
@@ -208,7 +208,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="prestataires_affaire_section">Prestataires</string>
     <string name="prestataires_affaire_ajouter">Ajouter un prestataire</string>
     <string name="prestataires_affaire_aucun">Aucun prestataire pour l\'instant.</string>
-    <string name="prestataires_affaire_tous_choisis">Tous les prestataires de la résidence sont déjà sur l\'affaire.</string>
+    <string name="prestataires_affaire_tous_choisis">Tous les prestataires de la résidence sont déjà sur le dossier.</string>
     <string name="prestataires_affaire_illisible">La liste des prestataires de la résidence n\'a pas pu être lue.</string>
     <string name="prestataires_affaire_pied">Le premier est celui que montre le Kanban.</string>
     <string name="prestataires_affaire_retirer">Retirer %1$s</string>
