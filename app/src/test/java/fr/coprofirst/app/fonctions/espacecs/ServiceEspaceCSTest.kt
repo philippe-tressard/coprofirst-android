@@ -11,7 +11,6 @@ import fr.coprofirst.app.commun.validations.ServiceValidationsApi
 import fr.coprofirst.app.commun.validations.codesSaisis
 import fr.coprofirst.app.commun.validations.file
 import fr.coprofirst.app.session.ErreurService
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -123,27 +122,10 @@ class ServiceEspaceCSTest {
         assertEquals("Bât. A", parc.first { it.id == "vigik-1" }.lieu)
     }
 
-    /** #593 (coprofirst#3607) : au contrat 3.10.0, le porteur sans compte se dit (`porteur_sans_compte`). */
+    /** #593 (coprofirst#3607) : le porteur sans compte se dit (`porteur_sans_compte`), au plancher depuis v3.155.0. */
     @Test
-    fun auContratQuiLeSertLeSansCompteSeDit() = runTest {
-        assertEquals("au plancher, le champ s'ignore", emptyList<String>(), badges.parc().filter { it.porteurSansCompte }.map { it.id })
-        ServeurCS(VersionContrat.SANS_COMPTE.toString()).use { recent ->
-            assertEquals(listOf("vigik-6"), ServiceBadgesApi(recent.session).parc().filter { it.porteurSansCompte }.map { it.id })
-        }
-    }
-
-    /**
-     * #593 : au plancher (v3.153.2), le serveur range déjà toute ligne sans compte APRÈS les comptes
-     * (`max + 1`) et rend le parc par code : le rang seul suffit, le stock et le sans-compte restent
-     * en fin. Le parc laissé dans l'ordre servi (par code) mettrait le sans-compte « 1001 » en tête.
-     */
-    @Test
-    fun auPlancherLeStockEtLeSansCompteRestentEnFin() = runTest {
-        residence.vigiks = FixturesEspaceCS.VIGIKS_AU_PLANCHER
-        residence.telecommandes = FixturesEspaceCS.TELECOMMANDES_AU_PLANCHER
-        val parc = badges.parc()
-        assertEquals(listOf("vigik-12", "vigik-13", "telecommande-15", "vigik-11", "telecommande-14"), parc.filtrer(null, "").map { it.id })
-        assertEquals(emptyList<String>(), parc.filter { it.porteurSansCompte }.map { it.id })
+    fun lePorteurSansCompteSeDit() = runTest {
+        assertEquals(listOf("vigik-6"), badges.parc().filter { it.porteurSansCompte }.map { it.id })
     }
 
     @Test

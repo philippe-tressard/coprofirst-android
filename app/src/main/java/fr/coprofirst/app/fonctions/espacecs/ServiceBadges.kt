@@ -8,7 +8,6 @@ import fr.coprofirst.api.routes.AccesApi
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.texte.Recherche
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 
@@ -24,10 +23,9 @@ interface ServiceBadges {
 
 class ServiceBadgesApi(private val session: SessionOuverte) : ServiceBadges {
     override suspend fun parc(): List<AccesDuParc> = coroutineScope {
-        val ditSansCompte = session.installation.sert(VersionContrat.SANS_COMPTE)
         val vigiks = async { session.appeler { b, c -> AccesApi(b, c).getAccesAdminVigiks() } }
         val telecommandes = async { session.appeler { b, c -> AccesApi(b, c).getAccesAdminTelecommandes() } }
-        vigiks.await().map { it.lu(TypeAcces.Vigik, ditSansCompte) } + telecommandes.await().map { it.lu(TypeAcces.Telecommande, ditSansCompte) }
+        vigiks.await().map { it.lu(TypeAcces.Vigik) } + telecommandes.await().map { it.lu(TypeAcces.Telecommande) }
     }
 }
 
@@ -39,9 +37,8 @@ data class AccesDuParc(
     val porteurNom: String,
     /**
      * Le rang du porteur affiché, nom PUIS prénom, comparable entre Vigik et télécommandes : le
-     * tri « par porteur » le lit seul, jamais `porteurNom` (qui commence par le prénom). Toute ligne
-     * sans compte suit les comptes dès le plancher ; au contrat 3.10.0, il se lit parmi toutes les
-     * personnes connues, et seul le stock reste en fin (coprofirst#3607, #593).
+     * tri « par porteur » le lit seul, jamais `porteurNom` (qui commence par le prénom). Il se lit
+     * parmi toutes les personnes connues, et seul le stock reste en fin (coprofirst#3607, #593).
      */
     val porteurRang: Int,
     val lotLibelle: String? = null,
@@ -49,7 +46,7 @@ data class AccesDuParc(
     val chezLocataire: Boolean = false,
     /** Ce qu'il ouvre, nommé par le serveur (`perimetre_libelle`) ; `""` : rien à dire. */
     val perimetreLibelle: String = "",
-    /** Le porteur nommé n'a pas de compte (`porteur_sans_compte`, contrat 3.10.0) : la pastille « Sans compte ». */
+    /** Le porteur nommé n'a pas de compte (`porteur_sans_compte`) : la pastille « Sans compte ». */
     val porteurSansCompte: Boolean = false,
 ) {
     /** L'identifiant d'une ligne, et son repère : `vigik-1`, `telecommande-3`. */
@@ -67,8 +64,7 @@ fun List<AccesDuParc>.filtrer(type: TypeAcces?, recherche: String): List<AccesDu
     filter { (type == null || it.type == type) && Recherche.contientTousLesMots(listOf(it.code, it.porteurNom, it.lotLibelle), recherche) }
         .sortedBy { it.porteurRang }
 
-/** `ditSansCompte` : l'installation sert `porteur_sans_compte` (`VersionContrat.SANS_COMPTE`) ; sinon, il s'ignore. */
-internal fun AccesAdminOut.lu(type: TypeAcces, ditSansCompte: Boolean) = AccesDuParc(
+internal fun AccesAdminOut.lu(type: TypeAcces) = AccesDuParc(
     type, id, code, porteurNom, porteurRang, lotLibelle = lotLibelle, statut = statut.value, chezLocataire = chezLocataire,
-    perimetreLibelle = perimetreLibelle, porteurSansCompte = ditSansCompte && porteurSansCompte == true,
+    perimetreLibelle = perimetreLibelle, porteurSansCompte = porteurSansCompte == true,
 )

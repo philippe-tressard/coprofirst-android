@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "3.9.0"
+  "version": "3.11.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -24812,7 +24812,7 @@
     "tags": [
      "suivi-affaires"
     ],
-    "summary": "Les affaires non closes (CS/Admin)",
+    "summary": "Les dossiers non clos (CS/Admin)",
     "operationId": "get_suivi_affaires",
     "parameters": [
      {
@@ -24881,7 +24881,7 @@
     "tags": [
      "suivi-affaires"
     ],
-    "summary": "Résumé de chaque affaire en cours par l'assistant (CS/Admin)",
+    "summary": "Résumé de chaque dossier en cours par l'assistant (CS/Admin)",
     "description": "Fait rédiger le résumé de chaque affaire du relevé et le garde sur elle ;\nl'écran les relit par `GET /suivi-affaires`.",
     "operationId": "post_suivi_affaires_resumes",
     "parameters": [
@@ -24931,7 +24931,7 @@
     "tags": [
      "suivi-affaires"
     ],
-    "summary": "Le rapport Suivi des affaires en PDF (CS/Admin)",
+    "summary": "Le rapport Suivi des dossiers en PDF (CS/Admin)",
     "operationId": "post_suivi_affaires_pdf",
     "parameters": [
      {
@@ -25110,7 +25110,7 @@
     "tags": [
      "suivi-affaires"
     ],
-    "summary": "Fusionner des affaires liées (CS/Admin)",
+    "summary": "Fusionner des dossiers liés (CS/Admin)",
     "operationId": "post_suivi_affaires_fusions",
     "parameters": [
      {
@@ -25169,7 +25169,7 @@
     "tags": [
      "suivi-affaires"
     ],
-    "summary": "Ne pas fusionner des affaires liées (CS/Admin)",
+    "summary": "Ne pas fusionner des dossiers liés (CS/Admin)",
     "operationId": "post_suivi_affaires_fusions_ecarter",
     "parameters": [
      {
@@ -25618,7 +25618,7 @@
     "tags": [
      "points-conseil"
     ],
-    "summary": "Écrire le CR d'une affaire (CS/Admin)",
+    "summary": "Écrire le CR d'un dossier (CS/Admin)",
     "operationId": "put_points_conseil_point_id_affaires_ticket_id",
     "parameters": [
      {
@@ -25695,7 +25695,7 @@
     "tags": [
      "points-conseil"
     ],
-    "summary": "Ouvrir une affaire en séance (CS/Admin)",
+    "summary": "Ouvrir un dossier en séance (CS/Admin)",
     "description": "Elle rejoint la liste du point, en fin de tableau (#2084).",
     "operationId": "post_points_conseil_point_id_affaires",
     "parameters": [
@@ -26371,7 +26371,7 @@
     "tags": [
      "points-conseil"
     ],
-    "summary": "Les CR validés d'une affaire",
+    "summary": "Les CR validés d'un dossier",
     "operationId": "get_points_conseil_affaires_ticket_id",
     "parameters": [
      {
@@ -26816,10 +26816,15 @@
       "type": "integer",
       "title": "Porteur Rang"
      },
+     "porteur_sans_compte": {
+      "type": "boolean",
+      "title": "Porteur Sans Compte",
+      "default": false
+     },
      "perimetre_libelle": {
       "type": "string",
       "title": "Perimetre Libelle",
-      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.\n\n⚠️ En français pour tout lecteur (#3528) : ce champ ne voit pas la requête, et les\nhuit schémas qui le mêlent ne portent pas encore `schemas_libelles_langue` — leurs\nroutes rendent souvent l'objet de la base, que FastAPI convertit sans langue.\nSeul le repli d'un nœud supprimé en dépend : le libellé de l'arbre reste tel\nqu'écrit dans toutes les langues.",
+      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.",
       "readOnly": true
      }
     },
@@ -27019,7 +27024,7 @@
      "perimetre_libelle": {
       "type": "string",
       "title": "Perimetre Libelle",
-      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.\n\n⚠️ En français pour tout lecteur (#3528) : ce champ ne voit pas la requête, et les\nhuit schémas qui le mêlent ne portent pas encore `schemas_libelles_langue` — leurs\nroutes rendent souvent l'objet de la base, que FastAPI convertit sans langue.\nSeul le repli d'un nœud supprimé en dépend : le libellé de l'arbre reste tel\nqu'écrit dans toutes les langues.",
+      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.",
       "readOnly": true
      }
     },
@@ -27670,7 +27675,7 @@
      "perimetre_libelle": {
       "type": "string",
       "title": "Perimetre Libelle",
-      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.\n\n⚠️ En français pour tout lecteur (#3528) : ce champ ne voit pas la requête, et les\nhuit schémas qui le mêlent ne portent pas encore `schemas_libelles_langue` — leurs\nroutes rendent souvent l'objet de la base, que FastAPI convertit sans langue.\nSeul le repli d'un nœud supprimé en dépend : le libellé de l'arbre reste tel\nqu'écrit dans toutes les langues.",
+      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.",
       "readOnly": true
      }
     },
@@ -28254,7 +28259,7 @@
      "perimetre_libelle": {
       "type": "string",
       "title": "Perimetre Libelle",
-      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.\n\n⚠️ En français pour tout lecteur (#3528) : ce champ ne voit pas la requête, et les\nhuit schémas qui le mêlent ne portent pas encore `schemas_libelles_langue` — leurs\nroutes rendent souvent l'objet de la base, que FastAPI convertit sans langue.\nSeul le repli d'un nœud supprimé en dépend : le libellé de l'arbre reste tel\nqu'écrit dans toutes les langues.",
+      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.",
       "readOnly": true
      }
     },
@@ -28488,7 +28493,7 @@
      "perimetre_libelle": {
       "type": "string",
       "title": "Perimetre Libelle",
-      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.\n\n⚠️ En français pour tout lecteur (#3528) : ce champ ne voit pas la requête, et les\nhuit schémas qui le mêlent ne portent pas encore `schemas_libelles_langue` — leurs\nroutes rendent souvent l'objet de la base, que FastAPI convertit sans langue.\nSeul le repli d'un nœud supprimé en dépend : le libellé de l'arbre reste tel\nqu'écrit dans toutes les langues.",
+      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.",
       "readOnly": true
      }
     },
@@ -35926,7 +35931,7 @@
      "perimetre_libelle": {
       "type": "string",
       "title": "Perimetre Libelle",
-      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.\n\n⚠️ En français pour tout lecteur (#3528) : ce champ ne voit pas la requête, et les\nhuit schémas qui le mêlent ne portent pas encore `schemas_libelles_langue` — leurs\nroutes rendent souvent l'objet de la base, que FastAPI convertit sans langue.\nSeul le repli d'un nœud supprimé en dépend : le libellé de l'arbre reste tel\nqu'écrit dans toutes les langues.",
+      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.",
       "readOnly": true
      }
     },
@@ -36383,6 +36388,11 @@
       "type": "integer",
       "title": "Evenements",
       "default": 0
+     },
+     "affaires": {
+      "type": "integer",
+      "title": "Affaires",
+      "default": 0
      }
     },
     "type": "object",
@@ -36526,7 +36536,7 @@
      "perimetres_libelle": {
       "type": "string",
       "title": "Perimetres Libelle",
-      "description": "Où l'équipement se trouve, nommé — vide sans lieu lié (#2633).",
+      "description": "Où l'équipement se trouve, nommé — vide sans lieu lié (#2633) ; dans la langue\nque la lecture pose (#3534), dont seul le repli d'un nœud supprimé dépend.",
       "readOnly": true
      }
     },
@@ -38531,7 +38541,7 @@
      "perimetre_libelle": {
       "type": "string",
       "title": "Perimetre Libelle",
-      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.\n\n⚠️ En français pour tout lecteur (#3528) : ce champ ne voit pas la requête, et les\nhuit schémas qui le mêlent ne portent pas encore `schemas_libelles_langue` — leurs\nroutes rendent souvent l'objet de la base, que FastAPI convertit sans langue.\nSeul le repli d'un nœud supprimé en dépend : le libellé de l'arbre reste tel\nqu'écrit dans toutes les langues.",
+      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.",
       "readOnly": true
      }
     },
@@ -46979,7 +46989,7 @@
      "perimetre_libelle": {
       "type": "string",
       "title": "Perimetre Libelle",
-      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.\n\n⚠️ En français pour tout lecteur (#3528) : ce champ ne voit pas la requête, et les\nhuit schémas qui le mêlent ne portent pas encore `schemas_libelles_langue` — leurs\nroutes rendent souvent l'objet de la base, que FastAPI convertit sans langue.\nSeul le repli d'un nœud supprimé en dépend : le libellé de l'arbre reste tel\nqu'écrit dans toutes les langues.",
+      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.",
       "readOnly": true
      }
     },
