@@ -1,1 +1,7 @@
-Première version de CoproFirst sur Android.
+Nouveautés :
+• L'application en anglais : Profil › Langue, ou la langue du téléphone.
+• Signaler ou masquer un contenu ou une personne.
+• Dossiers : modifier ou supprimer son message, ajouter un dossier daté à l'agenda.
+• Tablette et pliable : la liste et la fiche côte à côte, raccourcis clavier.
+• Le Fil marque en rouge ce qui presse.
+• De nombreuses corrections.
