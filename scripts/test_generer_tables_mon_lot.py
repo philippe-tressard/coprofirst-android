@@ -26,8 +26,6 @@ def tables(**remplace):
         "etatsBail": t({"termine": {"libelle": "Terminé", "badge": "badge-gray"}}),
         "typesObjetBail": t([{"val": "cle", "label": "🔑 Clé"}]),
         "statutsObjetBail": t({"perdu": {"libelle": "Perdu", "badge": "badge-red"}}),
-        "gravitesConstat": t({"bloquant": {"libelle": "Bloquant", "badge": "badge-red"},
-                              "information": {"libelle": "Information", "badge": "badge-blue"}}),
     }
     base.update(remplace)
     return base
@@ -41,13 +39,14 @@ class TablesMonLot(unittest.TestCase):
         # L'état et la famille d'un accès sont communs (`TablesAcces`, test_generer_tables.py).
         self.assertNotIn("statutsAcces", texte)
         self.assertNotIn("typesAcces", texte)
+        # La gravité d'un constat aussi (`TablesConstats`, coprofirst#3702).
+        self.assertNotIn("gravites", texte)
         self.assertIn('"termine" to LibelleTeinte("Terminé", "badge-gray"),', texte)
 
-    def test_objets_du_bail_et_gravites_dans_leur_ordre(self):
+    def test_objets_du_bail(self):
         texte = g.kotlin(tables(), "test.json")
         self.assertIn('"cle" to "🔑 Clé",', texte)
         self.assertIn('"perdu" to LibelleTeinte("Perdu", "badge-red"),', texte)
-        self.assertLess(texte.index('"bloquant" to '), texte.index('"information" to '))
 
     def test_les_tables_provisoires_ne_reviennent_pas(self):
         """#74 : ce que tables-clients.json publie ne se recopie plus dans l'app."""
@@ -56,7 +55,7 @@ class TablesMonLot(unittest.TestCase):
 
     def test_ce_qui_change_de_forme_arrete(self):
         for casse in ({"etatsBail": t([])}, {"etatsBail": t({"x": {"libelle": "X"}})},
-                      {"typesObjetBail": t({})}, {"statutsObjetBail": t([])}, {"gravitesConstat": t({})}):
+                      {"typesObjetBail": t({})}, {"statutsObjetBail": t([])}):
             with self.assertRaises(g.TableInattendue, msg=str(casse)):
                 g.kotlin(tables(**casse), "t")
 
@@ -64,7 +63,7 @@ class TablesMonLot(unittest.TestCase):
         publiees = json.loads((RACINE / "contrat" / "tables-clients.json").read_text(encoding="utf-8"))["tables"]
         texte = g.kotlin(publiees, "tables-clients.json")
         for attendu in ('"en_cours_sortie" to ', '"vigik" to ',
-                        '"non_remis" to LibelleTeinte(', '"avertissement" to LibelleTeinte('):
+                        '"non_remis" to LibelleTeinte('):
             self.assertIn(attendu, texte)
 
 

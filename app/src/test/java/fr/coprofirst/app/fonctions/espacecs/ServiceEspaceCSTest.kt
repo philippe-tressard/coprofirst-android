@@ -3,14 +3,18 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
+import fr.coprofirst.api.modeles.AccesOut
+import fr.coprofirst.api.modeles.AccesPorteur
 import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.commun.acces.TypeAcces
+import fr.coprofirst.app.commun.constats.ConstatServi
 import fr.coprofirst.app.commun.validations.AccueilArrivant
 import fr.coprofirst.app.commun.validations.EtatValidations
 import fr.coprofirst.app.commun.validations.ServiceValidationsApi
 import fr.coprofirst.app.commun.validations.codesSaisis
 import fr.coprofirst.app.commun.validations.file
 import fr.coprofirst.app.session.ErreurService
+import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -126,6 +130,59 @@ class ServiceEspaceCSTest {
     @Test
     fun lePorteurSansCompteSeDit() = runTest {
         assertEquals(listOf("vigik-6"), badges.parc().filter { it.porteurSansCompte }.map { it.id })
+    }
+
+    /**
+     * coprofirst#3702, #607 (contrat 3.14.0) : l'exception du conseil, son commentaire (blanc : rien) et
+     * le prestataire se lisent ; une installation plus ancienne ne les sert pas, ils valent leur défaut.
+     */
+    @Test
+    fun lExceptionLeCommentaireEtLePrestataireSeLisent() = runTest {
+        val parc = badges.parc().associateBy { it.id }
+        assertEquals(listOf("vigik-1"), parc.values.filter { it.exceptionCs }.map { it.id })
+        assertEquals("Ouvre aussi le bât. B : décision du conseil du 12 mars.", parc.getValue("vigik-1").commentaire)
+        assertNull("un commentaire blanc ne se montre pas", parc.getValue("telecommande-3").commentaire)
+        assertEquals(listOf("vigik-4"), parc.values.filter { it.prestataire }.map { it.id })
+        val ancien = parc.getValue("vigik-2")
+        assertEquals(Triple(false, null, false), Triple(ancien.exceptionCs, ancien.commentaire, ancien.prestataire))
+    }
+
+    /** Le constat des badges est au plancher ; celui des télécommandes, derrière sa porte (contrat 3.14.0). */
+    @Test
+    fun lesConstatsDuParcSeLisentDerriereLeurPorte() = runTest {
+        assertEquals(listOf("badge_exception", "badge_exces"), badges.constatsBadges().map { it.code })
+        assertEquals(14, badges.constatsBadges().last().lots.size)
+        assertTrue("au plancher, aucun constat des télécommandes", badges.constatsTelecommandes().isEmpty())
+        assertTrue("ni demandé", residence.recues.none { it.contains("constats-telecommandes") })
+        ServeurCS(VersionContrat.CONSTATS_TELECOMMANDES.toString()).use { haut ->
+            val constats = ServiceBadgesApi(haut.session).constatsTelecommandes()
+            assertEquals(listOf(ConstatServi("tc_sans_acces_fixe", "avertissement", constats[0].message, listOf("105"))), constats)
+        }
+    }
+
+    /** Une lecture de constats refusée remonte : l'écran tait l'encart, le parc reste (`OngletBadges`). */
+    @Test
+    fun unConstatRefuseRemonte() = runTest {
+        residence.constatsEnEchec = 500
+        try {
+            badges.constatsBadges()
+            fail("le serveur refuse")
+        } catch (_: ErreurService) {
+        }
+        assertEquals(6, badges.parc().size)
+    }
+
+    /**
+     * 🔒 Le commentaire et l'exception du conseil ne se servent qu'au conseil : ni la vue du porteur
+     * (`AccesOut`) ni sa liste (`AccesPorteur`) ne les portent — la greffe (`CHAMPS`) ne les y met pas.
+     */
+    @Test
+    fun lePorteurNeVoitNiLExceptionNiLeCommentaire() {
+        listOf(AccesOut::class.java, AccesPorteur::class.java).forEach { schema ->
+            val champs = schema.declaredFields.map { it.name }
+            assertTrue("${schema.simpleName} se lit", "code" in champs)
+            assertTrue("${schema.simpleName} : $champs", champs.none { it == "exceptionCs" || it == "commentaire" })
+        }
     }
 
     @Test

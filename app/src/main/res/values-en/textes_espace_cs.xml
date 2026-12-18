@@ -16,6 +16,17 @@ La traduction anglaise de values/textes_espace_cs.xml (#470) : mêmes noms, mêm
     <string name="espacecs_badges_aucun_resultat">No access fob matches this search.</string>
     <string name="espacecs_badges_chez_locataire">Given to the tenant</string>
     <string name="espacecs_badges_sans_compte">No account</string>
+    <string name="espacecs_badges_prestataire">Contractor</string>
+    <string name="espacecs_badges_commentaire">Comment</string>
+    <string name="espacecs_badges_exception_cs">Co-owners\' council exception</string>
+    <string name="espacecs_badges_ecarts">Differences between access fobs and their units</string>
+    <string name="espacecs_badges_ecarts_telecommandes">Differences between remote controls and their fixed access</string>
+    <string name="espacecs_badges_ecarts_deplier">Expands the differences</string>
+    <string name="espacecs_badges_ecarts_replier">Collapses the differences</string>
+    <plurals name="espacecs_badges_ecarts_compte">
+        <item quantity="one">%1$s finding</item>
+        <item quantity="other">%1$s findings</item>
+    </plurals>
     <plurals name="espacecs_badges_compte">
         <item quantity="one">%1$s access fob</item>
         <item quantity="other">%1$s access fobs</item>

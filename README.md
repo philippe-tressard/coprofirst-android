@@ -222,8 +222,11 @@ rédige reste dans sa langue.
 - **Espace CS** (conseil syndical) : les onglets que le serveur ouvre au compte.
   **Comptes & accès** — la file de travail du conseil : les comptes à valider, puis les
   demandes de badges et de télécommandes, chacune approuvée (un nouvel arrivant, les codes
-  remis) ou rejetée. **Badges & télécommandes** — qui détient quoi, en consultation (la
-  recherche par code, porteur ou lot, puis le type) ; enregistrer ou retirer un accès reste
+  remis) ou rejetée. **Badges & télécommandes** — qui détient quoi, en consultation : en
+  tête, les écarts des badges à leurs lots et ceux des télécommandes à leurs accès fixes,
+  repliés sur leur nombre de constats, dépliés d'un toucher ; puis la recherche par code, porteur ou lot, et le type. Un accès dit s'il est détenu par
+  un prestataire, s'il est une exception décidée par le conseil, et le commentaire du
+  conseil, que le porteur ne voit pas ; enregistrer, corriger ou retirer un accès reste
   au site. **Reporting** — le suivi des dossiers en lecture (chiffres, répartitions
   croisées, le plus ancien en tête), celui des entretiens périodiques, puis les
   renouvellements ; toucher un dossier l'ouvre. **Annonces Hall** — créer une affiche, puis

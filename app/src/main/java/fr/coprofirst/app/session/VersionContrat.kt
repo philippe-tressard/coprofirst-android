@@ -40,5 +40,12 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * aucune porte logicielle ne reste.
          */
         val PLANCHER: VersionContrat = requireNotNull(lire(VERSION_CONTRAT_PLANCHER))
+
+        /**
+         * Le constat des télécommandes (`GET /acces/admin/constats-telecommandes`, coprofirst#3698,
+         * v3.157.0, contrat 3.14.0 — le premier publié qui le sert) : greffé au-dessus du plancher
+         * (coprofirst#3702), mort quand `PLANCHER` l'atteint.
+         */
+        val CONSTATS_TELECOMMANDES = VersionContrat(3, 14, 0)
     }
 }

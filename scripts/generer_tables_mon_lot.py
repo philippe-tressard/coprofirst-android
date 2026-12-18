@@ -12,12 +12,12 @@ les teintes vivent dans le front du site, qui les publie dans `tables-clients.js
 
 - l'état d'un bail (`etatsBail`, `ETATS_BAIL` de `bail.ts`) ;
 - le type et le statut d'un objet remis au locataire (`typesObjetBail`,
-  `statutsObjetBail`, `bail.ts`) ;
-- la gravité d'un constat, du plus grave au moins grave (`gravitesConstat`,
-  `constats.ts`) — l'ordre de la table est celui de l'écran (#74).
+  `statutsObjetBail`, `bail.ts`).
 
 L'état et la famille d'un accès (`statutsAcces`, `typesAcces`) sont communs à deux
-menus : `TablesAcces`, générée par scripts/generer_tables.py (#79).
+menus : `TablesAcces`, générée par scripts/generer_tables.py (#79) ; la gravité d'un
+constat (`gravitesConstat`) aussi, depuis que l'Espace CS montre ceux du parc :
+`TablesConstats` (coprofirst#3702).
 
 Une table qui change de forme : la génération s'arrête.
 
@@ -31,28 +31,19 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from generer_tables import SELON, TableInattendue, chaine, libelles, teintes, texte, valeur  # noqa: E402
-from tables_communes import lancer  # noqa: E402
+from tables_communes import lancer, table_teintes  # noqa: E402
 
 PAQUET = "fr.coprofirst.app.fonctions.monlot"
 
 
-def table_teintes(tables: dict, nom: str) -> list[tuple[str, str, str]]:
-    """Une table `code → {libelle, badge}` du site, dans son ordre ; le libellé, traduit (#474)."""
-    t = valeur(tables, nom)
-    if not isinstance(t, dict) or not t:
-        raise TableInattendue(f"{nom} n'est pas une table")
-    libelle = libelles(tables)
-    return [(c, libelle(texte(v, "libelle", nom), nom), texte(v, "badge", nom)) for c, v in t.items()]
-
-
 def kotlin(tables: dict, source: str) -> str:
-    etats, statuts_objet, gravites = (table_teintes(tables, n) for n in ("etatsBail", "statutsObjetBail", "gravitesConstat"))
+    etats, statuts_objet = (table_teintes(tables, n) for n in ("etatsBail", "statutsObjetBail"))
     objets = valeur(tables, "typesObjetBail")
     if not isinstance(objets, list) or not objets:
         raise TableInattendue("typesObjetBail n'est pas une liste")
     l = [
         "// GÉNÉRÉ par scripts/generer_tables_mon_lot.py — NE PAS MODIFIER À LA MAIN.",
-        f"// Source : {source} (etatsBail, typesObjetBail, statutsObjetBail, gravitesConstat, catalogueAnglais).",
+        f"// Source : {source} (etatsBail, typesObjetBail, statutsObjetBail, catalogueAnglais).",
         f"package {PAQUET}",
         "",
         "import fr.coprofirst.app.commun.LibelleTeinte",
@@ -69,7 +60,6 @@ def kotlin(tables: dict, source: str) -> str:
           for o in objets]
     l += ["    )", ""]
     l += teintes("statutsObjet", statuts_objet, "Le statut d'un objet remis (`STATUTS_OBJET_BAIL`).")
-    l += teintes("gravites", gravites, "La gravité d'un constat, du plus grave au moins grave (`GRAVITES_CONSTAT`).")
     l += ["}", ""]
     return "\n".join(l)
 

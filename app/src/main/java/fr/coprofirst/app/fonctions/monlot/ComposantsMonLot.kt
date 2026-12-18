@@ -31,7 +31,7 @@ import fr.coprofirst.app.charte.Typo
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.LigneFiche
 import fr.coprofirst.app.commun.NoteEnCarte
-import fr.coprofirst.app.commun.PastilleTeinte
+import fr.coprofirst.app.commun.constats.ListeDeConstats
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 
 /** La note qui tient la place du tableau des charges (calculé dans le front du site). */
@@ -55,20 +55,8 @@ fun CaracteristiquesDuLot(lot: LotDuCompte, avant: List<Pair<String, String>> = 
     lot.perimetres("desservi_par")?.let { lignes += stringResource(R.string.monlot_desservi_par) to it }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         lignes.forEach { (libelle, valeur) -> LigneFiche(libelle, valeur) }
-        if (lot.alertes.isNotEmpty()) ConstatsDuLot(lot.alertes)
-    }
-}
-
-/** Les constats d'un lot (`ConstatsLots.svelte`) : ce qui bloque d'abord. */
-@Composable
-private fun ConstatsDuLot(constats: List<ConstatDuLot>) {
-    Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        LibellesMonLot.ordonner(constats).forEach { constat ->
-            Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                PastilleTeinte(LibellesMonLot.gravite(constat.gravite), compacte = true)
-                Text(constat.message, style = MaterialTheme.typography.bodyMedium, color = LocalCouleurs.current.text)
-            }
-        }
+        // Les constats du lot (`ConstatsLots.svelte`), ce qui bloque d'abord : le rendu commun (`ListeDeConstats`).
+        if (lot.alertes.isNotEmpty()) ListeDeConstats(lot.alertes, Modifier.padding(top = 4.dp))
     }
 }
 
