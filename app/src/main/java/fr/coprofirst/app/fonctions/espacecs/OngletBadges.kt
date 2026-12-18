@@ -218,15 +218,22 @@ private fun CarteAccesDuParc(acces: AccesDuParc) {
             }
             // Le commentaire du conseil, lu par lui seul (`TableParcAcces.svelte`) : son icône se dit « Commentaire ».
             acces.commentaire?.let {
-                Ligne(Icons.AutoMirrored.Outlined.Comment, it, c.textMuted, stringResource(R.string.espacecs_badges_commentaire))
+                Ligne(Icons.AutoMirrored.Outlined.Comment, it, c.textMuted, stringResource(R.string.espacecs_badges_commentaire), Alignment.Top)
             }
         }
     }
 }
 
+/** Une ligne d'icône et de texte ; un texte qui peut passer à la ligne (le commentaire) garde son icône en haut. */
 @Composable
-private fun Ligne(icone: ImageVector, texte: String, couleur: Color, ditIcone: String? = null) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+private fun Ligne(
+    icone: ImageVector,
+    texte: String,
+    couleur: Color,
+    ditIcone: String? = null,
+    alignement: Alignment.Vertical = Alignment.CenterVertically,
+) {
+    Row(verticalAlignment = alignement, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Icon(icone, contentDescription = ditIcone, tint = LocalCouleurs.current.textMuted, modifier = Modifier.size(18.dp))
         Text(texte, style = MaterialTheme.typography.bodyMedium, color = couleur)
     }
