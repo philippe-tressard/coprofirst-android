@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "3.14.0"
+  "version": "3.15.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -32771,6 +32771,14 @@
       },
       "type": "array",
       "title": "Lots",
+      "default": []
+     },
+     "objets": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Objets",
       "default": []
      }
     },

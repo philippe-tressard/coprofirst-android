@@ -116,12 +116,19 @@ object FixturesEspaceCS {
         ]
     """
 
-    /** GET /acces/admin/constats-telecommandes → `[Constat]` (contrat 3.14.0). */
+    /**
+     * GET /acces/admin/constats-telecommandes → `[Constat]` (contrat 3.14.0) : un lot et une
+     * télécommande de prestataire sans lot, citée parmi les `objets` (contrat 3.15.0, #609) ; puis
+     * un constat qui ne cite qu'une télécommande sans lot.
+     */
     const val CONSTATS_TELECOMMANDES = """
         [
           {"code": "tc_sans_acces_fixe", "gravite": "avertissement",
            "message": "Télécommande active qui n'ouvre pas tous les accès fixes des télécommandes.",
-           "lots": ["105"]}
+           "lots": ["105"], "objets": ["télécommande TC-0003"]},
+          {"code": "tc_prestataire_archive", "gravite": "avertissement",
+           "message": "Télécommande active d'un prestataire archivé au carnet d'entretien : télécommande à reprendre ?",
+           "lots": [], "objets": ["télécommande TC-0011"]}
         ]
     """
 

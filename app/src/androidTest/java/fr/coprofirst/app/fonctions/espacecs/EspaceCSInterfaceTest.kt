@@ -35,6 +35,7 @@ import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.onglets.ReperesOnglets
 import fr.coprofirst.app.commun.repartiteur
 import fr.coprofirst.app.commun.residenceSimulee
+import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.commun.toucher
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.validations.ReperesValidations
@@ -199,7 +200,11 @@ class EspaceCSInterfaceTest {
         ecran.amener(constats and hasAnyDescendant(hasText("Lots 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15"))).assertIsDisplayed()
     }
 
-    /** Le constat des télécommandes : absent au plancher (aucun appel), en second encart au contrat 3.14.0. */
+    /**
+     * Le constat des télécommandes : absent au plancher (aucun appel), en second encart au contrat
+     * 3.14.0 ; « Lot » ne précède que le lot, la télécommande sans lot le suit, ou paraît seule
+     * (#609, comme le site).
+     */
     @Test
     fun lesEcartsDesTelecommandesDerriereLeurPorte() {
         ecran.toucherTag(ReperesOnglets.onglet("badges"))
@@ -209,9 +214,10 @@ class EspaceCSInterfaceTest {
         monter(VersionContrat.CONSTATS_TELECOMMANDES.toString())
         ecran.toucherTag(ReperesOnglets.onglet("badges"))
         val encart = hasTestTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Telecommande))
-        ecran.amener(encart and hasAnyDescendant(hasText("1 constat"))).assertIsDisplayed()
+        ecran.amener(encart and hasAnyDescendant(hasText("2 constats"))).assertIsDisplayed()
         ecran.toucherTag(ReperesEspaceCS.badgesEcartsEntete(TypeAcces.Telecommande))
-        ecran.amener(encart and hasAnyDescendant(hasText("Lot 105"))).assertIsDisplayed()
+        ecran.amener(encart and hasAnyDescendant(hasText("Lot 105${Separateur.point}télécommande TC-0003"))).assertIsDisplayed()
+        ecran.amener(encart and hasAnyDescendant(hasText("télécommande TC-0011"))).assertIsDisplayed()
     }
 
     /**

@@ -7,8 +7,10 @@ import fr.coprofirst.app.commun.LibelleTeinte
 import fr.coprofirst.app.commun.acces.LibellesAcces
 import fr.coprofirst.app.commun.constats.ConstatServi
 import fr.coprofirst.app.commun.constats.LibellesConstats
+import fr.coprofirst.app.commun.constats.citation
 import fr.coprofirst.app.commun.onglets.DescriptifsRelus
 import fr.coprofirst.app.commun.texte.ReplisServis
+import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.OngletsDuSite
 import fr.coprofirst.app.navigation.RegistreDesMenus
@@ -105,6 +107,16 @@ class ReglesMonLotTest {
             listOf(ConstatServi("a", "information", ""), ConstatServi("b", "nouvelle", ""), ConstatServi("c", "bloquant", "")),
         ).map { it.code }
         assertEquals(listOf("c", "a", "b"), rangs)
+    }
+
+    /** #609, comme le site : « Lot » ne précède que des lots, les objets sans lot suivent, ou paraissent seuls. */
+    @Test
+    fun unConstatCiteSesLotsPuisSesObjets() {
+        assertEquals("Lots 110, 112${Separateur.point}télécommande TC-0003, badge V-0001",
+            citation("Lots 110, 112", listOf("télécommande TC-0003", "badge V-0001")))
+        assertEquals("télécommande TC-0003", citation(null, listOf("télécommande TC-0003")))
+        assertEquals("Lot 12", citation("Lot 12", emptyList()))
+        assertNull("rien de cité, aucune ligne", citation(null, emptyList()))
     }
 
     @Test
