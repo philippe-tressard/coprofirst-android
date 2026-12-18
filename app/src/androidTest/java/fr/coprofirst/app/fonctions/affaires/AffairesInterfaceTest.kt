@@ -17,6 +17,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
@@ -66,8 +67,13 @@ class AffairesInterfaceTest {
     /** Les raccourcis du clavier, comme l'activité les tient (#69). */
     private val raccourcis = RaccourcisClavier()
 
-    private fun ouvrir(droits: DroitsOnglet = DroitsOnglet(cs = true, proprioOuCS = true), saisie: String? = null): AffairesSimulees {
+    private fun ouvrir(
+        droits: DroitsOnglet = DroitsOnglet(cs = true, proprioOuCS = true),
+        saisie: String? = null,
+        epinglees: Set<Int> = emptySet(),
+    ): AffairesSimulees {
         val service = AffairesSimulees()
+        service.affaires = service.affaires.map { if (it.id in epinglees) it.copy(epingle = true) else it }
         val barre = BarreDuHaut()
         ecran.setContent {
             ThemeCoproFirst {
@@ -105,6 +111,21 @@ class AffairesInterfaceTest {
         el(ReperesAffaires.carte("A-0001")).assertIsDisplayed()
         el(ReperesAffaires.suivi(null)).toucher()
         ecran.attendreTag(ReperesAffaires.carte("A-0002"), useUnmergedTree = true)
+    }
+
+    /** Les épinglées passent en tête, sous « Épinglé » ; une recherche suit l'ordre du serveur (#614). */
+    @Test
+    fun lesEpingleesSeRegroupentEnTete() {
+        ouvrir(epinglees = setOf(3))
+        ecran.attendreTag(ReperesAffaires.carte("A-0003"), useUnmergedTree = true)
+        val bandeau = ecran.onNode(isHeading() and hasText("Épinglé"))
+        bandeau.assertIsDisplayed()
+        val haut = { tag: String -> el(tag).fetchSemanticsNode().boundsInRoot.top }
+        assertTrue(bandeau.fetchSemanticsNode().boundsInRoot.top < haut(ReperesAffaires.carte("A-0003")))
+        assertTrue(haut(ReperesAffaires.carte("A-0003")) < haut(ReperesAffaires.carte("A-0001")))
+        el(ReperesAffaires.RECHERCHE).performTextInput("eau")
+        ecran.attendreDisparitionTag(ReperesAffaires.carte("A-0001"), useUnmergedTree = true)
+        bandeau.assertDoesNotExist()
     }
 
     /** La recherche interroge le serveur et propose les archives qu'elle a trouvées. */

@@ -143,7 +143,7 @@ private fun EnTeteAffaire(affaire: DetailAffaire) {
                 color = if (affaire.estActualite) c.primary else c.filRouge,
             )
             if (affaire.urgente) Marque(Icons.Filled.Warning, stringResource(R.string.affaires_urgente), c.danger)
-            if (affaire.epingle) Marque(Icons.Filled.PushPin, null, c.primary, TablesAffaires.options.firstOrNull { it.cle == OptionAffaire.EPINGLE }?.etat)
+            if (affaire.epingle) Marque(Icons.Filled.PushPin, null, c.primary, OptionAffaire.etatEpingle)
             if (affaire.archivee) Marque(Icons.Outlined.Archive, stringResource(R.string.affaire_archivee), c.textMuted)
             Spacer(Modifier.weight(1f))
             affaire.etat?.let { PastilleStatut(it.code, it.libelle) }
@@ -160,8 +160,9 @@ private fun EnTeteAffaire(affaire: DetailAffaire) {
     }
 }
 
+/** Une marque de l'en-tête : pictogramme et mot teintés — la fiche, et la carte pour l'épinglé (#614). */
 @Composable
-private fun Marque(icone: ImageVector, texte: String?, teinte: Color, vocal: String? = null) {
+internal fun Marque(icone: ImageVector, texte: String?, teinte: Color, vocal: String? = null) {
     Row(
         Modifier.then(if (vocal != null) Modifier.semantics { contentDescription = vocal } else Modifier),
         horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically,

@@ -5,6 +5,7 @@ package fr.coprofirst.app.fonctions.affaires
 
 import android.content.ClipData
 import android.content.Intent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,8 +18,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Inbox
@@ -47,6 +50,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
@@ -55,6 +61,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -120,7 +127,10 @@ internal fun ListeAffaires(ctx: ContexteAffaires) {
                 }
                 EtatAffaires.Phase.Pret -> {
                     val liste = etat.liste
-                    items(liste, key = { it.id }) { affaire -> LigneAffaire(affaire, ctx) }
+                    // Les épinglées en tête, sous « Épinglé » ; pendant une recherche, l'ordre du serveur (#614).
+                    val (epinglees, autres) = ReglesAffaires.epingleesEnTete(liste, enRecherche = etat.trouvees != null)
+                    if (epinglees.isNotEmpty()) item(key = "epingle") { BandeauEpingle() }
+                    items(epinglees + autres, key = { it.id }) { affaire -> LigneAffaire(affaire, ctx) }
                     if (liste.isEmpty()) item(key = "vide") { ListeVide(etat, ctx.nouvelle) }
                 }
             }
@@ -196,6 +206,19 @@ private fun PastillesDeSuivi(etat: EtatAffaires) {
             ) { etat.filtres = etat.filtres.copy(suivi = code) }
         }
     }
+}
+
+/** Le bandeau « 📌 Épinglé » de l'accueil du site (`BandeauEpingle`) : gris et bleu, liseré bleu à gauche. */
+@Composable
+private fun BandeauEpingle() {
+    val c = LocalCouleurs.current
+    val mot = OptionAffaire.etatEpingle ?: return
+    Box(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(Mise.rayon)).background(c.neutreFond)
+            .drawBehind { drawRect(c.primary, size = Size(4.dp.toPx(), size.height)) }
+            .padding(start = 14.dp, end = 12.dp, top = 8.dp, bottom = 8.dp)
+            .semantics(mergeDescendants = true) { heading() },
+    ) { Marque(Icons.Filled.PushPin, mot, c.primary) }
 }
 
 /** La recherche a trouvé des affaires archivées : on les propose, sans les imposer. */

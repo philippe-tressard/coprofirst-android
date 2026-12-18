@@ -33,6 +33,8 @@ data class Affaire(
     /** Le libellé SERVI de la catégorie (`categorie_libelle`). */
     val categorieLibelle: String,
     val urgente: Boolean = false,
+    /** Épinglée (`epingle`, servi) : en tête de la liste, sous « Épinglé » (coprofirst#3713, #614). */
+    val epingle: Boolean = false,
     /** `null` : le serveur ne le sait pas — la portée « me concerne » la garde. */
     val meConcerne: Boolean? = null,
     /** Calculé par le serveur (`app/utils/archivage.py`) : jamais recalculé ici. */
@@ -63,7 +65,7 @@ data class Affaire(
             id = t.id, numero = t.numero, titre = t.titre, apercu = t.description,
             creeLe = t.creeLe.toInstant(), misAJourLe = t.misAJourLe?.toInstant(),
             statut = t.statut, statutLibelle = t.statutLibelle, close = t.close,
-            categorie = t.categorie, categorieLibelle = t.categorieLibelle, urgente = t.urgente,
+            categorie = t.categorie, categorieLibelle = t.categorieLibelle, urgente = t.urgente, epingle = t.epingle ?: false,
             meConcerne = t.meConcerne, archivee = t.archivee ?: false, suiviKanban = t.suiviKanban ?: false,
             natures = t.natures.orEmpty(), prestataires = t.prestataires.orEmpty().map { it.nom },
             lieu = LieuServi.lieu(t.perimetreLibelle), colonne = t.colonneKanban,
@@ -195,6 +197,16 @@ object ReglesAffaires {
                 (!filtres.meConcerne || a.meConcerne != false)
         }
     }
+
+    /**
+     * Les épinglées en tête, le reste ensuite, chacun dans l'ordre reçu : l'option décide, jamais
+     * la position servie (`epingleesEnTete` du site, coprofirst#3713). Pendant une recherche, rien
+     * ne se regroupe — la liste suit la pertinence du serveur.
+     *
+     * ⚠️ Divergence déclarée : l'iOS ne les regroupe pas encore, pas encore de section — coprofirst-ios#701 la lève.
+     */
+    fun epingleesEnTete(liste: List<Affaire>, enRecherche: Boolean): Pair<List<Affaire>, List<Affaire>> =
+        if (enRecherche) emptyList<Affaire>() to liste else liste.partition { it.epingle }
 
     /** Closes depuis plus du délai (le serveur en décide), sur trois ans, par année. */
     fun archives(affaires: List<Affaire>, au: Instant = Instant.now()): List<AnneeDArchives> {
