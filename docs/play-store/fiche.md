@@ -77,6 +77,7 @@ CoproFirst est un logiciel libre (AGPL-3.0) : son code est public, celui de cett
 | Image de présentation | 1024 × 500, PNG ou JPEG | la charte du site, sans recolorer le logo |
 | Captures du téléphone | 2 à 8, PNG ou JPEG, côté court ≥ 1080 px recommandé, 9:16 | les écrans de l'app, thème clair, résidence de démonstration |
 | Captures de tablette | facultatives ; 7 et 10 pouces | après les lots grand écran (#69) |
+| Captures de la montre | au moins 1, format 1:1, côté ≥ 384 px, sans alpha (JPEG) | les écrans de la montre Wear OS, résidence fictive (#615) |
 
 Ils se produisent par l'app elle-même, sur l'émulateur, dans `build/captures-play/` (jamais
 versionnés : ils se refont à chaque version) :
@@ -88,6 +89,14 @@ bash scripts/captures-play.sh
 `icone-512.png`, `presentation-1024x500.png` (fond, texte et teintes de la charte, logo
 tel quel), puis les écrans `1-fil.png`, `2-acces.png`, `3-profil.png` en 1080 × 1920,
 thème clair, résidence fictive (`CapturesPlay`, comme `LancementCaptures` de l'iOS).
+
+Ceux de la montre viennent de l'émulateur Wear OS de la CI, car le poste n'en a pas. Le test
+`CapturesMontre` les produit dans l'artefact `apercu-tuile` du job « Interface montre », qui
+contient deux fichiers en 454 × 454 :
+- `montre-1-cloche.jpg` : la cloche d'une résidence fictive ;
+- `montre-2-telephone.jpg` : ce que la montre montre tant que la liaison est éteinte (#207).
+
+Pour les récupérer : `gh run download <run> -n apercu-tuile`.
 
 ## Notes de version
 
