@@ -223,8 +223,9 @@ class EspaceCSInterfaceTest {
         monter(VersionContrat.CONSTATS_TELECOMMANDES.toString())
         ecran.toucherTag(ReperesOnglets.onglet("badges"))
         ecran.attendreTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Telecommande))
-        ecran.attendreTag(ReperesEspaceCS.badge("vigik-1"))
-        ecran.onNodeWithTag(ReperesEspaceCS.badge("vigik-1")).assertIsDisplayed()
+        // Le premier badge du parc, rangé par porteur : « 417D5927 », de Basile Fictif.
+        ecran.attendreTag(ReperesEspaceCS.badge("vigik-2"))
+        ecran.onNodeWithTag(ReperesEspaceCS.badge("vigik-2")).assertIsDisplayed()
     }
 
     /** Une lecture de constats en échec tait son encart : le parc reste, sans phrase d'erreur. */
