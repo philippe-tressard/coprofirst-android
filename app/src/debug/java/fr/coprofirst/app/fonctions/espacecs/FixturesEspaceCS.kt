@@ -64,13 +64,16 @@ object FixturesEspaceCS {
      * Fictif » (rang 1) passe avant « Alix Exemple » (rang 2) bien que son prénom vienne après.
      * Le rang se lit parmi toutes les personnes connues (coprofirst#3607, #593) : « Désiré Modèle », nommé par le fichier des lots, n'a pas de compte
      * (`porteur_sans_compte`) et se range par son nom ; le stock prend le rang qui suit le dernier.
+     * Au contrat 3.14.0 (coprofirst#3702, #607) : le 4521 est une exception du conseil, commentée ; le
+     * 7731 est détenu par un prestataire, sans lot ni compte.
      */
     const val VIGIKS = """
         [
           {"id": 1, "code": "4521", "porteur_id": 21, "porteur_nom": "Alix Exemple", "porteur_rang": 2,
            "lot_id": 12, "lot_libelle": "Lot 12 — appartement", "perimetre_cible": ["copropriete", "bat_a"],
            "perimetre_libelle": "Bât. A", "statut": "actif", "chez_locataire": false,
-           "cree_le": "2026-02-10T09:00:00Z"},
+           "cree_le": "2026-02-10T09:00:00Z", "exception_cs": true,
+           "commentaire": "Ouvre aussi le bât. B : décision du conseil du 12 mars."},
           {"id": 2, "code": "417D5927", "porteur_id": 22, "porteur_nom": "Basile Fictif", "porteur_rang": 1,
            "lot_id": 21, "lot_libelle": "Lot 21 — appartement", "perimetre_cible": ["copropriete", "bat_b"],
            "perimetre_libelle": "Bât. B", "statut": "perdu", "chez_locataire": true,
@@ -79,8 +82,8 @@ object FixturesEspaceCS {
            "porteur_sans_compte": true, "lot_id": 31, "lot_libelle": "Lot 31 — appartement",
            "perimetre_cible": ["copropriete", "bat_a"], "perimetre_libelle": "Bât. A", "statut": "actif",
            "chez_locataire": false, "cree_le": "2026-06-11T09:00:00Z"},
-          {"id": 4, "code": "7731", "porteur_id": 23, "porteur_nom": "Céleste Inventé", "porteur_rang": 4,
-           "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "", "statut": "suspendu",
+          {"id": 4, "code": "7731", "porteur_id": null, "porteur_nom": "Céleste Inventé", "porteur_rang": 4,
+           "prestataire_id": 7, "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "", "statut": "suspendu",
            "chez_locataire": false, "cree_le": "2025-12-01T09:00:00Z"}
         ]
     """
@@ -91,11 +94,34 @@ object FixturesEspaceCS {
           {"id": 3, "code": "TC-0042", "porteur_id": 21, "porteur_nom": "Alix Exemple", "porteur_rang": 2,
            "lot_id": 104, "lot_libelle": "Lot 104 — parking", "perimetre_cible": ["parking"],
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
-           "cree_le": "2026-04-18T09:00:00Z"},
+           "cree_le": "2026-04-18T09:00:00Z", "exception_cs": false, "commentaire": "   "},
           {"id": 5, "code": "TC-0007", "porteur_id": null, "porteur_nom": "", "porteur_rang": 5,
            "lot_id": 105, "lot_libelle": "Lot 105 — parking", "perimetre_cible": ["parking"],
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
            "cree_le": "2026-05-09T09:00:00Z"}
+        ]
+    """
+
+    /**
+     * GET /acces/admin/constats-badges → `[Constat]`, l'information avant l'avertissement : l'écran
+     * range ce qui bloque d'abord. Quatorze lots cités : tous se montrent, comme l'iOS.
+     */
+    const val CONSTATS_BADGES = """
+        [
+          {"code": "badge_exception", "gravite": "information",
+           "message": "Badge en exception décidée par le conseil syndical : ce qu'il ouvre n'est pas jugé.", "lots": ["12"]},
+          {"code": "badge_exces", "gravite": "avertissement",
+           "message": "Badge qui ouvre un bâtiment qu'aucun de ses lots ne justifie.",
+           "lots": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "13", "14", "15"]}
+        ]
+    """
+
+    /** GET /acces/admin/constats-telecommandes → `[Constat]` (contrat 3.14.0). */
+    const val CONSTATS_TELECOMMANDES = """
+        [
+          {"code": "tc_sans_acces_fixe", "gravite": "avertissement",
+           "message": "Télécommande active qui n'ouvre pas tous les accès fixes des télécommandes.",
+           "lots": ["105"]}
         ]
     """
 

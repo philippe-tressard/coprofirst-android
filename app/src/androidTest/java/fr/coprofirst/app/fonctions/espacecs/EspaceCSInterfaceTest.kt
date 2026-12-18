@@ -3,6 +3,10 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
@@ -14,10 +18,12 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.Apparence
 import fr.coprofirst.app.commun.ChaineGardee
 import fr.coprofirst.app.commun.GestesDeSortie
+import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.amener
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreDisparitionTag
@@ -35,6 +41,7 @@ import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.PagesParDefaut
+import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -57,10 +64,19 @@ class EspaceCSInterfaceTest {
         serveur.dispatcher = repartiteur(requete = true, repondre = residence::repondre)
     }
 
+    /** Le menu affiché ; un test le remonte face à un autre contrat (`monter`, coprofirst#3702). */
+    private var contexte by mutableStateOf<ContexteDeMenu?>(null)
+
     @Before
     fun ouvrir() {
-        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
-        val contexte = ContexteDeMenu(
+        monter()
+        ecran.setContent { ThemeCoproFirst { contexte?.let { key(it.session) { EcranEspaceCS(it) } } } }
+    }
+
+    /** La session et le menu, face à une résidence qui sert `contrat` (le plancher, par défaut). */
+    private fun monter(contrat: String = VERSION_CONTRAT_PLANCHER) {
+        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat))
+        contexte = ContexteDeMenu(
             page = PagesParDefaut.toutes.first { it.id == "espace-cs" },
             session = session,
             droits = DroitsOnglet.depuis(listOf("conseil_syndical"), null, "copropriétaire_résident", estModerateur = true, accesMenu = AccesSimules.CONSEIL),
@@ -74,7 +90,6 @@ class EspaceCSInterfaceTest {
             }),
             barre = BarreDuHaut(),
         )
-        ecran.setContent { ThemeCoproFirst { EcranEspaceCS(contexte) } }
     }
 
     @After
@@ -158,6 +173,45 @@ class EspaceCSInterfaceTest {
         val sansCompte = hasTestTag(ReperesEspaceCS.badge("vigik-6")) and hasAnyDescendant(hasText("Sans compte"))
         ecran.toucherTag(ReperesOnglets.onglet("badges"))
         ecran.amener(sansCompte).assertIsDisplayed()
+    }
+
+    /**
+     * coprofirst#3702, #607 : l'exception du conseil en pastille avec son commentaire, le prestataire
+     * en pastille ; en tête, les écarts des badges, avec tous les lots qu'ils citent (comme l'iOS).
+     */
+    @Test
+    fun lExceptionLeCommentaireEtLePrestataireSeDisent() {
+        ecran.toucherTag(ReperesOnglets.onglet("badges"))
+        val badge = hasTestTag(ReperesEspaceCS.badge("vigik-1"))
+        ecran.amener(badge and hasAnyDescendant(hasText("Exception CS"))).assertIsDisplayed()
+        ecran.amener(badge and hasAnyDescendant(hasText("Ouvre aussi le bât. B : décision du conseil du 12 mars."))).assertIsDisplayed()
+        ecran.amener(hasTestTag(ReperesEspaceCS.badge("vigik-4")) and hasAnyDescendant(hasText("Prestataire"))).assertIsDisplayed()
+        val constats = hasTestTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Vigik))
+        ecran.amener(constats and hasAnyDescendant(hasText("Écarts entre les badges et leurs lots"))).assertIsDisplayed()
+        ecran.amener(constats and hasAnyDescendant(hasText("Lots 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15"))).assertIsDisplayed()
+    }
+
+    /** Le constat des télécommandes : absent au plancher (aucun appel), en second encart au contrat 3.14.0. */
+    @Test
+    fun lesEcartsDesTelecommandesDerriereLeurPorte() {
+        ecran.toucherTag(ReperesOnglets.onglet("badges"))
+        ecran.amenerTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Vigik))
+        assertTrue("au plancher, aucun encart", ecran.onAllNodesWithTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Telecommande)).fetchSemanticsNodes().isEmpty())
+        assertTrue("ni appel", residence.recues.none { it.contains("constats-telecommandes") })
+        monter(VersionContrat.CONSTATS_TELECOMMANDES.toString())
+        ecran.toucherTag(ReperesOnglets.onglet("badges"))
+        val encart = hasTestTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Telecommande))
+        ecran.amener(encart and hasAnyDescendant(hasText("Écarts entre les télécommandes et leurs accès fixes"))).assertIsDisplayed()
+        ecran.amener(encart and hasAnyDescendant(hasText("Lot 105"))).assertIsDisplayed()
+    }
+
+    /** Une lecture de constats en échec tait son encart : le parc reste, sans phrase d'erreur. */
+    @Test
+    fun unConstatIllisibleSeTait() {
+        residence.constatsEnEchec = 500
+        ecran.toucherTag(ReperesOnglets.onglet("badges"))
+        ecran.attendreTag(ReperesEspaceCS.badge("vigik-1"))
+        assertTrue("aucun encart", ecran.onAllNodesWithTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Vigik)).fetchSemanticsNodes().isEmpty())
     }
 
     /**

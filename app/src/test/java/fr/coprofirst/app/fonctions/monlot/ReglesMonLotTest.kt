@@ -5,6 +5,8 @@ package fr.coprofirst.app.fonctions.monlot
 
 import fr.coprofirst.app.commun.LibelleTeinte
 import fr.coprofirst.app.commun.acces.LibellesAcces
+import fr.coprofirst.app.commun.constats.ConstatServi
+import fr.coprofirst.app.commun.constats.LibellesConstats
 import fr.coprofirst.app.commun.onglets.DescriptifsRelus
 import fr.coprofirst.app.commun.texte.ReplisServis
 import fr.coprofirst.app.navigation.DroitsOnglet
@@ -84,7 +86,7 @@ class ReglesMonLotTest {
         assertEquals(LibelleTeinte(ReplisServis.ETAT, "badge-gray"), LibellesAcces.statutAcces("inconnu"))
         assertEquals(ReplisServis.TYPE, LibellesAcces.typeAcces("inconnu"))
         assertEquals(ReplisServis.TYPE, LibellesMonLot.typeObjet("inconnu"))
-        assertEquals(LibelleTeinte.brut(ReplisServis.VALEUR), LibellesMonLot.gravite("inconnue"))
+        assertEquals(LibelleTeinte.brut(ReplisServis.VALEUR), LibellesConstats.gravite("inconnue"))
     }
 
     /** `lotTypeLabel`, `etageLabel` ne sont pas recopiés : le libellé servi, sinon la donnée brute. */
@@ -99,8 +101,8 @@ class ReglesMonLotTest {
 
     @Test
     fun lesConstatsSeRangentDuPlusGrave() {
-        val rangs = LibellesMonLot.ordonner(
-            listOf(ConstatDuLot("a", "information", ""), ConstatDuLot("b", "nouvelle", ""), ConstatDuLot("c", "bloquant", "")),
+        val rangs = LibellesConstats.ordonner(
+            listOf(ConstatServi("a", "information", ""), ConstatServi("b", "nouvelle", ""), ConstatServi("c", "bloquant", "")),
         ).map { it.code }
         assertEquals(listOf("c", "a", "b"), rangs)
     }

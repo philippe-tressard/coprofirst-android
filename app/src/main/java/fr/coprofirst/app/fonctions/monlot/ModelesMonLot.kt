@@ -11,6 +11,7 @@ import fr.coprofirst.api.modeles.LotRead
 import fr.coprofirst.api.modeles.ObjetOut
 import fr.coprofirst.api.modeles.StatutBail
 import fr.coprofirst.app.commun.acces.TypeAcces
+import fr.coprofirst.app.commun.constats.ConstatServi
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 
 /*
@@ -34,7 +35,7 @@ data class LotDuCompte(
     /** La porte ou la place, ce que le résident dit (« 5 & 6 »). */
     val numeroUsage: String? = null,
     val perimetres: List<PerimetreDuLot> = emptyList(),
-    val alertes: List<ConstatDuLot> = emptyList(),
+    val alertes: List<ConstatServi> = emptyList(),
     /** « Appartement – T3 », « 2ème » : les libellés que l'API calcule. */
     val libelleTypeComplet: String? = null,
     /** « Appartement », « Flat » : le type dans la langue du lecteur (`libelle_type`, coprofirst#3392), jamais le code. */
@@ -69,9 +70,6 @@ data class LotDuCompte(
 private fun servi(libelle: String?): String? = libelle?.takeIf { it.isNotEmpty() }
 
 data class PerimetreDuLot(val libelle: String, val relation: String)
-
-/** Ce que le propriétaire doit savoir de son lot (`Constat`). */
-data class ConstatDuLot(val code: String, val gravite: String, val message: String)
 
 /** Un badge ou une télécommande (`AccesPorteur` ou `AccesOut`). */
 data class AccesDetenu(
@@ -155,7 +153,8 @@ fun LotRead.lu() = LotDuCompte(
     id = id, numero = numero, type = type, typeAppartement = typeAppartement, etage = etage,
     superficie = superficie?.toDouble(), batimentNom = batimentNom, typeLien = typeLien, numeroUsage = numeroUsage,
     perimetres = perimetres.orEmpty().map { PerimetreDuLot(it.libelle, it.relation) },
-    alertes = alertes.orEmpty().map { ConstatDuLot(it.code, it.gravite, it.message) },
+    // Ce que le propriétaire doit savoir de son lot : le constat commun, sans ce qu'il cite (le lot même).
+    alertes = alertes.orEmpty().map { ConstatServi(it.code, it.gravite, it.message) },
     libelleTypeComplet = libelleTypeComplet, libelleType = libelleType, etageLibelle = etageLibelle,
 )
 

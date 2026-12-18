@@ -252,6 +252,32 @@ class Acces(unittest.TestCase):
             self.assertIn(attendu, texte)
 
 
+class Constats(unittest.TestCase):
+    """`TablesConstats` : communes à « Mes lots & accès » et à l'Espace CS (coprofirst#3702)."""
+
+    def tables(self, **remplace):
+        base = {"catalogueAnglais": RECOPIE,
+                "gravitesConstat": t({"bloquant": {"libelle": "Bloquant", "badge": "badge-red"},
+                                      "information": {"libelle": "Information", "badge": "badge-blue"}})}
+        base.update(remplace)
+        return base
+
+    def test_les_gravites_dans_leur_ordre(self):
+        texte = tc.kotlin_constats(self.tables(), "test.json")
+        self.assertIn("package fr.coprofirst.app.commun.constats", texte)
+        self.assertIn('"bloquant" to LibelleTeinte("Bloquant", "badge-red"),', texte)
+        self.assertLess(texte.index('"bloquant" to '), texte.index('"information" to '))
+
+    def test_ce_qui_change_de_forme_arrete(self):
+        for casse in ({"gravitesConstat": t({})}, {"gravitesConstat": t([])}, {"gravitesConstat": t({"x": {"libelle": "X"}})}):
+            with self.assertRaises(g.TableInattendue, msg=str(casse)):
+                tc.kotlin_constats(self.tables(**casse), "t")
+
+    def test_le_plancher_se_genere(self):
+        publiees = json.loads((RACINE / "contrat" / "tables-clients.json").read_text(encoding="utf-8"))["tables"]
+        self.assertIn('"avertissement" to LibelleTeinte(', tc.kotlin_constats(publiees, "tables-clients.json"))
+
+
 class BandeauSuspendue(unittest.TestCase):
     """`BandeauSuspendue` : le texte publié du bandeau d'une installation suspendue (#288)."""
 

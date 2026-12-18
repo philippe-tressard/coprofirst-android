@@ -2,7 +2,8 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
 """Les tables COMMUNES à plusieurs menus, générées par `generer_tables.py` (qui les écrit) :
-la conduite commune de leurs générateurs (`lancer`, #533), l'état d'un accès (`TablesAcces`, #79), la teinte du statut d'une affaire
+la conduite commune de leurs générateurs (`lancer`, #533), l'état d'un accès (`TablesAcces`, #79), la gravité d'un
+constat (`TablesConstats`, coprofirst#3702), la teinte du statut d'une affaire
 (`StatutsAffaire`, #92) et le texte du bandeau d'une installation suspendue
 (`BandeauSuspendue`, #288). Module à part pour que `generer_tables.py` reste sous 500 lignes ;
 il ne s'appelle pas `generer_tables_<menu>.py`, que le build découvre comme table d'un menu.
@@ -19,6 +20,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from generer_tables import SELON, TableInattendue, chaine, libelles, teintes, texte, valeur  # noqa: E402
 
 PAQUET_ACCES = "fr.coprofirst.app.commun.acces"
+PAQUET_CONSTATS = "fr.coprofirst.app.commun.constats"
 
 
 def lancer(argv: list[str], usage: str, paquet: str, nom: str, produire: Callable[[dict, str], str],
@@ -42,6 +44,34 @@ def lancer(argv: list[str], usage: str, paquet: str, nom: str, produire: Callabl
     fichier.parent.mkdir(parents=True, exist_ok=True)
     fichier.write_text(code, encoding="utf-8")
     return 0
+
+
+def table_teintes(tables: dict, nom: str) -> list[tuple[str, str, str]]:
+    """Une table `code → {libelle, badge}` du site, dans son ordre ; le libellé, traduit (#474)."""
+    t = valeur(tables, nom)
+    if not isinstance(t, dict) or not t:
+        raise TableInattendue(f"{nom} n'est pas une table")
+    libelle = libelles(tables)
+    return [(c, libelle(texte(v, "libelle", nom), nom), texte(v, "badge", nom)) for c, v in t.items()]
+
+
+def kotlin_constats(tables: dict, source: str) -> str:
+    """`TablesConstats` : la gravité d'un constat, que « Mes lots & accès » et l'Espace CS lisent (coprofirst#3702)."""
+    return "\n".join([
+        "// GÉNÉRÉ par scripts/generer_tables.py — NE PAS MODIFIER À LA MAIN.",
+        f"// Source : {source} (gravitesConstat).",
+        f"package {PAQUET_CONSTATS}",
+        "",
+        "import fr.coprofirst.app.commun.LibelleTeinte",
+        SELON,
+        "",
+        "/** Ce que le site écrit d'un constat et que le contrat ne sert pas (`constats.ts`). */",
+        "object TablesConstats {",
+        *teintes("gravites", table_teintes(tables, "gravitesConstat"),
+                 "La gravité d'un constat, du plus grave au moins grave (`GRAVITES_CONSTAT`) : l'ordre de l'écran (#74)."),
+        "}",
+        "",
+    ])
 
 
 def kotlin_acces(tables: dict, source: str) -> str:

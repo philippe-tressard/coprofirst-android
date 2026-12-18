@@ -68,4 +68,8 @@ La traduction anglaise de values/strings_commun.xml (#470) : mêmes noms, même 
         <item quantity="one">%1$d attachment</item>
         <item quantity="other">%1$d attachments</item>
     </plurals>
+    <plurals name="constats_lots">
+        <item quantity="one">Unit %1$s</item>
+        <item quantity="other">Units %1$s</item>
+    </plurals>
 </resources>

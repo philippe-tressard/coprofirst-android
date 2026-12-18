@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Comment
+import androidx.compose.material.icons.outlined.Handyman
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MeetingRoom
 import androidx.compose.material.icons.outlined.Person
@@ -46,8 +48,11 @@ import fr.coprofirst.app.commun.EtatVide
 import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.Pastille
 import fr.coprofirst.app.commun.PastilleTeinte
+import fr.coprofirst.app.commun.TitreDeBloc
 import fr.coprofirst.app.commun.acces.LibellesAcces
 import fr.coprofirst.app.commun.acces.TypeAcces
+import fr.coprofirst.app.commun.constats.ConstatServi
+import fr.coprofirst.app.commun.constats.ListeDeConstats
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
 import fr.coprofirst.app.commun.onglets.ListeDOnglet
@@ -58,8 +63,9 @@ import fr.coprofirst.app.commun.rememberChargement
 
 /**
  * « Badges & télécommandes » (onglet `badges`, `BadgesCopropriete.svelte`), comme l'iOS
- * (`OngletBadgesCS`) : qui détient quoi. La recherche en tête (code, porteur, lot), le type
- * dessous, puis le parc, rangé par porteur.
+ * (`OngletBadgesCS`) : qui détient quoi. Les écarts du parc aux règles de la copropriété en tête
+ * (`ConstatsBadges.svelte`), puis la recherche (code, porteur, lot), le type dessous, et le parc,
+ * rangé par porteur.
  *
  * Consultation seule, comme l'iOS : enregistrer, corriger, exporter et retirer un accès se
  * font sur le site. Le descriptif du site, qui promet de les tenir à jour et de les exporter,
@@ -69,6 +75,10 @@ import fr.coprofirst.app.commun.rememberChargement
 fun OngletBadges(contexte: ContexteOnglet) {
     val service = remember(contexte.session) { ServiceBadgesApi(contexte.session) }
     val chargeur = rememberChargement({ service.parc() }, contexte.actualisation)
+    // Deux lectures, deux encarts : l'échec de l'une ne tait pas l'autre, et ne gêne pas le parc.
+    val constatsBadges = rememberChargement({ service.constatsBadges() }, contexte.actualisation)
+    val constatsTelecommandes = rememberChargement({ service.constatsTelecommandes() }, contexte.actualisation)
+    val constats = Constats(constatsBadges.etat.lus(), constatsTelecommandes.etat.lus())
     var recherche by rememberSaveable { mutableStateOf("") }
     var type by rememberSaveable { mutableStateOf<TypeAcces?>(null) }
     val charge = (chargeur.etat as? EtatChargement.Pret)?.valeur
@@ -85,20 +95,41 @@ fun OngletBadges(contexte: ContexteOnglet) {
                     )
                 }
             } else {
-                parc(parc, filtres, recherche, { recherche = it }, type) { type = it }
+                parc(parc, constats, filtres, recherche, { recherche = it }, type) { type = it }
             }
         }
     }
 }
 
+/** Les écarts du parc lus, ceux des badges puis ceux des télécommandes. */
+private data class Constats(val badges: List<ConstatServi>, val telecommandes: List<ConstatServi>)
+
+/** Ce qui se montre d'une lecture de constats : rien tant qu'elle n'a pas abouti — un échec ne se dit pas « aucun écart ». */
+private fun EtatChargement<List<ConstatServi>>.lus(): List<ConstatServi> = (this as? EtatChargement.Pret)?.valeur.orEmpty()
+
 private fun LazyListScope.parc(
     parc: List<AccesDuParc>,
+    constats: Constats,
     filtres: List<AccesDuParc>,
     recherche: String,
     chercher: (String) -> Unit,
     type: TypeAcces?,
     choisirType: (TypeAcces?) -> Unit,
 ) {
+    if (constats.badges.isNotEmpty()) {
+        blocDOnglet("constats-badges") {
+            EncartDeConstats(stringResource(R.string.espacecs_badges_ecarts), constats.badges, ReperesEspaceCS.badgesEcarts(TypeAcces.Vigik))
+        }
+    }
+    if (constats.telecommandes.isNotEmpty()) {
+        blocDOnglet("constats-telecommandes") {
+            EncartDeConstats(
+                stringResource(R.string.espacecs_badges_ecarts_telecommandes),
+                constats.telecommandes,
+                ReperesEspaceCS.badgesEcarts(TypeAcces.Telecommande),
+            )
+        }
+    }
     blocDOnglet("recherche") {
         ChampRecherche(recherche, chercher, stringResource(R.string.espacecs_badges_recherche), ReperesEspaceCS.BADGES_RECHERCHE)
     }
@@ -124,6 +155,17 @@ private fun LazyListScope.parc(
     }
 }
 
+/** Un encart d'écarts (`ConstatsBadges.svelte`) : son titre, puis les constats servis — jamais bloquants. */
+@Composable
+private fun EncartDeConstats(titre: String, constats: List<ConstatServi>, repere: String) {
+    Carte(Modifier.testTag(repere)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            TitreDeBloc(titre)
+            ListeDeConstats(constats)
+        }
+    }
+}
+
 /** Le filtre « Type » : Tous, puis les familles du site (`TYPES_ACCES`, généré). */
 @Composable
 private fun FiltreTypes(type: TypeAcces?, choisir: (TypeAcces?) -> Unit) {
@@ -140,7 +182,10 @@ private fun FiltreTypes(type: TypeAcces?, choisir: (TypeAcces?) -> Unit) {
     }
 }
 
-/** Un accès du parc : son code, son type et son état, puis qui le porte, pour quel lot, et ce qu'il ouvre. */
+/**
+ * Un accès du parc : son code, son type et son état, puis qui le porte (un prestataire se dit), pour
+ * quel lot, ce qu'il ouvre (une exception du conseil se dit), et le commentaire du conseil.
+ */
 @Composable
 private fun CarteAccesDuParc(acces: AccesDuParc) {
     val c = LocalCouleurs.current
@@ -154,23 +199,35 @@ private fun CarteAccesDuParc(acces: AccesDuParc) {
             if (acces.porteurNom.isNotEmpty()) {
                 // « Sans compte » en pastille grise après le nom (`TableParcAcces.svelte`, #593) ; à la ligne si le nom est long.
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                    Ligne(Icons.Outlined.Person, acces.porteurNom, c.text)
+                    Ligne(if (acces.prestataire) Icons.Outlined.Handyman else Icons.Outlined.Person, acces.porteurNom, c.text)
                     if (acces.porteurSansCompte) PastilleTeinte(stringResource(R.string.espacecs_badges_sans_compte), "badge-gray", compacte = true)
+                    // L'entreprise qui le détient, ni lot ni compte (`TableParcAcces.svelte`, #607).
+                    if (acces.prestataire) PastilleTeinte(stringResource(R.string.espacecs_badges_prestataire), "badge-gray", compacte = true)
                 }
             }
             acces.lotLibelle?.let { Ligne(Icons.Outlined.Home, it, c.textMuted) }
-            acces.lieu?.let { Ligne(Icons.Outlined.MeetingRoom, it, c.textMuted) }
+            if (acces.lieu != null || acces.exceptionCs) {
+                // Ce qu'il ouvre, puis l'exception décidée par le conseil : il s'écarte exprès de la règle (`TableParcAcces.svelte`).
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                    acces.lieu?.let { Ligne(Icons.Outlined.MeetingRoom, it, c.textMuted) }
+                    if (acces.exceptionCs) PastilleTeinte(stringResource(R.string.espacecs_badges_exception_cs), "badge-orange", compacte = true)
+                }
+            }
             if (acces.chezLocataire) {
                 Text(stringResource(R.string.espacecs_badges_chez_locataire), style = MaterialTheme.typography.bodySmall, color = c.textMuted)
+            }
+            // Le commentaire du conseil, lu par lui seul (`TableParcAcces.svelte`) : son icône se dit « Commentaire ».
+            acces.commentaire?.let {
+                Ligne(Icons.AutoMirrored.Outlined.Comment, it, c.textMuted, stringResource(R.string.espacecs_badges_commentaire))
             }
         }
     }
 }
 
 @Composable
-private fun Ligne(icone: ImageVector, texte: String, couleur: Color) {
+private fun Ligne(icone: ImageVector, texte: String, couleur: Color, ditIcone: String? = null) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Icon(icone, contentDescription = null, tint = LocalCouleurs.current.textMuted, modifier = Modifier.size(18.dp))
+        Icon(icone, contentDescription = ditIcone, tint = LocalCouleurs.current.textMuted, modifier = Modifier.size(18.dp))
         Text(texte, style = MaterialTheme.typography.bodyMedium, color = couleur)
     }
 }

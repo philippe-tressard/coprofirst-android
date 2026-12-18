@@ -36,7 +36,9 @@
 - `TablesAcces` (paquet `commun.acces`) : l'état d'un badge ou d'une télécommande
   (`statutsAcces`) et les deux familles d'accès (`typesAcces`, `types-acces.ts`), que
   « Mes lots & accès » et l'Espace CS lisent tous deux (#79) — comme l'iOS
-  (`scripts/generateurs/acces_prestataires.py`).
+  (`scripts/generateurs/acces_prestataires.py`) ;
+- `TablesConstats` (paquet `commun.constats`) : la gravité d'un constat (`gravitesConstat`,
+  `constats.ts`), que « Mes lots & accès » et l'Espace CS lisent tous deux (coprofirst#3702).
 
 Une table qui change de forme, une réserve inconnue : la génération s'arrête — l'app
 doit l'apprendre, pas la deviner.
@@ -373,6 +375,7 @@ def main(argv: list[str]) -> int:
             (PAQUET_TEXTE, "Separateur.kt"): tch.kotlin_separateurs(tables, entree.name),
             (tch.PAQUET_CHARTE, "NaturesDuFil.kt"): tch.kotlin_natures(tables, entree.name),
             (tc.PAQUET_ACCES, "TablesAcces.kt"): tc.kotlin_acces(tables, entree.name),
+            (tc.PAQUET_CONSTATS, "TablesConstats.kt"): tc.kotlin_constats(tables, entree.name),
             ("fr.coprofirst.app.commun", "StatutsAffaire.kt"): tc.kotlin_statuts_affaire(tables, entree.name),
             ("fr.coprofirst.app.commun", "BandeauSuspendue.kt"): tc.kotlin_bandeau_suspendue(tables, entree.name),
         }

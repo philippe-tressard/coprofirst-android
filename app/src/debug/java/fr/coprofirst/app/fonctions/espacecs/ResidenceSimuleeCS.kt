@@ -30,6 +30,9 @@ class ResidenceSimuleeCS {
     /** Le statut à rendre à la prochaine lecture du parc (`null` : la réponse servie). */
     var parcEnEchec: Int? = null
 
+    /** Le statut à rendre aux lectures des constats du parc (`null` : les constats servis). */
+    var constatsEnEchec: Int? = null
+
     /** Le nombre de badges d'un grand parc à servir à la place des badges ordinaires (`0` : ceux-ci, #539). */
     var grandParc: Int = 0
 
@@ -48,6 +51,8 @@ class ResidenceSimuleeCS {
             "GET /acces/admin/vigiks" -> parcEnEchec?.let { it to """{"detail": "Accès réservé au conseil syndical"}""" }
                 ?: (200 to if (grandParc > 0) FixturesEspaceCS.grandParc(grandParc) else FixturesEspaceCS.VIGIKS)
             "GET /acces/admin/telecommandes" -> 200 to FixturesEspaceCS.TELECOMMANDES
+            "GET /acces/admin/constats-badges" -> constats(FixturesEspaceCS.CONSTATS_BADGES)
+            "GET /acces/admin/constats-telecommandes" -> constats(FixturesEspaceCS.CONSTATS_TELECOMMANDES)
             "GET /courriels-affaires" -> 200 to FixturesAnnoncesCourriels.JOURNAL
             "GET /suivi-affaires" -> 200 to if (chemin.contains("mode=entretien")) FixturesReporting.ENTRETIEN else FixturesReporting.AFFAIRES
             "GET /reporting/renouvellements" -> 200 to FixturesReporting.RENOUVELLEMENTS
@@ -68,6 +73,9 @@ class ResidenceSimuleeCS {
             else -> 404 to """{"detail": "Not Found"}"""
         }
     }
+
+    private fun constats(servis: String): Pair<Int, String> =
+        constatsEnEchec?.let { it to """{"detail": "Constat indisponible"}""" } ?: (200 to servis)
 
     /** Un compte qu'un autre membre du conseil a traité entre-temps : le traiter ici est refusé (409). */
     @Synchronized

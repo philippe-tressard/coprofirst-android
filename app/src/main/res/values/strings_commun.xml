@@ -90,4 +90,10 @@ ceux de l'iOS (`OngletSurLeSite`, `TextesFeuille`, `ChampRecherche`, `feuilleNot
         <item quantity="many">%1$d pièces jointes</item>
         <item quantity="other">%1$d pièces jointes</item>
     </plurals>
+    <!-- Ce qu'un constat cite (`ListeDeConstats`, `ConstatsLots.svelte`) : « Lot 12 », « Lots 12, 21 ». -->
+    <plurals name="constats_lots">
+        <item quantity="one">Lot %1$s</item>
+        <item quantity="many">Lots %1$s</item>
+        <item quantity="other">Lots %1$s</item>
+    </plurals>
 </resources>

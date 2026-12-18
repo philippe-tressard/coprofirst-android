@@ -5,6 +5,7 @@ package fr.coprofirst.app.fonctions.espacecs
 
 import androidx.compose.runtime.Composable
 import fr.coprofirst.app.R
+import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.onglets.CadreAOnglets
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
 import fr.coprofirst.app.commun.onglets.PageAOnglets
@@ -47,6 +48,8 @@ val PageEspaceCS = PageAOnglets(
 object ReperesEspaceCS {
     const val BADGES_RECHERCHE = "cs.badges.recherche"
     const val BADGES_COMPTE = "cs.badges.compte"
+    /** L'encart des écarts d'un type d'accès (`EcartsDuParc` de l'iOS) : `cs.badges.ecarts.vigik`, `….telecommande`. */
+    fun badgesEcarts(type: TypeAcces) = "cs.badges.ecarts.${type.code}"
     fun badgesType(code: String) = "cs.badges.type.$code"
     fun badge(id: String) = "cs.badge.$id"
 
