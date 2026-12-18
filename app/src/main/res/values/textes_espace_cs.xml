@@ -27,6 +27,13 @@ strings_validations.xml.
     <string name="espacecs_badges_exception_cs">Exception CS</string>
     <string name="espacecs_badges_ecarts">Écarts entre les badges et leurs lots</string>
     <string name="espacecs_badges_ecarts_telecommandes">Écarts entre les télécommandes et leurs accès fixes</string>
+    <string name="espacecs_badges_ecarts_deplier">Déplie les écarts</string>
+    <string name="espacecs_badges_ecarts_replier">Replie les écarts</string>
+    <plurals name="espacecs_badges_ecarts_compte">
+        <item quantity="one">%1$s constat</item>
+        <item quantity="many">%1$s constats</item>
+        <item quantity="other">%1$s constats</item>
+    </plurals>
     <plurals name="espacecs_badges_compte">
         <item quantity="one">%1$s badge</item>
         <item quantity="many">%1$s badges</item>

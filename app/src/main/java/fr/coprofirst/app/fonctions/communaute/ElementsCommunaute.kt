@@ -9,12 +9,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.StarOutline
@@ -26,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -35,14 +31,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import fr.coprofirst.api.modeles.ReponseCommunauteRead
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
-import fr.coprofirst.app.commun.Carte
+import fr.coprofirst.app.commun.EnTeteDepliable
 import fr.coprofirst.app.commun.EtatVide
-import fr.coprofirst.app.commun.cliquable
-import fr.coprofirst.app.commun.formats.FormatsDuSite
 
 /** Les repères des tests d'interface : les identifiants d'accessibilité de l'iOS. */
 object ReperesCommunaute {
@@ -108,18 +101,9 @@ private fun <T> SectionArchives(elements: List<T>, ligne: @Composable (T) -> Uni
     var ouverte by rememberSaveable { mutableStateOf(false) }
     val couleurs = LocalCouleurs.current
     Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = Mise.cible).testTag(ReperesCommunaute.ARCHIVES)
-                .cliquable(stringResource(R.string.communaute_archives, elements.size)) { ouverte = !ouverte },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                stringResource(R.string.communaute_archives, elements.size),
-                style = MaterialTheme.typography.titleSmall,
-                color = couleurs.textMuted,
-                modifier = Modifier.weight(1f),
-            )
-            Icon(if (ouverte) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null, tint = couleurs.textMuted)
+        val titre = stringResource(R.string.communaute_archives, elements.size)
+        EnTeteDepliable(ouverte, titre, { ouverte = !ouverte }, Modifier.testTag(ReperesCommunaute.ARCHIVES)) {
+            Text(titre, style = MaterialTheme.typography.titleSmall, color = couleurs.textMuted, modifier = Modifier.weight(1f))
         }
         AnimatedVisibility(ouverte) {
             Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) { elements.forEach { ligne(it) } }

@@ -8,18 +8,14 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.outlined.AddComment
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -50,10 +46,10 @@ import fr.coprofirst.app.commun.Actualisable
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.Chargement
 import fr.coprofirst.app.commun.ConstantesDuServeur
+import fr.coprofirst.app.commun.EnTeteDepliable
 import fr.coprofirst.app.commun.EtatVide
 import fr.coprofirst.app.commun.LangueDeLInterface
 import fr.coprofirst.app.commun.Libelle
-import fr.coprofirst.app.commun.cliquable
 import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
 import fr.coprofirst.app.commun.texte.TexteRiche
 import fr.coprofirst.app.navigation.ContexteDeMenu
@@ -170,18 +166,13 @@ private fun LigneQuestion(question: QuestionFaq, ouverte: Boolean, lien: String?
     val couleurs = LocalCouleurs.current
     val contexte = LocalContext.current
     Carte(Modifier.testTag(ReperesFaq.question(question.id))) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = Mise.cible)
-                .cliquable(stringResource(if (ouverte) R.string.faq_replier else R.string.faq_deplier), basculer),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        EnTeteDepliable(ouverte, stringResource(if (ouverte) R.string.faq_replier else R.string.faq_deplier), basculer) {
             Text(
                 question.question,
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                 color = couleurs.text,
                 modifier = Modifier.weight(1f),
             )
-            Icon(if (ouverte) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null, tint = couleurs.textMuted)
         }
         AnimatedVisibility(ouverte) {
             Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

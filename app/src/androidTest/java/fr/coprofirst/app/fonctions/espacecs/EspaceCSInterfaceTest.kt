@@ -7,6 +7,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
@@ -179,7 +182,8 @@ class EspaceCSInterfaceTest {
 
     /**
      * coprofirst#3702, #607 : l'exception du conseil en pastille avec son commentaire, le prestataire
-     * en pastille ; en tête, les écarts des badges, avec tous les lots qu'ils citent (comme l'iOS).
+     * en pastille ; en tête, les écarts des badges, repliés sur leur nombre, puis dépliés avec tous
+     * les lots qu'ils citent (comme l'iOS).
      */
     @Test
     fun lExceptionLeCommentaireEtLePrestataireSeDisent() {
@@ -189,7 +193,9 @@ class EspaceCSInterfaceTest {
         ecran.amener(badge and hasAnyDescendant(hasText("Ouvre aussi le bât. B : décision du conseil du 12 mars."))).assertIsDisplayed()
         ecran.amener(hasTestTag(ReperesEspaceCS.badge("vigik-4")) and hasAnyDescendant(hasText("Prestataire"))).assertIsDisplayed()
         val constats = hasTestTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Vigik))
-        ecran.amener(constats and hasAnyDescendant(hasText("Écarts entre les badges et leurs lots"))).assertIsDisplayed()
+        ecran.amener(constats and hasAnyDescendant(hasText("2 constats"))).assertIsDisplayed()
+        ecran.onNodeWithTag(ReperesEspaceCS.badgesEcartsEntete(TypeAcces.Vigik)).assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Replié"))
+        ecran.toucherTag(ReperesEspaceCS.badgesEcartsEntete(TypeAcces.Vigik))
         ecran.amener(constats and hasAnyDescendant(hasText("Lots 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15"))).assertIsDisplayed()
     }
 
@@ -203,8 +209,22 @@ class EspaceCSInterfaceTest {
         monter(VersionContrat.CONSTATS_TELECOMMANDES.toString())
         ecran.toucherTag(ReperesOnglets.onglet("badges"))
         val encart = hasTestTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Telecommande))
-        ecran.amener(encart and hasAnyDescendant(hasText("Écarts entre les télécommandes et leurs accès fixes"))).assertIsDisplayed()
+        ecran.amener(encart and hasAnyDescendant(hasText("1 constat"))).assertIsDisplayed()
+        ecran.toucherTag(ReperesEspaceCS.badgesEcartsEntete(TypeAcces.Telecommande))
         ecran.amener(encart and hasAnyDescendant(hasText("Lot 105"))).assertIsDisplayed()
+    }
+
+    /**
+     * coprofirst#3702 : les deux encarts d'écarts, repliés, laissent voir le premier badge sans
+     * défiler, même sur le petit écran de la CI (320 × 640) — dépliés d'office, ils le cachaient.
+     */
+    @Test
+    fun lesEcartsNeCachentPasLeParc() {
+        monter(VersionContrat.CONSTATS_TELECOMMANDES.toString())
+        ecran.toucherTag(ReperesOnglets.onglet("badges"))
+        ecran.attendreTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Telecommande))
+        ecran.attendreTag(ReperesEspaceCS.badge("vigik-1"))
+        ecran.onNodeWithTag(ReperesEspaceCS.badge("vigik-1")).assertIsDisplayed()
     }
 
     /** Une lecture de constats en échec tait son encart : le parc reste, sans phrase d'erreur. */

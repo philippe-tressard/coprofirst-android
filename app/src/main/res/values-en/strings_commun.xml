@@ -72,4 +72,6 @@ La traduction anglaise de values/strings_commun.xml (#470) : mêmes noms, même 
         <item quantity="one">Unit %1$s</item>
         <item quantity="other">Units %1$s</item>
     </plurals>
+    <string name="commun_deplie">Expanded</string>
+    <string name="commun_replie">Collapsed</string>
 </resources>

@@ -3,11 +3,13 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
@@ -43,6 +45,7 @@ import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.ChampRecherche
+import fr.coprofirst.app.commun.EnTeteDepliable
 import fr.coprofirst.app.commun.EtatChargement
 import fr.coprofirst.app.commun.EtatVide
 import fr.coprofirst.app.commun.Libelle
@@ -79,6 +82,11 @@ fun OngletBadges(contexte: ContexteOnglet) {
     val constatsBadges = rememberChargement({ service.constatsBadges() }, contexte.actualisation)
     val constatsTelecommandes = rememberChargement({ service.constatsTelecommandes() }, contexte.actualisation)
     val constats = Constats(constatsBadges.etat.lus(), constatsTelecommandes.etat.lus())
+    // Repliés d'abord : un parc qui s'écarte de ses règles ne doit pas cacher le parc (petit écran).
+    // L'état vit ici, pas dans l'encart : il survit à une actualisation, qui retire l'encart le temps de relire.
+    var badgesOuverts by rememberSaveable { mutableStateOf(false) }
+    var telecommandesOuvertes by rememberSaveable { mutableStateOf(false) }
+    val ouverts = EncartsOuverts(badgesOuverts, telecommandesOuvertes)
     var recherche by rememberSaveable { mutableStateOf("") }
     var type by rememberSaveable { mutableStateOf<TypeAcces?>(null) }
     val charge = (chargeur.etat as? EtatChargement.Pret)?.valeur
@@ -95,7 +103,7 @@ fun OngletBadges(contexte: ContexteOnglet) {
                     )
                 }
             } else {
-                parc(parc, constats, filtres, recherche, { recherche = it }, type) { type = it }
+                parc(parc, constats, ouverts, { badgesOuverts = it.badges; telecommandesOuvertes = it.telecommandes }, filtres, recherche, { recherche = it }, type) { type = it }
             }
         }
     }
@@ -104,12 +112,17 @@ fun OngletBadges(contexte: ContexteOnglet) {
 /** Les écarts du parc lus, ceux des badges puis ceux des télécommandes. */
 private data class Constats(val badges: List<ConstatServi>, val telecommandes: List<ConstatServi>)
 
+/** Lequel des deux encarts d'écarts est déplié. */
+private data class EncartsOuverts(val badges: Boolean, val telecommandes: Boolean)
+
 /** Ce qui se montre d'une lecture de constats : rien tant qu'elle n'a pas abouti — un échec ne se dit pas « aucun écart ». */
 private fun EtatChargement<List<ConstatServi>>.lus(): List<ConstatServi> = (this as? EtatChargement.Pret)?.valeur.orEmpty()
 
 private fun LazyListScope.parc(
     parc: List<AccesDuParc>,
     constats: Constats,
+    ouverts: EncartsOuverts,
+    ouvrir: (EncartsOuverts) -> Unit,
     filtres: List<AccesDuParc>,
     recherche: String,
     chercher: (String) -> Unit,
@@ -118,7 +131,12 @@ private fun LazyListScope.parc(
 ) {
     if (constats.badges.isNotEmpty()) {
         blocDOnglet("constats-badges") {
-            EncartDeConstats(stringResource(R.string.espacecs_badges_ecarts), constats.badges, ReperesEspaceCS.badgesEcarts(TypeAcces.Vigik))
+            EncartDeConstats(
+                stringResource(R.string.espacecs_badges_ecarts),
+                constats.badges,
+                TypeAcces.Vigik,
+                ouverts.badges,
+            ) { ouvrir(ouverts.copy(badges = !ouverts.badges)) }
         }
     }
     if (constats.telecommandes.isNotEmpty()) {
@@ -126,8 +144,9 @@ private fun LazyListScope.parc(
             EncartDeConstats(
                 stringResource(R.string.espacecs_badges_ecarts_telecommandes),
                 constats.telecommandes,
-                ReperesEspaceCS.badgesEcarts(TypeAcces.Telecommande),
-            )
+                TypeAcces.Telecommande,
+                ouverts.telecommandes,
+            ) { ouvrir(ouverts.copy(telecommandes = !ouverts.telecommandes)) }
         }
     }
     blocDOnglet("recherche") {
@@ -155,13 +174,28 @@ private fun LazyListScope.parc(
     }
 }
 
-/** Un encart d'écarts (`ConstatsBadges.svelte`) : son titre, puis les constats servis — jamais bloquants. */
+/**
+ * Un encart d'écarts (`ConstatsBadges.svelte`), jamais bloquants, replié d'abord comme l'iOS : son
+ * titre, puis le nombre de constats ; déplié, les constats servis.
+ * Le serveur sert jusqu'à onze constats pour les badges, chacun avec tous ses lots : déplié d'office,
+ * l'encart couvrait l'écran d'un petit téléphone avant le premier badge.
+ */
 @Composable
-private fun EncartDeConstats(titre: String, constats: List<ConstatServi>, repere: String) {
-    Carte(Modifier.testTag(repere)) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            TitreDeBloc(titre)
-            ListeDeConstats(constats)
+private fun EncartDeConstats(titre: String, constats: List<ConstatServi>, type: TypeAcces, ouvert: Boolean, basculer: () -> Unit) {
+    val action = stringResource(if (ouvert) R.string.espacecs_badges_ecarts_replier else R.string.espacecs_badges_ecarts_deplier)
+    Carte(Modifier.testTag(ReperesEspaceCS.badgesEcarts(type))) {
+        EnTeteDepliable(ouvert, action, basculer, Modifier.testTag(ReperesEspaceCS.badgesEcartsEntete(type))) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                TitreDeBloc(titre)
+                Text(
+                    pluralStringResource(R.plurals.espacecs_badges_ecarts_compte, constats.size, FormatsDuSite.nombre(constats.size)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = LocalCouleurs.current.textMuted,
+                )
+            }
+        }
+        AnimatedVisibility(ouvert) {
+            ListeDeConstats(constats, Modifier.padding(top = 10.dp))
         }
     }
 }
