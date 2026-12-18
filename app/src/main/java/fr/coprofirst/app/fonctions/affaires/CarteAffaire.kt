@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -101,8 +103,7 @@ private fun Modifier.desaturee(actif: Boolean): Modifier = if (!actif) this else
 
 /**
  * Une affaire dans la liste ou aux Archives, comme l'iOS (`CarteAffaire`) : date, urgence,
- * numéro, titre, aperçu sur trois lignes, statut, qui la lit et lieu.
-
+ * épinglée, numéro, titre, aperçu sur trois lignes, statut, qui la lit et lieu.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -111,6 +112,7 @@ internal fun CarteAffaire(affaire: Affaire, archive: Boolean, ouvrir: () -> Unit
     val date = FormatsDuSite.relatif(affaire.creeLe)
     val vocal = listOfNotNull(
         if (affaire.urgente) stringResource(R.string.affaires_urgente) else null,
+        if (affaire.epingle) OptionAffaire.etatEpingle else null,
         affaire.titre, affaire.statutLibelle,
         if (archive) stringResource(R.string.affaires_archivee_vocal) else null,
         date, affaire.lieu?.let { enClair(it) }, Lecture.aMontrer(affaire.lecture)?.let { enClair(it) },
@@ -128,6 +130,8 @@ internal fun CarteAffaire(affaire: Affaire, archive: Boolean, ouvrir: () -> Unit
                             fontWeight = FontWeight.Bold, color = c.danger,
                         )
                     }
+                    // La pastille « 📌 Épinglé » du site (coprofirst#3713, #614).
+                    if (affaire.epingle) OptionAffaire.etatEpingle?.let { Marque(Icons.Filled.PushPin, it, c.primary) }
                     Spacer(Modifier.weight(1f))
                     Text(affaire.numero, style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"), color = c.textMuted)
                 }

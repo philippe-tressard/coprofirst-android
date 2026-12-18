@@ -93,6 +93,9 @@ data class OptionAffaire(val cle: String, val action: String, val etat: String, 
 
     companion object {
         const val EPINGLE = "epingle"
+
+        /** « Épinglé » dans la langue de l'interface (le mot du site, `OPTIONS_PUBLICATION`). */
+        val etatEpingle: String? get() = TablesAffaires.options.firstOrNull { it.cle == EPINGLE }?.etat
     }
 }
 

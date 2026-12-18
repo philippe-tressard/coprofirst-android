@@ -20,10 +20,11 @@ class ReglesAffairesTest {
         meConcerne: Boolean? = null,
         colonne: String? = null,
         suivie: Boolean = false,
+        epingle: Boolean = false,
     ) = Affaire(
         id = id, numero = "A-${id.toString().padStart(4, '0')}", titre = "Affaire $id", apercu = "",
         creeLe = Instant.parse(le), statut = statut, statutLibelle = statut, categorie = "panne", categorieLibelle = "Panne",
-        archivee = archivee, natures = natures, meConcerne = meConcerne, colonne = colonne, suiviKanban = suivie,
+        archivee = archivee, natures = natures, meConcerne = meConcerne, colonne = colonne, suiviKanban = suivie, epingle = epingle,
     )
 
     private val servis = listOf(
@@ -54,6 +55,19 @@ class ReglesAffairesTest {
         assertEquals(listOf(3), ReglesAffaires.liste(affaires, FiltresAffaires(nature = "actualite"), options, null, false).map { it.id })
         // « Ce qui me concerne » garde ce que le serveur ne sait pas (`null`).
         assertEquals(listOf(1, 3, 5), ReglesAffaires.liste(affaires, FiltresAffaires(meConcerne = true), options, null, false).map { it.id })
+    }
+
+    @Test
+    fun lesEpingleesPassentEnTeteParLOptionEtPasPendantUneRecherche() {
+        // Le serveur les sert où il veut : l'option décide, chacune garde l'ordre reçu (coprofirst#3713).
+        val liste = listOf(affaire(1), affaire(2, epingle = true), affaire(3), affaire(4, epingle = true))
+        val (epinglees, autres) = ReglesAffaires.epingleesEnTete(liste, enRecherche = false)
+        assertEquals(listOf(2, 4), epinglees.map { it.id })
+        assertEquals(listOf(1, 3), autres.map { it.id })
+        // Une recherche suit la pertinence : aucun regroupement.
+        val (aucune, tout) = ReglesAffaires.epingleesEnTete(liste, enRecherche = true)
+        assertEquals(emptyList<Int>(), aucune.map { it.id })
+        assertEquals(listOf(1, 2, 3, 4), tout.map { it.id })
     }
 
     @Test
