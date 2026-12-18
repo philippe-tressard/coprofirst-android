@@ -42,7 +42,7 @@ object ApercuDuFil {
         return listOf(
             element(
                 41, "ticket_ouvert", le(0, 9), t.fuite, t.fuiteDetail,
-                """{"ticket_id": 41, "affaire": {"natures": ["activite"], "lecture": null, "perimetre_libelle": "${t.parking}"}}""",
+                """{"ticket_id": 41, "affaire": {"urgente": true, "natures": ["activite"], "lecture": null, "perimetre_libelle": "${t.parking}"}}""",
                 badges = listOf("urgent"), meConcerne = true, registre = FluxItem.Registre.URGENT,
             ),
             element(
