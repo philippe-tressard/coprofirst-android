@@ -4,21 +4,22 @@
 package fr.coprofirst.app.fonctions.notifications.montre
 
 /**
- * Le drapeau de la liaison téléphone ↔ montre (#207). ÉTEINT : la montre ne se relie pas,
- * ne garde rien, n'appelle rien — elle dit seulement de l'ouvrir par le téléphone.
- *
- * Il s'allume quand les trois sont réunis, et pas avant :
+ * Le drapeau de la liaison téléphone ↔ montre (#207). ALLUMÉ le 18/12/2026, les trois
+ * conditions réunies :
  * 1. coprofirst sert le jeton de montre (coprofirst#2771 : portée « montre », `GET
- *    /notifications` seul, révocable, expirant, émis au téléphone authentifié) et le
- *    contrat publié au plancher le décrit ;
- * 2. Philippe a tranché le canal téléphone ↔ montre (#207, verrou 1) — sur Android, il
- *    n'existe que par une bibliothèque Google Play services propriétaire ;
- * 3. la section « Sécurité des données » de Google Play et la politique de confidentialité
- *    disent ce que la montre reçoit et lit.
+ *    /notifications` seul, révocable, expirant, émis au téléphone authentifié), décrit par le
+ *    contrat au plancher (`/montres`) ;
+ * 2. Philippe a accepté le canal, le Data Layer des Google Play services (#207, verrou 2,
+ *    18/12/2026 ; la licence le permet, #212) ;
+ * 3. la section « Sécurité des données » de Google Play (`docs/play-store/securite-des-donnees.md`)
+ *    et la politique de confidentialité de coprofirst.fr disent ce que la montre reçoit et lit.
  *
- * UN drapeau pour les deux côtés : le téléphone ne demande ni ne transmet rien, la montre
- * n'ouvre rien (`:partage`).
+ * Les deux bouts sont testés par un canal simulé ; le passage réel par le Data Layer, entre un
+ * téléphone et une montre appairés, reste INCONNU : l'appairage d'émulateurs demande un compte
+ * Google (#207). Éteint, la montre ne se relie pas, ne garde rien, n'appelle rien.
+ *
+ * UN drapeau pour les deux côtés (`:partage`).
  */
 object LiaisonMontre {
-    const val ACTIF: Boolean = false
+    const val ACTIF: Boolean = true
 }

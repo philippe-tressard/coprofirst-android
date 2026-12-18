@@ -28,8 +28,10 @@ class EtatMontreTest {
     }
 
     @Test
-    fun `le drapeau est eteint tant que le jeton de montre n'est pas servi`() {
-        // coprofirst#2771 et la décision du canal (#207) : l'allumer est un geste de PR, testé ici.
-        assertEquals(false, LiaisonMontre.ACTIF)
+    fun `le drapeau est allume - sans liaison, la montre renvoie au telephone`() {
+        // #207, 18/12/2026 : le jeton servi (coprofirst#2771) et le canal accepté. Le drapeau de
+        // l'app, sans liaison gardée, laisse la montre dire de l'ouvrir par le téléphone.
+        assertEquals(true, LiaisonMontre.ACTIF)
+        assertEquals(EtatMontre.NonReliee, EtatMontre.auLancement(null))
     }
 }

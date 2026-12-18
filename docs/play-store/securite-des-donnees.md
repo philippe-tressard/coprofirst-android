@@ -50,7 +50,7 @@ Ce dépôt **déclare ce jeton partagé avec Google**, pour l'acheminement seule
 range les transferts à un prestataire qui agit pour le compte de l'app hors du « partage » :
 c'est la lecture la plus prudente qui l'emporte ici. Tant que le relais est éteint
 (`RelaisPush.ACTIF`), rien de cela ne se fait.
-Le lien téléphone ↔ montre (Wearable, #207) se déclare dans le lot qui l'apporte.
+Le lien téléphone ↔ montre (Wearable, #207) est allumé depuis le 18/12/2026 (`LiaisonMontre.ACTIF`).
 Son premier geste, « Continuer sur le téléphone » (lot 2a), ne fait passer qu'**une adresse
 de page de la résidence** (« https://<résidence>/tickets/12 ») de la montre au téléphone
 relié, par Google Play services. Elle ne porte aucun contenu de l'alerte. La liaison elle-même
@@ -123,7 +123,7 @@ sauf `ID appareil`, partagé avec Google pour l'acheminement des notifications e
 | `Messages` | Messages › Autres messages dans l'application | les messages d'une affaire | facultatif | Fonctionnement de l'app |
 | `Contenu utilisateur` | Activité dans les applications › Autre contenu généré par l'utilisateur | affaires, annonces, idées, avis, votes, commentaires, questions, demandes de badge | facultatif | Fonctionnement de l'app |
 | `Interactions` | Activité dans les applications › Interactions avec l'application | les écrans vus, sous le chemin de la page équivalente du site, le canal « android » et la classe de l'appareil (téléphone, tablette, TV, montre, voiture, ordinateur ; ni modèle, ni version du système, ni identifiant, #77) : la mesure d'audience de la résidence, **jamais** si le compte l'a refusée au Profil | facultatif | Analyses |
-| `ID appareil` | Identifiants de l'appareil ou autres | le jeton d'appareil des notifications (FCM), l'identifiant d'installation Firebase et l'abonnement (#280), seulement après « Activer », relais allumé (`RelaisPush.ACTIF`) ; le jeton de la montre Wear OS reliée et son identifiant (#207), seulement quand la liaison s'allume (`LiaisonMontre.ACTIF`) ; **partagés avec Google** (Firebase Cloud Messaging, Data Layer de Wear OS), pour l'acheminement seulement, sans contenu | facultatif | Fonctionnement de l'app |
+| `ID appareil` | Identifiants de l'appareil ou autres | le jeton d'appareil des notifications (FCM), l'identifiant d'installation Firebase et l'abonnement (#280), seulement après « Activer », relais allumé (`RelaisPush.ACTIF`) ; le jeton de la montre Wear OS reliée et son identifiant (#207), seulement si une montre porte l'app (liaison allumée, `LiaisonMontre.ACTIF`) ; **partagés avec Google** (Firebase Cloud Messaging, Data Layer de Wear OS), pour l'acheminement seulement, sans contenu | facultatif | Fonctionnement de l'app |
 
 **Non cochées** : localisation, informations financières, santé, photos et vidéos,
 fichiers, agenda, contacts, historique de navigation, applications installées, journaux de
@@ -234,7 +234,7 @@ Les libellés peuvent avoir changé.
 | Votre application collecte-t-elle ou partage-t-elle des types de données requis ? | **Oui** |
 | Toutes les données sont-elles chiffrées en transit ? | **Oui** |
 | Proposez-vous aux utilisateurs un moyen de demander la suppression de leurs données ? | **Oui** (dans l'app, Profil ; et le lien de la politique) |
-| Les types de données | les huit premiers du §3, aucun autre ; `ID appareil` dès que le relais des notifications (#280) ou la liaison de la montre (#207) s'allume |
+| Les types de données | les huit premiers du §3 et `ID appareil` (la liaison de la montre est allumée, #207 ; le relais des notifications le demande aussi dès qu'il s'allume, #280), aucun autre |
 | Pour chacun : collectée / partagée | **collectée** ; **non partagée** (§1), sauf `ID appareil` : **partagé** avec Google, pour l'acheminement |
 | Traitée de façon éphémère ? | **Non** |
 | Obligatoire ou facultative | la colonne du §3 |

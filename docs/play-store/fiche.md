@@ -94,7 +94,7 @@ Ceux de la montre viennent de l'émulateur Wear OS de la CI, car le poste n'en a
 `CapturesMontre` les produit dans l'artefact `apercu-tuile` du job « Interface montre », qui
 contient deux fichiers en 454 × 454 :
 - `montre-1-cloche.jpg` : la cloche d'une résidence fictive ;
-- `montre-2-telephone.jpg` : ce que la montre montre tant que la liaison est éteinte (#207).
+- `montre-2-telephone.jpg` : ce que la montre montre tant qu'aucune résidence ne l'a reliée (#207).
 
 Pour les récupérer : `gh run download <run> -n apercu-tuile`.
 

@@ -4,8 +4,8 @@ SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
 -->
 <!-- La montre Wear OS (#207). INTERNET : lire la cloche de la résidence avec le jeton de
-     montre (GET /notifications seul) ; rien d'autre ne part. La liaison au téléphone est
-     éteinte tant que `LiaisonMontre.ACTIF` l'est. Un droit neuf se déclare aussi dans la section
+     montre (GET /notifications seul) ; rien d'autre ne part. La liaison au téléphone suit
+     `LiaisonMontre.ACTIF`, allumé le 18/12/2026. Un droit neuf se déclare aussi dans la section
      « Sécurité des données » de Google Play (standards/14 §3 bis). Rien ne se sauvegarde
      ni ne se transfère (les règles du téléphone, ressources-communes/) : le jeton de la
      montre lui est propre, et la montre se relie de nouveau par le téléphone. -->
