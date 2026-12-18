@@ -155,13 +155,15 @@ class EspaceCSInterfaceTest {
     @Test
     fun chercherUnBadge() {
         ecran.toucherTag(ReperesOnglets.onglet("badges"))
-        ecran.attendreTag(ReperesEspaceCS.badge("vigik-1"))
+        // Les écarts du parc précèdent la liste (coprofirst#3702) : sur un petit écran, le premier badge
+        // n'est composé qu'une fois amené.
+        ecran.amenerTag(ReperesEspaceCS.badge("vigik-1"))
         // Le compte clôt la liste paresseuse : il ne se compose qu'une fois amené (#539).
         ecran.amenerTag(ReperesEspaceCS.BADGES_COMPTE)
         ecran.attendreTag(ReperesEspaceCS.BADGES_COMPTE, "6 badges")
         ecran.toucherTag(ReperesEspaceCS.BADGES_RECHERCHE)
         ecran.onNodeWithTag(ReperesEspaceCS.BADGES_RECHERCHE).performTextInput("celeste")
-        ecran.attendreTag(ReperesEspaceCS.badge("vigik-4"))
+        ecran.amenerTag(ReperesEspaceCS.badge("vigik-4"))
         ecran.attendreDisparitionTag(ReperesEspaceCS.badge("vigik-1"))
         ecran.amenerTag(ReperesEspaceCS.BADGES_COMPTE)
         ecran.attendreTag(ReperesEspaceCS.BADGES_COMPTE, "1 badge sur 6")
@@ -222,7 +224,7 @@ class EspaceCSInterfaceTest {
     fun leParcSeComposeALaDemande() {
         residence.grandParc = 200
         ecran.toucherTag(ReperesOnglets.onglet("badges"))
-        ecran.attendreTag(ReperesEspaceCS.badge("vigik-${FixturesEspaceCS.PREMIER_DU_GRAND_PARC}"))
+        ecran.amenerTag(ReperesEspaceCS.badge("vigik-${FixturesEspaceCS.PREMIER_DU_GRAND_PARC}"))
         val dernier = ReperesEspaceCS.badge("vigik-${FixturesEspaceCS.PREMIER_DU_GRAND_PARC + 199}")
         assertTrue("le dernier badge est composé avant d'être amené", ecran.onAllNodesWithTag(dernier).fetchSemanticsNodes().isEmpty())
         ecran.amenerTag(dernier).assertIsDisplayed()
