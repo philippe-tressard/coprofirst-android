@@ -20,9 +20,9 @@ import kotlinx.serialization.json.intOrNull
 /**
  * Ce que l'app relit de `meta` d'un élément du fil — un dictionnaire LIBRE du contrat
  * (`FluxItem.meta`, les routeurs `routers/flux` de coprofirst), comme l'iOS (`MetaDuFil`,
- * `init(item:)`) : ce que désigne l'élément (affaire, sondage, document), l'urgence d'une
- * actualité, et la ligne de pastilles d'une affaire (`meta.affaire`) — son échéance, ses
- * natures, qui la lit et son lieu —, puis ses pièces jointes. Une clé absente ou d'un autre
+ * `init(item:)`) : ce que désigne l'élément (affaire, sondage, document), et la ligne de
+ * pastilles d'une affaire (`meta.affaire`) — son urgence, son échéance, ses natures, qui la
+ * lit et son lieu —, puis ses pièces jointes. Une clé absente ou d'un autre
  * type vaut « rien », jamais une erreur : la carte garde le reste.
  */
 data class MetaDuFil(
@@ -38,6 +38,11 @@ data class MetaDuFil(
     /** Le lieu de l'affaire (`perimetre_libelle`, `LieuServi`) ; `null` pour le périmètre par défaut. */
     val lieu: String? = null,
     val pieces: PiecesJointes = PiecesJointes(),
+    /**
+     * L'affaire presse (`meta.affaire.urgente`, servi par `pastilles_affaire` depuis bien avant le
+     * plancher) : ce que dit la pastille « ⚡ Urgent » du site, et le liseré rouge (#611).
+     */
+    val urgente: Boolean = false,
 ) {
     companion object {
         fun lire(meta: Map<String, JsonElement>?): MetaDuFil {
@@ -53,6 +58,7 @@ data class MetaDuFil(
                 lecture = Lecture.lire(affaire?.get("lecture")),
                 lieu = LieuServi.lieu(affaire?.texte("perimetre_libelle")),
                 pieces = PiecesJointes(meta.textes("photos_urls") + meta.textes("fichiers_urls")),
+                urgente = affaire?.vrai("urgente") == true,
             )
         }
     }
@@ -108,6 +114,10 @@ private fun Map<String, JsonElement>.texte(cle: String): String? =
 /** Une liste de chaînes servie ; ce qui n'en est pas une est ignoré. */
 private fun Map<String, JsonElement>.textes(cle: String): List<String> =
     (this[cle] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content }
+
+/** Un booléen servi, ou `null` (absent, nul, d'un autre type — une chaîne « true » n'en est pas un). */
+private fun Map<String, JsonElement>.vrai(cle: String): Boolean? =
+    (this[cle] as? JsonPrimitive)?.takeUnless { it.isString }?.booleanOrNull
 
 /** Un entier servi — un nombre JSON peut arriver entier ou flottant, comme l'iOS le lit. */
 private fun Map<String, JsonElement>.entier(cle: String): Int? {

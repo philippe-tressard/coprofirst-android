@@ -65,27 +65,36 @@ class ElementDuFilTest {
     }
 
     /**
-     * #423, #409 : le registre SERVI dit l'urgence, jamais les badges ni l'état — même quand ils
-     * diraient l'inverse (une affaire neuve « urgent » à laquelle une suite a répondu ; une
+     * #423, #409 : le registre SERVI dit la rubrique « Urgent », jamais les badges ni l'état — même
+     * quand ils diraient l'inverse (une affaire neuve « urgent » à laquelle une suite a répondu ; une
      * actualité urgente close).
      */
     @Test
-    fun leRegistreServiDitLUrgence() {
-        val repondue = un(item("ticket_ouvert", extra = """, "badges": ["urgent"], "registre": "fil""""))
-        assertFalse(repondue.urgent)
-        assertFalse(repondue.lisere)
-        val neuve = un(item("ticket_ouvert", extra = """, "registre": "urgent""""))
-        assertTrue(neuve.urgent)
-        assertTrue(neuve.lisere)
-        val close = un(item("publication", meta = """{"urgente": true, "statut": "résolu"}""", extra = """, "registre": "fil""""))
-        assertFalse(close.urgent)
-        // Le liseré ne marque que la carte d'une affaire, comme le site : une actualité urgente se dit « Urgent », sans lui.
-        val actualite = un(item("publication", meta = """{"urgente": true}""", extra = """, "registre": "urgent""""))
-        assertTrue(actualite.urgent)
-        assertFalse(actualite.lisere)
+    fun leRegistreServiDitLaRubriqueUrgent() {
+        assertFalse(un(item("ticket_ouvert", extra = """, "badges": ["urgent"], "registre": "fil"""")).urgent)
+        assertTrue(un(item("ticket_ouvert", extra = """, "registre": "urgent"""")).urgent)
+        assertFalse(un(item("publication", meta = """{"urgente": true, "statut": "résolu"}""", extra = """, "registre": "fil"""")).urgent)
         // Épinglé : l'app n'a pas de rubrique « Épinglé » ; la carte se lit comme le fil.
-        val epinglee = un(item("publication", meta = """{"urgente": true}""", extra = """, "registre": "epingle""""))
-        assertFalse(epinglee.urgent)
+        assertFalse(un(item("publication", meta = """{"urgente": true}""", extra = """, "registre": "epingle"""")).urgent)
+    }
+
+    /**
+     * #611, coprofirst#3711 (arbitrage n° 93) : le liseré rouge suit l'urgence de l'AFFAIRE
+     * (`meta.affaire.urgente`), comme la liste des affaires — plus le registre, qui range la carte.
+     * Le cas de contrôle du site : un dossier urgent, épinglé, qui a reçu une suite (TK-543477).
+     */
+    @Test
+    fun leLisereSuitLUrgenceDeLAffaire() {
+        val urgente = """{"affaire": {"urgente": true}}"""
+        val epingle = un(item("ticket_mis_a_jour", meta = urgente, extra = """, "registre": "epingle""""))
+        assertFalse("rangé à l'épinglé, pas en rubrique « Urgent »", epingle.urgent)
+        assertTrue("mais l'affaire presse : le liseré", epingle.lisere)
+        assertTrue("une actualité urgente a aussi le sien", un(item("publication", meta = urgente, extra = """, "registre": "urgent"""")).lisere)
+        val calme = un(item("ticket_ouvert", meta = """{"affaire": {"urgente": false}}""", extra = """, "registre": "urgent""""))
+        assertTrue(calme.urgent)
+        assertFalse("le registre ne colore plus le bord", calme.lisere)
+        assertFalse("une chaîne n'est pas un booléen", un(item("ticket_ouvert", meta = """{"affaire": {"urgente": "true"}}""")).lisere)
+        assertFalse("l'urgence d'une actualité hors de sa ligne de pastilles", un(item("publication", meta = """{"urgente": true}""")).lisere)
     }
 
     /**

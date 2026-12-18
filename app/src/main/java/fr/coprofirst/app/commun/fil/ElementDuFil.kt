@@ -77,8 +77,13 @@ data class ElementDuFil(
     /** Au registre urgent : la rubrique « Urgent » et sa teinte. */
     val urgent: Boolean get() = registre == FluxItem.Registre.URGENT
 
-    /** Le liseré rouge : la carte d'une affaire neuve (`ticket_ouvert`) au registre urgent, comme la carte du site (#423). */
-    val lisere: Boolean get() = urgent && type == "ticket_ouvert"
+    /**
+     * Le liseré rouge : l'affaire presse (`meta.affaire.urgente`), comme la carte du site
+     * (`FluxCard`, coprofirst#3711, arbitrage n° 93) et comme les cartes de la liste des affaires
+     * (`CarteAffaire`). Le registre range la carte dans une rubrique, il ne colore plus son bord :
+     * un dossier urgent épinglé, ou une actualité urgente, a son liseré (#611).
+     */
+    val lisere: Boolean get() = meta.urgente
 
     /**
      * La NATURE de l'affaire que porte la carte (`natureDe` du site, #78) : l'actualité prime,
