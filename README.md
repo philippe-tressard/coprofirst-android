@@ -224,7 +224,8 @@ rédige reste dans sa langue.
   demandes de badges et de télécommandes, chacune approuvée (un nouvel arrivant, les codes
   remis) ou rejetée. **Badges & télécommandes** — qui détient quoi, en consultation : en
   tête, les écarts des badges à leurs lots et ceux des télécommandes à leurs accès fixes,
-  repliés sur leur nombre de constats, dépliés d'un toucher ; puis la recherche par code, porteur ou lot, et le type. Un accès dit s'il est détenu par
+  repliés sur leur nombre de constats, dépliés d'un toucher, chacun avec les lots qu'il cite et
+  les badges ou télécommandes sans lot ; puis la recherche par code, porteur ou lot, et le type. Un accès dit s'il est détenu par
   un prestataire, s'il est une exception décidée par le conseil, et le commentaire du
   conseil, que le porteur ne voit pas ; enregistrer, corriger ou retirer un accès reste
   au site. **Reporting** — le suivi des dossiers en lecture (chiffres, répartitions

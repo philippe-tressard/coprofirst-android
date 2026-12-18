@@ -18,15 +18,34 @@ import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.LibelleTeinte
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.texte.ReplisServis
+import fr.coprofirst.app.commun.texte.Separateur
 
 /**
  * Un constat servi (`Constat`) : son code, sa gravité, son message (servi dans la langue de la
- * requête, affiché tel quel) et ce qu'il cite — des lots, ou les repères d'un badge.
+ * requête, affiché tel quel) et ce qu'il cite — des numéros de lot, et les objets sans lot
+ * (« télécommande TC-0003 », servis rédigés dans la langue de la requête : contrat 3.15.0, #609).
  */
-data class ConstatServi(val code: String, val gravite: String, val message: String, val lots: List<String> = emptyList())
+data class ConstatServi(
+    val code: String,
+    val gravite: String,
+    val message: String,
+    val lots: List<String> = emptyList(),
+    val objets: List<String> = emptyList(),
+)
 
-/** Le constat servi, lu du client généré. */
-fun Constat.lu() = ConstatServi(code, gravite, message, lots.orEmpty())
+/**
+ * Le constat servi, lu du client généré. `objets` est greffé au-dessus du plancher, sans porte :
+ * une installation plus ancienne ne le sert pas, il se lit vide (#609).
+ */
+fun Constat.lu() = ConstatServi(code, gravite, message, lots.orEmpty(), objets.orEmpty())
+
+/**
+ * Ce qu'un constat cite, comme le site (`ConstatsLots.svelte`) : « Lots 110, 112 · télécommande
+ * TC-0003 ». `lots` est la phrase des lots (« Lot » ne précède que des numéros de lot), les objets
+ * sans lot la suivent, ou paraissent seuls ; rien, s'il ne cite rien.
+ */
+fun citation(lots: String?, objets: List<String>): String? =
+    listOfNotNull(lots, objets.takeIf { it.isNotEmpty() }?.joinToString(", ")).joinToString(Separateur.point).ifEmpty { null }
 
 /**
  * La gravité d'un constat et son ordre, lus dans la table GÉNÉRÉE (`TablesConstats`), communs à
@@ -44,9 +63,9 @@ object LibellesConstats {
 
 /**
  * Des constats (`ConstatsLots.svelte`), ce qui bloque d'abord : la gravité en pastille, le
- * message, puis ce qu'il cite (« Lot 12 », « Lots 12, 21 »). Tout ce qu'il cite, comme l'iOS
- * (`ConstatsDuLot`, `avecLots`) : le site s'arrête à douze puis compte les autres ; sur un
- * téléphone, la liste du parc n'est pas sous les yeux pour retrouver les autres.
+ * message, puis ce qu'il cite (« Lot 12 », « Lots 12, 21 · badge V-0001 », `citation`). Tout ce
+ * qu'il cite, comme l'iOS (`ConstatsDuLot`, `avecLots`) : le site s'arrête à douze puis compte les
+ * autres ; sur un téléphone, la liste du parc n'est pas sous les yeux pour retrouver les autres.
  */
 @Composable
 fun ListeDeConstats(constats: List<ConstatServi>, modifier: Modifier = Modifier) {
@@ -56,10 +75,10 @@ fun ListeDeConstats(constats: List<ConstatServi>, modifier: Modifier = Modifier)
             Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 PastilleTeinte(LibellesConstats.gravite(constat.gravite), compacte = true)
                 Text(constat.message, style = MaterialTheme.typography.bodyMedium, color = c.text)
-                if (constat.lots.isNotEmpty()) {
-                    val cites = pluralStringResource(R.plurals.constats_lots, constat.lots.size, constat.lots.joinToString(", "))
-                    Text(cites, style = MaterialTheme.typography.bodySmall, color = c.textMuted)
+                val lots = constat.lots.takeIf { it.isNotEmpty() }?.let {
+                    pluralStringResource(R.plurals.constats_lots, it.size, it.joinToString(", "))
                 }
+                citation(lots, constat.objets)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.textMuted) }
             }
         }
     }

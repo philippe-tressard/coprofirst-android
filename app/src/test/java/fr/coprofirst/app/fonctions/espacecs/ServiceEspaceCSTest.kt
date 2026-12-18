@@ -152,11 +152,16 @@ class ServiceEspaceCSTest {
     fun lesConstatsDuParcSeLisentDerriereLeurPorte() = runTest {
         assertEquals(listOf("badge_exception", "badge_exces"), badges.constatsBadges().map { it.code })
         assertEquals(14, badges.constatsBadges().last().lots.size)
+        assertTrue("sans objets servis, aucun (#609)", badges.constatsBadges().all { it.objets.isEmpty() })
         assertTrue("au plancher, aucun constat des télécommandes", badges.constatsTelecommandes().isEmpty())
         assertTrue("ni demandé", residence.recues.none { it.contains("constats-telecommandes") })
         ServeurCS(VersionContrat.CONSTATS_TELECOMMANDES.toString()).use { haut ->
             val constats = ServiceBadgesApi(haut.session).constatsTelecommandes()
-            assertEquals(listOf(ConstatServi("tc_sans_acces_fixe", "avertissement", constats[0].message, listOf("105"))), constats)
+            val attendus = listOf(
+                ConstatServi("tc_sans_acces_fixe", "avertissement", constats[0].message, listOf("105"), listOf("télécommande TC-0003")),
+                ConstatServi("tc_prestataire_archive", "avertissement", constats[1].message, objets = listOf("télécommande TC-0011")),
+            )
+            assertEquals(attendus, constats)
         }
     }
 
