@@ -10,6 +10,10 @@ import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
 import fr.coprofirst.app.session.ClientHttp
+import fr.coprofirst.app.session.AbonneSession
+import fr.coprofirst.app.session.AbonnesSession
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -23,10 +27,21 @@ class LiaisonsMontreTest {
     private val session = SessionOuverte(Installation(adresse, "Les Tilleuls"), SessionsParHote(ClientHttp.partage))
     private val expire = Instant.parse("2026-12-17T10:00:00Z")
 
-    private class Canal(var jointe: Boolean = true) : CanalMontre {
+    /** Le Data Layer simulé : `panne`, Google Play services échoue ; `muet`, il ne répond jamais. */
+    private class Canal(var jointe: Boolean = true, var panne: Boolean = false, var muet: Boolean = false) : CanalMontre {
         val transmis = mutableListOf<MessageLiaison>()
-        override suspend fun montreJointe() = jointe
-        override suspend fun transmettre(message: MessageLiaison) { transmis += message }
+        override suspend fun montreJointe(): Boolean {
+            repondre()
+            return jointe
+        }
+        override suspend fun transmettre(message: MessageLiaison) {
+            repondre()
+            transmis += message
+        }
+        private suspend fun repondre() {
+            if (muet) awaitCancellation()
+            if (panne) throw IllegalStateException("API_UNAVAILABLE")
+        }
     }
 
     private inner class Service(
@@ -91,6 +106,60 @@ class LiaisonsMontreTest {
         canal.jointe = false
         liaisons().residenceOuverte(session)
         assertEquals(emptyList<String>(), service.gestes)
+    }
+
+    /** Sans montre joignable, Google Play services en panne : le téléphone se conduit comme avant #207. */
+    @Test
+    fun playServicesEnPanne_rienNeSeDemandeEtRienNeSeVoit() = runTest {
+        canal.panne = true
+        liaisons().residenceOuverte(session)
+        gardees.garder(adresse, 3)
+        liaisons().residenceFermee(session)
+        // Le jeton se retire quand même au serveur, qui ne le sert plus à la montre ; rien ne se lève.
+        assertEquals(listOf("retirer 3"), service.gestes)
+        assertNull(gardees.id(adresse))
+    }
+
+    /** Google Play services ne répond pas : rien n'attend plus que la borne, et rien ne se lève. */
+    @Test
+    fun playServicesMuet_laSessionNAttendQueLaBorne() = runTest {
+        canal.muet = true
+        liaisons().residenceOuverte(session)
+        assertEquals(LiaisonsMontre.BORNE_MS, currentTime)
+        assertEquals(emptyList<String>(), service.gestes)
+        gardees.garder(adresse, 3)
+        liaisons().residenceFermee(session)
+        assertEquals(2 * LiaisonsMontre.BORNE_MS, currentTime)
+        assertNull(gardees.id(adresse))
+    }
+
+    /** Le point d'accroche commun : la liaison muette n'empêche pas l'abonné suivant d'être prévenu. */
+    @Test
+    fun playServicesMuet_lAbonneSuivantEstPrevenu() = runTest {
+        canal.muet = true
+        val prevenus = mutableListOf<String>()
+        val suivant = object : AbonneSession {
+            override suspend fun residenceOuverte(session: SessionOuverte) { prevenus += "ouverte" }
+            override suspend fun residenceFermee(session: SessionOuverte) { prevenus += "fermee" }
+        }
+        val abonnes = AbonnesSession(listOf(liaisons(), suivant))
+        abonnes.ouverte(session)
+        gardees.garder(adresse, 3)
+        abonnes.fermee(session)
+        assertEquals(listOf("ouverte", "fermee"), prevenus)
+    }
+
+    /** La montre n'a pas reçu son jeton : rien ne se lève, la prochaine ouverture le renouvelle. */
+    @Test
+    fun transmissionEchouee_leJetonSeRenouvelleALaProchaineOuverture() = runTest {
+        val enPanneALaTransmission = object : CanalMontre {
+            override suspend fun montreJointe() = true
+            override suspend fun transmettre(message: MessageLiaison) = throw IllegalStateException("TARGET_NODE_NOT_CONNECTED")
+        }
+        LiaisonsMontre({ enPanneALaTransmission }, service, gardees, actif = true).residenceOuverte(session)
+        assertEquals(7, gardees.id(adresse))
+        liaisons().residenceOuverte(session)
+        assertEquals(listOf("emettre", "renouveler 7"), service.gestes)
     }
 
     @Test

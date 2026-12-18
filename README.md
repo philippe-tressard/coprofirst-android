@@ -284,18 +284,20 @@ rédige reste dans sa langue.
   d'entretien et le Règlement ouverts au compte) et la page choisie en face, la première d'office
   (#287) ; il rouvre la résidence où on l'avait refermée (marque-page gardé sur
   l'appareil seul, effacé à la déconnexion ; un téléphone ordinaire n'en garde aucun).
-- **Montre Wear OS** (`montre/`, en construction, #207) : la même app Google Play, pour
+- **Montre Wear OS** (`montre/`, #207) : la même app Google Play, pour
   la cloche de la dernière résidence ouverte, en lecture seule — pendant de l'Apple Watch.
-  Elle se construit et se teste, mais **la liaison au téléphone est éteinte**
-  (`LiaisonMontre.ACTIF`, un seul drapeau pour les deux côtés) : le téléphone ne demande ni
-  ne transmet rien, et la montre dit seulement « Ouvrez CoproFirst sur le téléphone pour
-  relier la montre ». Ce qui suit est prêt derrière la liaison, qui s'allumera quand le
-  serveur, le canal et la section « Sécurité des données » seront réunis. Les écrans : la cloche (le nom
+  **La liaison au téléphone est allumée** depuis le 18/12/2026 (`LiaisonMontre.ACTIF`, un seul
+  drapeau pour les deux côtés), par le Data Layer des Google Play services. Tant qu'aucune
+  résidence ne l'a reliée, la montre dit « Ouvrez CoproFirst sur le téléphone pour relier la
+  montre » ; sans montre, ou si Google Play services échoue ou se tait, le téléphone se conduit
+  comme sans elle (rien de visible, rien n'attend plus de 5 s). Les deux bouts sont testés par un
+  canal simulé ; le passage réel entre un téléphone et une montre appairés reste à constater sur
+  une vraie montre (#207). Les écrans : la cloche (le nom
   de la résidence ; les non lues, urgentes devant ; « Déjà lues », repliée ; chaque ligne
   avec l'icône de son type, son titre sur deux lignes et son âge relatif ; « Aucune alerte ») et le détail
   (titre, date, le corps en entier rendu comme sur le téléphone, et « Continuer sur le
   téléphone » quand l'alerte vise une page : la page s'ouvre sur le téléphone).
-  Reliée par le téléphone (la dernière résidence ouverte), la montre lira la cloche avec un
+  Reliée par le téléphone (la dernière résidence ouverte), la montre lit la cloche avec un
   jeton de montre qui ne lit qu'elle, gardé chiffré ; il se retire à la déconnexion. La tuile dit
   « 2 nouvelles alertes · dont 1 urgente », sans titre ni résidence, et ouvre la cloche ;
   la complication du cadran montre le logo, avec un point s'il y a du non lu, sans nombre.

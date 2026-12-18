@@ -9,6 +9,8 @@ import fr.coprofirst.app.commun.ReglagesPreferences
 import fr.coprofirst.app.session.AbonneSession
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * La liaison du téléphone à la montre Wear OS (#207, lot 2b), comme l'iPhone relie
@@ -20,7 +22,11 @@ import fr.coprofirst.app.session.SessionOuverte
  * Abonnée au point d'accroche commun de la session (`AbonneSession`, #150, la liste de
  * `FabriqueParcoursEntree`) ; la résidence se reconnaît à son adresse, jamais à l'identité de
  * sa `SessionOuverte` (le parcours en crée une à chaque geste). Liaison éteinte
- * (`LiaisonMontre.ACTIF` de la montre, ici `actif`), ses deux gestes ne font rien.
+ * (`LiaisonMontre.ACTIF`, ici `actif`), ses deux gestes ne font rien.
+ *
+ * Sans montre, ou si Google Play services échoue ou ne répond pas (`BORNE`), le téléphone se
+ * conduit comme sans liaison : aucune erreur, rien de visible, et le geste de session suit
+ * (les abonnés suivants, la déconnexion) sans attendre plus que la borne.
  *
  * Seul l'identifiant de la montre se garde sur le téléphone (`MontresGardees`), jamais le
  * jeton : il ne fait que passer.
@@ -40,13 +46,12 @@ class LiaisonsMontre(
     private val canal by lazy(fabriqueCanal)
 
     override suspend fun residenceOuverte(session: SessionOuverte) {
-        if (!actif || !canal.montreJointe()) return
+        if (!actif || !borne(false) { canal.montreJointe() }) return
         val adresse = session.installation.url
         val jeton = gardees.id(adresse)?.let { id -> renouvele(id, session) } ?: service.emettre(session)
         gardees.garder(adresse, jeton.id)
-        canal.transmettre(
-            MessageLiaison.Liaison(adresse, session.installation.nom, jeton.jeton, jeton.expireLe.toString(), mesurePermise(session)),
-        )
+        val liaison = MessageLiaison.Liaison(adresse, session.installation.nom, jeton.jeton, jeton.expireLe.toString(), mesurePermise(session))
+        borne(Unit) { canal.transmettre(liaison) }
     }
 
     /**
@@ -79,7 +84,19 @@ class LiaisonsMontre(
         val id = gardees.id(adresse) ?: return
         gardees.oublier(adresse)
         runCatching { service.retirer(id, session) }
-        canal.transmettre(MessageLiaison.Effacement(adresse))
+        borne(Unit) { canal.transmettre(MessageLiaison.Effacement(adresse)) }
+    }
+
+    /**
+     * Un geste vers Google Play services, borné : un échec ou un silence rend `defaut`. Un
+     * dépassement ne se lève jamais en annulation — elle arrêterait le point d'accroche commun.
+     */
+    private suspend fun <T> borne(defaut: T, geste: suspend () -> T): T = try {
+        withTimeoutOrNull(BORNE_MS) { geste() } ?: defaut
+    } catch (annulee: CancellationException) {
+        throw annulee
+    } catch (_: Exception) {
+        defaut
     }
 
     companion object {
@@ -90,6 +107,9 @@ class LiaisonsMontre(
             MontresGardees(ReglagesPreferences(contexte.applicationContext, FICHIER)),
             LiaisonMontre.ACTIF,
         )
+
+        /** Ce qu'un geste vers la montre peut attendre : au-delà, il compte pour échoué. */
+        const val BORNE_MS = 5_000L
 
         /** Les préférences de la montre, exclues de toute sauvegarde comme le reste. */
         private const val FICHIER = "montre"
