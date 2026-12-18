@@ -217,7 +217,7 @@ private fun BandeauEpingle() {
         Modifier.fillMaxWidth().clip(RoundedCornerShape(Mise.rayon)).background(c.neutreFond)
             .drawBehind { drawRect(c.primary, size = Size(4.dp.toPx(), size.height)) }
             .padding(start = 14.dp, end = 12.dp, top = 8.dp, bottom = 8.dp)
-            .semantics { heading() },
+            .semantics(mergeDescendants = true) { heading() },
     ) { Marque(Icons.Filled.PushPin, mot, c.primary) }
 }
 
