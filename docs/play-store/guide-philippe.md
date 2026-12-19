@@ -55,7 +55,8 @@ Compte validé le 17/11/2026.
 3. Remplir « Contenu de l'app » : `docs/play-store/securite-des-donnees.md` (§5) et
    `docs/play-store/fiche.md` (règles de confidentialité, annonces, public cible 18+,
    classification, accès à l'app par le compte de démonstration).
-4. Fiche principale : `docs/play-store/fiche.md` (textes, visuels).
+4. Fiche principale : `docs/play-store/fiche.md` (textes, visuels) ; en-GB et en-US :
+   `docs/play-store/fiche-en.md`, le même texte dans les deux.
 
 ## Avant CHAQUE envoi d'un AAB : le contrôle de cohérence (#4)
 
@@ -174,5 +175,5 @@ prête au même moment, les sortir ensemble est une opportunité, pas une obliga
 |---|---|
 | AAB signé, Play App Signing | `docs/signature-android.md`, `scripts/construire-release.sh` |
 | Sécurité des données | `docs/play-store/securite-des-donnees.md` |
-| Fiche du magasin | `docs/play-store/fiche.md` |
+| Fiche du magasin | `docs/play-store/fiche.md`, en anglais `docs/play-store/fiche-en.md` |
 | Invitation des testeurs | `docs/play-store/invitation-testeurs.md` |

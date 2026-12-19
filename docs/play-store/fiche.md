@@ -9,7 +9,8 @@ Le texte à coller dans la Play Console (Développer la présence sur le Play St
 Fiche principale), en parité avec la fiche de l'App Store (#31). **Philippe** le saisit ;
 aucune session ne publie. Les blocs marqués `<!-- champ:… -->` sont lus par
 `scripts/test_fiche_play.py`, qui tient les longueurs de Google (30, 80, 4000
-caractères) : ne pas changer leur forme.
+caractères) : ne pas changer leur forme. La fiche anglaise, sa traduction servie en en-GB et
+en-US, est `fiche-en.md` : les deux changent ensemble (#591).
 
 Ce qui diffère de l'App Store, et pourquoi : la biométrie d'Android au lieu de Face ID ;
 la mesure d'audience de la résidence, dite et refusable (la fiche iOS 1.0 dit encore
@@ -44,6 +45,8 @@ CoproFirst est l'application de votre résidence. Elle se connecte au site de vo
 • Communauté : annonces entre voisins, idées, sondages.
 • Annuaire, prestataires, FAQ et notifications, si votre résidence les active.
 • Conseil syndical : les outils de suivi et de validation réservés à ses membres.
+
+En français ou en anglais : l'application suit la langue de votre appareil, et vous la changez dans votre profil. Ce que publient votre résidence et vos voisins reste dans la langue où ils l'ont écrit.
 
 Pour entrer : saisissez l'adresse de votre résidence, scannez le QR code de votre fiche d'arrivée, ou essayez la démonstration. Votre empreinte ou votre visage peut protéger votre session.
 
