@@ -33,19 +33,13 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * l'agenda d'une affaire (2.15.0) et le registre du Fil (2.17.0), depuis v3.130.1 (#409) ;
          * la TV du compte (2.18.0, #431) et la mesure par jeton de la montre (2.19.0, #434), depuis
          * v3.133.14 (#447) ; le nombre de documents d'un contrat (3.9.0, #577), depuis v3.153.2 (#471) ;
-         * le porteur d'un badge sans compte (3.10.0, #593), depuis v3.155.0 (#471).
+         * le porteur d'un badge sans compte (3.10.0, #593), depuis v3.155.0 (#471) ; le constat des
+         * télécommandes (3.14.0, coprofirst#3702), depuis v3.158.1 (#603).
          * Une nouveauté que le contrat ne date pas
          * (un fichier du site) a sa porte LOGICIELLE (`Installation.sertLeLogiciel`, #485), qui se lit
          * comme celles-ci : trois nombres. Le manuel anglais (3.147.0) est au plancher v3.149.3 (#471) :
          * aucune porte logicielle ne reste.
          */
         val PLANCHER: VersionContrat = requireNotNull(lire(VERSION_CONTRAT_PLANCHER))
-
-        /**
-         * Le constat des télécommandes (`GET /acces/admin/constats-telecommandes`, coprofirst#3698,
-         * v3.157.0, contrat 3.14.0 — le premier publié qui le sert) : greffé au-dessus du plancher
-         * (coprofirst#3702), mort quand `PLANCHER` l'atteint.
-         */
-        val CONSTATS_TELECOMMANDES = VersionContrat(3, 14, 0)
     }
 }

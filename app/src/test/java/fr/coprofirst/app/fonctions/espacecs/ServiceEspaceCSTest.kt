@@ -14,7 +14,6 @@ import fr.coprofirst.app.commun.validations.ServiceValidationsApi
 import fr.coprofirst.app.commun.validations.codesSaisis
 import fr.coprofirst.app.commun.validations.file
 import fr.coprofirst.app.session.ErreurService
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -147,22 +146,18 @@ class ServiceEspaceCSTest {
         assertEquals(Triple(false, null, false), Triple(ancien.exceptionCs, ancien.commentaire, ancien.prestataire))
     }
 
-    /** Le constat des badges est au plancher ; celui des télécommandes, derrière sa porte (contrat 3.14.0). */
+    /** Les constats des badges et des télécommandes (au plancher depuis v3.158.1, #603). */
     @Test
-    fun lesConstatsDuParcSeLisentDerriereLeurPorte() = runTest {
+    fun lesConstatsDuParcSeLisent() = runTest {
         assertEquals(listOf("badge_exception", "badge_exces"), badges.constatsBadges().map { it.code })
         assertEquals(14, badges.constatsBadges().last().lots.size)
         assertTrue("sans objets servis, aucun (#609)", badges.constatsBadges().all { it.objets.isEmpty() })
-        assertTrue("au plancher, aucun constat des télécommandes", badges.constatsTelecommandes().isEmpty())
-        assertTrue("ni demandé", residence.recues.none { it.contains("constats-telecommandes") })
-        ServeurCS(VersionContrat.CONSTATS_TELECOMMANDES.toString()).use { haut ->
-            val constats = ServiceBadgesApi(haut.session).constatsTelecommandes()
-            val attendus = listOf(
-                ConstatServi("tc_sans_acces_fixe", "avertissement", constats[0].message, listOf("105"), listOf("télécommande TC-0003")),
-                ConstatServi("tc_prestataire_archive", "avertissement", constats[1].message, objets = listOf("télécommande TC-0011")),
-            )
-            assertEquals(attendus, constats)
-        }
+        val constats = badges.constatsTelecommandes()
+        val attendus = listOf(
+            ConstatServi("tc_sans_acces_fixe", "avertissement", constats[0].message, listOf("105"), listOf("télécommande TC-0003")),
+            ConstatServi("tc_prestataire_archive", "avertissement", constats[1].message, objets = listOf("télécommande TC-0011")),
+        )
+        assertEquals(attendus, constats)
     }
 
     /** Une lecture de constats refusée remonte : l'écran tait l'encart, le parc reste (`OngletBadges`). */

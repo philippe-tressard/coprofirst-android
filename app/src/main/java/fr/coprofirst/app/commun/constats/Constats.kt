@@ -34,8 +34,8 @@ data class ConstatServi(
 )
 
 /**
- * Le constat servi, lu du client généré. `objets` est greffé au-dessus du plancher, sans porte :
- * une installation plus ancienne ne le sert pas, il se lit vide (#609).
+ * Le constat servi, lu du client généré. `objets` (contrat 3.15.0, #609), au plancher depuis v3.158.1,
+ * reste facultatif au schéma : absent, il se lit vide.
  */
 fun Constat.lu() = ConstatServi(code, gravite, message, lots.orEmpty(), objets.orEmpty())
 
