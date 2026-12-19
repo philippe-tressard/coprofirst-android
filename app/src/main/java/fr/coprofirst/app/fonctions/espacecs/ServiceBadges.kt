@@ -10,7 +10,6 @@ import fr.coprofirst.app.commun.constats.ConstatServi
 import fr.coprofirst.app.commun.constats.lu
 import fr.coprofirst.app.commun.texte.Recherche
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 
@@ -28,8 +27,8 @@ interface ServiceBadges {
     suspend fun constatsBadges(): List<ConstatServi>
 
     /**
-     * GET /acces/admin/constats-telecommandes : les télécommandes qui s'écartent de leurs accès fixes.
-     * Une installation qui ne le sert pas (`VersionContrat.CONSTATS_TELECOMMANDES`) : aucun, sans appel.
+     * GET /acces/admin/constats-telecommandes : les télécommandes qui s'écartent de leurs accès fixes
+     * (contrat 3.14.0, au plancher depuis v3.158.1 : sans porte).
      */
     suspend fun constatsTelecommandes(): List<ConstatServi>
 }
@@ -45,11 +44,7 @@ class ServiceBadgesApi(private val session: SessionOuverte) : ServiceBadges {
         session.appeler { b, c -> AccesApi(b, c).getAccesAdminConstatsBadges() }.map { it.lu() }
 
     override suspend fun constatsTelecommandes(): List<ConstatServi> =
-        if (!session.installation.sert(VersionContrat.CONSTATS_TELECOMMANDES)) {
-            emptyList()
-        } else {
-            session.appeler { b, c -> AccesApi(b, c).getAccesAdminConstatsTelecommandes() }.map { it.lu() }
-        }
+        session.appeler { b, c -> AccesApi(b, c).getAccesAdminConstatsTelecommandes() }.map { it.lu() }
 }
 
 /** Un badge ou une télécommande de la copropriété (`AccesAdminOut`). */

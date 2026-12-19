@@ -3,10 +3,6 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -21,7 +17,6 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.Apparence
 import fr.coprofirst.app.commun.ChaineGardee
@@ -45,7 +40,6 @@ import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.PagesParDefaut
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -68,19 +62,10 @@ class EspaceCSInterfaceTest {
         serveur.dispatcher = repartiteur(requete = true, repondre = residence::repondre)
     }
 
-    /** Le menu affiché ; un test le remonte face à un autre contrat (`monter`, coprofirst#3702). */
-    private var contexte by mutableStateOf<ContexteDeMenu?>(null)
-
     @Before
     fun ouvrir() {
-        monter()
-        ecran.setContent { ThemeCoproFirst { contexte?.let { key(it.session) { EcranEspaceCS(it) } } } }
-    }
-
-    /** La session et le menu, face à une résidence qui sert `contrat` (le plancher, par défaut). */
-    private fun monter(contrat: String = VERSION_CONTRAT_PLANCHER) {
-        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat))
-        contexte = ContexteDeMenu(
+        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
+        val contexte = ContexteDeMenu(
             page = PagesParDefaut.toutes.first { it.id == "espace-cs" },
             session = session,
             droits = DroitsOnglet.depuis(listOf("conseil_syndical"), null, "copropriétaire_résident", estModerateur = true, accesMenu = AccesSimules.CONSEIL),
@@ -94,6 +79,7 @@ class EspaceCSInterfaceTest {
             }),
             barre = BarreDuHaut(),
         )
+        ecran.setContent { ThemeCoproFirst { EcranEspaceCS(contexte) } }
     }
 
     @After
@@ -201,17 +187,11 @@ class EspaceCSInterfaceTest {
     }
 
     /**
-     * Le constat des télécommandes : absent au plancher (aucun appel), en second encart au contrat
-     * 3.14.0 ; « Lot » ne précède que le lot, la télécommande sans lot le suit, ou paraît seule
-     * (#609, comme le site).
+     * Le constat des télécommandes, en second encart (au plancher depuis v3.158.1, #603) ; « Lot » ne
+     * précède que le lot, la télécommande sans lot le suit, ou paraît seule (#609, comme le site).
      */
     @Test
-    fun lesEcartsDesTelecommandesDerriereLeurPorte() {
-        ecran.toucherTag(ReperesOnglets.onglet("badges"))
-        ecran.amenerTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Vigik))
-        assertTrue("au plancher, aucun encart", ecran.onAllNodesWithTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Telecommande)).fetchSemanticsNodes().isEmpty())
-        assertTrue("ni appel", residence.recues.none { it.contains("constats-telecommandes") })
-        monter(VersionContrat.CONSTATS_TELECOMMANDES.toString())
+    fun lesEcartsDesTelecommandesSeDisent() {
         ecran.toucherTag(ReperesOnglets.onglet("badges"))
         val encart = hasTestTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Telecommande))
         ecran.amener(encart and hasAnyDescendant(hasText("2 constats"))).assertIsDisplayed()
@@ -226,7 +206,6 @@ class EspaceCSInterfaceTest {
      */
     @Test
     fun lesEcartsNeCachentPasLeParc() {
-        monter(VersionContrat.CONSTATS_TELECOMMANDES.toString())
         ecran.toucherTag(ReperesOnglets.onglet("badges"))
         ecran.attendreTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Telecommande))
         // Le premier badge du parc, rangé par porteur : « 417D5927 », de Basile Fictif.

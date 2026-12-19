@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "3.11.0"
+  "version": "3.15.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -12301,6 +12301,60 @@
           "$ref": "#/components/schemas/Constat"
          },
          "title": "Response Get Acces Admin Constats Badges"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/acces/admin/constats-telecommandes": {
+   "get": {
+    "tags": [
+     "acces"
+    ],
+    "summary": "Constats Telecommandes",
+    "description": "Les télécommandes dont l'accès s'écarte des accès fixes réglés — jamais bloquant.",
+    "operationId": "get_acces_admin_constats_telecommandes",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Constat"
+         },
+         "title": "Response Get Acces Admin Constats Telecommandes"
         }
        }
       }
@@ -26694,6 +26748,17 @@
       ],
       "title": "Lot Id"
      },
+     "prestataire_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prestataire Id"
+     },
      "perimetre_cible": {
       "anyOf": [
        {
@@ -26728,6 +26793,29 @@
        }
       ],
       "title": "Ticket Numero"
+     },
+     "exception_cs": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Exception Cs"
+     },
+     "commentaire": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Commentaire"
      }
     },
     "type": "object",
@@ -26820,6 +26908,45 @@
       "type": "boolean",
       "title": "Porteur Sans Compte",
       "default": false
+     },
+     "prestataire_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prestataire Id"
+     },
+     "modifie_le": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Modifie Le"
+     },
+     "exception_cs": {
+      "type": "boolean",
+      "title": "Exception Cs",
+      "default": false
+     },
+     "commentaire": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Commentaire"
      },
      "perimetre_libelle": {
       "type": "string",
@@ -32644,6 +32771,14 @@
       },
       "type": "array",
       "title": "Lots",
+      "default": []
+     },
+     "objets": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Objets",
       "default": []
      }
     },

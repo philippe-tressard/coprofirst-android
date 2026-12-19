@@ -125,6 +125,17 @@ class InstallationTest {
         assertTrue("le plancher ne sert plus la mesure par jeton : lui remettre une porte", plancher >= VersionContrat(2, 19, 0))
     }
 
+    /**
+     * #603 : le constat des télécommandes et les champs du parc (contrat 3.14.0, coprofirst#3702, #607),
+     * puis les objets sans lot d'un constat (3.15.0, #609) sont AU PLANCHER v3.158.1 — la greffe et la
+     * porte de `ServiceBadgesApi.constatsTelecommandes` sont retirées.
+     */
+    @Test
+    fun lesConstatsDesTelecommandesSontAuPlancher() {
+        assertTrue("le plancher ne sert plus le constat des télécommandes : lui remettre une porte et la greffe", plancher >= VersionContrat(3, 14, 0))
+        assertTrue("le plancher ne sert plus les objets d'un constat : leur remettre la greffe", plancher >= VersionContrat(3, 15, 0))
+    }
+
     /** #485 : la version logicielle servie se lit ; une porte logicielle s'ouvre à celle qui l'atteint. */
     @Test
     fun laVersionLogicielleSeLitEtOuvreSaPorte() {
