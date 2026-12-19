@@ -14,10 +14,10 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 DEPOT=philippe-tressard/coprofirst-site
-# Le commit SERVI par coprofirst.fr le 17/12/2026 (pas la pointe de main du site, qui peut
-# attendre son déploiement) : « Dossier » au lieu d'« Affaire » (coprofirst-site#285, #287 ; #596),
+# Le commit SERVI par coprofirst.fr le 19/12/2026 (pas la pointe de main du site, qui peut
+# attendre son déploiement) : version affichée 3.159.5 (coprofirst-site#292 ; #620),
 # identique à l'octet à https://coprofirst.fr/contenu.json et /en/contenu.json (#475, #600).
-COMMIT=62715c7301ef41aaaec11761c73b8f93ae0a0e16
+COMMIT=71bdbc944a054923c439cf4e8d6acec68c849d2e
 # distant:local, une paire par langue.
 COPIES=(
   "site/contenu.json:app/src/main/assets/vitrine/contenu.json"

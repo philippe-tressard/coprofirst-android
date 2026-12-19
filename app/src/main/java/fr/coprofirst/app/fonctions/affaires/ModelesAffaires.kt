@@ -201,9 +201,7 @@ object ReglesAffaires {
     /**
      * Les épinglées en tête, le reste ensuite, chacun dans l'ordre reçu : l'option décide, jamais
      * la position servie (`epingleesEnTete` du site, coprofirst#3713). Pendant une recherche, rien
-     * ne se regroupe — la liste suit la pertinence du serveur.
-     *
-     * ⚠️ Divergence déclarée : l'iOS ne les regroupe pas encore, pas encore de section — coprofirst-ios#701 la lève.
+     * ne se regroupe — la liste suit la pertinence du serveur. Comme l'iOS (coprofirst-ios#701, #704).
      */
     fun epingleesEnTete(liste: List<Affaire>, enRecherche: Boolean): Pair<List<Affaire>, List<Affaire>> =
         if (enRecherche) emptyList<Affaire>() to liste else liste.partition { it.epingle }
