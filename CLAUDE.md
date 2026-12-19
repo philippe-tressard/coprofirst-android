@@ -104,7 +104,7 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-andro
   quand une release plus récente les change sans toucher l'API et sans que le plancher la suive
   (#481, #483, #497 ; refusée, donc vidée, à la montée) —, le logo et sa licence lus à l'étiquette `LOGO` (`COPIES` de
   `scripts/importer-logo.sh`, ci-dessous) ; et de coprofirst-site, le contenu de la vitrine
-  à un commit nommé (`scripts/importer-vitrine.sh`). Les **palettes** se
+  à un commit nommé, sans le lien de version du pied, comme l'iOS (`scripts/importer-vitrine.sh`, #622). Les **palettes** se
   génèrent au build (`scripts/generer_charte.py`, testé par `verifier-depot.sh`) : la
   charte `seine`, celle de la résidence dès qu'elle est reconnue (`site_palette`), clair
   et sombre — `ThemeCoproFirst` les donne à Material, `LocalCouleurs` pour le reste.
