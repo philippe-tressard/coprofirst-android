@@ -4,9 +4,11 @@
 #
 # importer-vitrine.sh [--verifier] — le contenu de la vitrine (#10) dans chaque langue de
 # l'interface (#475) : site/contenu.json et site/en/contenu.json de coprofirst-site, recopiés
-# À L'OCTET au même commit COMMIT (le site ne garantit leur forme commune qu'à commit égal),
-# dans les ressources de l'app (« En savoir plus », la démo). Les textes sont ceux du site,
-# jamais réécrits ici ; `ContenuVitrine.sources` nomme la copie de chaque langue.
+# au même commit COMMIT (le site ne garantit leur forme commune qu'à commit égal), dans les
+# ressources de l'app (« En savoir plus », la démo). Les textes sont ceux du site, jamais réécrits
+# ici ; `ContenuVitrine.sources` nomme la copie de chaque langue. Une seule chose en est RETIRÉE,
+# comme l'iOS : le lien vers une release du pied, qui daterait la copie (`copie_embarquee` de
+# scripts/vitrine_servie.py, #622) ; le reste est à l'octet, dans la mise en forme du site.
 #   --verifier : n'écrit rien ; échoue si une copie diffère (la CI le rejoue).
 # Le commit ne monte que par décision : on change COMMIT (un commit de la branche
 # principale de coprofirst-site), on relance ce script, et PagesVitrineTest dit si chaque
@@ -29,7 +31,8 @@ ecart=0
 for copie in "${COPIES[@]}"; do
   DISTANT=${copie%%:*}
   LOCAL=${copie#*:}
-  gh api "repos/$DEPOT/contents/$DISTANT?ref=$COMMIT" -q .content 2>/dev/null | base64 -d > "$TMP/f" && [ -s "$TMP/f" ] \
+  gh api "repos/$DEPOT/contents/$DISTANT?ref=$COMMIT" -q .content 2>/dev/null | base64 -d > "$TMP/brut" \
+    && python3 -I scripts/vitrine_servie.py --copie < "$TMP/brut" > "$TMP/f" && [ -s "$TMP/f" ] \
     || { echo "❓ INCONNU : $DISTANT illisible sur coprofirst-site@$COMMIT" >&2; exit 2; }
   if [ "${1:-}" = "--verifier" ]; then
     cmp -s "$TMP/f" "$LOCAL" || { echo "❌ $LOCAL diffère de coprofirst-site@$COMMIT:$DISTANT — bash scripts/importer-vitrine.sh" >&2; ecart=1; }

@@ -30,7 +30,8 @@ Deux verdicts, jamais confondus :
    (`jumeaux_ios.py`, la seule liste) : ROUGE (sortie 1) sur une divergence non déclarée.
 
 5. `--vitrine` (#600) — chaque copie embarquée de la vitrine contre ce que coprofirst.fr SERT
-   (`vitrine_servie.py`) : ROUGE (sortie 1) dès qu'elles diffèrent.
+   (`vitrine_servie.py`) : ROUGE (sortie 1) dès qu'elles diffèrent, hors du lien vers une release
+   que la copie ne garde pas (#622).
 
 Une release, une pièce ou une installation illisible : INCONNU (sortie 2), jamais vert.
 
