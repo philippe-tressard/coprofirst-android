@@ -142,7 +142,7 @@ class NotificationsInterfaceTest {
         ecran.attendreTag(ReperesNotifications.TOUT_MARQUER_LU)
         el(ReperesNotifications.TOUT_MARQUER_LU).assertIsDisplayed()
         el(ReperesNotifications.MODIFIER).assertIsDisplayed()
-        // Relais éteint (#280, `RelaisPush`) : l'offre des notifications push ne paraît pas.
+        // Sans résidence (`installation` nulle, #280) : l'offre des notifications push ne paraît pas.
         el(ReperesPush.OFFRE).assertDoesNotExist()
         ecran.attendreTag(BarreDuHaut.REPERE_SOUS_TITRE)
         el(BarreDuHaut.REPERE_SOUS_TITRE).assertTextEquals("12 non lues")

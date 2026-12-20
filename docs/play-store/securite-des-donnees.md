@@ -48,8 +48,9 @@ lancement : son initialisation automatique est éteinte et aucune autre biblioth
 Firebase n'est liée (ni Analytics, ni Crashlytics : `verifier_dependances_google.py`).
 Ce dépôt **déclare ce jeton partagé avec Google**, pour l'acheminement seulement. Google
 range les transferts à un prestataire qui agit pour le compte de l'app hors du « partage » :
-c'est la lecture la plus prudente qui l'emporte ici. Tant que le relais est éteint
-(`RelaisPush.ACTIF`), rien de cela ne se fait.
+c'est la lecture la plus prudente qui l'emporte ici. Le relais est allumé dans l'app depuis le
+20/12/2026 (`RelaisPush.ACTIF`, la version qui suit la 0.8.339), celui de la référence depuis le
+22/11/2026 ; une app construite sans configuration Firebase (la CI) n'en fait rien.
 Le lien téléphone ↔ montre (Wearable, #207) est allumé depuis le 18/12/2026 (`LiaisonMontre.ACTIF`).
 Son premier geste, « Continuer sur le téléphone » (lot 2a), ne fait passer qu'**une adresse
 de page de la résidence** (« https://<résidence>/tickets/12 ») de la montre au téléphone
@@ -234,7 +235,7 @@ Les libellés peuvent avoir changé.
 | Votre application collecte-t-elle ou partage-t-elle des types de données requis ? | **Oui** |
 | Toutes les données sont-elles chiffrées en transit ? | **Oui** |
 | Proposez-vous aux utilisateurs un moyen de demander la suppression de leurs données ? | **Oui** (dans l'app, Profil ; et le lien de la politique) |
-| Les types de données | les huit premiers du §3 et `ID appareil` (la liaison de la montre est allumée, #207 ; le relais des notifications le demande aussi dès qu'il s'allume, #280), aucun autre |
+| Les types de données | les huit premiers du §3 et `ID appareil` (la liaison de la montre, #207, et le relais des notifications, #280, tous deux allumés), aucun autre |
 | Pour chacun : collectée / partagée | **collectée** ; **non partagée** (§1), sauf `ID appareil` : **partagé** avec Google, pour l'acheminement |
 | Traitée de façon éphémère ? | **Non** |
 | Obligatoire ou facultative | la colonne du §3 |

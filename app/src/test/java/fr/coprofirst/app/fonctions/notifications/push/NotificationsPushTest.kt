@@ -69,6 +69,17 @@ class NotificationsPushTest {
     private fun push(actif: Boolean = true) =
         NotificationsPush(centre, releve, reglages, EnvironnementPush.PRODUCTION, actif) { horloge }
 
+    /** #280 : le relais est allumé — par défaut, une résidence au plancher reçoit l'offre. */
+    @Test
+    fun leRelaisEstAllumePourLaVersionSuivante() {
+        assertTrue("le drapeau du relais (RelaisPush.ACTIF)", RelaisPush.ACTIF)
+        centre.autorisation = AutorisationPush.NON_DEMANDEE
+        val p = NotificationsPush(centre, releve, reglages, EnvironnementPush.PRODUCTION) { horloge }
+        assertTrue(p.relaisActif)
+        p.lireAutorisation()
+        assertTrue(p.offreDue(glycines.installation))
+    }
+
     @Test
     fun drapeauEteintRienNeSeProposeNiNePart() = runTest {
         centre.autorisation = AutorisationPush.NON_DEMANDEE
