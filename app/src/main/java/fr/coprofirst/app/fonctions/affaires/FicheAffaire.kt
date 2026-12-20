@@ -88,7 +88,7 @@ internal fun FicheAffaire(id: Int, ctx: ContexteFiche) {
         Column(Modifier.fillMaxSize()) {
             Actualisable(enCours = false, actualiser = recharger, modifier = Modifier.weight(1f)) {
                 ContenuAffaire(affaire, ctx.session, choix, choixMessage::choisir) {
-                    EncartReclassement(affaire, ctx.service, ctx.avis, recharger)
+                    EncartReclassement(affaire, ctx.service, recharger)
                 }
             }
             BandeauAffaire(
