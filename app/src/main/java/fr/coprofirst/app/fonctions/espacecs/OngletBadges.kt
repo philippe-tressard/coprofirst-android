@@ -53,6 +53,7 @@ import fr.coprofirst.app.commun.Pastille
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.TitreDeBloc
 import fr.coprofirst.app.commun.acces.LibellesAcces
+import fr.coprofirst.app.commun.acces.MentionPersonneExterieure
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.constats.ConstatServi
 import fr.coprofirst.app.commun.constats.ListeDeConstats
@@ -217,8 +218,8 @@ private fun FiltreTypes(type: TypeAcces?, choisir: (TypeAcces?) -> Unit) {
 }
 
 /**
- * Un accès du parc : son code, son type et son état, puis qui le porte (un prestataire se dit), pour
- * quel lot, ce qu'il ouvre (une exception du conseil se dit), et le commentaire du conseil.
+ * Un accès du parc : son code, son type et son état, puis qui le porte (un prestataire se dit, une
+ * personne extérieure aussi), pour quel lot, ce qu'il ouvre (une exception du conseil se dit), et le commentaire du conseil.
  */
 @Composable
 private fun CarteAccesDuParc(acces: AccesDuParc) {
@@ -239,6 +240,8 @@ private fun CarteAccesDuParc(acces: AccesDuParc) {
                     if (acces.prestataire) PastilleTeinte(stringResource(R.string.espacecs_badges_prestataire), "badge-gray", compacte = true)
                 }
             }
+            // La personne extérieure à qui le lot l'a confié, dans la colonne Porteur du site (#3777).
+            acces.personneExterieure?.let { MentionPersonneExterieure(it) }
             acces.lotLibelle?.let { Ligne(Icons.Outlined.Home, it, c.textMuted) }
             if (acces.lieu != null || acces.exceptionCs) {
                 // Ce qu'il ouvre, puis l'exception décidée par le conseil : il s'écarte exprès de la règle (`TableParcAcces.svelte`).

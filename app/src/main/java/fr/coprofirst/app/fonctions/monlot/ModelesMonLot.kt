@@ -10,7 +10,9 @@ import fr.coprofirst.api.modeles.BailOut
 import fr.coprofirst.api.modeles.LotRead
 import fr.coprofirst.api.modeles.ObjetOut
 import fr.coprofirst.api.modeles.StatutBail
+import fr.coprofirst.app.commun.acces.PersonneExterieure
 import fr.coprofirst.app.commun.acces.TypeAcces
+import fr.coprofirst.app.commun.acces.lue
 import fr.coprofirst.app.commun.constats.ConstatServi
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 
@@ -80,7 +82,17 @@ data class AccesDetenu(
     val type: String,
     val chezLocataire: Boolean = false,
     val bailId: Int? = null,
-)
+    /** La personne extérieure qui l'a en main (`personne_exterieure`, contrat 3.18.0), lue par les copropriétaires du lot. */
+    val personneExterieure: PersonneExterieure? = null,
+    /** Le lecteur peut le confier, corriger la fiche ou le reprendre (`peut_confier` servi, contrat 3.18.0). */
+    val peutConfier: Boolean = false,
+) {
+    /**
+     * « Confier » s'offre (`confiable` de `MesAcces.svelte`) : le serveur le permet, et le badge est
+     * en main — ni perdu, ni chez le locataire.
+     */
+    val confiable: Boolean get() = peutConfier && statut != DonneesAcces.STATUT_PERDU && !chezLocataire
+}
 
 /** Un bail (`BailOut`). */
 data class Bail(
@@ -158,9 +170,12 @@ fun LotRead.lu() = LotDuCompte(
     libelleTypeComplet = libelleTypeComplet, libelleType = libelleType, etageLibelle = etageLibelle,
 )
 
-/** Un accès DÉTENU (`/acces/mes-vigiks`, `/acces/mes-telecommandes`) : son type est celui de la route. */
-fun AccesPorteur.lu(type: TypeAcces) =
-    AccesDetenu(id, code, statut.value, type.code, chezLocataire, bailId)
+/**
+ * Un accès DÉTENU (`/acces/mes-vigiks`, `/acces/mes-telecommandes`) : son type est celui de la route.
+ * Le geste « Confier » ne s'offre qu'à une installation qui sert sa route (`geste`, la porte de version).
+ */
+fun AccesPorteur.lu(type: TypeAcces, geste: Boolean = false) =
+    AccesDetenu(id, code, statut.value, type.code, chezLocataire, bailId, personneExterieure?.lue(), geste && peutConfier == true)
 
 /** Un accès CONFIÉ par un bailleur (`AccesOut`, qui porte son type). */
 fun AccesOut.lu() = AccesDetenu(id, code, statut.value, type, chezLocataire, bailId)

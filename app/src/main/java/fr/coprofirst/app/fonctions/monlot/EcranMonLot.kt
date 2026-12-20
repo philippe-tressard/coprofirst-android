@@ -70,6 +70,11 @@ object ReperesMonLot {
     const val DEMANDE_LOT = "acces.demande.lot"
     const val ENREGISTRER = "acces.feuille.enregistrer"
     const val SOUS_ONGLET_LOCATION = "acces.location.sousOnglet"
+    fun confier(id: Int) = "acces.confier.$id"
+    fun reprendre(id: Int) = "acces.reprendre.$id"
+    const val CONFIER_FONCTION = "acces.confier.fonction"
+    const val CONFIER_NOM = "acces.confier.nom"
+    const val REPRENDRE_CONFIRMER = "acces.reprendre.confirmer"
 }
 
 /** Les deux gestes d'accès, chacun dans sa feuille. */
@@ -96,7 +101,6 @@ internal fun EcranMonLot(service: ServiceMonLot, barre: BarreDuHaut, droitsConnu
     // L'avis du geste (le « toast » du site) : une feuille le dit à sa fermeture.
     val avis = remember { AvisDuGeste() }
     val ressources = LocalResources.current
-    val annoncer: (Int) -> Unit = { texte -> avis.dire(ressources.getString(texte)) }
     val annoncerApresFeuille: (Int) -> Unit = { texte -> avis.direApresFermeture(ressources.getString(texte)) }
     val fermerFeuille = {
         feuille = null
@@ -121,7 +125,7 @@ internal fun EcranMonLot(service: ServiceMonLot, barre: BarreDuHaut, droitsConnu
                         Modifier.largeurDeLecture().fillMaxWidth().padding(horizontal = Mise.marge, vertical = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(Mise.ecart),
                     ) {
-                        Page(ouvert, donnees, service, versionAcces, annoncer, barre) { feuille = it }
+                        Page(ouvert, donnees, service, versionAcces, avis, barre) { feuille = it }
                     }
                 }
                 when (feuille) {
@@ -145,7 +149,7 @@ private fun Page(
     donnees: DonneesMonLot,
     service: ServiceMonLot,
     versionAcces: Int,
-    annoncer: (Int) -> Unit,
+    avis: AvisDuGeste,
     barre: BarreDuHaut,
     ouvrir: (FeuilleAcces) -> Unit,
 ) {
@@ -160,7 +164,7 @@ private fun Page(
         acces -> {
             GestesAcces(barre, donnees.droits.peutDemander(donnees.lots), ouvrir)
             val type = if (onglet == DroitsMonLot.ONGLET_BADGES) TypeAcces.Vigik else TypeAcces.Telecommande
-            OngletAcces(type, donnees, service, versionAcces, annoncer)
+            OngletAcces(type, donnees, service, versionAcces, avis)
         }
         erreur != null -> {
             Text(stringResource(R.string.monlot_erreur_lots), style = MaterialTheme.typography.titleMedium, color = LocalCouleurs.current.text)

@@ -58,13 +58,19 @@ object FixturesMonLot {
         ]
     """
 
-    /** GET /acces/mes-vigiks → `[AccesPorteur]` (sans `type` : c'est la route qui le dit). */
+    /**
+     * GET /acces/mes-vigiks → `[AccesPorteur]` (sans `type` : c'est la route qui le dit). Le premier est
+     * en main d'une personne extérieure (contrat 3.18.0, coprofirst#3777) ; les deux actifs se confient.
+     */
     const val MES_VIGIKS = """
         [
           {"id": 11, "code": "A4F21C07", "statut": "actif", "chez_locataire": false, "lot_id": 15,
-           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15", "cree_le": "2025-01-10T09:00:00Z"},
+           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15", "cree_le": "2025-01-10T09:00:00Z",
+           "personne_exterieure": {"id": 4, "fonction": "Infirmière", "nom": "Lucie EXEMPLE", "telephone": "06 39 98 00 01",
+           "courriel": null}, "peut_confier": true},
           {"id": 12, "code": "A4F21C08", "statut": "actif", "chez_locataire": false, "lot_id": 15,
-           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15", "cree_le": "2025-01-10T09:00:00Z"},
+           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15", "cree_le": "2025-01-10T09:00:00Z",
+           "personne_exterieure": null, "peut_confier": true},
           {"id": 13, "code": "9B0E33D1", "statut": "perdu", "chez_locataire": true, "bail_id": 3, "lot_id": 15,
            "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15", "cree_le": "2024-06-02T14:30:00Z"}
         ]

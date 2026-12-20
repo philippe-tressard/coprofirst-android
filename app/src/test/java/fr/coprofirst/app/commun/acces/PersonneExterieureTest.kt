@@ -20,8 +20,8 @@ class PersonneExterieureTest {
     /** La fonction et le nom sont requis ; un blanc n'en est pas un. */
     @Test
     fun laFonctionEtLeNomSontRequis() {
-        assertFalse(PersonneExterieure("Infirmière", "Odile MERCIER").incomplete)
-        assertTrue("sans fonction", PersonneExterieure("  ", "Odile MERCIER").incomplete)
+        assertFalse(PersonneExterieure("Infirmière", "Lucie EXEMPLE").incomplete)
+        assertTrue("sans fonction", PersonneExterieure("  ", "Lucie EXEMPLE").incomplete)
         assertTrue("sans nom", PersonneExterieure("Infirmière", "").incomplete)
     }
 
@@ -29,8 +29,8 @@ class PersonneExterieureTest {
     @Test
     fun laSaisieSeNettoie() {
         assertEquals(
-            PersonneExterieure("Proche", "Jean MARTIN", null, "jean@exemple.test"),
-            PersonneExterieure(" Proche ", "Jean MARTIN  ", "   ", " jean@exemple.test").saisie(),
+            PersonneExterieure("Proche", "Paul ESSAI", null, "paul@exemple.test"),
+            PersonneExterieure(" Proche ", "Paul ESSAI  ", "   ", " paul@exemple.test").saisie(),
         )
     }
 

@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.monlot
 
 import fr.coprofirst.api.modeles.UserRead
+import fr.coprofirst.app.commun.acces.PersonneExterieure
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.repartiteur
 import fr.coprofirst.app.navigation.DroitsOnglet
@@ -14,6 +15,7 @@ import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
+import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockWebServer
@@ -36,12 +38,15 @@ class ServiceMonLotTest {
         dispatcher = repartiteur(repondre = residence::repondre)
         start()
     }
-    private val session = SessionOuverte(
-        Installation("https://residence.test", "Les Glycines"),
+    private val session = session(null)
+    private val service = ServiceMonLotApi(session)
+
+    /** Une session sur la résidence simulée, qui sert ce contrat (`null` : aucun). */
+    private fun session(contrat: String?) = SessionOuverte(
+        Installation("https://residence.test", "Les Glycines", versionContrat = contrat),
         SessionsParHote(OkHttpClient()),
         Dispatchers.Unconfined,
     ) { _: AdresseInstallation -> serveur.url("/api").toString() }
-    private val service = ServiceMonLotApi(session)
 
     /** Le compte relu par la résidence (`ContexteDeMenu.relireDroits`, #538) : le service ne le relit plus. */
     private val relire: suspend () -> UserRead? = { ServiceCompteApi(session).moiOuRien() }
@@ -145,6 +150,34 @@ class ServiceMonLotTest {
         // Un motif blanc ne part pas (un null ne s'envoie plus, #99).
         assertEquals("POST /api/acces/commandes {\"lot_id\":450,\"type\":\"telecommande\",\"quantite\":2}", gestes[4])
         assertTrue(gestes[5].startsWith("POST /api/bailleur/baux/3/recuperer-acces"))
+    }
+
+    /**
+     * #632 (coprofirst#3777, contrat 3.18.0) : la personne extérieure se lit ; « Confier » ne s'offre
+     * que derrière la porte de version, à un badge que le serveur dit confiable, en main (ni perdu, ni
+     * chez le locataire) ; confier part en PUT sans les champs vides, reprendre en DELETE.
+     */
+    @Test
+    fun unBadgeSeConfieDerriereLaPorte() = runTest {
+        val fermee = service.mesAcces(TypeAcces.Vigik).associateBy { it.id }
+        assertEquals(PersonneExterieure("Infirmière", "Lucie EXEMPLE", "06 39 98 00 01", null), fermee.getValue(11).personneExterieure)
+        assertNull(fermee.getValue(12).personneExterieure)
+        assertEquals("sans le contrat 3.18.0 : rien ne s'offre", emptyList<Int>(), fermee.values.filter { it.confiable }.map { it.id })
+
+        val ouvert = ServiceMonLotApi(session(VersionContrat.PERSONNE_EXTERIEURE.toString()))
+        val lus = ouvert.mesAcces(TypeAcces.Vigik).associateBy { it.id }
+        assertEquals("le 13 est perdu, chez le locataire", listOf(11, 12), lus.values.filter { it.confiable }.map { it.id })
+        ouvert.confier(lus.getValue(12), PersonneExterieure(" Proche ", "Paul ESSAI", " ", "paul@exemple.test"))
+        ouvert.reprendre(lus.getValue(11))
+        val gestes = residence.recues.filterNot { it.startsWith("GET") }
+        assertEquals(
+            "PUT /api/acces/vigik/12/personne-exterieure {\"fonction\":\"Proche\",\"nom\":\"Paul ESSAI\",\"courriel\":\"paul@exemple.test\"}",
+            gestes[0],
+        )
+        assertEquals("DELETE /api/acces/vigik/11/personne-exterieure", gestes[1])
+        val relus = ouvert.mesAcces(TypeAcces.Vigik).associateBy { it.id }
+        assertEquals("Paul ESSAI", relus.getValue(12).personneExterieure?.nom)
+        assertNull(relus.getValue(11).personneExterieure)
     }
 
     /** Un refus du serveur s'affiche avec SA phrase. */

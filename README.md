@@ -149,7 +149,10 @@ rédige reste dans sa langue.
   et l'écran ne le dit qu'à qui le serveur l'ouvre.
 - **Mes lots & accès** (onglet « Accès ») : ses lots et leurs caractéristiques (vue du
   locataire, du bailleur, ou de tous les autres) ; ses badges Vigik et télécommandes,
-  « Signaler perdu », « Nouvel accès » (pour un de ses lots) et « Déclarer un accès » ;
+  « Signaler perdu », « Nouvel accès » (pour un de ses lots) et « Déclarer un accès » ; la
+  personne extérieure qui a un badge en main (infirmière, proche, artisan : sa fonction, son nom,
+  son téléphone et son courriel touchables), et, au copropriétaire du lot, « Confier », « Modifier
+  la personne » et « Reprendre » (contrat 3.18.0, #632) ;
   ce que le bailleur a confié au locataire, et, au bailleur, la vue par locataire avec
   « Tout récupérer » ; la gestion locative en lecture (baux actifs, archives, inventaire).
   Le tableau des charges, créer ou terminer un bail et tenir l'inventaire restent sur le
@@ -232,7 +235,7 @@ rédige reste dans sa langue.
   tête, les écarts des badges à leurs lots et ceux des télécommandes à leurs accès fixes,
   repliés sur leur nombre de constats, dépliés d'un toucher, chacun avec les lots qu'il cite et
   les badges ou télécommandes sans lot ; puis la recherche par code, porteur ou lot, et le type. Un accès dit s'il est détenu par
-  un prestataire, s'il est une exception décidée par le conseil, et le commentaire du
+  un prestataire ou confié par son lot à une personne extérieure (#632), s'il est une exception décidée par le conseil, et le commentaire du
   conseil, que le porteur ne voit pas ; enregistrer, corriger ou retirer un accès reste
   au site. **Reporting** — le suivi des dossiers en lecture (chiffres, répartitions
   croisées, le plus ancien en tête), celui des entretiens périodiques, puis les

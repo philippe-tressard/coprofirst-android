@@ -22,7 +22,7 @@ import fr.coprofirst.app.commun.annuaire.Coordonnees
 import fr.coprofirst.app.commun.texte.Separateur
 
 /**
- * La PERSONNE EXTÉRIEURE qui a en main un badge du lot (coprofirst#3777, contrat 3.18.0) —
+ * La personne extérieure qui a en main un badge du lot (coprofirst#3777, contrat 3.18.0) —
  * l'infirmière, le proche, l'artisan : ni compte ni fiche du carnet. « Aidant » est le compte
  * d'une délégation (glossaire) : à l'écran, « personne extérieure ». Le serveur la sert au
  * conseil et aux copropriétaires du lot seulement (`personne_exterieure` d'`AccesPorteur`).
@@ -60,7 +60,7 @@ fun PersonneExterieureOut.lue() = PersonneExterieure(
 
 /**
  * Qui a le badge en main, hors de tout compte (`MentionPersonneExterieure.svelte`) : la pastille
- * « Personne extérieure », « Infirmière — Odile MERCIER », puis son courriel et son téléphone,
+ * « Personne extérieure », « Infirmière — Lucie EXEMPLE », puis son courriel et son téléphone,
  * touchables s'ils ont été donnés. Une seule mise en forme, pour le parc du conseil et pour
  * « Mes lots & accès » : deux rendus du même objet divergeraient au premier champ ajouté.
  */

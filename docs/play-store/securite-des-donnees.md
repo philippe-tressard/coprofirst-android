@@ -116,11 +116,11 @@ sauf `ID appareil`, partagé avec Google pour l'acheminement des notifications e
 
 | Code (§4) | Case de la Play Console | Ce que c'est | Obligatoire ? | Finalités |
 |---|---|---|---|---|
-| `Nom` | Informations personnelles › Nom | nom et prénom du profil ; noms d'un annuaire tenu par le conseil | obligatoire | Fonctionnement de l'app, Gestion du compte |
-| `E-mail` | Informations personnelles › Adresse e-mail | le courriel de connexion ; celui d'un annuaire | obligatoire | Fonctionnement de l'app, Gestion du compte |
-| `Téléphone` | Informations personnelles › Numéro de téléphone | le téléphone du profil ; celui d'un annuaire | facultatif | Fonctionnement de l'app |
+| `Nom` | Informations personnelles › Nom | nom et prénom du profil ; noms d'un annuaire tenu par le conseil ; nom de la personne extérieure à qui un badge du lot est confié (#632) | obligatoire | Fonctionnement de l'app, Gestion du compte |
+| `E-mail` | Informations personnelles › Adresse e-mail | le courriel de connexion ; celui d'un annuaire ou d'une personne extérieure (#632, facultatif) | obligatoire | Fonctionnement de l'app, Gestion du compte |
+| `Téléphone` | Informations personnelles › Numéro de téléphone | le téléphone du profil ; celui d'un annuaire ou d'une personne extérieure (#632) | facultatif | Fonctionnement de l'app |
 | `ID utilisateur` | Informations personnelles › ID utilisateur | le compte et sa session (cookies posés par la résidence) | obligatoire | Fonctionnement de l'app, Gestion du compte |
-| `Autres infos` | Informations personnelles › Autres informations | mot de passe, société, fonction, statut et bâtiment demandés, réglages du compte, rôles donnés par un administrateur | obligatoire | Fonctionnement de l'app, Gestion du compte |
+| `Autres infos` | Informations personnelles › Autres informations | mot de passe, société, fonction (celle d'une personne extérieure à qui un badge est confié, #632), statut et bâtiment demandés, réglages du compte, rôles donnés par un administrateur | obligatoire | Fonctionnement de l'app, Gestion du compte |
 | `Messages` | Messages › Autres messages dans l'application | les messages d'une affaire | facultatif | Fonctionnement de l'app |
 | `Contenu utilisateur` | Activité dans les applications › Autre contenu généré par l'utilisateur | affaires, annonces, idées, avis, votes, commentaires, questions, demandes de badge | facultatif | Fonctionnement de l'app |
 | `Interactions` | Activité dans les applications › Interactions avec l'application | les écrans vus, sous le chemin de la page équivalente du site, le canal « android » et la classe de l'appareil (téléphone, tablette, TV, montre, voiture, ordinateur ; ni modèle, ni version du système, ni identifiant, #77) : la mesure d'audience de la résidence, **jamais** si le compte l'a refusée au Profil | facultatif | Analyses |
@@ -203,6 +203,8 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `patchAccesTelecommandesTcIdPerdu` | — |
 | `patchAccesVigiksVigikIdPerdu` | — |
 | `postBailleurBauxBailIdRecupererAcces` | — |
+| `putAccesTypeCleObjetIdPersonneExterieure` | `Nom` `E-mail` `Téléphone` `Autres infos` |
+| `deleteAccesTypeCleObjetIdPersonneExterieure` | — |
 | `postDelegations` | `Contenu utilisateur` |
 | `postDelegationsDelegationIdAccepter` | — |
 | `postDelegationsDelegationIdRevoquer` | — |

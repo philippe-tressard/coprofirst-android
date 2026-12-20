@@ -108,4 +108,23 @@ OngletGestionLocative, InventaireBail), repris de l'iOS (TextesAcces).
     <string name="monlot_objet_remis">Remis le %1$s</string>
     <string name="monlot_objet_rendu">Rendu le %1$s</string>
     <string name="monlot_gestes_location_sur_le_site">Créer ou terminer un bail, corriger un locataire, tenir l\'inventaire : ces gestes se font sur le site de la résidence.</string>
+
+    <!-- Un badge du lot confié à une personne extérieure (coprofirst#3777) -->
+    <string name="monlot_confier">Confier</string>
+    <string name="monlot_modifier_personne">Modifier la personne</string>
+    <string name="monlot_reprendre">Reprendre</string>
+    <string name="monlot_reprendre_question">La personne extérieure a rendu le badge ? Sa fiche sera effacée.</string>
+    <string name="monlot_badge_confie">Badge confié</string>
+    <string name="monlot_badge_repris">Badge repris</string>
+    <string name="monlot_fonction">Fonction</string>
+    <string name="monlot_fonction_indication">Infirmière, fils, plombier…</string>
+    <string name="monlot_fonction_infirmier">Infirmier ou infirmière</string>
+    <string name="monlot_fonction_aide_domicile">Aide à domicile</string>
+    <string name="monlot_fonction_auxiliaire">Auxiliaire de vie</string>
+    <string name="monlot_fonction_proche">Proche</string>
+    <string name="monlot_fonction_artisan">Artisan</string>
+    <string name="monlot_nom">Nom</string>
+    <string name="monlot_telephone">Téléphone</string>
+    <string name="monlot_courriel">Courriel</string>
+    <string name="monlot_personne_aide">Lu par le conseil syndical et les copropriétaires du lot seulement. La fiche s\'efface dès que le badge est repris ou change de mains.</string>
 </resources>

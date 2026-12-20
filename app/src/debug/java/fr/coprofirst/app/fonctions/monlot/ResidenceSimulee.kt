@@ -5,6 +5,7 @@ package fr.coprofirst.app.fonctions.monlot
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -43,6 +44,7 @@ class ResidenceSimulee(
             liste[i] = JsonObject(liste[i].jsonObject + ("statut" to JsonPrimitive("perdu")))
             return 200 to FixturesMonLot.PERDU
         }
+        personneExterieure.matchEntire(route)?.let { m -> return confier(methode, m.groupValues[1], m.groupValues[2].toInt(), corps) }
         return when ("$methode $route") {
             "GET /auth/me" -> 200 to moi
             "GET /lots/mes-lots" -> 200 to mesLots
@@ -62,6 +64,25 @@ class ResidenceSimulee(
         val lot = Json.parseToJsonElement(corps).jsonObject["lot_id"]?.jsonPrimitive?.int
         val siens = Json.parseToJsonElement(mesLots).jsonArray.map { it.jsonObject["id"]?.jsonPrimitive?.int }
         return if (lot in siens) 201 to FixturesMonLot.COMMANDE else 403 to """{"detail": "Vous n'êtes pas associé à ce lot"}"""
+    }
+
+    /**
+     * PUT confie le badge (la fiche servie remplace l'ancienne), DELETE le reprend (204) — la règle du
+     * serveur : un badge que le lecteur ne peut pas confier est refusé.
+     */
+    private fun confier(methode: String, type: String, id: Int, corps: String): Pair<Int, String> {
+        val liste = if (type == "vigik") vigiks else telecommandes
+        val i = liste.indexOfFirst { it.jsonObject["id"]?.jsonPrimitive?.int == id }
+        if (i < 0 || liste[i].jsonObject["peut_confier"]?.jsonPrimitive?.content != "true") {
+            return 403 to """{"detail": "Ce badge ne se confie pas"}"""
+        }
+        if (methode == "DELETE") {
+            liste[i] = JsonObject(liste[i].jsonObject + ("personne_exterieure" to JsonNull))
+            return 204 to ""
+        }
+        val personne = JsonObject(Json.parseToJsonElement(corps).jsonObject + ("id" to JsonPrimitive(9)))
+        liste[i] = JsonObject(liste[i].jsonObject + ("personne_exterieure" to personne))
+        return 200 to personne.toString()
     }
 
     private fun declarer(corps: String): Pair<Int, String> {
@@ -86,6 +107,7 @@ class ResidenceSimulee(
 
     private companion object {
         val perdu = Regex("""/acces/(vigiks|telecommandes)/(\d+)/perdu""")
+        val personneExterieure = Regex("""/acces/(vigik|telecommande)/(\d+)/personne-exterieure""")
         val recuperer = Regex("""/bailleur/baux/\d+/recuperer-acces""")
 
         fun lire(json: String) = Json.parseToJsonElement(json).jsonArray.toMutableList()

@@ -88,7 +88,10 @@ object FixturesEspaceCS {
         ]
     """
 
-    /** GET /acces/admin/telecommandes → `[AccesAdminOut]` ; la 5, en stock, n'a pas de porteur. */
+    /**
+     * GET /acces/admin/telecommandes → `[AccesAdminOut]` ; la 5 n'a pas de porteur nommé : son lot l'a
+     * confiée à une personne extérieure (contrat 3.18.0, coprofirst#3777), ni compte ni fiche du carnet.
+     */
     const val TELECOMMANDES = """
         [
           {"id": 3, "code": "TC-0042", "porteur_id": 21, "porteur_nom": "Alix Exemple", "porteur_rang": 2,
@@ -98,7 +101,8 @@ object FixturesEspaceCS {
           {"id": 5, "code": "TC-0007", "porteur_id": null, "porteur_nom": "", "porteur_rang": 5,
            "lot_id": 105, "lot_libelle": "Lot 105 — parking", "perimetre_cible": ["parking"],
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
-           "cree_le": "2026-05-09T09:00:00Z"}
+           "cree_le": "2026-05-09T09:00:00Z", "personne_exterieure": {"id": 2, "fonction": "Aide à domicile",
+           "nom": "Firmin FICTIF", "telephone": null, "courriel": "firmin@exemple.test"}, "peut_confier": true}
         ]
     """
 

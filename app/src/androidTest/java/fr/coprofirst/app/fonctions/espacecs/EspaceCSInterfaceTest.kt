@@ -167,6 +167,15 @@ class EspaceCSInterfaceTest {
         ecran.amener(sansCompte).assertIsDisplayed()
     }
 
+    /** #632 (coprofirst#3777) : la personne extérieure à qui le lot a confié l'accès se dit dans sa carte. */
+    @Test
+    fun laPersonneExterieureSeDit() {
+        ecran.toucherTag(ReperesOnglets.onglet("badges"))
+        val carte = hasTestTag(ReperesEspaceCS.badge("telecommande-5"))
+        ecran.amener(carte and hasAnyDescendant(hasText("Personne extérieure"))).assertIsDisplayed()
+        ecran.amener(carte and hasAnyDescendant(hasText("Firmin FICTIF", substring = true))).assertIsDisplayed()
+    }
+
     /**
      * coprofirst#3702, #607 : l'exception du conseil en pastille avec son commentaire, le prestataire
      * en pastille ; en tête, les écarts des badges, repliés sur leur nombre, puis dépliés avec tous

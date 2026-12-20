@@ -6,6 +6,7 @@ package fr.coprofirst.app.fonctions.espacecs
 import fr.coprofirst.api.modeles.AccesOut
 import fr.coprofirst.api.modeles.AccesPorteur
 import fr.coprofirst.app.commun.TonAvis
+import fr.coprofirst.app.commun.acces.PersonneExterieure
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.constats.ConstatServi
 import fr.coprofirst.app.commun.validations.AccueilArrivant
@@ -144,6 +145,17 @@ class ServiceEspaceCSTest {
         assertEquals(listOf("vigik-4"), parc.values.filter { it.prestataire }.map { it.id })
         val ancien = parc.getValue("vigik-2")
         assertEquals(Triple(false, null, false), Triple(ancien.exceptionCs, ancien.commentaire, ancien.prestataire))
+    }
+
+    /** #632 (coprofirst#3777, contrat 3.18.0) : la personne extérieure se lit ; un badge sans elle, ou d'une installation plus ancienne, n'en a pas. */
+    @Test
+    fun laPersonneExterieureSeLit() = runTest {
+        val parc = badges.parc().associateBy { it.id }
+        assertEquals(
+            PersonneExterieure("Aide à domicile", "Firmin FICTIF", null, "firmin@exemple.test"),
+            parc.getValue("telecommande-5").personneExterieure,
+        )
+        assertEquals(listOf("telecommande-5"), parc.values.filter { it.personneExterieure != null }.map { it.id })
     }
 
     /** Les constats des badges et des télécommandes (au plancher depuis v3.158.1, #603). */

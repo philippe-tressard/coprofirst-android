@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
+import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.Chargement
 import fr.coprofirst.app.commun.ConfirmationDeGeste
@@ -43,6 +45,7 @@ import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.NoteEnCarte
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.acces.LibellesAcces
+import fr.coprofirst.app.commun.acces.MentionPersonneExterieure
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.session.ErreurService
 import kotlinx.coroutines.launch
@@ -50,16 +53,18 @@ import kotlinx.coroutines.launch
 /**
  * Les onglets « Mes badges d'accès (Vigik) » et « Télécommandes de parking »
  * (`OngletAcces.svelte`), comme l'iOS : ce que l'on détient, et « Signaler perdu » ; au
- * locataire, ce que son bailleur lui a confié ; au bailleur, ce qu'il a confié.
+ * locataire, ce que son bailleur lui a confié ; au bailleur, ce qu'il a confié. Au copropriétaire du
+ * lot, la personne extérieure qui a le badge en main, et « Confier », « Modifier la personne »,
+ * « Reprendre » (`MesAcces.svelte`, coprofirst#3777).
  */
 @Composable
-fun OngletAcces(type: TypeAcces, donnees: DonneesMonLot, service: ServiceMonLot, version: Int, annoncer: (Int) -> Unit) {
+fun OngletAcces(type: TypeAcces, donnees: DonneesMonLot, service: ServiceMonLot, version: Int, avis: AvisDuGeste) {
     Chargement(
         charger = { DonneesAcces.lire(service, donnees.droits) },
         cle = "${type.code}-$version",
         squelette = { SqueletteAcces() },
     ) { lues, recharger ->
-        ContenuAcces(type, lues, donnees, service, annoncer, recharger)
+        ContenuAcces(type, lues, donnees, service, avis, recharger)
     }
 }
 
@@ -69,11 +74,15 @@ private fun ContenuAcces(
     lues: DonneesAcces,
     donnees: DonneesMonLot,
     service: ServiceMonLot,
-    annoncer: (Int) -> Unit,
+    avis: AvisDuGeste,
     recharger: () -> Unit,
 ) {
+    val ressources = LocalResources.current
+    val annoncer: (Int) -> Unit = { avis.dire(ressources.getString(it)) }
     var acces by remember(lues) { mutableStateOf(lues) }
     var aSignaler by remember { mutableStateOf<AccesDetenu?>(null) }
+    var aConfier by remember { mutableStateOf<AccesDetenu?>(null) }
+    var aReprendre by remember { mutableStateOf<AccesDetenu?>(null) }
     var erreur by remember { mutableStateOf<ErreurService?>(null) }
     val portee = rememberCoroutineScope()
     val droits = donnees.droits
@@ -92,7 +101,7 @@ private fun ContenuAcces(
                 Carte {
                     detenus.forEachIndexed { rang, lu ->
                         if (rang > 0) HorizontalDivider(Modifier.padding(vertical = 8.dp), color = LocalCouleurs.current.border)
-                        LigneAcces(lu) { aSignaler = lu }
+                        LigneAcces(lu, GestesDUnAcces({ aSignaler = lu }, { aConfier = lu }, { aReprendre = lu }))
                     }
                 }
             }
@@ -122,11 +131,69 @@ private fun ContenuAcces(
             }
         }
     }
+    aConfier?.let { lu ->
+        FeuilleConfier(lu, service, fermer = { aConfier = null; avis.feuilleFermee() }) {
+            avis.direApresFermeture(ressources.getString(R.string.monlot_badge_confie))
+            recharger()
+        }
+    }
+    aReprendre?.let { lu ->
+        ConfirmationDeGeste(
+            stringResource(R.string.monlot_reprendre_question),
+            lu.code,
+            stringResource(R.string.monlot_reprendre),
+            ReperesMonLot.REPRENDRE_CONFIRMER,
+            fermer = { aReprendre = null },
+        ) {
+            portee.launch {
+                try {
+                    service.reprendre(lu)
+                    erreur = null
+                    annoncer(R.string.monlot_badge_repris)
+                    recharger()
+                } catch (e: ErreurService) {
+                    erreur = e
+                }
+            }
+        }
+    }
 }
 
-/** Une ligne : le code en chasse fixe, son statut, et « Signaler perdu » s'il est actif. */
+/** Les gestes d'une ligne : « Signaler perdu », et confier le badge à une personne extérieure ou le reprendre. */
+private class GestesDUnAcces(val signaler: () -> Unit, val confier: () -> Unit, val reprendre: () -> Unit)
+
+/**
+ * Une ligne : le code en chasse fixe, son statut, et « Signaler perdu » s'il est actif ; puis la
+ * personne extérieure qui l'a en main, et les gestes pour la lui confier ou le reprendre.
+ */
 @Composable
-private fun LigneAcces(acces: AccesDetenu, signaler: () -> Unit) {
+private fun LigneAcces(acces: AccesDetenu, gestes: GestesDUnAcces) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        EnTeteAcces(acces, gestes.signaler)
+        acces.personneExterieure?.let { MentionPersonneExterieure(it) }
+        if (acces.confiable) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GesteTexte(
+                    if (acces.personneExterieure == null) R.string.monlot_confier else R.string.monlot_modifier_personne,
+                    ReperesMonLot.confier(acces.id),
+                    gestes.confier,
+                )
+                if (acces.personneExterieure != null) GesteTexte(R.string.monlot_reprendre, ReperesMonLot.reprendre(acces.id), gestes.reprendre)
+            }
+        }
+    }
+}
+
+@Composable
+private fun GesteTexte(libelle: Int, repere: String, toucher: () -> Unit) {
+    TextButton(onClick = toucher, modifier = Modifier.heightIn(min = Mise.cible).testTag(repere)) {
+        Text(stringResource(libelle), color = LocalCouleurs.current.primary, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+/** Le code en chasse fixe, son statut, et « Signaler perdu » s'il est actif. */
+@Composable
+private fun EnTeteAcces(acces: AccesDetenu, signaler: () -> Unit) {
     val couleurs = LocalCouleurs.current
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
