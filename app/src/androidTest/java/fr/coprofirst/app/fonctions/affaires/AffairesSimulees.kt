@@ -153,6 +153,15 @@ internal class AffairesSimulees : ServiceAffaires {
             AgendaEnLigne.entries.associateWith { "https://agenda.exemple.test/${it.name.lowercase()}?affaire=$id" },
         )
     }
+    /** Les propositions de reclassement à trancher (coprofirst#3733), par affaire, et les décisions reçues. */
+    val propositions = mutableMapOf<Int, PropositionDeReclassement>()
+    val decisions = mutableListOf<Pair<Int, Boolean>>()
+    override suspend fun decider(id: Int, accepter: Boolean) {
+        synchronized(propositions) {
+            decisions += id to accepter
+            propositions.remove(id)
+        }
+    }
     override suspend fun affaire(id: Int): DetailAffaire {
         val a = affaires.firstOrNull { it.id == id } ?: throw ErreurService.Introuvable
         return DetailAffaire(
@@ -170,6 +179,7 @@ internal class AffairesSimulees : ServiceAffaires {
             perimetres = listOf("copro"),
             prestataires = listOf(ASCENSEURS),
             agendaPropose = a.id in agendaProposes,
+            reclassement = synchronized(propositions) { propositions[a.id] },
         )
     }
 

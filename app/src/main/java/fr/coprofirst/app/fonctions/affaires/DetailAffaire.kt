@@ -65,6 +65,8 @@ data class DetailAffaire(
     val lecture: Lecture? = null,
     /** « Ajouter à mon agenda » a-t-il un sens (`agenda_propose`, #412) ? Absent : non. */
     val agendaPropose: Boolean = false,
+    /** La proposition de reclassement à trancher, servie à l'auteur d'un dossier Bug (coprofirst#3733) ; `null` : aucun encart. */
+    val reclassement: PropositionDeReclassement? = null,
 ) {
     val estActualite: Boolean get() = categorie == TablesAffaires.CATEGORIE_ACTUALITE
 

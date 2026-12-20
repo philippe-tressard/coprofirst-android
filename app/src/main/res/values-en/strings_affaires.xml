@@ -189,4 +189,14 @@ La traduction anglaise de values/strings_affaires.xml (#470) : mêmes noms, mêm
     <string name="prestataires_affaire_retirer">Remove %1$s</string>
     <string name="prestataires_affaire_monter">Move up</string>
     <string name="prestataires_affaire_descendre">Move down</string>
+    <!-- The reclassification offer of a Bug case (coprofirst#3733): the site's catalogue, tables 1.37.0. -->
+    <string name="reclassement_proposition">The publisher suggests reclassifying this case as “%1$s”: it does not seem to be about the website, but about the co-owned building.</string>
+    <string name="reclassement_lu_par">Once reclassified, it will be read by: %1$s.</string>
+    <string name="reclassement_reclasser_en">Reclassify as “%1$s”</string>
+    <string name="reclassement_garder">Keep private</string>
+    <string name="reclassement_question">Reclassify this case</string>
+    <string name="reclassement_engage">It will move to “%1$s” and be read like the other cases of that category, with its whole thread: %2$s.</string>
+    <string name="reclassement_confirmer">Reclassify</string>
+    <string name="reclassement_garder_question">Keep this case private</string>
+    <string name="reclassement_garder_engage">It will stay read by the website administrator only, and it will be closed. For a request to the co-owned building, you will open a new case.</string>
 </resources>

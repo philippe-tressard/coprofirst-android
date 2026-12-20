@@ -78,6 +78,10 @@ object ReperesAffaires {
     fun gesteMessage(geste: GesteSuite) = "message.geste.${geste.name.lowercase()}"
     const val CONFIRMER_SUPPRESSION_MESSAGE = "message.confirmerSuppression"
     const val APPLIQUER = "historique.appliquer"
+    const val RECLASSEMENT = "reclassement.encart"
+    const val RECLASSER = "reclassement.reclasser"
+    const val GARDER_PRIVE = "reclassement.garder"
+    const val CONFIRMER_RECLASSEMENT = "reclassement.confirmer"
 }
 
 /** Les onglets de la page et le geste d'ouvrir une affaire, que chaque onglet reçoit. */
