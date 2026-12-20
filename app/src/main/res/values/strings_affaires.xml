@@ -214,4 +214,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="prestataires_affaire_retirer">Retirer %1$s</string>
     <string name="prestataires_affaire_monter">Monter</string>
     <string name="prestataires_affaire_descendre">Descendre</string>
+    <!-- La proposition de reclassement d'un dossier Bug (coprofirst#3733), les mots du site (`PropositionReclassement.svelte`). -->
+    <string name="reclassement_proposition">L’éditeur propose de reclasser ce dossier en « %1$s » : il ne semble pas concerner le site, mais la copropriété.</string>
+    <string name="reclassement_lu_par">Reclassé, il sera lu par : %1$s.</string>
+    <string name="reclassement_reclasser_en">Reclasser en « %1$s »</string>
+    <string name="reclassement_garder">Garder privé</string>
+    <string name="reclassement_question">Reclasser ce dossier</string>
+    <string name="reclassement_engage">Il passera en « %1$s » et sera lu comme les autres dossiers de cette catégorie, avec tout son fil : %2$s.</string>
+    <string name="reclassement_confirmer">Reclasser</string>
+    <string name="reclassement_garder_question">Garder ce dossier privé</string>
+    <string name="reclassement_garder_engage">Il restera lu du seul gestionnaire du site, et il sera clos. Pour une demande à la copropriété, vous ouvrirez un nouveau dossier.</string>
 </resources>

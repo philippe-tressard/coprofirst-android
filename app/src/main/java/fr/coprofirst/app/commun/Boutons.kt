@@ -40,9 +40,19 @@ fun BoutonPlein(
     actif: Boolean = true,
     enCours: Boolean = false,
     onClick: () -> Unit,
+) = BoutonPlein(stringResource(libelle), modifier, actif, enCours, onClick)
+
+/** Le même, d'un libellé composé (« Reclasser en « Panne » ») : une ressource à paramètre, déjà lue. */
+@Composable
+fun BoutonPlein(
+    libelle: String,
+    modifier: Modifier = Modifier,
+    actif: Boolean = true,
+    enCours: Boolean = false,
+    onClick: () -> Unit,
 ) {
     Plein(
-        stringResource(libelle),
+        libelle,
         LocalCouleurs.current.primaryPlein,
         modifier.fillMaxWidth().heightIn(min = HAUTEUR_BOUTON),
         actif,
@@ -102,10 +112,13 @@ private fun Plein(
     }
 }
 
-/** Le bouton secondaire (`.contour` de l'iOS), même gabarit que le principal. */
+/**
+ * Le bouton secondaire (`.contour` de l'iOS), même gabarit que le principal ; `actif` l'éteint le
+ * temps d'un envoi, comme le principal.
+ */
 @Composable
-fun BoutonContour(@StringRes libelle: Int, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, modifier = modifier.fillMaxWidth().heightIn(min = HAUTEUR_BOUTON)) {
+fun BoutonContour(@StringRes libelle: Int, modifier: Modifier = Modifier, actif: Boolean = true, onClick: () -> Unit) {
+    OutlinedButton(onClick = onClick, enabled = actif, modifier = modifier.fillMaxWidth().heightIn(min = HAUTEUR_BOUTON)) {
         Text(stringResource(libelle))
     }
 }
