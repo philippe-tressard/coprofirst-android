@@ -126,7 +126,7 @@ dependencies {
     // (point 4, décision de Philippe du 16/11/2026, #213). Éteinte tant que LiaisonMontre.ACTIF l'est.
     implementation(libs.play.services.wearable)
     // Les notifications push (#280) : Firebase Cloud Messaging, permis par la licence (point 4,
-    // rouvert le 18/11/2026, voie A) ; éteint tant que RelaisPush.ACTIF l'est.
+    // rouvert le 18/11/2026, voie A) ; allumé par RelaisPush.ACTIF (20/12/2026), sans effet sans configuration Firebase.
     implementation(libs.firebase.messaging)
     debugImplementation(libs.compose.ui.tooling)
     testImplementation(libs.junit)

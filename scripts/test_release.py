@@ -13,7 +13,10 @@ l'étiquette `v<version>` que seul un contrôle vert pose. Ce test :
 - lit l'ordre de `construire-release.sh` : le build, puis le contrôle `--taguer`, puis la porte ;
 - refuse qu'un texte versionné dise l'état PUBLIÉ lisible aux étiquettes (#410) : une étiquette
   dit « contrôlée et soumise » ; la publication se constate sur la piste, dans la Play Console
-  (le pas « Constater la publication » du guide), que ce test exige aussi.
+  (le pas « Constater la publication » du guide), que ce test exige aussi, aux libellés que la
+  console affiche (lus le 19/12/2026) ;
+- exige que l'invitation des testeurs fasse s'inscrire AVANT d'installer : Google compte les
+  inscrits, et la console ne dit pas si un testeur entré par la fiche seule en est (#387).
 """
 
 from __future__ import annotations
@@ -27,6 +30,16 @@ import tempfile
 import unittest
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
+INVITATION = RACINE / "docs" / "play-store" / "invitation-testeurs.md"
+#: Ce que la Play Console affiche d'une version servie sur la piste (#410, lus le 19/12/2026).
+LIBELLES_DE_LA_CONSOLE = ("« **Disponible pour certains testeurs** »", "« **Aucune modification non publiée** »")
+LIENS = {"groupe": "[lien du groupe Google]", "inscription": "[lien d'inscription du test fermé]",
+         "fiche": "[lien de la fiche du Play Store]"}
+
+
+def ordre_des_liens(texte: str) -> list[str]:
+    """Les liens de l'invitation, dans l'ordre où le testeur les ouvre (le premier de chacun)."""
+    return sorted((n for n, lien in LIENS.items() if lien in texte), key=lambda n: texte.index(LIENS[n]))
 PORTE = RACINE / "scripts" / "pret-a-envoyer.sh"
 RELEASE = RACINE / "scripts" / "construire-release.sh"
 GUIDE = RACINE / "docs" / "play-store" / "guide-philippe.md"
@@ -125,7 +138,16 @@ class PublicationConstatee(unittest.TestCase):
         self.assertEqual(fautes, [], "une étiquette dit « soumise » ; la publication se constate (#410)")
 
     def test_le_guide_porte_le_pas_qui_constate(self):
-        self.assertIn("**Constater la publication**", GUIDE.read_text(encoding="utf-8"))
+        guide = " ".join(GUIDE.read_text(encoding="utf-8").split())
+        self.assertIn("**Constater la publication**", guide)
+        for libelle in LIBELLES_DE_LA_CONSOLE:
+            self.assertIn(libelle, guide, "le libellé que la console affiche (#410)")
+
+    def test_l_invitation_fait_s_inscrire_avant_d_installer(self):
+        invitation = INVITATION.read_text(encoding="utf-8")
+        self.assertEqual(ordre_des_liens(invitation), ["groupe", "inscription", "fiche"])
+        self.assertEqual(ordre_des_liens("[lien du groupe Google] [lien de la fiche du Play Store] "
+                                         "[lien d'inscription du test fermé]"), ["groupe", "fiche", "inscription"])
 
 
 if __name__ == "__main__":

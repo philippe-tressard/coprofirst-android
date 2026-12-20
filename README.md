@@ -140,8 +140,9 @@ rédige reste dans sa langue.
   de la résidence, ouvre la liste en feuille ; un point y dit qu'une alerte attend (le
   nombre, au lecteur d'écran). Les notifications sur le téléphone (#280) : l'offre « Être averti sur ce
   téléphone » en tête de la cloche, puis l'alerte d'une actualité ⚡ urgente du conseil syndical sonne,
-  sans rien dire de son contenu ; la toucher ouvre la cloche de sa résidence. Éteintes tant que le relais
-  ne l'est pas (`RelaisPush`), et seulement auprès d'une résidence qui dit servir le plancher (`contrat/plancher.env`).
+  sans rien dire de son contenu ; la toucher ouvre la cloche de sa résidence. Allumées depuis le 20/12/2026
+  (`RelaisPush`), dans une app construite avec la configuration Firebase (pas la CI), et seulement auprès d'une
+  résidence qui dit servir le plancher (`contrat/plancher.env`).
 - **FAQ** : les questions de la résidence par catégorie, une réponse dépliée à la fois ;
   « Partager le lien » d'une question ; « Créer un dossier » et le Manuel utilisateur, dans la langue de l'interface
   quand la résidence le sert en anglais (v3.147.0), en français sinon. La rédaction reste au site,
