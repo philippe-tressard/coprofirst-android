@@ -9,7 +9,7 @@ kotlin = "2.4.21"
 compose-bom = "2026.12.00"
 window = "1.5.0"
 activity-compose = "1.13.0"
-core-ktx = "1.19.1"
+core-ktx = "1.20.0"
 kotlinx-serialization = "1.13.0"
 okhttp = "5.5.1"
 openapi-generator = "7.28.0"
@@ -27,7 +27,7 @@ zxing = "3.5.4"
 # Google Play services (base, basement) tirent la 1.1.0, que son éditeur a déclarée obsolète
 # (Play Console, #306). Ce plancher s'impose par une contrainte des applications
 # (build.gradle.kts racine).
-fragment = "1.9.1"
+fragment = "1.9.2"
 # La montre Wear OS (#207) : Compose pour Wear OS (AndroidX, Apache-2.0). Aucune bibliothèque
 # de Google Play services : vérifié le 16/11/2026 sur leur arbre de dépendances.
 wear-compose = "1.7.1"
