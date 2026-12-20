@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.affaires
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -20,12 +21,13 @@ import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.modeles.PropositionReclassement
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
-import fr.coprofirst.app.commun.AvisDuGeste
+import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.BoutonContour
 import fr.coprofirst.app.commun.BoutonPlein
 import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.EncartAvertissement
 import fr.coprofirst.app.commun.gesteEnLigne
+import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.commun.lecture.Lecture
 import fr.coprofirst.app.commun.texte.phraseEnGras
 
@@ -46,19 +48,20 @@ data class PropositionDeReclassement(val categorie: String, val libelle: String,
  * carte, au-dessus des messages. L'auteur décide : « Reclasser » le fait lire comme les autres
  * dossiers de la catégorie ; « Garder privé » le clôt. Chaque bouton passe par sa confirmation ;
  * la décision faite, l'encart part et la fiche se relit (le dossier, son fil, ses messages) — aucune
- * phrase de succès, le site n'en dit pas ; un échec se dit par l'avis.
+ * phrase de succès, le site n'en dit pas. Un échec se dit DANS l'encart, sous les phrases, comme
+ * l'iOS (`reclassement.echec`), jusqu'au geste suivant ; le site le dit par un toast.
  */
 @Composable
-internal fun EncartReclassement(affaire: DetailAffaire, service: ServiceAffaires, avis: AvisDuGeste, recharger: () -> Unit) {
+internal fun EncartReclassement(affaire: DetailAffaire, service: ServiceAffaires, recharger: () -> Unit) {
     val proposition = affaire.reclassement ?: return
-    val annonce = rememberGesteAnnonce(avis, recharger)
+    val envoi = rememberEnvoi()
     // Les deux boutons s'éteignent le temps de l'envoi, comme le site ; la décision rendue, l'encart part
     // sans attendre la relecture : un second toucher vaudrait un 404.
     var decidee by remember(proposition) { mutableStateOf(false) }
     var aConfirmer by remember(proposition) { mutableStateOf<Boolean?>(null) }
     if (decidee) return
     val couleurs = LocalCouleurs.current
-    val geste = gesteEnLigne(!annonce.envoi.enCours)
+    val geste = gesteEnLigne(!envoi.enCours)
     EncartAvertissement(Modifier.testTag(ReperesAffaires.RECLASSEMENT)) {
         Text(
             stringResource(R.string.reclassement_proposition, proposition.libelle),
@@ -66,8 +69,12 @@ internal fun EncartReclassement(affaire: DetailAffaire, service: ServiceAffaires
         )
         Text(
             phraseEnGras(stringResource(R.string.reclassement_lu_par, proposition.lecture.titre), proposition.lecture.titre),
+            Modifier.testTag(ReperesAffaires.RECLASSEMENT_LECTURE),
             style = MaterialTheme.typography.bodyMedium, color = couleurs.warningTexte,
         )
+        AnimatedVisibility(visible = envoi.erreur != null) {
+            envoi.erreur?.let { MessageErreur(it, Modifier.testTag(ReperesAffaires.RECLASSEMENT_ECHEC)) }
+        }
         Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             BoutonPlein(
                 stringResource(R.string.reclassement_reclasser_en, proposition.libelle),
@@ -91,9 +98,10 @@ internal fun EncartReclassement(affaire: DetailAffaire, service: ServiceAffaires
             fermer = { aConfirmer = null },
             danger = false,
         ) {
-            annonce.lancer(null) {
+            envoi.lancer(effacer = true) {
                 service.decider(affaire.id, accepter)
                 decidee = true
+                recharger()
             }
         }
     }
