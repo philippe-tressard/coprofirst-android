@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "3.17.0"
+  "version": "3.18.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -11012,6 +11012,143 @@
         }
        }
       }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/acces/{type_cle}/{objet_id}/personne-exterieure": {
+   "put": {
+    "tags": [
+     "acces"
+    ],
+    "summary": "Remettre A Une Personne Exterieure",
+    "description": "Remet le badge à cette personne — ou corrige la fiche de celle qui l'a en main.",
+    "operationId": "put_acces_type_cle_objet_id_personne_exterieure",
+    "parameters": [
+     {
+      "name": "objet_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Objet Id"
+      }
+     },
+     {
+      "name": "type_cle",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Type Cle"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PersonneExterieureBody"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PersonneExterieureOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "acces"
+    ],
+    "summary": "Reprendre A La Personne Exterieure",
+    "description": "La personne extérieure rend le badge : sa fiche s'efface. Sans personne, rien.",
+    "operationId": "delete_acces_type_cle_objet_id_personne_exterieure",
+    "parameters": [
+     {
+      "name": "objet_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Objet Id"
+      }
+     },
+     {
+      "name": "type_cle",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Type Cle"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
      },
      "422": {
       "description": "Validation Error",
@@ -26893,6 +27030,21 @@
       ],
       "title": "Prestataire Id"
      },
+     "personne_exterieure": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PersonneExterieureBody"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "sans_personne_exterieure": {
+      "type": "boolean",
+      "title": "Sans Personne Exterieure",
+      "default": false
+     },
      "perimetre_cible": {
       "anyOf": [
        {
@@ -27018,6 +27170,21 @@
       "type": "string",
       "format": "date-time",
       "title": "Cree Le"
+     },
+     "personne_exterieure": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PersonneExterieureOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "peut_confier": {
+      "type": "boolean",
+      "title": "Peut Confier",
+      "default": false
      },
      "porteur_nom": {
       "type": "string",
@@ -27292,6 +27459,21 @@
       "type": "string",
       "format": "date-time",
       "title": "Cree Le"
+     },
+     "personne_exterieure": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PersonneExterieureOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "peut_confier": {
+      "type": "boolean",
+      "title": "Peut Confier",
+      "default": false
      },
      "perimetre_libelle": {
       "type": "string",
@@ -43189,6 +43371,99 @@
      "nom"
     ],
     "title": "PersonneConcernee"
+   },
+   "PersonneExterieureBody": {
+    "properties": {
+     "fonction": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Fonction"
+     },
+     "nom": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Nom"
+     },
+     "telephone": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 30
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Telephone"
+     },
+     "courriel": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 254
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Courriel"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fonction",
+     "nom"
+    ],
+    "title": "PersonneExterieureBody",
+    "description": "Ce qu'on saisit : sa fonction et son nom ; un téléphone, un courriel s'il le faut."
+   },
+   "PersonneExterieureOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "fonction": {
+      "type": "string",
+      "title": "Fonction"
+     },
+     "nom": {
+      "type": "string",
+      "title": "Nom"
+     },
+     "telephone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Telephone"
+     },
+     "courriel": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Courriel"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "fonction",
+     "nom"
+    ],
+    "title": "PersonneExterieureOut",
+    "description": "La personne telle que le conseil et les copropriétaires du lot la lisent."
    },
    "PieceJointeRecue": {
     "properties": {

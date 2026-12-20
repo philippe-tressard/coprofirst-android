@@ -48,5 +48,14 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * qui les sert) : greffées au-dessus du plancher, mortes quand `PLANCHER` l'atteint.
          */
         val RECLASSEMENT = VersionContrat(3, 17, 0)
+
+        /**
+         * Un badge du lot confié à une personne extérieure (`PUT` et `DELETE
+         * /acces/{type_cle}/{objet_id}/personne-exterieure`, `personne_exterieure` et `peut_confier`
+         * d'`AccesPorteur`, coprofirst#3777, contrat 3.18.0) : greffés au-dessus du plancher, morts
+         * quand `PLANCHER` l'atteint. Une installation plus ancienne ne sert ni la personne ni le
+         * geste : rien ne s'affiche, rien ne s'offre.
+         */
+        val PERSONNE_EXTERIEURE = VersionContrat(3, 18, 0)
     }
 }

@@ -96,4 +96,23 @@ La traduction anglaise de values/textes_mon_lot.xml (#470) : mêmes noms, même 
     <string name="monlot_objet_remis">Handed over on %1$s</string>
     <string name="monlot_objet_rendu">Returned on %1$s</string>
     <string name="monlot_gestes_location_sur_le_site">Creating or ending a lease, correcting a tenant, keeping the inventory: these actions are done on the residence website.</string>
+
+    <!-- An access fob of the unit handed over to an outside person (coprofirst#3777) -->
+    <string name="monlot_confier">Hand over</string>
+    <string name="monlot_modifier_personne">Edit the person</string>
+    <string name="monlot_reprendre">Take back</string>
+    <string name="monlot_reprendre_question">Has the outside person returned the access fob? Their record will be erased.</string>
+    <string name="monlot_badge_confie">Access fob handed over</string>
+    <string name="monlot_badge_repris">Access fob taken back</string>
+    <string name="monlot_fonction">Job title</string>
+    <string name="monlot_fonction_indication">Nurse, son, plumber…</string>
+    <string name="monlot_fonction_infirmier">Nurse</string>
+    <string name="monlot_fonction_aide_domicile">Home help</string>
+    <string name="monlot_fonction_auxiliaire">Care assistant</string>
+    <string name="monlot_fonction_proche">Relative</string>
+    <string name="monlot_fonction_artisan">Tradesperson</string>
+    <string name="monlot_nom">Name</string>
+    <string name="monlot_telephone">Phone</string>
+    <string name="monlot_courriel">Email</string>
+    <string name="monlot_personne_aide">Read only by the co-owners\' council and the unit\'s co-owners. The record is erased as soon as the access fob is taken back or changes hands.</string>
 </resources>

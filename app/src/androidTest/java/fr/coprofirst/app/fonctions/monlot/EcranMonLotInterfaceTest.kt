@@ -5,6 +5,7 @@ package fr.coprofirst.app.fonctions.monlot
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.amenerTag
+import fr.coprofirst.app.commun.attendreDisparition
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.repartiteur
 import fr.coprofirst.app.commun.residenceSimulee
@@ -24,6 +26,7 @@ import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.ServiceCompteApi
 import fr.coprofirst.app.navigation.moiOuRien
+import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -46,7 +49,8 @@ class EcranMonLotInterfaceTest {
 
     @Before
     fun ouvrir() {
-        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
+        // Le contrat qui sert « Confier » (3.18.0, coprofirst#3777) : la porte fermée est jugée par les tests JVM.
+        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = VersionContrat.PERSONNE_EXTERIEURE.toString()))
         val barre = BarreDuHaut()
         ecran.setContent {
             ThemeCoproFirst {
@@ -124,6 +128,32 @@ class EcranMonLotInterfaceTest {
         ecran.toucherTexte("Lot 15")
         ecran.toucherTag(ReperesMonLot.ENREGISTRER)
         ecran.attendreTexte("Demande envoyée au conseil syndical")
+    }
+
+    /**
+     * #632 (coprofirst#3777) : la personne extérieure qui a un badge en main se dit ; « Confier » ouvre
+     * la feuille, « Enregistrer » reste éteint sans nom, une fonction proposée se reprend d'un toucher ;
+     * la liste se relit. « Reprendre », confirmé, efface la fiche.
+     */
+    @Test
+    fun confierPuisReprendreUnBadge() {
+        ecran.attendreTexte("Caractéristiques")
+        ecran.toucherTag(ReperesMonLot.onglet("badges"))
+        ecran.attendreTexte("Lucie EXEMPLE", useUnmergedTree = true)
+        ecran.toucherTag(ReperesMonLot.confier(12))
+        ecran.toucherTexte("Proche")
+        ecran.onNodeWithTag(ReperesMonLot.ENREGISTRER).assertIsNotEnabled()
+        ecran.toucherTag(ReperesMonLot.CONFIER_NOM)
+        ecran.onNodeWithTag(ReperesMonLot.CONFIER_NOM).performTextInput("Paul ESSAI")
+        ecran.toucherTag(ReperesMonLot.ENREGISTRER)
+        ecran.attendreTexte("Badge confié")
+        ecran.attendreTexte("Paul ESSAI", useUnmergedTree = true) // la liste est relue
+        ecran.amenerTag(ReperesMonLot.reprendre(12))
+
+        ecran.toucherTag(ReperesMonLot.reprendre(11))
+        ecran.toucherTag(ReperesMonLot.REPRENDRE_CONFIRMER)
+        ecran.attendreTexte("Badge repris")
+        ecran.attendreDisparition(hasText("Lucie EXEMPLE", substring = true), useUnmergedTree = true)
     }
 
     private companion object {

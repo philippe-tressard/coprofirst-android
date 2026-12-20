@@ -148,6 +148,7 @@ HOMONYMES_ADMIS: dict[str, str] = {
     "Approved": "synonymes (« Approuvée », « Validée »), comme le serveur",
     "Block": "forme courte (« Bât. », « Bâtiment »), comme le serveur",
     "Block %1$s": "forme courte (« Bât. %1$s », « Bâtiment %1$s »), comme le serveur",
+    "Email": "synonymes (« Courriel », « E-mail »), comme le serveur — le courriel d'une personne extérieure (#632)",
     "Email address": "synonymes (« Adresse électronique », « Adresse e-mail »)",
     "Follow-up": "forme courte (« Suite », « La suite »), comme le serveur",
     "It is loading.": "accord (« Il se charge », « Elle se charge ») : l'anglais n'a pas de genre",

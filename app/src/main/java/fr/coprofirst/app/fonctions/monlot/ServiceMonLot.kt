@@ -5,12 +5,15 @@ package fr.coprofirst.app.fonctions.monlot
 
 import fr.coprofirst.api.modeles.CommandeAccesCreate
 import fr.coprofirst.api.modeles.DeclarerBadgeBody
+import fr.coprofirst.api.modeles.PersonneExterieureBody
 import fr.coprofirst.api.modeles.SignalerPerduBody
 import fr.coprofirst.api.routes.AccesApi
 import fr.coprofirst.api.routes.BailleurApi
 import fr.coprofirst.api.routes.LotsApi
+import fr.coprofirst.app.commun.acces.PersonneExterieure
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.session.SessionOuverte
+import fr.coprofirst.app.session.VersionContrat
 import fr.coprofirst.app.session.facultative
 
 /**
@@ -46,6 +49,12 @@ interface ServiceMonLot {
 
     /** POST /bailleur/baux/{id}/recuperer-acces : reprendre ce qu'on a confié. */
     suspend fun recupererAcces(bail: Int)
+
+    /** PUT /acces/{type_cle}/{id}/personne-exterieure : confier le badge à cette personne, ou corriger sa fiche. */
+    suspend fun confier(acces: AccesDetenu, personne: PersonneExterieure)
+
+    /** DELETE /acces/{type_cle}/{id}/personne-exterieure : la personne a rendu le badge, sa fiche s'efface. */
+    suspend fun reprendre(acces: AccesDetenu)
 }
 
 /** « Mes lots & accès » par le client généré, à travers LA porte de la résidence. */
@@ -64,10 +73,11 @@ class ServiceMonLotApi(private val session: SessionOuverte) : ServiceMonLot {
 
     override suspend fun mesAcces(type: TypeAcces) = session.appeler { b, c ->
         val api = AccesApi(b, c)
+        val geste = session.installation.sert(VersionContrat.PERSONNE_EXTERIEURE)
         when (type) {
             TypeAcces.Vigik -> api.getAccesMesVigiks()
             TypeAcces.Telecommande -> api.getAccesMesTelecommandes()
-        }.map { it.lu(type) }
+        }.map { it.lu(type, geste) }
     }
 
     override suspend fun accesRecus() = session.appeler { b, c -> BailleurApi(b, c).getBailleurMesAccesRecus().map { it.lu() } }
@@ -97,6 +107,19 @@ class ServiceMonLotApi(private val session: SessionOuverte) : ServiceMonLot {
 
     override suspend fun recupererAcces(bail: Int) {
         session.appeler { b, c -> BailleurApi(b, c).postBailleurBauxBailIdRecupererAcces(bail) }
+    }
+
+    override suspend fun confier(acces: AccesDetenu, personne: PersonneExterieure) {
+        val saisie = personne.saisie()
+        session.appeler { b, c ->
+            AccesApi(b, c).putAccesTypeCleObjetIdPersonneExterieure(
+                acces.id, acces.type, PersonneExterieureBody(saisie.fonction, saisie.nom, saisie.telephone, saisie.courriel),
+            )
+        }
+    }
+
+    override suspend fun reprendre(acces: AccesDetenu) {
+        session.appeler { b, c -> AccesApi(b, c).deleteAccesTypeCleObjetIdPersonneExterieure(acces.id, acces.type) }
     }
 }
 

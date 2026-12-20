@@ -144,15 +144,29 @@ def hors_des_reponses(texte: str) -> str:
     return REPONSE.sub(lambda m: "\n" * m.group(0).count("\n"), texte)
 
 
+def cites(noeud) -> list[str]:
+    """Les schémas qu'un nœud du contrat cite (`$ref`), à toute profondeur."""
+    return re.findall(r"#/components/schemas/(\w+)", json.dumps(noeud))
+
+
 def greffer(schemas: dict, env: dict[str, str], au_dessus: pathlib.Path) -> dict:
-    """Les schémas du plancher, plus les champs de `CHAMPS` lus au contrat d'au-dessus."""
+    """Les schémas du plancher, plus les champs de `CHAMPS` lus au contrat d'au-dessus, et les schémas
+    neufs qu'ils citent (#632 : `personne_exterieure` cite `PersonneExterieureOut`), comme la greffe du
+    build ; un schéma du plancher n'est jamais remplacé."""
     champs = env.get("CHAMPS", "").split()
     if not champs:
         return schemas
     hauts = json.loads(au_dessus.read_text(encoding="utf-8"))["components"]["schemas"]
     greffes = json.loads(json.dumps(schemas))
+    a_greffer: list[str] = []
     for nom, champ in (c.split(".", 1) for c in champs):
         greffes[nom].setdefault("properties", {})[champ] = hauts[nom]["properties"][champ]
+        a_greffer += cites(hauts[nom]["properties"][champ])
+    while a_greffer:
+        nom = a_greffer.pop()
+        if nom not in greffes:
+            greffes[nom] = hauts[nom]
+            a_greffer += cites(hauts[nom])
     return greffes
 
 

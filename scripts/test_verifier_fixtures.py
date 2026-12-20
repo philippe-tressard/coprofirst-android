@@ -90,6 +90,26 @@ class JugeDesFixtures(unittest.TestCase):
         self.assertNotIn("nb", SCHEMAS["Lot"]["properties"], "le plancher n'est pas réécrit")
         self.assertIs(v.greffer(SCHEMAS, {"CHAMPS": ""}, pathlib.Path("absent")), SCHEMAS)
 
+    def test_un_champ_greffe_porte_les_schemas_qu_il_cite(self):
+        """#632 : un champ greffé qui cite un schéma neuf (`personne_exterieure` → `PersonneExterieureOut`)
+        l'apporte, et ce qu'il cite à son tour ; un schéma du plancher n'est pas remplacé."""
+        ref = {"$ref": "#/components/schemas/Personne"}
+        haut = {"components": {"schemas": {
+            "Lot": {"properties": {"tiers": {"anyOf": [ref, {"type": "null"}]}}},
+            "Personne": {"type": "object", "required": ["nom"], "properties": {
+                "nom": {"type": "string"}, "lot": {"$ref": "#/components/schemas/Lot"},
+                "adresse": {"$ref": "#/components/schemas/Adresse"}}},
+            "Adresse": {"type": "object", "properties": {"ville": {"type": "string"}}},
+        }}}
+        with tempfile.TemporaryDirectory() as d:
+            chemin = pathlib.Path(d, "openapi.json")
+            chemin.write_text(json.dumps(haut), encoding="utf-8")
+            greffes = v.greffer(SCHEMAS, {"CHAMPS": "Lot.tiers"}, chemin)
+        corps = '{"id": 1, "type": "cave", "tiers": {"nom": "Alix", "adresse": {"ville": "Lyon"}}}'
+        self.assertEqual(v.verifier(fichier("→ `Lot`", corps), greffes), [])
+        self.assertTrue(v.verifier(fichier("→ `Lot`", '{"id": 1, "type": "cave", "tiers": {"nom": 3}}'), greffes), "il se juge")
+        self.assertIn("required", greffes["Lot"], "le Lot du plancher reste celui du plancher")
+
     def test_le_depot_est_conforme(self):
         self.assertEqual(v.main(["x"]), 0)
 

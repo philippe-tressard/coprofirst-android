@@ -151,6 +151,8 @@ le contrat ne sert que des CODES, les libellés et les teintes viennent du site.
 | `LibellesAcces.typeAcces(code)` | `LibellesAcces.typeAcces` | Le libellé d'une famille (« 🏷️ Badge Vigik ») ; un code inconnu s'affiche brut. |
 | `LibellesAcces.statutAcces(code)` | `LibellesAcces.statutAcces` | L'état d'un accès, en `LibelleTeinte` (pour `PastilleTeinte`) ; inconnu, brut et gris. |
 | `TablesAcces.statutsAcces`, `TablesAcces.typesAcces` | `TablesAcces` | **Générées** (`scripts/generer_tables.py`, `kotlin_acces`) depuis `statutsAcces`, `typesAcces` de `tables-clients.json` (`types-acces.ts`). On les lit par `LibellesAcces`. |
+| `PersonneExterieure` (`fonction`, `nom`, `telephone`, `courriel`, `incomplete`, `saisie()`, `FONCTION_MAX`…), `.lue()` du type généré | — | La personne extérieure qui a en main un badge du lot (coprofirst#3777, contrat 3.18.0) : ni compte ni fiche du carnet. Les longueurs sont celles du contrat (`PersonneExterieureTest`). |
+| `MentionPersonneExterieure(personne, modifier?)` | `MentionPersonneExterieure` | Qui a le badge en main (`MentionPersonneExterieure.svelte`) : la pastille « Personne extérieure », « fonction — nom », puis courriel et téléphone par `Coordonnees`. Un seul rendu, pour le parc du conseil et pour Mes lots & accès ; repère `ReperesAcces.PERSONNE_EXTERIEURE`. |
 
 ## File des validations — `fr.coprofirst.app.commun.validations`
 

@@ -5,7 +5,9 @@ package fr.coprofirst.app.fonctions.espacecs
 
 import fr.coprofirst.api.modeles.AccesAdminOut
 import fr.coprofirst.api.routes.AccesApi
+import fr.coprofirst.app.commun.acces.PersonneExterieure
 import fr.coprofirst.app.commun.acces.TypeAcces
+import fr.coprofirst.app.commun.acces.lue
 import fr.coprofirst.app.commun.constats.ConstatServi
 import fr.coprofirst.app.commun.constats.lu
 import fr.coprofirst.app.commun.texte.Recherche
@@ -82,6 +84,11 @@ data class AccesDuParc(
      * ne le sert pas. Vide ou blanc : `null`.
      */
     val commentaire: String? = null,
+    /**
+     * La personne extérieure à qui le lot l'a confié (`personne_exterieure`, contrat 3.18.0,
+     * coprofirst#3777) : ni compte ni fiche du carnet. Absente d'une installation plus ancienne.
+     */
+    val personneExterieure: PersonneExterieure? = null,
 ) {
     /** L'identifiant d'une ligne, et son repère : `vigik-1`, `telecommande-3`. */
     val id: String get() = "${type.code}-$numero"
@@ -102,4 +109,5 @@ internal fun AccesAdminOut.lu(type: TypeAcces) = AccesDuParc(
     type, id, code, porteurNom, porteurRang, lotLibelle = lotLibelle, statut = statut.value, chezLocataire = chezLocataire,
     perimetreLibelle = perimetreLibelle, porteurSansCompte = porteurSansCompte == true,
     prestataire = prestataireId != null, exceptionCs = exceptionCs == true, commentaire = commentaire?.takeIf { it.isNotBlank() },
+    personneExterieure = personneExterieure?.lue(),
 )

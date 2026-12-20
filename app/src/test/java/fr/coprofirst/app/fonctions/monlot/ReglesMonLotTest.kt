@@ -5,6 +5,7 @@ package fr.coprofirst.app.fonctions.monlot
 
 import fr.coprofirst.app.commun.LibelleTeinte
 import fr.coprofirst.app.commun.acces.LibellesAcces
+import fr.coprofirst.app.commun.acces.PersonneExterieure
 import fr.coprofirst.app.commun.constats.ConstatServi
 import fr.coprofirst.app.commun.constats.LibellesConstats
 import fr.coprofirst.app.commun.constats.citation
@@ -144,6 +145,15 @@ class ReglesMonLotTest {
         val apres = lues.marquerPerdu(lues.vigiks[0])
         assertEquals("perdu", apres.vigiks[0].statut)
         assertEquals("actif", apres.telecommandes[0].statut)
+    }
+
+    /** #632 : le serveur efface la fiche de la personne extérieure d'un badge perdu ; l'écran aussi, sans relire. */
+    @Test
+    fun unAccesPerduNAPlusDePersonneExterieure() {
+        val confie = AccesDetenu(11, "A", "actif", "vigik", personneExterieure = PersonneExterieure("Infirmière", "Lucie EXEMPLE"), peutConfier = true)
+        val apres = DonneesAcces(listOf(confie), emptyList(), emptyList()).marquerPerdu(confie)
+        assertNull(apres.vigiks[0].personneExterieure)
+        assertFalse(apres.vigiks[0].confiable)
     }
 
     private fun bail(id: Int, locataire: Int?, email: String? = null) = Bail(
