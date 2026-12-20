@@ -189,6 +189,10 @@ rédige reste dans sa langue.
   son propre message aussi, tant que le dossier n'est pas clos (un texte mis en forme sur
   le site se modifie depuis le site). 🚩 signale le dossier au conseil syndical à qui la lit sans pouvoir la corriger ; le
   « ⋯ » d'une suite écrite par un autre la signale, ou masque ce que publie son auteur.
+  À l'auteur d'un dossier Bug que l'éditeur juge du ressort de la copropriété, un encart
+  propose de le reclasser dans la catégorie servie (et dit qui le lira) : « Reclasser » le
+  fait lire comme les autres dossiers de cette catégorie, « Garder privé » le clôt — l'un et
+  l'autre confirmés, puis la fiche se relit (installations au contrat 3.17.0, coprofirst#3733).
   « Nouveau dossier » (le « + » du haut) : catégorie, titre, description, lieu, urgence —
   les photos et ce que le conseil désigne se règlent sur le site. « Modifier » règle aussi
   ses prestataires (ajouter, retirer, réordonner), selon le droit servi.

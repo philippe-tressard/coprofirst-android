@@ -41,5 +41,12 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * aucune porte logicielle ne reste.
          */
         val PLANCHER: VersionContrat = requireNotNull(lire(VERSION_CONTRAT_PLANCHER))
+
+        /**
+         * La proposition de reclassement d'un dossier Bug et sa décision (`GET` et `POST
+         * /tickets/{id}/reclassement`, coprofirst#3733, v4.6.0, contrat 3.17.0 — le premier publié
+         * qui les sert) : greffées au-dessus du plancher, mortes quand `PLANCHER` l'atteint.
+         */
+        val RECLASSEMENT = VersionContrat(3, 17, 0)
     }
 }

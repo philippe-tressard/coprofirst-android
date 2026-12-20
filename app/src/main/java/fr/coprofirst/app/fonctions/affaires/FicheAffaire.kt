@@ -66,7 +66,8 @@ import java.time.Instant
 /**
  * La fiche d'une affaire — et d'une actualité, qui en est une —, comme l'iOS
  * (`DetailAffaireView`) : l'en-tête, le fil de l'affaire (la demande, la suite, les comptes
- * rendus, la synthèse) et, sauf sur une actualité, le fil des messages.
+ * rendus, la synthèse), la proposition de reclassement d'un dossier Bug à son auteur
+ * (`EncartReclassement`) et, sauf sur une actualité, le fil des messages.
  *
  * En bas, le bandeau de ses gestes (`BandeauAffaire`) ; les gestes d'une entrée de la suite
  * sont dans le fil (`GestesHistorique`).
@@ -86,7 +87,9 @@ internal fun FicheAffaire(id: Int, ctx: ContexteFiche) {
         ctx.barre?.let { TitreDeBarre(it, affaire.numero) }
         Column(Modifier.fillMaxSize()) {
             Actualisable(enCours = false, actualiser = recharger, modifier = Modifier.weight(1f)) {
-                ContenuAffaire(affaire, ctx.session, choix, choixMessage::choisir)
+                ContenuAffaire(affaire, ctx.session, choix, choixMessage::choisir) {
+                    EncartReclassement(affaire, ctx.service, ctx.avis, recharger)
+                }
             }
             BandeauAffaire(
                 affaire, ctx.conseil, ctx.service, ctx.lienSite(affaire.id), ctx.avis, recharger, moderation = moderation,
@@ -118,6 +121,8 @@ private fun ContenuAffaire(
     session: SessionOuverte,
     gestesSuite: ChoixDeSuite? = null,
     gestesMessage: ((GesteSuite, MessageAffaire) -> Unit)? = null,
+    /** Entre le fil de la carte et celui des messages : la proposition de reclassement (coprofirst#3733). */
+    entreLesFils: @Composable () -> Unit = {},
 ) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 32.dp),
@@ -126,6 +131,7 @@ private fun ContenuAffaire(
         Column(Modifier.largeurDeLecture().fillMaxWidth().padding(horizontal = Mise.marge).padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             EnTeteAffaire(affaire)
             FilAffaire(affaire, session, gestesSuite)
+            entreLesFils()
             // Pas de messages sur une actualité : elle informe, on n'y répond pas.
             if (!affaire.estActualite) FilMessages(affaire, session, gestesMessage)
         }

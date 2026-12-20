@@ -29,11 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
@@ -46,6 +42,7 @@ import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.gestesParElement
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
 import fr.coprofirst.app.commun.texte.Separateur
+import fr.coprofirst.app.commun.texte.phraseEnGras
 import fr.coprofirst.app.commun.validations.CarteDeFile
 import fr.coprofirst.app.commun.validations.OngletComptesCS
 import fr.coprofirst.app.session.ErreurService
@@ -162,14 +159,10 @@ private fun LigneDemandeProfil(demande: DemandeProfil) {
 private fun Souhait(libelle: String, valeur: String) {
     val couleurs = LocalCouleurs.current
     val modele = stringResource(R.string.admin_demandes_souhait, libelle, valeur)
-    val debut = modele.lastIndexOf(valeur)
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = couleurs.primary)
         Text(
-            buildAnnotatedString {
-                append(modele.substring(0, debut.coerceAtLeast(0)))
-                withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = couleurs.text)) { append(valeur) }
-            },
+            phraseEnGras(modele, valeur, couleurs.text),
             style = MaterialTheme.typography.bodyMedium,
             color = couleurs.textMuted,
         )

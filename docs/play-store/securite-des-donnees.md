@@ -169,6 +169,7 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `postTicketsTicketIdMessages` | `Messages` |
 | `patchTicketsTicketIdMessagesMsgId` | `Messages` |
 | `deleteTicketsTicketIdMessagesMsgId` | — |
+| `postTicketsTicketIdReclassement` | — |
 | `postSignalements` | `Contenu utilisateur` |
 | `postMasquages` | `Contenu utilisateur` |
 | `deleteMasquagesAuteurId` | — |
