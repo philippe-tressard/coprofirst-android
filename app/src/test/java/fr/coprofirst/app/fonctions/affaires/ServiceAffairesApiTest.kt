@@ -12,6 +12,7 @@ import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
+import fr.coprofirst.app.session.VersionContrat
 import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.serialization.json.Json
@@ -345,6 +346,61 @@ class ServiceAffairesApiTest {
         assertEquals("Open →\u00A0Resolved", fiche.suites.single().changementDEtat(fiche.referentiels))
     }
 
+    /**
+     * coprofirst#3733 : la proposition de reclassement se lit pour un dossier Bug, derrière la porte
+     * du contrat 3.17.0 ; un 200 qui porte `null` ou une erreur la taisent sans emporter la fiche.
+     */
+    @Test
+    fun laPropositionDeReclassementSeLitDUnDossierBugDerriereSaPorte() = runTest {
+        val auContrat = ServiceAffairesApi(
+            SessionOuverte(
+                Installation("https://residence.exemple.test", "Les Glycines", versionContrat = VersionContrat.RECLASSEMENT.toString()), SessionsParHote(OkHttpClient()),
+                Dispatchers.Unconfined, { _: AdresseInstallation -> serveur.url("/api").toString() },
+            ),
+        )
+        suspend fun fiche(categorie: String, reponse: Pair<Int, String>, lecteur: ServiceAffairesApi): DetailAffaire {
+            routes(
+                "GET /api/tickets/4" to (200 to ticket(4, categorie = categorie)),
+                "GET /api/tickets/4/evolutions" to (200 to "[]"), "GET /api/tickets/4/messages" to (200 to "[]"),
+                "GET /api/points-conseil/affaires/4" to (200 to "[]"), "GET /api/tickets/4/reclassement" to reponse,
+            )
+            synchronized(recues) { recues.clear() }
+            return lecteur.affaire(4)
+        }
+        val lue = fiche("bug", 200 to PROPOSITION, auContrat).reclassement
+        assertEquals("question", lue?.categorie)
+        assertEquals("Question", lue?.libelle)
+        assertEquals("Tous les résidents", lue?.lecture?.titre)
+        assertNull("un 200 qui porte null", fiche("bug", 200 to "null", auContrat).reclassement)
+        assertNull("une erreur tait l'encart", fiche("bug", 500 to "{}", auContrat).reclassement)
+        assertEquals("la fiche reste lue", "A-0004", fiche("bug", 500 to "{}", auContrat).numero)
+        assertNull(fiche("panne", 200 to PROPOSITION, auContrat).reclassement)
+        assertTrue("hors d'un dossier Bug : aucun appel", recues.none { it.contains("/reclassement") })
+        assertNull(fiche("bug", 200 to PROPOSITION, service).reclassement)
+        assertTrue("porte fermée (contrat non servi) : aucun appel", recues.none { it.contains("/reclassement") })
+    }
+
+    @Test
+    fun laDecisionPartParSaRouteEtUnSecondToucherEstRefuse() = runTest {
+        routes("POST /api/tickets/4/reclassement" to (200 to ticket(4, categorie = "question")))
+        service.decider(4, accepter = true)
+        service.decider(4, accepter = false)
+        val envoyees = recues.filter { it.startsWith("POST /api/tickets/4/reclassement") }
+        assertEquals(listOf("true", "false"), envoyees.map { champ(it, "accepter") })
+        assertEquals("le seul champ du corps", listOf(setOf("accepter")), envoyees.take(1).map {
+            Json.parseToJsonElement(it.substringAfter(' ').substringAfter(' ')).jsonObject.keys
+        })
+        // Plus rien à trancher (un second toucher) : le 404 et sa phrase servie, que l'avis dira.
+        routes("POST /api/tickets/4/reclassement" to (404 to """{"detail": "Aucun reclassement n'est proposé pour ce dossier"}"""))
+        try {
+            service.decider(4, accepter = true)
+            fail("plus de proposition : 404")
+        } catch (e: ErreurService.Refus) {
+            assertEquals(404, e.statut)
+            assertEquals("Aucun reclassement n'est proposé pour ce dossier", e.phraseServie)
+        }
+    }
+
     /** Un champ du corps JSON d'une requête reçue : `null` s'il est absent. */
     private fun champ(recue: String, cle: String): String? =
         Json.parseToJsonElement(recue.substringAfter(' ').substringAfter(' ')).jsonObject[cle]
@@ -367,6 +423,10 @@ class ServiceAffairesApiTest {
             "perimetre_libelle": "Bât. A", "archivee": $archivee, "suivi_kanban": true, "prestataires": $prestataires,
             "peut_archiver": true, "peut_deplacer_au_kanban": true}"""
 
+        const val PROPOSITION = """{"categorie": "question", "libelle": "Question", "lecture": {"cle": "tous", "icones": ["users"],
+            "court": "Tous", "long": "Tous les résidents", "titre": "Tous les résidents", "profils": [], "perimetre_reserve": false,
+            "hors_perimetre": [], "du_perimetre": "", "phrase": "Lue par tous les résidents.", "exclus": "", "par_defaut": true,
+            "avertissement": ""}}"""
         const val MESSAGE = """{"id": 41, "ticket_id": 4, "contenu": "<p>Merci,<br>à jeudi</p>", "interne": false, "cree_le": "2026-11-05T10:00:00Z", "est_auteur": true}"""
         const val EVOLUTION = """{"id": 11, "type": "etat", "cree_le": "2026-11-03T10:00:00Z", "ticket_id": 4,
             "etat_propose_libelle": "", "nouveau_statut_libelle": "", "perimetre_precise_libelle": "", "ancien_statut": "ouvert", "nouveau_statut": "résolu"}"""

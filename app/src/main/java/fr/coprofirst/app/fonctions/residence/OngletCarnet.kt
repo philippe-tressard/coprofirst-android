@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.residence
 
 import fr.coprofirst.app.commun.miseenpage.rangeeChoisie
+import fr.coprofirst.app.commun.EncartAvertissement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -143,12 +143,7 @@ private fun FiltrePerimetre(perimetres: List<Perimetre>, perimetre: String?, com
 @Composable
 private fun EncartAlerte(entrees: List<EntreeCarnet>) {
     val couleurs = LocalCouleurs.current
-    val forme = RoundedCornerShape(Mise.rayon)
-    Column(
-        Modifier.fillMaxWidth().background(couleurs.warningFond, forme).border(1.dp, couleurs.warningBordure, forme)
-            .padding(14.dp).semantics(mergeDescendants = true) {},
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
+    EncartAvertissement(Modifier.semantics(mergeDescendants = true) {}) {
         Text(
             "⚠️ " + pluralStringResource(R.plurals.carnet_visites_echeance_depassee, entrees.size, entrees.size),
             fontWeight = FontWeight.SemiBold, color = couleurs.warningTexte,

@@ -3,12 +3,6 @@
 
 package fr.coprofirst.app.fonctions.monlot
 
-import fr.coprofirst.api.infrastructure.ClientError
-import fr.coprofirst.api.infrastructure.ClientException
-import fr.coprofirst.api.infrastructure.ServerError
-import fr.coprofirst.api.infrastructure.ServerException
-import fr.coprofirst.api.infrastructure.Success
-import fr.coprofirst.api.modeles.BailLocataireOut
 import fr.coprofirst.api.modeles.CommandeAccesCreate
 import fr.coprofirst.api.modeles.DeclarerBadgeBody
 import fr.coprofirst.api.modeles.SignalerPerduBody
@@ -17,6 +11,7 @@ import fr.coprofirst.api.routes.BailleurApi
 import fr.coprofirst.api.routes.LotsApi
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.session.SessionOuverte
+import fr.coprofirst.app.session.facultative
 
 /**
  * Ce que « Mes lots & accès » demande à la résidence (#18), comme l'iOS (`ServiceAcces`).
@@ -57,22 +52,9 @@ interface ServiceMonLot {
 class ServiceMonLotApi(private val session: SessionOuverte) : ServiceMonLot {
     override suspend fun mesLots() = session.appeler { b, c -> LotsApi(b, c).getLotsMesLots().map { it.lu() } }
 
-    /**
-     * « Pas de bail » est un 200 qui porte `null` (ou un 404) : ce n'est pas une erreur,
-     * comme l'iOS. La forme typée du client le refuse (elle force le non-nul) : la réponse
-     * se lit donc par sa forme brute, et toute autre issue reprend le chemin du client.
-     */
+    /** « Pas de bail » est un 200 qui porte `null` (ou un 404) : ce n'est pas une erreur, comme l'iOS (`facultative`). */
     override suspend fun monBail(): BailDuLocataire? = session.appeler { b, c ->
-        when (val reponse = BailleurApi(b, c).getBailleurMonBailWithHttpInfo(accessToken = null)) {
-            is Success<*> -> (reponse.data as BailLocataireOut?)?.lu()
-            is ClientError<*> -> if (reponse.statusCode == HTTP_INTROUVABLE) {
-                null
-            } else {
-                throw ClientException("Client error : ${reponse.statusCode}", reponse.statusCode, reponse)
-            }
-            is ServerError<*> -> throw ServerException("Server error : ${reponse.statusCode}", reponse.statusCode, reponse)
-            else -> throw UnsupportedOperationException("mon-bail : réponse ${reponse.statusCode}")
-        }
+        BailleurApi(b, c).getBailleurMonBailWithHttpInfo(accessToken = null).facultative()?.lu()
     }
 
     override suspend fun baux(tous: Boolean) = session.appeler { b, c ->
@@ -119,4 +101,3 @@ class ServiceMonLotApi(private val session: SessionOuverte) : ServiceMonLot {
 }
 
 /** Le statut d'une ressource absente : « pas de bail ». */
-private const val HTTP_INTROUVABLE = 404

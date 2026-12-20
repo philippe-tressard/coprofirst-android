@@ -32,9 +32,10 @@ import fr.coprofirst.app.commun.phrase
 import fr.coprofirst.app.commun.rememberEnvoi
 
 /**
- * Un geste sans feuille, comme l'iOS (`geste` du bandeau) : envoyé, annoncé par l'avis, puis
- * l'affaire relue ; un échec dit sa phrase (celle du serveur s'il en donne une) — sur
- * `Envoi`, dont `envoi.enCours` éteint les boutons le temps de l'envoi.
+ * Un geste sans feuille, comme l'iOS (`geste` du bandeau) : envoyé, annoncé par l'avis (sauf
+ * `phrase` nulle : le reclassement, que le site n'annonce pas), puis l'affaire relue ; un échec dit
+ * sa phrase (celle du serveur s'il en donne une) — sur `Envoi`, dont `envoi.enCours` éteint les
+ * boutons le temps de l'envoi.
  */
 @Stable
 internal class GesteAnnonce(
@@ -43,10 +44,10 @@ internal class GesteAnnonce(
     private val ressources: Resources,
     private val recharger: () -> Unit,
 ) {
-    fun lancer(phrase: String, action: suspend () -> Unit) =
+    fun lancer(phrase: String?, action: suspend () -> Unit) =
         envoi.lancer(echec = { avis.dire(it.phrase(ressources), TonAvis.Erreur) }) {
             action()
-            avis.dire(phrase)
+            phrase?.let { avis.dire(it) }
             recharger()
         }
 }

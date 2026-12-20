@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.affaires
 
 import fr.coprofirst.api.modeles.CategorieTicket
+import fr.coprofirst.api.modeles.DecisionReclassement
 import fr.coprofirst.api.modeles.MessageCreate
 import fr.coprofirst.api.modeles.MessageUpdate
 import fr.coprofirst.api.modeles.StatutTicket
@@ -26,6 +27,8 @@ import fr.coprofirst.app.commun.perimetres.ServicePerimetresApi
 import fr.coprofirst.app.commun.texte.TexteDuSite
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
+import fr.coprofirst.app.session.VersionContrat
+import fr.coprofirst.app.session.facultative
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 
@@ -90,6 +93,12 @@ interface ServiceAffaires : ServicePerimetres, ServiceLectures, ServiceSignaleme
 
     /** GET /tickets/{id}/agenda : le rendez-vous que le serveur compose (#412, au plancher depuis #409). */
     suspend fun agenda(id: Int): RendezVous
+
+    /**
+     * POST /tickets/{id}/reclassement : l'auteur tranche la proposition de reclassement (coprofirst#3733) —
+     * `accepter` reclasse le dossier, sinon il reste privé et se clôt. La fiche se relit ensuite.
+     */
+    suspend fun decider(id: Int, accepter: Boolean)
 }
 
 /** Le service par le client généré, sur la session de la résidence — aucune route écrite à la main. */
@@ -178,6 +187,21 @@ class ServiceAffairesApi(private val session: SessionOuverte) :
 
     override suspend fun agenda(id: Int) = RendezVous.depuis(tickets { getTicketsTicketIdAgenda(id) })
 
+    override suspend fun decider(id: Int, accepter: Boolean) {
+        tickets { postTicketsTicketIdReclassement(id, DecisionReclassement(accepter)) }
+    }
+
+    /**
+     * GET /tickets/{id}/reclassement : la proposition à trancher, servie à l'auteur d'un dossier Bug — lue
+     * pour un dossier Bug seulement, si l'installation la sert (`VersionContrat.RECLASSEMENT`). Le serveur
+     * répond `null` à tout autre lecteur (`facultative`) ; une erreur tait l'encart, comme le site.
+     */
+    private suspend fun reclassement(id: Int, categorie: String): PropositionDeReclassement? {
+        if (categorie != CategorieTicket.BUG.value || !session.installation.sert(VersionContrat.RECLASSEMENT)) return null
+        return ouNul { tickets { getTicketsTicketIdReclassementWithHttpInfo(id, accessToken = null).facultative() } }
+            ?.let(PropositionDeReclassement::depuis)
+    }
+
     override suspend fun affaire(id: Int): DetailAffaire = coroutineScope {
         val ticket = async { tickets { getTicketsTicketId(id) } }
         val evolutions = async { tickets { getTicketsTicketIdEvolutions(id) } }
@@ -190,8 +214,13 @@ class ServiceAffairesApi(private val session: SessionOuverte) :
                     .map(CompteRenduAffaire::depuis).sortedByDescending { it.debut }
             }
         }
-        var detail = DetailAffaire.lue(ticket.await(), evolutions.await())
-            .copy(referentiels = servis.await() ?: ReferentielsAffaires.VIDES, comptesRendus = comptesRendus.await())
+        val lu = ticket.await()
+        // Une lecture de plus, pour un dossier Bug seulement ; muette si elle échoue.
+        val proposition = async { reclassement(id, lu.categorie) }
+        var detail = DetailAffaire.lue(lu, evolutions.await()).copy(
+            referentiels = servis.await() ?: ReferentielsAffaires.VIDES, comptesRendus = comptesRendus.await(),
+            reclassement = proposition.await(),
+        )
         if (detail.close) {
             detail = detail.copy(synthese = ouNul { SyntheseAffaire.depuis(tickets { getTicketsTicketIdSynthese(id) }) })
         }

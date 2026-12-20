@@ -57,6 +57,7 @@ class EtatAffairesTest {
         override suspend fun masques() = emptyList<Masquage>()
         override suspend fun masquer(auteur: AuteurAMasquer) = Unit
         override suspend fun demasquer(auteurId: Int) = Unit
+        override suspend fun decider(id: Int, accepter: Boolean) = Unit
     }
 
     @Test
