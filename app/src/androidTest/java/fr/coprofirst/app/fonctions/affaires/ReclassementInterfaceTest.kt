@@ -18,6 +18,7 @@ import fr.coprofirst.app.commun.lecture.Lecture
 import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
+import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
 import org.junit.Assert.assertEquals
@@ -58,6 +59,7 @@ class ReclassementInterfaceTest {
             "L’éditeur propose de reclasser ce dossier en « Question » : il ne semble pas concerner le site, mais la copropriété.",
         )
         ecran.attendreTexte("Reclassé, il sera lu par : Tous les résidents.")
+        assertTrue("la ligne de qui lira, repérée comme l'iOS", present(ReperesAffaires.RECLASSEMENT_LECTURE))
         ecran.toucherTag(ReperesAffaires.RECLASSER)
         ecran.attendreTexte("Reclasser ce dossier")
         ecran.attendreTexte(
@@ -93,6 +95,20 @@ class ReclassementInterfaceTest {
         ecran.toucherTexte("Annuler")
         ecran.attendreDisparitionTag(ReperesAffaires.CONFIRMER_RECLASSEMENT)
         assertTrue("aucune décision", synchronized(service.propositions) { service.decisions.isEmpty() })
+        assertTrue("l'encart reste", present(ReperesAffaires.RECLASSEMENT))
+    }
+
+    /** Comme l'iOS : l'échec se dit DANS l'encart, avec la phrase servie ; l'encart reste. */
+    @Test
+    fun unRefusSeDitDansLEncart() {
+        val service = ouvrir()
+        service.refusDecision = ErreurService.Refus("Aucun reclassement n'est proposé pour ce dossier", 404)
+        ecran.attendreTag(ReperesAffaires.RECLASSER)
+        ecran.toucherTag(ReperesAffaires.RECLASSER)
+        ecran.toucherTag(ReperesAffaires.CONFIRMER_RECLASSEMENT)
+        ecran.attendreTag(ReperesAffaires.RECLASSEMENT_ECHEC, useUnmergedTree = true)
+        ecran.attendreTexte("Aucun reclassement n'est proposé pour ce dossier", useUnmergedTree = true)
+        assertTrue("aucune décision reçue", synchronized(service.propositions) { service.decisions.isEmpty() })
         assertTrue("l'encart reste", present(ReperesAffaires.RECLASSEMENT))
     }
 

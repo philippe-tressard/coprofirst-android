@@ -156,7 +156,11 @@ internal class AffairesSimulees : ServiceAffaires {
     /** Les propositions de reclassement à trancher (coprofirst#3733), par affaire, et les décisions reçues. */
     val propositions = mutableMapOf<Int, PropositionDeReclassement>()
     val decisions = mutableListOf<Pair<Int, Boolean>>()
+    /** Posé, le refus que la route rend à la décision (un second toucher : 404 et sa phrase). */
+    @Volatile
+    var refusDecision: ErreurService? = null
     override suspend fun decider(id: Int, accepter: Boolean) {
+        refusDecision?.let { throw it }
         synchronized(propositions) {
             decisions += id to accepter
             propositions.remove(id)

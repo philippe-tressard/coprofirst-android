@@ -79,6 +79,8 @@ object ReperesAffaires {
     const val CONFIRMER_SUPPRESSION_MESSAGE = "message.confirmerSuppression"
     const val APPLIQUER = "historique.appliquer"
     const val RECLASSEMENT = "reclassement.encart"
+    const val RECLASSEMENT_LECTURE = "reclassement.lecture"
+    const val RECLASSEMENT_ECHEC = "reclassement.echec"
     const val RECLASSER = "reclassement.reclasser"
     const val GARDER_PRIVE = "reclassement.garder"
     const val CONFIRMER_RECLASSEMENT = "reclassement.confirmer"
