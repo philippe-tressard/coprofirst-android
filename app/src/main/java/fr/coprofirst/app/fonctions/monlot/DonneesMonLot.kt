@@ -71,9 +71,13 @@ data class DonneesAcces(
 ) {
     fun detenus(type: TypeAcces): List<AccesDetenu> = if (type == TypeAcces.Vigik) vigiks else telecommandes
 
-    /** Comme le site : le statut passe à « perdu » sans relire la liste. */
+    /**
+     * Comme le site : le statut passe à « perdu » sans relire la liste. La fiche de la personne
+     * extérieure part avec lui : le serveur l'efface d'un badge perdu (coprofirst#3777, #632).
+     */
     fun marquerPerdu(acces: AccesDetenu): DonneesAcces {
-        fun marque(liste: List<AccesDetenu>) = liste.map { if (it.id == acces.id) it.copy(statut = STATUT_PERDU) else it }
+        fun marque(liste: List<AccesDetenu>) =
+            liste.map { if (it.id == acces.id) it.copy(statut = STATUT_PERDU, personneExterieure = null) else it }
         return copy(vigiks = marque(vigiks), telecommandes = marque(telecommandes))
     }
 
