@@ -9,13 +9,13 @@ GÉNÉRÉ par scripts/importer-contrat.sh — NE PAS MODIFIER À LA MAIN.
 
 | | |
 |---|---|
-| Source | philippe-tressard/coprofirst v3.159.5, pièces jointes `openapi.json tables-clients.json constantes-clients.json icones-svg.json glossaire.json` et les textes `ISC MIT CC0-1.0` de la release, tables-clients.json à v4.6.0 |
-| Commit | `723415fb14c9eaa2dc733937cb5a8bb2b5a1f896` (`v3.159.5`) |
+| Source | philippe-tressard/coprofirst v4.5.0, pièces jointes `openapi.json tables-clients.json constantes-clients.json icones-svg.json glossaire.json` et les textes `ISC MIT CC0-1.0` de la release, tables-clients.json à v4.6.0 |
+| Commit | `a5eb984788c2c9813f3bdf3cf998c069c5eaea19` (`v4.5.0`) |
 | Version du contrat | `3.16.0` (servie par chaque installation en `version_contrat` de `GET /config`) |
 | Préfixe servi | `/api` : les chemins du schéma s'entendent sous `https://<hôte>/api` |
 | Charte | `tables-clients.json` (philippe-tressard/coprofirst v4.6.0) : jetons de la charte et des palettes, d'où `scripts/generer_charte.py` tire `Palette` au build |
 | Constantes | `constantes-clients.json` : ce que le serveur applique sans le dire dans le contrat (longueur du mot de passe, schémas de lien…) |
-| Glossaire | `glossaire.json` (philippe-tressard/coprofirst v3.159.5) : le terme anglais de chaque terme de copropriété, sa forme courte et ses traductions retirées, que l'app emploie sans le retraduire (#470, #481) |
+| Glossaire | `glossaire.json` (philippe-tressard/coprofirst v4.5.0) : le terme anglais de chaque terme de copropriété, sa forme courte et ses traductions retirées, que l'app emploie sans le retraduire (#470, #481) |
 | Icônes | `icones-svg.json` : les tracés Lucide du site (ISC, MIT pour la part issue de Feather), le logo WhatsApp de Simple Icons (CC0-1.0) ; leurs textes dans `LICENSES/` |
 | Au-dessus du plancher | `au-dessus/openapi.json` : la pièce de v4.6.0 ; seuls ses chemins `/tickets/{ticket_id}/reclassement` (et leurs schémas) et ses champs `` sont greffés au client, derrière une porte de version |
 | Normalisation | aucune : chaque fichier est la pièce jointe, à l'octet |
