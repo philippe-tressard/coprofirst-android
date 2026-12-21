@@ -115,9 +115,7 @@ IDENTIQUES: dict[str, str] = {
 ACCENTS: dict[str, str] = {}
 
 #: Nom de ressource → raison : un bord du français qui n'a pas lieu d'être en anglais.
-BORDS: dict[str, str] = {
-    "reglement_avis_fin": "l'espace avant « : » est de la typographie française",
-}
+BORDS: dict[str, str] = {}
 
 #: (nom de ressource, code du glossaire) → raison : le mot français n'est pas, ici, le terme
 #: de copropriété que le glossaire traduit.
