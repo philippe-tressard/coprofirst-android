@@ -9,17 +9,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.WarningAmber
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,15 +31,14 @@ import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.BoutonsFeuille
+import fr.coprofirst.app.commun.ChampDate
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.FeuilleDeSaisie
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.commun.rememberEtatDeFeuille
 import fr.coprofirst.app.session.ErreurService
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
 import kotlinx.coroutines.launch
 
 /** La date de fin proposée d'abord : dans trois mois, comme l'iOS. */
@@ -120,47 +114,18 @@ internal fun FeuilleNouvelleDelegation(service: ServiceDelegations, fermer: () -
 }
 
 /** « Fixer une date de fin », puis la date, qui s'ouvre dans le calendrier ; sinon, ce que l'absence veut dire. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DateDeFin(avecFin: Boolean, fin: LocalDate, basculer: (Boolean) -> Unit, choisir: (LocalDate) -> Unit) {
     val couleurs = LocalCouleurs.current
-    var calendrier by remember { mutableStateOf(false) }
     Carte {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.delegations_avec_date_fin), color = couleurs.text, modifier = Modifier.weight(1f))
             Switch(checked = avecFin, onCheckedChange = basculer, modifier = Modifier.testTag(ReperesDelegations.AVEC_FIN))
         }
-        if (avecFin) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.delegations_date_fin), color = couleurs.text, modifier = Modifier.weight(1f))
-                TextButton(onClick = { calendrier = true }, modifier = Modifier.testTag(ReperesDelegations.DATE_FIN)) {
-                    Text(FormatsDuSite.dateCourte(fin.toString()))
-                }
-            }
-        }
+        if (avecFin) ChampDate(stringResource(R.string.delegations_date_fin), fin, ReperesDelegations.DATE_FIN, minimum = aujourdhui(), choisir = choisir)
     }
     if (!avecFin) {
         Text(stringResource(R.string.delegations_sans_date), style = MaterialTheme.typography.bodySmall, color = couleurs.textMuted)
-    }
-    if (calendrier) {
-        // Le calendrier compte en minuit UTC : un jour s'y lit et s'y écrit à minuit UTC.
-        val minimum = aujourdhui().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-        val etat = rememberDatePickerState(
-            initialSelectedDateMillis = fin.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
-            selectableDates = object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis >= minimum
-            },
-        )
-        DatePickerDialog(
-            onDismissRequest = { calendrier = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    etat.selectedDateMillis?.let { choisir(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
-                    calendrier = false
-                }) { Text(stringResource(R.string.delegations_ok)) }
-            },
-            dismissButton = { TextButton(onClick = { calendrier = false }) { Text(stringResource(R.string.annuler)) } },
-        ) { DatePicker(etat) }
     }
 }
 

@@ -154,7 +154,7 @@ rédige reste dans sa langue.
   son téléphone et son courriel touchables), et, au copropriétaire du lot, « Confier », « Modifier
   la personne » et « Reprendre » (contrat 3.18.0, #632) ;
   ce que le bailleur a confié au locataire, et, au bailleur, la vue par locataire avec
-  « Tout récupérer » ; la gestion locative en lecture (baux actifs, archives, inventaire).
+  « Tout récupérer » ; la gestion locative en lecture (baux actifs, archives, inventaire) ; au conseil d'une installation qui sert les arrivants (contrat 3.19.0, #636), « Nouvel arrivant » — le locataire qui emménage sur un ou plusieurs lots, dont le bail en cours se termine — puis corriger ou terminer un bail sans bailleur.
   Le tableau des charges, créer ou terminer un bail et tenir l'inventaire restent sur le
   site, et l'écran le dit.
 - **Prestataires** (conseil syndical) : fiches, contrats et consommations ; la moyenne des

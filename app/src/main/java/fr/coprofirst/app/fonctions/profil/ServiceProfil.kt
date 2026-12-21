@@ -15,6 +15,7 @@ import fr.coprofirst.api.routes.AuthApi
 import fr.coprofirst.app.commun.apercu.ServiceNoms
 import fr.coprofirst.app.commun.apercu.ServiceNomsApi
 import fr.coprofirst.app.session.SessionOuverte
+import fr.coprofirst.app.commun.texte.nulSiVide
 import kotlinx.serialization.json.Json
 
 /**

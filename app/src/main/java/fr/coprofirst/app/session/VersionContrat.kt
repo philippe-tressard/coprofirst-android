@@ -59,5 +59,11 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * geste : rien ne s'affiche, rien ne s'offre.
          */
         val PERSONNE_EXTERIEURE = VersionContrat(3, 18, 0)
+
+        /**
+         * Le conseil enregistre le locataire qui emménage (3.19.0, v4.9.0, coprofirst#3778, #636) :
+         * `/bailleur/baux-du-conseil`, qui sert aussi les baux SANS bailleur, et `/bailleur/arrivants*`.
+         */
+        val ARRIVANTS = VersionContrat(3, 19, 0)
     }
 }

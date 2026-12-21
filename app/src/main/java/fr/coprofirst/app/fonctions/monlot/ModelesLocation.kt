@@ -1,0 +1,53 @@
+// SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+// SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+package fr.coprofirst.app.fonctions.monlot
+
+import fr.coprofirst.app.commun.texte.nulSiVide
+import java.time.LocalDate
+
+/** Le locataire qu'on saisit ou corrige : prénom, nom (requis), courriel, téléphone. */
+data class IdentiteLocataire(val prenom: String = "", val nom: String = "", val courriel: String = "", val telephone: String = "") {
+    /** Ce que le serveur reçoit : chaque champ vide part à `null`, dans l'ordre nom, prénom, courriel, téléphone. */
+    fun <T> pour(corps: (String?, String?, String?, String?) -> T): T =
+        corps(nom.nulSiVide(), prenom.nulSiVide(), courriel.nulSiVide(), telephone.nulSiVide())
+
+    companion object {
+        fun de(bail: Bail) = IdentiteLocataire(bail.locatairePrenom.orEmpty(), bail.locataireNom.orEmpty(), bail.locataireEmail.orEmpty(), bail.locataireTelephone.orEmpty())
+    }
+}
+
+/**
+ * Ce que le conseil saisit pour « Nouvel arrivant » (`ArrivantCreate`, #636) : le locataire qui
+ * emménage sur un ou plusieurs lots (l'appartement, sa cave, son parking — un bail par lot). Le
+ * nom est requis ; le serveur juge le reste et dit sa phrase.
+ */
+data class SaisieArrivant(
+    val lotIds: Set<Int> = emptySet(),
+    val locataire: IdentiteLocataire = IdentiteLocataire(),
+    val dateEntree: LocalDate,
+    val dateSortiePrevue: LocalDate? = null,
+    val notes: String = "",
+) {
+    val complete: Boolean get() = lotIds.isNotEmpty() && locataire.nom.isNotBlank()
+
+    fun avecLot(id: Int, retenu: Boolean): SaisieArrivant = copy(lotIds = if (retenu) lotIds + id else lotIds - id)
+}
+
+/** Ce que le conseil corrige d'un bail (`BailUpdate`) : un champ laissé vide reste tel que le serveur l'a. */
+data class CorrectionBail(val locataire: IdentiteLocataire, val dateSortiePrevue: LocalDate?, val notes: String) {
+    companion object {
+        fun de(bail: Bail) = CorrectionBail(
+            IdentiteLocataire.de(bail),
+            bail.dateSortiePrevue?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
+            bail.notes.orEmpty(),
+        )
+    }
+}
+
+/** Ce que le conseil fait d'un bail depuis « Gestion locative » : un seul geste ouvert à la fois. */
+sealed interface GesteLocation {
+    data object Arrivant : GesteLocation
+    data class Corriger(val bail: Bail) : GesteLocation
+    data class Terminer(val bail: Bail) : GesteLocation
+}

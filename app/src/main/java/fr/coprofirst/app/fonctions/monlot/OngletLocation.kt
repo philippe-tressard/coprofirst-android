@@ -16,6 +16,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
+import fr.coprofirst.app.commun.BoutonPlein
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.EnTeteDepliable
 import fr.coprofirst.app.commun.LigneFiche
@@ -45,16 +47,22 @@ import fr.coprofirst.app.commun.texte.TexteRiche
 /**
  * L'onglet « Gestion locative » (`OngletGestionLocative.svelte`), en LECTURE comme l'iOS :
  * baux actifs ou archives, une carte par locataire, l'inventaire de chaque bail. Les
- * gestes d'écriture restent sur le site, et l'écran le dit.
+ * gestes d'écriture restent sur le site, et l'écran le dit — sauf ceux du CONSEIL sur les arrivants
+ * (#636) : « Nouvel arrivant », puis corriger ou terminer un bail sans bailleur (`ouvrir`, nul sans eux).
  */
 @Composable
-fun OngletLocation(donnees: DonneesMonLot) {
+fun OngletLocation(donnees: DonneesMonLot, ouvrir: ((GesteLocation) -> Unit)? = null) {
     var archives by rememberSaveable { mutableStateOf(false) }
-    val groupes = GroupesDeBaux.parLocataire(if (archives) donnees.bauxTermines else donnees.bauxActifs)
+    val actifs = donnees.bauxLocation.filter { it.enCours }
+    val termines = donnees.bauxLocation.filter { it.termine }
+    val groupes = GroupesDeBaux.parLocataire(if (archives) termines else actifs)
+    if (ouvrir != null) {
+        BoutonPlein(R.string.monlot_nouvel_arrivant, Modifier.testTag(ReperesMonLot.NOUVEL_ARRIVANT)) { ouvrir(GesteLocation.Arrivant) }
+    }
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().testTag(ReperesMonLot.SOUS_ONGLET_LOCATION)) {
         listOf(
-            false to stringResource(R.string.monlot_baux_actifs, donnees.bauxActifs.size),
-            true to stringResource(R.string.monlot_archives, donnees.bauxTermines.size),
+            false to stringResource(R.string.monlot_baux_actifs, actifs.size),
+            true to stringResource(R.string.monlot_archives, termines.size),
         ).forEachIndexed { rang, (valeur, libelle) ->
             SegmentedButton(
                 selected = archives == valeur,
@@ -66,10 +74,10 @@ fun OngletLocation(donnees: DonneesMonLot) {
     if (groupes.isEmpty()) {
         NoteEnCarte(stringResource(if (archives) R.string.monlot_aucun_bail_termine else R.string.monlot_aucun_bail_actif_point))
     } else {
-        groupes.forEach { CarteBaux(it, donnees.lots) }
+        groupes.forEach { CarteBaux(it, donnees.lots, ouvrir) }
     }
     Text(
-        stringResource(R.string.monlot_gestes_location_sur_le_site),
+        stringResource(if (ouvrir != null) R.string.monlot_gestes_location_conseil else R.string.monlot_gestes_location_sur_le_site),
         style = MaterialTheme.typography.bodySmall,
         color = LocalCouleurs.current.textMuted,
         modifier = Modifier.padding(top = 4.dp),
@@ -78,7 +86,7 @@ fun OngletLocation(donnees: DonneesMonLot) {
 
 /** Un locataire et ses baux : coordonnées, statut, dates, notes, inventaire. */
 @Composable
-private fun CarteBaux(groupe: GroupesDeBaux.Groupe, lots: List<LotDuCompte>) {
+private fun CarteBaux(groupe: GroupesDeBaux.Groupe, lots: List<LotDuCompte>, ouvrir: ((GesteLocation) -> Unit)?) {
     val premier = groupe.baux.first()
     Carte {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -94,14 +102,14 @@ private fun CarteBaux(groupe: GroupesDeBaux.Groupe, lots: List<LotDuCompte>) {
             Coordonnees(premier.locataireEmail, listOfNotNull(premier.locataireTelephone))
             groupe.baux.forEach { bail ->
                 HorizontalDivider(color = LocalCouleurs.current.border)
-                UnBail(bail, lots.firstOrNull { it.id == bail.lotId }, plusieurs = groupe.baux.size > 1)
+                UnBail(bail, lots.firstOrNull { it.id == bail.lotId }, plusieurs = groupe.baux.size > 1, ouvrir)
             }
         }
     }
 }
 
 @Composable
-private fun UnBail(bail: Bail, lot: LotDuCompte?, plusieurs: Boolean) {
+private fun UnBail(bail: Bail, lot: LotDuCompte?, plusieurs: Boolean, ouvrir: ((GesteLocation) -> Unit)?) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
             if (lot != null) {
@@ -109,6 +117,7 @@ private fun UnBail(bail: Bail, lot: LotDuCompte?, plusieurs: Boolean) {
                 PastilleTeinte(lot.typeLu, "badge-gray", compacte = true)
             }
             if (plusieurs) PastilleTeinte(LibellesMonLot.statutBail(bail.statut), compacte = true)
+            if (bail.sansBailleur) PastilleTeinte(stringResource(R.string.monlot_sans_bailleur), "badge-gray", compacte = true)
         }
         LigneFiche(stringResource(R.string.monlot_entree_le), FormatsDuSite.dateCourte(bail.dateEntree))
         LigneFiche(stringResource(R.string.monlot_sortie_prevue_le), FormatsDuSite.dateCourte(bail.dateSortiePrevue))
@@ -117,6 +126,17 @@ private fun UnBail(bail: Bail, lot: LotDuCompte?, plusieurs: Boolean) {
         }
         bail.notes?.takeIf { it.isNotEmpty() }?.let { TexteRiche(it, style = MaterialTheme.typography.bodyMedium) }
         Inventaire(bail.objets)
+        // Corriger ou terminer : les routes du conseil servent aussi un bail avec bailleur, mais celui-là reste à son bailleur.
+        if (ouvrir != null && bail.sansBailleur && bail.enCours) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { ouvrir(GesteLocation.Corriger(bail)) }, modifier = Modifier.testTag(ReperesMonLot.corriger(bail.id))) {
+                    Text(stringResource(R.string.monlot_corriger_bail))
+                }
+                TextButton(onClick = { ouvrir(GesteLocation.Terminer(bail)) }, modifier = Modifier.testTag(ReperesMonLot.terminer(bail.id))) {
+                    Text(stringResource(R.string.monlot_terminer_bail))
+                }
+            }
+        }
     }
 }
 

@@ -5,10 +5,12 @@ package fr.coprofirst.app.fonctions.monlot
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -30,6 +32,9 @@ class ResidenceSimulee(
     private val vigiks = lire(FixturesMonLot.MES_VIGIKS)
     private val telecommandes = lire(FixturesMonLot.MES_TELECOMMANDES)
 
+    /** Les baux du conseil : les baux du bailleur, et celui d'un arrivant sans bailleur (#636). */
+    private val bauxConseil = lire(FixturesMonLot.BAUX).apply { add(Json.parseToJsonElement(FixturesMonLot.BAIL_SANS_BAILLEUR)) }
+
     /** Les requêtes reçues : « MÉTHODE /chemin corps ». */
     val recues = mutableListOf<String>()
 
@@ -44,6 +49,7 @@ class ResidenceSimulee(
             liste[i] = JsonObject(liste[i].jsonObject + ("statut" to JsonPrimitive("perdu")))
             return 200 to FixturesMonLot.PERDU
         }
+        arrivant.matchEntire(route)?.let { m -> return corrigerOuTerminer(m.groupValues[1].toInt(), m.groupValues[2], corps) }
         personneExterieure.matchEntire(route)?.let { m -> return confier(methode, m.groupValues[1], m.groupValues[2].toInt(), corps) }
         return when ("$methode $route") {
             "GET /auth/me" -> 200 to moi
@@ -53,11 +59,57 @@ class ResidenceSimulee(
             "GET /bailleur/mes-acces-recus" -> 200 to FixturesMonLot.ACCES_RECUS
             "GET /bailleur/mon-bail" -> 200 to monBail
             "GET /bailleur/tous-les-baux", "GET /bailleur/mes-baux" -> 200 to FixturesMonLot.BAUX
+            "GET /bailleur/baux-du-conseil" -> 200 to JsonArray(bauxConseil).toString()
+            "GET /lots/admin/tous" -> 200 to mesLots
+            "POST /bailleur/arrivants" -> enregistrerArrivant(corps)
             "POST /acces/commandes" -> commander(corps)
             "POST /acces/declarer-badge" -> declarer(corps)
             else -> if (route.matches(recuperer)) 200 to "[]" else 404 to """{"detail": "Not Found"}"""
         }
     }
+
+    /** Le serveur : un bail par lot, sans bailleur ; le bail en cours du lot se termine. Le nom est exigé. */
+    private fun enregistrerArrivant(corps: String): Pair<Int, String> {
+        val saisie = Json.parseToJsonElement(corps).jsonObject
+        if (saisie["locataire_nom"]?.jsonPrimitive?.contentOrNull.isNullOrBlank()) {
+            return 422 to """{"detail": "Le nom du locataire est requis"}"""
+        }
+        val lots = saisie["lot_ids"]?.jsonArray.orEmpty().map { it.jsonPrimitive.int }
+        val crees = lots.map { lot ->
+            bauxConseil.indices.filter { bauxConseil[it].jsonObject["lot_id"]?.jsonPrimitive?.int == lot && actif(bauxConseil[it]) }
+                .forEach { i -> bauxConseil[i] = avec(bauxConseil[i], "statut" to JsonPrimitive("termine")) }
+            val bail = JsonObject(
+                Json.parseToJsonElement(FixturesMonLot.BAIL_SANS_BAILLEUR).jsonObject + mapOf(
+                    "id" to JsonPrimitive(100 + bauxConseil.size), "lot_id" to JsonPrimitive(lot),
+                    "locataire_nom" to saisie.getValue("locataire_nom"),
+                    "locataire_prenom" to (saisie["locataire_prenom"] ?: JsonNull),
+                    "locataire_nom_affiche" to JsonPrimitive(listOfNotNull(saisie["locataire_prenom"], saisie["locataire_nom"]).joinToString(" ") { it.jsonPrimitive.content }),
+                    "date_entree" to saisie.getValue("date_entree"),
+                ),
+            )
+            bauxConseil += bail
+            bail
+        }
+        return 201 to JsonArray(crees).toString()
+    }
+
+    /** PATCH corrige, POST …/terminer termine : la réponse est le bail, comme le serveur. */
+    private fun corrigerOuTerminer(id: Int, suite: String, corps: String): Pair<Int, String> {
+        val i = bauxConseil.indexOfFirst { it.jsonObject["id"]?.jsonPrimitive?.int == id }
+        if (i < 0) return 404 to """{"detail": "Bail introuvable"}"""
+        val modifs = Json.parseToJsonElement(corps).jsonObject
+        bauxConseil[i] = if (suite == "/terminer") {
+            avec(bauxConseil[i], "statut" to JsonPrimitive("termine"), "date_sortie_reelle" to (modifs["date_sortie_reelle"] ?: JsonNull))
+        } else {
+            JsonObject(bauxConseil[i].jsonObject + modifs.filterValues { it !is JsonNull })
+        }
+        return 200 to bauxConseil[i].toString()
+    }
+
+    private fun actif(bail: JsonElement) = bail.jsonObject["statut"]?.jsonPrimitive?.content != "termine"
+
+    private fun avec(bail: JsonElement, vararg champs: Pair<String, JsonElement>) =
+        JsonObject(bail.jsonObject + champs)
 
     /** La règle du serveur : un lot qui n'est pas le sien est refusé. */
     private fun commander(corps: String): Pair<Int, String> {
@@ -108,6 +160,7 @@ class ResidenceSimulee(
     private companion object {
         val perdu = Regex("""/acces/(vigiks|telecommandes)/(\d+)/perdu""")
         val personneExterieure = Regex("""/acces/(vigik|telecommande)/(\d+)/personne-exterieure""")
+        val arrivant = Regex("""/bailleur/arrivants/(\d+)(/terminer)?""")
         val recuperer = Regex("""/bailleur/baux/\d+/recuperer-acces""")
 
         fun lire(json: String) = Json.parseToJsonElement(json).jsonArray.toMutableList()

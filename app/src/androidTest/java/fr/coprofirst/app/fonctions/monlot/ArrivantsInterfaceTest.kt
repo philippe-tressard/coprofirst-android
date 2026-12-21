@@ -1,0 +1,110 @@
+// SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+// SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+package fr.coprofirst.app.fonctions.monlot
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTextInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import fr.coprofirst.app.ThemeCoproFirst
+import fr.coprofirst.app.commun.amenerTag
+import fr.coprofirst.app.commun.attendreTag
+import fr.coprofirst.app.commun.attendreTexte
+import fr.coprofirst.app.commun.repartiteur
+import fr.coprofirst.app.commun.residenceSimulee
+import fr.coprofirst.app.commun.toucherTag
+import fr.coprofirst.app.commun.toucherTexte
+import fr.coprofirst.app.entree.ServeurDeTest
+import fr.coprofirst.app.navigation.ActionsDeclarees
+import fr.coprofirst.app.navigation.BarreDuHaut
+import fr.coprofirst.app.navigation.DroitsOnglet
+import fr.coprofirst.app.navigation.ServiceCompteApi
+import fr.coprofirst.app.navigation.moiOuRien
+import fr.coprofirst.app.session.VersionContrat
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * #636 (coprofirst#3778, contrat 3.19.0) à l'écran : le conseil d'une installation qui sert les arrivants
+ * enregistre le locataire qui emménage, puis corrige ou termine un bail sans bailleur — contre la résidence
+ * simulée, par le vrai client. Les repères sont ceux de `ReperesMonLot`.
+ */
+@RunWith(AndroidJUnit4::class)
+class ArrivantsInterfaceTest {
+    @get:Rule
+    val ecran = createComposeRule()
+    private val residence = ResidenceSimulee()
+    private val serveur = ServeurDeTest().apply {
+        serveur.dispatcher = repartiteur(repondre = residence::repondre)
+    }
+
+    @Before
+    fun ouvrir() {
+        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = VersionContrat.ARRIVANTS.toString()))
+        val barre = BarreDuHaut()
+        ecran.setContent {
+            ThemeCoproFirst {
+                Column {
+                    Row { ActionsDeclarees(barre) }
+                    EcranMonLot(ServiceMonLotApi(session), barre, DroitsOnglet()) { ServiceCompteApi(session).moiOuRien() }
+                }
+            }
+        }
+        ecran.attendreTexte("Caractéristiques")
+        ecran.toucherTag(ReperesMonLot.onglet("location"))
+    }
+
+    @After
+    fun fermer() = serveur.close()
+
+    @Test
+    fun leConseilEnregistreUnArrivantSurDeuxLots() {
+        // La liste du conseil montre le bail sans bailleur, et dit qu'il n'a pas de bailleur inscrit.
+        ecran.attendreTexte("Camille EXEMPLE")
+        ecran.attendreTexte("Sans bailleur inscrit")
+        ecran.toucherTag(ReperesMonLot.NOUVEL_ARRIVANT)
+        ecran.attendreTag(ReperesMonLot.ARRIVANT_LOTS)
+        // Sans lot ni nom, « Enregistrer » reste éteint.
+        ecran.amenerTag(ReperesMonLot.ENREGISTRER)
+        ecran.onNodeWithTag(ReperesMonLot.ENREGISTRER).assertIsNotEnabled()
+        ecran.toucherTexte("Bât. B / Parking - 450")
+        ecran.toucherTexte("Bât. A / Appartement - 15")
+        ecran.toucherTag(ReperesMonLot.ARRIVANT_NOM)
+        ecran.onNodeWithTag(ReperesMonLot.ARRIVANT_NOM).performTextInput("Essai")
+        ecran.toucherTag(ReperesMonLot.ENREGISTRER)
+        ecran.attendreTexte("Arrivant enregistré")
+        // La liste est relue : le locataire arrive sur ses deux lots, et le bail du lot 15 qu'il remplace est terminé.
+        ecran.attendreTexte("Essai")
+        ecran.waitUntil(DELAI_MS) {
+            residence.recues.any { it.startsWith("POST /api/bailleur/arrivants ") && it.contains("\"lot_ids\":[15,450]") }
+        }
+    }
+
+    @Test
+    fun leConseilCorrigePuisTermineUnBailSansBailleur() {
+        ecran.attendreTexte("Camille EXEMPLE")
+        ecran.toucherTag(ReperesMonLot.corriger(6))
+        ecran.attendreTexte("Corriger le bail")
+        ecran.toucherTag(ReperesMonLot.ARRIVANT_NOM)
+        ecran.onNodeWithTag(ReperesMonLot.ARRIVANT_NOM).performTextInput("Bis")
+        ecran.toucherTag(ReperesMonLot.ENREGISTRER)
+        ecran.attendreTexte("Bail corrigé")
+        ecran.waitUntil(DELAI_MS) { residence.recues.any { it.startsWith("PATCH /api/bailleur/arrivants/6 ") } }
+        ecran.toucherTag(ReperesMonLot.terminer(6))
+        ecran.toucherTag(ReperesMonLot.ENREGISTRER)
+        ecran.attendreTexte("Bail terminé")
+        ecran.waitUntil(DELAI_MS) { ecran.onAllNodes(hasTestTag(ReperesMonLot.terminer(6))).fetchSemanticsNodes().isEmpty() }
+    }
+
+    private companion object {
+        const val DELAI_MS = 10_000L
+    }
+}

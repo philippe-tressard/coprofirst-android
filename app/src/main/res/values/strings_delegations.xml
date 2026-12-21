@@ -25,7 +25,6 @@ Les textes des « Délégations aidant », écrits une fois — ceux de la page 
     <string name="delegations_date_fin">Date de fin</string>
     <string name="delegations_avec_date_fin">Fixer une date de fin</string>
     <string name="delegations_sans_date">Sans date, la délégation reste valable sans limite.</string>
-    <string name="delegations_ok">OK</string>
     <string name="delegations_avertissement">L\'aidant devra accepter la délégation. Il pourra consulter à la place de la personne aidée ce qui lui est adressé, sans agir en son nom. L\'accès aidant ne constitue pas une procuration d\'AG.</string>
     <string name="delegations_residents_indisponibles">Les menus « mandant » et « aidant » sont vides : la liste des résidents n\'a pas pu être chargée — ce n\'est pas qu\'aucun résident n\'est éligible.</string>
     <string name="delegations_acceptee">Délégation acceptée</string>

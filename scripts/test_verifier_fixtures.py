@@ -110,6 +110,24 @@ class JugeDesFixtures(unittest.TestCase):
         self.assertTrue(v.verifier(fichier("→ `Lot`", '{"id": 1, "type": "cave", "tiers": {"nom": 3}}'), greffes), "il se juge")
         self.assertIn("required", greffes["Lot"], "le Lot du plancher reste celui du plancher")
 
+    def test_une_route_greffee_porte_les_schemas_qu_elle_cite(self):
+        """#636 : une route de `GREFFES` sert des schémas neufs (`BailArrivantOut`) : ils se jugent, avec ce qu'ils citent ;
+        un schéma du plancher n'est pas remplacé."""
+        haut = {"paths": {"/x": {"get": {"responses": {"200": {"content": {"application/json": {"schema": {
+            "type": "array", "items": {"$ref": "#/components/schemas/Arrivee"}}}}}}}}},
+            "components": {"schemas": {
+                "Lot": {"required": ["jamais"]},
+                "Arrivee": {"type": "object", "required": ["nom"], "properties": {"nom": {"type": "string"}, "lot": {"$ref": "#/components/schemas/Lot"}}},
+            }}}
+        with tempfile.TemporaryDirectory() as d:
+            chemin = pathlib.Path(d, "openapi.json")
+            chemin.write_text(json.dumps(haut), encoding="utf-8")
+            greffes = v.greffer(SCHEMAS, {"GREFFES": "/x", "CHAMPS": ""}, chemin)
+        self.assertEqual(v.verifier(fichier("→ `Arrivee`", '{"nom": "Alix", "lot": {"id": 1, "type": "cave"}}'), greffes), [])
+        self.assertTrue(v.verifier(fichier("→ `Arrivee`", '{"nom": 3}'), greffes), "il se juge")
+        self.assertNotIn("jamais", greffes["Lot"].get("required", []), "le Lot du plancher reste celui du plancher")
+        self.assertTrue(v.verifier(fichier("→ `Arrivee`", '{"nom": "Alix"}'), SCHEMAS), "sans la greffe, le schéma est inconnu")
+
     def test_le_depot_est_conforme(self):
         self.assertEqual(v.main(["x"]), 0)
 

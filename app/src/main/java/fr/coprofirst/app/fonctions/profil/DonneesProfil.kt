@@ -9,14 +9,12 @@ import fr.coprofirst.api.modeles.MeUpdate
 import fr.coprofirst.api.modeles.StatutDemandeSuppression
 import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.app.commun.ConstantesDuServeur
+import fr.coprofirst.app.commun.texte.nulSiVide
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import java.time.Instant
-
-/** Une saisie vide part à `null` — le site fait de même. */
-fun String.nulSiVide(): String? = trim().ifEmpty { null }
 
 /**
  * Ce qu'on corrige de son identité (PATCH /auth/me), comme l'iOS (`SaisieIdentite`).

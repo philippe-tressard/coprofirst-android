@@ -6,6 +6,7 @@ package fr.coprofirst.app.fonctions.monlot
 import fr.coprofirst.api.modeles.AccesOut
 import fr.coprofirst.api.modeles.AccesPorteur
 import fr.coprofirst.api.modeles.BailLocataireOut
+import fr.coprofirst.api.modeles.BailArrivantOut
 import fr.coprofirst.api.modeles.BailOut
 import fr.coprofirst.api.modeles.LotRead
 import fr.coprofirst.api.modeles.ObjetOut
@@ -15,6 +16,7 @@ import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.acces.lue
 import fr.coprofirst.app.commun.constats.ConstatServi
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import java.time.LocalDate
 
 /*
  * Ce que « Mes lots & accès » affiche, lu des types GÉNÉRÉS (`LotRead`, `AccesPorteur`,
@@ -111,6 +113,8 @@ data class Bail(
     val objets: List<ObjetRemis> = emptyList(),
     /** `locataire_nom_affiche` servi. */
     val locataireNomServi: String? = null,
+    /** Le bail d'un arrivant que le conseil a saisi (`bailleur_id` absent, #636) : personne n'a de badge à lui confier. */
+    val sansBailleur: Boolean = false,
 ) {
     /**
      * `bailEnCours`, `front/src/lib/bail.ts`. Un statut que l'app ne connaît pas (#424) reste avec
@@ -180,13 +184,43 @@ fun AccesPorteur.lu(type: TypeAcces, geste: Boolean = false) =
 /** Un accès CONFIÉ par un bailleur (`AccesOut`, qui porte son type). */
 fun AccesOut.lu() = AccesDetenu(id, code, statut.value, type, chezLocataire, bailId)
 
-fun BailOut.lu() = Bail(
-    id = id, lotId = lotId, statut = statut.value, locataireId = locataireId, locatairePrenom = locatairePrenom,
-    locataireNom = locataireNom, locataireEmail = locataireEmail, locataireTelephone = locataireTelephone,
-    dateEntree = dateEntree.toString(), dateSortiePrevue = dateSortiePrevue?.toString(),
-    dateSortieReelle = dateSortieReelle?.toString(), notes = notes, objets = objets.orEmpty().map { it.lu() },
-    locataireNomServi = locataireNomAffiche,
-)
+fun BailOut.lu() = BailServi(
+    id, lotId, statut.value, locataireId, locatairePrenom, locataireNom, locataireEmail, locataireTelephone,
+    dateEntree, dateSortiePrevue, dateSortieReelle, notes, objets.orEmpty(), locataireNomAffiche, sansBailleur = false,
+).lu()
+
+/** Un bail de la liste du conseil (`BailArrivantOut`, #636) : le même, dont le bailleur peut manquer. */
+fun BailArrivantOut.lu() = BailServi(
+    id, lotId, statut.value, locataireId, locatairePrenom, locataireNom, locataireEmail, locataireTelephone,
+    dateEntree, dateSortiePrevue, dateSortieReelle, notes, objets.orEmpty(), locataireNomAffiche, sansBailleur = bailleurId == null,
+).lu()
+
+/** Ce que `BailOut` et `BailArrivantOut` disent pareil : un seul branchement vers `Bail`. */
+private class BailServi(
+    val id: Int,
+    val lotId: Int,
+    val statut: String,
+    val locataireId: Int?,
+    val locatairePrenom: String?,
+    val locataireNom: String?,
+    val locataireEmail: String?,
+    val locataireTelephone: String?,
+    val dateEntree: LocalDate,
+    val dateSortiePrevue: LocalDate?,
+    val dateSortieReelle: LocalDate?,
+    val notes: String?,
+    val objets: List<ObjetOut>,
+    val locataireNomAffiche: String,
+    val sansBailleur: Boolean,
+) {
+    fun lu() = Bail(
+        id = id, lotId = lotId, statut = statut, locataireId = locataireId, locatairePrenom = locatairePrenom,
+        locataireNom = locataireNom, locataireEmail = locataireEmail, locataireTelephone = locataireTelephone,
+        dateEntree = dateEntree.toString(), dateSortiePrevue = dateSortiePrevue?.toString(),
+        dateSortieReelle = dateSortieReelle?.toString(), notes = notes, objets = objets.map { it.lu() },
+        locataireNomServi = locataireNomAffiche, sansBailleur = sansBailleur,
+    )
+}
 
 fun ObjetOut.lu() = ObjetRemis(
     id, type.value, libelle, quantite, reference, statut.value, remisLe?.toString(), renduLe?.toString(),
