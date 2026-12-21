@@ -13,6 +13,10 @@
 # Le contrôle avant CHAQUE envoi est sa dernière étape, pas une consigne du guide (#322) :
 # il rejuge ce build (`controle_avant_soumission.py --taguer`, #4), qui pose l'étiquette
 # `v<version>` si tout est vert ; sans elle, les AAB sont retirés (`pret-a-envoyer.sh`).
+# Le commit et la version sont ÉPINGLÉS avant le build (#643) : une autre session peut avancer `main`
+# dans ce clone pendant l'attente du verrou ou le build ; HEAD qui bouge = refus. Et SORTIE NON VERTE,
+# par n'importe quelle porte (build, manifeste INCONNU, signal) = AAB retirés : un build échoué ne laisse
+# pas d'AAB non contrôlé prêt à téléverser (#322, #643).
 #   --verifier : contrôle les prérequis (clé, mot de passe, arbre) sans construire.
 # Un prérequis illisible rend INCONNU (sortie 2), jamais OK.
 set -uo pipefail
@@ -46,18 +50,35 @@ if [ "${1:-}" = "--verifier" ]; then
   exit 0
 fi
 
+# Le commit et la version à juger sont ceux d'ICI, avant le build (#643) : le clone n'est pas à nous seuls,
+# une autre session y avance `main`. Les AAB d'une release précédente sont retirés tout de suite, et plus
+# aucune sortie non verte ne les laisse : ils n'existent que contrôlés (#322).
+COMMIT=$(git rev-parse HEAD) || inconnu "HEAD illisible"
+VERSION="$(sed -n 's/^coprofirst\.version\.base=//p' gradle.properties).$(git rev-list --count HEAD)"
+AABS=(app/build/outputs/bundle/release/app-release.aab montre/build/outputs/bundle/release/montre-release.aab)
+VERT=0
+retirer_les_aab() { [ "$VERT" = 1 ] || rm -f -- "${AABS[@]}"; }
+trap retirer_les_aab EXIT
+trap 'exit 130' INT TERM HUP
+rm -f -- "${AABS[@]}"
+# HEAD a-t-il bougé depuis l'épinglage ? Un autre commit n'est pas celui qu'on a construit.
+epingle() {
+  ACTUEL=$(git rev-parse HEAD) || inconnu "HEAD illisible $1"
+  [ "$ACTUEL" = "$COMMIT" ] || echec "HEAD a bougé $1 : ${COMMIT:0:8} → ${ACTUEL:0:8} (une autre session a avancé main dans ce clone) — AAB retirés, relancer la release"
+}
+
 # Sans cache de configuration : le mot de passe n'est écrit nulle part sur le disque.
 COPROFIRST_SIGNATURE_MDP="$MDP" ./gradlew -q --no-configuration-cache --max-workers=2 \
   -Pcoprofirst.signature.cle="$CLE" :app:afficherVersion :app:bundleRelease :montre:afficherVersion :montre:bundleRelease \
   || echec "build de la release"
 unset MDP
+epingle "pendant le build"
 
 # Les permissions du manifeste FUSIONNÉ (téléphone, montre) : celles que la déclaration de la
 # section « Sécurité des données » nomme, et elles seules (#327). Une bibliothèque montée de
 # version peut en ajouter une sans toucher au dépôt.
-# Le manifeste jugé est celui de CE build : sa version (base + nombre de commits, build racine)
-# est exigée ; un manifeste d'un autre build, ou illisible, rend INCONNU.
-VERSION="$(sed -n 's/^coprofirst\.version\.base=//p' gradle.properties).$(git rev-list --count HEAD)"
+# Le manifeste jugé est celui de CE build : sa version, celle ÉPINGLÉE avant le build (base + nombre de
+# commits, build racine), est exigée ; un manifeste d'un autre build, ou illisible, rend INCONNU.
 python3 -I scripts/verifier_manifeste_fusionne.py --version "$VERSION"
 case $? in
   0) ;;
@@ -66,7 +87,7 @@ case $? in
 esac
 
 # Le téléphone et la montre (#207) : une même app Google Play, deux artefacts, une clé.
-for AAB in app/build/outputs/bundle/release/app-release.aab montre/build/outputs/bundle/release/montre-release.aab; do
+for AAB in "${AABS[@]}"; do
   [ -f "$AAB" ] || inconnu "$AAB introuvable après le build"
   jarsigner -verify "$AAB" >/dev/null 2>&1 || echec "$AAB n'est pas signé"
   echo "✅ $AAB"
@@ -80,9 +101,11 @@ for AAB in app/build/outputs/bundle/release/app-release.aab montre/build/outputs
 done
 
 # Le contrôle avant soumission, sur ce commit et ce build (#4) : tout vert, il pose et pousse
-# `v<version>`. La porte juge son verdict ET relit l'étiquette ; hors du vert, elle retire les
-# AAB — un AAB non contrôlé ne reste jamais prêt à téléverser (#322).
+# `v<version>` — sur HEAD, donc HEAD doit être encore le commit épinglé (#643). La porte juge son
+# verdict ET relit l'étiquette ; hors du vert, elle retire les AAB — un AAB non contrôlé ne reste
+# jamais prêt à téléverser (#322), pas plus que sur toute autre sortie non verte (le piège EXIT).
+epingle "avant le contrôle"
 python3 -I scripts/controle_avant_soumission.py --taguer --rapport build/controle-soumission.md
-bash scripts/pret-a-envoyer.sh "$?" "$VERSION" app/build/outputs/bundle/release/app-release.aab \
-  montre/build/outputs/bundle/release/montre-release.aab || exit $?
+bash scripts/pret-a-envoyer.sh "$?" "$VERSION" "${AABS[@]}" || exit $?
+VERT=1
 echo "   rapport à coller dans la note de publication : build/controle-soumission.md"
