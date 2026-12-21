@@ -1,0 +1,68 @@
+// SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+// SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+package fr.coprofirst.app.commun
+
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import fr.coprofirst.app.LocalCouleurs
+import fr.coprofirst.app.R
+import fr.coprofirst.app.commun.formats.FormatsDuSite
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+
+/** Une date : son libellé, puis le jour (« Aucune » sans date) qui s'ouvre dans le calendrier. `minimum` : le premier jour permis. */
+@Composable
+fun ChampDate(libelle: String, date: LocalDate?, repere: String, minimum: LocalDate? = null, choisir: (LocalDate) -> Unit) {
+    var calendrier by remember { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(libelle, color = LocalCouleurs.current.text, modifier = Modifier.weight(1f))
+        TextButton(onClick = { calendrier = true }, modifier = Modifier.testTag(repere)) {
+            Text(date?.let { FormatsDuSite.dateCourte(it.toString()) } ?: stringResource(R.string.date_aucune))
+        }
+    }
+    if (calendrier) CalendrierDeSaisie(date, minimum, choisir) { calendrier = false }
+}
+
+/**
+ * Le calendrier d'une date saisie. Il compte en minuit UTC : un jour s'y lit et s'y écrit à minuit UTC.
+ * Sans date, il s'ouvre sur `minimum`, sinon sur aujourd'hui.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CalendrierDeSaisie(date: LocalDate?, minimum: LocalDate?, choisir: (LocalDate) -> Unit, fermer: () -> Unit) {
+    fun millis(jour: LocalDate) = jour.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    val plancher = minimum?.let(::millis)
+    val etat = rememberDatePickerState(
+        initialSelectedDateMillis = millis(date ?: minimum ?: LocalDate.now(FormatsDuSite.PARIS)),
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long) = plancher == null || utcTimeMillis >= plancher
+        },
+    )
+    DatePickerDialog(
+        onDismissRequest = fermer,
+        confirmButton = {
+            TextButton(onClick = {
+                etat.selectedDateMillis?.let { choisir(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
+                fermer()
+            }) { Text(stringResource(R.string.feuille_ok)) }
+        },
+        dismissButton = { TextButton(onClick = fermer) { Text(stringResource(R.string.annuler)) } },
+    ) { DatePicker(etat) }
+}

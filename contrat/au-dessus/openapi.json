@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "3.18.0"
+  "version": "3.19.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -19699,7 +19699,7 @@
      "bailleur"
     ],
     "summary": "Tous Les Baux",
-    "description": "Admin / CS : liste de tous les baux (tous statuts, tous bailleurs).",
+    "description": "Admin / CS : tous les baux qui ONT un bailleur (tous statuts).\n\n⚠️ Divergence déclarée (#3778) : les baux sans bailleur — le locataire arrivant\nsaisi par le conseil sur le lot d'un copropriétaire sans compte — n'y sont pas.\nLes apps publiées lisent cette route et décodent `bailleur_id` comme un entier ;\nle site lit `GET /bailleur/baux-du-conseil`, qui les sert tous.",
     "operationId": "get_bailleur_tous_les_baux",
     "parameters": [
      {
@@ -20153,6 +20153,262 @@
           "$ref": "#/components/schemas/LocataireInfo"
          },
          "title": "Response Get Bailleur Search Locataire"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/baux-du-conseil": {
+   "get": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Baux Du Conseil",
+    "description": "Conseil / admin : TOUS les baux, ceux sans bailleur compris (tous statuts).",
+    "operationId": "get_bailleur_baux_du_conseil",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/BailArrivantOut"
+         },
+         "title": "Response Get Bailleur Baux Du Conseil"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/arrivants": {
+   "post": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Enregistrer Arrivant",
+    "description": "Le conseil enregistre le locataire arrivant de ces lots — et termine les baux qu'il remplace.",
+    "operationId": "post_bailleur_arrivants",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ArrivantCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/BailArrivantOut"
+         },
+         "title": "Response Post Bailleur Arrivants"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/arrivants/{bail_id}": {
+   "patch": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Corriger Arrivant",
+    "description": "Conseil / admin : corriger un bail, qu'il ait un bailleur ou non.",
+    "operationId": "patch_bailleur_arrivants_bail_id",
+    "parameters": [
+     {
+      "name": "bail_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Bail Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BailUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BailArrivantOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/arrivants/{bail_id}/terminer": {
+   "post": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Terminer Arrivant",
+    "description": "Conseil / admin : terminer un bail, qu'il ait un bailleur ou non.",
+    "operationId": "post_bailleur_arrivants_bail_id_terminer",
+    "parameters": [
+     {
+      "name": "bail_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Bail Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BailTerminer"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BailArrivantOut"
         }
        }
       }
@@ -29575,6 +29831,108 @@
     ],
     "title": "ArchiveLue"
    },
+   "ArrivantCreate": {
+    "properties": {
+     "lot_ids": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "minItems": 1,
+      "title": "Lot Ids"
+     },
+     "locataire_nom": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locataire Nom"
+     },
+     "locataire_prenom": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locataire Prenom"
+     },
+     "locataire_email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locataire Email"
+     },
+     "locataire_telephone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locataire Telephone"
+     },
+     "locataire_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locataire Id"
+     },
+     "date_entree": {
+      "type": "string",
+      "format": "date",
+      "title": "Date Entree"
+     },
+     "date_sortie_prevue": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Sortie Prevue"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "lot_ids",
+     "date_entree"
+    ],
+    "title": "ArrivantCreate",
+    "description": "Le locataire qui vient d'emménager, tel que le conseil le saisit.\n\nPlusieurs lots : l'appartement, sa cave, son parking — un bail par lot, comme\n`creer-multi`."
+   },
    "Arrivee": {
     "properties": {
      "canal": {
@@ -30035,6 +30393,169 @@
     "title": "Bail",
     "description": "Ce que la référence ACCORDE : la seule chose qu'une installation croit d'elle (D19)."
    },
+   "BailArrivantOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "lot_id": {
+      "type": "integer",
+      "title": "Lot Id"
+     },
+     "bailleur_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bailleur Id"
+     },
+     "locataire_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locataire Id"
+     },
+     "locataire_nom": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locataire Nom"
+     },
+     "locataire_prenom": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locataire Prenom"
+     },
+     "locataire_email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locataire Email"
+     },
+     "locataire_telephone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locataire Telephone"
+     },
+     "date_entree": {
+      "type": "string",
+      "format": "date",
+      "title": "Date Entree"
+     },
+     "date_sortie_prevue": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Sortie Prevue"
+     },
+     "date_sortie_reelle": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Sortie Reelle"
+     },
+     "statut": {
+      "$ref": "#/components/schemas/StatutBail"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "cree_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Cree Le"
+     },
+     "mis_a_jour_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Mis A Jour Le"
+     },
+     "objets": {
+      "items": {
+       "$ref": "#/components/schemas/ObjetOut"
+      },
+      "type": "array",
+      "title": "Objets",
+      "default": []
+     },
+     "locataire_nom_affiche": {
+      "type": "string",
+      "title": "Locataire Nom Affiche"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "lot_id",
+     "locataire_id",
+     "locataire_nom",
+     "locataire_prenom",
+     "locataire_email",
+     "locataire_telephone",
+     "date_entree",
+     "date_sortie_prevue",
+     "date_sortie_reelle",
+     "statut",
+     "notes",
+     "cree_le",
+     "mis_a_jour_le",
+     "locataire_nom_affiche"
+    ],
+    "title": "BailArrivantOut",
+    "description": "Un bail tel que le CONSEIL le lit : son bailleur peut manquer (#3778).\n\nLe locataire arrivant que le conseil saisit sur le lot d'un copropriétaire sans\ncompte n'a pas de bailleur. ⚠️ `BailOut` le dit `int`, et les apps publiées le\ndécodent ainsi : un vide les casserait. Ces baux ne passent donc QUE par les\nroutes du conseil (`routers/bailleur/arrivants`), sous ce schéma-ci."
+   },
    "BailCreateMulti": {
     "properties": {
      "lot_ids": {
@@ -30480,9 +31001,7 @@
      },
      "locataire_nom_affiche": {
       "type": "string",
-      "title": "Locataire Nom Affiche",
-      "description": "« Prénom NOM » du locataire saisi au bail (`utils/noms`) — `''` s'il manque (#2633).",
-      "readOnly": true
+      "title": "Locataire Nom Affiche"
      }
     },
     "type": "object",
