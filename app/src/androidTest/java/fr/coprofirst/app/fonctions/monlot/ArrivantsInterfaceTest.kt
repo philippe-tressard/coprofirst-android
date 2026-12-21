@@ -70,7 +70,7 @@ class ArrivantsInterfaceTest {
         ecran.attendreTexte("Camille EXEMPLE")
         ecran.attendreTexte("Sans bailleur inscrit")
         ecran.toucherTag(ReperesMonLot.NOUVEL_ARRIVANT)
-        ecran.attendreTexte("Lots de l'arrivant")
+        ecran.attendreTag(ReperesMonLot.ARRIVANT_LOTS)
         // Sans lot ni nom, « Enregistrer » reste éteint.
         ecran.amenerTag(ReperesMonLot.ENREGISTRER)
         ecran.onNodeWithTag(ReperesMonLot.ENREGISTRER).assertIsNotEnabled()
