@@ -8,7 +8,7 @@ La traduction anglaise de values/textes_espace_cs.xml (#470) : mêmes noms, mêm
 <resources>
     <string name="espacecs_reserve">This space is reserved for the co-owners\' council.</string>
     <string name="espacecs_ouvrir_affaire">Opens the case</string>
-    <string name="espacecs_badges_recherche">4521, Dupont, flat 12…</string>
+    <string name="espacecs_badges_recherche">4521, Dupont, dwelling 12…</string>
     <string name="espacecs_badges_type">Type</string>
     <string name="espacecs_badges_tous">All</string>
     <string name="espacecs_badges_vide_titre">No access fob recorded</string>

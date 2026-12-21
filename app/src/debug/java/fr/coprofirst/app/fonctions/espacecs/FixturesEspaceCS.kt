@@ -70,16 +70,16 @@ object FixturesEspaceCS {
     const val VIGIKS = """
         [
           {"id": 1, "code": "4521", "porteur_id": 21, "porteur_nom": "Alix Exemple", "porteur_rang": 2,
-           "lot_id": 12, "lot_libelle": "Lot 12 — appartement", "perimetre_cible": ["copropriete", "bat_a"],
+           "lot_id": 12, "lot_libelle": "Logement 12", "perimetre_cible": ["copropriete", "bat_a"],
            "perimetre_libelle": "Bât. A", "statut": "actif", "chez_locataire": false,
            "cree_le": "2026-02-10T09:00:00Z", "exception_cs": true,
            "commentaire": "Ouvre aussi le bât. B : décision du conseil du 12 mars."},
           {"id": 2, "code": "417D5927", "porteur_id": 22, "porteur_nom": "Basile Fictif", "porteur_rang": 1,
-           "lot_id": 21, "lot_libelle": "Lot 21 — appartement", "perimetre_cible": ["copropriete", "bat_b"],
+           "lot_id": 21, "lot_libelle": "Logement 21", "perimetre_cible": ["copropriete", "bat_b"],
            "perimetre_libelle": "Bât. B", "statut": "perdu", "chez_locataire": true,
            "cree_le": "2026-03-02T09:00:00Z"},
           {"id": 6, "code": "5806", "porteur_id": null, "porteur_nom": "Désiré Modèle", "porteur_rang": 3,
-           "porteur_sans_compte": true, "lot_id": 31, "lot_libelle": "Lot 31 — appartement",
+           "porteur_sans_compte": true, "lot_id": 31, "lot_libelle": "Logement 31",
            "perimetre_cible": ["copropriete", "bat_a"], "perimetre_libelle": "Bât. A", "statut": "actif",
            "chez_locataire": false, "cree_le": "2026-06-11T09:00:00Z"},
           {"id": 4, "code": "7731", "porteur_id": null, "porteur_nom": "Céleste Inventé", "porteur_rang": 4,
@@ -95,11 +95,11 @@ object FixturesEspaceCS {
     const val TELECOMMANDES = """
         [
           {"id": 3, "code": "TC-0042", "porteur_id": 21, "porteur_nom": "Alix Exemple", "porteur_rang": 2,
-           "lot_id": 104, "lot_libelle": "Lot 104 — parking", "perimetre_cible": ["parking"],
+           "lot_id": 104, "lot_libelle": "Place 104", "perimetre_cible": ["parking"],
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
            "cree_le": "2026-04-18T09:00:00Z", "exception_cs": false, "commentaire": "   "},
           {"id": 5, "code": "TC-0007", "porteur_id": null, "porteur_nom": "", "porteur_rang": 5,
-           "lot_id": 105, "lot_libelle": "Lot 105 — parking", "perimetre_cible": ["parking"],
+           "lot_id": 105, "lot_libelle": "Place 105", "perimetre_cible": ["parking"],
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
            "cree_le": "2026-05-09T09:00:00Z", "personne_exterieure": {"id": 2, "fonction": "Aide à domicile",
            "nom": "Firmin FICTIF", "telephone": null, "courriel": "firmin@exemple.test"}, "peut_confier": true}

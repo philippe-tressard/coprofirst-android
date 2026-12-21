@@ -38,7 +38,7 @@ Les squelettes de chargement : des mots qui ont la forme du contenu, traduits (#
     <string name="squelette_courriel_objet">L\'objet d\'un message relevé</string>
     <string name="squelette_annonce_hall_titre">Une annonce de hall</string>
     <string name="squelette_annonce_hall_apercu">L\'aperçu de l\'annonce arrive, sur deux lignes au plus.</string>
-    <string name="squelette_lot">Lot 00 — appartement</string>
+    <string name="squelette_lot">Logement 00</string>
     <string name="squelette_section_ag">AG 2026</string>
     <string name="squelette_section_groupe">Groupe WhatsApp</string>
     <string name="squelette_demandeur">Prénom Nom du demandeur</string>
