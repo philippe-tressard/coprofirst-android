@@ -34,9 +34,13 @@ object TextesFil {
         return texte.uppercase(Locale.FRANCE)
     }
 
-    /** « Urgent » pour une urgence, la rubrique sinon (« Affaire mise à jour »). */
+    /** « Urgent » pour une urgence, « Bug » pour une carte effacée (#647), la rubrique sinon (« Affaire mise à jour »). */
     @Composable
-    fun rubrique(element: ElementDuFil): String = if (element.urgent) stringResource(R.string.fil_urgent) else element.nature.libelle
+    fun rubrique(element: ElementDuFil): String = when {
+        element.urgent -> stringResource(R.string.fil_urgent)
+        element.discret -> stringResource(R.string.fil_bug)
+        else -> element.nature.libelle
+    }
 
     /** Ce que lit le lecteur d'écran d'une échéance : « J-8, prévu le 17 novembre 2026 ». */
     @Composable
@@ -51,6 +55,8 @@ object TextesFil {
     @Composable
     fun carte(element: ElementDuFil): String {
         val morceaux = mutableListOf(rubrique(element), element.titre)
+        // « Bug » remplace la rubrique : ce que la carte raconte (« Dossier mis à jour ») ne se perd pas.
+        if (element.discret && !element.urgent) morceaux += element.nature.libelle
         element.natureEnPastille?.let { morceaux += it.libelle }
         morceaux += FormatsDuSite.heure(element.date)
         element.echeance?.let { morceaux += echeance(it) }

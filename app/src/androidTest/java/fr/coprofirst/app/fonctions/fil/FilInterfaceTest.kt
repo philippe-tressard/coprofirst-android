@@ -65,6 +65,14 @@ class FilInterfaceTest {
         ecran.onNodeWithTag("fil.point_conseil:2").assertIsDisplayed().assertHasClickAction()
     }
 
+    /** #647 : une affaire de catégorie Bug s'efface — classée « Bug » (la rubrique d'origine reste au lecteur d'écran). */
+    @Test
+    fun unBugS_EfaceAuFil() {
+        ecran.attendreTag("fil.ticket_mis_a_jour:44")
+        ecran.onNodeWithTag("fil.ticket_mis_a_jour:44").assertIsDisplayed().assertHasClickAction()
+        ecran.attendreDescription("Bug, Porte du hall qui grince, Dossier mis à jour")
+    }
+
     /** Un élément sans écran natif s'ouvre sur son résumé, avec « Voir sur le site ». */
     @Test
     fun leResumeSOuvreDUnToucher() {
@@ -111,6 +119,8 @@ class FilInterfaceTest {
                 {"type": "ticket_ouvert", "id": "41", "date": "$tot", "titre": "Fuite d'eau au plafond du parking",
                  "detail": "<p>Niveau -1, place 12.</p>", "badges": ["urgent"], "registre": "urgent", "lien": "/tickets/41",
                  "meta": {"ticket_id": 41, "affaire": {"natures": ["activite"], "perimetre_libelle": "Parking"}}},
+                {"type": "ticket_mis_a_jour", "id": "44", "date": "$tot", "titre": "Porte du hall qui grince", "lien": "/tickets/44",
+                 "meta": {"ticket_id": 44, "affaire": {"natures": ["activite"], "discret": true}}},
                 {"type": "point_conseil", "id": "2", "date": "$plusTot", "titre": "Point avec le syndic",
                  "detail": "<p>Ordre du jour : ascenseur, ravalement.</p>", "lien": "/points-conseil", "meta": {}},
                 {"type": "sondage_ouvert", "id": "3", "date": "$plusTot", "titre": "Quel jour pour la fête des voisins ?",

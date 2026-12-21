@@ -43,6 +43,12 @@ data class MetaDuFil(
      * plancher) : ce que dit la pastille « ⚡ Urgent » du site, et le liseré rouge (#611).
      */
     val urgente: Boolean = false,
+    /**
+     * L'affaire s'efface au fil (`meta.affaire.discret`, `nature_affaire.discret_au_fil` du site : vrai
+     * pour un bug, coprofirst#3848, arbitrage n° 96) : lu tel que servi, jamais redérivé de la catégorie.
+     * Absent d'une API plus ancienne : `false`, la carte garde son allure.
+     */
+    val discret: Boolean = false,
 ) {
     companion object {
         fun lire(meta: Map<String, JsonElement>?): MetaDuFil {
@@ -59,6 +65,7 @@ data class MetaDuFil(
                 lieu = LieuServi.lieu(affaire?.texte("perimetre_libelle")),
                 pieces = PiecesJointes(meta.textes("photos_urls") + meta.textes("fichiers_urls")),
                 urgente = affaire?.vrai("urgente") == true,
+                discret = affaire?.vrai("discret") == true,
             )
         }
     }

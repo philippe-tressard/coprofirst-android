@@ -15,6 +15,8 @@ Les textes du fil d'activité, écrits une fois — ceux de l'iOS (`FilView`, `C
     <string name="fil_lendemain">Lendemain</string>
     <string name="fil_entete">%1$s ·\u00A0%2$s</string>
     <string name="fil_urgent">Urgent</string>
+    <!-- Le classement d'une affaire de catégorie Bug, effacée au fil (#647, coprofirst#3848) : « Bug » aussi en anglais. -->
+    <string name="fil_bug">Bug</string>
     <string name="fil_voir_resume">Voir le résumé</string>
     <string name="fil_voir_sondage">Voir le sondage</string>
     <string name="fil_voir_affaire">Voir le dossier</string>
