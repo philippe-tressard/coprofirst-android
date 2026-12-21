@@ -12,7 +12,9 @@ Deux verdicts, jamais confondus :
    - une pièce de `contrat/` diffère de la release au plancher (`importer-contrat.sh
      --verifier`) : un fichier retouché à la main ;
    - une installation connue (`INSTALLATIONS` de `contrat/plancher.env`) SERT un contrat
-     sous celui du plancher : l'app ne l'ouvrirait plus. Le plancher se MESURE.
+     sous celui du plancher : l'app ne l'ouvrirait plus. Le plancher se MESURE ;
+   - une porte LOGICIELLE vit (`sertLeLogiciel`) et une installation sert un logiciel sous celui
+     du plancher : le build la jugerait morte à tort (#631). Sans porte, aucun effet.
 2. `--montee` — une release publiée au-dessus du plancher : une INFORMATION (sortie 3),
    jamais un rouge. Le rapport dit ce que monter le plancher demanderait : la version du
    contrat, les routes que l'app appelle et qui disparaîtraient, les fichiers générés
@@ -130,6 +132,28 @@ def ecarts_au_plancher(plancher: tuple, servis: dict[str, tuple | None]) -> tupl
     return rouges, inconnus
 
 
+def portes_logicielles(source: str) -> int:
+    """Les appels d'une porte LOGICIELLE (`installation.sertLeLogiciel(…)`) ; sa définition n'en est pas un."""
+    return len(re.findall(r"\.sertLeLogiciel\(", source))
+
+
+def ecarts_logiciel(plancher: tuple | None, servis: dict[str, tuple | None], portes: int) -> tuple[list[str], list[str]]:
+    """(rouges, inconnus) du #631 : `VERSION_LOGICIELLE_PLANCHER` (le logiciel de la release du plancher) PEUT
+    dépasser le logiciel qu'une installation sert — le plancher se mesure sur le CONTRAT, comme l'iOS. Sans
+    porte logicielle, aucun effet. Avec une, le build la jugerait « atteinte par le plancher », donc morte, alors
+    que l'installation ne sert pas encore ce logiciel : ROUGE tant que l'écart dure ; un logiciel servi
+    illisible, INCONNU. Une porte se juge sur le logiciel servi le plus ancien, jamais sur `PLANCHER`."""
+    if not portes:
+        return [], []
+    if plancher is None:
+        return [], ["PLANCHER illisible : la porte logicielle ne se juge pas"]
+    rouges = [f"{h} sert le logiciel {'.'.join(map(str, v))}, sous le logiciel du plancher {'.'.join(map(str, plancher))} : "
+              f"{portes} porte(s) logicielle(s) seraient jugées mortes à tort (#631)"
+              for h, v in servis.items() if v is not None and v < plancher]
+    inconnus = [f"{h} : logiciel servi illisible, une porte logicielle ne se juge pas" for h, v in servis.items() if v is None]
+    return rouges, inconnus
+
+
 # Un agent nommé, générique : la passerelle des installations refuse celui de Python (403).
 AGENT = "CoproFirst-Android-concordance"
 
@@ -144,12 +168,18 @@ def lire_servi(adresse: str) -> bytes | None:
         return None
 
 
-def contrat_servi(hote: str) -> tuple | None:
+def config_servie(hote: str) -> dict:
+    """`GET /config` d'une installation ; illisible : un dictionnaire vide."""
     lu = lire_servi(f"https://{hote}/api/config")
     try:
-        return version(json.loads(lu).get("version_contrat")) if lu is not None else None
-    except (ValueError, AttributeError):
-        return None
+        config = json.loads(lu) if lu is not None else {}
+    except ValueError:
+        return {}
+    return config if isinstance(config, dict) else {}
+
+
+def contrat_servi(hote: str) -> tuple | None:
+    return version(config_servie(hote).get("version_contrat"))
 
 
 def verdict_plancher(simuler: bool) -> tuple[int, list[str]]:
@@ -164,12 +194,19 @@ def verdict_plancher(simuler: bool) -> tuple[int, list[str]]:
                             capture_output=True, text=True)
     sortie = (pieces.stdout + pieces.stderr).strip()
     lignes.append(f"- Pièces de `contrat/` : {sortie or 'aucune sortie'}")
-    servis = {h: contrat_servi(h) for h in hotes}
+    configs = {h: config_servie(h) for h in hotes}
+    servis = {h: version(c.get("version_contrat")) for h, c in configs.items()}
+    logiciels = {h: version(c.get("version_logicielle")) for h, c in configs.items()}
     if simuler:
         servis[hotes[0]] = (0, 0, 0)
     rouges, inconnus = ecarts_au_plancher(plancher, servis)
     for h, v in servis.items():
-        lignes.append(f"- {h} : contrat servi {'.'.join(map(str, v)) if v else 'illisible'}")
+        lignes.append(f"- {h} : contrat servi {'.'.join(map(str, v)) if v else 'illisible'}, "
+                      f"logiciel servi {'.'.join(map(str, logiciels[h])) if logiciels[h] else 'illisible'}")
+    portes = portes_logicielles(source_de_l_app())
+    r, i = ecarts_logiciel(version(env.get("PLANCHER")), logiciels, portes)
+    rouges, inconnus = rouges + r, inconnus + i
+    lignes.append(f"- Portes logicielles : {portes} (plancher {env.get('PLANCHER')}, #631)")
     if pieces.returncode == ROUGE:
         rouges.append("une pièce de contrat/ diffère de la release au plancher")
     if pieces.returncode not in (0, ROUGE):
@@ -329,6 +366,13 @@ def autotest() -> int:
     assert version("v3.103.0") == (3, 103, 0) and version("x") is None
     assert cles_neuves({"tables": {"a": 1}}, {"tables": {"a": 1, "b": 2}}, "tables") == ["b"]
     assert cles_neuves({"tables": {"a": 1}}, {"tables": {"a": 1}}, "tables") == []
+    logiciel = (4, 5, 0)
+    assert ecarts_logiciel(logiciel, {"a": (4, 3, 3)}, 0) == ([], [])   # aucune porte : aucun effet
+    rouges, _ = ecarts_logiciel(logiciel, {"a": (4, 3, 3), "b": (4, 9, 1)}, 1)
+    assert len(rouges) == 1 and "a sert le logiciel 4.3.3" in rouges[0]
+    assert ecarts_logiciel(logiciel, {"a": (4, 5, 0)}, 2) == ([], [])
+    assert ecarts_logiciel(logiciel, {"a": None}, 1)[1] and ecarts_logiciel(None, {"a": (4, 5, 0)}, 1)[1]
+    assert portes_logicielles("fun sertLeLogiciel(v: V) = 1") == 0 and portes_logicielles("i.sertLeLogiciel(P)") == 1
     assert branches_sans_pr(["main", "x", "y"], {"y"}) == ["x"]
     assert branches_sans_pr(["main"], set()) == []
     jumeaux_ios.autotest()
