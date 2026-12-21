@@ -381,7 +381,7 @@ gardées, jamais construites ni soumises (#340).
 réimporter : `bash scripts/importer-contrat.sh` (`gh` authentifié). Chaque jour, le
 workflow « Concordance avec CoproFirst » (`scripts/concordance.py`) vérifie l'écart au
 plancher — pièces identiques, contrat servi par chaque installation connue
-(`INSTALLATIONS`) — et dit si une release plus récente permettrait de le monter. Chaque
+(`INSTALLATIONS`), et logiciel servi dès qu'une porte logicielle vit (#631) — et dit si une release plus récente permettrait de le monter. Chaque
 verdict a son ticket (`scripts/signaler_ci.py`) : un écart au plancher ouvre ou complète le
 sien, que le retour au vert ferme ; une montée possible est une information, jamais un rouge,
 tenue dans **un** ticket `a-monter` (comme l'iOS), qui se ferme à la main quand le plancher

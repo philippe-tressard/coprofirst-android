@@ -37,7 +37,9 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * télécommandes (3.14.0, coprofirst#3702), depuis v3.158.1 (#603).
          * Une nouveauté que le contrat ne date pas
          * (un fichier du site) a sa porte LOGICIELLE (`Installation.sertLeLogiciel`, #485), qui se lit
-         * comme celles-ci : trois nombres. Le manuel anglais (3.147.0) est au plancher v3.149.3 (#471) :
+         * comme celles-ci : trois nombres ; elle ne meurt PAS quand `PLANCHER` l'atteint (il se mesure sur le
+         * contrat, et peut dépasser le logiciel d'une installation, #631) mais quand le logiciel servi le plus
+         * ancien l'atteint : `concordance.py --plancher` le mesure. Le manuel anglais (3.147.0) est au plancher v3.149.3 (#471) :
          * aucune porte logicielle ne reste.
          */
         val PLANCHER: VersionContrat = requireNotNull(lire(VERSION_CONTRAT_PLANCHER))

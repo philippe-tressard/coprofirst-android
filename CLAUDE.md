@@ -47,7 +47,7 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-andro
   **Au-dessus du plancher** (#282, comme l'iOS) : `AU_DESSUS`, `GREFFES` et `CHAMPS` de
   `contrat/plancher.env` greffent au client des chemins nommés et des champs facultatifs (#412) d'une release plus récente
   (recopiée dans contrat/au-dessus/, qui n'existe que tant que `AU_DESSUS` est posé), appelés derrière une porte (`VersionContrat`, `Installation.sert`) — une nouveauté que le contrat ne date pas (un fichier du site,
-  le manuel anglais #485 l'a eue jusqu'au plancher v3.149.3, #471), derrière la version logicielle servie (`Installation.sertLeLogiciel`), morte quand `PLANCHER` l'atteint ;
+  le manuel anglais #485 l'a eue jusqu'au plancher v3.149.3, #471), derrière la version logicielle servie (`Installation.sertLeLogiciel`), morte quand le logiciel servi le plus ancien l'atteint, jamais quand `PLANCHER` l'atteint (le plancher se mesure sur le contrat : `--plancher` refuse une porte logicielle tant qu'une installation sert un logiciel sous lui, #631) ;
   une greffe ou une porte que le plancher atteint est refusée (build, `InstallationTest`).
 - **État** : il se lit dans `README.md` (« Ce que fait l'app ») et les issues
   ouvertes.
