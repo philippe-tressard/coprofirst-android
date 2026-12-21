@@ -347,6 +347,8 @@ fois par clone :
 git config core.hooksPath .githooks
 ```
 
+Le hook refuse aussi un commit en retard sur `origin/main`, par le contrôle partagé de claude-config (#649).
+
 ```bash
 bash scripts/pipeline.sh   # sous le verrou commun du poste
 ```
