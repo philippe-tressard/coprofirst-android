@@ -56,6 +56,9 @@ DOUBLURES_PATH = {
     "security": "#!/bin/bash\necho motdepasse\n",
     "jarsigner": "#!/bin/bash\nexit 0\n",
     "keytool": "#!/bin/bash\necho '   SHA256: AA:BB'\n",
+    # Le script lit le mode de la clé par `stat -f` (macOS) puis `stat -c` (Linux) : sur Linux, `stat -f` réussit
+    # et dit autre chose (le système de fichiers). Le mode n'est pas la notion de ce test : la doublure dit 600.
+    "stat": "#!/bin/bash\necho 600\n",
 }
 
 
