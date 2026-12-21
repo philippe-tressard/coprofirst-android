@@ -115,4 +115,26 @@ La traduction anglaise de values/textes_mon_lot.xml (#470) : mêmes noms, même 
     <string name="monlot_telephone">Phone</string>
     <string name="monlot_courriel">Email</string>
     <string name="monlot_personne_aide">Read only by the co-owners\' council and the unit\'s co-owners. The record is erased as soon as the access fob is taken back or changes hands.</string>
+
+    <!-- New arrival, #636: the council records the tenant who moves in -->
+    <string name="monlot_nouvel_arrivant">Newcomer</string>
+    <string name="monlot_arrivant_lots">Tenant\'s units</string>
+    <string name="monlot_arrivant_chercher_lot">Search for a unit</string>
+    <string name="monlot_arrivant_lots_chargement">Loading units…</string>
+    <string name="monlot_arrivant_lots_indisponibles">The residence\'s units could not be read. Close the sheet and try again.</string>
+    <plurals name="monlot_arrivant_lots_suite">
+        <item quantity="one">%1$d more unit: refine the search.</item>
+        <item quantity="other">%1$d more units: refine the search.</item>
+    </plurals>
+    <string name="monlot_prenom">First name</string>
+    <string name="monlot_notes">Notes</string>
+    <string name="monlot_arrivant_entree">Move-in date</string>
+    <string name="monlot_sortie_reelle">Actual move-out date</string>
+    <string name="monlot_corriger_bail">Correct the lease</string>
+    <string name="monlot_terminer_bail">End the lease</string>
+    <string name="monlot_arrivant_enregistre">Tenant recorded.</string>
+    <string name="monlot_bail_corrige">Lease corrected.</string>
+    <string name="monlot_bail_termine">Lease ended.</string>
+    <string name="monlot_sans_bailleur">No registered landlord</string>
+    <string name="monlot_gestes_location_conseil">Landlord co-owners\' leases and the inventory are managed on the residence website.</string>
 </resources>

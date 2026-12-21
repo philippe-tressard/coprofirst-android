@@ -127,6 +127,18 @@ object FixturesMonLot {
         ]
     """
 
+    /**
+     * Un élément de GET /bailleur/baux-du-conseil → `BailArrivantOut` : un bail SANS bailleur (`bailleur_id` nul, #636),
+     * le locataire saisi sur le lot d'un copropriétaire sans compte. Inventé, comme le reste.
+     */
+    const val BAIL_SANS_BAILLEUR = """
+        {"id": 6, "lot_id": 417, "bailleur_id": null, "locataire_id": null, "locataire_nom": "Exemple",
+         "locataire_prenom": "Camille", "locataire_email": "arrivant@exemple.test", "locataire_telephone": null,
+         "locataire_nom_affiche": "Camille EXEMPLE", "date_entree": "2026-12-01", "date_sortie_prevue": null,
+         "date_sortie_reelle": null, "statut": "actif", "notes": null, "cree_le": "2026-12-01T10:00:00Z",
+         "mis_a_jour_le": "2026-12-01T10:00:00Z", "objets": []}
+    """
+
     /** GET /bailleur/mon-bail (compte locataire) → `BailLocataireOut`. */
     const val MON_BAIL = """
         {"id": 3, "lot_id": 15, "statut": "actif", "lot_batiment_nom": "Bât. A", "lot_numero": "15",

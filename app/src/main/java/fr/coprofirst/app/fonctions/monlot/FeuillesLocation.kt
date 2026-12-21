@@ -1,0 +1,151 @@
+// SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+// SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+package fr.coprofirst.app.fonctions.monlot
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import fr.coprofirst.app.LocalCouleurs
+import fr.coprofirst.app.R
+import fr.coprofirst.app.commun.Libelle
+import fr.coprofirst.app.commun.ChampDate
+import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.texte.Recherche
+import fr.coprofirst.app.session.ErreurService
+import java.time.LocalDate
+
+/** Le jour qu'il est à Paris : l'entrée et la sortie d'un bail se datent comme le site. */
+private fun aujourdhui(): LocalDate = LocalDate.now(FormatsDuSite.PARIS)
+
+/** Combien de lots la liste montre d'un coup : au-delà, la recherche les ramène. */
+private const val LOTS_MONTRES = 40
+
+/**
+ * « Nouvel arrivant » (#636) : le conseil enregistre le locataire qui emménage sur un ou plusieurs lots
+ * (l'appartement, sa cave, son parking — un bail par lot) ; le serveur termine le bail en cours de chaque lot.
+ */
+@Composable
+fun FeuilleArrivant(service: ServiceMonLot, fermer: () -> Unit, fait: () -> Unit) {
+    var saisie by remember { mutableStateOf(SaisieArrivant(dateEntree = aujourdhui())) }
+    var lots by remember { mutableStateOf<List<LotDuCompte>?>(null) }
+    var lotsEnErreur by remember { mutableStateOf<ErreurService?>(null) }
+    var recherche by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(service) {
+        try {
+            lots = service.tousLesLots()
+        } catch (erreur: ErreurService) {
+            lotsEnErreur = erreur
+        }
+    }
+    Feuille(R.string.monlot_nouvel_arrivant, fermer, actif = saisie.complete, envoyer = {
+        service.enregistrerArrivant(saisie)
+        fait()
+    }) {
+        Libelle(stringResource(R.string.monlot_arrivant_lots))
+        OutlinedTextField(
+            value = recherche,
+            onValueChange = { recherche = it },
+            label = { Text(stringResource(R.string.monlot_arrivant_chercher_lot)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag(ReperesMonLot.ARRIVANT_RECHERCHE),
+        )
+        val visibles = lots.orEmpty().filter { Recherche.contientTousLesMots(listOf(it.pastille), recherche) || it.id in saisie.lotIds }
+        Column(Modifier.testTag(ReperesMonLot.ARRIVANT_LOTS)) {
+            visibles.take(LOTS_MONTRES).forEach { lot ->
+                CaseLot(lot.pastille, lot.id in saisie.lotIds) { saisie = saisie.avecLot(lot.id, it) }
+            }
+        }
+        when {
+            lotsEnErreur != null -> Text(stringResource(R.string.monlot_arrivant_lots_indisponibles), color = LocalCouleurs.current.danger)
+            lots == null -> Text(stringResource(R.string.monlot_arrivant_lots_chargement), color = LocalCouleurs.current.textMuted)
+            visibles.size > LOTS_MONTRES -> Text(
+                pluralStringResource(R.plurals.monlot_arrivant_lots_suite, visibles.size - LOTS_MONTRES, visibles.size - LOTS_MONTRES),
+                style = MaterialTheme.typography.bodySmall,
+                color = LocalCouleurs.current.textMuted,
+            )
+        }
+        ChampsLocataire(saisie.locataire) { saisie = saisie.copy(locataire = it) }
+        ChampDate(stringResource(R.string.monlot_arrivant_entree), saisie.dateEntree, ReperesMonLot.ARRIVANT_ENTREE) { saisie = saisie.copy(dateEntree = it) }
+        ChampDate(stringResource(R.string.monlot_sortie_prevue), saisie.dateSortiePrevue, ReperesMonLot.ARRIVANT_SORTIE, minimum = saisie.dateEntree) {
+            saisie = saisie.copy(dateSortiePrevue = it)
+        }
+        ChampNotes(saisie.notes) { saisie = saisie.copy(notes = it) }
+    }
+}
+
+/** « Corriger » le locataire d'un bail (`PATCH /bailleur/arrivants/{id}`) : son identité, sa sortie prévue, ses notes. */
+@Composable
+fun FeuilleCorrigerBail(bail: Bail, service: ServiceMonLot, fermer: () -> Unit, fait: () -> Unit) {
+    var correction by remember { mutableStateOf(CorrectionBail.de(bail)) }
+    Feuille(R.string.monlot_corriger_bail, fermer, actif = correction.locataire.nom.isNotBlank(), envoyer = {
+        service.corrigerBail(bail.id, correction)
+        fait()
+    }) {
+        ChampsLocataire(correction.locataire) { correction = correction.copy(locataire = it) }
+        ChampDate(
+            stringResource(R.string.monlot_sortie_prevue), correction.dateSortiePrevue, ReperesMonLot.ARRIVANT_SORTIE,
+            minimum = runCatching { LocalDate.parse(bail.dateEntree) }.getOrNull(),
+        ) { correction = correction.copy(dateSortiePrevue = it) }
+        ChampNotes(correction.notes) { correction = correction.copy(notes = it) }
+    }
+}
+
+/** « Terminer le bail » : la date de sortie réelle, aujourd'hui d'abord. */
+@Composable
+fun FeuilleTerminerBail(bail: Bail, service: ServiceMonLot, fermer: () -> Unit, fait: () -> Unit) {
+    var sortie by remember { mutableStateOf<LocalDate?>(aujourdhui()) }
+    Feuille(R.string.monlot_terminer_bail, fermer, actif = sortie != null, envoyer = {
+        service.terminerBail(bail.id, sortie)
+        fait()
+    }) {
+        Text(bail.nomLocataire, style = MaterialTheme.typography.titleMedium, color = LocalCouleurs.current.text)
+        ChampDate(
+            stringResource(R.string.monlot_sortie_reelle), sortie, ReperesMonLot.ARRIVANT_SORTIE,
+            minimum = runCatching { LocalDate.parse(bail.dateEntree) }.getOrNull(),
+        ) { sortie = it }
+    }
+}
+
+@Composable
+private fun CaseLot(libelle: String, retenu: Boolean, choisir: (Boolean) -> Unit) =
+    LigneDeChoix(libelle, Modifier.toggleable(retenu, role = Role.Checkbox, onValueChange = choisir)) { Checkbox(checked = retenu, onCheckedChange = null) }
+
+/** Le locataire, sur quatre lignes : prénom, nom (requis), courriel, téléphone. */
+@Composable
+private fun ChampsLocataire(locataire: IdentiteLocataire, change: (IdentiteLocataire) -> Unit) {
+    ChampPersonne(locataire.prenom, { change(locataire.copy(prenom = it)) }, R.string.monlot_prenom, ReperesMonLot.ARRIVANT_PRENOM, KeyboardCapitalization.Words)
+    ChampPersonne(locataire.nom, { change(locataire.copy(nom = it)) }, R.string.monlot_nom, ReperesMonLot.ARRIVANT_NOM, KeyboardCapitalization.Words)
+    ChampPersonne(locataire.courriel, { change(locataire.copy(courriel = it)) }, R.string.monlot_courriel, clavier = KeyboardType.Email)
+    ChampPersonne(locataire.telephone, { change(locataire.copy(telephone = it)) }, R.string.monlot_telephone, clavier = KeyboardType.Phone)
+}
+
+@Composable
+private fun ChampNotes(valeur: String, changer: (String) -> Unit) {
+    OutlinedTextField(
+        value = valeur,
+        onValueChange = changer,
+        label = { Text(stringResource(R.string.monlot_notes)) },
+        minLines = 2,
+        maxLines = 6,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}

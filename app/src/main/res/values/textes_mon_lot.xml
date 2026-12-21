@@ -127,4 +127,27 @@ OngletGestionLocative, InventaireBail), repris de l'iOS (TextesAcces).
     <string name="monlot_telephone">Téléphone</string>
     <string name="monlot_courriel">Courriel</string>
     <string name="monlot_personne_aide">Lu par le conseil syndical et les copropriétaires du lot seulement. La fiche s\'efface dès que le badge est repris ou change de mains.</string>
+
+    <!-- Nouvel arrivant, #636 : le conseil enregistre le locataire qui emménage -->
+    <string name="monlot_nouvel_arrivant">Nouvel arrivant</string>
+    <string name="monlot_arrivant_lots">Lots de l\'arrivant</string>
+    <string name="monlot_arrivant_chercher_lot">Chercher un lot</string>
+    <string name="monlot_arrivant_lots_chargement">Chargement des lots…</string>
+    <string name="monlot_arrivant_lots_indisponibles">Les lots de la résidence n\'ont pas pu être lus. Fermez la feuille et réessayez.</string>
+    <plurals name="monlot_arrivant_lots_suite">
+        <item quantity="one">%1$d autre lot : affinez la recherche.</item>
+        <item quantity="many">%1$d autres lots : affinez la recherche.</item>
+        <item quantity="other">%1$d autres lots : affinez la recherche.</item>
+    </plurals>
+    <string name="monlot_prenom">Prénom</string>
+    <string name="monlot_notes">Notes</string>
+    <string name="monlot_arrivant_entree">Date d\'entrée</string>
+    <string name="monlot_sortie_reelle">Date de sortie réelle</string>
+    <string name="monlot_corriger_bail">Corriger le bail</string>
+    <string name="monlot_terminer_bail">Terminer le bail</string>
+    <string name="monlot_arrivant_enregistre">Arrivant enregistré.</string>
+    <string name="monlot_bail_corrige">Bail corrigé.</string>
+    <string name="monlot_bail_termine">Bail terminé.</string>
+    <string name="monlot_sans_bailleur">Sans bailleur inscrit</string>
+    <string name="monlot_gestes_location_conseil">Les baux des copropriétaires bailleurs et l\'inventaire se gèrent sur le site de la résidence.</string>
 </resources>

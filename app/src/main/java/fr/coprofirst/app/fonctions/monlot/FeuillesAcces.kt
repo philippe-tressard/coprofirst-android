@@ -177,7 +177,7 @@ fun FeuilleConfier(acces: AccesDetenu, service: ServiceMonLot, fermer: () -> Uni
 
 /** Un champ de la personne extérieure, sur une ligne. */
 @Composable
-private fun ChampPersonne(
+internal fun ChampPersonne(
     valeur: String,
     changer: (String) -> Unit,
     libelle: Int,
@@ -211,7 +211,7 @@ private fun ChampPersonne(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Feuille(
+internal fun Feuille(
     titre: Int,
     fermer: () -> Unit,
     actif: Boolean = true,
@@ -243,12 +243,14 @@ private fun ChoixType(type: TypeAcces, choisir: (TypeAcces) -> Unit) {
 }
 
 @Composable
-private fun Choix(libelle: String, retenu: Boolean, choisir: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = Mise.cible).selectable(retenu, role = Role.RadioButton, onClick = choisir),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RadioButton(selected = retenu, onClick = null)
+private fun Choix(libelle: String, retenu: Boolean, choisir: () -> Unit) =
+    LigneDeChoix(libelle, Modifier.selectable(retenu, role = Role.RadioButton, onClick = choisir)) { RadioButton(selected = retenu, onClick = null) }
+
+/** Une ligne de choix, de la hauteur d'une cible : la case ou la pastille, puis son libellé ; `modifier` la rend sélectionnable. */
+@Composable
+internal fun LigneDeChoix(libelle: String, modifier: Modifier, controle: @Composable () -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = Mise.cible).then(modifier), verticalAlignment = Alignment.CenterVertically) {
+        controle()
         Text(libelle, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp))
     }
 }
