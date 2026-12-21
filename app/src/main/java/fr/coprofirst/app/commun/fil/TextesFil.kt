@@ -55,8 +55,9 @@ object TextesFil {
     @Composable
     fun carte(element: ElementDuFil): String {
         val morceaux = mutableListOf(rubrique(element), element.titre)
-        // « Bug » remplace la rubrique : ce que la carte raconte (« Dossier mis à jour ») ne se perd pas.
-        if (element.discret && !element.urgent) morceaux += element.nature.libelle
+        // « Bug » remplace la rubrique : ce que la carte raconte (« Dossier mis à jour ») ne se perd pas,
+        // et un bug urgent, rubrique « Urgent », se dit quand même bug.
+        if (element.discret) morceaux += if (element.urgent) stringResource(R.string.fil_bug) else element.nature.libelle
         element.natureEnPastille?.let { morceaux += it.libelle }
         morceaux += FormatsDuSite.heure(element.date)
         element.echeance?.let { morceaux += echeance(it) }
