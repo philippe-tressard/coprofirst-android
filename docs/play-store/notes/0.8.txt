@@ -1,4 +1,5 @@
 Nouveautés :
+• Être averti sur le téléphone des actualités urgentes de la résidence (« Activer » dans la cloche).
 • L'application en anglais : Profil › Langue, ou la langue du téléphone.
 • Signaler ou masquer un contenu ou une personne.
 • Dossiers : modifier ou supprimer son message, ajouter un dossier daté à l'agenda.
