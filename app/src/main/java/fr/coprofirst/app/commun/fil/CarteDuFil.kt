@@ -40,6 +40,7 @@ import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.charte.Pictogrammes
 import fr.coprofirst.app.charte.TracesDuSite
 import fr.coprofirst.app.commun.Carte
+import fr.coprofirst.app.commun.PastilleSuites
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.desaturee
 import fr.coprofirst.app.commun.formats.FormatsDuSite
@@ -57,7 +58,7 @@ fun repereCarte(element: ElementDuFil) = "fil.${element.id}"
 /**
  * Un élément du fil, comme l'iOS (`CarteDuFil`) : sa gouttière (`VignetteDeNature`), la
  * rubrique, l'heure et la nature ; l'échéance d'une affaire datée sous ce classement
- * (`VignetteEcheance`) ; le titre, une ou deux lignes de texte ; qui la lit et son lieu. Ses
+ * (`VignetteEcheance`), puis le nombre de ses suites (`PastilleSuites`) ; le titre, une ou deux lignes de texte ; qui la lit et son lieu. Ses
  * pièces jointes, une vignette à droite (`VignettePieces`) — lue par la session, absente sans
  * elle (le squelette). Une urgence porte le liseré rouge à gauche (`ElementDuFil.lisere`). `ouvrir` : le toucher et le
  * chevron ; `null`, la carte ne s'ouvre pas (`DestinationDuFil`).
@@ -122,7 +123,13 @@ private fun TexteDeCarte(element: ElementDuFil, maintenant: Instant, modifier: M
     val couleurs = LocalCouleurs.current
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         EnTeteCarte(element)
-        element.echeance?.let { VignetteEcheance(it, element.nature.couleur(couleurs), maintenant) }
+        // L'échéance, puis le nombre de suites (coprofirst#3853) : la gouttière du site, couchée en ligne.
+        if (element.echeance != null || element.meta.suites > 0) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                element.echeance?.let { VignetteEcheance(it, element.nature.couleur(couleurs), maintenant) }
+                PastilleSuites(element.meta.suites, element.nature.couleur(couleurs))
+            }
+        }
         Text(element.titre, style = MaterialTheme.typography.titleMedium, color = couleurs.text)
         val detail = element.detail?.let(TexteDuSite::apercu).orEmpty()
         if (detail.isNotEmpty()) {

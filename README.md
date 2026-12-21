@@ -99,7 +99,8 @@ rédige reste dans sa langue.
   accès » ; puis ce qui se passe dans la résidence, jour par
   jour (« Aujourd'hui », « Hier », puis la date), le plus récent en tête. Chaque carte
   dit sa rubrique dans sa teinte, l'heure, la nature d'un dossier, le délai et les dates
-  d'un dossier daté, le titre et le début du texte, qui la lit et son lieu, ses pièces
+  d'un dossier daté, puis le nombre de ses suites (« 3 suites », rien sans suite — compté
+  par la résidence pour ce compte), le titre et le début du texte, qui la lit et son lieu, ses pièces
   jointes ; une urgence se dit « Urgent », en rouge. Ce qui est urgent, la résidence le
   sert : un dossier neuf de priorité haute, jusqu'à sa première suite, ou une actualité
   urgente qui n'est pas close. Le liseré rouge, lui, dit que le dossier ou l'actualité presse,
@@ -175,8 +176,9 @@ rédige reste dans sa langue.
   au compte ; au conseil syndical, « Nouvelle délégation » (personne aidée, proche aidant,
   motif, date de fin facultative). Une délégation est en lecture seule : l'aidant consulte,
   sans agir au nom de la personne aidée.
-- **Mes dossiers** : Liste, Kanban (au conseil et aux copropriétaires) et Archives. La
-  liste cherche au serveur (et propose les archives trouvées), se filtre par suivi, par
+- **Mes dossiers** : Liste, Kanban (au conseil et aux copropriétaires) et Archives. Sur la
+  ligne de sa date, une carte dit le nombre de suites du dossier, tel que la résidence le compte
+  pour ce compte (rien sans suite). La liste cherche au serveur (et propose les archives trouvées), se filtre par suivi, par
   nature et par « ce qui me concerne » ; un appui long copie le numéro, partage le lien
   ou archive, si le serveur le permet. Au Kanban, « Déplacer
   vers… » change l'état — clore prévient quand des dossiers liés pourraient être

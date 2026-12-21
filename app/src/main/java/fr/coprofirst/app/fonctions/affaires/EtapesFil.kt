@@ -59,7 +59,7 @@ fun rememberTextesFil(): TextesFil {
             difficultes = r.getString(R.string.affaires_fil_difficultes),
             amelioration = r.getString(R.string.affaires_fil_amelioration),
             laResidence = r.getString(R.string.affaires_fil_la_residence),
-            suites = { r.getQuantityString(R.plurals.affaires_fil_suites, it, it) },
+            suites = { r.getQuantityString(R.plurals.affaires_fil_suites, it, FormatsDuSite.nombre(it)) },
             points = { r.getQuantityString(R.plurals.affaires_fil_points, it, it) },
             dernierPoint = { r.getString(R.string.affaires_fil_dernier_point, it) },
             point = { r.getString(R.string.affaires_fil_point, it) },

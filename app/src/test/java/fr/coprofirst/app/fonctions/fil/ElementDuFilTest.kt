@@ -159,6 +159,23 @@ class ElementDuFilTest {
     }
 
     /**
+     * coprofirst#3853 : le nombre de suites d'un dossier se lit sur sa carte repliée — servi pour ce
+     * lecteur (`meta.affaire.nombre_suites`), jamais compté. Une installation qui ne le sert pas encore,
+     * ou une valeur d'un autre type : 0, et la carte n'en dit rien.
+     */
+    @Test
+    fun leNombreDeSuitesEstServiJamaisCompte() {
+        fun suites(affaire: String) = un(item("ticket_mis_a_jour", meta = """{"ticket_id": 7, "affaire": $affaire}""")).meta.suites
+        assertEquals(0, suites("""{"natures": ["activite"]}"""))
+        assertEquals(0, suites("""{"nombre_suites": 0}"""))
+        assertEquals(1, suites("""{"nombre_suites": 1}"""))
+        assertEquals(12, suites("""{"nombre_suites": 12}"""))
+        assertEquals("un nombre JSON flottant reste un nombre", 3, suites("""{"nombre_suites": 3.0}"""))
+        assertEquals("une chaîne n'est pas un nombre", 0, suites("""{"nombre_suites": "3"}"""))
+        assertEquals("hors de la ligne d'une affaire, rien", 0, un(item("ticket_ouvert", meta = """{"nombre_suites": 3}""")).meta.suites)
+    }
+
+    /**
      * #500 (coprofirst#3389, v3.150.0) : le délai arrive dans la langue de la requête (« D-8 »,
      * « Today », « In progress », « Past ») ; l'app l'affiche tel quel, et sa teinte suit l'état
      * servi (`etat`), jamais le mot.

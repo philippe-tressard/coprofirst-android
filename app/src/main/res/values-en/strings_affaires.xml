@@ -88,8 +88,8 @@ La traduction anglaise de values/strings_affaires.xml (#470) : mêmes noms, mêm
     <string name="affaires_fil_depliee">Expanded</string>
     <string name="affaires_fil_ouvrir">Open briefly</string>
     <plurals name="affaires_fil_suites">
-        <item quantity="one">%1$d follow-up</item>
-        <item quantity="other">%1$d follow-ups</item>
+        <item quantity="one">%1$s follow-up</item>
+        <item quantity="other">%1$s follow-ups</item>
     </plurals>
     <plurals name="affaires_fil_points">
         <item quantity="one">%1$d co-owners\' council / managing agent meeting</item>

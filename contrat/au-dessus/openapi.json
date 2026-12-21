@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "3.19.0"
+  "version": "3.23.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -457,6 +457,314 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/passkeys": {
+   "get": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Lister Passkeys",
+    "description": "Les passkeys du compte, pour les voir et les retirer.",
+    "operationId": "get_auth_passkeys",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/PasskeyLue"
+         },
+         "title": "Response Get Auth Passkeys"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Enregistrer Une Passkey",
+    "description": "Garde la passkey que l'appareil vient de créer pour le défi tiré, et prévient\nla personne par courriel — si ce n'est pas elle, elle le saura.",
+    "operationId": "post_auth_passkeys",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PasskeyAEnregistrer"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PasskeyLue"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/passkeys/defi": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Demander Un Defi D Enregistrement",
+    "description": "Le défi d'un enregistrement, contre le mot de passe du compte : une session\nlaissée ouverte ne suffit pas à poser un moyen d'entrer durable.",
+    "operationId": "post_auth_passkeys_defi",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DemandeDeDefi"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Post Auth Passkeys Defi"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/passkeys/{passkey_id}": {
+   "delete": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Retirer Une Passkey",
+    "description": "Retire une passkey de la personne ; ses autres sessions ferment, celle-ci reste.",
+    "operationId": "delete_auth_passkeys_passkey_id",
+    "parameters": [
+     {
+      "name": "passkey_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Passkey Id"
+      }
+     },
+     {
+      "name": "refresh_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Refresh Token"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/passkeys/connexion/defi": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Demander Un Defi De Connexion",
+    "description": "Le défi d'une connexion — public, sans adresse : il ne dit rien de personne.",
+    "operationId": "post_auth_passkeys_connexion_defi",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Post Auth Passkeys Connexion Defi"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/passkeys/connexion": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Entrer Par Passkey",
+    "description": "Ouvre une session sur la preuve d'une passkey — la même que `POST /auth/login`.",
+    "operationId": "post_auth_passkeys_connexion",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PasskeyPresentee"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserRead"
+        }
+       }
+      }
      },
      "422": {
       "description": "Validation Error",
@@ -9445,6 +9753,408 @@
     "description": "Les tickets dont la catégorie pourrait être plus juste — PROPOSITION SEULE.\n\n## 🔴 Pourquoi ce relevé (#821, 07/09/2026)\n\nDemandé : *« peux-tu regarder les tickets créés et leur affecter la catégorie\nla plus adéquate ? Me faire une synthèse et me valider avant application. »*\n\nQuatre catégories sont nées le même jour (Propreté, Espaces verts, Sinistre,\nÉtude & travaux) et une a disparu. Les tickets déjà ouverts portent donc des\ncatégories choisies dans une liste qui n'existe plus telle quelle — beaucoup\nsont en « Panne » faute de mieux.\n\n⚠️ **Rien n'est écrit.** Une reclassification automatique est un pari sur du\ntexte libre : ces règles lisent un titre et une description écrits par des\nhumains, elles se trompent, et une catégorie fausse posée en silence est pire\nqu'une catégorie approximative assumée. Le relevé propose, quelqu'un tranche.\n\nC'est le même choix que pour les baux sans locataire ci-dessus — *garder et\nobserver* avant d'automatiser.\n\n## Ce que `confiance` distingue\n\n- **haute** — un indice qui ne désigne qu'une chose (« dégât des eaux »,\n  « interphone », « élagage »).\n- **moyenne** — un indice qui peut appartenir ailleurs : « eau » se lit dans\n  « fuite d'eau chaude », qui est une panne de chauffe-eau ; « badge » peut\n  être une commande d'accès, qui a son propre circuit.\n\nLe tri met les hautes d'abord : ce sont celles qu'on valide d'un coup d'œil.",
     "operationId": "get_admin_audit_reclassement_tickets",
     "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/fiches/recherche": {
+   "get": {
+    "tags": [
+     "admin",
+     "fiches-conseil"
+    ],
+    "summary": "Chercher une personne ou un lot par filtres combinés (CS/Admin)",
+    "operationId": "get_admin_fiches_recherche",
+    "parameters": [
+     {
+      "name": "objet",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "personnes",
+        "lots"
+       ],
+       "type": "string",
+       "default": "personnes",
+       "title": "Objet"
+      }
+     },
+     {
+      "name": "batiment",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Batiment"
+      }
+     },
+     {
+      "name": "etage",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Etage"
+      }
+     },
+     {
+      "name": "nature",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Nature"
+      }
+     },
+     {
+      "name": "lien",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/TypeLien"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Lien"
+      }
+     },
+     {
+      "name": "bail",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Bail"
+      }
+     },
+     {
+      "name": "badge",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Badge"
+      }
+     },
+     {
+      "name": "a_verifier",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "A Verifier"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultatRecherche"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/fiches/personnes/{compte_id}": {
+   "get": {
+    "tags": [
+     "admin",
+     "fiches-conseil"
+    ],
+    "summary": "La fiche d'une personne (CS/Admin)",
+    "operationId": "get_admin_fiches_personnes_compte_id",
+    "parameters": [
+     {
+      "name": "compte_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Compte Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FichePersonne"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/fiches/personnes/{compte_id}/pdf": {
+   "get": {
+    "tags": [
+     "admin",
+     "fiches-conseil"
+    ],
+    "summary": "La fiche d'une personne en PDF (CS/Admin)",
+    "operationId": "get_admin_fiches_personnes_compte_id_pdf",
+    "parameters": [
+     {
+      "name": "compte_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Compte Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/fiches/lots/{lot_id}": {
+   "get": {
+    "tags": [
+     "admin",
+     "fiches-conseil"
+    ],
+    "summary": "La fiche d'un lot (CS/Admin)",
+    "operationId": "get_admin_fiches_lots_lot_id",
+    "parameters": [
+     {
+      "name": "lot_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Lot Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FicheLot"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/fiches/lots/{lot_id}/pdf": {
+   "get": {
+    "tags": [
+     "admin",
+     "fiches-conseil"
+    ],
+    "summary": "La fiche d'un lot en PDF (CS/Admin)",
+    "operationId": "get_admin_fiches_lots_lot_id_pdf",
+    "parameters": [
+     {
+      "name": "lot_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Lot Id"
+      }
+     },
      {
       "name": "access_token",
       "in": "cookie",
@@ -27537,6 +28247,194 @@
     "title": "AccesAdminOut",
     "description": "Un badge tel que le conseil syndical a besoin de le VOIR.\n\n🔴 Les deux listes rendaient l'objet BRUT (`select(Vigik)`), donc `user_id`\net `lot_id` — deux nombres. Un écran bâti dessus aurait affiché « badge 4521\n→ utilisateur 37 », c'est-à-dire rien : la question qu'on pose à cette liste\nest *« qui a ce badge ? »*, et elle n'y répondait pas.\n\nC'est pourquoi enrichir la lecture faisait partie du lot qui l'expose : une\nroute sans appelant n'est jamais mise à l'épreuve de la question à laquelle\nelle est censée répondre (#805).\n\n## Ce qu'elle AJOUTE, et rien d'autre (15/09/2026)\n\nElle **dérive** de la vue du porteur (`routers/acces/vues`) depuis que\ncelui-ci a besoin de voir ce que son badge ouvre : les champs communs sont\ndéclarés une fois, et seuls les trois qui répondent à « qui détient quoi ? »\nsont ici. Deux modèles jumeaux auraient divergé au premier ajout — c'est\nexactement ce qui était arrivé au `lot_id`."
    },
+   "AccesFiche": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "statut": {
+      "$ref": "#/components/schemas/StatutAcces"
+     },
+     "chez_locataire": {
+      "type": "boolean",
+      "title": "Chez Locataire"
+     },
+     "bail_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bail Id"
+     },
+     "lot_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lot Id"
+     },
+     "perimetre_cible": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Perimetre Cible",
+      "default": []
+     },
+     "lot_libelle": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lot Libelle"
+     },
+     "cree_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Cree Le"
+     },
+     "personne_exterieure": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PersonneExterieureOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "peut_confier": {
+      "type": "boolean",
+      "title": "Peut Confier",
+      "default": false
+     },
+     "porteur_nom": {
+      "type": "string",
+      "title": "Porteur Nom"
+     },
+     "porteur_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Porteur Id"
+     },
+     "porteur_rang": {
+      "type": "integer",
+      "title": "Porteur Rang"
+     },
+     "porteur_sans_compte": {
+      "type": "boolean",
+      "title": "Porteur Sans Compte",
+      "default": false
+     },
+     "prestataire_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prestataire Id"
+     },
+     "modifie_le": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Modifie Le"
+     },
+     "modifie_par_nom": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Modifie Par Nom"
+     },
+     "exception_cs": {
+      "type": "boolean",
+      "title": "Exception Cs",
+      "default": false
+     },
+     "commentaire": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Commentaire"
+     },
+     "type_acces": {
+      "type": "string",
+      "title": "Type Acces"
+     },
+     "type_libelle": {
+      "type": "string",
+      "title": "Type Libelle",
+      "default": ""
+     },
+     "statut_libelle": {
+      "type": "string",
+      "title": "Statut Libelle",
+      "default": ""
+     },
+     "perimetre_libelle": {
+      "type": "string",
+      "title": "Perimetre Libelle",
+      "description": "« Bât. 2 › Toit » — `\"\"` pour le périmètre par défaut, que le badge tait.",
+      "readOnly": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "code",
+     "statut",
+     "chez_locataire",
+     "cree_le",
+     "porteur_nom",
+     "porteur_rang",
+     "type_acces",
+     "perimetre_libelle"
+    ],
+    "title": "AccesFiche",
+    "description": "Un badge ou une télécommande sur la fiche : la vue du conseil, et son type."
+   },
    "AccesOut": {
     "properties": {
      "id": {
@@ -28124,6 +29022,90 @@
     ],
     "title": "AffaireExercice",
     "description": "Une affaire close d'un exercice, listée sous lui (R3d)."
+   },
+   "AffaireFiche": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "numero": {
+      "type": "string",
+      "title": "Numero"
+     },
+     "titre": {
+      "type": "string",
+      "title": "Titre"
+     },
+     "statut": {
+      "type": "string",
+      "title": "Statut"
+     },
+     "etat_libelle": {
+      "type": "string",
+      "title": "Etat Libelle",
+      "default": ""
+     },
+     "close": {
+      "type": "boolean",
+      "title": "Close",
+      "default": false
+     },
+     "lot_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lot Id"
+     },
+     "lot_nom": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lot Nom"
+     },
+     "auteur_nom": {
+      "type": "string",
+      "title": "Auteur Nom",
+      "default": ""
+     },
+     "cree_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Cree Le"
+     },
+     "ferme_le": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ferme Le"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "numero",
+     "titre",
+     "statut",
+     "cree_le"
+    ],
+    "title": "AffaireFiche",
+    "description": "Un dossier (affaire) sur la fiche : de quoi le reconnaître et l'ouvrir."
    },
    "AffaireLieeLue": {
     "properties": {
@@ -30657,6 +31639,187 @@
     "title": "BailCreateMulti",
     "description": "Création d'un bail sur plusieurs lots simultanément (un LocationBail par lot)."
    },
+   "BailFiche": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "lot_id": {
+      "type": "integer",
+      "title": "Lot Id"
+     },
+     "bailleur_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bailleur Id"
+     },
+     "locataire_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locataire Id"
+     },
+     "locataire_nom": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locataire Nom"
+     },
+     "locataire_prenom": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locataire Prenom"
+     },
+     "locataire_email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locataire Email"
+     },
+     "locataire_telephone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locataire Telephone"
+     },
+     "date_entree": {
+      "type": "string",
+      "format": "date",
+      "title": "Date Entree"
+     },
+     "date_sortie_prevue": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Sortie Prevue"
+     },
+     "date_sortie_reelle": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Sortie Reelle"
+     },
+     "statut": {
+      "$ref": "#/components/schemas/StatutBail"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "cree_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Cree Le"
+     },
+     "mis_a_jour_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Mis A Jour Le"
+     },
+     "objets": {
+      "items": {
+       "$ref": "#/components/schemas/ObjetOut"
+      },
+      "type": "array",
+      "title": "Objets",
+      "default": []
+     },
+     "locataire_nom_affiche": {
+      "type": "string",
+      "title": "Locataire Nom Affiche"
+     },
+     "lot_nom": {
+      "type": "string",
+      "title": "Lot Nom",
+      "default": ""
+     },
+     "statut_libelle": {
+      "type": "string",
+      "title": "Statut Libelle",
+      "default": ""
+     },
+     "bailleur": {
+      "$ref": "#/components/schemas/PersonneLiee"
+     },
+     "locataire": {
+      "$ref": "#/components/schemas/PersonneLiee"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "lot_id",
+     "locataire_id",
+     "locataire_nom",
+     "locataire_prenom",
+     "locataire_email",
+     "locataire_telephone",
+     "date_entree",
+     "date_sortie_prevue",
+     "date_sortie_reelle",
+     "statut",
+     "notes",
+     "cree_le",
+     "mis_a_jour_le",
+     "locataire_nom_affiche",
+     "bailleur",
+     "locataire"
+    ],
+    "title": "BailFiche",
+    "description": "Un bail, situé : le lot NOMMÉ et ses deux parties, pour une fiche qui en liste\nplusieurs. Le locataire sans compte est celui que le bail décrit (`source=\"bail\"`).\nLu par le conseil : le bailleur peut manquer (`BailArrivantOut`, #3778)."
+   },
    "BailLocataireOut": {
     "properties": {
      "id": {
@@ -32316,6 +33479,25 @@
     ],
     "title": "ChangePasswordBody"
    },
+   "Choix": {
+    "properties": {
+     "valeur": {
+      "type": "string",
+      "title": "Valeur"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle"
+     }
+    },
+    "type": "object",
+    "required": [
+     "valeur",
+     "libelle"
+    ],
+    "title": "Choix",
+    "description": "Une valeur proposée par un filtre, avec son libellé dans la langue."
+   },
    "ChoixAccesOut": {
     "properties": {
      "codes": {
@@ -32798,6 +33980,41 @@
     ],
     "title": "CommandeAction"
    },
+   "CommandeFiche": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "type_libelle": {
+      "type": "string",
+      "title": "Type Libelle"
+     },
+     "quantite": {
+      "type": "integer",
+      "title": "Quantite"
+     },
+     "lot_nom": {
+      "type": "string",
+      "title": "Lot Nom",
+      "default": ""
+     },
+     "cree_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Cree Le"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "type_libelle",
+     "quantite",
+     "cree_le"
+    ],
+    "title": "CommandeFiche",
+    "description": "Une commande de badge ou de télécommande encore en attente."
+   },
    "CommandeTraitee": {
     "properties": {
      "statut": {
@@ -33039,6 +34256,224 @@
     ],
     "title": "CompteEnAttenteItem",
     "description": "User en attente enrichi du nombre de lots trouvés dans l'import."
+   },
+   "CompteFiche": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "prenom": {
+      "type": "string",
+      "title": "Prenom"
+     },
+     "nom": {
+      "type": "string",
+      "title": "Nom"
+     },
+     "email": {
+      "type": "string",
+      "title": "Email"
+     },
+     "telephone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Telephone"
+     },
+     "photo_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Photo Url"
+     },
+     "societe": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Societe"
+     },
+     "fonction": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fonction"
+     },
+     "statut": {
+      "type": "string",
+      "title": "Statut"
+     },
+     "statut_libelle": {
+      "type": "string",
+      "title": "Statut Libelle",
+      "default": ""
+     },
+     "roles": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Roles",
+      "default": []
+     },
+     "roles_libelles": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Roles Libelles",
+      "default": []
+     },
+     "actif": {
+      "type": "boolean",
+      "title": "Actif"
+     },
+     "email_verifie": {
+      "type": "boolean",
+      "title": "Email Verifie",
+      "default": false
+     },
+     "fermeture_compte": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fermeture Compte"
+     },
+     "compte_ferme_le": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Compte Ferme Le"
+     },
+     "cree_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Cree Le"
+     },
+     "derniere_connexion": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Derniere Connexion"
+     },
+     "batiment_nom": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Batiment Nom"
+     },
+     "etage_libelle": {
+      "type": "string",
+      "title": "Etage Libelle",
+      "default": ""
+     },
+     "langue": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Langue"
+     },
+     "nom_proprietaire": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nom Proprietaire"
+     },
+     "communaute_exclusion": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Communaute Exclusion"
+     },
+     "communaute_exclu_jusqu_au": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Communaute Exclu Jusqu Au"
+     },
+     "nom_affiche": {
+      "type": "string",
+      "title": "Nom Affiche",
+      "description": "« Jean-Baptiste FORT » (`utils/noms.nom_affiche`) — `''`, jamais `None`.",
+      "readOnly": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "prenom",
+     "nom",
+     "email",
+     "statut",
+     "actif",
+     "cree_le",
+     "nom_affiche"
+    ],
+    "title": "CompteFiche",
+    "description": "Le compte d'une personne — une liste ÉCRITE de champs (cf. l'en-tête du module)."
    },
    "CompteRenduRead": {
     "properties": {
@@ -35638,6 +37073,101 @@
     ],
     "title": "DelegationCreate"
    },
+   "DelegationFiche": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "mandant_id": {
+      "type": "integer",
+      "title": "Mandant Id"
+     },
+     "mandant_nom": {
+      "type": "string",
+      "title": "Mandant Nom"
+     },
+     "aidant_id": {
+      "type": "integer",
+      "title": "Aidant Id"
+     },
+     "aidant_nom": {
+      "type": "string",
+      "title": "Aidant Nom"
+     },
+     "statut": {
+      "type": "string",
+      "title": "Statut"
+     },
+     "motif": {
+      "type": "string",
+      "title": "Motif"
+     },
+     "date_debut": {
+      "type": "string",
+      "format": "date",
+      "title": "Date Debut"
+     },
+     "date_fin": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Fin"
+     },
+     "cree_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Cree Le"
+     },
+     "revoque_le": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Revoque Le"
+     },
+     "peut_accepter": {
+      "type": "boolean",
+      "title": "Peut Accepter",
+      "default": false
+     },
+     "peut_revoquer": {
+      "type": "boolean",
+      "title": "Peut Revoquer",
+      "default": false
+     },
+     "statut_libelle": {
+      "type": "string",
+      "title": "Statut Libelle",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "mandant_id",
+     "mandant_nom",
+     "aidant_id",
+     "aidant_nom",
+     "statut",
+     "motif",
+     "date_debut",
+     "cree_le"
+    ],
+    "title": "DelegationFiche",
+    "description": "Une délégation, son état en clair."
+   },
    "DelegationRead": {
     "properties": {
      "id": {
@@ -35756,6 +37286,19 @@
     ],
     "title": "DemandeAppairage",
     "description": "Ce que la TV affiche et garde — rendu une fois, rien sur l'installation."
+   },
+   "DemandeDeDefi": {
+    "properties": {
+     "mot_de_passe": {
+      "type": "string",
+      "title": "Mot De Passe"
+     }
+    },
+    "type": "object",
+    "required": [
+     "mot_de_passe"
+    ],
+    "title": "DemandeDeDefi"
    },
    "DemandeDecision": {
     "properties": {
@@ -36733,6 +38276,31 @@
     ],
     "title": "DiagnosticTypeRead"
    },
+   "DocumentFiche": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "titre": {
+      "type": "string",
+      "title": "Titre"
+     },
+     "publie_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Publie Le"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "titre",
+     "publie_le"
+    ],
+    "title": "DocumentFiche",
+    "description": "Un document rattaché au lot."
+   },
    "DocumentRead": {
     "properties": {
      "id": {
@@ -37225,6 +38793,36 @@
      "echu"
     ],
     "title": "EcranLu"
+   },
+   "ElementParticipation": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "titre": {
+      "type": "string",
+      "title": "Titre"
+     },
+     "date": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Date"
+     },
+     "lien": {
+      "type": "string",
+      "title": "Lien"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "titre",
+     "date",
+     "lien"
+    ],
+    "title": "ElementParticipation",
+    "description": "Un sondage voté, une idée ou une annonce : son titre, sa date, le lien qui l'ouvre."
    },
    "EntreeCarnetLue": {
     "properties": {
@@ -38701,6 +40299,168 @@
     ],
     "title": "FicheInstallation"
    },
+   "FicheLot": {
+    "properties": {
+     "lot": {
+      "$ref": "#/components/schemas/LotRead"
+     },
+     "personnes": {
+      "items": {
+       "$ref": "#/components/schemas/PersonneLiee"
+      },
+      "type": "array",
+      "title": "Personnes",
+      "default": []
+     },
+     "baux": {
+      "items": {
+       "$ref": "#/components/schemas/BailFiche"
+      },
+      "type": "array",
+      "title": "Baux",
+      "default": []
+     },
+     "mandats": {
+      "items": {
+       "$ref": "#/components/schemas/MandatFiche"
+      },
+      "type": "array",
+      "title": "Mandats",
+      "default": []
+     },
+     "acces": {
+      "items": {
+       "$ref": "#/components/schemas/AccesFiche"
+      },
+      "type": "array",
+      "title": "Acces",
+      "default": []
+     },
+     "affaires": {
+      "items": {
+       "$ref": "#/components/schemas/AffaireFiche"
+      },
+      "type": "array",
+      "title": "Affaires",
+      "default": []
+     },
+     "documents": {
+      "items": {
+       "$ref": "#/components/schemas/DocumentFiche"
+      },
+      "type": "array",
+      "title": "Documents",
+      "default": []
+     },
+     "a_verifier": {
+      "items": {
+       "$ref": "#/components/schemas/Constat"
+      },
+      "type": "array",
+      "title": "A Verifier",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "lot"
+    ],
+    "title": "FicheLot",
+    "description": "Le dossier d'un lot, dans l'ordre de ses sections."
+   },
+   "FichePersonne": {
+    "properties": {
+     "compte": {
+      "$ref": "#/components/schemas/CompteFiche"
+     },
+     "lots": {
+      "items": {
+       "$ref": "#/components/schemas/LotDeLaPersonne"
+      },
+      "type": "array",
+      "title": "Lots",
+      "default": []
+     },
+     "baux": {
+      "items": {
+       "$ref": "#/components/schemas/BailFiche"
+      },
+      "type": "array",
+      "title": "Baux",
+      "default": []
+     },
+     "mandats": {
+      "items": {
+       "$ref": "#/components/schemas/MandatFiche"
+      },
+      "type": "array",
+      "title": "Mandats",
+      "default": []
+     },
+     "delegations": {
+      "items": {
+       "$ref": "#/components/schemas/DelegationFiche"
+      },
+      "type": "array",
+      "title": "Delegations",
+      "default": []
+     },
+     "acces": {
+      "items": {
+       "$ref": "#/components/schemas/AccesFiche"
+      },
+      "type": "array",
+      "title": "Acces",
+      "default": []
+     },
+     "affaires": {
+      "items": {
+       "$ref": "#/components/schemas/AffaireFiche"
+      },
+      "type": "array",
+      "title": "Affaires",
+      "default": []
+     },
+     "participation": {
+      "$ref": "#/components/schemas/Participation",
+      "default": {
+       "sondages_votes": 0,
+       "idees": 0,
+       "annonces": 0,
+       "sondages": [],
+       "liste_idees": [],
+       "liste_annonces": []
+      }
+     },
+     "commandes": {
+      "items": {
+       "$ref": "#/components/schemas/CommandeFiche"
+      },
+      "type": "array",
+      "title": "Commandes",
+      "default": []
+     },
+     "demande_profil_en_attente": {
+      "type": "boolean",
+      "title": "Demande Profil En Attente",
+      "default": false
+     },
+     "a_verifier": {
+      "items": {
+       "$ref": "#/components/schemas/Constat"
+      },
+      "type": "array",
+      "title": "A Verifier",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "compte"
+    ],
+    "title": "FichePersonne",
+    "description": "Le dossier d'une personne, dans l'ordre de ses sections."
+   },
    "FiltreGestionnaire": {
     "properties": {
      "propose": {
@@ -38734,6 +40494,37 @@
      "applique"
     ],
     "title": "FiltreGestionnaire"
+   },
+   "FiltresRecherche": {
+    "properties": {
+     "batiments": {
+      "items": {
+       "$ref": "#/components/schemas/Choix"
+      },
+      "type": "array",
+      "title": "Batiments",
+      "default": []
+     },
+     "etages": {
+      "items": {
+       "$ref": "#/components/schemas/Choix"
+      },
+      "type": "array",
+      "title": "Etages",
+      "default": []
+     },
+     "natures": {
+      "items": {
+       "$ref": "#/components/schemas/Choix"
+      },
+      "type": "array",
+      "title": "Natures",
+      "default": []
+     }
+    },
+    "type": "object",
+    "title": "FiltresRecherche",
+    "description": "Les valeurs que les filtres proposent — celles que la copropriété CONTIENT."
    },
    "FluxItem": {
     "properties": {
@@ -40535,6 +42326,53 @@
     ],
     "title": "LigneLue"
    },
+   "LigneRecherche": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "title": "Type"
+     },
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "titre": {
+      "type": "string",
+      "title": "Titre"
+     },
+     "sous_titre": {
+      "type": "string",
+      "title": "Sous Titre",
+      "default": ""
+     },
+     "liens": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Liens",
+      "default": []
+     },
+     "sans_compte": {
+      "type": "boolean",
+      "title": "Sans Compte",
+      "default": false
+     },
+     "nb_a_verifier": {
+      "type": "integer",
+      "title": "Nb A Verifier",
+      "default": 0
+     }
+    },
+    "type": "object",
+    "required": [
+     "type",
+     "id",
+     "titre"
+    ],
+    "title": "LigneRecherche",
+    "description": "Une ligne de la recherche — une personne ou un lot, et ce qui la résume."
+   },
    "LocataireInfo": {
     "properties": {
      "id": {
@@ -40632,6 +42470,219 @@
      "events"
     ],
     "title": "LotAudience"
+   },
+   "LotDeLaPersonne": {
+    "properties": {
+     "circulation": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PerimetreDuLot"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "perimetres": {
+      "items": {
+       "$ref": "#/components/schemas/PerimetreDuLot"
+      },
+      "type": "array",
+      "title": "Perimetres",
+      "default": []
+     },
+     "quotes_parts": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/QuotePart"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quotes Parts"
+     },
+     "explication": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Explication"
+     },
+     "alertes": {
+      "items": {
+       "$ref": "#/components/schemas/Constat"
+      },
+      "type": "array",
+      "title": "Alertes",
+      "default": []
+     },
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "numero": {
+      "type": "string",
+      "title": "Numero"
+     },
+     "type": {
+      "type": "string",
+      "title": "Type"
+     },
+     "type_appartement": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Type Appartement"
+     },
+     "etage": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Etage"
+     },
+     "superficie": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Superficie"
+     },
+     "batiment_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Batiment Id"
+     },
+     "batiment_nom": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Batiment Nom"
+     },
+     "est_logement_de_reference": {
+      "type": "boolean",
+      "title": "Est Logement De Reference",
+      "default": false
+     },
+     "type_lien": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Type Lien"
+     },
+     "nature": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nature"
+     },
+     "numero_usage": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Numero Usage"
+     },
+     "libelle_type": {
+      "type": "string",
+      "title": "Libelle Type",
+      "default": ""
+     },
+     "libelle_type_complet": {
+      "type": "string",
+      "title": "Libelle Type Complet",
+      "default": ""
+     },
+     "libelle_nature": {
+      "type": "string",
+      "title": "Libelle Nature",
+      "default": ""
+     },
+     "nom_du_lot": {
+      "type": "string",
+      "title": "Nom Du Lot",
+      "default": ""
+     },
+     "etage_libelle": {
+      "type": "string",
+      "title": "Etage Libelle",
+      "default": ""
+     },
+     "etage_libelle_complet": {
+      "type": "string",
+      "title": "Etage Libelle Complet",
+      "default": ""
+     },
+     "type_lien_libelle": {
+      "type": "string",
+      "title": "Type Lien Libelle",
+      "default": ""
+     },
+     "occupant": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PersonneLiee"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "numero",
+     "type"
+    ],
+    "title": "LotDeLaPersonne",
+    "description": "Un lot de la personne — `type_lien` (hérité) dit son lien, ici en clair aussi."
    },
    "LotDeVisites": {
     "properties": {
@@ -41052,6 +43103,66 @@
     ],
     "title": "LotRead",
     "description": "Un lot — et sa désignation du règlement (#2212), héritée de `Designation`."
+   },
+   "MandatFiche": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "lot_id": {
+      "type": "integer",
+      "title": "Lot Id"
+     },
+     "lot_nom": {
+      "type": "string",
+      "title": "Lot Nom",
+      "default": ""
+     },
+     "mandataire": {
+      "$ref": "#/components/schemas/PersonneLiee"
+     },
+     "bailleur": {
+      "$ref": "#/components/schemas/PersonneLiee"
+     },
+     "type_mandat": {
+      "type": "string",
+      "title": "Type Mandat"
+     },
+     "date_debut": {
+      "type": "string",
+      "format": "date",
+      "title": "Date Debut"
+     },
+     "date_fin": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Fin"
+     },
+     "actif": {
+      "type": "boolean",
+      "title": "Actif"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "lot_id",
+     "mandataire",
+     "bailleur",
+     "type_mandat",
+     "date_debut",
+     "actif"
+    ],
+    "title": "MandatFiche",
+    "description": "Un mandat de gestion : qui gère quel lot, pour qui, depuis quand."
    },
    "MasquageCreate": {
     "properties": {
@@ -43156,6 +45267,124 @@
     ],
     "title": "ParticipantsRead"
    },
+   "Participation": {
+    "properties": {
+     "sondages_votes": {
+      "type": "integer",
+      "title": "Sondages Votes",
+      "default": 0
+     },
+     "idees": {
+      "type": "integer",
+      "title": "Idees",
+      "default": 0
+     },
+     "annonces": {
+      "type": "integer",
+      "title": "Annonces",
+      "default": 0
+     },
+     "sondages": {
+      "items": {
+       "$ref": "#/components/schemas/ElementParticipation"
+      },
+      "type": "array",
+      "title": "Sondages",
+      "default": []
+     },
+     "liste_idees": {
+      "items": {
+       "$ref": "#/components/schemas/ElementParticipation"
+      },
+      "type": "array",
+      "title": "Liste Idees",
+      "default": []
+     },
+     "liste_annonces": {
+      "items": {
+       "$ref": "#/components/schemas/ElementParticipation"
+      },
+      "type": "array",
+      "title": "Liste Annonces",
+      "default": []
+     }
+    },
+    "type": "object",
+    "title": "Participation",
+    "description": "Ce que la personne a FAIT dans la Communauté — le détail et ses nombres.\n\n🔴 Un sondage dit qu'elle a voté, jamais pour quoi : la requête ne lit aucune option\n(`fiches_participation`)."
+   },
+   "PasskeyAEnregistrer": {
+    "properties": {
+     "nom": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Nom"
+     },
+     "reponse": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Reponse"
+     }
+    },
+    "type": "object",
+    "required": [
+     "nom",
+     "reponse"
+    ],
+    "title": "PasskeyAEnregistrer"
+   },
+   "PasskeyLue": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "nom": {
+      "type": "string",
+      "title": "Nom"
+     },
+     "cree_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Cree Le"
+     },
+     "utilisee_le": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Utilisee Le"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "nom",
+     "cree_le"
+    ],
+    "title": "PasskeyLue",
+    "description": "Ce que la personne voit de sa passkey — jamais sa clé ni son identifiant."
+   },
+   "PasskeyPresentee": {
+    "properties": {
+     "reponse": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Reponse"
+     }
+    },
+    "type": "object",
+    "required": [
+     "reponse"
+    ],
+    "title": "PasskeyPresentee"
+   },
    "PasswordResetConfirm": {
     "properties": {
      "token": {
@@ -43983,6 +46212,88 @@
     ],
     "title": "PersonneExterieureOut",
     "description": "La personne telle que le conseil et les copropriétaires du lot la lisent."
+   },
+   "PersonneLiee": {
+    "properties": {
+     "id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Id"
+     },
+     "nom": {
+      "type": "string",
+      "title": "Nom"
+     },
+     "lien": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lien"
+     },
+     "lien_libelle": {
+      "type": "string",
+      "title": "Lien Libelle",
+      "default": ""
+     },
+     "courriel": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Courriel"
+     },
+     "telephone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Telephone"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     },
+     "autres_lots": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Autres Lots",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "nom"
+    ],
+    "title": "PersonneLiee",
+    "description": "Quelqu'un que la fiche NOMME — et, s'il a un compte, vers la fiche de qui elle mène."
    },
    "PieceJointeRecue": {
     "properties": {
@@ -46931,6 +49242,28 @@
      "acces"
     ],
     "title": "ResultatConciliation"
+   },
+   "ResultatRecherche": {
+    "properties": {
+     "lignes": {
+      "items": {
+       "$ref": "#/components/schemas/LigneRecherche"
+      },
+      "type": "array",
+      "title": "Lignes",
+      "default": []
+     },
+     "filtres": {
+      "$ref": "#/components/schemas/FiltresRecherche",
+      "default": {
+       "batiments": [],
+       "etages": [],
+       "natures": []
+      }
+     }
+    },
+    "type": "object",
+    "title": "ResultatRecherche"
    },
    "ResumeAffaires": {
     "properties": {
@@ -50689,6 +53022,11 @@
       "title": "Relance Count",
       "default": 0
      },
+     "nombre_suites": {
+      "type": "integer",
+      "title": "Nombre Suites",
+      "default": 0
+     },
      "archivee": {
       "type": "boolean",
       "title": "Archivee",
@@ -51570,6 +53908,16 @@
      "recherche"
     ],
     "title": "TypeAnnonce"
+   },
+   "TypeLien": {
+    "type": "string",
+    "enum": [
+     "propriétaire",
+     "bailleur",
+     "locataire",
+     "mandataire"
+    ],
+    "title": "TypeLien"
    },
    "TypeObjet": {
     "type": "string",
