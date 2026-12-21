@@ -182,10 +182,6 @@ def contrat_servi(hote: str) -> tuple | None:
     return version(config_servie(hote).get("version_contrat"))
 
 
-def logiciel_servi(hote: str) -> tuple | None:
-    return version(config_servie(hote).get("version_logicielle"))
-
-
 def verdict_plancher(simuler: bool) -> tuple[int, list[str]]:
     env = lire_env(RACINE / "contrat/plancher.env")
     contrat = json.loads((RACINE / "contrat/openapi.json").read_text(encoding="utf-8"))
