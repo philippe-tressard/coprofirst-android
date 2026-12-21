@@ -77,6 +77,15 @@ class ServiceAffairesApiTest {
         assertEquals("résolu", r.statutPourColonne("termine")?.code)
     }
 
+    /** Le nombre de suites se lit tel que servi (coprofirst#3853) ; absent d'une installation plus ancienne : 0. */
+    @Test
+    fun leNombreDeSuitesSeLitTelQueServi() = runTest {
+        val tickets = listOf(ticket(3), ticket(4, suites = """, "nombre_suites": 0"""),
+            ticket(5, suites = """, "nombre_suites": 1"""), ticket(6, suites = """, "nombre_suites": 12"""))
+        routes("GET /api/tickets" to (200 to tickets.joinToString(prefix = "[", postfix = "]")))
+        assertEquals(listOf(0, 0, 1, 12), service.affaires().map { it.suites })
+    }
+
     @Test
     fun laRechercheRendLesIdentifiantsSansDoublon() = runTest {
         routes("GET /api/tickets/recherche" to (200 to """[{"ticket_id": 5, "ou": "titre"}, {"ticket_id": 2, "ou": "suite"}, {"ticket_id": 5, "ou": "message"}]"""))
@@ -416,12 +425,13 @@ class ServiceAffairesApiTest {
             prestataires: String = """[{"id": 8, "nom": "Ascenseurs du Parc"}]""",
             statutLibelle: String = "Ouvert",
             categorieLibelle: String = "Panne",
+            suites: String = "",
         ) = """{"id": $id, "numero": "A-000$id", "titre": "Fuite $id", "description": "<p>Une fuite</p>", "categorie": "$categorie",
             "statut": "ouvert", "priorite": "normale", "cree_le": "2026-11-02T09:00:00Z", "urgente": false,
             "categorie_libelle": "$categorieLibelle", "statut_libelle": "$statutLibelle", "suivi_actualite_libelle": "", "close": $close,
             "colonne_kanban": $colonne, "frequence_libelle": "", "nouveau": false, "nom_proprietaire": "",
             "perimetre_libelle": "Bât. A", "archivee": $archivee, "suivi_kanban": true, "prestataires": $prestataires,
-            "peut_archiver": true, "peut_deplacer_au_kanban": true}"""
+            "peut_archiver": true, "peut_deplacer_au_kanban": true$suites}"""
 
         const val PROPOSITION = """{"categorie": "question", "libelle": "Question", "lecture": {"cle": "tous", "icones": ["users"],
             "court": "Tous", "long": "Tous les résidents", "titre": "Tous les résidents", "profils": [], "perimetre_reserve": false,

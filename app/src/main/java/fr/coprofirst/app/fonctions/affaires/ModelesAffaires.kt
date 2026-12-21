@@ -75,7 +75,7 @@ data class Affaire(
             natures = t.natures.orEmpty(), prestataires = t.prestataires.orEmpty().map { it.nom },
             lieu = LieuServi.lieu(t.perimetreLibelle), colonne = t.colonneKanban,
             peutDeplacer = t.peutDeplacerAuKanban ?: false, peutArchiver = t.peutArchiver ?: false,
-            lecture = t.lecture?.let(Lecture::depuis),
+            lecture = t.lecture?.let(Lecture::depuis), suites = t.nombreSuites ?: 0,
         )
     }
 }
