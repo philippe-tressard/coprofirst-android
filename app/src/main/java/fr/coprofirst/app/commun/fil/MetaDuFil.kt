@@ -49,6 +49,11 @@ data class MetaDuFil(
      * Absent d'une API plus ancienne : `false`, la carte garde son allure.
      */
     val discret: Boolean = false,
+    /**
+     * Les suites que CE lecteur voit (`meta.affaire.nombre_suites`, coprofirst#3853) : servi, jamais
+     * compté ici. Une installation qui ne le sert pas encore : 0, rien ne s'affiche (`PastilleSuites`).
+     */
+    val suites: Int = 0,
 ) {
     companion object {
         fun lire(meta: Map<String, JsonElement>?): MetaDuFil {
@@ -66,6 +71,7 @@ data class MetaDuFil(
                 pieces = PiecesJointes(meta.textes("photos_urls") + meta.textes("fichiers_urls")),
                 urgente = affaire?.vrai("urgente") == true,
                 discret = affaire?.vrai("discret") == true,
+                suites = affaire?.entier("nombre_suites") ?: 0,
             )
         }
     }

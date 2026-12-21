@@ -54,6 +54,11 @@ data class Affaire(
     val peutArchiver: Boolean = false,
     /** « Qui la lit », servie (`lecture`) ; `null` : aucune pastille. */
     val lecture: Lecture? = null,
+    /**
+     * Les suites que CE lecteur voit (`nombre_suites`, coprofirst#3853) : servi, jamais compté ici.
+     * Une installation qui ne le sert pas encore : 0, rien ne s'affiche (`PastilleSuites`).
+     */
+    val suites: Int = 0,
 ) {
     val estActualite: Boolean get() = categorie == TablesAffaires.CATEGORIE_ACTUALITE
 

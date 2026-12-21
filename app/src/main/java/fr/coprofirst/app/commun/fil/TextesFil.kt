@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.suitesEnClair
 import fr.coprofirst.app.commun.lecture.Lecture
 import fr.coprofirst.app.commun.lecture.enClair
 import fr.coprofirst.app.commun.texte.TexteDuSite
@@ -51,7 +52,7 @@ object TextesFil {
         return listOfNotNull(echeance.libelle, quand).joinToString(", ")
     }
 
-    /** Toute la carte en une phrase, pour le lecteur d'écran : rubrique, titre, nature, heure, échéance, lecture, lieu, texte, pièces. */
+    /** Toute la carte en une phrase, pour le lecteur d'écran : rubrique, titre, nature, heure, échéance, suites, lecture, lieu, texte, pièces. */
     @Composable
     fun carte(element: ElementDuFil): String {
         val morceaux = mutableListOf(rubrique(element), element.titre)
@@ -61,6 +62,7 @@ object TextesFil {
         element.natureEnPastille?.let { morceaux += it.libelle }
         morceaux += FormatsDuSite.heure(element.date)
         element.echeance?.let { morceaux += echeance(it) }
+        suitesEnClair(element.meta.suites)?.let { morceaux += it }
         Lecture.aMontrer(element.meta.lecture)?.let { morceaux += enClair(it) }
         element.meta.lieu?.let { morceaux += enClair(it) }
         element.detail?.let(TexteDuSite::apercu)?.takeIf { it.isNotEmpty() }?.let { morceaux += it }

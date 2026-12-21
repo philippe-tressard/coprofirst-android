@@ -96,8 +96,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="affaires_fil_depliee">Dépliée</string>
     <string name="affaires_fil_ouvrir">Ouvrir un instant</string>
     <plurals name="affaires_fil_suites">
-        <item quantity="one">%1$d suite</item>
-        <item quantity="other">%1$d suites</item>
+        <item quantity="one">%1$s suite</item>
+        <item quantity="other">%1$s suites</item>
     </plurals>
     <plurals name="affaires_fil_points">
         <item quantity="one">%1$d point CS / Syndic</item>

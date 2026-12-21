@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,7 +38,9 @@ import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.PastilleStatut
+import fr.coprofirst.app.commun.PastilleSuites
 import fr.coprofirst.app.commun.desaturee
+import fr.coprofirst.app.commun.suitesEnClair
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.lecture.EtiquetteLieu
 import fr.coprofirst.app.commun.lecture.Lecture
@@ -86,7 +87,7 @@ internal fun CarteTouchable(
 
 /**
  * Une affaire dans la liste ou aux Archives, comme l'iOS (`CarteAffaire`) : date, urgence,
- * épinglée, numéro, titre, aperçu sur trois lignes, statut, qui la lit et lieu.
+ * épinglée, nombre de suites (`PastilleSuites`), numéro, titre, aperçu sur trois lignes, statut, qui la lit et lieu.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -98,7 +99,7 @@ internal fun CarteAffaire(affaire: Affaire, archive: Boolean, ouvrir: () -> Unit
         if (affaire.epingle) OptionAffaire.etatEpingle else null,
         affaire.titre, affaire.statutLibelle,
         if (archive) stringResource(R.string.affaires_archivee_vocal) else null,
-        date, affaire.lieu?.let { enClair(it) }, Lecture.aMontrer(affaire.lecture)?.let { enClair(it) },
+        date, suitesEnClair(affaire.suites), affaire.lieu?.let { enClair(it) }, Lecture.aMontrer(affaire.lecture)?.let { enClair(it) },
         TexteDuSite.apercu(affaire.apercu),
     ).joinToString(", ")
     // En fenêtre large, la carte dont la fiche est ouverte à côté se souligne (#69).
@@ -106,16 +107,23 @@ internal fun CarteAffaire(affaire: Affaire, archive: Boolean, ouvrir: () -> Unit
         Carte {
             Column(Modifier.padding(start = if (affaire.urgente && !archive) 4.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(date, style = MaterialTheme.typography.bodySmall, color = c.textMuted)
-                    if (affaire.urgente) {
-                        Text(
-                            stringResource(R.string.affaires_urgente), style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold, color = c.danger,
-                        )
+                    // La ligne de la date : la gouttière du site au téléphone — le nombre de suites s'y couche
+                    // (coprofirst#3853), et passe dessous plutôt que de pousser le numéro hors de la carte.
+                    FlowRow(
+                        Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(date, style = MaterialTheme.typography.bodySmall, color = c.textMuted)
+                        if (affaire.urgente) {
+                            Text(
+                                stringResource(R.string.affaires_urgente), style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold, color = c.danger,
+                            )
+                        }
+                        // La pastille « 📌 Épinglé » du site (coprofirst#3713, #614).
+                        if (affaire.epingle) OptionAffaire.etatEpingle?.let { Marque(Icons.Filled.PushPin, it, c.primary) }
+                        PastilleSuites(affaire.suites, c.primary)
                     }
-                    // La pastille « 📌 Épinglé » du site (coprofirst#3713, #614).
-                    if (affaire.epingle) OptionAffaire.etatEpingle?.let { Marque(Icons.Filled.PushPin, it, c.primary) }
-                    Spacer(Modifier.weight(1f))
                     Text(affaire.numero, style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"), color = c.textMuted)
                 }
                 Text(affaire.titre, style = MaterialTheme.typography.titleMedium, color = c.text)
