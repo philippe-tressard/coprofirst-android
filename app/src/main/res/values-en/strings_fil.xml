@@ -14,6 +14,7 @@ La traduction anglaise de values/strings_fil.xml (#470) : mêmes noms, même ord
     <string name="fil_lendemain">Day after</string>
     <string name="fil_entete">%1$s · %2$s</string>
     <string name="fil_urgent">Urgent</string>
+    <string name="fil_bug">Bug</string>
     <string name="fil_voir_resume">View summary</string>
     <string name="fil_voir_sondage">View poll</string>
     <string name="fil_voir_affaire">View case</string>

@@ -104,6 +104,8 @@ rédige reste dans sa langue.
   sert : un dossier neuf de priorité haute, jusqu'à sa première suite, ou une actualité
   urgente qui n'est pas close. Le liseré rouge, lui, dit que le dossier ou l'actualité presse,
   comme sa pastille « ⚡ Urgent » sur le site et comme la liste des dossiers — même rangé ailleurs.
+  Un dossier de catégorie Bug s'efface (carte atténuée comme une archive, gouttière « Bug » en teinte
+  secondaire) quand le serveur le dit (`discret`, #647) ; la liste des dossiers ne s'efface pas.
   Un toucher ouvre le résumé (avec « Voir
   sur le site » quand le site a une page), le document (dans l'app, comme ceux de Ma
   résidence), la fiche d'un dossier (celle de Mes dossiers), ou la fiche d'un sondage : voter

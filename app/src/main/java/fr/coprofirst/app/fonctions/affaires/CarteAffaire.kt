@@ -25,13 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
-import androidx.compose.ui.graphics.Paint
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -45,6 +39,7 @@ import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.PastilleStatut
+import fr.coprofirst.app.commun.desaturee
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.lecture.EtiquetteLieu
 import fr.coprofirst.app.commun.lecture.Lecture
@@ -87,18 +82,6 @@ internal fun CarteTouchable(
             }
             .semantics(mergeDescendants = true) { contentDescription = vocal },
     ) { contenu() }
-}
-
-/** La saturation d'une archive (0,25, comme l'iOS) : la teinte s'efface, pas le texte. */
-private fun Modifier.desaturee(actif: Boolean): Modifier = if (!actif) this else drawWithCache {
-    val peinture = Paint().apply { colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.25f) }) }
-    onDrawWithContent {
-        drawIntoCanvas { toile ->
-            toile.saveLayer(Rect(Offset.Zero, size), peinture)
-            drawContent()
-            toile.restore()
-        }
-    }
 }
 
 /**

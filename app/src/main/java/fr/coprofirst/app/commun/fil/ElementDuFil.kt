@@ -92,8 +92,14 @@ data class ElementDuFil(
     val natureDeLAffaire: NatureAffaire?
         get() = if (meta.natures.isEmpty()) null else NaturesAffaire.toutes.firstOrNull { it.code in meta.natures } ?: NaturesAffaire.toutes.last()
 
-    /** Le pictogramme de la gouttière (`classeDuFlux` du site) : celui de la nature d'une affaire, de la rubrique sinon. */
-    val pictogramme: String get() = natureDeLAffaire?.icone ?: nature.icone
+    /** La carte s'efface au fil : un bug (`meta.affaire.discret`, #647), classé « Bug » plutôt que par sa nature. */
+    val discret: Boolean get() = meta.discret
+
+    /**
+     * Le pictogramme de la gouttière (`classeDuFlux` du site) : le ver d'un bug effacé, celui de la
+     * nature d'une affaire, de la rubrique sinon.
+     */
+    val pictogramme: String get() = if (discret) PICTOGRAMME_BUG else natureDeLAffaire?.icone ?: nature.icone
 
     /**
      * La nature à montrer en pastille : celle de l'affaire, sauf si la rubrique la dit déjà
@@ -106,6 +112,9 @@ data class ElementDuFil(
         }
 
     companion object {
+        /** Le tracé du site (`icones-svg.json`) d'un classement « Bug ». */
+        const val PICTOGRAMME_BUG = "bug"
+
         fun depuis(item: FluxItem): ElementDuFil {
             val meta = MetaDuFil.lire(item.meta)
             val cle = item.id?.takeIf { it.isNotEmpty() } ?: item.date.toEpochSecond().toString()

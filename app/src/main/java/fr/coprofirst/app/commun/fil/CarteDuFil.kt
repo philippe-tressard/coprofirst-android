@@ -41,6 +41,7 @@ import fr.coprofirst.app.charte.Pictogrammes
 import fr.coprofirst.app.charte.TracesDuSite
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.PastilleTeinte
+import fr.coprofirst.app.commun.desaturee
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.lecture.EtiquetteLieu
 import fr.coprofirst.app.commun.lecture.Lecture
@@ -79,6 +80,8 @@ fun CarteDuFil(
             .testTag(repereCarte(element))
             .semantics(mergeDescendants = true) {}
             .clip(RoundedCornerShape(Mise.rayon))
+            // Un bug s'efface au fil (#647) : l'allure d'une affaire archivée, la teinte, pas le texte.
+            .desaturee(element.discret)
             .drawWithContent {
                 drawContent()
                 if (lisere) drawRect(rouge, size = Size(LISERE.toPx(), size.height))
@@ -159,7 +162,7 @@ private fun EnTeteCarte(element: ElementDuFil) {
         Text(
             TextesFil.rubrique(element),
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-            color = if (element.urgent) couleurs.danger else element.nature.couleur(couleurs),
+            color = if (element.urgent) couleurs.danger else if (element.discret) couleurs.textMuted else element.nature.couleur(couleurs),
         )
         Text(FormatsDuSite.heure(element.date), style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = CHIFFRES), color = couleurs.textMuted)
         element.natureEnPastille?.let { PastilleTeinte(it.libelle, it.badge, compacte = true) }
@@ -174,13 +177,16 @@ private fun EnTeteCarte(element: ElementDuFil) {
 fun VignetteDeNature(element: ElementDuFil) {
     val couleurs = LocalCouleurs.current
     val nature = element.nature
+    // Un bug effacé : la gouttière en teinte secondaire, sur le fond neutre (#647).
+    val fond = if (element.discret) couleurs.bg else nature.fond(couleurs)
+    val teinte = if (element.discret) couleurs.textMuted else nature.couleur(couleurs)
     Box(
-        Modifier.size(36.dp).background(nature.fond(couleurs), RoundedCornerShape(10.dp)).clearAndSetSemantics {},
+        Modifier.size(36.dp).background(fond, RoundedCornerShape(10.dp)).clearAndSetSemantics {},
         contentAlignment = Alignment.Center,
     ) {
         // Le TRACÉ publié par le site (#183), comme l'iOS ; l'équivalent de Material s'il manque.
         val icone = TracesDuSite.icone(element.pictogramme) ?: Pictogrammes.icone(element.pictogramme)
-        Icon(icone, contentDescription = null, tint = nature.couleur(couleurs), modifier = Modifier.size(21.dp))
+        Icon(icone, contentDescription = null, tint = teinte, modifier = Modifier.size(21.dp))
     }
 }
 

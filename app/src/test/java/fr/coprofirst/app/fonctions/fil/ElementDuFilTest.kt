@@ -79,6 +79,25 @@ class ElementDuFilTest {
     }
 
     /**
+     * #647, coprofirst#3848 (arbitrage n° 96) : une affaire de catégorie Bug s'efface au fil — lu dans
+     * `meta.affaire.discret`, jamais redérivé de la catégorie. Absent (API plus ancienne), d'un autre
+     * type ou hors de la ligne `affaire` : la carte garde son allure, et sa gouttière celle de sa nature.
+     */
+    @Test
+    fun uneAffaireDiscreteSEfface() {
+        val bug = un(item("ticket_mis_a_jour", meta = """{"affaire": {"natures": ["activite"], "discret": true}}"""))
+        assertTrue(bug.discret)
+        assertEquals("le ver du site, pas la clé à molette de la nature", "bug", bug.pictogramme)
+        val dossier = un(item("ticket_mis_a_jour", meta = """{"affaire": {"natures": ["activite"], "discret": false}}"""))
+        assertFalse(dossier.discret)
+        assertEquals("wrench", dossier.pictogramme)
+        assertFalse("champ absent : API plus ancienne", un(item("ticket_ouvert", meta = """{"affaire": {"natures": ["activite"]}}""")).discret)
+        assertFalse("une chaîne n'est pas un booléen", un(item("ticket_ouvert", meta = """{"affaire": {"discret": "true"}}""")).discret)
+        assertFalse("hors de la ligne affaire", un(item("ticket_ouvert", meta = """{"discret": true}""")).discret)
+        assertFalse("l'urgence d'un bug reste sienne : le registre ne dit pas l'effacement", un(item("ticket_ouvert", meta = """{"affaire": {"urgente": true}}""", extra = """, "registre": "urgent"""")).discret)
+    }
+
+    /**
      * #611, coprofirst#3711 (arbitrage n° 93) : le liseré rouge suit l'urgence de l'AFFAIRE
      * (`meta.affaire.urgente`), comme la liste des affaires — plus le registre, qui range la carte.
      * Le cas de contrôle du site : un dossier urgent, épinglé, qui a reçu une suite (TK-543477).
