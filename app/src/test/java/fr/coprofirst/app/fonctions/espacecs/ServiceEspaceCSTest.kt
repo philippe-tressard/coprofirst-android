@@ -120,7 +120,10 @@ class ServiceEspaceCSTest {
         assertEquals(listOf("telecommande-3", "telecommande-5"), parc.filtrer(TypeAcces.Telecommande, "").map { it.id })
         // La recherche : tous les mots, sans accents ni casse, sur ce que la ligne affiche.
         assertEquals(listOf("vigik-4"), parc.filtrer(null, "celeste").map { it.id })
-        assertEquals(listOf("vigik-1", "telecommande-3"), parc.filtrer(null, "alix lot").map { it.id })
+        assertEquals(listOf("vigik-1"), parc.filtrer(null, "alix logement").map { it.id })
+        assertEquals(listOf("telecommande-3"), parc.filtrer(null, "alix place").map { it.id })
+        // #640 (coprofirst#3784) : le lot se dit tel que servi, nommé par le serveur dans la langue de la requête.
+        assertEquals(listOf("Logement 12", "Place 104"), listOf("vigik-1", "telecommande-3").map { id -> parc.first { it.id == id }.lotLibelle })
         val sansLieu = parc.first { it.id == "vigik-4" }
         assertNull(sansLieu.lieu)
         assertEquals("Bât. A", parc.first { it.id == "vigik-1" }.lieu)

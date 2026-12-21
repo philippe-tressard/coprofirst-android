@@ -14,7 +14,7 @@ strings_validations.xml.
     <string name="espacecs_ouvrir_affaire">Ouvre le dossier</string>
 
     <!-- Badges & télécommandes -->
-    <string name="espacecs_badges_recherche">4521, Dupont, appartement 12…</string>
+    <string name="espacecs_badges_recherche">4521, Dupont, logement 12…</string>
     <string name="espacecs_badges_type">Type</string>
     <string name="espacecs_badges_tous">Tous</string>
     <string name="espacecs_badges_vide_titre">Aucun badge enregistré</string>
