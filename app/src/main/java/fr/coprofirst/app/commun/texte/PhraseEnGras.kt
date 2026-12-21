@@ -8,6 +8,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 
 /**
  * Une phrase d'UNE ressource dont la valeur insérée se montre en gras (`PhraseBalisee.svelte` du
@@ -22,4 +23,13 @@ fun phraseEnGras(phrase: String, valeur: String, couleur: Color = Color.Unspecif
         append(phrase)
         addStyle(SpanStyle(fontWeight = FontWeight.Bold, color = couleur), debut, debut + valeur.length)
     }
+}
+
+/**
+ * L'autre sens : le LIBELLÉ est en gras, la valeur servie qui le suit non (`<strong>Ce qui a manqué —</strong>
+ * {remarque}` du site). Le libellé garde son espace de fin ; la valeur n'est jamais recopiée dans une ressource.
+ */
+fun libelleEnGras(libelle: String, valeur: String): AnnotatedString = buildAnnotatedString {
+    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(libelle) }
+    append(valeur)
 }

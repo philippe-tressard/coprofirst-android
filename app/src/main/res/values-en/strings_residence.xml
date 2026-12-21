@@ -67,10 +67,9 @@ La traduction anglaise de values/strings_residence.xml (#470) : mêmes noms, mê
     <string name="carnet_a_venir">Upcoming</string>
     <string name="carnet_voir_affaire">View the case</string>
     <string name="carnet_ouvrir_sur_le_site">Open on the site</string>
-    <string name="reglement_avis_debut">The answers are an\u0020</string>
     <string name="reglement_avis_gras">indicative opinion</string>
-    <string name="reglement_avis_fin_cs">, written by the assistant from the working text attached here: it does not replace the authentic deeds, which alone are authoritative. Reread it — and check the excerpts flagged ⚠️ — before passing it on.</string>
-    <string name="reglement_avis_fin">: only the authentic deeds are authoritative. If in doubt, ask a lawyer or the managing agent.</string>
+    <string name="reglement_avis_cs">The answers are an %1$s, written by the assistant from the working text attached here: it does not replace the authentic deeds, which alone are authoritative. Reread it — and check the excerpts flagged ⚠️ — before passing it on.</string>
+    <string name="reglement_avis">The answers are an %1$s: only the authentic deeds are authoritative. If in doubt, ask a lawyer or the managing agent.</string>
     <string name="reglement_texte">Text of the rules</string>
     <string name="reglement_texte_dans_la_fiche">The co-ownership rules are available on the site, in the Details tab.</string>
     <string name="reglement_voir_dans_la_fiche">View the co-ownership rules in the Record</string>

@@ -33,10 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.modeles.AvisListe
 import fr.coprofirst.api.modeles.AvisRead
@@ -53,6 +50,7 @@ import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
 import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.commun.texte.TexteRiche
+import fr.coprofirst.app.commun.texte.libelleEnGras
 
 /** Ce que la feuille de l'avis ouvre : un nouvel avis, ou la correction du sien. */
 private sealed interface FeuilleAvis {
@@ -152,12 +150,8 @@ private fun CarteAvis(avis: AvisRead, gestes: GestesAvis?) {
             }
             TexteRiche(avis.description, style = MaterialTheme.typography.bodyMedium)
             avis.remarque?.takeIf { it.isNotBlank() }?.let { remarque ->
-                val libelle = stringResource(R.string.avis_ce_qui_a_manque)
                 Text(
-                    buildAnnotatedString {
-                        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(libelle) }
-                        append(remarque)
-                    },
+                    libelleEnGras(stringResource(R.string.avis_ce_qui_a_manque), remarque),
                     style = MaterialTheme.typography.bodyMedium,
                     color = couleurs.orangeTexte,
                     modifier = Modifier.fillMaxWidth().background(couleurs.orangeFond, RoundedCornerShape(10.dp)).padding(10.dp),
