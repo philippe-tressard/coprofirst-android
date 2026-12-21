@@ -75,7 +75,10 @@ contrat servi en production, fiche, « Sécurité des données », permissions d
 fusionné de cette version, notes de version (`docs/play-store/notes/<base>.txt`, `0.8.txt`),
 aucun ticket `bloque-soumission` ouvert. Tout vert, il pose et pousse le tag `v<version>` ;
 sinon — rouge, ou INCONNU (réseau, `gh`) — les AAB sont retirés (`scripts/pret-a-envoyer.sh`,
-#322) : n'existent à la fin que des AAB contrôlés, à envoyer. Lever la cause, puis relancer la
+#322), comme à toute autre sortie non verte (build, manifeste, signal : le script retire les AAB
+dès qu'il s'arrête sans avoir tout contrôlé, #643) : n'existent à la fin que des AAB contrôlés, à
+envoyer. Le commit et la version sont épinglés avant le build : si une autre session avance `main` dans
+le clone pendant le build, le script refuse (« HEAD a bougé ») et retire les AAB — relancer. Lever la cause, puis relancer la
 commande. Un tag posé mais pas poussé (le rapport le dit) : `git tag -d v<version>`, puis relancer. Le rapport (`build/controle-soumission.md`) se colle dans la note
 de publication.
 
