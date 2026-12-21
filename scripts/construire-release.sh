@@ -64,6 +64,7 @@ rm -f -- "${AABS[@]}"
 # HEAD a-t-il bougé depuis l'épinglage ? Un autre commit n'est pas celui qu'on a construit.
 epingle() {
   ACTUEL=$(git rev-parse HEAD) || inconnu "HEAD illisible $1"
+  [ -z "$(git status --porcelain)" ] || echec "l'arbre a été modifié $1 : la release se construit d'un main propre — AAB retirés, relancer"
   [ "$ACTUEL" = "$COMMIT" ] || echec "HEAD a bougé $1 : ${COMMIT:0:8} → ${ACTUEL:0:8} (une autre session a avancé main dans ce clone) — AAB retirés, relancer la release"
 }
 

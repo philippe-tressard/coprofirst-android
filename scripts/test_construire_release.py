@@ -146,6 +146,15 @@ class ReleaseJetable(unittest.TestCase):
         self.assertFalse((self.clone / "build-version-jugee.txt").exists(), "le manifeste n'est pas jugé sur un autre commit")
         self.assertEqual(git(self.clone, "tag", "-l"), "", "aucune étiquette posée sur un build qu'on n'a pas contrôlé")
 
+    def test_un_arbre_modifie_pendant_le_build_est_refuse_sans_aab(self):
+        ecrire(self.clone / "gradlew", GRADLEW.replace("exit \"${DOUBLURE_GRADLE:-0}\"", "echo x >> gradle.properties\nexit 0") % {"aabs": " ".join(AABS)}, executable=True)
+        git(self.clone, "commit", "-q", "-am", "gradlew modifié")
+        git(self.clone, "push", "-q", "origin", "main")
+        sortie = self.release()
+        self.assertEqual(sortie.returncode, 1, sortie.stderr + sortie.stdout)
+        self.assertIn("arbre a été modifié", sortie.stderr)
+        self.assertEqual(self.aabs_restants(), [])
+
     def test_les_aab_d_une_release_precedente_ne_survivent_pas(self):
         # Un build qui échoue AVANT de produire un AAB ne laisse pas ceux de la veille, non contrôlés.
         for a in AABS:
