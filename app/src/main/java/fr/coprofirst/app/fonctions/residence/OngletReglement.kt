@@ -38,11 +38,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
@@ -53,6 +50,7 @@ import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.commun.texte.TexteDuSite
+import fr.coprofirst.app.commun.texte.phraseEnGras
 
 /** La limite du champ, celle du site (`maxlength`). */
 const val LONGUEUR_QUESTION = 2000
@@ -102,11 +100,8 @@ fun OngletReglement(
 private fun Avertissement(cs: Boolean) {
     val couleurs = LocalCouleurs.current
     val forme = RoundedCornerShape(Mise.rayon)
-    val texte = buildAnnotatedString {
-        append(stringResource(R.string.reglement_avis_debut))
-        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(stringResource(R.string.reglement_avis_gras)) }
-        append(stringResource(if (cs) R.string.reglement_avis_fin_cs else R.string.reglement_avis_fin))
-    }
+    val gras = stringResource(R.string.reglement_avis_gras)
+    val texte = phraseEnGras(stringResource(if (cs) R.string.reglement_avis_cs else R.string.reglement_avis, gras), gras)
     Text(
         texte,
         style = MaterialTheme.typography.bodyMedium,
