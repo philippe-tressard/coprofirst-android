@@ -21,23 +21,11 @@ data class DonneesMonLot(
     /** Non nulle = on n'a PAS pu regarder les lots — distinct de « aucun lot » (#816 du site). */
     val erreurLots: ErreurService? = null,
     val bail: BailDuLocataire? = null,
+    /** Les baux du copropriétaire, ceux de SES lots ; le conseil lit ceux de la résidence en Espace CS (#656). */
     val baux: List<Bail> = emptyList(),
-    /**
-     * Les baux du CONSEIL (`/bailleur/baux-du-conseil`, ceux sans bailleur compris) ; `null` hors du conseil, ou sur une
-     * installation qui ne sert pas les arrivants (#636). Un conseil qui est aussi bailleur garde ses `baux`.
-     */
-    val bauxConseil: List<Bail>? = null,
-    /** L'installation sert les arrivants (contrat 3.19.0) : avec le droit du conseil, leurs gestes s'offrent. */
-    val arrivantsServis: Boolean = false,
 ) {
     val bauxActifs: List<Bail> get() = baux.filter { it.enCours }
     val bauxTermines: List<Bail> get() = baux.filter { it.termine }
-
-    /** Ce que « Gestion locative » liste : ceux du conseil quand il les lit, sinon les siens. */
-    val bauxLocation: List<Bail> get() = bauxConseil ?: baux
-
-    /** Le conseil enregistre un arrivant (`peutEnregistrerArrivant`) : le droit ET une installation qui le sert. */
-    val arrivantsOuverts: Boolean get() = droits.conseil && arrivantsServis
     val onglets: List<OngletDuSite> get() = droits.onglets(bauxTermines.size)
 
     companion object {
@@ -58,16 +46,9 @@ data class DonneesMonLot(
                 }
             }
             val bail = if (droits.locataire) essai { service.monBail() } else null
-            val lecture = droits.baux
-            val baux = lecture?.let { essai { service.baux(tous = it == DroitsMonLot.LectureBaux.Tous) } }.orEmpty()
-            // Le conseil d'une installation qui sert les arrivants (#636) : la liste qui les montre aussi.
-            val bauxConseil = when {
-                !droits.conseil || !service.arrivantsServis -> null
-                lecture == DroitsMonLot.LectureBaux.Tous -> baux
-                else -> essai { service.bauxDuConseil() }
-            }
+            val baux = if (droits.lisSesBaux) essai { service.mesBaux() }.orEmpty() else emptyList()
             val lots = lus.await()
-            DonneesMonLot(droits, lots.getOrDefault(emptyList()), lots.exceptionOrNull() as ErreurService?, bail, baux, bauxConseil, droits.conseil && service.arrivantsServis)
+            DonneesMonLot(droits, lots.getOrDefault(emptyList()), lots.exceptionOrNull() as ErreurService?, bail, baux)
         }
 
         /** Une lecture qui ne bloque pas l'écran : son échec (toujours une `ErreurService`) rend `null`. */

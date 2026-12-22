@@ -78,15 +78,6 @@ object ReperesMonLot {
     const val CONFIER_FONCTION = "acces.confier.fonction"
     const val CONFIER_NOM = "acces.confier.nom"
     const val REPRENDRE_CONFIRMER = "acces.reprendre.confirmer"
-    const val NOUVEL_ARRIVANT = "acces.location.arrivant"
-    const val ARRIVANT_RECHERCHE = "acces.arrivant.recherche"
-    const val ARRIVANT_LOTS = "acces.arrivant.lots"
-    const val ARRIVANT_PRENOM = "acces.arrivant.prenom"
-    const val ARRIVANT_NOM = "acces.arrivant.nom"
-    const val ARRIVANT_ENTREE = "acces.arrivant.entree"
-    const val ARRIVANT_SORTIE = "acces.arrivant.sortie"
-    fun corriger(bail: Int) = "acces.location.corriger.$bail"
-    fun terminer(bail: Int) = "acces.location.terminer.$bail"
 }
 
 /** Les deux gestes d'accès, chacun dans sa feuille. */
@@ -110,10 +101,6 @@ internal fun EcranMonLot(service: ServiceMonLot, barre: BarreDuHaut, droitsConnu
     var relecture by rememberSaveable { mutableIntStateOf(0) }
     var versionAcces by rememberSaveable { mutableIntStateOf(0) }
     var feuille by rememberSaveable { mutableStateOf<FeuilleAcces?>(null) }
-    // Le geste ouvert de « Gestion locative » (#636) : il porte un bail, que `rememberSaveable` ne garde pas.
-    var geste by remember { mutableStateOf<GesteLocation?>(null) }
-    // La liste se relit APRÈS la fermeture de la feuille : relire dessous la retirerait de l'écran avant son envoi fini.
-    var aRelire by remember { mutableStateOf(false) }
     // L'avis du geste (le « toast » du site) : une feuille le dit à sa fermeture.
     val avis = remember { AvisDuGeste() }
     val ressources = LocalResources.current
@@ -141,7 +128,7 @@ internal fun EcranMonLot(service: ServiceMonLot, barre: BarreDuHaut, droitsConnu
                         Modifier.largeurDeLecture().fillMaxWidth().padding(horizontal = Mise.marge, vertical = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(Mise.ecart),
                     ) {
-                        Page(ouvert, donnees, service, versionAcces, avis, barre, ouvrirGeste = { geste = it }) { feuille = it }
+                        Page(ouvert, donnees, service, versionAcces, avis, barre) { feuille = it }
                     }
                 }
                 when (feuille) {
@@ -153,22 +140,6 @@ internal fun EcranMonLot(service: ServiceMonLot, barre: BarreDuHaut, droitsConnu
                         versionAcces++
                     }
                     null -> Unit
-                }
-                geste?.let { ouvert ->
-                    val fermerGeste = {
-                        geste = null
-                        avis.feuilleFermee()
-                        if (aRelire) {
-                            aRelire = false
-                            relecture++
-                        }
-                    }
-                    val apres: (Int) -> Unit = { texte -> annoncerApresFeuille(texte); aRelire = true }
-                    when (ouvert) {
-                        GesteLocation.Arrivant -> FeuilleArrivant(service, fermerGeste) { apres(R.string.monlot_arrivant_enregistre) }
-                        is GesteLocation.Corriger -> FeuilleCorrigerBail(ouvert.bail, service, fermerGeste) { apres(R.string.monlot_bail_corrige) }
-                        is GesteLocation.Terminer -> FeuilleTerminerBail(ouvert.bail, service, fermerGeste) { apres(R.string.monlot_bail_termine) }
-                    }
                 }
             }
         }
@@ -183,7 +154,6 @@ private fun Page(
     versionAcces: Int,
     avis: AvisDuGeste,
     barre: BarreDuHaut,
-    ouvrirGeste: (GesteLocation) -> Unit,
     ouvrir: (FeuilleAcces) -> Unit,
 ) {
     val acces = onglet == DroitsMonLot.ONGLET_BADGES || onglet == DroitsMonLot.ONGLET_TELECOMMANDES
@@ -203,7 +173,7 @@ private fun Page(
             Text(stringResource(R.string.monlot_erreur_lots), style = MaterialTheme.typography.titleMedium, color = LocalCouleurs.current.text)
             MessageErreur(erreur)
         }
-        onglet == DroitsMonLot.ONGLET_LOCATION -> OngletLocation(donnees, ouvrirGeste.takeIf { donnees.arrivantsOuverts })
+        onglet == DroitsMonLot.ONGLET_LOCATION -> OngletLocation(donnees)
         else -> OngletLots(donnees)
     }
 }

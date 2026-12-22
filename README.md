@@ -175,7 +175,7 @@ rédige reste dans sa langue.
   lui-même) et la note du conseil syndical pour l'occupant — le commentaire du conseil reste au
   conseil (coprofirst#3849, coprofirst#3850) ;
   ce que le bailleur a confié au locataire, et, au bailleur, la vue par locataire avec
-  « Tout récupérer » ; la gestion locative en lecture (baux actifs, archives, inventaire) ; au conseil d'une installation qui sert les arrivants (contrat 3.19.0, #636), « Nouvel arrivant » — le locataire qui emménage sur un ou plusieurs lots, dont le bail en cours se termine — puis corriger ou terminer un bail sans bailleur.
+  « Tout récupérer » ; la gestion locative en lecture (baux actifs, archives, inventaire), au bailleur pour SES lots — un membre du conseil qui loue le sien compris ; ceux de la résidence sont en Espace CS › Baux (#656).
   Le tableau des charges, créer ou terminer un bail et tenir l'inventaire restent sur le
   site, et l'écran le dit.
 - **Prestataires** (conseil syndical) : fiches, contrats et consommations ; la moyenne des
@@ -266,7 +266,10 @@ rédige reste dans sa langue.
   WhatsApp et le PDF restent au site. **Annuaire CS & Syndic** — les fiches du conseil puis
   du syndic, à corriger, ajouter, retirer (et, pour le syndic, ordonner). **Courriels
   dossiers** — ce que la relève a fait de chaque message reçu à l'adresse des dossiers, et
-  pourquoi ; « Dossier #… » ouvre le dossier rejoint. Les écrans de hall sont coupés
+  pourquoi ; « Dossier #… » ouvre le dossier rejoint. **Baux** — tous les baux de la résidence,
+  actifs et archives, avec leur inventaire (coprofirst#3918, #656) ; à une installation qui sert les
+  arrivants (contrat 3.19.0, #636), « Nouvel arrivant » — le locataire qui emménage sur un ou plusieurs
+  lots, dont le bail en cours se termine — puis corriger ou terminer un bail sans bailleur. Les écrans de hall sont coupés
   (v3.134.0) : une TV s'appaire depuis Profil › Mes TV.
 - **Paramétrage** (administration et opérateur de la plateforme), en partie :
   **À traiter** (la file des comptes et des commandes d'accès, celle de l'Espace CS, puis

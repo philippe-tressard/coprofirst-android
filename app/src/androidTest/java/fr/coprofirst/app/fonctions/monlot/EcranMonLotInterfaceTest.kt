@@ -44,7 +44,8 @@ import org.junit.runner.RunWith
 class EcranMonLotInterfaceTest {
     @get:Rule
     val ecran = createComposeRule()
-    private val residence = ResidenceSimulee()
+    // Un membre du conseil qui loue son lot : la gestion locative lui montre ses baux (#656).
+    private val residence = ResidenceSimulee(moi = FixturesMonLot.moiConseilBailleur)
     private val serveur = ServeurDeTest().apply {
         serveur.dispatcher = repartiteur(repondre = residence::repondre)
     }
@@ -77,7 +78,7 @@ class EcranMonLotInterfaceTest {
         ecran.attendreTexte("A4F21C07")
         ecran.toucherTag(ReperesMonLot.onglet("telecommandes"))
         ecran.attendreTexte("TC-2048")
-        // Le compte simulé est au conseil syndical : la gestion locative lui est ouverte.
+        // Le compte simulé loue son lot : la gestion locative lui est ouverte, à ses baux (`mes-baux`, #656).
         ecran.toucherTag(ReperesMonLot.onglet("location"))
         ecran.attendreTexte("Locataire DU LOT 15")
         ecran.toucherTexte("📁 Archives", substring = true)

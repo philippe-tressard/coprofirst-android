@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
 
-package fr.coprofirst.app.fonctions.monlot
+package fr.coprofirst.app.fonctions.espacecs
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,6 +30,11 @@ import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.ChampDate
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.texte.Recherche
+import fr.coprofirst.app.fonctions.monlot.Bail
+import fr.coprofirst.app.fonctions.monlot.ChampPersonne
+import fr.coprofirst.app.fonctions.monlot.Feuille
+import fr.coprofirst.app.fonctions.monlot.LigneDeChoix
+import fr.coprofirst.app.fonctions.monlot.LotDuCompte
 import fr.coprofirst.app.session.ErreurService
 import java.time.LocalDate
 
@@ -44,7 +49,7 @@ private const val LOTS_MONTRES = 40
  * (l'appartement, sa cave, son parking — un bail par lot) ; le serveur termine le bail en cours de chaque lot.
  */
 @Composable
-fun FeuilleArrivant(service: ServiceMonLot, fermer: () -> Unit, fait: () -> Unit) {
+fun FeuilleArrivant(service: ServiceBauxCS, fermer: () -> Unit, fait: () -> Unit) {
     var saisie by remember { mutableStateOf(SaisieArrivant(dateEntree = aujourdhui())) }
     var lots by remember { mutableStateOf<List<LotDuCompte>?>(null) }
     var lotsEnErreur by remember { mutableStateOf<ErreurService?>(null) }
@@ -66,10 +71,10 @@ fun FeuilleArrivant(service: ServiceMonLot, fermer: () -> Unit, fait: () -> Unit
             onValueChange = { recherche = it },
             label = { Text(stringResource(R.string.monlot_arrivant_chercher_lot)) },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth().testTag(ReperesMonLot.ARRIVANT_RECHERCHE),
+            modifier = Modifier.fillMaxWidth().testTag(ReperesEspaceCS.ARRIVANT_RECHERCHE),
         )
         val visibles = lots.orEmpty().filter { Recherche.contientTousLesMots(listOf(it.pastille), recherche) || it.id in saisie.lotIds }
-        Column(Modifier.testTag(ReperesMonLot.ARRIVANT_LOTS)) {
+        Column(Modifier.testTag(ReperesEspaceCS.ARRIVANT_LOTS)) {
             visibles.take(LOTS_MONTRES).forEach { lot ->
                 CaseLot(lot.pastille, lot.id in saisie.lotIds) { saisie = saisie.avecLot(lot.id, it) }
             }
@@ -84,8 +89,8 @@ fun FeuilleArrivant(service: ServiceMonLot, fermer: () -> Unit, fait: () -> Unit
             )
         }
         ChampsLocataire(saisie.locataire) { saisie = saisie.copy(locataire = it) }
-        ChampDate(stringResource(R.string.monlot_arrivant_entree), saisie.dateEntree, ReperesMonLot.ARRIVANT_ENTREE) { saisie = saisie.copy(dateEntree = it) }
-        ChampDate(stringResource(R.string.monlot_sortie_prevue), saisie.dateSortiePrevue, ReperesMonLot.ARRIVANT_SORTIE, minimum = saisie.dateEntree) {
+        ChampDate(stringResource(R.string.monlot_arrivant_entree), saisie.dateEntree, ReperesEspaceCS.ARRIVANT_ENTREE) { saisie = saisie.copy(dateEntree = it) }
+        ChampDate(stringResource(R.string.monlot_sortie_prevue), saisie.dateSortiePrevue, ReperesEspaceCS.ARRIVANT_SORTIE, minimum = saisie.dateEntree) {
             saisie = saisie.copy(dateSortiePrevue = it)
         }
         ChampNotes(saisie.notes) { saisie = saisie.copy(notes = it) }
@@ -94,7 +99,7 @@ fun FeuilleArrivant(service: ServiceMonLot, fermer: () -> Unit, fait: () -> Unit
 
 /** « Corriger » le locataire d'un bail (`PATCH /bailleur/arrivants/{id}`) : son identité, sa sortie prévue, ses notes. */
 @Composable
-fun FeuilleCorrigerBail(bail: Bail, service: ServiceMonLot, fermer: () -> Unit, fait: () -> Unit) {
+fun FeuilleCorrigerBail(bail: Bail, service: ServiceBauxCS, fermer: () -> Unit, fait: () -> Unit) {
     var correction by remember { mutableStateOf(CorrectionBail.de(bail)) }
     Feuille(R.string.monlot_corriger_bail, fermer, actif = correction.locataire.nom.isNotBlank(), envoyer = {
         service.corrigerBail(bail.id, correction)
@@ -102,7 +107,7 @@ fun FeuilleCorrigerBail(bail: Bail, service: ServiceMonLot, fermer: () -> Unit, 
     }) {
         ChampsLocataire(correction.locataire) { correction = correction.copy(locataire = it) }
         ChampDate(
-            stringResource(R.string.monlot_sortie_prevue), correction.dateSortiePrevue, ReperesMonLot.ARRIVANT_SORTIE,
+            stringResource(R.string.monlot_sortie_prevue), correction.dateSortiePrevue, ReperesEspaceCS.ARRIVANT_SORTIE,
             minimum = runCatching { LocalDate.parse(bail.dateEntree) }.getOrNull(),
         ) { correction = correction.copy(dateSortiePrevue = it) }
         ChampNotes(correction.notes) { correction = correction.copy(notes = it) }
@@ -111,7 +116,7 @@ fun FeuilleCorrigerBail(bail: Bail, service: ServiceMonLot, fermer: () -> Unit, 
 
 /** « Terminer le bail » : la date de sortie réelle, aujourd'hui d'abord. */
 @Composable
-fun FeuilleTerminerBail(bail: Bail, service: ServiceMonLot, fermer: () -> Unit, fait: () -> Unit) {
+fun FeuilleTerminerBail(bail: Bail, service: ServiceBauxCS, fermer: () -> Unit, fait: () -> Unit) {
     var sortie by remember { mutableStateOf<LocalDate?>(aujourdhui()) }
     Feuille(R.string.monlot_terminer_bail, fermer, actif = sortie != null, envoyer = {
         service.terminerBail(bail.id, sortie)
@@ -119,7 +124,7 @@ fun FeuilleTerminerBail(bail: Bail, service: ServiceMonLot, fermer: () -> Unit, 
     }) {
         Text(bail.nomLocataire, style = MaterialTheme.typography.titleMedium, color = LocalCouleurs.current.text)
         ChampDate(
-            stringResource(R.string.monlot_sortie_reelle), sortie, ReperesMonLot.ARRIVANT_SORTIE,
+            stringResource(R.string.monlot_sortie_reelle), sortie, ReperesEspaceCS.ARRIVANT_SORTIE,
             minimum = runCatching { LocalDate.parse(bail.dateEntree) }.getOrNull(),
         ) { sortie = it }
     }
@@ -132,8 +137,8 @@ private fun CaseLot(libelle: String, retenu: Boolean, choisir: (Boolean) -> Unit
 /** Le locataire, sur quatre lignes : prénom, nom (requis), courriel, téléphone. */
 @Composable
 private fun ChampsLocataire(locataire: IdentiteLocataire, change: (IdentiteLocataire) -> Unit) {
-    ChampPersonne(locataire.prenom, { change(locataire.copy(prenom = it)) }, R.string.monlot_prenom, ReperesMonLot.ARRIVANT_PRENOM, KeyboardCapitalization.Words)
-    ChampPersonne(locataire.nom, { change(locataire.copy(nom = it)) }, R.string.monlot_nom, ReperesMonLot.ARRIVANT_NOM, KeyboardCapitalization.Words)
+    ChampPersonne(locataire.prenom, { change(locataire.copy(prenom = it)) }, R.string.monlot_prenom, ReperesEspaceCS.ARRIVANT_PRENOM, KeyboardCapitalization.Words)
+    ChampPersonne(locataire.nom, { change(locataire.copy(nom = it)) }, R.string.monlot_nom, ReperesEspaceCS.ARRIVANT_NOM, KeyboardCapitalization.Words)
     ChampPersonne(locataire.courriel, { change(locataire.copy(courriel = it)) }, R.string.monlot_courriel, clavier = KeyboardType.Email)
     ChampPersonne(locataire.telephone, { change(locataire.copy(telephone = it)) }, R.string.monlot_telephone, clavier = KeyboardType.Phone)
 }

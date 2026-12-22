@@ -3,9 +3,6 @@
 
 package fr.coprofirst.app.fonctions.monlot
 
-import fr.coprofirst.api.modeles.ArrivantCreate
-import fr.coprofirst.api.modeles.BailTerminer
-import fr.coprofirst.api.modeles.BailUpdate
 import fr.coprofirst.api.modeles.CommandeAccesCreate
 import fr.coprofirst.api.modeles.DeclarerBadgeBody
 import fr.coprofirst.api.modeles.PersonneExterieureBody
@@ -15,11 +12,9 @@ import fr.coprofirst.api.routes.BailleurApi
 import fr.coprofirst.api.routes.LotsApi
 import fr.coprofirst.app.commun.acces.PersonneExterieure
 import fr.coprofirst.app.commun.acces.TypeAcces
-import fr.coprofirst.app.commun.texte.nulSiVide
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.VersionContrat
 import fr.coprofirst.app.session.facultative
-import java.time.LocalDate
 
 /**
  * Ce que « Mes lots & accès » demande à la résidence (#18), comme l'iOS (`ServiceAcces`).
@@ -34,29 +29,8 @@ interface ServiceMonLot {
     /** GET /bailleur/mon-bail : le bail du locataire, `null` sans bail. */
     suspend fun monBail(): BailDuLocataire?
 
-    /**
-     * GET /bailleur/mes-baux (copropriétaire) ou /bailleur/tous-les-baux (conseil) ; le conseil d'une
-     * installation qui sert les arrivants lit /bailleur/baux-du-conseil, qui sert aussi les baux sans bailleur.
-     */
-    suspend fun baux(tous: Boolean): List<Bail>
-
-    /** Cette installation sert-elle les arrivants du conseil (contrat 3.19.0, #636) ? */
-    val arrivantsServis: Boolean
-
-    /** GET /bailleur/baux-du-conseil : tous les baux, ceux sans bailleur compris (conseil, administration). */
-    suspend fun bauxDuConseil(): List<Bail>
-
-    /** GET /lots/admin/tous : tous les lots de la résidence, pour choisir ceux de l'arrivant (conseil, administration). */
-    suspend fun tousLesLots(): List<LotDuCompte>
-
-    /** POST /bailleur/arrivants : le locataire qui emménage ; le serveur termine le bail en cours du lot. */
-    suspend fun enregistrerArrivant(saisie: SaisieArrivant)
-
-    /** PATCH /bailleur/arrivants/{id} : corriger un bail, qu'il ait un bailleur ou non. */
-    suspend fun corrigerBail(bail: Int, correction: CorrectionBail)
-
-    /** POST /bailleur/arrivants/{id}/terminer : terminer un bail (sortie réelle : aujourd'hui côté serveur si absente). */
-    suspend fun terminerBail(bail: Int, sortie: LocalDate?)
+    /** GET /bailleur/mes-baux : les baux du copropriétaire, ceux de SES lots (#656 : le conseil lit les siens en Espace CS). */
+    suspend fun mesBaux(): List<Bail>
 
     /** GET /acces/mes-vigiks ou /acces/mes-telecommandes : ce que l'on détient. */
     suspend fun mesAcces(type: TypeAcces): List<AccesDetenu>
@@ -92,50 +66,7 @@ class ServiceMonLotApi(private val session: SessionOuverte) : ServiceMonLot {
         BailleurApi(b, c).getBailleurMonBailWithHttpInfo(accessToken = null).facultative()?.lu()
     }
 
-    override suspend fun baux(tous: Boolean): List<Bail> =
-        if (tous && arrivantsServis) {
-            bauxDuConseil()
-        } else {
-            session.appeler { b, c ->
-                val api = BailleurApi(b, c)
-                (if (tous) api.getBailleurTousLesBaux() else api.getBailleurMesBaux()).map { it.lu() }
-            }
-        }
-
-    override val arrivantsServis: Boolean get() = session.installation.sert(VersionContrat.ARRIVANTS)
-
-    override suspend fun bauxDuConseil(): List<Bail> = session.appeler { b, c ->
-        BailleurApi(b, c).getBailleurBauxDuConseil().map { it.lu() }
-    }
-
-    override suspend fun enregistrerArrivant(saisie: SaisieArrivant) {
-        session.appeler { b, c ->
-            BailleurApi(b, c).postBailleurArrivants(
-                saisie.locataire.pour { nom, prenom, courriel, telephone ->
-                    ArrivantCreate(saisie.lotIds.sorted(), saisie.dateEntree, nom, prenom, courriel, telephone, dateSortiePrevue = saisie.dateSortiePrevue, notes = saisie.notes.nulSiVide())
-                },
-            )
-        }
-    }
-
-    override suspend fun corrigerBail(bail: Int, correction: CorrectionBail) {
-        session.appeler { b, c ->
-            BailleurApi(b, c).patchBailleurArrivantsBailId(
-                bail,
-                correction.locataire.pour { nom, prenom, courriel, telephone ->
-                    BailUpdate(locataireNom = nom, locatairePrenom = prenom, locataireEmail = courriel, locataireTelephone = telephone, dateSortiePrevue = correction.dateSortiePrevue, notes = correction.notes.nulSiVide())
-                },
-            )
-        }
-    }
-
-    override suspend fun terminerBail(bail: Int, sortie: LocalDate?) {
-        session.appeler { b, c -> BailleurApi(b, c).postBailleurArrivantsBailIdTerminer(bail, BailTerminer(sortie)) }
-    }
-
-    override suspend fun tousLesLots(): List<LotDuCompte> = session.appeler { b, c ->
-        LotsApi(b, c).getLotsAdminTous().map { it.lu() }
-    }
+    override suspend fun mesBaux(): List<Bail> = session.appeler { b, c -> BailleurApi(b, c).getBailleurMesBaux().map { it.lu() } }
 
     override suspend fun mesAcces(type: TypeAcces) = session.appeler { b, c ->
         val api = AccesApi(b, c)
