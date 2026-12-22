@@ -101,4 +101,5 @@ ceux de l'iOS (`OngletSurLeSite`, `TextesFeuille`, `ChampRecherche`, `feuilleNot
     <string name="commun_replie">Replié</string>
     <!-- Qui a en main un badge du lot sans compte (coprofirst#3777, glossaire « personne_exterieure ») -->
     <string name="acces_personne_exterieure">Personne extérieure</string>
+    <string name="acces_note_du_conseil">Note du conseil syndical :\u00A0</string>
 </resources>

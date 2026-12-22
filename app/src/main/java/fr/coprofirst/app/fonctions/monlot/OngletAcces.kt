@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.SettingsRemote
 import androidx.compose.material3.HorizontalDivider
@@ -45,8 +46,11 @@ import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.NoteEnCarte
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.acces.LibellesAcces
+import fr.coprofirst.app.commun.acces.LigneSousLeBadge
 import fr.coprofirst.app.commun.acces.MentionPersonneExterieure
+import fr.coprofirst.app.commun.acces.NoteDuConseil
 import fr.coprofirst.app.commun.acces.TypeAcces
+import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.session.ErreurService
 import kotlinx.coroutines.launch
 
@@ -55,7 +59,10 @@ import kotlinx.coroutines.launch
  * (`OngletAcces.svelte`), comme l'iOS : ce que l'on détient, et « Signaler perdu » ; au
  * locataire, ce que son bailleur lui a confié ; au bailleur, ce qu'il a confié. Au copropriétaire du
  * lot, la personne extérieure qui a le badge en main, et « Confier », « Modifier la personne »,
- * « Reprendre » (`MesAcces.svelte`, coprofirst#3777).
+ * « Reprendre » (`MesAcces.svelte`, coprofirst#3777). Sur chaque ligne, le lot, la date de la dernière
+ * modification et la note du conseil pour l'occupant ; « Chez le locataire » sur un badge remis, sauf
+ * au locataire lui-même, chez qui tous ses badges le sont — l'écran le décide, la ligne ne lit aucun rôle
+ * (`montrerRemise` de `MesAcces.svelte`, coprofirst#3849).
  */
 @Composable
 fun OngletAcces(type: TypeAcces, donnees: DonneesMonLot, service: ServiceMonLot, version: Int, avis: AvisDuGeste) {
@@ -101,7 +108,7 @@ private fun ContenuAcces(
                 Carte {
                     detenus.forEachIndexed { rang, lu ->
                         if (rang > 0) HorizontalDivider(Modifier.padding(vertical = 8.dp), color = LocalCouleurs.current.border)
-                        LigneAcces(lu, GestesDUnAcces({ aSignaler = lu }, { aConfier = lu }, { aReprendre = lu }))
+                        LigneAcces(lu, droits.montrerRemise, GestesDUnAcces({ aSignaler = lu }, { aConfier = lu }, { aReprendre = lu }))
                     }
                 }
             }
@@ -163,14 +170,30 @@ private fun ContenuAcces(
 private class GestesDUnAcces(val signaler: () -> Unit, val confier: () -> Unit, val reprendre: () -> Unit)
 
 /**
- * Une ligne : le code en chasse fixe, son statut, et « Signaler perdu » s'il est actif ; puis la
- * personne extérieure qui l'a en main, et les gestes pour la lui confier ou le reprendre.
+ * Une ligne : le code en chasse fixe, son statut, et « Signaler perdu » s'il est actif ; « Chez le
+ * locataire » s'il lui est remis (`montrerRemise`), la date de la dernière modification, le lot ; puis
+ * la personne extérieure qui l'a en main, la note du conseil, et les gestes pour le confier ou le reprendre.
  */
 @Composable
-private fun LigneAcces(acces: AccesDetenu, gestes: GestesDUnAcces) {
+private fun LigneAcces(acces: AccesDetenu, montrerRemise: Boolean, gestes: GestesDUnAcces) {
+    val couleurs = LocalCouleurs.current
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         EnTeteAcces(acces, gestes.signaler)
+        if (montrerRemise && acces.chezLocataire) {
+            PastilleTeinte(stringResource(R.string.monlot_chez_locataire), "badge-blue", compacte = true, modifier = Modifier.testTag(ReperesMonLot.chezLocataire(acces.id)))
+        }
+        // La dernière modification, sans son auteur : il reste au conseil.
+        acces.modifieLe?.let {
+            Text(
+                stringResource(R.string.monlot_modifie_le, FormatsDuSite.dateCourte(it)),
+                style = MaterialTheme.typography.bodySmall,
+                color = couleurs.textMuted,
+                modifier = Modifier.testTag(ReperesMonLot.modifieLe(acces.id)),
+            )
+        }
+        acces.lotLibelle?.let { LigneSousLeBadge(Icons.Outlined.Home, it, couleurs.textMuted) }
         acces.personneExterieure?.let { MentionPersonneExterieure(it) }
+        acces.noteOccupant?.let { NoteDuConseil(it, Modifier.testTag(ReperesMonLot.note(acces.id))) }
         if (acces.confiable) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 GesteTexte(

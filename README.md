@@ -155,7 +155,10 @@ rédige reste dans sa langue.
   « Signaler perdu », « Nouvel accès » (pour un de ses lots) et « Déclarer un accès » ; la
   personne extérieure qui a un badge en main (infirmière, proche, artisan : sa fonction, son nom,
   son téléphone et son courriel touchables), et, au copropriétaire du lot, « Confier », « Modifier
-  la personne » et « Reprendre » (contrat 3.18.0, #632) ;
+  la personne » et « Reprendre » (contrat 3.18.0, #632) ; sous chaque badge, son lot, la date de
+  sa dernière modification, « Chez le locataire » s'il lui est remis (jamais au locataire
+  lui-même) et la note du conseil syndical pour l'occupant — le commentaire du conseil reste au
+  conseil (coprofirst#3849, coprofirst#3850) ;
   ce que le bailleur a confié au locataire, et, au bailleur, la vue par locataire avec
   « Tout récupérer » ; la gestion locative en lecture (baux actifs, archives, inventaire) ; au conseil d'une installation qui sert les arrivants (contrat 3.19.0, #636), « Nouvel arrivant » — le locataire qui emménage sur un ou plusieurs lots, dont le bail en cours se termine — puis corriger ou terminer un bail sans bailleur.
   Le tableau des charges, créer ou terminer un bail et tenir l'inventaire restent sur le

@@ -88,6 +88,15 @@ data class AccesDetenu(
     val personneExterieure: PersonneExterieure? = null,
     /** Le lecteur peut le confier, corriger la fiche ou le reprendre (`peut_confier` servi, contrat 3.18.0). */
     val peutConfier: Boolean = false,
+    /** Le lot, nommé par le serveur dans la langue de la requête (`lot_libelle`, « Logement 12 ») ; `null` : aucun. */
+    val lotLibelle: String? = null,
+    /**
+     * La note que le conseil écrit POUR l'occupant (`note_occupant`, coprofirst#3849), sans ses blancs ;
+     * `null` : aucune, ou une installation plus ancienne. Le `commentaire` du conseil n'est jamais lu ici.
+     */
+    val noteOccupant: String? = null,
+    /** La dernière modification (`modifie_le`, coprofirst#3849), ISO ; sans son auteur, qui reste au conseil. */
+    val modifieLe: String? = null,
 ) {
     /**
      * « Confier » s'offre (`confiable` de `MesAcces.svelte`) : le serveur le permet, et le badge est
@@ -178,8 +187,12 @@ fun LotRead.lu() = LotDuCompte(
  * Un accès DÉTENU (`/acces/mes-vigiks`, `/acces/mes-telecommandes`) : son type est celui de la route.
  * Le geste « Confier » ne s'offre qu'à une installation qui sert sa route (`geste`, la porte de version).
  */
-fun AccesPorteur.lu(type: TypeAcces, geste: Boolean = false) =
-    AccesDetenu(id, code, statut.value, type.code, chezLocataire, bailId, personneExterieure?.lue(), geste && peutConfier == true)
+fun AccesPorteur.lu(type: TypeAcces, geste: Boolean = false) = AccesDetenu(
+    id, code, statut.value, type.code, chezLocataire, bailId, personneExterieure?.lue(), geste && peutConfier == true,
+    lotLibelle = lotLibelle?.takeIf { it.isNotBlank() },
+    noteOccupant = noteOccupant?.trim()?.takeIf { it.isNotEmpty() },
+    modifieLe = modifieLe?.toString(),
+)
 
 /** Un accès CONFIÉ par un bailleur (`AccesOut`, qui porte son type). */
 fun AccesOut.lu() = AccesDetenu(id, code, statut.value, type, chezLocataire, bailId)
