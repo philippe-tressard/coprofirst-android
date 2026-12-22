@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "3.23.0"
+  "version": "3.25.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -765,6 +765,76 @@
         }
        }
       }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/passkeys/secours": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Demander Le Lien De Secours",
+    "description": "L'appareil perdu : sur la preuve du mot de passe, un lien part à l'adresse du compte\npour retirer ses passkeys. Le refus d'un mot de passe faux est celui de la connexion ;\nun compte qui n'exige pas de passkey ne reçoit rien, sans que la réponse le dise.",
+    "operationId": "post_auth_passkeys_secours",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DemandeDeSecours"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/passkeys/secours/servir": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Servir Le Lien De Secours",
+    "description": "Retire les passkeys du compte que le lien désigne et ferme toutes ses sessions : la\nconnexion suivante, par mot de passe, mène à l'enregistrement d'une passkey neuve.\nAppelée par un geste de la page, jamais à l'ouverture du lien : une messagerie qui\nanalyse les liens reçus l'ouvre avant la personne (#1549).",
+    "operationId": "post_auth_passkeys_secours_servir",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LienDeSecours"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
      },
      "422": {
       "description": "Validation Error",
@@ -37300,6 +37370,24 @@
     ],
     "title": "DemandeDeDefi"
    },
+   "DemandeDeSecours": {
+    "properties": {
+     "email": {
+      "type": "string",
+      "title": "Email"
+     },
+     "mot_de_passe": {
+      "type": "string",
+      "title": "Mot De Passe"
+     }
+    },
+    "type": "object",
+    "required": [
+     "email",
+     "mot_de_passe"
+    ],
+    "title": "DemandeDeSecours"
+   },
    "DemandeDecision": {
     "properties": {
      "geste": {
@@ -41947,6 +42035,19 @@
     "title": "LibellePerimetreEntree",
     "description": "Une sélection de périmètres — celle d'une saisie en cours."
    },
+   "LienDeSecours": {
+    "properties": {
+     "jeton": {
+      "type": "string",
+      "title": "Jeton"
+     }
+    },
+    "type": "object",
+    "required": [
+     "jeton"
+    ],
+    "title": "LienDeSecours"
+   },
    "LienRead": {
     "properties": {
      "etat": {
@@ -42673,6 +42774,14 @@
         "type": "null"
        }
       ]
+     },
+     "coproprietaires": {
+      "items": {
+       "$ref": "#/components/schemas/PersonneLiee"
+      },
+      "type": "array",
+      "title": "Coproprietaires",
+      "default": []
      }
     },
     "type": "object",
@@ -54186,6 +54295,16 @@
       "title": "Mot De Passe A Changer",
       "default": false
      },
+     "passkey_exigee": {
+      "type": "boolean",
+      "title": "Passkey Exigee",
+      "default": false
+     },
+     "passkey_a_enregistrer": {
+      "type": "boolean",
+      "title": "Passkey A Enregistrer",
+      "default": false
+     },
      "onboarding_complete": {
       "type": "boolean",
       "title": "Onboarding Complete"
@@ -54547,6 +54666,16 @@
      "mot_de_passe_a_changer": {
       "type": "boolean",
       "title": "Mot De Passe A Changer",
+      "default": false
+     },
+     "passkey_exigee": {
+      "type": "boolean",
+      "title": "Passkey Exigee",
+      "default": false
+     },
+     "passkey_a_enregistrer": {
+      "type": "boolean",
+      "title": "Passkey A Enregistrer",
       "default": false
      },
      "onboarding_complete": {

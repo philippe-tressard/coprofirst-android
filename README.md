@@ -53,7 +53,9 @@ rédige reste dans sa langue.
   l'hôte en entier et dit s'il est reconnu comme une installation CoproFirst ; sinon,
   il faut cocher « Je connais cette adresse… » pour continuer. « Mot de passe oublié ? »
   et « Demander l'accès » ouvrent le site de la résidence. Le courriel de la dernière
-  connexion réussie est retenu, chiffré par le Keystore, et pré-rempli ensuite.
+  connexion réussie est retenu, chiffré par le Keystore, et pré-rempli ensuite. Un refus
+  qui suit un mot de passe reconnu (compte en attente, adresse à vérifier, passkey exigée
+  de l'administrateur) dit la phrase du serveur, sans accuser les champs (#638).
 - **Mot de passe temporaire** (#371) : le compte initial d'une installation neuve, que le
   serveur marque (`mot_de_passe_a_changer`), n'ouvre que « Choisir votre mot de passe » —
   le temporaire, puis le nouveau saisi deux fois — et « Se déconnecter », confirmé. Le mot
@@ -63,6 +65,11 @@ rédige reste dans sa langue.
   compte se lit avant que la résidence s'ouvre (#391) : la porte vient seule, la barre est
   celle du compte dès l'arrivée, et « Garder la session ? » attend que la porte soit levée.
   Le mot de passe choisi, sur la porte comme au Profil, le succès se sent (retour haptique).
+- **Passkey à enregistrer** (#638, coprofirst v4.17.0) : l'administrateur inscrit après la
+  v4.17.0, sans passkey encore (`passkey_a_enregistrer`), n'ouvre que « Enregistrer votre
+  passkey » et « Se déconnecter ». « Ouvrir le site » mène à la page où il l'enregistre ; de
+  retour dans l'app, le compte se relit et la résidence s'ouvre. Une installation plus
+  ancienne ne sert pas le drapeau : rien ne se ferme.
 - **Session gardée** (Android 11 et plus) : après la première connexion, « Ouvrir avec
   votre empreinte ? » propose de garder la session sur l'appareil ; la feuille dit ce qui
   la protège vraiment (biométrie, verrouillage de l'appareil, ou rien). Au lancement

@@ -25,7 +25,13 @@ class Connexion(
     private val fond: CoroutineDispatcher = Dispatchers.IO,
     private val baseApi: (AdresseInstallation) -> String = { it.baseApi },
 ) {
-    /** @throws ErreurService toujours ce type : chaque échec a sa phrase. */
+    /**
+     * @throws ErreurService toujours ce type : chaque échec a sa phrase. Un 403 vient APRÈS le
+     * mot de passe reconnu (compte en attente, adresse à vérifier, passkey exigée de
+     * l'administrateur, coprofirst#3775) : sa phrase servie se dit telle quelle, jamais
+     * « identifiants refusés » (#638) — elle ne se compare à rien (#500).
+     * Divergence déclarée (d'étape, coprofirst-ios#725) : l'iOS dit encore « identifiants refusés » sur un 403.
+     */
     suspend fun connecter(installation: Installation, email: String, motDePasse: String) {
         val adresse = installation.adresse ?: throw ErreurService.Inattendue
         withContext(fond) {
@@ -33,7 +39,8 @@ class Connexion(
                 AuthApi(baseApi(adresse), sessions.client(adresse)).postAuthLogin(LoginRequest(email.trim(), motDePasse))
             } catch (erreur: ClientException) {
                 throw when (erreur.statusCode) {
-                    401, 403, 422 -> ErreurService.IdentifiantsRefuses
+                    403 -> ErreurService.refus(erreur) ?: ErreurService.IdentifiantsRefuses
+                    401, 422 -> ErreurService.IdentifiantsRefuses
                     429 -> ErreurService.TropDEssais
                     else -> ErreurService.depuis(erreur)
                 }

@@ -88,6 +88,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="profil_attente_temporaire">Saisissez d’abord votre mot de passe temporaire.</string>
     <string name="profil_choisir_mot_de_passe">Choisir ce mot de passe</string>
     <string name="profil_temporaire_relecture_echouee">Votre mot de passe est changé. La résidence n’a pas pu être relue : tirez vers le bas pour l’ouvrir.</string>
+    <!-- La passkey de l'administrateur inscrit après coprofirst v4.17.0 (#638) : elle s'enregistre sur le site. Le titre est celui du site. -->
+    <string name="passkey_porte_titre">Enregistrer votre passkey</string>
+    <string name="passkey_porte_aide">Votre compte d’administrateur se connecte avec une passkey. Elle s’enregistre sur le site de la résidence : ouvrez-le, connectez-vous, puis enregistrez-la.</string>
+    <string name="passkey_porte_ouvrir_le_site">Ouvrir le site</string>
+    <string name="passkey_porte_retour">Une fois la passkey enregistrée, revenez ici : la résidence s’ouvre.</string>
 
     <!-- Demande de modification -->
     <string name="profil_titre_demande_modification">Demande de modification</string>
