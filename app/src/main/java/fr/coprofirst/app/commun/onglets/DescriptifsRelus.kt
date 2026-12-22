@@ -26,6 +26,7 @@ object DescriptifsRelus {
         "mon-lot.telecommandes" to "décrit la page web (« bouton … en haut à droite », un lien de la FAQ)",
         "espace-cs.reporting" to "promet l'export ; l'onglet dit sous la liste ce qui reste au site",
         "espace-cs.badges" to "« à tenir à jour et à exporter » ; l'app n'en est que la consultation",
+        "espace-cs.baux" to "promet la correction des accès du locataire, qui reste au site (#656)",
         "espace-cs.annonces-hall" to "promet le PDF à la charte, qui reste au site ; l'onglet le dit",
         "admin.utilisateurs" to "promet la modification d'un compte, qui reste au site ; l'onglet le dit",
         "admin.maintenance" to "promet la garde des données (lancer, vérifier, exporter), qui reste au site ; l'onglet le dit",

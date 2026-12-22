@@ -94,7 +94,8 @@ class EspaceCSInterfaceTest {
 
     @Test
     fun lesOngletsDuSite() {
-        listOf("validations", "badges", "reporting", "annonces-hall", "annuaire", "courriels").forEach {
+        // « Baux » (#656), « Fiches » et « Plan des lots » : tables 1.47.0 ; ces deux-là disent « Bientôt ».
+        listOf("validations", "badges", "reporting", "annonces-hall", "annuaire", "courriels", "fiches", "baux", "plan-lots").forEach {
             ecran.attendreTag(ReperesOnglets.onglet(it))
         }
         // « Écrans du hall » n'est plus servi (coprofirst#3183, plancher v3.134.0, #454) : ni dans la barre, ni « Bientôt ».
