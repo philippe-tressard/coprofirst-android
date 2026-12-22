@@ -40,6 +40,12 @@ sealed class ErreurService(@param:StringRes val phraseRes: Int) : Exception() {
     /** Adresse électronique ou mot de passe refusés. */
     data object IdentifiantsRefuses : ErreurService(R.string.erreur_identifiants_refuses)
 
+    /** L'appareil n'a aucune passkey de cette résidence (#638). */
+    data object AucunePasskey : ErreurService(R.string.erreur_aucune_passkey)
+
+    /** L'appareil n'a pas pu présenter la passkey (#638) : service absent, échec du système. */
+    data object PasskeyImpossible : ErreurService(R.string.erreur_passkey_impossible)
+
     /** Trop d'essais : le serveur demande d'attendre. */
     data object TropDEssais : ErreurService(R.string.erreur_trop_d_essais)
 

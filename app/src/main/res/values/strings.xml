@@ -42,6 +42,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="sortie_injoignable">Le serveur n\'a pas répondu : la session est effacée de cet appareil, il la révoquera à son expiration.</string>
     <string name="sortie_injoignables">Certaines résidences n\'ont pas répondu : leurs sessions sont effacées de cet appareil.</string>
     <string name="connexion_valider">Se connecter</string>
+    <!-- La passkey (#638) : le libellé du site. -->
+    <string name="connexion_passkey">Se connecter avec une passkey</string>
     <string name="connexion_pas_de_compte">Pas encore de compte ?</string>
     <string name="connexion_demander_acces">Demander l\'accès</string>
 
@@ -93,6 +95,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="erreur_pas_coprofirst">Cette adresse ne mène pas à une résidence CoproFirst.</string>
     <string name="erreur_residence_a_mettre_a_jour">Cette résidence doit être mise à jour pour s\'ouvrir dans l\'app. Prévenez son administrateur.</string>
     <string name="erreur_identifiants_refuses">Adresse électronique ou mot de passe incorrect.</string>
+    <string name="erreur_aucune_passkey">Aucune passkey de cette résidence sur cet appareil.</string>
+    <string name="erreur_passkey_impossible">La passkey n’a pas pu être présentée sur cet appareil.</string>
     <string name="erreur_trop_d_essais">Trop d\'essais. Patientez quelques minutes avant de réessayer.</string>
     <string name="erreur_session_expiree">Votre session a expiré. Connectez-vous de nouveau.</string>
     <string name="erreur_introuvable">Cet élément n\'est plus disponible, ou vous n\'y avez pas accès.</string>

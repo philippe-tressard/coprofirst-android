@@ -45,6 +45,7 @@ import fr.coprofirst.app.commun.audience.LocalMesureAudience
 import fr.coprofirst.app.entree.vitrine.EcranDemo
 import fr.coprofirst.app.entree.vitrine.EcranEnSavoirPlus
 import fr.coprofirst.app.navigation.EcranResidence
+import fr.coprofirst.app.session.Authentificateur
 import fr.coprofirst.app.session.audience.MesureAudience
 
 /** Les gestes des écrans de l'entrée — une interface, pour que les aperçus s'en passent. */
@@ -65,6 +66,9 @@ interface ActionsEntree {
     fun saisirMotDePasse(texte: String)
     fun basculerVoirMotDePasse()
     fun seConnecter()
+
+    /** « Se connecter avec une passkey » (#638) : l'appareil la présente par `authentificateur`. */
+    fun seConnecterParPasskey(authentificateur: Authentificateur)
     fun basculerSecondAccord()
     fun confirmerHote()
     fun renoncerHote()
@@ -89,6 +93,7 @@ interface ActionsEntree {
         override fun saisirMotDePasse(texte: String) = Unit
         override fun basculerVoirMotDePasse() = Unit
         override fun seConnecter() = Unit
+        override fun seConnecterParPasskey(authentificateur: Authentificateur) = Unit
         override fun basculerSecondAccord() = Unit
         override fun confirmerHote() = Unit
         override fun renoncerHote() = Unit

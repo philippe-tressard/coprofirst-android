@@ -4,14 +4,20 @@
 package fr.coprofirst.app.session
 
 import fr.coprofirst.app.commun.repondre
+import fr.coprofirst.app.fonctions.profil.FixturesProfil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ConnexionTest {
@@ -67,5 +73,76 @@ class ConnexionTest {
         // Sans phrase lisible : le refus d'avant.
         serveur.repondre(403)
         assertSame(ErreurService.IdentifiantsRefuses, echec())
+    }
+
+    /** Le défi tel que le serveur le sert (options WebAuthn), et la réponse d'un appareil, inventés. */
+    private val defi = """{"challenge":"ZGVmaQ","rpId":"residence.exemple.test","allowCredentials":[],"userVerification":"required","timeout":60000}"""
+    private val reponse = """{"id":"cGs","rawId":"cGs","type":"public-key","response":{"clientDataJSON":"Y2Q","authenticatorData":"YWQ","signature":"c2k"}}"""
+
+    /** #638 : le défi, l'appareil le signe, la preuve ouvre la session — en cookies de l'hôte, comme le mot de passe. */
+    @Test
+    fun laPasskeyOuvreLaSessionCommeLeSite() = runTest {
+        serveur.repondre(200, defi)
+        serveur.repondre(200, FixturesProfil.MOI, "Set-Cookie" to "access_token=jeton; Path=/; HttpOnly")
+        var presentees = ""
+        assertTrue(connexion.connecterParPasskey(residence) { options -> presentees = options; reponse })
+        assertEquals("le défi passe tel quel à l'appareil", "ZGVmaQ", Json.parseToJsonElement(presentees).jsonObject["challenge"]?.jsonPrimitive?.content)
+        val demande = serveur.takeRequest()
+        assertEquals("/api/auth/passkeys/connexion/defi", demande.url.encodedPath)
+        assertEquals("POST", demande.method)
+        val preuve = serveur.takeRequest()
+        assertEquals("/api/auth/passkeys/connexion", preuve.url.encodedPath)
+        assertEquals(Json.parseToJsonElement("""{"reponse":$reponse}"""), Json.parseToJsonElement(preuve.body!!.utf8()))
+        assertEquals("jeton", sessions.cookie(residence.adresse!!, "access_token"))
+    }
+
+    @Test
+    fun renoncerSurLAppareilNOuvreRienEtNeDitRien() = runTest {
+        serveur.repondre(200, defi)
+        assertFalse(connexion.connecterParPasskey(residence) { null })
+        assertEquals(1, serveur.requestCount)
+        assertNull(sessions.cookie(residence.adresse!!, "access_token"))
+    }
+
+    /** Les refus du serveur (passkey non reconnue, indisponible ici) disent leur phrase ; 429, trop d'essais. */
+    @Test
+    fun lesRefusDeLaPasskeyDisentLaPhraseServie() = runTest {
+        serveur.repondre(200, defi)
+        serveur.repondre(400, """{"detail":"Phrase servie du refus."}""")
+        assertEquals(ErreurService.Refus("Phrase servie du refus.", 400), echecPasskey())
+        serveur.repondre(409, """{"detail":"Phrase servie de l'indisponibilité."}""")
+        assertEquals(ErreurService.Refus("Phrase servie de l'indisponibilité.", 409), echecPasskey())
+        serveur.repondre(429)
+        assertSame(ErreurService.TropDEssais, echecPasskey())
+        // L'appareil qui n'en a aucune : son erreur passe telle quelle.
+        serveur.repondre(200, defi)
+        assertSame(ErreurService.AucunePasskey, echecPasskey { throw ErreurService.AucunePasskey })
+        // Une réponse de l'appareil illisible ne part pas.
+        serveur.repondre(200, defi)
+        assertSame(ErreurService.PasskeyImpossible, echecPasskey { "pas du JSON" })
+    }
+
+    /** Comme l'iOS : un défi d'un autre domaine que l'hôte appelé ne se signe pas — rien ne part, l'appareil n'est pas sollicité. */
+    @Test
+    fun unDefiDUnAutreDomaineNeSeSignePas() = runTest {
+        var sollicite = false
+        val appareil = Authentificateur { sollicite = true; reponse }
+        serveur.repondre(200, defi.replace("residence.exemple.test", "autre.exemple.test"))
+        assertSame(ErreurService.PasskeyImpossible, echecPasskey(appareil))
+        serveur.repondre(200, """{"challenge":"ZGVmaQ"}""")
+        assertSame("sans domaine non plus", ErreurService.PasskeyImpossible, echecPasskey(appareil))
+        assertFalse(sollicite)
+        assertEquals(2, serveur.requestCount)
+        // La casse ne compte pas.
+        serveur.repondre(200, defi.replace("residence.exemple.test", "Residence.Exemple.Test"))
+        serveur.repondre(200, FixturesProfil.MOI)
+        assertTrue(connexion.connecterParPasskey(residence, appareil))
+    }
+
+    private suspend fun echecPasskey(appareil: Authentificateur = Authentificateur { reponse }): ErreurService = try {
+        connexion.connecterParPasskey(residence, appareil)
+        error("connexion acceptée")
+    } catch (erreur: ErreurService) {
+        erreur
     }
 }

@@ -10,6 +10,7 @@ import fr.coprofirst.app.commun.ResidenceConnue
 import fr.coprofirst.app.commun.pieces.PiecesLocales
 import fr.coprofirst.app.session.AbonnesSession
 import fr.coprofirst.app.session.AdresseInstallation
+import fr.coprofirst.app.session.Authentificateur
 import fr.coprofirst.app.session.Connexion
 import fr.coprofirst.app.session.Decouverte
 import fr.coprofirst.app.session.Deverrouillage
@@ -328,12 +329,29 @@ class ParcoursEntree(
             }
             return
         }
+        entrerApres(installation) {
+            connexion.connecter(installation, etat.email, etat.motDePasse)
+            connues.retenirIdentifiant(etat.email, installation)
+            true
+        }
+    }
+
+    /**
+     * « Se connecter avec une passkey » (#638), là où l'installation la sert (`passkeyServie`) : sans
+     * mot de passe, donc sans la garde de l'hôte — l'appareil ne présente une passkey qu'à son domaine.
+     */
+    override fun seConnecterParPasskey(authentificateur: Authentificateur) {
+        val installation = _etat.value.takeIf { it.passkeyServie && !it.connexionEnCours }?.reconnue ?: return
+        entrerApres(installation) { connexion.connecterParPasskey(installation, authentificateur) }
+    }
+
+    /** Une connexion (`connecter` rend `false` si la personne renonce), puis l'ouverture de la résidence. */
+    private fun entrerApres(installation: Installation, connecter: suspend () -> Boolean) {
         _etat.update { it.copy(connexionEnCours = true, erreurConnexion = null) }
         viewModelScope.launch {
             try {
-                connexion.connecter(installation, etat.email, etat.motDePasse)
+                if (!connecter()) return@launch _etat.update { it.copy(connexionEnCours = false) }
                 connues.retenir(installation)
-                connues.retenirIdentifiant(etat.email, installation)
                 val fraiche = connexion.lireLeCompte(installation) // AVANT d'ouvrir, comme l'iOS (#391)
                 val proposer = proposerLaGarde(installation)
                 _etat.update {
@@ -350,7 +368,7 @@ class ParcoursEntree(
     }
 
     /**
-     * Après une connexion par le mot de passe : la session déjà gardée ici (jeton périmé,
+     * Après une connexion : la session déjà gardée ici (jeton périmé,
      * biométrie changée) est remplacée sans redemander ; sinon « Garder la session ? » est
      * proposé une fois — jamais sur un appareil qui ne sait rien garder.
      */

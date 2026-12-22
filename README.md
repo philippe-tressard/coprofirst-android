@@ -56,6 +56,14 @@ rédige reste dans sa langue.
   connexion réussie est retenu, chiffré par le Keystore, et pré-rempli ensuite. Un refus
   qui suit un mot de passe reconnu (compte en attente, adresse à vérifier, passkey exigée
   de l'administrateur) dit la phrase du serveur, sans accuser les champs (#638).
+- **Se connecter avec une passkey** (#638, Android 14 et plus) : là où la résidence la sert
+  (contrat 3.20.0 et plus, jamais la démonstration), « Se connecter avec une passkey » la fait
+  présenter par l'appareil (Credential Manager du système), sans adresse ni mot de passe, comme
+  le site. Renoncer ne dit rien ; un appareil sans passkey de la résidence le dit. En dessous
+  d'Android 14, la passkey demanderait une bibliothèque de Google que la licence exclut : le
+  bouton ne s'y montre pas, et le site reste la voie. Elle ne marche sur une installation
+  qu'une fois que celle-ci déclare l'app (`get_login_creds` d'`assetlinks.json`) et accepte son
+  origine (coprofirst#3904).
 - **Mot de passe temporaire** (#371) : le compte initial d'une installation neuve, que le
   serveur marque (`mot_de_passe_a_changer`), n'ouvre que « Choisir votre mot de passe » —
   le temporaire, puis le nouveau saisi deux fois — et « Se déconnecter », confirmé. Le mot
