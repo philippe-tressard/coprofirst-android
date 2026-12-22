@@ -30,6 +30,7 @@ import fr.coprofirst.app.navigation.ServiceCompteApi
 import fr.coprofirst.app.navigation.moiOuRien
 import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -44,8 +45,7 @@ import org.junit.runner.RunWith
 class EcranMonLotInterfaceTest {
     @get:Rule
     val ecran = createComposeRule()
-    // Un membre du conseil qui loue son lot : la gestion locative lui montre ses baux (#656).
-    private val residence = ResidenceSimulee(moi = FixturesMonLot.moiConseilBailleur)
+    private val residence = ResidenceSimulee()
     private val serveur = ServeurDeTest().apply {
         serveur.dispatcher = repartiteur(repondre = residence::repondre)
     }
@@ -70,7 +70,7 @@ class EcranMonLotInterfaceTest {
     fun fermer() = serveur.close()
 
     @Test
-    fun lesQuatreOngletsSOuvrent() {
+    fun lesOngletsDuConseilSOuvrent() {
         ecran.attendreTexte("Caractéristiques")
         ecran.toucherTag(ReperesMonLot.lot(417))
         ecran.attendreTexte("Sous-sol A")
@@ -78,11 +78,9 @@ class EcranMonLotInterfaceTest {
         ecran.attendreTexte("A4F21C07")
         ecran.toucherTag(ReperesMonLot.onglet("telecommandes"))
         ecran.attendreTexte("TC-2048")
-        // Le compte simulé loue son lot : la gestion locative lui est ouverte, à ses baux (`mes-baux`, #656).
-        ecran.toucherTag(ReperesMonLot.onglet("location"))
-        ecran.attendreTexte("Locataire DU LOT 15")
-        ecran.toucherTexte("📁 Archives", substring = true)
-        ecran.attendreTexte("Ancien locataire DU LOT 15")
+        // Le compte simulé est au conseil sans lot à louer : les baux de la résidence sont en Espace CS
+        // (#656, `BauxCSInterfaceTest`) ; ses baux de bailleur, s'il en avait, se lisent ici (`ServiceMonLotTest`).
+        assertTrue(ecran.onAllNodes(hasTestTag(ReperesMonLot.onglet("location"))).fetchSemanticsNodes().isEmpty())
     }
 
     @Test
