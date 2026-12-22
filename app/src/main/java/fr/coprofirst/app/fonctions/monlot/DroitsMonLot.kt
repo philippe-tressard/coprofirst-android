@@ -39,6 +39,12 @@ data class DroitsMonLot(val statut: String?, val onglet: DroitsOnglet) {
 
     enum class LectureBaux { Siens, Tous }
 
+    /**
+     * Dire « Chez le locataire » sur un badge remis (`montrerRemise` de `MesAcces.svelte`, coprofirst#3849) :
+     * oui au copropriétaire et au conseil, non au locataire lui-même, chez qui tous ses badges le sont.
+     */
+    val montrerRemise: Boolean get() = !locataire
+
     /** L'onglet « Gestion locative » (`peutGererLocation`) : bailleur, conseil, ou résident qui a des baux terminés. */
     fun voitLocation(bauxTermines: Int): Boolean = bailleur || conseil || (resident && bauxTermines > 0)
 

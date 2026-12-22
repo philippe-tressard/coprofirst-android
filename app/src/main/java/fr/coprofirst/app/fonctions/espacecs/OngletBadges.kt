@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
@@ -20,7 +19,6 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MeetingRoom
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.VpnKeyOff
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,8 +29,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -53,6 +49,7 @@ import fr.coprofirst.app.commun.Pastille
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.TitreDeBloc
 import fr.coprofirst.app.commun.acces.LibellesAcces
+import fr.coprofirst.app.commun.acces.LigneSousLeBadge
 import fr.coprofirst.app.commun.acces.MentionPersonneExterieure
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.constats.ConstatServi
@@ -234,7 +231,7 @@ private fun CarteAccesDuParc(acces: AccesDuParc) {
             if (acces.porteurNom.isNotEmpty()) {
                 // « Sans compte » en pastille grise après le nom (`TableParcAcces.svelte`, #593) ; à la ligne si le nom est long.
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                    Ligne(if (acces.prestataire) Icons.Outlined.Handyman else Icons.Outlined.Person, acces.porteurNom, c.text)
+                    LigneSousLeBadge(if (acces.prestataire) Icons.Outlined.Handyman else Icons.Outlined.Person, acces.porteurNom, c.text)
                     if (acces.porteurSansCompte) PastilleTeinte(stringResource(R.string.espacecs_badges_sans_compte), "badge-gray", compacte = true)
                     // L'entreprise qui le détient, ni lot ni compte (`TableParcAcces.svelte`, #607).
                     if (acces.prestataire) PastilleTeinte(stringResource(R.string.espacecs_badges_prestataire), "badge-gray", compacte = true)
@@ -242,11 +239,11 @@ private fun CarteAccesDuParc(acces: AccesDuParc) {
             }
             // La personne extérieure à qui le lot l'a confié, dans la colonne Porteur du site (#3777).
             acces.personneExterieure?.let { MentionPersonneExterieure(it) }
-            acces.lotLibelle?.let { Ligne(Icons.Outlined.Home, it, c.textMuted) }
+            acces.lotLibelle?.let { LigneSousLeBadge(Icons.Outlined.Home, it, c.textMuted) }
             if (acces.lieu != null || acces.exceptionCs) {
                 // Ce qu'il ouvre, puis l'exception décidée par le conseil : il s'écarte exprès de la règle (`TableParcAcces.svelte`).
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                    acces.lieu?.let { Ligne(Icons.Outlined.MeetingRoom, it, c.textMuted) }
+                    acces.lieu?.let { LigneSousLeBadge(Icons.Outlined.MeetingRoom, it, c.textMuted) }
                     if (acces.exceptionCs) PastilleTeinte(stringResource(R.string.espacecs_badges_exception_cs), "badge-orange", compacte = true)
                 }
             }
@@ -255,24 +252,9 @@ private fun CarteAccesDuParc(acces: AccesDuParc) {
             }
             // Le commentaire du conseil, lu par lui seul (`TableParcAcces.svelte`) : son icône se dit « Commentaire ».
             acces.commentaire?.let {
-                Ligne(Icons.AutoMirrored.Outlined.Comment, it, c.textMuted, stringResource(R.string.espacecs_badges_commentaire), Alignment.Top)
+                LigneSousLeBadge(Icons.AutoMirrored.Outlined.Comment, it, c.textMuted, stringResource(R.string.espacecs_badges_commentaire), Alignment.Top)
             }
         }
-    }
-}
-
-/** Une ligne d'icône et de texte ; un texte qui peut passer à la ligne (le commentaire) garde son icône en haut. */
-@Composable
-private fun Ligne(
-    icone: ImageVector,
-    texte: String,
-    couleur: Color,
-    ditIcone: String? = null,
-    alignement: Alignment.Vertical = Alignment.CenterVertically,
-) {
-    Row(verticalAlignment = alignement, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Icon(icone, contentDescription = ditIcone, tint = LocalCouleurs.current.textMuted, modifier = Modifier.size(18.dp))
-        Text(texte, style = MaterialTheme.typography.bodyMedium, color = couleur)
     }
 }
 
