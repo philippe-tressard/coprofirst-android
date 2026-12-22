@@ -42,7 +42,7 @@ private const val PAGE_DU_SITE = "/auth/passkey-obligatoire"
  * `motifPasskeyAEnregistrer` dit que la page web de l'installation l'enregistre, et la page
  * s'ouvre au navigateur. Au retour dans l'app, le compte se relit : le drapeau tombé, la porte se
  * lève. Tirer vers le bas relit aussi.
- * Divergence déclarée (d'étape, coprofirst-ios#725) : l'iOS n'a pas encore cette porte.
+ * L'iOS a la même porte, sur le même champ et la même page (coprofirst-ios#742).
  */
 @Composable
 fun PortePasskeyAEnregistrer(session: SessionOuverte, sortie: GestesDeSortie, relire: suspend () -> Boolean) {
