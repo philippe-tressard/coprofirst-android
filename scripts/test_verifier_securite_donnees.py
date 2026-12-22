@@ -62,6 +62,11 @@ class SecuriteDesDonnees(unittest.TestCase):
         for nom, (texte, source, manifeste) in cas.items():
             self.assertTrue(v.verifier(texte, ECRITURES, source, manifeste), nom)
 
+    def test_une_permission_retiree_du_manifeste_fusionne_n_est_pas_demandee(self):
+        # #638 : androidx.credentials apporte USE_FINGERPRINT, que le manifeste retire.
+        retiree = '<uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove" />'
+        self.assertEqual(v.verifier(DECLARATION, ECRITURES, SOURCE, MANIFESTE + retiree), [])
+
     def test_un_tableau_absent_rend_inconnu(self):
         with self.assertRaises(v.Inconnu):
             v.verifier(DECLARATION.replace("<!-- table:envois -->", ""), ECRITURES, SOURCE, MANIFESTE)

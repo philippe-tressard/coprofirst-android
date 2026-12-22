@@ -107,7 +107,8 @@ ni ci-dessus ni ci-dessous y est refusée (#327). Relevé au build du 23/11/2026
 | `fr.coprofirst.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | AndroidX Core (téléphone et montre) : une permission interne à l'app, de niveau signature, qui protège ses récepteurs ; elle ne donne accès à rien |
 
 Le fournisseur d'initialisation de Firebase (`FirebaseInitProvider`) est retiré du manifeste
-fusionné (#280).
+fusionné (#280), comme `android.permission.USE_FINGERPRINT`, qu'AndroidX Biometric (apporté par
+la connexion par passkey) demande pour une invite que l'app n'appelle pas (#638).
 
 ## 3. Les données, dans la grille de Google
 

@@ -111,7 +111,10 @@ def verifier(texte: str, ecritures: set[str], source: str, manifeste: str) -> li
                 for e in sorted(set(lignes) - utilisees) if not A_VENIR.search(lignes[e])]
     erreurs += [f"{e} : « à venir » mais déjà appelée — retirer la marque" for e in sorted(utilisees & set(lignes))
                 if A_VENIR.search(lignes[e])]
-    permissions = set(re.findall(r'<uses-permission[^>]*android:name="([^"]+)"', manifeste))
+    # Une permission qu'une bibliothèque ajoute et que le manifeste RETIRE (`tools:node="remove"`) n'est pas
+    # demandée : elle manque au manifeste fusionné, que `verifier_manifeste_fusionne.py` lit (#638).
+    permissions = {nom for balise, nom in re.findall(r'(<uses-permission[^>]*android:name="([^"]+)"[^>]*>)', manifeste)
+                   if 'tools:node="remove"' not in balise}
     declarees = {p.strip("`"): usage for p, usage in tableau(texte, "permissions")}
     erreurs += [f"{p} : demandée par le manifeste, absente de table:permissions" for p in sorted(permissions - set(declarees))]
     erreurs += [f"{p} : déclarée sans être demandée (ou la marquer « à venir (#N) »)"

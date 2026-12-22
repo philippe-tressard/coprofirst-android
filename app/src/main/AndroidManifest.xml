@@ -22,6 +22,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- USE_FINGERPRINT : androidx.biometric, qu'apporte androidx.credentials (#638), la demande pour son
+         invite d'avant Android 9 ; l'app ne l'appelle pas (sa biométrie : le BiometricPrompt du système,
+         Android 11 et plus, `Biometrie.kt`). Retirée du manifeste fusionné : aucune permission inutile. -->
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
     <!-- localeConfig (#470) : le réglage « Langue de l'app » d'Android 13, ignoré avant. targetApi
