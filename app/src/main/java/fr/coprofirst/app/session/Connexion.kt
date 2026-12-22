@@ -5,6 +5,7 @@ package fr.coprofirst.app.session
 
 import fr.coprofirst.api.infrastructure.ClientException
 import fr.coprofirst.api.modeles.LoginRequest
+import fr.coprofirst.api.modeles.PasskeyPresentee
 import fr.coprofirst.api.routes.AuthApi
 import fr.coprofirst.app.navigation.OuvertureResidence
 import fr.coprofirst.app.navigation.ServiceCompteApi
@@ -12,7 +13,13 @@ import fr.coprofirst.app.navigation.moiOuRien
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import java.io.IOException
+import java.net.URI
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
@@ -33,20 +40,57 @@ class Connexion(
      * Divergence déclarée (d'étape, coprofirst-ios#725) : l'iOS dit encore « identifiants refusés » sur un 403.
      */
     suspend fun connecter(installation: Installation, email: String, motDePasse: String) {
-        val adresse = installation.adresse ?: throw ErreurService.Inattendue
-        withContext(fond) {
-            try {
-                AuthApi(baseApi(adresse), sessions.client(adresse)).postAuthLogin(LoginRequest(email.trim(), motDePasse))
-            } catch (erreur: ClientException) {
-                throw when (erreur.statusCode) {
-                    403 -> ErreurService.refus(erreur) ?: ErreurService.IdentifiantsRefuses
-                    401, 422 -> ErreurService.IdentifiantsRefuses
-                    429 -> ErreurService.TropDEssais
-                    else -> ErreurService.depuis(erreur)
-                }
-            } catch (erreur: Exception) {
-                throw ErreurService.depuis(erreur)
+        val api = auth(installation)
+        enFond({ refus ->
+            when (refus.statusCode) {
+                403 -> ErreurService.refus(refus) ?: ErreurService.IdentifiantsRefuses
+                401, 422 -> ErreurService.IdentifiantsRefuses
+                else -> null
             }
+        }) { api.postAuthLogin(LoginRequest(email.trim(), motDePasse)) }
+    }
+
+    /**
+     * Se connecter avec une PASSKEY (#638), comme le site : le défi (POST /auth/passkeys/connexion/defi,
+     * public, sans adresse), que l'appareil signe, puis la preuve (POST /auth/passkeys/connexion), qui
+     * ouvre la même session que le mot de passe, en cookies de l'hôte. Aucun secret ne part : une
+     * passkey est liée à son domaine, l'appareil ne la présente qu'à lui — d'où, ici, pas de garde de
+     * l'hôte. Les refus du serveur (passkey non reconnue, indisponible à cette adresse, compte en
+     * attente) disent leur phrase servie. Garde, comme l'iOS : un défi dont le domaine (`rpId`) n'est pas
+     * l'hôte appelé ne se signe pas — l'app est associée à plusieurs domaines, et un faux serveur
+     * relaierait sinon le défi d'un vrai pour en obtenir la preuve.
+     * @return `false` si la personne renonce sur l'appareil : rien ne s'est ouvert, rien ne se dit.
+     * @throws ErreurService toujours ce type.
+     */
+    suspend fun connecterParPasskey(installation: Installation, authentificateur: Authentificateur): Boolean {
+        val api = auth(installation)
+        val defi = enFond { api.postAuthPasskeysConnexionDefi() }
+        val domaine = (defi["rpId"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        if (!domaine.equals(installation.adresse?.let { URI(it.url).host }, ignoreCase = true)) throw ErreurService.PasskeyImpossible
+        val reponse = authentificateur.presenter(JsonObject(defi.mapValues { it.value ?: JsonNull }).toString()) ?: return false
+        val preuve = runCatching { Json.parseToJsonElement(reponse).jsonObject }.getOrElse { throw ErreurService.PasskeyImpossible }
+        enFond { api.postAuthPasskeysConnexion(PasskeyPresentee(preuve)) }
+        return true
+    }
+
+    private fun auth(installation: Installation): AuthApi {
+        val adresse = installation.adresse ?: throw ErreurService.Inattendue
+        return AuthApi(baseApi(adresse), sessions.client(adresse))
+    }
+
+    /**
+     * Un appel d'entrée, hors du fil principal : chaque échec devient une `ErreurService` — d'abord
+     * celle que `refus` donne au refus du serveur, puis 429 (trop d'essais), puis la règle commune.
+     */
+    private suspend fun <T> enFond(refus: (ClientException) -> ErreurService? = { null }, appel: () -> T): T = withContext(fond) {
+        try {
+            appel()
+        } catch (annulation: CancellationException) {
+            throw annulation
+        } catch (erreur: ClientException) {
+            throw refus(erreur) ?: if (erreur.statusCode == 429) ErreurService.TropDEssais else ErreurService.depuis(erreur)
+        } catch (erreur: Exception) {
+            throw ErreurService.depuis(erreur)
         }
     }
 

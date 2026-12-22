@@ -65,5 +65,11 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * `/bailleur/baux-du-conseil`, qui sert aussi les baux SANS bailleur, et `/bailleur/arrivants*`.
          */
         val ARRIVANTS = VersionContrat(3, 19, 0)
+
+        /**
+         * Se connecter avec une passkey (`POST /auth/passkeys/connexion/defi` et `…/connexion`,
+         * coprofirst#3775, v4.10.0, contrat 3.20.0 — le premier publié qui les sert, #638).
+         */
+        val PASSKEYS = VersionContrat(3, 20, 0)
     }
 }

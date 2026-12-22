@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -34,8 +35,10 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.R
+import fr.coprofirst.app.commun.BoutonContour
 import fr.coprofirst.app.commun.BoutonPlein
 import fr.coprofirst.app.commun.MessageErreur
+import fr.coprofirst.app.session.AuthentificateurAppareil
 import fr.coprofirst.app.session.ErreurService
 
 /**
@@ -105,6 +108,13 @@ fun ChampsIdentifiants(etat: EtatEntree, parcours: ActionsEntree) {
             enCours = etat.connexionEnCours,
             onClick = parcours::seConnecter,
         )
+        // #638 : la passkey, là où la résidence la sert et où l'appareil sait la présenter (Android 14+).
+        if (etat.passkeyServie && AuthentificateurAppareil.disponible) {
+            val contexte = LocalContext.current
+            BoutonContour(R.string.connexion_passkey, Modifier.testTag(Reperes.PASSKEY), actif = !etat.connexionEnCours) {
+                parcours.seConnecterParPasskey(AuthentificateurAppareil(contexte))
+            }
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,

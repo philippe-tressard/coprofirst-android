@@ -13,6 +13,9 @@ object Reperes {
     const val MOT_DE_PASSE = "connexion.motDePasse"
     const val VALIDER = "connexion.valider"
 
+    /** « Se connecter avec une passkey » (#638) : l'iOS n'en a pas encore, l'identifiant suit sa forme. */
+    const val PASSKEY = "connexion.passkey"
+
     /** Le bouton du QR code, dans « Votre résidence » (#6), et « OK » de sa feuille. */
     const val SCANNER = "connexion.scanner"
     const val SCANNER_FERMER = "scanner.fermer"
