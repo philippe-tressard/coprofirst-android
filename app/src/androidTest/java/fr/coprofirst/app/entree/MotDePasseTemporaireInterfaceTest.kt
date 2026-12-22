@@ -110,7 +110,7 @@ class MotDePasseTemporaireInterfaceTest {
         ecran.attendreTag(ReperesProfil.MOT_DE_PASSE_ACTUEL)
         ecran.attendreTexte("Choisir votre mot de passe")
         ecran.attendreTexte("Mot de passe temporaire")
-        ecran.onNodeWithTag(ReperesPorteMotDePasse.DECONNECTER).assertExists()
+        ecran.onNodeWithTag(ReperesPorte.DECONNECTER).assertExists()
         assertEquals("pas de « Plus » derrière la porte", 0, ecran.onAllNodes(hasText("Plus")).fetchSemanticsNodes().size)
 
         choisir {

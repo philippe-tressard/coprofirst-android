@@ -71,6 +71,10 @@ La traduction anglaise de values/strings_profil.xml (#470) : mêmes noms, même 
     <string name="profil_attente_temporaire">First enter your temporary password.</string>
     <string name="profil_choisir_mot_de_passe">Choose this password</string>
     <string name="profil_temporaire_relecture_echouee">Your password has been changed. The residence could not be reloaded: pull down to open it.</string>
+    <string name="passkey_porte_titre">Register your passkey</string>
+    <string name="passkey_porte_aide">Your administrator account signs in with a passkey. It is registered on the residence’s site: open it, sign in, then register it.</string>
+    <string name="passkey_porte_ouvrir_le_site">Open the site</string>
+    <string name="passkey_porte_retour">Once the passkey is registered, come back here: the residence opens.</string>
     <string name="profil_titre_demande_modification">Change request</string>
     <string name="profil_demande_en_attente">Pending request</string>
     <string name="profil_nouveau_profil">New user profile</string>

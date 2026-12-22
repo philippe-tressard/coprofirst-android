@@ -58,4 +58,14 @@ class ConnexionTest {
         serveur.repondre(500)
         assertSame(ErreurService.Inattendue, echec())
     }
+
+    /** #638 : un 403 suit un mot de passe reconnu — sa phrase servie se dit, telle quelle. */
+    @Test
+    fun unRefusApresLeMotDePasseDitLaPhraseServie() = runTest {
+        serveur.repondre(403, """{"detail":"Phrase servie du refus."}""")
+        assertEquals(ErreurService.Refus("Phrase servie du refus.", 403), echec())
+        // Sans phrase lisible : le refus d'avant.
+        serveur.repondre(403)
+        assertSame(ErreurService.IdentifiantsRefuses, echec())
+    }
 }

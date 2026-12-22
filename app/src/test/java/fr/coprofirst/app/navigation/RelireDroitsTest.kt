@@ -32,8 +32,8 @@ class RelireDroitsTest {
 
     @After fun rendre() = Dispatchers.resetMain()
 
-    private fun moi(roles: String, refus: Boolean = false, temporaire: Boolean? = null) = Serializer.kotlinxSerializationJson.decodeFromString<UserRead>(
-        """{${temporaire?.let { "\"mot_de_passe_a_changer\": $it, " } ?: ""}"opt_out_telemetrie": $refus, "id": 7, "nom": "Essai", "prenom": "Camille", "email": "camille@residence.example.test",
+    private fun moi(roles: String, refus: Boolean = false, temporaire: Boolean? = null, passkey: Boolean? = null) = Serializer.kotlinxSerializationJson.decodeFromString<UserRead>(
+        """{${temporaire?.let { "\"mot_de_passe_a_changer\": $it, " } ?: ""}${passkey?.let { "\"passkey_a_enregistrer\": $it, " } ?: ""}"opt_out_telemetrie": $refus, "id": 7, "nom": "Essai", "prenom": "Camille", "email": "camille@residence.example.test",
             "statut": "copropriétaire_résident", "role": "résident", "roles": $roles, "actif": true,
             "onboarding_complete": true, "onboarding_etape": 0, "preferences_notifications": "{}",
             "cree_le": "2026-03-02T10:00:00", "nom_affiche": "Camille ESSAI", "nom_aide_affiche": ""}""",
@@ -93,6 +93,22 @@ class RelireDroitsTest {
         assertNotNull("relu, le compte se rend", parcours.relireDroits())
         assertFalse("relu, il tombe", parcours.etat.value.motDePasseAChanger)
         assertFalse(parcours(Compte(moi("""["résident"]"""))).etat.value.motDePasseAChanger)
+    }
+
+    /**
+     * #638 : `passkey_a_enregistrer` (greffé, coprofirst v4.17.0) ferme la résidence derrière
+     * « Enregistrer votre passkey » ; la passkey enregistrée sur le site, le compte relu fait tomber
+     * le drapeau. Absent (une installation plus ancienne), il vaut faux : rien ne se ferme.
+     */
+    @Test
+    fun laPasskeyAEnregistrerFermeLaResidenceJusquASaRelecture() = runTest {
+        val parcours = parcours(Compte(moi("""["admin"]""", passkey = true), null, moi("""["admin"]""", passkey = false)))
+        assertTrue("le drapeau lu à l'ouverture", parcours.etat.value.passkeyAEnregistrer)
+        assertNull("une relecture ratée le garde", parcours.relireDroits())
+        assertTrue(parcours.etat.value.passkeyAEnregistrer)
+        assertNotNull("relu, le compte se rend", parcours.relireDroits())
+        assertFalse("relu, il tombe", parcours.etat.value.passkeyAEnregistrer)
+        assertFalse("absent, il vaut faux", parcours(Compte(moi("""["admin"]"""))).etat.value.passkeyAEnregistrer)
     }
 
     /**

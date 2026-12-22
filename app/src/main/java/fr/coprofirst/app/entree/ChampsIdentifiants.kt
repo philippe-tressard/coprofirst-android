@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.BoutonPlein
 import fr.coprofirst.app.commun.MessageErreur
+import fr.coprofirst.app.session.ErreurService
 
 /**
  * Les identifiants, sous la résidence, comme l'iOS : adresse électronique, mot de passe
@@ -46,7 +47,9 @@ import fr.coprofirst.app.commun.MessageErreur
 fun ChampsIdentifiants(etat: EtatEntree, parcours: ActionsEntree) {
     val site = LocalUriHandler.current
     val racine = etat.reconnue?.adresse?.url
-    val refuses = etat.erreurConnexion != null
+    // Les champs ne s'accusent que d'identifiants refusés, comme l'iOS (`enErreur`) : un refus
+    // servi après le mot de passe reconnu (#638) ne les dit pas faux.
+    val refuses = etat.erreurConnexion == ErreurService.IdentifiantsRefuses
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedTextField(
             value = etat.email,

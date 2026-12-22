@@ -71,6 +71,13 @@ data class EtatResidence(
      */
     val motDePasseAChanger: Boolean = false,
     /**
+     * L'administrateur inscrit après coprofirst v4.17.0 doit enregistrer sa passkey
+     * (`passkey_a_enregistrer` de GET /auth/me, greffé, #638) : la résidence n'ouvre que sa porte —
+     * l'enregistrement se fait sur le site — et la déconnexion. Faux tant que le compte n'est pas
+     * lu, et sur une installation qui ne le sert pas : le serveur refuse de toute façon le reste.
+     */
+    val passkeyAEnregistrer: Boolean = false,
+    /**
      * La langue choisie par le compte (`langue` de GET /auth/me, #470) : `fr`, `en`, ou `null`
      * pour suivre l'appareil. Elle n'a de sens que lue ([langueLue]) — la racine l'applique.
      */
@@ -127,6 +134,7 @@ class ParcoursResidence(
                 droits = DroitsOnglet.depuis(moi), idDuCompte = moi.id, refusMesure = moi.optOutTelemetrie, roles = roles,
                 saisieAffaire = moi.saisieAffaireEffective, logement = moi.libelleLogement?.takeIf { l -> l.isNotBlank() },
                 motDePasseAChanger = moi.motDePasseAChanger == true,
+                passkeyAEnregistrer = moi.passkeyAEnregistrer == true,
                 langueDuCompte = moi.langue?.takeIf { l -> l.isNotBlank() }, langueLue = true,
             )
         }

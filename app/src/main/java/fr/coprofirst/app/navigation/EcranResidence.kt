@@ -66,6 +66,7 @@ import fr.coprofirst.app.commun.miseenpage.LocalPageDuCarnet
 import fr.coprofirst.app.commun.miseenpage.PageEtColonneDeFiche
 import fr.coprofirst.app.commun.miseenpage.ficheLocale
 import fr.coprofirst.app.entree.PorteMotDePasseTemporaire
+import fr.coprofirst.app.entree.PortePasskeyAEnregistrer
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.audience.CheminDuSite
 import fr.coprofirst.app.session.audience.ResidenceMesuree
@@ -101,25 +102,37 @@ fun EcranResidence(
     val etat by parcours.etat.collectAsStateWithLifecycle()
     LangueDuCompte(etat.langueLue, etat.langueDuCompte)
     // #371 : un mot de passe temporaire tient la résidence derrière sa porte ; choisi, elle
-    // s'ouvre en fondu, celui de l'entrée dans une résidence (comme l'iOS).
+    // s'ouvre en fondu, celui de l'entrée dans une résidence (comme l'iOS). Puis la passkey à
+    // enregistrer (#638) : le serveur admet d'abord le changement du mot de passe, comme le site.
+    val porte = when {
+        etat.motDePasseAChanger -> Porte.MOT_DE_PASSE
+        etat.passkeyAEnregistrer -> Porte.PASSKEY
+        else -> Porte.AUCUNE
+    }
     AnimatedContent(
-        etat.motDePasseAChanger,
+        porte,
         transitionSpec = { fadeIn(tween(DUREE_PORTE_MS, easing = Mouvement.sortie)).togetherWith(fadeOut(tween(DUREE_PORTE_MS / 2))) },
         label = "porte",
-    ) { temporaire ->
-        if (temporaire) {
-            PorteMotDePasseTemporaire(session, sortie) { parcours.relireDroits() != null }
-        } else {
-            ResidenceOuverte(session, sortie, apparence, lien, lienSuivi, parcours, etat)
-            parDessus()
+    ) { fermee ->
+        val relire: suspend () -> Boolean = { parcours.relireDroits() != null }
+        when (fermee) {
+            Porte.MOT_DE_PASSE -> PorteMotDePasseTemporaire(session, sortie, relire)
+            Porte.PASSKEY -> PortePasskeyAEnregistrer(session, sortie, relire)
+            Porte.AUCUNE -> {
+                ResidenceOuverte(session, sortie, apparence, lien, lienSuivi, parcours, etat)
+                parDessus()
+            }
         }
     }
 }
 
+/** Ce qui tient la résidence fermée, d'après GET /auth/me. */
+private enum class Porte { AUCUNE, MOT_DE_PASSE, PASSKEY }
+
 /** La durée du fondu de la porte : celle de l'entrée (`NavigationEntree`). */
 private const val DUREE_PORTE_MS = 220
 
-/** La résidence ouverte, derrière la porte d'un mot de passe temporaire (#371). */
+/** La résidence ouverte, derrière la porte d'un mot de passe temporaire (#371) ou d'une passkey à enregistrer (#638). */
 @Composable
 private fun ResidenceOuverte(
     session: SessionOuverte,
