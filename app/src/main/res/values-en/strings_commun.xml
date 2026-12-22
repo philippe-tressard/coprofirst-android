@@ -77,4 +77,5 @@ La traduction anglaise de values/strings_commun.xml (#470) : mêmes noms, même 
     <string name="commun_replie">Collapsed</string>
     <!-- Who holds an access fob of the unit without an account (coprofirst#3777, glossary "personne_exterieure") -->
     <string name="acces_personne_exterieure">Outside person</string>
+    <string name="acces_note_du_conseil">Note from the co-owners\' council:\u00A0</string>
 </resources>

@@ -28,8 +28,10 @@ class ResidenceSimulee(
     var monBail: String = "null",
     /** Les lots servis : une autre langue les sert autrement (#517). */
     var mesLots: String = FixturesMonLot.MES_LOTS,
+    /** Les badges servis : une installation peut en servir plus que le porteur ne doit lire. */
+    vigiksServis: String = FixturesMonLot.MES_VIGIKS,
 ) {
-    private val vigiks = lire(FixturesMonLot.MES_VIGIKS)
+    private val vigiks = lire(vigiksServis)
     private val telecommandes = lire(FixturesMonLot.MES_TELECOMMANDES)
 
     /** Les baux du conseil : les baux du bailleur, et celui d'un arrivant sans bailleur (#636). */

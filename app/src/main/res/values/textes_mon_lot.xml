@@ -51,6 +51,8 @@ OngletGestionLocative, InventaireBail), repris de l'iOS (TextesAcces).
     <string name="monlot_aucun_badge">Aucun badge enregistré.</string>
     <string name="monlot_aucune_telecommande">Aucune télécommande enregistrée.</string>
     <string name="monlot_signaler_perdu">Signaler perdu</string>
+    <string name="monlot_chez_locataire">Chez le locataire</string>
+    <string name="monlot_modifie_le">Modifié le %1$s</string>
     <string name="monlot_signaler_perdu_question">Signaler cet accès comme perdu ?</string>
     <string name="monlot_signalement_enregistre">Signalement enregistré</string>
     <string name="monlot_acces_confies">🏠 Accès confiés par votre bailleur</string>

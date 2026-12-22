@@ -61,16 +61,19 @@ object FixturesMonLot {
     /**
      * GET /acces/mes-vigiks → `[AccesPorteur]` (sans `type` : c'est la route qui le dit). Le premier est
      * en main d'une personne extérieure (contrat 3.18.0, coprofirst#3777) ; les deux actifs se confient.
+     * La note du conseil pour l'occupant et la date de modification (coprofirst#3849, coprofirst#3850) :
+     * servies au premier, blanche au deuxième, absentes du troisième (une installation plus ancienne).
      */
     const val MES_VIGIKS = """
         [
           {"id": 11, "code": "A4F21C07", "statut": "actif", "chez_locataire": false, "lot_id": 15,
            "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15", "cree_le": "2025-01-10T09:00:00Z",
            "personne_exterieure": {"id": 4, "fonction": "Infirmière", "nom": "Lucie EXEMPLE", "telephone": "06 39 98 00 01",
-           "courriel": null}, "peut_confier": true},
+           "courriel": null}, "peut_confier": true,
+           "note_occupant": "  Reprogrammé : il ouvre aussi le local vélos.  ", "modifie_le": "2026-12-20T16:45:00Z"},
           {"id": 12, "code": "A4F21C08", "statut": "actif", "chez_locataire": false, "lot_id": 15,
            "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15", "cree_le": "2025-01-10T09:00:00Z",
-           "personne_exterieure": null, "peut_confier": true},
+           "personne_exterieure": null, "peut_confier": true, "note_occupant": "   ", "modifie_le": null},
           {"id": 13, "code": "9B0E33D1", "statut": "perdu", "chez_locataire": true, "bail_id": 3, "lot_id": 15,
            "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15", "cree_le": "2024-06-02T14:30:00Z"}
         ]
@@ -80,7 +83,8 @@ object FixturesMonLot {
     const val MES_TELECOMMANDES = """
         [
           {"id": 21, "code": "TC-2048", "statut": "actif", "chez_locataire": false, "lot_id": 450,
-           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Place 450", "cree_le": "2025-03-01T10:00:00Z"}
+           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Place 450", "cree_le": "2025-03-01T10:00:00Z",
+           "note_occupant": "À rapporter au gardien en fin de bail.", "modifie_le": "2026-11-02T08:00:00Z"}
         ]
     """
 

@@ -34,15 +34,17 @@ import org.junit.Test
  */
 class ServiceMonLotTest {
     private val residence = ResidenceSimulee()
-    private val serveur = MockWebServer().apply {
-        dispatcher = repartiteur(repondre = residence::repondre)
-        start()
-    }
+    private val serveur = serveurDe(residence)
     private val session = session(null)
     private val service = ServiceMonLotApi(session)
 
+    private fun serveurDe(simulee: ResidenceSimulee) = MockWebServer().apply {
+        dispatcher = repartiteur(repondre = simulee::repondre)
+        start()
+    }
+
     /** Une session sur la résidence simulée, qui sert ce contrat (`null` : aucun). */
-    private fun session(contrat: String?) = SessionOuverte(
+    private fun session(contrat: String?, serveur: MockWebServer = this.serveur) = SessionOuverte(
         Installation("https://residence.test", "Les Glycines", versionContrat = contrat),
         SessionsParHote(OkHttpClient()),
         Dispatchers.Unconfined,
@@ -178,6 +180,43 @@ class ServiceMonLotTest {
         val relus = ouvert.mesAcces(TypeAcces.Vigik).associateBy { it.id }
         assertEquals("Paul ESSAI", relus.getValue(12).personneExterieure?.nom)
         assertNull(relus.getValue(11).personneExterieure)
+    }
+
+    /**
+     * coprofirst#3849 (coprofirst#3850) : la note du conseil pour l'occupant se lit sans ses blancs, une note
+     * blanche n'en est pas une ; la date de modification et le lot se lisent ; une installation qui ne les
+     * sert pas les laisse vides. Le commentaire du conseil, s'il était servi, n'entre jamais dans le modèle.
+     */
+    @Test
+    fun laNoteDuConseilPourLOccupantSeLit() = runTest {
+        val servis = FixturesMonLot.MES_VIGIKS.replace(
+            "\"peut_confier\": true,\n",
+            "\"peut_confier\": true, \"commentaire\": \"Voisin difficile\", \"exception_cs\": true,\n",
+        )
+        assertTrue("cette installation sert le commentaire", servis.contains("Voisin difficile"))
+        val vigiks = serveurDe(ResidenceSimulee(vigiksServis = servis)).use { ServiceMonLotApi(session(null, it)).mesAcces(TypeAcces.Vigik) }
+            .associateBy { it.id }
+        assertEquals("Reprogrammé : il ouvre aussi le local vélos.", vigiks.getValue(11).noteOccupant)
+        assertEquals("2026-12-20T16:45Z", vigiks.getValue(11).modifieLe)
+        assertEquals("Logement 15", vigiks.getValue(11).lotLibelle)
+        assertNull("une note blanche ne se montre pas", vigiks.getValue(12).noteOccupant)
+        assertNull(vigiks.getValue(12).modifieLe)
+        assertNull("une installation qui ne la sert pas encore", vigiks.getValue(13).noteOccupant)
+        assertNull(vigiks.getValue(13).modifieLe)
+        assertFalse("le commentaire reste au conseil", vigiks.values.any { it.toString().contains("Voisin difficile") })
+        val telecommande = service.mesAcces(TypeAcces.Telecommande).single()
+        assertEquals("À rapporter au gardien en fin de bail.", telecommande.noteOccupant)
+        assertEquals("Place 450", telecommande.lotLibelle)
+    }
+
+    /** « Chez le locataire » se dit au copropriétaire et au conseil, jamais au locataire lui-même. */
+    @Test
+    fun laRemiseAuLocataireNeSeDitPasAuLocataire() = runTest {
+        assertTrue(DonneesMonLot.lire(service, DroitsOnglet(), relire).droits.montrerRemise)
+        residence.moi = FixturesMonLot.moiBailleur
+        assertTrue(DonneesMonLot.lire(service, DroitsOnglet(), relire).droits.montrerRemise)
+        residence.moi = FixturesMonLot.moiLocataire
+        assertFalse(DonneesMonLot.lire(service, DroitsOnglet(), relire).droits.montrerRemise)
     }
 
     /** Un refus du serveur s'affiche avec SA phrase. */

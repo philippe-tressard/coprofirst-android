@@ -15,6 +15,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreDisparition
+import fr.coprofirst.app.commun.attendreDisparitionTag
+import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.repartiteur
 import fr.coprofirst.app.commun.residenceSimulee
@@ -154,6 +156,28 @@ class EcranMonLotInterfaceTest {
         ecran.toucherTag(ReperesMonLot.REPRENDRE_CONFIRMER)
         ecran.attendreTexte("Badge repris")
         ecran.attendreDisparition(hasText("Lucie EXEMPLE", substring = true), useUnmergedTree = true)
+    }
+
+    /**
+     * coprofirst#3849 (coprofirst#3850) : sous un badge, la date de sa dernière modification, son lot, et la
+     * note du conseil pour l'occupant, nommée ; une note blanche ne se dit pas. Le compte simulé est au conseil :
+     * « Chez le locataire » se dit sur le badge remis (le locataire, lui, ne le lit pas : `ServiceMonLotTest`).
+     */
+    @Test
+    fun laNoteDuConseilLaDateEtLaRemiseSeDisent() {
+        ecran.attendreTexte("Caractéristiques")
+        ecran.toucherTag(ReperesMonLot.onglet("badges"))
+        ecran.amenerTag(ReperesMonLot.note(11))
+        ecran.attendreTag(ReperesMonLot.note(11), "Note du conseil syndical")
+        ecran.attendreTag(ReperesMonLot.note(11), "Reprogrammé : il ouvre aussi le local vélos.")
+        ecran.attendreTag(ReperesMonLot.modifieLe(11), "Modifié le ")
+        ecran.attendreTexte("Logement 15")
+        ecran.amenerTag(ReperesMonLot.chezLocataire(13))
+        ecran.attendreDisparitionTag(ReperesMonLot.note(12))
+        ecran.attendreDisparitionTag(ReperesMonLot.modifieLe(13))
+        ecran.attendreDisparitionTag(ReperesMonLot.chezLocataire(11))
+        ecran.toucherTag(ReperesMonLot.onglet("telecommandes"))
+        ecran.attendreTag(ReperesMonLot.note(21), "À rapporter au gardien en fin de bail.")
     }
 
     private companion object {
