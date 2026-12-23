@@ -44,11 +44,14 @@ data class DroitsMonLot(val statut: String?, val onglet: DroitsOnglet) {
     /**
      * L'onglet « Gestion locative » (`peutGererLocation`) : le bailleur, et l'ancien bailleur qui relit ses baux
      * terminés — ses lots seuls, conseil compris (coprofirst#3918, #656).
-     *
-     * Divergence déclarée (d'étape, #657) : le site montre au conseil, ici, le lien « Tous les baux de la
-     * résidence » vers Espace CS › Baux ; la porte de l'app n'ouvre pas encore un onglet précis.
      */
     fun voitLocation(bauxTermines: Int): Boolean = bailleur || (resident && bauxTermines > 0)
+
+    /**
+     * Le lien « Tous les baux de la résidence » vers Espace CS › Baux (#657) : à qui peut les lire (`estModerateur`
+     * du site), l'administrateur seul compris, sur Mes lots et Gestion locative.
+     */
+    fun voitLesBauxDeLaResidence(onglet: String): Boolean = conseil && (onglet == ONGLET_LOTS || onglet == ONGLET_LOCATION)
 
     /** « Nouvel accès » : POST /acces/commandes exige un lot rattaché au compte — offert à qui en a un. */
     fun peutDemander(lots: List<LotDuCompte>): Boolean = lots.isNotEmpty()

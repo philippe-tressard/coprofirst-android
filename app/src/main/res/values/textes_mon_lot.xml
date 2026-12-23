@@ -152,4 +152,5 @@ OngletGestionLocative, InventaireBail), repris de l'iOS (TextesAcces).
     <string name="monlot_bail_termine">Bail terminé.</string>
     <string name="monlot_sans_bailleur">Sans bailleur inscrit</string>
     <string name="monlot_gestes_location_conseil">Les baux des copropriétaires bailleurs et l\'inventaire se gèrent sur le site de la résidence.</string>
+    <string name="monlot_tous_les_baux">Tous les baux de la résidence</string>
 </resources>

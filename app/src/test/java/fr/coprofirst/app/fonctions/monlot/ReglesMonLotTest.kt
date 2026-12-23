@@ -65,6 +65,19 @@ class ReglesMonLotTest {
         assertTrue(conseilBailleur.voitLocation(bauxTermines = 0))
     }
 
+    /** #657 : le lien vers les baux de la résidence, au conseil, sur Mes lots et Gestion locative ; et sa page du site. */
+    @Test
+    fun leLienVersLesBauxEstAuConseil() {
+        val conseil = droits("mandataire", cs = true)
+        assertEquals(
+            listOf(DroitsMonLot.ONGLET_LOTS, DroitsMonLot.ONGLET_LOCATION),
+            listOf("lots", "badges", "telecommandes", "location").filter(conseil::voitLesBauxDeLaResidence),
+        )
+        assertFalse(droits("copropriétaire_bailleur").voitLesBauxDeLaResidence(DroitsMonLot.ONGLET_LOTS))
+        assertEquals("https://residence.test/espace-cs/baux", LienVersLesBaux.auSite("https://residence.test"))
+        assertEquals(null, LienVersLesBaux.auSite("http://residence.test"))
+    }
+
     /** « Nouvel accès » n'est offert qu'à qui a un lot : la route exige qu'il soit le sien. */
     @Test
     fun nouvelAccesExigeUnLot() {

@@ -87,6 +87,26 @@ class CadreAOngletsInterfaceTest {
         ecran.onNodeWithText("Écran des badges").assertDoesNotExist()
     }
 
+    /** #657 : la porte vise un onglet, la page s'ouvre sur lui, et les autres se touchent ensuite. */
+    @Test
+    fun laPageSOuvreSurLOngletVise() {
+        ecran.setContent { ThemeCoproFirst { CadreAOnglets(contexte(conseil).copy(ongletVise = "badges"), page) } }
+
+        ecran.onNodeWithTag(ReperesOnglets.onglet("badges")).assertIsSelected()
+        ecran.onNodeWithText("Écran des badges").assertIsDisplayed()
+        ecran.toucherTag(ReperesOnglets.onglet("validations"))
+        ecran.waitForIdle()
+        ecran.onNodeWithTag(ReperesOnglets.onglet("validations")).assertIsSelected()
+    }
+
+    /** Un onglet que la page n'a pas laisse le premier. */
+    @Test
+    fun unOngletViseInconnuLaisseLePremier() {
+        ecran.setContent { ThemeCoproFirst { CadreAOnglets(contexte(conseil).copy(ongletVise = "inconnu"), page) } }
+
+        ecran.onNodeWithTag(ReperesOnglets.onglet("validations")).assertIsSelected()
+    }
+
     @Test
     fun unePageReserveeLeDit() {
         val resident = DroitsOnglet.depuis(listOf("résident"), null, "locataire", estModerateur = false, accesMenu = AccesSimules.RESIDENT)

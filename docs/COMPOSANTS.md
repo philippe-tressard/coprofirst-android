@@ -87,8 +87,8 @@ l'écran — le `toolbar` de l'iOS ; elles se retirent quand l'écran se quitte)
 pose pas. Une page sans ligne au registre affiche « Bientôt ».
 
 **La porte** (#85) — `contexte.ouvrir(destination)` mène d'un écran ailleurs, sans toucher à
-la barre ni dépendre du code d'un autre menu : `Destination.Page(id)` (une page de la barre
-ou de « Plus »), `Destination.Element(nature, id)` (la fiche d'un élément, poussée par-dessus
+la barre ni dépendre du code d'un autre menu : `Destination.Page(id, onglet?)` (une page de la barre
+ou de « Plus », ouverte sur l'onglet visé d'une page à onglets, #657), `Destination.Element(nature, id)` (la fiche d'un élément, poussée par-dessus
 la page ouverte, avec retour), `Destination.Notifications` (la cloche). Elle rend `false`
 quand rien ne la porte dans l'app (page que le compte ne voit pas, fiche non déclarée) :
 l'écran garde son repli, « Voir sur le site » par exemple. Un menu **déclare** les éléments
