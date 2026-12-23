@@ -11,6 +11,7 @@ du site, qui les publie dans `tables-clients.json` :
   `teinteDuTon` ;
 - `formatsAffiche` (`AH_FORMATS`, le format d'une annonce du hall) ;
 - `civilites` (`CIVILITES`, une fiche de l'annuaire) ;
+- `typesLien` (`TYPES_LIEN`, le lien d'un compte à un lot, filtre des fiches) ;
 - `teinteAge`, `modesSuivi`, `etatsVisite`, `motifsEvolution`, `motifEvolutionParDefaut`
   (le reporting) ;
 - `tranchesRepartition` (`BarresCroisees.svelte`) : la couleur de chaque tranche, en
@@ -103,6 +104,8 @@ def kotlin(tables: dict, source: str) -> str:
     formats = [(texte(f.get("val"), "formatsAffiche"), libelle(texte(f.get("label"), "formatsAffiche"), "formatsAffiche"))
                for f in liste_de(tables, "formatsAffiche")]
     civilites = [texte(c, "civilites") for c in liste_de(tables, "civilites")]
+    liens = [(texte(t.get("value"), "typesLien"), libelle(texte(t.get("libelle"), "typesLien"), "typesLien"))
+             for t in liste_de(tables, "typesLien")]
     ages = [(c, chaine(texte(b, "teinteAge"))) for c, b in table_de(tables, "teinteAge").items()]
     modes = [(texte(m.get("valeur"), "modesSuivi"), libelle(texte(m.get("libelle"), "modesSuivi"), "modesSuivi"))
              for m in liste_de(tables, "modesSuivi")]
@@ -118,7 +121,7 @@ def kotlin(tables: dict, source: str) -> str:
 
     l = [
         "// GÉNÉRÉ par scripts/generer_tables_espace_cs.py — NE PAS MODIFIER À LA MAIN.",
-        f"// Source : {source} (verdictsReleve, teinteDuTon, formatsAffiche, civilites, teinteAge,",
+        f"// Source : {source} (verdictsReleve, teinteDuTon, formatsAffiche, civilites, typesLien, teinteAge,",
         "// modesSuivi, etatsVisite, motifsEvolution, motifEvolutionParDefaut, tranchesRepartition).",
         f"package {PAQUET}",
         "",
@@ -134,6 +137,7 @@ def kotlin(tables: dict, source: str) -> str:
     l += paires("formatsAffiche", formats, "Les formats qu'on peut demander pour une affiche (`AH_FORMATS`) : code → libellé.")
     l += ["    /** Les civilités d'une fiche de l'annuaire, dans l'ordre du site (`CIVILITES`). */",
           "    val civilites: List<String> = listOf(" + ", ".join(chaine(c) for c in civilites) + ")", ""]
+    l += paires("typesLien", liens, "Le lien d'un compte à un lot, dans l'ordre du site (`TYPES_LIEN`) : code → libellé.")
     l += paires("teintesAge", ages, "La pastille de l'âge d'une affaire, selon son ancienneté servie (`TEINTE_AGE`).",
                 "Map<String, String> = mapOf(")
     l += paires("modesSuivi", modes, "Les modes du Suivi des affaires, dans l'ordre du site (`MODES_SUIVI`).")

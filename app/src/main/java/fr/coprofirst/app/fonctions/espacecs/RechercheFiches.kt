@@ -151,20 +151,12 @@ private fun ouiNon(@StringRes oui: Int, @StringRes non: Int): List<Pair<Boolean,
     listOf(true to stringResource(oui), false to stringResource(non))
 
 /**
- * Le lien d'un compte à un lot, dans l'ordre du site (`TYPES_LIEN` de `liens-lot.ts`).
- *
- * Divergence déclarée (d'étape, coprofirst#3951) : le site ne publie pas encore cette table, ses libellés sont
- * écrits ici ; ils se généreront comme les autres dès qu'il la publie.
+ * Le lien d'un compte à un lot (`typesLien`, généré, #677), dans l'ordre du site ; un code que le client ne connaît pas ne se
+ * demanderait pas au serveur : il ne s'offre pas.
  */
-@Composable
-private fun liens(): List<Pair<TypeLien, String>> = LIENS.map { (lien, libelle) -> lien to stringResource(libelle) }
-
-internal val LIENS: List<Pair<TypeLien, Int>> = listOf(
-    TypeLien.PROPRIÉTAIRE to R.string.fiches_lien_proprietaire,
-    TypeLien.BAILLEUR to R.string.fiches_lien_bailleur,
-    TypeLien.LOCATAIRE to R.string.fiches_lien_locataire,
-    TypeLien.MANDATAIRE to R.string.fiches_lien_mandataire,
-)
+internal fun liens(): List<Pair<TypeLien, String>> = TablesEspaceCS.typesLien.mapNotNull { (code, libelle) ->
+    TypeLien.entries.firstOrNull { it.value == code }?.let { it to libelle }
+}
 
 private fun LazyListScope.resultats(trouvees: List<LigneTrouvee>, lots: Boolean, ouvrir: (FicheVisee) -> Unit) {
     if (trouvees.isEmpty()) {

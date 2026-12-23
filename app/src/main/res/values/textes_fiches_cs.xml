@@ -15,10 +15,6 @@ Les textes d'Espace CS › Fiches (#661) : la recherche, la fiche d'une personne
     <string name="fiches_toutes_natures">Toutes les natures de lot</string>
     <string name="fiches_situation">Situation</string>
     <string name="fiches_tous_liens">Tous les liens</string>
-    <string name="fiches_lien_proprietaire">Copropriétaire résident</string>
-    <string name="fiches_lien_bailleur">Copropriétaire bailleur</string>
-    <string name="fiches_lien_locataire">Locataire</string>
-    <string name="fiches_lien_mandataire">Mandataire (gestion)</string>
     <string name="fiches_avec_ou_sans_bail">Avec ou sans bail</string>
     <string name="fiches_bail_en_cours">Bail en cours</string>
     <string name="fiches_sans_bail">Sans bail en cours</string>
