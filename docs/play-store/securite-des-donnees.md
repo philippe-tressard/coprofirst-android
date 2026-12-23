@@ -211,6 +211,7 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `postBailleurArrivantsBailIdTerminer` | — |
 | `postBailleurArrivantsBailIdRemettreAcces` | — |
 | `postBailleurArrivantsBailIdRendreAcces` | — |
+| `postBailleurArrivantsBailIdBienvenue` | — |
 | `putAccesTypeCleObjetIdPersonneExterieure` | `Nom` `E-mail` `Téléphone` `Autres infos` |
 | `deleteAccesTypeCleObjetIdPersonneExterieure` | — |
 | `postDelegations` | `Contenu utilisateur` |

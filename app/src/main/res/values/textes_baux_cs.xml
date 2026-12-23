@@ -29,6 +29,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="bauxcs_repris_par">repris par %1$s</string>
     <string name="bauxcs_rendu_fin_de_bail">rendu à la fin du bail</string>
     <string name="bauxcs_corriger_autres">Son nom et ses coordonnées seront corrigés aussi sur ses autres baux en cours.</string>
+
+    <!-- Le message de bienvenue d'une personne (#670) -->
+    <string name="bauxcs_bienvenue">👋 Message de bienvenue</string>
+    <string name="bauxcs_bienvenue_titre">Message de bienvenue</string>
+    <string name="bauxcs_bienvenue_question">Publier le message de bienvenue de %1$s dans le fil d\'actualité ?</string>
+    <string name="bauxcs_bienvenue_annonce">Il annonce son nom et son bâtiment à la résidence, sans courriel, téléphone ni numéro de lot. Il ne se publie qu\'une fois.</string>
+    <string name="bauxcs_publier">Publier</string>
+    <string name="bauxcs_partager_au_groupe">Partager sur le groupe</string>
+    <string name="bauxcs_partager_au_groupe_aide">Le message est publié sur le groupe WhatsApp de la copropriété.</string>
+    <string name="bauxcs_bienvenue_publiee">Message de bienvenue publié</string>
+    <string name="bauxcs_bienvenue_sans_groupe">Message de bienvenue publié. La diffusion WhatsApp est désactivée : rien n\'y est parti.</string>
+
     <plurals name="bauxcs_auto_affectes">
         <item quantity="one">%1$d accès affecté automatiquement</item>
         <item quantity="many">%1$d accès affectés automatiquement</item>

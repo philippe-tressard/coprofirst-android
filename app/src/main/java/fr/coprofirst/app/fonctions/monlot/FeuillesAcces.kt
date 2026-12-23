@@ -204,7 +204,7 @@ internal fun ChampPersonne(
 
 /**
  * Une feuille de geste : titre, erreur (la phrase du serveur, ou celle de l'écran),
- * champs, puis « Enregistrer ». `envoyer` reçoit les ressources (pour la phrase d'un
+ * champs, puis « Enregistrer », ou `libelle` quand ce mot ne dit pas le geste. `envoyer` reçoit les ressources (pour la phrase d'un
  * champ manquant, dite en `Refus` de statut 0 : `MessageErreur` ne dit qu'une
  * `ErreurService`) et lève une `ErreurService` pour dire l'échec ; la feuille se ferme
  * sur un succès.
@@ -215,6 +215,7 @@ internal fun Feuille(
     titre: Int,
     fermer: () -> Unit,
     actif: Boolean = true,
+    libelle: Int = R.string.monlot_enregistrer,
     envoyer: suspend (Resources) -> Unit,
     champs: @Composable ColumnScope.(envoyer: () -> Unit) -> Unit,
 ) {
@@ -230,7 +231,7 @@ internal fun Feuille(
     }
     FeuilleDeSaisie(envoi, etat, stringResource(titre), fermer) {
         champs(lancer)
-        BoutonPlein(R.string.monlot_enregistrer, Modifier.testTag(ReperesMonLot.ENREGISTRER), actif = actif, enCours = envoi.enCours, onClick = lancer)
+        BoutonPlein(libelle, Modifier.testTag(ReperesMonLot.ENREGISTRER), actif = actif, enCours = envoi.enCours, onClick = lancer)
     }
 }
 

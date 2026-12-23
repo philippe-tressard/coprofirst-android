@@ -5,6 +5,7 @@ package fr.coprofirst.app.fonctions.espacecs
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
@@ -105,6 +106,20 @@ class FichesInterfaceTest {
         ecran.toucherTag(ReperesFiches.RETOUR)
         ecran.attendre(hasTestTag(ReperesFiches.LIEN) and isSelected())
         ecran.amenerTag(ReperesFiches.trouvee(0))
+    }
+
+    /** Chaque personne nommée mène à sa fiche — copropriétaire, porteur, auteur —, sauf celle dont on lit la fiche (#666). */
+    @Test
+    fun chaquePersonneNommeeMeneASaFiche() {
+        ouvrir()
+        ecran.toucherTag(ReperesFiches.trouvee(0))
+        ecran.attendreTag(ReperesFiches.RETOUR)
+        // Son propre nom se fond dans la ligne, sans geste ; celui d'un autre, cliquable, est un nœud à lui seul.
+        ecran.amener(hasText("Copropriétaire") and hasText("Sacha EXEMPLE")).assertIsDisplayed()
+        val claude = hasTestTag(ReperesFiches.vers(FicheVisee(TypeFiche.Personne, 33)))
+        ecran.amener(claude and hasAnyAncestor(hasTestTag(ReperesFiches.carte("lots", 0)))).assertIsDisplayed()
+        ecran.amener(hasText("Claude FICTIF") and hasClickAction() and hasAnyAncestor(hasTestTag(ReperesFiches.carte("acces", 0)))).assertIsDisplayed()
+        ecran.amener(claude and hasAnyAncestor(hasTestTag(ReperesFiches.carte("dossiers", 0)))).assertIsDisplayed()
     }
 
     /** Une installation au contrat 3.35 ne nomme pas tous les occupants : l'onglet renvoie au site et ne lit rien. */

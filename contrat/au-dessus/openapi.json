@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "3.36.0"
+  "version": "3.38.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -21757,6 +21757,75 @@
     }
    }
   },
+  "/bailleur/arrivants/{bail_id}/bienvenue": {
+   "post": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Publier Bienvenue",
+    "description": "Conseil / admin : publier le message de bienvenue du locataire — une fois par personne.",
+    "operationId": "post_bailleur_arrivants_bail_id_bienvenue",
+    "parameters": [
+     {
+      "name": "bail_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Bail Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BienvenueIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BienvenueOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/bailleur/baux-du-conseil": {
    "get": {
     "tags": [
@@ -29346,6 +29415,14 @@
       "title": "Statut Libelle",
       "default": ""
      },
+     "porteurs": {
+      "items": {
+       "$ref": "#/components/schemas/PersonneLiee"
+      },
+      "type": "array",
+      "title": "Porteurs",
+      "default": []
+     },
      "perimetre_libelle": {
       "type": "string",
       "title": "Perimetre Libelle",
@@ -30034,6 +30111,9 @@
       "title": "Auteur Nom",
       "default": ""
      },
+     "auteur": {
+      "$ref": "#/components/schemas/PersonneLiee"
+     },
      "cree_le": {
       "type": "string",
       "format": "date-time",
@@ -30058,6 +30138,7 @@
      "numero",
      "titre",
      "statut",
+     "auteur",
      "cree_le"
     ],
     "title": "AffaireFiche",
@@ -32495,6 +32576,11 @@
       "type": "boolean",
       "title": "Acces Par Le Conseil",
       "default": false
+     },
+     "bienvenue_publiee": {
+      "type": "boolean",
+      "title": "Bienvenue Publiee",
+      "default": false
      }
     },
     "type": "object",
@@ -32768,6 +32854,11 @@
      "acces_par_le_conseil": {
       "type": "boolean",
       "title": "Acces Par Le Conseil",
+      "default": false
+     },
+     "bienvenue_publiee": {
+      "type": "boolean",
+      "title": "Bienvenue Publiee",
       "default": false
      },
      "lot_nom": {
@@ -33584,6 +33675,35 @@
      "noeud"
     ],
     "title": "BattementTache"
+   },
+   "BienvenueIn": {
+    "properties": {
+     "partager_whatsapp": {
+      "type": "boolean",
+      "title": "Partager Whatsapp",
+      "default": false
+     }
+    },
+    "type": "object",
+    "title": "BienvenueIn"
+   },
+   "BienvenueOut": {
+    "properties": {
+     "ticket_id": {
+      "type": "integer",
+      "title": "Ticket Id"
+     },
+     "whatsapp": {
+      "type": "boolean",
+      "title": "Whatsapp"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ticket_id",
+     "whatsapp"
+    ],
+    "title": "BienvenueOut"
    },
    "BilanCarnet": {
     "properties": {

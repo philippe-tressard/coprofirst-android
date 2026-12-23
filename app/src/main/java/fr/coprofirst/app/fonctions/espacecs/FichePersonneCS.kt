@@ -79,7 +79,10 @@ private fun Identite(compte: CompteFiche) = CarteDeFiche {
     compte.nomProprietaire?.takeIf { it.isNotBlank() }?.let { LigneFiche(stringResource(R.string.fiches_proprietaire_declare), it) }
 }
 
-/** Un lot de la personne : son lien, ses occupants — tous — et, pour qui l'occupe seulement, à qui il est. */
+/**
+ * Un lot de la personne : son lien, ses occupants — tous — et à qui il est, quand il n'est pas à elle seule : elle et
+ * les autres copropriétaires inscrits, chacun vers sa fiche sauf elle (coprofirst#3954, #666).
+ */
 @Composable
 private fun LotDUnePersonne(lot: LotDeLaPersonne, liens: LiensDeFiche) = CarteDeFiche {
     LienDeFiche(FormatsDuSite.nomServi(lot.nomDuLot), liens.lot(lot.id), liens, MaterialTheme.typography.titleMedium)

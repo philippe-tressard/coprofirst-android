@@ -222,11 +222,15 @@ private fun FiltreTypes(type: TypeAcces?, choisir: (TypeAcces?) -> Unit) {
 /**
  * Un accès du parc : son code, son type et son état, puis qui le porte (un prestataire se dit, une
  * personne extérieure aussi), pour quel lot, ce qu'il ouvre (une exception du conseil se dit), et le commentaire du conseil.
- * Une fiche du conseil (#661) montre la même carte, son porteur et son lot y menant à leur fiche : `ouvrirPorteur`,
- * `ouvrirLot` ; `null` : le nom seul.
+ * Une fiche du conseil (#661) montre la même carte, ses `porteurs` — un par un, chacun avec le geste qui ouvre sa fiche
+ * (#666) — et son lot (`ouvrirLot`) y menant ; sans geste, le nom seul.
  */
 @Composable
-internal fun CarteAccesDuParc(acces: AccesDuParc, ouvrirPorteur: (() -> Unit)? = null, ouvrirLot: (() -> Unit)? = null) {
+internal fun CarteAccesDuParc(
+    acces: AccesDuParc,
+    porteurs: List<Pair<String, (() -> Unit)?>> = listOf(acces.porteurNom to null),
+    ouvrirLot: (() -> Unit)? = null,
+) {
     val c = LocalCouleurs.current
     Carte(Modifier.testTag(ReperesEspaceCS.badge(acces.id))) {
         Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -236,9 +240,10 @@ internal fun CarteAccesDuParc(acces: AccesDuParc, ouvrirPorteur: (() -> Unit)? =
                 PastilleTeinte(LibellesAcces.statutAcces(acces.statut), compacte = true)
             }
             if (acces.porteurNom.isNotEmpty()) {
+                val icone = if (acces.prestataire) Icons.Outlined.Handyman else Icons.Outlined.Person
                 // « Sans compte » en pastille grise après le nom (`TableParcAcces.svelte`, #593) ; à la ligne si le nom est long.
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                    LigneQuiOuvre(if (acces.prestataire) Icons.Outlined.Handyman else Icons.Outlined.Person, acces.porteurNom, c.text, ouvrirPorteur)
+                    porteurs.forEach { (nom, ouvrir) -> LigneQuiOuvre(icone, nom, c.text, ouvrir) }
                     if (acces.porteurSansCompte) PastilleTeinte(stringResource(R.string.espacecs_badges_sans_compte), "badge-gray", compacte = true)
                     // L'entreprise qui le détient, ni lot ni compte (`TableParcAcces.svelte`, #607).
                     if (acces.prestataire) PastilleTeinte(stringResource(R.string.espacecs_badges_prestataire), "badge-gray", compacte = true)

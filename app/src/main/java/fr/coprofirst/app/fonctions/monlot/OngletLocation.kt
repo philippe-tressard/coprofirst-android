@@ -55,10 +55,10 @@ fun OngletLocation(donnees: DonneesMonLot) {
  * Les baux, actifs ou archives (les deux sous-onglets du site, `bauxParEtat`), une carte par personne et
  * l'inventaire de chaque bail : la liste commune à « Gestion locative » et à Espace CS › Baux (#656), comme
  * `OngletGestionLocative` du site, que ses deux écrans emploient. `gestes` pose sous un bail ceux de l'écran
- * qui en a ; `lots` nomme le lot d'un bail (ceux du compte, ou ceux de la résidence pour le conseil).
+ * qui en a, `accueil` sous l'en-tête de la personne ceux qui la visent, elle ; `lots` nomme le lot d'un bail (ceux du compte, ou ceux de la résidence pour le conseil).
  */
 @Composable
-fun ListeDeBaux(baux: List<Bail>, lots: List<LotDuCompte>, gestes: (@Composable (Bail) -> Unit)? = null) {
+fun ListeDeBaux(baux: List<Bail>, lots: List<LotDuCompte>, gestes: (@Composable (Bail) -> Unit)? = null, accueil: (@Composable (Bail) -> Unit)? = null) {
     var archives by rememberSaveable { mutableStateOf(false) }
     val actifs = baux.filter { it.enCours }
     val termines = baux.filter { it.termine }
@@ -78,7 +78,7 @@ fun ListeDeBaux(baux: List<Bail>, lots: List<LotDuCompte>, gestes: (@Composable 
     if (groupes.isEmpty()) {
         NoteEnCarte(stringResource(if (archives) R.string.monlot_aucun_bail_termine else R.string.monlot_aucun_bail_actif_point))
     } else {
-        groupes.forEach { CarteBaux(it, lots, gestes) }
+        groupes.forEach { CarteBaux(it, lots, gestes, accueil) }
     }
 }
 
@@ -95,12 +95,18 @@ fun NoteDeBaux(texte: Int) {
 
 /** Un locataire et ses baux : coordonnées, statut, dates, notes, inventaire. */
 @Composable
-private fun CarteBaux(groupe: GroupesDeBaux.Groupe, lots: List<LotDuCompte>, gestes: (@Composable (Bail) -> Unit)?) {
+private fun CarteBaux(
+    groupe: GroupesDeBaux.Groupe,
+    lots: List<LotDuCompte>,
+    gestes: (@Composable (Bail) -> Unit)?,
+    accueil: (@Composable (Bail) -> Unit)?,
+) {
     val premier = groupe.baux.first()
     Carte {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             TeteDeCarte(premier.nomLocataire) { PastilleTeinte(LibellesMonLot.statutBail(premier.statut)) }
             Coordonnees(premier.locataireEmail, listOfNotNull(premier.locataireTelephone))
+            accueil?.invoke(premier)
             groupe.baux.forEach { bail ->
                 HorizontalDivider(color = LocalCouleurs.current.border)
                 UnBail(bail, lots.firstOrNull { it.id == bail.lotId }, plusieurs = groupe.baux.size > 1, gestes)

@@ -4,8 +4,9 @@
 package fr.coprofirst.app.fonctions.monlot
 
 /**
- * Les baux du conseil d'une installation au contrat 3.36.0 (coprofirst#3934, coprofirst#3936, #664), en JSON comme
- * `FixturesMonLot` : la personne de chaque bail (`locataire_cle`) et le droit du conseil sur ses badges. Tout est inventé.
+ * Les baux du conseil d'une installation au contrat 3.38.0 (coprofirst#3934, coprofirst#3936, coprofirst#3935, #664, #670), en JSON comme
+ * `FixturesMonLot` : la personne de chaque bail (`locataire_cle`) le droit du conseil sur ses badges,
+ * et si sa personne a déjà son message de bienvenue. Tout est inventé.
  */
 object FixturesBauxCS {
     /**
@@ -17,22 +18,22 @@ object FixturesBauxCS {
           {"id": 6, "lot_id": 15, "bailleur_id": null, "locataire_id": null, "locataire_nom": "Exemple",
            "locataire_prenom": "Camille", "locataire_email": "arrivant@exemple.test", "locataire_telephone": null,
            "locataire_nom_affiche": "Camille EXEMPLE", "locataire_cle": "nom:camille exemple", "acces_par_le_conseil": true,
-           "date_entree": "2026-12-01", "date_sortie_prevue": null, "date_sortie_reelle": null, "statut": "actif",
+           "bienvenue_publiee": false, "date_entree": "2026-12-01", "date_sortie_prevue": null, "date_sortie_reelle": null, "statut": "actif",
            "notes": null, "cree_le": "2026-12-01T10:00:00Z", "mis_a_jour_le": "2026-12-01T10:00:00Z", "objets": []},
           {"id": 7, "lot_id": 450, "bailleur_id": null, "locataire_id": null, "locataire_nom": "Exemple",
            "locataire_prenom": "Camille", "locataire_email": "arrivant@exemple.test", "locataire_telephone": null,
            "locataire_nom_affiche": "Camille EXEMPLE", "locataire_cle": "nom:camille exemple", "acces_par_le_conseil": true,
-           "date_entree": "2026-12-01", "date_sortie_prevue": null, "date_sortie_reelle": null, "statut": "actif",
+           "bienvenue_publiee": false, "date_entree": "2026-12-01", "date_sortie_prevue": null, "date_sortie_reelle": null, "statut": "actif",
            "notes": null, "cree_le": "2026-12-01T10:00:00Z", "mis_a_jour_le": "2026-12-01T10:00:00Z", "objets": []},
           {"id": 8, "lot_id": 417, "bailleur_id": null, "locataire_id": null, "locataire_nom": "Exemple",
            "locataire_prenom": "Camille", "locataire_email": "homonyme@exemple.test", "locataire_telephone": null,
            "locataire_nom_affiche": "Camille EXEMPLE", "locataire_cle": "nom:camille exemple", "acces_par_le_conseil": true,
-           "date_entree": "2026-12-01", "date_sortie_prevue": null, "date_sortie_reelle": null, "statut": "actif",
+           "bienvenue_publiee": false, "date_entree": "2026-12-01", "date_sortie_prevue": null, "date_sortie_reelle": null, "statut": "actif",
            "notes": null, "cree_le": "2026-12-01T10:00:00Z", "mis_a_jour_le": "2026-12-01T10:00:00Z", "objets": []},
           {"id": 9, "lot_id": 32, "bailleur_id": 70, "locataire_id": 81, "locataire_nom": null,
            "locataire_prenom": null, "locataire_email": null, "locataire_telephone": null,
            "locataire_nom_affiche": "Sacha MODÈLE", "locataire_cle": "compte:81", "acces_par_le_conseil": false,
-           "date_entree": "2026-12-01", "date_sortie_prevue": null, "date_sortie_reelle": null, "statut": "actif",
+           "bienvenue_publiee": true, "date_entree": "2026-12-01", "date_sortie_prevue": null, "date_sortie_reelle": null, "statut": "actif",
            "notes": null, "cree_le": "2026-12-01T10:00:00Z", "mis_a_jour_le": "2026-12-01T10:00:00Z", "objets": []}
         ]
     """

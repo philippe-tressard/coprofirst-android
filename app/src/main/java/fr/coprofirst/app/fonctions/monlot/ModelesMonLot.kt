@@ -128,6 +128,8 @@ data class Bail(
     val personne: String? = null,
     /** Le conseil décide des badges de ce bail (`acces_par_le_conseil`) : aucun copropriétaire n'est inscrit sur le lot. */
     val accesParLeConseil: Boolean = false,
+    /** La personne a déjà son message de bienvenue, du conseil ou le sien (`bienvenue_publiee`, coprofirst#3935, #670). */
+    val bienvenuePubliee: Boolean = false,
 ) {
     /**
      * `bailEnCours`, `front/src/lib/bail.ts`. Un statut que l'app ne connaît pas (#424) reste avec
@@ -215,7 +217,7 @@ fun BailArrivantOut.lu() = BailServi(
     id, lotId, statut.value, locataireId, locatairePrenom, locataireNom, locataireEmail, locataireTelephone,
     dateEntree, dateSortiePrevue, dateSortieReelle, notes, objets.orEmpty(), locataireNomAffiche, sansBailleur = bailleurId == null,
     personne = locataireCle, accesParLeConseil = accesParLeConseil == true,
-).lu()
+).lu().copy(bienvenuePubliee = bienvenuePubliee == true)
 
 /** Ce que `BailOut` et `BailArrivantOut` disent pareil : un seul branchement vers `Bail`. */
 private class BailServi(

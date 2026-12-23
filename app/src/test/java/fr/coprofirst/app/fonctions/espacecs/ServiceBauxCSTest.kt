@@ -121,10 +121,10 @@ class ServiceBauxCSTest {
     }
 
     /** La liste d'une installation 3.36.0, par le service réel : la personne et le droit du conseil se lisent. */
-    private fun avecBadges(essai: suspend (ServiceBauxCS, ResidenceSimulee) -> Unit) = runTest {
+    private fun avecBadges(contrat: VersionContrat = VersionContrat.BADGES_DU_BAIL, essai: suspend (ServiceBauxCS, ResidenceSimulee) -> Unit) = runTest {
         val servie = ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX)
         serveur.dispatcher = repartiteur(repondre = servie::repondre)
-        essai(ServiceBauxCSApi(session(VersionContrat.BADGES_DU_BAIL.toString())), servie)
+        essai(ServiceBauxCSApi(session(contrat.toString())), servie)
     }
 
     /** Sous 3.36.0, ni badge offert ni personne servie : les baux se groupent comme avant, et se lisent (#661). */
@@ -198,6 +198,35 @@ class ServiceBauxCSTest {
         assertEquals(listOf(true, false, false), remises.map { it.remis })
         assertEquals(listOf("Dominique FICTIF", "Dominique FICTIF", null), remises.map { it.auteur })
         assertEquals(Instant.parse("2026-12-02T09:30:00Z"), remises[0].le)
+    }
+
+    /** #670 : une fois par personne — ses deux baux et son homonyme, une même clé —, au groupe seulement si on le coche. */
+    @Test
+    fun leMessageDeBienvenueSePublieUneFoisParPersonne() = avecBadges(VersionContrat.BIENVENUE) { service, servie ->
+        assertTrue(service.bienvenueServie)
+        assertEquals(listOf(6, 7, 8), service.baux().filter(::aAccueillir).map { it.id })
+        assertFalse(service.publierBienvenue(6, auGroupe = false))
+        assertEquals("POST /api/bailleur/arrivants/6/bienvenue {\"partager_whatsapp\":false}", servie.recues.last())
+        assertTrue(service.baux().none(::aAccueillir))
+        val refus = runCatching { service.publierBienvenue(7, auGroupe = true) }.exceptionOrNull()
+        assertEquals(ErreurService.Refus("Le message de bienvenue de ce locataire a déjà été publié.", 409), refus)
+    }
+
+    /** La case cochée n'est pas l'envoi : la diffusion éteinte, le serveur dit que rien n'est parti au groupe. */
+    @Test
+    fun leGroupeNeRecoitQueSiLaDiffusionEstAllumee() = avecBadges(VersionContrat.BIENVENUE) { service, servie ->
+        servie.diffusionAuGroupe = false
+        assertFalse(service.publierBienvenue(6, auGroupe = true))
+        assertEquals("POST /api/bailleur/arrivants/6/bienvenue {\"partager_whatsapp\":true}", servie.recues.last())
+    }
+
+    @Test
+    fun leMessageDeBienvenueNeSOffreNiSansNomNiSurUnBailFiniNiAvantSaVersion() = avecBadges { service, _ ->
+        assertFalse(service.bienvenueServie)
+        val bail = service.baux().first { it.id == 6 }
+        assertTrue(aAccueillir(bail))
+        assertFalse(aAccueillir(bail.copy(statut = "termine")))
+        assertFalse(aAccueillir(bail.copy(locataireNomServi = " ")))
     }
 
     @Test

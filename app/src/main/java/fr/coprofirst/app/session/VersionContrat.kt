@@ -85,5 +85,11 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * #664) : v4.25.0, contrat 3.36.0, le premier publié qui les sert.
          */
         val BADGES_DU_BAIL = VersionContrat(3, 36, 0)
+
+        /**
+         * Le message de bienvenue que le conseil publie pour un locataire (`/bailleur/arrivants/{id}/bienvenue`,
+         * coprofirst#3935, #670) : né au contrat 3.37.0, que la v4.27.0 publie en 3.38.0, le premier qui le sert.
+         */
+        val BIENVENUE = VersionContrat(3, 38, 0)
     }
 }

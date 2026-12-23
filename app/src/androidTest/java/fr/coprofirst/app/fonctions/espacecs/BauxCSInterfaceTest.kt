@@ -209,6 +209,33 @@ class BauxCSInterfaceTest {
         ecran.attendreDisparitionTag(ReperesEspaceCS.BAIL_TOUT_RECUPERER)
     }
 
+    /** Le message de bienvenue : jamais au groupe d'office, et le bouton disparaît une fois publié (#670). */
+    @Test
+    fun leMessageDeBienvenueSePublieUneFois() {
+        ouvrir(VersionContrat.BIENVENUE, ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX))
+        ecran.attendreTag(ReperesEspaceCS.bienvenue(6))
+        // Le locataire du bail 9 a déjà le sien.
+        ecran.attendreDisparitionTag(ReperesEspaceCS.bienvenue(9))
+        ecran.toucherTag(ReperesEspaceCS.bienvenue(6))
+        ecran.attendreTexte("Il ne se publie qu'une fois.")
+        ecran.amenerTag(ReperesEspaceCS.BIENVENUE_AU_GROUPE).assertIsOff()
+        ecran.toucherTag(ReperesMonLot.ENREGISTRER)
+        ecran.attendreTexte("Message de bienvenue publié")
+        ecran.attendreTag(ReperesEspaceCS.accesDuBail(6))
+        ecran.attendreDisparitionTag(ReperesEspaceCS.bienvenue(6))
+        assertTrue(residence.recues.any { it.startsWith("POST /api/bailleur/arrivants/6/bienvenue") && it.contains("false") })
+    }
+
+    /** La diffusion éteinte : l'avis dit que rien n'est parti au groupe, malgré la case cochée. */
+    @Test
+    fun leGroupeEteintSeDit() {
+        ouvrir(VersionContrat.BIENVENUE, ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX).apply { diffusionAuGroupe = false })
+        ecran.toucherTag(ReperesEspaceCS.bienvenue(6))
+        ecran.toucherTag(ReperesEspaceCS.BIENVENUE_AU_GROUPE)
+        ecran.toucherTag(ReperesMonLot.ENREGISTRER)
+        ecran.attendreTexte("La diffusion WhatsApp est désactivée")
+    }
+
     /** « Auto » remet les recommandés d'un geste, et le dit ; une seconde fois, il n'y a plus rien à remettre. */
     @Test
     fun autoAffecteLesBadgesRecommandes() {
