@@ -38,6 +38,18 @@ La traduction anglaise de values/textes_mon_lot.xml (#470) : mêmes noms, même 
     <string name="monlot_sortie_prevue">Planned move-out</string>
     <string name="monlot_depuis">Since %1$s</string>
     <string name="monlot_depuis_sortie">Since %1$s · Planned exit %2$s</string>
+    <string name="monlot_depuis_inconnue">Move-in: not provided</string>
+    <string name="monlot_depuis_inconnue_sortie">Move-in: not provided ·\u00A0Planned exit %1$s</string>
+    <string name="monlot_entree_non_renseignee">not provided</string>
+
+    <!-- Les badges sous un bail (#667) -->
+    <string name="monlot_vigik_et_telecommandes">Vigik access fobs and remote controls</string>
+    <string name="monlot_badges_illisibles">Could not read the access fobs of this unit.</string>
+    <string name="monlot_remettre_au_locataire">Hand over to the tenant</string>
+    <string name="monlot_remettre_le_badge">Hand over %1$s to the tenant</string>
+    <string name="monlot_rendre_au_bailleur">Return to the landlord</string>
+    <string name="monlot_rendre_le_badge">Return %1$s to the landlord</string>
+
     <string name="monlot_gestes">New access or declaration</string>
     <string name="monlot_nouvel_acces">New access</string>
     <string name="monlot_declarer_un_acces">Declare access</string>

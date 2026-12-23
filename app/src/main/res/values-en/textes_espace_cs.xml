@@ -14,7 +14,7 @@ La traduction anglaise de values/textes_espace_cs.xml (#470) : mêmes noms, mêm
     <string name="espacecs_badges_vide_titre">No access fob recorded</string>
     <string name="espacecs_badges_vide_message">Access fobs appear here once the Excel import is resolved, or when declared by their holders.</string>
     <string name="espacecs_badges_aucun_resultat">No access fob matches this search.</string>
-    <string name="espacecs_badges_chez_locataire">Given to the tenant</string>
+    <string name="espacecs_badges_chez_le_locataire">With the tenant —\u00A0%1$s</string>
     <string name="espacecs_badges_sans_compte">No account</string>
     <string name="espacecs_badges_prestataire">Contractor</string>
     <string name="espacecs_badges_commentaire">Comment</string>

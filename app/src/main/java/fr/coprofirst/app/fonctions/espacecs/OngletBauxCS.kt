@@ -28,7 +28,11 @@ import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
 import fr.coprofirst.app.commun.phrase
 import fr.coprofirst.app.commun.rememberEnvoi
+import fr.coprofirst.app.fonctions.monlot.BadgeDuBail
+import fr.coprofirst.app.fonctions.monlot.BadgesDesBaux
+import fr.coprofirst.app.fonctions.monlot.BadgesDuBail
 import fr.coprofirst.app.fonctions.monlot.Bail
+import fr.coprofirst.app.fonctions.monlot.GestesDeBadge
 import fr.coprofirst.app.fonctions.monlot.ListeDeBaux
 import fr.coprofirst.app.fonctions.monlot.LotDuCompte
 import fr.coprofirst.app.fonctions.monlot.NoteDeBaux
@@ -39,7 +43,8 @@ import kotlinx.coroutines.coroutineScope
 /**
  * Espace CS › Baux (onglet `baux`, `OngletBauxConseil.svelte`, coprofirst#3918, #656) : tous les baux de la
  * résidence, une carte par personne, et les gestes du conseil sur les arrivants (#636) — « Nouveau locataire », puis
- * corriger ou terminer un bail sans bailleur, les badges du lot de chaque bail (contrat 3.36.0, #664), et
+ * corriger ou terminer un bail sans bailleur, les badges du lot de chaque bail (contrat 3.36.0, #664), sous chacun depuis le
+ * contrat 3.39.0 (#667), et
  * le message de bienvenue d'une personne, une fois (contrat 3.38.0, #670). Nés dans
  * « Mes lots & accès », l'écran de chacun pour SES lots ; la liste est la même (`ListeDeBaux`), les lots qui nomment un
  * bail sont ceux de la résidence.
@@ -52,8 +57,11 @@ fun OngletBauxCS(contexte: ContexteOnglet) {
     OngletBauxCS(service, contexte.avis, contexte.actualisation)
 }
 
-/** Ce que l'onglet lit : les baux, et les lots de la résidence (leur échec ne fait que taire le nom d'un lot). */
-internal data class DonneesBauxCS(val baux: List<Bail>, val lots: List<LotDuCompte>) {
+/**
+ * Ce que l'onglet lit : les baux, les lots de la résidence (leur échec ne fait que taire le nom d'un lot), et les badges de
+ * tous les baux, dont l'échec se dit sous chacun.
+ */
+internal data class DonneesBauxCS(val baux: List<Bail>, val lots: List<LotDuCompte>, val badges: BadgesDesBaux) {
     companion object {
         suspend fun lire(service: ServiceBauxCS): DonneesBauxCS = coroutineScope {
             val lots = async {
@@ -63,7 +71,8 @@ internal data class DonneesBauxCS(val baux: List<Bail>, val lots: List<LotDuComp
                     emptyList()
                 }
             }
-            DonneesBauxCS(service.baux(), lots.await())
+            val badges = async { service.badgesDesBaux() }
+            DonneesBauxCS(service.baux(), lots.await(), badges.await())
         }
     }
 }
@@ -89,6 +98,21 @@ internal fun OngletBauxCS(service: ServiceBauxCS, avis: AvisDuGeste, actualisati
                 }
             }
         }
+        val deplacer: (BadgeDuBail, Int, suspend () -> Int) -> Unit = { badge, fait, geste ->
+            auto.lancer(echec = { avis.dire(it.phrase(ressources), TonAvis.Erreur) }) {
+                if (geste() > 0) {
+                    avis.dire(ressources.getString(fait, badge.code))
+                } else {
+                    avis.dire(ressources.getString(R.string.bauxcs_rien_a_recuperer), TonAvis.Avertissement)
+                }
+                recharger()
+            }
+        }
+        val gestesDeBadge = GestesDeBadge(
+            actif = !auto.enCours,
+            remettre = { bail, badge -> deplacer(badge, R.string.bauxcs_badge_remis) { service.remettre(bail.id, listOf(badge)); 1 } },
+            rendre = { bail, badge -> deplacer(badge, R.string.bauxcs_badge_rendu) { service.reprendre(bail.id, listOf(badge)) } },
+        )
         Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
             if (gestes) {
                 BoutonPlein(R.string.monlot_nouvel_arrivant, Modifier.testTag(ReperesEspaceCS.NOUVEL_ARRIVANT)) { geste = GesteBail.Arrivant }
@@ -103,7 +127,10 @@ internal fun OngletBauxCS(service: ServiceBauxCS, avis: AvisDuGeste, actualisati
                     }
                 }
             }
-            ListeDeBaux(donnees.baux, donnees.lots, gestesDuBail.takeIf { gestes }, accueil.takeIf { service.bienvenueServie })
+            ListeDeBaux(donnees.baux, donnees.lots, gestesDuBail.takeIf { gestes }, accueil.takeIf { service.bienvenueServie }) { bail ->
+                // Un copropriétaire inscrit décide seul de ses badges : le conseil les lit (`peutConfier`).
+                BadgesDuBail(bail, donnees.badges, gestesDeBadge.takeIf { bail.accesParLeConseil })
+            }
             NoteDeBaux(if (gestes) R.string.monlot_gestes_location_conseil else R.string.monlot_gestes_location_sur_le_site)
         }
         geste?.let { ouvert ->
@@ -121,7 +148,10 @@ internal fun OngletBauxCS(service: ServiceBauxCS, avis: AvisDuGeste, actualisati
                 is GesteBail.Corriger -> FeuilleCorrigerBail(
                     ouvert.bail, autresBauxDeLaPersonne(donnees.baux, ouvert.bail), service, fermer, ecrit = { aRelire = true },
                 ) { apres(R.string.monlot_bail_corrige) }
-                is GesteBail.Acces -> FeuilleAccesBail(ouvert.bail, donnees.lots.firstOrNull { it.id == ouvert.bail.lotId }?.type, service, fermer, apres)
+                is GesteBail.Acces -> FeuilleAccesBail(ouvert.bail, donnees.lots.firstOrNull { it.id == ouvert.bail.lotId }?.type, service, fermer) { texte, ton ->
+                    avis.direApresFermeture(ressources.getString(texte), ton)
+                    aRelire = true
+                }
                 is GesteBail.Bienvenue -> FeuilleBienvenue(ouvert.bail, service, fermer) { texte, ton ->
                     avis.direApresFermeture(ressources.getString(texte), ton)
                     aRelire = true

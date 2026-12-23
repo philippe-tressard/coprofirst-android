@@ -12,6 +12,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.int
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -73,11 +74,13 @@ class ResidenceSimulee(
             "GET /bailleur/mon-bail" -> 200 to monBail
             "GET /bailleur/tous-les-baux", "GET /bailleur/mes-baux" -> 200 to FixturesMonLot.BAUX
             "GET /bailleur/baux-du-conseil" -> 200 to JsonArray(bauxConseil).toString()
+            "GET /bailleur/acces-des-baux-du-conseil" -> badgesDesBaux(bauxConseil, badgesDuBail)
+            "GET /bailleur/acces-des-baux" -> badgesDesBaux(lire(FixturesMonLot.BAUX), accesDuBailleur())
             "GET /lots/admin/tous" -> 200 to mesLots
             "POST /bailleur/arrivants" -> enregistrerArrivant(corps)
             "POST /acces/commandes" -> commander(corps)
             "POST /acces/declarer-badge" -> declarer(corps)
-            else -> if (route.matches(recuperer)) 200 to "[]" else 404 to """{"detail": "Not Found"}"""
+            else -> recuperer.matchEntire(route)?.let { m -> recupererTout(m.groupValues[1].toInt()) } ?: 404 to """{"detail": "Not Found"}"""
         }
     }
 
@@ -97,8 +100,7 @@ class ResidenceSimulee(
                     "locataire_nom" to saisie.getValue("locataire_nom"),
                     "locataire_prenom" to (saisie["locataire_prenom"] ?: JsonNull),
                     "locataire_nom_affiche" to JsonPrimitive(listOfNotNull(saisie["locataire_prenom"], saisie["locataire_nom"]).joinToString(" ") { it.jsonPrimitive.content }),
-                    "date_entree" to saisie.getValue("date_entree"),
-                ),
+                ) + entreeServie(saisie["date_entree"]),
             )
             bauxConseil += bail
             bail
@@ -125,7 +127,7 @@ class ResidenceSimulee(
     private fun badges(bail: Int, suite: String, corps: String): Pair<Int, String> {
         val servi = bauxConseil.firstOrNull { it.jsonObject["id"]?.jsonPrimitive?.int == bail }?.jsonObject
             ?: return 404 to """{"detail": "Bail introuvable"}"""
-        if (suite == "acces") return 200 to JsonArray(badgesDuBail).toString()
+        if (suite == "acces") return 200 to JsonArray(badgesDuBail.filter { lot(it) == 15 || lot(it) == lot(servi) }).toString()
         if (suite == "acces/historique") return 200 to FixturesBauxCS.HISTORIQUE
         if (servi["acces_par_le_conseil"]?.jsonPrimitive?.content != "true") return 403 to """{"detail": "Accès interdit"}"""
         val nommes = Json.parseToJsonElement(corps.ifBlank { "{}" }).jsonObject.let { choix ->
@@ -134,13 +136,60 @@ class ResidenceSimulee(
             }
         }
         val remis = suite == "remettre-acces"
+        val rendus = mutableListOf<JsonElement>()
         badgesDuBail.forEachIndexed { i, badge ->
             val o = badge.jsonObject
             val vise = (o.getValue("type").jsonPrimitive.content to o.getValue("id").jsonPrimitive.int) in nommes || (!remis && nommes.isEmpty())
-            if (vise) badgesDuBail[i] = avec(badge, "chez_locataire" to JsonPrimitive(remis), "bail_id" to if (remis) JsonPrimitive(bail) else JsonNull, "recommande" to JsonPrimitive(!remis))
+            if (!vise || (!remis && !revient(badge, servi))) return@forEachIndexed
+            badgesDuBail[i] = avec(badge, "chez_locataire" to JsonPrimitive(remis), "bail_id" to if (remis) JsonPrimitive(bail) else JsonNull, "recommande" to JsonPrimitive(!remis))
+            rendus += badgesDuBail[i]
         }
-        return 200 to "[]"
+        return 200 to JsonArray(rendus).toString()
     }
+
+    /** La lecture groupée échoue-t-elle ? « Impossible de lire » se dit alors sous chaque bail. */
+    var badgesIllisibles = false
+
+    /** Sous chaque bail en cours, les badges de SON lot et ceux qu'il a déjà reçus (`badges_par_bail`, coprofirst#3955). */
+    private fun badgesDesBaux(baux: List<JsonElement>, badges: List<JsonElement>): Pair<Int, String> {
+        if (badgesIllisibles) return 500 to """{"detail": "Erreur interne"}"""
+        return 200 to JsonArray(
+            baux.filter(::actif).map { bail ->
+                val siens = badges.filter { lot(it) == lot(bail) || it.jsonObject["bail_id"] == bail.jsonObject["id"] }
+                JsonObject(mapOf("bail_id" to bail.jsonObject.getValue("id"), "acces" to JsonArray(siens)))
+            },
+        ).toString()
+    }
+
+    /** Les badges du bailleur, tels que les routes d'un bail les servent (`AccesOut` : la famille en plus). */
+    private fun accesDuBailleur(): List<JsonElement> = listOf("vigik" to vigiks, "telecommande" to telecommandes).flatMap { (type, liste) ->
+        liste.map { badge ->
+            val o = badge.jsonObject
+            avec(badge, "type" to JsonPrimitive(type), "bail_id" to (o["bail_id"] ?: JsonNull), "eligible_transfert" to JsonPrimitive(o["statut"]?.jsonPrimitive?.content == "actif"))
+        }
+    }
+
+    /** « Tout récupérer » du bailleur : les badges de ce bail, en réponse ; aucun, une liste vide. */
+    private fun recupererTout(bail: Int): Pair<Int, String> {
+        val servi = lire(FixturesMonLot.BAUX).single { it.jsonObject["id"]?.jsonPrimitive?.int == bail }
+        return 200 to JsonArray(accesDuBailleur().filter { revient(it, servi) }).toString()
+    }
+
+    /** `se_rend` du serveur : remis par ce bail, ou chez le locataire de son lot sans qu'un bail l'ait remis. */
+    private fun revient(badge: JsonElement, bail: JsonElement): Boolean {
+        val o = badge.jsonObject
+        if (o["chez_locataire"]?.jsonPrimitive?.content != "true") return false
+        val remisPar = o["bail_id"]?.jsonPrimitive?.intOrNull ?: return lot(badge) == lot(bail)
+        return remisPar == bail.jsonObject["id"]?.jsonPrimitive?.int
+    }
+
+    private fun lot(objet: JsonElement) = objet.jsonObject["lot_id"]?.jsonPrimitive?.int
+
+    /** `entree_servie` : sans date, l'API sert le jour de la SAISIE et le dit (`date_entree_connue`). */
+    private fun entreeServie(date: JsonElement?): Map<String, JsonElement> = mapOf(
+        "date_entree" to if (date == null || date is JsonNull) JsonPrimitive("2026-12-23") else date,
+        "date_entree_connue" to JsonPrimitive(date != null && date !is JsonNull),
+    )
 
     /** PATCH corrige, POST …/terminer termine : la réponse est le bail, comme le serveur. */
     private fun corrigerOuTerminer(id: Int, suite: String, corps: String): Pair<Int, String> {
@@ -152,7 +201,7 @@ class ResidenceSimulee(
             avec(bauxConseil[i], "statut" to JsonPrimitive("termine"), "date_sortie_reelle" to (modifs["date_sortie_reelle"] ?: JsonNull))
         } else {
             // Un `null` envoyé efface, un champ absent reste (`exclude_unset` du serveur).
-            JsonObject(bauxConseil[i].jsonObject + modifs)
+            JsonObject(bauxConseil[i].jsonObject + modifs + if ("date_entree" in modifs) entreeServie(modifs["date_entree"]) else emptyMap())
         }
         return 200 to bauxConseil[i].toString()
     }
@@ -214,7 +263,7 @@ class ResidenceSimulee(
         val arrivant = Regex("""/bailleur/arrivants/(\d+)(/terminer)?""")
         val bienvenue = Regex("""/bailleur/arrivants/(\d+)/bienvenue""")
         val accesDuBail = Regex("""/bailleur/arrivants/(\d+)/(acces|acces/historique|remettre-acces|rendre-acces)""")
-        val recuperer = Regex("""/bailleur/baux/\d+/recuperer-acces""")
+        val recuperer = Regex("""/bailleur/baux/(\d+)/recuperer-acces""")
 
         fun lire(json: String) = Json.parseToJsonElement(json).jsonArray.toMutableList()
     }

@@ -167,6 +167,8 @@ class EspaceCSInterfaceTest {
         ecran.amener(badge and hasAnyDescendant(hasText("Exception CS"))).assertIsDisplayed()
         ecran.amener(badge and hasAnyDescendant(hasText("Ouvre aussi le bât. B : décision du conseil du 12 mars."))).assertIsDisplayed()
         ecran.amener(hasTestTag(ReperesEspaceCS.badge("vigik-4")) and hasAnyDescendant(hasText("Prestataire"))).assertIsDisplayed()
+        // Le locataire du bail qui l'a en main, nommé, inscrit ou non (coprofirst#3958, #668).
+        ecran.amener(hasTestTag(ReperesEspaceCS.badge("vigik-2")) and hasAnyDescendant(hasText("Chez le locataire${Separateur.tiret}Camille EXEMPLE"))).assertIsDisplayed()
         val constats = hasTestTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Vigik))
         ecran.amener(constats and hasAnyDescendant(hasText("2 constats"))).assertIsDisplayed()
         ecran.onNodeWithTag(ReperesEspaceCS.badgesEcartsEntete(TypeAcces.Vigik)).assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Replié"))

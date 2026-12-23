@@ -168,8 +168,10 @@ internal fun PersonnesNommees(personnes: List<PersonneLiee>, liens: LiensDeFiche
     Column { personnes.forEach { PersonneNommee(it, liens) } }
 
 /** « 01/03/2026 → 28/02/2027 » ; une fin qui manque se dit d'un tiret, comme le site. */
-internal fun periode(debut: LocalDate, fin: LocalDate?): String =
-    FormatsDuSite.date(debut.toString()) + Separateur.fleche + FormatsDuSite.date(fin?.toString())
+internal fun periode(debut: LocalDate, fin: LocalDate?): String = periode(FormatsDuSite.date(debut.toString()), fin)
+
+/** La même, dont le début est déjà dit : « non renseignée → … » (coprofirst#3956). */
+internal fun periode(debut: String, fin: LocalDate?): String = debut + Separateur.fleche + FormatsDuSite.date(fin?.toString())
 
 /** Des morceaux servis, joints par « · », sans les vides ; `null` : rien à dire. */
 internal fun jointsParPoint(vararg morceaux: String?): String? =

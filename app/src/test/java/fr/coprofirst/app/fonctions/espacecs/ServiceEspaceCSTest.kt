@@ -143,6 +143,7 @@ class ServiceEspaceCSTest {
     fun lExceptionLeCommentaireEtLePrestataireSeLisent() = runTest {
         val parc = badges.parc().associateBy { it.id }
         assertEquals(listOf("vigik-1"), parc.values.filter { it.exceptionCs }.map { it.id })
+        assertEquals(mapOf("vigik-2" to "Camille EXEMPLE"), parc.values.filter { it.locataireNom != null }.associate { it.id to it.locataireNom })
         assertEquals("Ouvre aussi le bât. B : décision du conseil du 12 mars.", parc.getValue("vigik-1").commentaire)
         assertNull("un commentaire blanc ne se montre pas", parc.getValue("telecommande-3").commentaire)
         assertEquals(listOf("vigik-4"), parc.values.filter { it.prestataire }.map { it.id })

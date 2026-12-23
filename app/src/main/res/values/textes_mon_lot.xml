@@ -41,6 +41,18 @@ OngletGestionLocative, InventaireBail), repris de l'iOS (TextesAcces).
     <string name="monlot_sortie_prevue">Sortie prévue</string>
     <string name="monlot_depuis">Depuis le %1$s</string>
     <string name="monlot_depuis_sortie">Depuis le %1$s ·\u00A0Sortie prévue %2$s</string>
+    <string name="monlot_depuis_inconnue">Entrée : non renseignée</string>
+    <string name="monlot_depuis_inconnue_sortie">Entrée : non renseignée ·\u00A0Sortie prévue %1$s</string>
+    <string name="monlot_entree_non_renseignee">non renseignée</string>
+
+    <!-- Les badges sous un bail (#667) -->
+    <string name="monlot_vigik_et_telecommandes">Vigik et télécommandes</string>
+    <string name="monlot_badges_illisibles">Impossible de lire les badges de ce lot.</string>
+    <string name="monlot_remettre_au_locataire">Remettre au locataire</string>
+    <string name="monlot_remettre_le_badge">Remettre %1$s au locataire</string>
+    <string name="monlot_rendre_au_bailleur">Rendre au bailleur</string>
+    <string name="monlot_rendre_le_badge">Rendre %1$s au bailleur</string>
+
 
     <!-- Badges et télécommandes -->
     <string name="monlot_gestes">Nouvel accès ou déclaration</string>

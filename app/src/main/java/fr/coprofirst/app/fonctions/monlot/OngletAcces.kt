@@ -115,7 +115,7 @@ private fun ContenuAcces(
         }
         if (droits.locataire) AccesConfies(acces.recus)
         if (droits.bailleur && donnees.baux.isNotEmpty()) {
-            VueParLocataire(donnees.bauxActifs, acces.vigiks + acces.telecommandes, service, annoncer, recharger)
+            VueParLocataire(donnees.bauxActifs, acces.vigiks + acces.telecommandes, service, { texte, ton -> avis.dire(ressources.getString(texte), ton) }, recharger)
         }
     }
     aSignaler?.let { lu ->

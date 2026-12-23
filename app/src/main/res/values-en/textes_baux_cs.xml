@@ -15,7 +15,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="bauxcs_aucun_badge">No Vigik access fob or remote control linked to this unit.</string>
     <string name="bauxcs_selection">Smart selection: use a preset, then adjust by hand. Consistency rules apply automatically (e.g. no Vigik access fob for a parking-only lease).</string>
     <string name="bauxcs_preselection">Recommended preselection</string>
-    <string name="bauxcs_effacer">Clear</string>
     <string name="bauxcs_chez_locataire">With tenant</string>
     <string name="bauxcs_chez_bailleur">With landlord</string>
     <string name="bauxcs_recommande">Recommended</string>
@@ -23,6 +22,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="bauxcs_recuperer">↩ Take back (%1$d)</string>
     <string name="bauxcs_acces_transferes">Access transferred to the tenant</string>
     <string name="bauxcs_tout_recuperer_question">Take back all the access entrusted to the tenant for this lease?</string>
+    <string name="bauxcs_rien_a_recuperer">No access items to take back for this lease</string>
+    <string name="bauxcs_badge_remis">%1$s handed over to the tenant</string>
+    <string name="bauxcs_badge_rendu">%1$s returned to the landlord</string>
     <string name="bauxcs_historique">📁 Access fob history</string>
     <string name="bauxcs_historique_vide">No access fob handed over or taken back for this lease.</string>
     <string name="bauxcs_remis_par">handed to the tenant by %1$s</string>

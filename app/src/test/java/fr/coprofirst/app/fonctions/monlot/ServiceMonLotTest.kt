@@ -144,7 +144,8 @@ class ServiceMonLotTest {
         assertTrue(service.declarer(TypeAcces.Vigik, "IMPORT-1"))
         assertFalse(service.declarer(TypeAcces.Telecommande, "TC-7777"))
         service.demander(DemandeAcces(TypeAcces.Telecommande, 450, 2, "  "))
-        service.recupererAcces(3)
+        assertEquals("le Vigik 13, chez le locataire du bail 3", 1, service.recupererAcces(3))
+        assertEquals("rien n'est revenu", 0, service.recupererAcces(4))
         val gestes = residence.recues.filterNot { it.startsWith("GET") }
         assertEquals("PATCH /api/acces/telecommandes/21/perdu {\"raison\":\"\"}", gestes[0])
         assertTrue(gestes[1].startsWith("PATCH /api/acces/vigiks/12/perdu"))
@@ -152,6 +153,19 @@ class ServiceMonLotTest {
         // Un motif blanc ne part pas (un null ne s'envoie plus, #99).
         assertEquals("POST /api/acces/commandes {\"lot_id\":450,\"type\":\"telecommande\",\"quantite\":2}", gestes[4])
         assertTrue(gestes[5].startsWith("POST /api/bailleur/baux/3/recuperer-acces"))
+    }
+
+    /** #667 : le bailleur lit les badges de ses baux en cours, en une fois ; l'échec se distingue de « aucun badge ». */
+    @Test
+    fun lesBadgesDesBauxDuBailleur() = runTest {
+        val ouvert = ServiceMonLotApi(session(VersionContrat.BADGES_SOUS_BAIL.toString()))
+        val lus = ouvert.badgesDesBaux() as BadgesDesBaux.Lus
+        assertEquals(mapOf(3 to listOf("vigik.11", "vigik.12", "vigik.13"), 4 to emptyList()), lus.parBail.mapValues { (_, l) -> l.map { it.cle } })
+        assertTrue(ouvert.mesAcces(TypeAcces.Vigik).all { it.repriseSansBail })
+        assertEquals(BadgesDesBaux.NonServis, service.badgesDesBaux())
+        assertFalse(service.mesAcces(TypeAcces.Vigik).any { it.repriseSansBail })
+        residence.badgesIllisibles = true
+        assertEquals(BadgesDesBaux.Illisibles, ouvert.badgesDesBaux())
     }
 
     /**

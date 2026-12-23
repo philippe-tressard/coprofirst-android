@@ -91,5 +91,13 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * coprofirst#3935, #670) : né au contrat 3.37.0, que la v4.27.0 publie en 3.38.0, le premier qui le sert.
          */
         val BIENVENUE = VersionContrat(3, 38, 0)
+
+        /**
+         * Les badges sous chaque bail, lus en une fois (`/bailleur/acces-des-baux`, `/bailleur/acces-des-baux-du-conseil`,
+         * coprofirst#3955), et la date d'entrée facultative, qui se complète à la correction (coprofirst#3956, #667) :
+         * nés au contrat 3.39.0, que la v4.28.0 publie en 3.41.0. Avant lui, le serveur exige la date à la création, l'ignore à la correction, et refuse de
+         * reprendre un badge « chez le locataire » qu'aucun bail n'a remis.
+         */
+        val BADGES_SOUS_BAIL = VersionContrat(3, 39, 0)
     }
 }

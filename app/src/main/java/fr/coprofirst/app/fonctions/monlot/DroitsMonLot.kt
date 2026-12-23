@@ -95,7 +95,7 @@ data class GroupeAcces(
     companion object {
         /**
          * Le groupement du site : courriel normalisé, sinon « prénom|nom » ; les objets
-         * d'un groupe sont ceux confiés (`chez_locataire`) au titre de l'un de ses baux.
+         * d'un groupe sont ceux que l'un de ses baux rendrait (`seRend` : l'ensemble que la route reprend).
          */
         fun grouper(baux: List<Bail>, objets: List<AccesDetenu>): List<GroupeAcces> =
             baux.groupBy { bail ->
@@ -108,7 +108,7 @@ data class GroupeAcces(
                     nom = liste.first().nomLocataire,
                     email = liste.first().locataireEmail,
                     bauxIds = ids,
-                    objets = objets.filter { it.chezLocataire && it.bailId in ids },
+                    objets = objets.filter { objet -> liste.any(objet::seRend) },
                 )
             }
     }

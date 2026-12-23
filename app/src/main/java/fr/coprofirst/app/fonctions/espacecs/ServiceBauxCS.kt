@@ -43,8 +43,14 @@ interface ServiceBauxCS : ServiceAccesBail {
     /** PATCH /bailleur/arrivants/{id} : corriger un bail, qu'il ait un bailleur ou non. */
     suspend fun corrigerBail(bail: Int, correction: CorrectionBail)
 
-    /** La même route, pour un autre bail de la personne corrigée : son identité seule, ni sa sortie prévue ni ses notes. */
-    suspend fun corrigerPersonne(bail: Int, locataire: IdentiteLocataire)
+    /**
+     * La même route, pour un autre bail de la personne corrigée : son identité, ni sa sortie prévue ni ses notes ; `entree`
+     * complète une date d'entrée que personne ne connaissait.
+     */
+    suspend fun corrigerPersonne(bail: Int, locataire: IdentiteLocataire, entree: LocalDate? = null)
+
+    /** La date d'entrée est-elle facultative, et se corrige-t-elle (contrat 3.39.0, coprofirst#3956, #667) ? */
+    val entreeFacultative: Boolean
 
     /** Cette installation publie-t-elle le message de bienvenue d'un locataire (contrat 3.38.0, #670) ? */
     val bienvenueServie: Boolean
@@ -76,17 +82,29 @@ class ServiceBauxCSApi(private val session: SessionOuverte) : ServiceBauxCS, Ser
         session.appeler { b, c ->
             BailleurApi(b, c).postBailleurArrivants(
                 saisie.locataire.pour { nom, prenom, courriel, telephone ->
-                    ArrivantCreate(saisie.lotIds.sorted(), saisie.dateEntree, nom, prenom, courriel, telephone, dateSortiePrevue = saisie.dateSortiePrevue, notes = saisie.notes.nulSiVide())
+                    ArrivantCreate(
+                        lotIds = saisie.lotIds.sorted(), locataireNom = nom, locatairePrenom = prenom, locataireEmail = courriel, locataireTelephone = telephone,
+                        dateEntree = saisie.dateEntree, dateSortiePrevue = saisie.dateSortiePrevue, notes = saisie.notes.nulSiVide(),
+                    )
                 },
             )
         }
     }
 
-    override suspend fun corrigerBail(bail: Int, correction: CorrectionBail) = corriger(bail, correction.locataire, IDENTITE + PROPRE_AU_BAIL) {
-        copy(dateSortiePrevue = correction.dateSortiePrevue, notes = correction.notes.nulSiVide())
+    override suspend fun corrigerBail(bail: Int, correction: CorrectionBail) {
+        val champs = if (correction.entreeTouchee) IDENTITE + PROPRE_AU_BAIL + ENTREE else IDENTITE + PROPRE_AU_BAIL
+        corriger(bail, correction.locataire, champs) {
+            copy(
+                dateEntree = correction.dateEntree.takeIf { correction.entreeTouchee },
+                dateSortiePrevue = correction.dateSortiePrevue, notes = correction.notes.nulSiVide(),
+            )
+        }
     }
 
-    override suspend fun corrigerPersonne(bail: Int, locataire: IdentiteLocataire) = corriger(bail, locataire, IDENTITE) { this }
+    override suspend fun corrigerPersonne(bail: Int, locataire: IdentiteLocataire, entree: LocalDate?) =
+        corriger(bail, locataire, IDENTITE) { copy(dateEntree = entree) }
+
+    override val entreeFacultative: Boolean get() = session.installation.sert(VersionContrat.BADGES_SOUS_BAIL)
 
     /** `champs` : ceux que cette correction écrit — vidés, ils partent à `null`, sinon le serveur garderait l'ancien. */
     private suspend fun corriger(bail: Int, locataire: IdentiteLocataire, champs: Set<String>, propre: BailUpdate.() -> BailUpdate) {
@@ -107,6 +125,7 @@ class ServiceBauxCSApi(private val session: SessionOuverte) : ServiceBauxCS, Ser
 
     private companion object {
         val IDENTITE = setOf("locataire_prenom", "locataire_email", "locataire_telephone")
+        const val ENTREE = "date_entree"
         val PROPRE_AU_BAIL = setOf("date_sortie_prevue", "notes")
     }
 }

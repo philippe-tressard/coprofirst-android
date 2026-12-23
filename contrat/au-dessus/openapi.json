@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "3.38.0"
+  "version": "3.41.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -3136,6 +3136,462 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/PlanResidence"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/plan/niveaux": {
+   "get": {
+    "tags": [
+     "plan"
+    ],
+    "summary": "Lister",
+    "description": "Les niveaux dessinés, et les lots de chacun.",
+    "operationId": "get_plan_niveaux",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/NiveauResume"
+         },
+         "title": "Response Get Plan Niveaux"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "plan"
+    ],
+    "summary": "Creer",
+    "description": "Un niveau au contour de son bâtiment, ou la copie d'un autre sans ses lots.",
+    "operationId": "post_plan_niveaux",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NiveauNeuf"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NiveauResume"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/plan/controles": {
+   "get": {
+    "tags": [
+     "plan"
+    ],
+    "summary": "Controles",
+    "description": "Ce qui ne tombe pas juste dans le plan : des alertes, jamais des refus.",
+    "operationId": "get_plan_controles",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ControlesPlan"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/plan/niveaux/{niveau_id}": {
+   "get": {
+    "tags": [
+     "plan"
+    ],
+    "summary": "Lire",
+    "description": "Un niveau et ses zones, prêts à tracer.",
+    "operationId": "get_plan_niveaux_niveau_id",
+    "parameters": [
+     {
+      "name": "niveau_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Niveau Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NiveauPlan"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "plan"
+    ],
+    "summary": "Enregistrer",
+    "description": "Remplace le dessin du niveau par celui de l'éditeur.",
+    "operationId": "put_plan_niveaux_niveau_id",
+    "parameters": [
+     {
+      "name": "niveau_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Niveau Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NiveauSaisi"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NiveauPlan"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "plan"
+    ],
+    "summary": "Supprimer",
+    "description": "Retire un niveau et ses zones. Les lots n'y perdent rien : le plan les illustre.",
+    "operationId": "delete_plan_niveaux_niveau_id",
+    "parameters": [
+     {
+      "name": "niveau_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Niveau Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/plan/niveaux/{niveau_id}/atelier": {
+   "get": {
+    "tags": [
+     "plan"
+    ],
+    "summary": "Ouvrir L Atelier",
+    "description": "Le niveau, et ce que l'éditeur propose : lots à placer, circulations, natures.",
+    "operationId": "get_plan_niveaux_niveau_id_atelier",
+    "parameters": [
+     {
+      "name": "niveau_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Niveau Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AtelierNiveau"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/plan/zones/{zone_id}/reporter": {
+   "post": {
+    "tags": [
+     "plan"
+    ],
+    "summary": "Reporter",
+    "description": "Pose une cage à la même place sur tous les niveaux qu'elle traverse.",
+    "operationId": "post_plan_zones_zone_id_reporter",
+    "parameters": [
+     {
+      "name": "zone_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Zone Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NiveauPlan"
         }
        }
       }
@@ -20565,6 +21021,60 @@
     }
    }
   },
+  "/bailleur/acces-des-baux": {
+   "get": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Acces Des Baux",
+    "description": "Bailleur : sous chacun de ses baux en cours, les badges de son lot (#3955).",
+    "operationId": "get_bailleur_acces_des_baux",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/AccesDuBailOut"
+         },
+         "title": "Response Get Bailleur Acces Des Baux"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/bailleur/baux/{bail_id}/acces": {
    "get": {
     "tags": [
@@ -21465,6 +21975,60 @@
           "$ref": "#/components/schemas/LocataireInfo"
          },
          "title": "Response Get Bailleur Search Locataire"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/acces-des-baux-du-conseil": {
+   "get": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Acces Des Baux Du Conseil",
+    "description": "Conseil / admin : sous chaque bail en cours, les badges de son lot (#3955).",
+    "operationId": "get_bailleur_acces_des_baux_du_conseil",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/AccesDuBailOut"
+         },
+         "title": "Response Get Bailleur Acces Des Baux Du Conseil"
         }
        }
       }
@@ -28942,6 +29506,17 @@
       ],
       "title": "Porteur Id"
      },
+     "bail_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bail Id"
+     },
      "lot_id": {
       "anyOf": [
        {
@@ -29190,6 +29765,17 @@
       ],
       "title": "Prestataire Id"
      },
+     "locataire_nom": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locataire Nom"
+     },
      "modifie_par_nom": {
       "anyOf": [
        {
@@ -29237,6 +29823,28 @@
     ],
     "title": "AccesAdminOut",
     "description": "Un badge tel que le conseil syndical a besoin de le VOIR.\n\n🔴 Les deux listes rendaient l'objet BRUT (`select(Vigik)`), donc `user_id`\net `lot_id` — deux nombres. Un écran bâti dessus aurait affiché « badge 4521\n→ utilisateur 37 », c'est-à-dire rien : la question qu'on pose à cette liste\nest *« qui a ce badge ? »*, et elle n'y répondait pas.\n\nC'est pourquoi enrichir la lecture faisait partie du lot qui l'expose : une\nroute sans appelant n'est jamais mise à l'épreuve de la question à laquelle\nelle est censée répondre (#805).\n\n## Ce qu'elle AJOUTE, et rien d'autre (15/09/2026)\n\nElle **dérive** de la vue du porteur (`routers/acces/vues`) depuis que\ncelui-ci a besoin de voir ce que son badge ouvre : les champs communs sont\ndéclarés une fois, et seuls les trois qui répondent à « qui détient quoi ? »\nsont ici. Deux modèles jumeaux auraient divergé au premier ajout — c'est\nexactement ce qui était arrivé au `lot_id`."
+   },
+   "AccesDuBailOut": {
+    "properties": {
+     "bail_id": {
+      "type": "integer",
+      "title": "Bail Id"
+     },
+     "acces": {
+      "items": {
+       "$ref": "#/components/schemas/AccesOut"
+      },
+      "type": "array",
+      "title": "Acces"
+     }
+    },
+    "type": "object",
+    "required": [
+     "bail_id",
+     "acces"
+    ],
+    "title": "AccesDuBailOut",
+    "description": "Les badges à montrer sous un bail : ceux de son lot, et ceux qu'il a déjà reçus."
    },
    "AccesFiche": {
     "properties": {
@@ -29373,6 +29981,17 @@
        }
       ],
       "title": "Prestataire Id"
+     },
+     "locataire_nom": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locataire Nom"
      },
      "modifie_par_nom": {
       "anyOf": [
@@ -30607,6 +31226,71 @@
     ],
     "title": "AgendaServi",
     "description": "`GET /tickets/{id}/agenda` : le rendez-vous, et ses liens en ligne."
+   },
+   "Alerte": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "enum": [
+       "lots_non_places",
+       "ecart_tantiemes",
+       "tantiemes_non_mesures",
+       "place_loin",
+       "colonne_decalee",
+       "chevauchement",
+       "hors_contour"
+      ],
+      "title": "Code"
+     },
+     "niveau_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Niveau Id"
+     },
+     "lieu": {
+      "type": "string",
+      "title": "Lieu",
+      "default": ""
+     },
+     "objets": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Objets",
+      "default": []
+     },
+     "zones": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Zones",
+      "default": []
+     },
+     "mesure": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mesure"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code"
+    ],
+    "title": "Alerte"
    },
    "AlerteLue": {
     "properties": {
@@ -31931,8 +32615,15 @@
       "title": "Locataire Id"
      },
      "date_entree": {
-      "type": "string",
-      "format": "date",
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
       "title": "Date Entree"
      },
      "date_sortie_prevue": {
@@ -31961,8 +32652,7 @@
     },
     "type": "object",
     "required": [
-     "lot_ids",
-     "date_entree"
+     "lot_ids"
     ],
     "title": "ArrivantCreate",
     "description": "Le locataire qui vient d'emménager, tel que le conseil le saisit.\n\nPlusieurs lots : l'appartement, sa cave, son parking — un bail par lot, comme\n`creer-multi`."
@@ -32022,6 +32712,43 @@
      "comptes"
     ],
     "title": "Arrivee"
+   },
+   "AtelierNiveau": {
+    "properties": {
+     "niveau": {
+      "$ref": "#/components/schemas/NiveauPlan"
+     },
+     "lots": {
+      "items": {
+       "$ref": "#/components/schemas/LotAPlacer"
+      },
+      "type": "array",
+      "title": "Lots"
+     },
+     "circulations": {
+      "items": {
+       "$ref": "#/components/schemas/CirculationDuNiveau"
+      },
+      "type": "array",
+      "title": "Circulations"
+     },
+     "natures": {
+      "items": {
+       "$ref": "#/components/schemas/NatureChoix"
+      },
+      "type": "array",
+      "title": "Natures"
+     }
+    },
+    "type": "object",
+    "required": [
+     "niveau",
+     "lots",
+     "circulations",
+     "natures"
+    ],
+    "title": "AtelierNiveau",
+    "description": "Ce que l'éditeur propose pour un niveau."
    },
    "AutoMatchRelance": {
     "properties": {
@@ -32508,6 +33235,11 @@
       "format": "date",
       "title": "Date Entree"
      },
+     "date_entree_connue": {
+      "type": "boolean",
+      "title": "Date Entree Connue",
+      "default": true
+     },
      "date_sortie_prevue": {
       "anyOf": [
        {
@@ -32670,8 +33402,15 @@
       "title": "Locataire Telephone"
      },
      "date_entree": {
-      "type": "string",
-      "format": "date",
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
       "title": "Date Entree"
      },
      "date_sortie_prevue": {
@@ -32700,8 +33439,7 @@
     },
     "type": "object",
     "required": [
-     "lot_ids",
-     "date_entree"
+     "lot_ids"
     ],
     "title": "BailCreateMulti",
     "description": "Création d'un bail sur plusieurs lots simultanément (un LocationBail par lot)."
@@ -32786,6 +33524,11 @@
       "type": "string",
       "format": "date",
       "title": "Date Entree"
+     },
+     "date_entree_connue": {
+      "type": "boolean",
+      "title": "Date Entree Connue",
+      "default": true
      },
      "date_sortie_prevue": {
       "anyOf": [
@@ -33029,6 +33772,11 @@
       "format": "date",
       "title": "Date Entree"
      },
+     "date_entree_connue": {
+      "type": "boolean",
+      "title": "Date Entree Connue",
+      "default": true
+     },
      "date_sortie_prevue": {
       "anyOf": [
        {
@@ -33187,6 +33935,11 @@
       "type": "string",
       "format": "date",
       "title": "Date Entree"
+     },
+     "date_entree_connue": {
+      "type": "boolean",
+      "title": "Date Entree Connue",
+      "default": true
      },
      "date_sortie_prevue": {
       "anyOf": [
@@ -33370,6 +34123,18 @@
        }
       ],
       "title": "Locataire Telephone"
+     },
+     "date_entree": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Entree"
      },
      "date_sortie_prevue": {
       "anyOf": [
@@ -34837,6 +35602,24 @@
      "parcelles"
     ],
     "title": "ChoixParcelles"
+   },
+   "CirculationDuNiveau": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "libelle"
+    ],
+    "title": "CirculationDuNiveau"
    },
    "Classement": {
     "properties": {
@@ -37428,6 +38211,32 @@
      "actif"
     ],
     "title": "ContratRead"
+   },
+   "ControlesPlan": {
+    "properties": {
+     "alertes": {
+      "items": {
+       "$ref": "#/components/schemas/Alerte"
+      },
+      "type": "array",
+      "title": "Alertes"
+     },
+     "lots_places": {
+      "type": "integer",
+      "title": "Lots Places"
+     },
+     "lots_total": {
+      "type": "integer",
+      "title": "Lots Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "alertes",
+     "lots_places",
+     "lots_total"
+    ],
+    "title": "ControlesPlan"
    },
    "CopiesArchivesAffaires": {
     "properties": {
@@ -40318,6 +41127,24 @@
     ],
     "title": "EntreeCarnetLue",
     "description": "Un fait daté du carnet — `utils/carnet_entretien.EntreeCarnet.en_dict`."
+   },
+   "EntreeLegende": {
+    "properties": {
+     "teinte": {
+      "type": "string",
+      "title": "Teinte"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle"
+     }
+    },
+    "type": "object",
+    "required": [
+     "teinte",
+     "libelle"
+    ],
+    "title": "EntreeLegende"
    },
    "EntretienPeriodiqueResponse": {
     "properties": {
@@ -43868,6 +44695,44 @@
     ],
     "title": "LoginRequest"
    },
+   "LotAPlacer": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "nom_du_lot": {
+      "type": "string",
+      "title": "Nom Du Lot"
+     },
+     "numero": {
+      "type": "string",
+      "title": "Numero"
+     },
+     "nature": {
+      "type": "string",
+      "title": "Nature"
+     },
+     "au_niveau": {
+      "type": "boolean",
+      "title": "Au Niveau"
+     },
+     "place": {
+      "type": "boolean",
+      "title": "Place"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "nom_du_lot",
+     "numero",
+     "nature",
+     "au_niveau",
+     "place"
+    ],
+    "title": "LotAPlacer"
+   },
    "LotAudience": {
     "properties": {
      "events": {
@@ -44153,6 +45018,34 @@
      "affaires"
     ],
     "title": "LotDeVisites"
+   },
+   "LotDeZone": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "nom_du_lot": {
+      "type": "string",
+      "title": "Nom Du Lot"
+     },
+     "numero": {
+      "type": "string",
+      "title": "Numero"
+     },
+     "nature": {
+      "type": "string",
+      "title": "Nature"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "nom_du_lot",
+     "numero",
+     "nature"
+    ],
+    "title": "LotDeZone"
    },
    "LotPropose": {
     "properties": {
@@ -45715,6 +46608,23 @@
     ],
     "title": "MoyenRead"
    },
+   "NatureChoix": {
+    "properties": {
+     "code": {
+      "$ref": "#/components/schemas/NatureZone"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "libelle"
+    ],
+    "title": "NatureChoix"
+   },
    "NatureServie": {
     "properties": {
      "code": {
@@ -45732,6 +46642,22 @@
      "libelle"
     ],
     "title": "NatureServie"
+   },
+   "NatureZone": {
+    "type": "string",
+    "enum": [
+     "lot",
+     "balcon",
+     "terrasse",
+     "cage",
+     "couloir",
+     "hall",
+     "rampe",
+     "sas",
+     "local_technique"
+    ],
+    "title": "NatureZone",
+    "description": "Ce qu'est une zone : un lot, ce qui le prolonge dehors, ou une partie commune."
    },
    "Niveau": {
     "properties": {
@@ -45766,6 +46692,260 @@
     ],
     "title": "Niveau",
     "description": "Un étage d'un bâtiment, au-dessus du sol."
+   },
+   "NiveauNeuf": {
+    "properties": {
+     "batiment_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Batiment Id"
+     },
+     "etage": {
+      "type": "integer",
+      "maximum": 50.0,
+      "minimum": -2.0,
+      "title": "Etage"
+     },
+     "copier_de": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Copier De"
+     }
+    },
+    "type": "object",
+    "required": [
+     "etage"
+    ],
+    "title": "NiveauNeuf"
+   },
+   "NiveauPlan": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "batiment_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Batiment Id"
+     },
+     "batiment": {
+      "type": "string",
+      "title": "Batiment"
+     },
+     "etage": {
+      "type": "integer",
+      "title": "Etage"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle"
+     },
+     "lots": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Lots"
+     },
+     "revision": {
+      "type": "integer",
+      "title": "Revision"
+     },
+     "contours": {
+      "items": {
+       "items": {
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array",
+        "maxItems": 2,
+        "minItems": 2
+       },
+       "type": "array"
+      },
+      "type": "array",
+      "title": "Contours"
+     },
+     "orientations": {
+      "$ref": "#/components/schemas/Orientations"
+     },
+     "cadre": {
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "type": "array",
+      "maxItems": 4,
+      "minItems": 4,
+      "title": "Cadre"
+     },
+     "legende": {
+      "items": {
+       "$ref": "#/components/schemas/EntreeLegende"
+      },
+      "type": "array",
+      "title": "Legende"
+     },
+     "zones": {
+      "items": {
+       "$ref": "#/components/schemas/ZonePlan"
+      },
+      "type": "array",
+      "title": "Zones"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "batiment",
+     "etage",
+     "libelle",
+     "lots",
+     "revision",
+     "contours",
+     "orientations",
+     "cadre",
+     "legende",
+     "zones"
+    ],
+    "title": "NiveauPlan"
+   },
+   "NiveauResume": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "batiment_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Batiment Id"
+     },
+     "batiment": {
+      "type": "string",
+      "title": "Batiment"
+     },
+     "etage": {
+      "type": "integer",
+      "title": "Etage"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle"
+     },
+     "lots": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Lots"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "batiment",
+     "etage",
+     "libelle",
+     "lots"
+    ],
+    "title": "NiveauResume"
+   },
+   "NiveauSaisi": {
+    "properties": {
+     "revision": {
+      "type": "integer",
+      "title": "Revision"
+     },
+     "contours": {
+      "items": {
+       "items": {
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array",
+        "maxItems": 2,
+        "minItems": 2
+       },
+       "type": "array",
+       "maxItems": 100,
+       "minItems": 3
+      },
+      "type": "array",
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Contours"
+     },
+     "orientations": {
+      "$ref": "#/components/schemas/OrientationsSaisies",
+      "default": {
+       "haut": "",
+       "droite": "",
+       "bas": "",
+       "gauche": ""
+      }
+     },
+     "zones": {
+      "items": {
+       "$ref": "#/components/schemas/ZoneSaisie"
+      },
+      "type": "array",
+      "maxItems": 600,
+      "title": "Zones",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "revision",
+     "contours"
+    ],
+    "title": "NiveauSaisi"
    },
    "NiveauSousSol": {
     "properties": {
@@ -46580,6 +47760,63 @@
     ],
     "title": "OptionFiche",
     "description": "Une option sur la FICHE d'un sondage.\n\n`nb_votes`, `part` et `reponses_libres` sont ABSENTS — pas à zéro — quand les\nrésultats ne sont pas visibles : « 0 vote » se lirait « personne n'a voté ».\n`part` est le pour-cent des votes, arrondi par `utils/pourcentages` (#3060).\nLa route rend donc sans les champs non posés (`response_model_exclude_unset`)."
+   },
+   "Orientations": {
+    "properties": {
+     "haut": {
+      "type": "string",
+      "title": "Haut",
+      "default": ""
+     },
+     "droite": {
+      "type": "string",
+      "title": "Droite",
+      "default": ""
+     },
+     "bas": {
+      "type": "string",
+      "title": "Bas",
+      "default": ""
+     },
+     "gauche": {
+      "type": "string",
+      "title": "Gauche",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "title": "Orientations",
+    "description": "Ce qu'il y a de chaque côté du dessin — « Rue », « Parc »."
+   },
+   "OrientationsSaisies": {
+    "properties": {
+     "haut": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Haut",
+      "default": ""
+     },
+     "droite": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Droite",
+      "default": ""
+     },
+     "bas": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Bas",
+      "default": ""
+     },
+     "gauche": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Gauche",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "title": "OrientationsSaisies"
    },
    "PageTop": {
     "properties": {
@@ -57537,6 +58774,219 @@
      "message"
     ],
     "title": "WhatsAppTestPayload"
+   },
+   "ZonePlan": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "nature": {
+      "$ref": "#/components/schemas/NatureZone"
+     },
+     "teinte": {
+      "type": "string",
+      "title": "Teinte"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle"
+     },
+     "centre": {
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "type": "array",
+      "maxItems": 2,
+      "minItems": 2,
+      "title": "Centre"
+     },
+     "points": {
+      "items": {
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array",
+       "maxItems": 2,
+       "minItems": 2
+      },
+      "type": "array",
+      "title": "Points"
+     },
+     "portes": {
+      "items": {
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array",
+       "maxItems": 2,
+       "minItems": 2
+      },
+      "type": "array",
+      "title": "Portes"
+     },
+     "seuils": {
+      "items": {
+       "items": {
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array",
+        "maxItems": 2,
+        "minItems": 2
+       },
+       "type": "array"
+      },
+      "type": "array",
+      "title": "Seuils"
+     },
+     "colonne": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Colonne"
+     },
+     "circulation_perimetre_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Circulation Perimetre Id"
+     },
+     "lots": {
+      "items": {
+       "$ref": "#/components/schemas/LotDeZone"
+      },
+      "type": "array",
+      "title": "Lots"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "nature",
+     "teinte",
+     "libelle",
+     "centre",
+     "points",
+     "portes",
+     "seuils",
+     "lots"
+    ],
+    "title": "ZonePlan"
+   },
+   "ZoneSaisie": {
+    "properties": {
+     "nature": {
+      "$ref": "#/components/schemas/NatureZone"
+     },
+     "points": {
+      "items": {
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array",
+       "maxItems": 2,
+       "minItems": 2
+      },
+      "type": "array",
+      "maxItems": 100,
+      "minItems": 3,
+      "title": "Points"
+     },
+     "portes": {
+      "items": {
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array",
+       "maxItems": 2,
+       "minItems": 2
+      },
+      "type": "array",
+      "maxItems": 10,
+      "title": "Portes",
+      "default": []
+     },
+     "colonne": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 1000.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Colonne"
+     },
+     "circulation_perimetre_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Circulation Perimetre Id"
+     },
+     "lot_ids": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Lot Ids",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "nature",
+     "points"
+    ],
+    "title": "ZoneSaisie"
    },
    "_AnglaisSaisi": {
     "properties": {

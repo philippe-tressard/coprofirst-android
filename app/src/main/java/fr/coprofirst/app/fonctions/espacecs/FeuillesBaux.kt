@@ -52,7 +52,7 @@ private const val LOTS_MONTRES = 40
  */
 @Composable
 fun FeuilleArrivant(service: ServiceBauxCS, fermer: () -> Unit, fait: () -> Unit) {
-    var saisie by remember { mutableStateOf(SaisieArrivant(dateEntree = aujourdhui())) }
+    var saisie by remember { mutableStateOf(SaisieArrivant(dateEntree = if (service.entreeFacultative) null else aujourdhui())) }
     var lots by remember { mutableStateOf<List<LotDuCompte>?>(null) }
     var lotsEnErreur by remember { mutableStateOf<ErreurService?>(null) }
     var recherche by rememberSaveable { mutableStateOf("") }
@@ -91,7 +91,7 @@ fun FeuilleArrivant(service: ServiceBauxCS, fermer: () -> Unit, fait: () -> Unit
             )
         }
         ChampsLocataire(saisie.locataire) { saisie = saisie.copy(locataire = it) }
-        ChampDate(stringResource(R.string.monlot_arrivant_entree), saisie.dateEntree, ReperesEspaceCS.ARRIVANT_ENTREE) { saisie = saisie.copy(dateEntree = it) }
+        ChampEntree(saisie.dateEntree, service.entreeFacultative) { saisie = saisie.copy(dateEntree = it) }
         ChampDate(stringResource(R.string.monlot_sortie_prevue), saisie.dateSortiePrevue, ReperesEspaceCS.ARRIVANT_SORTIE, minimum = saisie.dateEntree) {
             saisie = saisie.copy(dateSortiePrevue = it)
         }
@@ -100,7 +100,7 @@ fun FeuilleArrivant(service: ServiceBauxCS, fermer: () -> Unit, fait: () -> Unit
 }
 
 /**
- * « Corriger » le locataire d'un bail (`PATCH /bailleur/arrivants/{id}`) : son identité, sa sortie prévue, ses notes.
+ * « Corriger » le locataire d'un bail (`PATCH /bailleur/arrivants/{id}`) : son identité, son entrée, sa sortie prévue, ses notes.
  * L'identité est celle de la PERSONNE : ses `autres` baux la reçoivent aussi (#664), et la feuille le dit. `ecrit` se dit
  * dès le premier bail corrigé : si un autre échoue, la liste se relit quand même.
  */
@@ -110,16 +110,17 @@ fun FeuilleCorrigerBail(bail: Bail, autres: List<Bail>, service: ServiceBauxCS, 
     Feuille(R.string.monlot_corriger_bail, fermer, actif = correction.locataire.nom.isNotBlank(), envoyer = {
         service.corrigerBail(bail.id, correction)
         ecrit()
-        autres.forEach { service.corrigerPersonne(it.id, correction.locataire) }
+        autres.forEach { service.corrigerPersonne(it.id, correction.locataire, correction.entreePour(it)) }
         fait()
     }) {
         if (autres.isNotEmpty()) {
             Text(stringResource(R.string.bauxcs_corriger_autres), style = MaterialTheme.typography.bodySmall, color = LocalCouleurs.current.textMuted)
         }
         ChampsLocataire(correction.locataire) { correction = correction.copy(locataire = it) }
+        if (service.entreeFacultative) ChampEntree(correction.dateEntree, facultative = true) { correction = correction.avecEntree(it) }
         ChampDate(
             stringResource(R.string.monlot_sortie_prevue), correction.dateSortiePrevue, ReperesEspaceCS.ARRIVANT_SORTIE,
-            minimum = runCatching { LocalDate.parse(bail.dateEntree) }.getOrNull(),
+            minimum = correction.dateEntree,
         ) { correction = correction.copy(dateSortiePrevue = it) }
         ChampNotes(correction.notes) { correction = correction.copy(notes = it) }
     }
@@ -136,7 +137,7 @@ fun FeuilleTerminerBail(bail: Bail, service: ServiceBauxCS, fermer: () -> Unit, 
         Text(bail.nomLocataire, style = MaterialTheme.typography.titleMedium, color = LocalCouleurs.current.text)
         ChampDate(
             stringResource(R.string.monlot_sortie_reelle), sortie, ReperesEspaceCS.ARRIVANT_SORTIE,
-            minimum = runCatching { LocalDate.parse(bail.dateEntree) }.getOrNull(),
+            minimum = bail.entree,
         ) { sortie = it }
     }
 }
@@ -172,6 +173,13 @@ fun FeuilleBienvenue(bail: Bail, service: ServiceBauxCS, fermer: () -> Unit, fai
 @Composable
 private fun CaseLot(libelle: String, retenu: Boolean, choisir: (Boolean) -> Unit) =
     LigneDeChoix(libelle, Modifier.toggleable(retenu, role = Role.Checkbox, onValueChange = choisir)) { Checkbox(checked = retenu, onCheckedChange = null) }
+
+/** La date d'entrée ; facultative, elle se laisse « non renseignée » et s'efface (coprofirst#3956, #667). */
+@Composable
+private fun ChampEntree(date: LocalDate?, facultative: Boolean, changer: (LocalDate?) -> Unit) = ChampDate(
+    stringResource(R.string.monlot_arrivant_entree), date, ReperesEspaceCS.ARRIVANT_ENTREE,
+    vide = R.string.monlot_entree_non_renseignee, effacer = { changer(null) }.takeIf { facultative }, choisir = changer,
+)
 
 /** Le locataire, sur quatre lignes : prénom, nom (requis), courriel, téléphone. */
 @Composable
