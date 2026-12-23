@@ -165,6 +165,12 @@ class ReglesMonLotTest {
         assertEquals("un même courriel, un même locataire", 1, groupes.size)
         assertEquals(listOf(3, 5), groupes[0].bauxIds)
         assertEquals(listOf(confie), groupes[0].objets)
+        // Chez le locataire du lot, sans qu'un bail l'ait remis (coprofirst#3955) : sien là où le serveur le reprend.
+        val sansBail = AccesDetenu(4, "Z", "actif", "vigik", chezLocataire = true, lotId = b.lotId)
+        assertTrue(GroupeAcces.grouper(listOf(b), listOf(sansBail))[0].objets.isEmpty())
+        val repris = sansBail.copy(repriseSansBail = true)
+        assertEquals(listOf(repris), GroupeAcces.grouper(listOf(b), listOf(repris))[0].objets)
+        assertTrue(GroupeAcces.grouper(listOf(b), listOf(repris.copy(lotId = b.lotId + 1)))[0].objets.isEmpty())
     }
 
     @Test

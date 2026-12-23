@@ -27,14 +27,28 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-/** Une date : son libellé, puis le jour (« Aucune » sans date) qui s'ouvre dans le calendrier. `minimum` : le premier jour permis. */
+/**
+ * Une date : son libellé, puis le jour (`vide` sans date) qui s'ouvre dans le calendrier. `minimum` : le premier jour permis.
+ * `effacer`, à une date facultative : « Effacer » la retire, tant qu'il y en a une.
+ */
 @Composable
-fun ChampDate(libelle: String, date: LocalDate?, repere: String, minimum: LocalDate? = null, choisir: (LocalDate) -> Unit) {
+fun ChampDate(
+    libelle: String,
+    date: LocalDate?,
+    repere: String,
+    minimum: LocalDate? = null,
+    vide: Int = R.string.date_aucune,
+    effacer: (() -> Unit)? = null,
+    choisir: (LocalDate) -> Unit,
+) {
     var calendrier by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(libelle, color = LocalCouleurs.current.text, modifier = Modifier.weight(1f))
         TextButton(onClick = { calendrier = true }, modifier = Modifier.testTag(repere)) {
-            Text(date?.let { FormatsDuSite.dateCourte(it.toString()) } ?: stringResource(R.string.date_aucune))
+            Text(date?.let { FormatsDuSite.dateCourte(it.toString()) } ?: stringResource(vide))
+        }
+        if (effacer != null && date != null) {
+            TextButton(onClick = effacer, modifier = Modifier.testTag("$repere.effacer")) { Text(stringResource(R.string.effacer)) }
         }
     }
     if (calendrier) CalendrierDeSaisie(date, minimum, choisir) { calendrier = false }

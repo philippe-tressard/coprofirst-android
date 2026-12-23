@@ -15,6 +15,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
@@ -259,6 +260,49 @@ class BauxCSInterfaceTest {
         ecran.amenerTag(ReperesEspaceCS.badgeDuBail("vigik.5")).assert(isToggleable().not())
         ecran.attendreDisparitionTag(ReperesEspaceCS.BAIL_TRANSFERER)
         ecran.attendreDisparitionTag(ReperesEspaceCS.BAIL_TOUT_RECUPERER)
+    }
+
+    private fun ouvrirAvecBadgesSousBail(): Unit = ouvrir(VersionContrat.BADGES_SOUS_BAIL, ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX))
+
+    /** #667 : sous son bail, un badge se remet puis se rend d'un toucher, et la liste relue le montre. */
+    @Test
+    fun unBadgeSeRemetPuisSeRendSousSonBail() {
+        ouvrirAvecBadgesSousBail()
+        ecran.toucherTag(ReperesMonLot.remettreBadge(6, "vigik.5"))
+        ecran.attendreTexte("A4F21C15 remis au locataire")
+        ecran.attendreDisparitionTag(ReperesMonLot.remettreBadge(6, "vigik.5"))
+        ecran.toucherTag(ReperesMonLot.rendreBadge(6, "vigik.5"))
+        ecran.attendreTexte("A4F21C15 rendu au bailleur")
+        ecran.attendreTag(ReperesMonLot.remettreBadge(6, "vigik.5"))
+        val gestes = residence.recues.filter { it.startsWith("POST") }.map { it.substringBefore(" {") }
+        assertEquals(listOf("POST /api/bailleur/arrivants/6/remettre-acces", "POST /api/bailleur/arrivants/6/rendre-acces"), gestes)
+        // Chez un copropriétaire inscrit, le conseil lit le badge, sans geste ; le badge perdu ne part pas.
+        ecran.amenerTag(ReperesMonLot.badgesDuBail(9))
+        ecran.attendreDisparitionTag(ReperesMonLot.remettreBadge(9, "vigik.14"))
+        ecran.attendreDisparitionTag(ReperesMonLot.remettreBadge(6, "vigik.8"))
+    }
+
+    /** « Je n'ai pas pu lire » n'est pas « aucun badge », et les baux restent. */
+    @Test
+    fun desBadgesIllisiblesSeDisentSousLeBail() {
+        ouvrir(VersionContrat.BADGES_SOUS_BAIL, ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX).apply { badgesIllisibles = true })
+        ecran.attendreTag(ReperesEspaceCS.corriger(6))
+        assertEquals(4, ecran.onAllNodes(hasText("Impossible de lire les badges de ce lot.")).fetchSemanticsNodes().size)
+        assertTrue(ecran.onAllNodes(hasText("Aucun Vigik ni télécommande rattaché à ce lot.")).fetchSemanticsNodes().isEmpty())
+    }
+
+    /** #667 : une entrée que personne ne connaît se dit, et une correction qui n'y touche pas ne la fabrique pas. */
+    @Test
+    fun uneEntreeInconnueSeDitEtNePartPas() {
+        ouvrirAvecBadgesSousBail()
+        ecran.attendreTag(ReperesEspaceCS.corriger(8))
+        ecran.onNode(hasText("non renseignée", substring = true)).assertExists()
+        ecran.toucherTag(ReperesEspaceCS.corriger(8))
+        ecran.attendreTag(ReperesEspaceCS.ARRIVANT_ENTREE)
+        ecran.amenerTag(ReperesEspaceCS.ARRIVANT_ENTREE).assertTextEquals("non renseignée")
+        ecran.toucherTag(ReperesMonLot.ENREGISTRER)
+        ecran.attendreTexte("Bail corrigé")
+        assertTrue(residence.recues.single { it.startsWith("PATCH") }.let { "date_entree" !in it })
     }
 
     private companion object {

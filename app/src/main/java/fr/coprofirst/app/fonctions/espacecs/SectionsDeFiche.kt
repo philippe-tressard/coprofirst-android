@@ -24,6 +24,7 @@ import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.fonctions.monlot.LibellesMonLot
+import fr.coprofirst.app.fonctions.monlot.entreeLue
 
 // Les sections que la fiche d'une personne et celle d'un lot ont en commun (`TableBauxFiche.svelte` et ses voisines).
 // Un tableau du site devient une suite de cartes ; sur la fiche d'un lot, le lot ne s'y répète pas.
@@ -37,7 +38,7 @@ internal fun LazyListScope.sectionBaux(baux: List<BailFiche>, liens: LiensDeFich
             PastilleTeinte(LibellesMonLot.statutBail(bail.statut.value), compacte = true)
             LigneFiche(stringResource(R.string.fiches_locataire)) { PersonneNommee(bail.locataire, liens, coordonnees = true) }
             LigneFiche(stringResource(R.string.fiches_bailleur)) { PersonneNommee(bail.bailleur, liens) }
-            LigneFiche(stringResource(R.string.fiches_periode), periode(bail.dateEntree, bail.dateSortieReelle ?: bail.dateSortiePrevue))
+            LigneFiche(stringResource(R.string.fiches_periode), periode(entreeLue(bail.dateEntree.toString(), bail.dateEntreeConnue != false, FormatsDuSite::date), bail.dateSortieReelle ?: bail.dateSortiePrevue))
             val remis = bail.objets.orEmpty().map { quantite(it.quantite, it.libelle) } + listOfNotNull(bail.notes?.takeIf { it.isNotBlank() })
             if (remis.isNotEmpty()) LigneFiche(stringResource(R.string.fiches_objets_remis), remis.joinToString("\n"))
         }

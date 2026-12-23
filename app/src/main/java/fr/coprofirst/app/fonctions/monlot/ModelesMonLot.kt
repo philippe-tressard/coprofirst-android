@@ -44,6 +44,8 @@ data class LotDuCompte(
     val libelleTypeComplet: String? = null,
     /** « Appartement », « Flat » : le type dans la langue du lecteur (`libelle_type`, coprofirst#3392), jamais le code. */
     val libelleType: String? = null,
+    /** « Logement », « Cave », « Parking » (`libelle_nature`) : la vignette du lot d'un bail (coprofirst#3955, #667). */
+    val libelleNature: String? = null,
     val etageLibelle: String? = null,
 ) {
     val loue: Boolean get() = typeLien == "locataire"
@@ -61,6 +63,9 @@ data class LotDuCompte(
     val typeLu: String
         get() = servi(libelleTypeComplet)
             ?: listOfNotNull(type, typeAppartement).filter { it.isNotEmpty() }.joinToString(" ").ifEmpty { FormatsDuSite.TIRET }
+
+    /** La vignette du lot d'un bail : sa nature servie, sinon son type. */
+    val natureLue: String get() = servi(libelleNature) ?: typeLu
 
     /** L'étage : le libellé servi (`etage_libelle`), sinon le nombre brut — `etageLabel` n'est jamais recopié. */
     val etageLu: String? get() = servi(etageLibelle) ?: etage?.toString()
@@ -82,8 +87,8 @@ data class AccesDetenu(
     val statut: String,
     /** `vigik` ou `telecommande` — celui de la ROUTE qui l'a servi (`AccesPorteur` ne le porte pas), ou celui d'`AccesOut`. */
     val type: String,
-    val chezLocataire: Boolean = false,
-    val bailId: Int? = null,
+    override val chezLocataire: Boolean = false,
+    override val bailId: Int? = null,
     /** La personne extérieure qui l'a en main (`personne_exterieure`, contrat 3.18.0), lue par les copropriétaires du lot. */
     val personneExterieure: PersonneExterieure? = null,
     /** Le lecteur peut le confier, corriger la fiche ou le reprendre (`peut_confier` servi, contrat 3.18.0). */
@@ -97,7 +102,9 @@ data class AccesDetenu(
     val noteOccupant: String? = null,
     /** La dernière modification (`modifie_le`, coprofirst#3849), ISO ; sans son auteur, qui reste au conseil. */
     val modifieLe: String? = null,
-) {
+    override val lotId: Int? = null,
+    override val repriseSansBail: Boolean = false,
+) : BadgeDUnLot {
     /**
      * « Confier » s'offre (`confiable` de `MesAcces.svelte`) : le serveur le permet, et le badge est
      * en main — ni perdu, ni chez le locataire.
@@ -130,6 +137,8 @@ data class Bail(
     val accesParLeConseil: Boolean = false,
     /** La personne a déjà son message de bienvenue, du conseil ou le sien (`bienvenue_publiee`, coprofirst#3935, #670). */
     val bienvenuePubliee: Boolean = false,
+    /** Faux : personne ne connaît la date d'entrée, et `dateEntree` porte le jour de la SAISIE (`date_entree_connue`, coprofirst#3956, #667). */
+    val entreeConnue: Boolean = true,
 ) {
     /**
      * `bailEnCours`, `front/src/lib/bail.ts`. Un statut que l'app ne connaît pas (#424) reste avec
@@ -140,6 +149,9 @@ data class Bail(
             StatutBail.entries.none { it != StatutBail.UNKNOWN_DEFAULT_OPEN_API && it.value == statut }
     val termine: Boolean get() = statut == "termine"
     val nomLocataire: String get() = FormatsDuSite.nomServi(locataireNomServi)
+
+    /** Le jour d'entrée, `null` si personne ne le connaît : jamais le jour de la saisie. */
+    val entree: LocalDate? get() = if (entreeConnue) runCatching { LocalDate.parse(dateEntree) }.getOrNull() else null
 
     /**
      * Le regroupement du site (`parPersonne`) : la clé SERVIE, qui réunit les baux d'un même compte ou d'un même nom —
@@ -171,6 +183,7 @@ data class BailDuLocataire(
     val bailleurTelephone: String?,
     /** `bailleur_nom_affiche` servi, sinon prénom et nom. */
     val nomBailleur: String,
+    val entreeConnue: Boolean = true,
 )
 
 /** Une demande d'accès (`CommandeAccesCreate`). */
@@ -189,18 +202,20 @@ fun LotRead.lu() = LotDuCompte(
     perimetres = perimetres.orEmpty().map { PerimetreDuLot(it.libelle, it.relation) },
     // Ce que le propriétaire doit savoir de son lot : le constat commun, sans ce qu'il cite (le lot même).
     alertes = alertes.orEmpty().map { ConstatServi(it.code, it.gravite, it.message) },
-    libelleTypeComplet = libelleTypeComplet, libelleType = libelleType, etageLibelle = etageLibelle,
+    libelleTypeComplet = libelleTypeComplet, libelleType = libelleType, libelleNature = libelleNature, etageLibelle = etageLibelle,
 )
 
 /**
  * Un accès DÉTENU (`/acces/mes-vigiks`, `/acces/mes-telecommandes`) : son type est celui de la route.
- * Le geste « Confier » ne s'offre qu'à une installation qui sert sa route (`geste`, la porte de version).
+ * Le geste « Confier » ne s'offre qu'à une installation qui sert sa route (`geste`, la porte de version) ; de même pour
+ * `repriseSansBail`.
  */
-fun AccesPorteur.lu(type: TypeAcces, geste: Boolean = false) = AccesDetenu(
+fun AccesPorteur.lu(type: TypeAcces, geste: Boolean = false, repriseSansBail: Boolean = false) = AccesDetenu(
     id, code, statut.value, type.code, chezLocataire, bailId, personneExterieure?.lue(), geste && peutConfier == true,
     lotLibelle = lotLibelle?.takeIf { it.isNotBlank() },
     noteOccupant = noteOccupant?.trim()?.takeIf { it.isNotEmpty() },
     modifieLe = modifieLe?.toString(),
+    lotId = lotId, repriseSansBail = repriseSansBail,
 )
 
 /** Un accès CONFIÉ par un bailleur (`AccesOut`, qui porte son type). */
@@ -209,14 +224,14 @@ fun AccesOut.lu() = AccesDetenu(id, code, statut.value, type, chezLocataire, bai
 fun BailOut.lu() = BailServi(
     id, lotId, statut.value, locataireId, locatairePrenom, locataireNom, locataireEmail, locataireTelephone,
     dateEntree, dateSortiePrevue, dateSortieReelle, notes, objets.orEmpty(), locataireNomAffiche, sansBailleur = false,
-    personne = locataireCle, accesParLeConseil = false,
+    personne = locataireCle, accesParLeConseil = false, entreeConnue = dateEntreeConnue != false,
 ).lu()
 
 /** Un bail de la liste du conseil (`BailArrivantOut`, #636) : le même, dont le bailleur peut manquer. */
 fun BailArrivantOut.lu() = BailServi(
     id, lotId, statut.value, locataireId, locatairePrenom, locataireNom, locataireEmail, locataireTelephone,
     dateEntree, dateSortiePrevue, dateSortieReelle, notes, objets.orEmpty(), locataireNomAffiche, sansBailleur = bailleurId == null,
-    personne = locataireCle, accesParLeConseil = accesParLeConseil == true,
+    personne = locataireCle, accesParLeConseil = accesParLeConseil == true, entreeConnue = dateEntreeConnue != false,
 ).lu().copy(bienvenuePubliee = bienvenuePubliee == true)
 
 /** Ce que `BailOut` et `BailArrivantOut` disent pareil : un seul branchement vers `Bail`. */
@@ -238,6 +253,7 @@ private class BailServi(
     val sansBailleur: Boolean,
     val personne: String?,
     val accesParLeConseil: Boolean,
+    val entreeConnue: Boolean,
 ) {
     fun lu() = Bail(
         id = id, lotId = lotId, statut = statut, locataireId = locataireId, locatairePrenom = locatairePrenom,
@@ -245,7 +261,7 @@ private class BailServi(
         dateEntree = dateEntree.toString(), dateSortiePrevue = dateSortiePrevue?.toString(),
         dateSortieReelle = dateSortieReelle?.toString(), notes = notes, objets = objets.map { it.lu() },
         locataireNomServi = locataireNomAffiche, sansBailleur = sansBailleur,
-        personne = personne, accesParLeConseil = accesParLeConseil,
+        personne = personne, accesParLeConseil = accesParLeConseil, entreeConnue = entreeConnue,
     )
 }
 
@@ -267,4 +283,5 @@ fun BailLocataireOut.lu() = BailDuLocataire(
     bailleurEmail = bailleurEmail,
     bailleurTelephone = bailleurTelephone,
     nomBailleur = FormatsDuSite.nomServi(bailleurNomAffiche),
+    entreeConnue = dateEntreeConnue != false,
 )

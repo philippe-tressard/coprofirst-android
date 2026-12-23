@@ -65,7 +65,7 @@ object FixturesEspaceCS {
      * Le rang se lit parmi toutes les personnes connues (coprofirst#3607, #593) : « Désiré Modèle », nommé par le fichier des lots, n'a pas de compte
      * (`porteur_sans_compte`) et se range par son nom ; le stock prend le rang qui suit le dernier.
      * Au contrat 3.14.0 (coprofirst#3702, #607) : le 4521 est une exception du conseil, commentée ; le
-     * 7731 est détenu par un prestataire, sans lot ni compte.
+     * 7731 est détenu par un prestataire, sans lot ni compte. Au 3.40.0 (coprofirst#3958, #668), le 417D5927 nomme son locataire.
      */
     const val VIGIKS = """
         [
@@ -76,7 +76,7 @@ object FixturesEspaceCS {
            "commentaire": "Ouvre aussi le bât. B : décision du conseil du 12 mars."},
           {"id": 2, "code": "417D5927", "porteur_id": 22, "porteur_nom": "Basile Fictif", "porteur_rang": 1,
            "lot_id": 21, "lot_libelle": "Logement 21", "perimetre_cible": ["copropriete", "bat_b"],
-           "perimetre_libelle": "Bât. B", "statut": "perdu", "chez_locataire": true,
+           "perimetre_libelle": "Bât. B", "statut": "perdu", "chez_locataire": true, "locataire_nom": "Camille EXEMPLE",
            "cree_le": "2026-03-02T09:00:00Z"},
           {"id": 6, "code": "5806", "porteur_id": null, "porteur_nom": "Désiré Modèle", "porteur_rang": 3,
            "porteur_sans_compte": true, "lot_id": 31, "lot_libelle": "Logement 31",

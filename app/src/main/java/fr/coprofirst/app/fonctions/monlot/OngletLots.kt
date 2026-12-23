@@ -135,7 +135,7 @@ private fun LotsDuLocataire(bail: BailDuLocataire?, lots: List<LotDuCompte>) {
 @Composable
 private fun CarteDuBail(bail: BailDuLocataire) {
     val apres = buildList {
-        add(stringResource(R.string.monlot_entree) to FormatsDuSite.dateCourte(bail.dateEntree))
+        add(stringResource(R.string.monlot_entree) to entreeLue(bail.dateEntree, bail.entreeConnue))
         if (bail.dateSortiePrevue != null) add(stringResource(R.string.monlot_sortie_prevue) to FormatsDuSite.dateCourte(bail.dateSortiePrevue))
     }
     CarteLot(
@@ -190,6 +190,18 @@ private fun LotsDuBailleur(lots: List<LotDuCompte>, bauxActifs: List<Bail>) {
     }
 }
 
+/** « Depuis le … · Sortie prévue … » : quatre phrases entières, une entrée inconnue se dit. */
+@Composable
+private fun periodeDuBail(bail: Bail): String {
+    val entree = FormatsDuSite.dateCourte(bail.dateEntree)
+    val sortie = bail.dateSortiePrevue?.let(FormatsDuSite::dateCourte)
+    return when {
+        sortie == null -> if (bail.entreeConnue) stringResource(R.string.monlot_depuis, entree) else stringResource(R.string.monlot_depuis_inconnue)
+        bail.entreeConnue -> stringResource(R.string.monlot_depuis_sortie, entree, sortie)
+        else -> stringResource(R.string.monlot_depuis_inconnue_sortie, sortie)
+    }
+}
+
 /** Un locataire et ses baux, dans la vue du bailleur. */
 @Composable
 private fun CarteLocataire(groupe: GroupesDeBaux.Groupe, lots: List<LotDuCompte>) {
@@ -210,15 +222,10 @@ private fun CarteLocataire(groupe: GroupesDeBaux.Groupe, lots: List<LotDuCompte>
             groupe.baux.forEach { bail ->
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     lots.firstOrNull { it.id == bail.lotId }?.let { lot ->
-                        Text("${lot.intitule}${Separateur.point}${lot.typeLu}", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
+                        Text("${lot.intitule}${Separateur.point}${lot.natureLue}", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
                     }
-                    val entree = FormatsDuSite.dateCourte(bail.dateEntree)
                     Text(
-                        if (bail.dateSortiePrevue == null) {
-                            stringResource(R.string.monlot_depuis, entree)
-                        } else {
-                            stringResource(R.string.monlot_depuis_sortie, entree, FormatsDuSite.dateCourte(bail.dateSortiePrevue))
-                        },
+                        periodeDuBail(bail),
                         style = MaterialTheme.typography.bodyMedium,
                         color = couleurs.textMuted,
                     )

@@ -51,6 +51,11 @@ fun CaracteristiquesDuLot(lot: LotDuCompte, avant: List<Pair<String, String>> = 
     }
 }
 
+/** La date d'entrée d'un bail (`entreeDuBail`, `bail.ts`) : « non renseignée » quand personne ne la connaît (coprofirst#3956). */
+@Composable
+fun entreeLue(date: String, connue: Boolean, format: (String) -> String = FormatsDuSite::dateCourte): String =
+    if (connue) format(date) else stringResource(R.string.monlot_entree_non_renseignee)
+
 /** La tête d'une carte de « Mes lots & accès » : son titre, annoncé comme tel, et ce qui le complète à droite. */
 @Composable
 fun TeteDeCarte(titre: String, complement: @Composable () -> Unit) {

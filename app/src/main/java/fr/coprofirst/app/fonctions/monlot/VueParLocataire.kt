@@ -35,6 +35,7 @@ import fr.coprofirst.app.commun.Intertitre
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.NoteEnCarte
 import fr.coprofirst.app.commun.PastilleTeinte
+import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.commun.acces.LibellesAcces
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.annuaire.Coordonnees
@@ -50,7 +51,7 @@ fun VueParLocataire(
     bauxActifs: List<Bail>,
     objets: List<AccesDetenu>,
     service: ServiceMonLot,
-    annoncer: (Int) -> Unit,
+    annoncer: (Int, TonAvis) -> Unit,
     recharger: () -> Unit,
 ) {
     var aRecuperer by remember { mutableStateOf<GroupeAcces?>(null) }
@@ -76,9 +77,10 @@ fun VueParLocataire(
         ) {
             portee.launch {
                 try {
-                    groupe.bauxIds.forEach { service.recupererAcces(it) }
+                    val revenus = groupe.bauxIds.sumOf { service.recupererAcces(it) }
                     erreur = null
-                    annoncer(R.string.monlot_acces_recuperes)
+                    // Rien n'est revenu : « Accès récupérés » serait faux (coprofirst#3962).
+                    if (revenus > 0) annoncer(R.string.monlot_acces_recuperes, TonAvis.Succes) else annoncer(R.string.bauxcs_rien_a_recuperer, TonAvis.Avertissement)
                     recharger()
                 } catch (e: ErreurService) {
                     erreur = e

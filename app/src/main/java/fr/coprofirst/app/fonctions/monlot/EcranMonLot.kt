@@ -71,6 +71,11 @@ object ReperesMonLot {
     const val ENREGISTRER = "acces.feuille.enregistrer"
     const val VERS_LES_BAUX = "acces.versLesBaux"
     const val SOUS_ONGLET_LOCATION = "acces.location.sousOnglet"
+
+    // Les badges sous un bail, en Gestion locative et en Espace CS › Baux (#667).
+    fun badgesDuBail(bail: Int) = "acces.location.badges.$bail"
+    fun remettreBadge(bail: Int, cle: String) = "acces.location.remettre.$bail.$cle"
+    fun rendreBadge(bail: Int, cle: String) = "acces.location.rendre.$bail.$cle"
     fun confier(id: Int) = "acces.confier.$id"
     fun reprendre(id: Int) = "acces.reprendre.$id"
     fun note(id: Int) = "acces.note.$id"

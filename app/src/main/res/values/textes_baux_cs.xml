@@ -15,7 +15,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="bauxcs_aucun_badge">Aucun Vigik ni télécommande rattaché à ce lot.</string>
     <string name="bauxcs_selection">Sélection intelligente : utilisez un préréglage puis ajustez manuellement. Les règles de cohérence sont appliquées automatiquement (ex. pas de Vigik pour un bail parking seul).</string>
     <string name="bauxcs_preselection">Présélection recommandée</string>
-    <string name="bauxcs_effacer">Effacer</string>
     <string name="bauxcs_chez_locataire">Chez locataire</string>
     <string name="bauxcs_chez_bailleur">Chez bailleur</string>
     <string name="bauxcs_recommande">Recommandé</string>
@@ -23,6 +22,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="bauxcs_recuperer">↩ Récupérer (%1$d)</string>
     <string name="bauxcs_acces_transferes">Accès transférés au locataire</string>
     <string name="bauxcs_tout_recuperer_question">Récupérer tous les accès confiés au locataire pour ce bail ?</string>
+    <string name="bauxcs_rien_a_recuperer">Aucun accès à récupérer pour ce bail</string>
+    <string name="bauxcs_badge_remis">%1$s remis au locataire</string>
+    <string name="bauxcs_badge_rendu">%1$s rendu au bailleur</string>
     <string name="bauxcs_historique">📁 Historique des badges</string>
     <string name="bauxcs_historique_vide">Aucun badge remis ni repris pour ce bail.</string>
     <string name="bauxcs_remis_par">remis au locataire par %1$s</string>

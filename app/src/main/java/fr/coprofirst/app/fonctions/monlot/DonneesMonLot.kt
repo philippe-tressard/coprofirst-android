@@ -23,6 +23,8 @@ data class DonneesMonLot(
     val bail: BailDuLocataire? = null,
     /** Les baux du copropriétaire, ceux de SES lots ; le conseil lit ceux de la résidence en Espace CS (#656). */
     val baux: List<Bail> = emptyList(),
+    /** Les badges sous chacun de ses baux en cours (coprofirst#3955, #667). */
+    val badges: BadgesDesBaux = BadgesDesBaux.NonServis,
 ) {
     val bauxActifs: List<Bail> get() = baux.filter { it.enCours }
     val bauxTermines: List<Bail> get() = baux.filter { it.termine }
@@ -47,8 +49,9 @@ data class DonneesMonLot(
             }
             val bail = if (droits.locataire) essai { service.monBail() } else null
             val baux = if (droits.lisSesBaux) essai { service.mesBaux() }.orEmpty() else emptyList()
+            val badges = if (baux.any { it.enCours }) service.badgesDesBaux() else BadgesDesBaux.NonServis
             val lots = lus.await()
-            DonneesMonLot(droits, lots.getOrDefault(emptyList()), lots.exceptionOrNull() as ErreurService?, bail, baux)
+            DonneesMonLot(droits, lots.getOrDefault(emptyList()), lots.exceptionOrNull() as ErreurService?, bail, baux, badges)
         }
 
         /** Une lecture qui ne bloque pas l'écran : son échec (toujours une `ErreurService`) rend `null`. */

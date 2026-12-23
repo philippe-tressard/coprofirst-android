@@ -21,12 +21,13 @@ data class IdentiteLocataire(val prenom: String = "", val nom: String = "", val 
 /**
  * Ce que le conseil saisit pour « Nouveau locataire » (`ArrivantCreate`, #636) : le locataire qui
  * emménage sur un ou plusieurs lots (l'appartement, sa cave, son parking — un bail par lot). Le
- * nom est requis ; le serveur juge le reste et dit sa phrase.
+ * nom est requis ; le serveur juge le reste et dit sa phrase. `dateEntree` : `null`, personne ne la connaît encore — une
+ * installation d'avant le contrat 3.39.0 l'exige (`entreeFacultative`, coprofirst#3956, #667).
  */
 data class SaisieArrivant(
     val lotIds: Set<Int> = emptySet(),
     val locataire: IdentiteLocataire = IdentiteLocataire(),
-    val dateEntree: LocalDate,
+    val dateEntree: LocalDate? = null,
     val dateSortiePrevue: LocalDate? = null,
     val notes: String = "",
 ) {
@@ -35,13 +36,28 @@ data class SaisieArrivant(
     fun avecLot(id: Int, retenu: Boolean): SaisieArrivant = copy(lotIds = if (retenu) lotIds + id else lotIds - id)
 }
 
-/** Ce que le conseil corrige d'un bail (`BailUpdate`) : un champ laissé vide reste tel que le serveur l'a. */
-data class CorrectionBail(val locataire: IdentiteLocataire, val dateSortiePrevue: LocalDate?, val notes: String) {
+/**
+ * Ce que le conseil corrige d'un bail (`BailUpdate`) : un champ laissé vide reste tel que le serveur l'a. L'entrée ne part
+ * que si le conseil y a touché (`entreeTouchee`) : le jour de la saisie ne devient jamais une date d'entrée (#667).
+ */
+data class CorrectionBail(
+    val locataire: IdentiteLocataire,
+    val dateSortiePrevue: LocalDate?,
+    val notes: String,
+    val dateEntree: LocalDate? = null,
+    val entreeTouchee: Boolean = false,
+) {
+    fun avecEntree(date: LocalDate?): CorrectionBail = copy(dateEntree = date, entreeTouchee = true)
+
+    /** L'entrée d'un AUTRE bail de la personne : la même, si personne ne connaissait la sienne ; une date connue ne bouge pas. */
+    fun entreePour(autre: Bail): LocalDate? = dateEntree.takeIf { !autre.entreeConnue }
+
     companion object {
         fun de(bail: Bail) = CorrectionBail(
             IdentiteLocataire.de(bail),
             bail.dateSortiePrevue?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
             bail.notes.orEmpty(),
+            bail.entree,
         )
     }
 }

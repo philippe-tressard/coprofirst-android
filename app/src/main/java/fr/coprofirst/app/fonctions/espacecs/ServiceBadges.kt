@@ -12,6 +12,7 @@ import fr.coprofirst.app.commun.acces.lue
 import fr.coprofirst.app.commun.constats.ConstatServi
 import fr.coprofirst.app.commun.constats.lu
 import fr.coprofirst.app.commun.texte.Recherche
+import fr.coprofirst.app.commun.texte.nulSiVide
 import fr.coprofirst.app.session.SessionOuverte
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -65,6 +66,8 @@ data class AccesDuParc(
     val lotLibelle: String? = null,
     val statut: String,
     val chezLocataire: Boolean = false,
+    /** Le locataire du bail qui l'a en main, inscrit ou non (`locataire_nom`, contrat 3.40.0, coprofirst#3958, #668) ; `null` : pas nommé. */
+    val locataireNom: String? = null,
     /** Ce qu'il ouvre, nommé par le serveur (`perimetre_libelle`) ; `""` : rien à dire. */
     val perimetreLibelle: String = "",
     /** Le porteur nommé n'a pas de compte (`porteur_sans_compte`) : la pastille « Sans compte ». */
@@ -114,8 +117,8 @@ fun List<AccesDuParc>.filtrer(type: TypeAcces?, recherche: String): List<AccesDu
 internal fun AccesAdminOut.lu(type: TypeAcces) = AccesDuParc(
     type, id, code, porteurNom, porteurRang, lotLibelle = lotLibelle, statut = statut.value, chezLocataire = chezLocataire,
     perimetreLibelle = perimetreLibelle, porteurSansCompte = porteurSansCompte == true,
-    prestataire = prestataireId != null, exceptionCs = exceptionCs == true, commentaire = commentaire?.takeIf { it.isNotBlank() },
-    personneExterieure = personneExterieure?.lue(),
+    prestataire = prestataireId != null, exceptionCs = exceptionCs == true, commentaire = commentaire?.nulSiVide(),
+    personneExterieure = personneExterieure?.lue(), locataireNom = locataireNom,
 )
 
 /**
@@ -126,6 +129,6 @@ internal fun AccesFiche.lu() = AccesDuParc(
     TypeAcces.entries.firstOrNull { it.code == typeAcces } ?: TypeAcces.Vigik, id, code, porteurNom, porteurRang,
     lotLibelle = lotLibelle, statut = statut.value, chezLocataire = chezLocataire, perimetreLibelle = perimetreLibelle,
     porteurSansCompte = porteurSansCompte == true, prestataire = prestataireId != null, exceptionCs = exceptionCs == true,
-    commentaire = commentaire?.takeIf { it.isNotBlank() }, personneExterieure = personneExterieure?.lue(),
-    libelleType = typeLibelle,
+    commentaire = commentaire?.nulSiVide(), personneExterieure = personneExterieure?.lue(),
+    libelleType = typeLibelle, locataireNom = locataireNom,
 )

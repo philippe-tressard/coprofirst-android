@@ -17,6 +17,7 @@ ceux de l'iOS (`OngletSurLeSite`, `TextesFeuille`, `ChampRecherche`, `feuilleNot
     <string name="feuille_en_cours">Enregistrement…</string>
 
     <string name="date_aucune">Aucune</string>
+    <string name="effacer">Effacer</string>
     <string name="feuille_ok">OK</string>
 
     <!-- Le nombre de non lues : sous le titre des notifications, dit par la cloche (`TextesNotifications.nonLues` de l'iOS). -->

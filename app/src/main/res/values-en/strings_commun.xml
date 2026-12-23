@@ -13,6 +13,7 @@ La traduction anglaise de values/strings_commun.xml (#470) : mêmes noms, même 
     <string name="feuille_enregistrer">Save</string>
     <string name="feuille_en_cours">Saving…</string>
     <string name="date_aucune">None</string>
+    <string name="effacer">Clear</string>
     <string name="feuille_ok">OK</string>
     <plurals name="non_lues">
         <item quantity="one">%1$d unread</item>

@@ -175,7 +175,7 @@ rédige reste dans sa langue.
   lui-même) et la note du conseil syndical pour l'occupant — le commentaire du conseil reste au
   conseil (coprofirst#3849, coprofirst#3850) ;
   ce que le bailleur a confié au locataire, et, au bailleur, la vue par locataire avec
-  « Tout récupérer » ; la gestion locative en lecture (baux actifs, archives, inventaire), au bailleur pour SES lots — un membre du conseil qui loue le sien compris ; ceux de la résidence sont en Espace CS › Baux (#656), où le lien « Tous les baux de la résidence » mène le conseil (#657).
+  « Tout récupérer » ; la gestion locative en lecture (baux actifs, archives, inventaire, et les badges de chaque bail depuis le contrat 3.39.0, #667), au bailleur pour SES lots — un membre du conseil qui loue le sien compris ; ceux de la résidence sont en Espace CS › Baux (#656), où le lien « Tous les baux de la résidence » mène le conseil (#657).
   Le tableau des charges, créer ou terminer un bail et tenir l'inventaire restent sur le
   site, et l'écran le dit.
 - **Prestataires** (conseil syndical) : fiches, contrats et consommations ; la moyenne des
@@ -257,7 +257,7 @@ rédige reste dans sa langue.
   tête, les écarts des badges à leurs lots et ceux des télécommandes à leurs accès fixes,
   repliés sur leur nombre de constats, dépliés d'un toucher, chacun avec les lots qu'il cite et
   les badges ou télécommandes sans lot ; puis la recherche par code, porteur ou lot, et le type. Un accès dit s'il est détenu par
-  un prestataire ou confié par son lot à une personne extérieure (#632), s'il est une exception décidée par le conseil, et le commentaire du
+  un prestataire ou confié par son lot à une personne extérieure (#632), chez quel locataire il est (contrat 3.40.0, coprofirst#3958, #668), s'il est une exception décidée par le conseil, et le commentaire du
   conseil, que le porteur ne voit pas ; enregistrer, corriger ou retirer un accès reste
   au site. **Reporting** — le suivi des dossiers en lecture (chiffres, répartitions
   croisées, le plus ancien en tête), celui des entretiens périodiques, puis les
@@ -271,7 +271,8 @@ rédige reste dans sa langue.
   arrivants (contrat 3.19.0, #636), « Nouveau locataire » — le locataire qui emménage sur un ou plusieurs
   lots, dont le bail en cours se termine — puis corriger ou terminer un bail sans bailleur ; à
   une installation qui les sert (contrat 3.36.0, coprofirst#3934, #664), les badges du lot de chaque bail, que le conseil
-  remet ou reprend tant qu'aucun copropriétaire n'y est inscrit, avec l'historique des remises ; et, une
+  remet ou reprend tant qu'aucun copropriétaire n'y est inscrit, avec l'historique des remises — sous chaque bail aussi, d'un
+  toucher, et avec une date d'entrée facultative (contrat 3.39.0, coprofirst#3955, coprofirst#3956, #667) ; et, une
   fois par personne, le message de bienvenue d'un locataire, au fil et, si on le coche, au groupe WhatsApp (contrat 3.38.0,
   coprofirst#3935, #670). **Fiches** — à une installation
   qui nomme tous les occupants d'un lot (contrat 3.36.0, coprofirst#3780, #661), la recherche d'une personne ou d'un lot, à filtres

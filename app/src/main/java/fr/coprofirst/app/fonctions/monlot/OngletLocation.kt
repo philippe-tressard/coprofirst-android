@@ -43,11 +43,12 @@ import fr.coprofirst.app.commun.texte.TexteRiche
 /**
  * L'onglet « Gestion locative » (`OngletGestionLocative.svelte`), en LECTURE comme l'iOS : les baux du
  * BAILLEUR, ceux de ses lots — le conseil compris, qui tient ceux de la résidence en Espace CS › Baux
- * (coprofirst#3918, #656). Les gestes d'écriture du bailleur restent sur le site, et l'écran le dit.
+ * (coprofirst#3918, #656), avec les badges de chacun (coprofirst#3955, #667). Les gestes d'écriture du bailleur, remettre
+ * et reprendre un badge compris, restent sur le site, et l'écran le dit.
  */
 @Composable
 fun OngletLocation(donnees: DonneesMonLot) {
-    ListeDeBaux(donnees.baux, donnees.lots)
+    ListeDeBaux(donnees.baux, donnees.lots, badges = { BadgesDuBail(it, donnees.badges, gestes = null) })
     NoteDeBaux(R.string.monlot_gestes_location_sur_le_site)
 }
 
@@ -55,10 +56,16 @@ fun OngletLocation(donnees: DonneesMonLot) {
  * Les baux, actifs ou archives (les deux sous-onglets du site, `bauxParEtat`), une carte par personne et
  * l'inventaire de chaque bail : la liste commune à « Gestion locative » et à Espace CS › Baux (#656), comme
  * `OngletGestionLocative` du site, que ses deux écrans emploient. `gestes` pose sous un bail ceux de l'écran
- * qui en a, `accueil` sous l'en-tête de la personne ceux qui la visent, elle ; `lots` nomme le lot d'un bail (ceux du compte, ou ceux de la résidence pour le conseil).
+ * qui en a, `badges` ceux de son lot, `accueil` sous l'en-tête de la personne ceux qui la visent, elle ; `lots` nomme le lot d'un bail (ceux du compte, ou ceux de la résidence pour le conseil).
  */
 @Composable
-fun ListeDeBaux(baux: List<Bail>, lots: List<LotDuCompte>, gestes: (@Composable (Bail) -> Unit)? = null, accueil: (@Composable (Bail) -> Unit)? = null) {
+fun ListeDeBaux(
+    baux: List<Bail>,
+    lots: List<LotDuCompte>,
+    gestes: (@Composable (Bail) -> Unit)? = null,
+    accueil: (@Composable (Bail) -> Unit)? = null,
+    badges: @Composable (Bail) -> Unit = {},
+) {
     var archives by rememberSaveable { mutableStateOf(false) }
     val actifs = baux.filter { it.enCours }
     val termines = baux.filter { it.termine }
@@ -78,7 +85,7 @@ fun ListeDeBaux(baux: List<Bail>, lots: List<LotDuCompte>, gestes: (@Composable 
     if (groupes.isEmpty()) {
         NoteEnCarte(stringResource(if (archives) R.string.monlot_aucun_bail_termine else R.string.monlot_aucun_bail_actif_point))
     } else {
-        groupes.forEach { CarteBaux(it, lots, gestes, accueil) }
+        groupes.forEach { CarteBaux(it, lots, gestes, accueil, badges) }
     }
 }
 
@@ -100,6 +107,7 @@ private fun CarteBaux(
     lots: List<LotDuCompte>,
     gestes: (@Composable (Bail) -> Unit)?,
     accueil: (@Composable (Bail) -> Unit)?,
+    badges: @Composable (Bail) -> Unit,
 ) {
     val premier = groupe.baux.first()
     Carte {
@@ -109,29 +117,30 @@ private fun CarteBaux(
             accueil?.invoke(premier)
             groupe.baux.forEach { bail ->
                 HorizontalDivider(color = LocalCouleurs.current.border)
-                UnBail(bail, lots.firstOrNull { it.id == bail.lotId }, plusieurs = groupe.baux.size > 1, gestes)
+                UnBail(bail, lots.firstOrNull { it.id == bail.lotId }, plusieurs = groupe.baux.size > 1, gestes, badges)
             }
         }
     }
 }
 
 @Composable
-private fun UnBail(bail: Bail, lot: LotDuCompte?, plusieurs: Boolean, gestes: (@Composable (Bail) -> Unit)?) {
+private fun UnBail(bail: Bail, lot: LotDuCompte?, plusieurs: Boolean, gestes: (@Composable (Bail) -> Unit)?, badges: @Composable (Bail) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
             if (lot != null) {
                 Text(lot.intitule, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold))
-                PastilleTeinte(lot.typeLu, "badge-gray", compacte = true)
+                PastilleTeinte(lot.natureLue, "badge-gray", compacte = true)
             }
             if (plusieurs) PastilleTeinte(LibellesMonLot.statutBail(bail.statut), compacte = true)
             if (bail.sansBailleur) PastilleTeinte(stringResource(R.string.monlot_sans_bailleur), "badge-gray", compacte = true)
         }
-        LigneFiche(stringResource(R.string.monlot_entree_le), FormatsDuSite.dateCourte(bail.dateEntree))
+        LigneFiche(stringResource(R.string.monlot_entree_le), entreeLue(bail.dateEntree, bail.entreeConnue))
         LigneFiche(stringResource(R.string.monlot_sortie_prevue_le), FormatsDuSite.dateCourte(bail.dateSortiePrevue))
         if (bail.dateSortieReelle != null) {
             LigneFiche(stringResource(R.string.monlot_sortie_reelle_le), FormatsDuSite.dateCourte(bail.dateSortieReelle))
         }
         bail.notes?.takeIf { it.isNotEmpty() }?.let { TexteRiche(it, style = MaterialTheme.typography.bodyMedium) }
+        badges(bail)
         Inventaire(bail.objets)
         gestes?.invoke(bail)
     }

@@ -43,6 +43,7 @@ import fr.coprofirst.app.commun.EnTeteDepliable
 import fr.coprofirst.app.commun.FeuilleDeSaisie
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.TitreDeBloc
+import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.commun.acces.LibellesAcces
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.gesteEnLigne
@@ -50,6 +51,8 @@ import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.commun.rememberEtatDeFeuille
 import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.fonctions.monlot.Bail
+import fr.coprofirst.app.fonctions.monlot.BadgeDuBail
+import fr.coprofirst.app.fonctions.monlot.PastilleDuPorteur
 
 /**
  * « Accès — {locataire} » (`ModaleAccesBail.svelte` avec `accesDuConseil`, coprofirst#3934, #664) : les badges et
@@ -65,15 +68,16 @@ import fr.coprofirst.app.fonctions.monlot.Bail
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FeuilleAccesBail(bail: Bail, typeDuLot: String?, service: ServiceAccesBail, fermer: () -> Unit, fait: (Int) -> Unit) {
+fun FeuilleAccesBail(bail: Bail, typeDuLot: String?, service: ServiceAccesBail, fermer: () -> Unit, fait: (Int, TonAvis) -> Unit) {
     val envoi = rememberEnvoi()
     val etat = rememberEtatDeFeuille(envoi.enCours)
     var choix by remember { mutableStateOf<Set<String>?>(null) }
     var toutReprendre by remember { mutableStateOf(false) }
-    val agir: (Int, suspend () -> Unit) -> Unit = { avis, geste ->
+    val agir: (suspend () -> Int) -> Unit = { geste ->
         envoi.lancer(effacer = true) {
-            geste()
-            fait(avis)
+            // L'avis suit ce que le serveur a RENDU, jamais ce qu'on lui a demandé (`direRecuperes`, coprofirst#3962).
+            val avis = geste()
+            fait(avis, if (avis == R.string.bauxcs_rien_a_recuperer) TonAvis.Avertissement else TonAvis.Succes)
             etat.hide()
             fermer()
         }
@@ -85,7 +89,7 @@ fun FeuilleAccesBail(bail: Bail, typeDuLot: String?, service: ServiceAccesBail, 
             "cave" -> Avertissement(R.string.bauxcs_bail_cave)
         }
         Chargement(charger = { service.badges(bail.id) }, squelette = { SqueletteFiche() }) { badges, _ ->
-            val offerts = if (bail.accesParLeConseil) badges.filter { it.choisissable(bail.id) } else emptyList()
+            val offerts = if (bail.accesParLeConseil) badges.filter { it.choisissable(bail) } else emptyList()
             val recommandes = offerts.filter { it.recommande }.map { it.cle }.toSet()
             val coches = choix ?: recommandes
             val retenus = offerts.filter { it.cle in coches }
@@ -95,7 +99,7 @@ fun FeuilleAccesBail(bail: Bail, typeDuLot: String?, service: ServiceAccesBail, 
                     Sourd(stringResource(R.string.bauxcs_selection))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextButton(onClick = { choix = recommandes }) { Text(stringResource(R.string.bauxcs_preselection)) }
-                        TextButton(onClick = { choix = emptySet() }) { Text(stringResource(R.string.bauxcs_effacer)) }
+                        TextButton(onClick = { choix = emptySet() }) { Text(stringResource(R.string.effacer)) }
                     }
                 }
                 badges.forEach { badge ->
@@ -105,12 +109,15 @@ fun FeuilleAccesBail(bail: Bail, typeDuLot: String?, service: ServiceAccesBail, 
                 }
                 val (aReprendre, aRemettre) = retenus.partition { it.chezLocataire }
                 BoutonDuChoix(R.string.bauxcs_transferer, aRemettre, ReperesEspaceCS.BAIL_TRANSFERER, envoi.enCours) {
-                    agir(R.string.bauxcs_acces_transferes) { service.remettre(bail.id, aRemettre) }
+                    agir {
+                        service.remettre(bail.id, aRemettre)
+                        R.string.bauxcs_acces_transferes
+                    }
                 }
                 BoutonDuChoix(R.string.bauxcs_recuperer, aReprendre, ReperesEspaceCS.BAIL_RECUPERER, envoi.enCours) {
-                    agir(R.string.monlot_acces_recuperes) { service.reprendre(bail.id, aReprendre) }
+                    agir { avisDeReprise(service.reprendre(bail.id, aReprendre)) }
                 }
-                if (bail.accesParLeConseil && badges.any { it.detenu(bail.id) }) {
+                if (bail.accesParLeConseil && badges.any { it.seRend(bail) }) {
                     val geste = gesteEnLigne(!envoi.enCours)
                     TextButton(
                         onClick = { toutReprendre = true }, enabled = geste.actif,
@@ -125,9 +132,11 @@ fun FeuilleAccesBail(bail: Bail, typeDuLot: String?, service: ServiceAccesBail, 
         ConfirmationDeGeste(
             stringResource(R.string.bauxcs_tout_recuperer_question), bail.nomLocataire, stringResource(R.string.monlot_tout_recuperer),
             ReperesEspaceCS.BAIL_TOUT_RECUPERER_CONFIRMER, fermer = { toutReprendre = false }, danger = false,
-        ) { agir(R.string.monlot_acces_recuperes) { service.toutReprendre(bail.id) } }
+        ) { agir { avisDeReprise(service.toutReprendre(bail.id)) } }
     }
 }
+
+private fun avisDeReprise(revenus: Int): Int = if (revenus > 0) R.string.monlot_acces_recuperes else R.string.bauxcs_rien_a_recuperer
 
 /** Un geste sur les badges choisis : absent sans choix, son libellé en dit le nombre. */
 @Composable
@@ -158,11 +167,7 @@ private fun CarteBadge(badge: BadgeDuBail, coche: Boolean?, cocher: (Boolean) ->
                 }
                 Sourd(listOfNotNull(badge.lotLibelle, badge.lotType).joinToString(Separateur.point).ifEmpty { FormatsDuSite.TIRET })
                 Pastilles {
-                    if (badge.chezLocataire) {
-                        PastilleTeinte(stringResource(R.string.bauxcs_chez_locataire), "badge-yellow", compacte = true)
-                    } else {
-                        PastilleTeinte(stringResource(R.string.bauxcs_chez_bailleur), "badge-blue", compacte = true)
-                    }
+                    PastilleDuPorteur(badge)
                     if (badge.recommande) PastilleTeinte(stringResource(R.string.bauxcs_recommande), "badge-green", compacte = true)
                     badge.motif?.let { PastilleTeinte(it, "badge-gray", compacte = true) }
                 }

@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.espacecs
 
 import fr.coprofirst.app.commun.repartiteur
+import fr.coprofirst.app.fonctions.monlot.BadgesDesBaux
 import fr.coprofirst.app.fonctions.monlot.FixturesBauxCS
 import fr.coprofirst.app.fonctions.monlot.GroupesDeBaux
 import fr.coprofirst.app.fonctions.monlot.ResidenceSimulee
@@ -105,8 +106,8 @@ class ServiceBauxCSTest {
         service.terminerBail(crees[1].id, LocalDate.of(2026, 12, 31))
         val gestes = residence.recues.filterNot { it.startsWith("GET") }
         assertEquals(
-            "POST /api/bailleur/arrivants {\"lot_ids\":[15,450],\"date_entree\":\"2026-12-21\",\"locataire_nom\":\"Essai\"," +
-                "\"locataire_prenom\":\"Nina\",\"date_sortie_prevue\":\"2027-06-30\"}",
+            "POST /api/bailleur/arrivants {\"lot_ids\":[15,450],\"locataire_nom\":\"Essai\",\"locataire_prenom\":\"Nina\"," +
+                "\"date_entree\":\"2026-12-21\",\"date_sortie_prevue\":\"2027-06-30\"}",
             gestes[0],
         )
         assertEquals(
@@ -159,16 +160,17 @@ class ServiceBauxCSTest {
     @Test
     fun leConseilRemetPuisReprendLesBadgesDuLot() = avecBadges { service, servie ->
         assertTrue(service.badgesServis)
+        val (bail6, bail7) = service.baux().filter { it.id == 6 || it.id == 7 }
         val (vigik, telecommande, perdu) = service.badges(6)
-        assertTrue(vigik.recommande && vigik.choisissable(6))
-        assertTrue("remise à ce bail, elle se reprend", telecommande.choisissable(6))
-        assertFalse("en main d'un autre bail", telecommande.choisissable(7))
-        assertFalse(perdu.choisissable(6))
+        assertTrue(vigik.recommande && vigik.choisissable(bail6))
+        assertTrue("remise à ce bail, elle se reprend", telecommande.choisissable(bail6))
+        assertFalse("en main d'un autre bail", telecommande.choisissable(bail7))
+        assertFalse(perdu.choisissable(bail6))
         assertEquals("Accès inactif", perdu.motif)
         // « Tout récupérer » : ce que CE bail détient, seul ; un badge perdu en main du locataire ne se coche pas, mais revient.
-        assertTrue(telecommande.detenu(6))
-        assertFalse("détenu au titre d'un autre bail", telecommande.detenu(7))
-        assertTrue(perdu.copy(chezLocataire = true, bailId = 6).let { it.detenu(6) && !it.choisissable(6) })
+        assertTrue(telecommande.seRend(bail6))
+        assertFalse("détenu au titre d'un autre bail", telecommande.seRend(bail7))
+        assertTrue(perdu.copy(chezLocataire = true, bailId = 6).let { it.seRend(bail6) && !it.choisissable(bail6) })
         service.remettre(6, listOf(vigik))
         service.reprendre(6, listOf(telecommande))
         assertEquals(listOf(true, false), service.badges(6).take(2).map { it.chezLocataire })
@@ -180,6 +182,67 @@ class ServiceBauxCSTest {
         // Un choix vide se lirait « tous » : il ne part pas.
         assertTrue(runCatching { service.reprendre(6, emptyList()) }.exceptionOrNull() is IllegalArgumentException)
         assertEquals(3, servie.recues.count { it.startsWith("POST") })
+    }
+
+    /** #667 : les badges de tous les baux en une lecture ; sous 3.39.0, rien ne se demande, et rien ne se dit illisible. */
+    @Test
+    fun lesBadgesDeTousLesBauxSeLisentEnUneFois() = avecBadges(VersionContrat.BADGES_SOUS_BAIL) { service, servie ->
+        val lus = DonneesBauxCS.lire(service).badges as BadgesDesBaux.Lus
+        assertEquals(listOf("vigik.5", "telecommande.5", "vigik.8"), lus.parBail.getValue(6).map { it.cle })
+        assertEquals("rien sur ce lot : la liste est vide, elle ne manque pas", emptyList<String>(), lus.parBail.getValue(7).map { it.cle })
+        assertEquals(1, servie.recues.count { it.contains("acces-des-baux") })
+        servie.badgesIllisibles = true
+        assertEquals(BadgesDesBaux.Illisibles, DonneesBauxCS.lire(service).badges)
+        assertEquals("les baux se lisent quand même", 4, DonneesBauxCS.lire(service).baux.size)
+        val ancienne = ServiceBauxCSApi(session("3.38.0"))
+        val avant = servie.recues.count { it.contains("acces-des-baux") }
+        assertEquals(BadgesDesBaux.NonServis, DonneesBauxCS.lire(ancienne).badges)
+        assertEquals(avant, servie.recues.count { it.contains("acces-des-baux") })
+    }
+
+    /** coprofirst#3955 : chez le locataire sans qu'un bail l'ait remis, il revient — là seulement où le serveur l'accepte. */
+    @Test
+    fun unBadgeQuAucunBailNAremisRevient() = avecBadges(VersionContrat.BADGES_SOUS_BAIL) { service, _ ->
+        val (bail6, bail8) = service.baux().filter { it.id == 6 || it.id == 8 }
+        val badge = service.badges(8).single { it.lotId == 417 }
+        assertTrue(badge.seRend(bail8) && badge.choisissable(bail8))
+        assertTrue("sans bail, il peut aussi lui être rattaché", badge.seRemet(bail8))
+        assertFalse("un autre lot", badge.seRend(bail6))
+        val ancien = ServiceBauxCSApi(session("3.38.0")).badges(8).single { it.lotId == 417 }
+        assertFalse("une installation plus ancienne le refuserait", ancien.seRend(bail8) || ancien.choisissable(bail8))
+        // Le compte est celui des badges REVENUS, jamais celui de la demande.
+        assertEquals(1, service.reprendre(8, listOf(badge)))
+        assertEquals(0, service.toutReprendre(8))
+    }
+
+    /** coprofirst#3956 : l'entrée que personne ne connaît n'est pas le jour de la saisie, et une correction ne la fabrique pas. */
+    @Test
+    fun uneEntreeInconnueLeRestePuisSeComplete() = avecBadges(VersionContrat.BADGES_SOUS_BAIL) { service, servie ->
+        assertTrue(service.entreeFacultative)
+        assertFalse(ServiceBauxCSApi(session("3.38.0")).entreeFacultative)
+        suspend fun bail(id: Int) = service.baux().first { it.id == id }
+        assertEquals("absent, le champ se lit « connue »", LocalDate.of(2026, 12, 1), bail(6).entree)
+        assertEquals(null, bail(8).entree)
+        val correction = CorrectionBail.de(bail(8))
+        assertEquals(null, correction.dateEntree)
+        service.corrigerBail(8, correction.copy(notes = "Une note"))
+        assertFalse("elle n'est pas touchée : elle ne part pas", servie.recues.last { it.startsWith("PATCH") }.contains("date_entree"))
+        assertEquals(null, bail(8).entree)
+        val jour = LocalDate.of(2026, 11, 15)
+        service.corrigerBail(8, correction.avecEntree(jour))
+        assertEquals(jour, bail(8).entree)
+        service.corrigerBail(8, CorrectionBail.de(bail(8)).avecEntree(null))
+        assertTrue("effacée, elle part à null", servie.recues.last { it.startsWith("PATCH") }.contains("\"date_entree\":null"))
+        assertEquals(null, bail(8).entree)
+        // L'autre bail de la personne la reçoit s'il l'ignorait ; une date connue ne bouge pas.
+        assertEquals(jour, correction.avecEntree(jour).entreePour(bail(8)))
+        assertEquals(null, correction.avecEntree(jour).entreePour(bail(6)))
+        service.corrigerPersonne(8, IdentiteLocataire("Camille", "Exemple"), jour)
+        assertEquals(jour, bail(8).entree)
+        // À la création : absente du corps, le serveur la sert inconnue.
+        service.enregistrerArrivant(SaisieArrivant(lotIds = setOf(450), locataire = IdentiteLocataire(nom = "Essai")))
+        assertFalse(servie.recues.last { it.startsWith("POST") }.contains("date_entree"))
+        assertFalse(service.baux().first { it.locataireNom == "Essai" }.entreeConnue)
     }
 
     @Test
