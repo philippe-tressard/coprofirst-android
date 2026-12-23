@@ -271,10 +271,13 @@ rédige reste dans sa langue.
   arrivants (contrat 3.19.0, #636), « Nouveau locataire » — le locataire qui emménage sur un ou plusieurs
   lots, dont le bail en cours se termine — puis corriger ou terminer un bail sans bailleur ; à
   une installation qui les sert (contrat 3.36.0, coprofirst#3934, #664), les badges du lot de chaque bail, que le conseil
-  remet ou reprend tant qu'aucun copropriétaire n'y est inscrit, avec l'historique des remises. **Fiches** — à une installation
+  remet ou reprend tant qu'aucun copropriétaire n'y est inscrit, avec l'historique des remises ; et, une
+  fois par personne, le message de bienvenue d'un locataire, au fil et, si on le coche, au groupe WhatsApp (contrat 3.38.0,
+  coprofirst#3935, #670). **Fiches** — à une installation
   qui nomme tous les occupants d'un lot (contrat 3.36.0, coprofirst#3780, #661), la recherche d'une personne ou d'un lot, à filtres
   cumulés, puis sa fiche complète en lecture : lots, baux, mandats, badges, dossiers, participation, ce qui reste à
-  vérifier, et d'une fiche à l'autre par ses liens ; l'export en PDF reste au site. Les écrans de hall sont coupés
+  vérifier, et d'une fiche à l'autre par ses liens — copropriétaires d'un lot, porteurs d'un badge, auteur d'un dossier (contrat
+  3.38.0, coprofirst#3954, #666) ; l'export en PDF reste au site. Les écrans de hall sont coupés
   (v3.134.0) : une TV s'appaire depuis Profil › Mes TV.
 - **Paramétrage** (administration et opérateur de la plateforme), en partie :
   **À traiter** (la file des comptes et des commandes d'accès, celle de l'Espace CS, puis

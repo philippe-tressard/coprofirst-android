@@ -60,11 +60,19 @@ internal fun LazyListScope.cartesDesMandats(mandats: List<MandatFiche>, liens: L
         }
     }
 
-/** Les badges et télécommandes : la carte du parc, son porteur et son lot menant à leur fiche. */
+/**
+ * Les badges et télécommandes : la carte du parc, chaque porteur et le lot menant à leur fiche. Sans porteur nommé un par
+ * un (un stock, un prestataire, ou une installation d'avant le contrat 3.38.0), `porteur_nom` et son seul lien (#666).
+ */
 internal fun LazyListScope.sectionAcces(acces: List<AccesFiche>, liens: LiensDeFiche) {
     titreDeSection("acces", R.string.fiches_acces, acces.size)
     cartesDeSection("acces", acces, R.string.fiches_aucun_acces) {
-        CarteAccesDuParc(it.lu(), liens.vers(liens.personne(it.porteurId)), liens.vers(liens.lot(it.lotId)))
+        val porteurs = it.porteurs.orEmpty().map { p -> p.nom to liens.vers(liens.personne(p.id)) }
+        CarteAccesDuParc(
+            it.lu(),
+            porteurs.ifEmpty { listOf(it.porteurNom to liens.vers(liens.personne(it.porteurId))) },
+            liens.vers(liens.lot(it.lotId)),
+        )
     }
 }
 
@@ -91,7 +99,12 @@ internal fun LazyListScope.sectionDossiers(affaires: List<AffaireFiche>, liens: 
             }
             LigneFiche(stringResource(R.string.fiches_ouvert_le), FormatsDuSite.date(affaire.creeLe.toInstant()))
             affaire.fermeLe?.let { LigneFiche(stringResource(R.string.fiches_clos_le), FormatsDuSite.date(it.toInstant())) }
-            affaire.auteurNom?.takeIf { it.isNotBlank() }?.let { LigneFiche(stringResource(R.string.fiches_auteur), it) }
+            val auteur = affaire.auteur?.takeIf { it.nom.isNotBlank() }
+            if (auteur != null) {
+                LigneFiche(stringResource(R.string.fiches_auteur)) { PersonneNommee(auteur, liens) }
+            } else {
+                affaire.auteurNom?.takeIf { it.isNotBlank() }?.let { LigneFiche(stringResource(R.string.fiches_auteur), it) }
+            }
         }
     }
 }

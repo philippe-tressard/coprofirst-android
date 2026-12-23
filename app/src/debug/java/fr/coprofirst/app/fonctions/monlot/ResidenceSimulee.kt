@@ -60,6 +60,7 @@ class ResidenceSimulee(
             liste[i] = JsonObject(liste[i].jsonObject + ("statut" to JsonPrimitive("perdu")))
             return 200 to FixturesMonLot.PERDU
         }
+        bienvenue.matchEntire(route)?.let { m -> return accueillir(m.groupValues[1].toInt(), corps) }
         accesDuBail.matchEntire(route)?.let { m -> return badges(m.groupValues[1].toInt(), m.groupValues[2], corps) }
         arrivant.matchEntire(route)?.let { m -> return corrigerOuTerminer(m.groupValues[1].toInt(), m.groupValues[2], corps) }
         personneExterieure.matchEntire(route)?.let { m -> return confier(methode, m.groupValues[1], m.groupValues[2].toInt(), corps) }
@@ -103,6 +104,21 @@ class ResidenceSimulee(
             bail
         }
         return 201 to JsonArray(crees).toString()
+    }
+
+    /** La diffusion au groupe WhatsApp est-elle allumée ? Éteinte, le message part au fil seul. */
+    var diffusionAuGroupe = true
+
+    /** Une fois par personne : l'envoi se pose sur tous ses baux, et le second est refusé (409), comme le serveur. */
+    private fun accueillir(bail: Int, corps: String): Pair<Int, String> {
+        val cle = { b: JsonElement -> b.jsonObject["locataire_cle"]?.jsonPrimitive?.content }
+        val servi = bauxConseil.firstOrNull { it.jsonObject["id"]?.jsonPrimitive?.int == bail } ?: return 404 to """{"detail": "Bail introuvable"}"""
+        if (servi.jsonObject["bienvenue_publiee"]?.jsonPrimitive?.content == "true") {
+            return 409 to """{"detail": "Le message de bienvenue de ce locataire a déjà été publié."}"""
+        }
+        bauxConseil.indices.filter { cle(bauxConseil[it]) == cle(servi) }.forEach { bauxConseil[it] = avec(bauxConseil[it], "bienvenue_publiee" to JsonPrimitive(true)) }
+        val demande = Json.parseToJsonElement(corps).jsonObject["partager_whatsapp"]?.jsonPrimitive?.content == "true"
+        return 201 to """{"ticket_id": 61, "whatsapp": ${demande && diffusionAuGroupe}}"""
     }
 
     /** La règle du serveur : lire est ouvert, écrire demande `acces_par_le_conseil` ; rendre sans rien nommer rend tout. */
@@ -196,6 +212,7 @@ class ResidenceSimulee(
         val perdu = Regex("""/acces/(vigiks|telecommandes)/(\d+)/perdu""")
         val personneExterieure = Regex("""/acces/(vigik|telecommande)/(\d+)/personne-exterieure""")
         val arrivant = Regex("""/bailleur/arrivants/(\d+)(/terminer)?""")
+        val bienvenue = Regex("""/bailleur/arrivants/(\d+)/bienvenue""")
         val accesDuBail = Regex("""/bailleur/arrivants/(\d+)/(acces|acces/historique|remettre-acces|rendre-acces)""")
         val recuperer = Regex("""/bailleur/baux/\d+/recuperer-acces""")
 

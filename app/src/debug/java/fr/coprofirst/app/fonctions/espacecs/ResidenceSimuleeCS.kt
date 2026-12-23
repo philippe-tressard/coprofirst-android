@@ -6,6 +6,8 @@ package fr.coprofirst.app.fonctions.espacecs
 import fr.coprofirst.app.commun.perimetres.FixturesPerimetres
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -35,6 +37,9 @@ class ResidenceSimuleeCS {
 
     /** Le nombre de badges d'un grand parc à servir à la place des badges ordinaires (`0` : ceux-ci, #539). */
     var grandParc: Int = 0
+
+    /** Une installation d'avant le contrat 3.38.0 : ni les porteurs un par un, ni de quoi lier l'auteur d'un dossier (#666). */
+    var fichesAnciennes: Boolean = false
 
     @Synchronized
     fun repondre(methode: String, chemin: String, corps: String): Pair<Int, String> {
@@ -75,10 +80,20 @@ class ResidenceSimuleeCS {
                 chemin.contains("objet=lots") -> FixturesFiches.LOTS
                 else -> FixturesFiches.PERSONNES
             }
-            "GET /admin/fiches/personnes/31" -> 200 to FixturesFiches.PERSONNE
+            "GET /admin/fiches/personnes/31" -> 200 to if (fichesAnciennes) sans(FixturesFiches.PERSONNE, "porteurs", "auteur") else FixturesFiches.PERSONNE
             "GET /admin/fiches/lots/12" -> 200 to FixturesFiches.LOT
             else -> 404 to """{"detail": "Not Found"}"""
         }
+    }
+
+    /** La réponse sans ces champs, où qu'ils soient. */
+    private fun sans(reponse: String, vararg champs: String): String {
+        fun elaguer(noeud: JsonElement): JsonElement = when (noeud) {
+            is JsonObject -> JsonObject(noeud.filterKeys { it !in champs }.mapValues { elaguer(it.value) })
+            is JsonArray -> JsonArray(noeud.map(::elaguer))
+            else -> noeud
+        }
+        return elaguer(Json.parseToJsonElement(reponse)).toString()
     }
 
     private fun constats(servis: String): Pair<Int, String> =

@@ -28,8 +28,10 @@ import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.ChampDate
+import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.texte.Recherche
+import fr.coprofirst.app.commun.texte.phraseEnGras
 import fr.coprofirst.app.fonctions.monlot.Bail
 import fr.coprofirst.app.fonctions.monlot.ChampPersonne
 import fr.coprofirst.app.fonctions.monlot.Feuille
@@ -136,6 +138,34 @@ fun FeuilleTerminerBail(bail: Bail, service: ServiceBauxCS, fermer: () -> Unit, 
             stringResource(R.string.monlot_sortie_reelle), sortie, ReperesEspaceCS.ARRIVANT_SORTIE,
             minimum = runCatching { LocalDate.parse(bail.dateEntree) }.getOrNull(),
         ) { sortie = it }
+    }
+}
+
+/**
+ * « Message de bienvenue » (`BienvenueLocataire.svelte`, coprofirst#3935, #670) : au fil d'actualité, et au groupe WhatsApp
+ * si la case est cochée — jamais d'office, toute la résidence le lit. La feuille dit ce qu'il annonce et qu'il ne se publie
+ * qu'une fois ; `fait` reçoit l'avis, qui dit quand la diffusion au groupe est éteinte.
+ *
+ * Divergence déclarée (d'étape, coprofirst-ios#760) : l'iOS n'a pas encore ce geste.
+ */
+@Composable
+fun FeuilleBienvenue(bail: Bail, service: ServiceBauxCS, fermer: () -> Unit, fait: (Int, TonAvis) -> Unit) {
+    var auGroupe by remember { mutableStateOf(false) }
+    Feuille(R.string.bauxcs_bienvenue_titre, fermer, libelle = R.string.bauxcs_publier, envoyer = {
+        val parti = service.publierBienvenue(bail.id, auGroupe)
+        if (auGroupe && !parti) fait(R.string.bauxcs_bienvenue_sans_groupe, TonAvis.Info) else fait(R.string.bauxcs_bienvenue_publiee, TonAvis.Succes)
+    }) {
+        val couleurs = LocalCouleurs.current
+        Text(
+            phraseEnGras(stringResource(R.string.bauxcs_bienvenue_question, bail.nomLocataire), bail.nomLocataire),
+            style = MaterialTheme.typography.bodyLarge, color = couleurs.text,
+        )
+        Text(stringResource(R.string.bauxcs_bienvenue_annonce), style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted)
+        LigneDeChoix(
+            stringResource(R.string.bauxcs_partager_au_groupe),
+            Modifier.toggleable(auGroupe, role = Role.Checkbox) { auGroupe = it }.testTag(ReperesEspaceCS.BIENVENUE_AU_GROUPE),
+        ) { Checkbox(checked = auGroupe, onCheckedChange = null) }
+        Text(stringResource(R.string.bauxcs_partager_au_groupe_aide), style = MaterialTheme.typography.bodySmall, color = couleurs.textMuted)
     }
 }
 

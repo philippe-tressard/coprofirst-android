@@ -94,8 +94,8 @@ def norme(mot: str) -> str:
 
 
 def mots_d_un_nom(valeur: str) -> list[str]:
-    """Les mots à juger d'une valeur de champ de nom ; aucun si c'est un libellé."""
-    mots = valeur.split()
+    """Les mots à juger d'une valeur de champ de nom ; aucun si c'est un libellé. Plusieurs noms arrivent joints d'une virgule (#666)."""
+    mots = valeur.replace(",", " ").split()
     if not mots or any(re.search(r"[0-9&()./]", m) or not m[0].isupper() for m in mots):
         return []
     return [m for m in mots if len(m) > 1]
@@ -160,6 +160,7 @@ def autotest() -> bool:
         "app/src/main/res/values/g.xml": '<string name="t">+33 6 00 00 00 00</string>',
         "docs/h.md": "Appeler le 0612345678.",
         "app/src/test/I.kt": 'val t = "06 99 00 00 03"',
+        "app/src/debug/J.kt": '"""{"porteur_nom": "Camille EXEMPLE, Bertille Lefort"}"""',
     }
     sains = {
         "app/src/test/A.kt": 'val p = Personne(nom = "Camille EXEMPLE", prenom = "Alix")',
@@ -167,6 +168,7 @@ def autotest() -> bool:
         "app/src/main/res/values/d.xml": "<string name=\"x\">Par exemple : Dominique ESSAI</string>",
         "app/src/main/java/F.kt": '// SPDX-FileCopyrightText: 2026 Prénom NOMREEL',
         "app/src/test/G.kt": 'val n = "Compte EXEMPLE"',
+        "app/src/debug/K.kt": '"""{"porteur_nom": "Claude FICTIF, Sacha EXEMPLE"}"""',
         "app/src/debug/H.kt": 'telephones = listOf("01 99 00 00 01", "06 39 98 00 02", "+33 1 99 00 00 13", "+33199000013")',
         "app/src/main/java/I.kt": 'private const val HEXA = "0123456789abcdefABCDEF" // "/x/0123456789abcdef0123456789abcdef_a"',
         "docs/j.md": "Les racines : 02 61 91 00 00, 03 53 01 00 00, 04 65 71 00 00, 05 36 49 00 00.",

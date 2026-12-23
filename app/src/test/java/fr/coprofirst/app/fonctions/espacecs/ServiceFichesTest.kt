@@ -75,10 +75,23 @@ class ServiceFichesTest {
         assertEquals("Sacha EXEMPLE", fiche.compte.nomAffiche)
         val occupants = fiche.lots.orEmpty().first { it.id == 12 }.occupants.orEmpty()
         assertEquals(listOf("Morgan FICTIF" to 32, "Céleste MODÈLE" to null), occupants.map { it.nom to it.id })
-        val badge = fiche.acces.orEmpty().single().lu()
+        // Le lot est à deux : la fiche nomme les deux, la personne comprise (coprofirst#3954, #666).
+        assertEquals(listOf(33, 31), fiche.lots.orEmpty().first { it.id == 12 }.coproprietaires.orEmpty().map { it.id })
+        assertEquals(listOf(listOf(33, 31), emptyList()), fiche.acces.orEmpty().map { a -> a.porteurs.orEmpty().map { it.id } })
+        assertEquals(33, fiche.affaires.orEmpty().single().auteur?.id)
+        val badge = fiche.acces.orEmpty().first().lu()
         assertEquals("vigik-1", badge.id)
         assertEquals("Vigik", badge.typeLu)
         assertEquals("Remis à la livraison.", badge.commentaire)
+    }
+
+    /** Une installation 3.36 ou 3.37 ne sert ni `porteurs` ni `auteur` : la fiche se lit quand même, avec leurs noms (#666). */
+    @Test
+    fun laFicheDUneInstallationPlusAncienneSeLit() = runTest {
+        serveur.residence.fichesAnciennes = true
+        val fiche = (service.lire(FicheVisee(TypeFiche.Personne, 31)) as FicheLue.Personne).donnees
+        assertTrue(fiche.acces.orEmpty().first().let { it.porteurs.isNullOrEmpty() && it.porteurId == 31 })
+        assertEquals("Claude FICTIF" to null, fiche.affaires.orEmpty().single().let { it.auteurNom to it.auteur })
     }
 
     @Test

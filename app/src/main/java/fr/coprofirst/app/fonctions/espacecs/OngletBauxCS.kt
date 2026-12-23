@@ -39,7 +39,8 @@ import kotlinx.coroutines.coroutineScope
 /**
  * Espace CS › Baux (onglet `baux`, `OngletBauxConseil.svelte`, coprofirst#3918, #656) : tous les baux de la
  * résidence, une carte par personne, et les gestes du conseil sur les arrivants (#636) — « Nouveau locataire », puis
- * corriger ou terminer un bail sans bailleur, et les badges du lot de chaque bail (contrat 3.36.0, #664). Nés dans
+ * corriger ou terminer un bail sans bailleur, les badges du lot de chaque bail (contrat 3.36.0, #664), et
+ * le message de bienvenue d'une personne, une fois (contrat 3.38.0, #670). Nés dans
  * « Mes lots & accès », l'écran de chacun pour SES lots ; la liste est la même (`ListeDeBaux`), les lots qui nomment un
  * bail sont ceux de la résidence.
  *
@@ -95,7 +96,14 @@ internal fun OngletBauxCS(service: ServiceBauxCS, avis: AvisDuGeste, actualisati
             val gestesDuBail: @Composable (Bail) -> Unit = { bail ->
                 GestesDuBail(bail, service.badgesServis, affecter.takeUnless { auto.enCours }) { geste = it }
             }
-            ListeDeBaux(donnees.baux, donnees.lots, gestesDuBail.takeIf { gestes })
+            val accueil: @Composable (Bail) -> Unit = { bail ->
+                if (aAccueillir(bail)) {
+                    TextButton(onClick = { geste = GesteBail.Bienvenue(bail) }, modifier = Modifier.testTag(ReperesEspaceCS.bienvenue(bail.id))) {
+                        Text(stringResource(R.string.bauxcs_bienvenue))
+                    }
+                }
+            }
+            ListeDeBaux(donnees.baux, donnees.lots, gestesDuBail.takeIf { gestes }, accueil.takeIf { service.bienvenueServie })
             NoteDeBaux(if (gestes) R.string.monlot_gestes_location_conseil else R.string.monlot_gestes_location_sur_le_site)
         }
         geste?.let { ouvert ->
@@ -114,6 +122,10 @@ internal fun OngletBauxCS(service: ServiceBauxCS, avis: AvisDuGeste, actualisati
                     ouvert.bail, autresBauxDeLaPersonne(donnees.baux, ouvert.bail), service, fermer, ecrit = { aRelire = true },
                 ) { apres(R.string.monlot_bail_corrige) }
                 is GesteBail.Acces -> FeuilleAccesBail(ouvert.bail, donnees.lots.firstOrNull { it.id == ouvert.bail.lotId }?.type, service, fermer, apres)
+                is GesteBail.Bienvenue -> FeuilleBienvenue(ouvert.bail, service, fermer) { texte, ton ->
+                    avis.direApresFermeture(ressources.getString(texte), ton)
+                    aRelire = true
+                }
                 is GesteBail.Terminer -> FeuilleTerminerBail(ouvert.bail, service, fermer) { apres(R.string.monlot_bail_termine) }
             }
         }

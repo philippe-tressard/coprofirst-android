@@ -7,6 +7,7 @@ import fr.coprofirst.api.NulsExplicites
 import fr.coprofirst.api.modeles.ArrivantCreate
 import fr.coprofirst.api.modeles.BailTerminer
 import fr.coprofirst.api.modeles.BailUpdate
+import fr.coprofirst.api.modeles.BienvenueIn
 import fr.coprofirst.api.routes.BailleurApi
 import fr.coprofirst.api.routes.LotsApi
 import fr.coprofirst.app.commun.texte.nulSiVide
@@ -44,6 +45,15 @@ interface ServiceBauxCS : ServiceAccesBail {
 
     /** La même route, pour un autre bail de la personne corrigée : son identité seule, ni sa sortie prévue ni ses notes. */
     suspend fun corrigerPersonne(bail: Int, locataire: IdentiteLocataire)
+
+    /** Cette installation publie-t-elle le message de bienvenue d'un locataire (contrat 3.38.0, #670) ? */
+    val bienvenueServie: Boolean
+
+    /**
+     * POST /bailleur/arrivants/{id}/bienvenue : au fil, et au groupe WhatsApp si `auGroupe` ; rend s'il part au groupe —
+     * la case cochée n'est pas l'envoi, la diffusion peut être éteinte. Une fois par personne : le serveur refuse le second.
+     */
+    suspend fun publierBienvenue(bail: Int, auGroupe: Boolean): Boolean
 
     /** POST /bailleur/arrivants/{id}/terminer : terminer un bail (sortie réelle : aujourd'hui côté serveur si absente). */
     suspend fun terminerBail(bail: Int, sortie: LocalDate?)
@@ -85,6 +95,11 @@ class ServiceBauxCSApi(private val session: SessionOuverte) : ServiceBauxCS, Ser
         }
         session.appeler { b, c -> BailleurApi(b, NulsExplicites(c, champs)).patchBailleurArrivantsBailId(bail, identite.propre()) }
     }
+
+    override val bienvenueServie: Boolean get() = session.installation.sert(VersionContrat.BIENVENUE)
+
+    override suspend fun publierBienvenue(bail: Int, auGroupe: Boolean): Boolean =
+        session.appeler { b, c -> BailleurApi(b, c).postBailleurArrivantsBailIdBienvenue(bail, BienvenueIn(partagerWhatsapp = auGroupe)).whatsapp }
 
     override suspend fun terminerBail(bail: Int, sortie: LocalDate?) {
         session.appeler { b, c -> BailleurApi(b, c).postBailleurArrivantsBailIdTerminer(bail, BailTerminer(sortie)) }

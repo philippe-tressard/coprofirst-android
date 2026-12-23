@@ -29,6 +29,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="bauxcs_repris_par">taken back by %1$s</string>
     <string name="bauxcs_rendu_fin_de_bail">returned at the end of the lease</string>
     <string name="bauxcs_corriger_autres">Their name and contact details will also be corrected on their other current leases.</string>
+
+    <!-- Le message de bienvenue d'une personne (#670) -->
+    <string name="bauxcs_bienvenue">👋 Welcome message</string>
+    <string name="bauxcs_bienvenue_titre">Welcome message</string>
+    <string name="bauxcs_bienvenue_question">Publish %1$s\'s welcome message in the news feed?</string>
+    <string name="bauxcs_bienvenue_annonce">It announces their name and block to the residence, without e-mail, telephone or unit number. It can only be published once.</string>
+    <string name="bauxcs_publier">Publish</string>
+    <string name="bauxcs_partager_au_groupe">Share on the group</string>
+    <string name="bauxcs_partager_au_groupe_aide">The message is posted on the co-owned building\'s WhatsApp group.</string>
+    <string name="bauxcs_bienvenue_publiee">Welcome message published</string>
+    <string name="bauxcs_bienvenue_sans_groupe">Welcome message published. WhatsApp sharing is turned off: nothing was sent there.</string>
+
     <plurals name="bauxcs_auto_affectes">
         <item quantity="one">%1$d access item assigned automatically</item>
         <item quantity="other">%1$d access items assigned automatically</item>

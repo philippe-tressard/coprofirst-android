@@ -51,7 +51,10 @@ object FixturesFiches {
            "natures": [{"valeur": "appartement", "libelle": "Appartement"}, {"valeur": "cave", "libelle": "Cave"}]}}
     """
 
-    /** GET /admin/fiches/personnes/{id} → `FichePersonne`. Le lot 12 a DEUX occupants : l'un a un compte, l'autre non. */
+    /**
+     * GET /admin/fiches/personnes/{id} → `FichePersonne`, au contrat 3.38.0 (#666). Le lot 12 a deux occupants — l'un a un
+     * compte, l'autre non — et deux copropriétaires, la personne comprise ; son badge a deux porteurs, le second un stock.
+     */
     const val PERSONNE = """
         {"compte": {"id": 31, "prenom": "Sacha", "nom": "Exemple", "nom_affiche": "Sacha EXEMPLE", "email": "sacha@exemple.test",
                     "telephone": "01 99 00 00 31", "societe": "Atelier Fictif", "fonction": "Gérance", "statut": "copropriétaire_bailleur",
@@ -62,7 +65,8 @@ object FixturesFiches {
          "lots": [
            {"id": 12, "numero": "12", "type": "appartement", "nom_du_lot": "Bât. A / Appartement - 12", "batiment_nom": "Bâtiment A",
             "libelle_type_complet": "Appartement T3", "etage_libelle_complet": "3ème étage", "type_lien": "bailleur",
-            "type_lien_libelle": "Copropriétaire bailleur", "coproprietaires": [],
+            "type_lien_libelle": "Copropriétaire bailleur",
+            "coproprietaires": [{"nom": "Claude FICTIF", "id": 33, "source": "compte"}, {"nom": "Sacha EXEMPLE", "id": 31, "source": "compte"}],
             "occupants": [{"nom": "Morgan FICTIF", "id": 32, "source": "compte"}, {"nom": "Céleste MODÈLE", "source": "bail"}]},
            {"id": 45, "numero": "45", "type": "cave", "nom_du_lot": "Bât. A / Cave - 45", "batiment_nom": "Bâtiment A",
             "libelle_type_complet": "Cave", "etage_libelle_complet": "Sous-sol", "type_lien": "bailleur",
@@ -86,12 +90,17 @@ object FixturesFiches {
             "date_fin": null, "cree_le": "2026-04-01T09:00:00Z"}],
          "acces": [
            {"id": 1, "code": "V-0001", "statut": "actif", "chez_locataire": false, "cree_le": "2026-02-03T09:00:00Z",
-            "porteur_nom": "Sacha EXEMPLE", "porteur_rang": 1, "porteur_id": 31, "type_acces": "vigik", "type_libelle": "Vigik",
+            "porteur_nom": "Claude FICTIF, Sacha EXEMPLE", "porteur_rang": 1, "porteur_id": 31,
+            "porteurs": [{"nom": "Claude FICTIF", "id": 33, "source": "compte"}, {"nom": "Sacha EXEMPLE", "id": 31, "source": "compte"}], "type_acces": "vigik", "type_libelle": "Vigik",
             "statut_libelle": "Actif", "perimetre_libelle": "Bât. A", "lot_id": 12, "lot_libelle": "Bât. A / Appartement - 12",
-            "commentaire": "Remis à la livraison."}],
+            "commentaire": "Remis à la livraison."},
+           {"id": 2, "code": "V-0002", "statut": "actif", "chez_locataire": false, "cree_le": "2026-02-03T09:00:00Z",
+            "porteur_nom": "Stock du conseil", "porteur_rang": 9, "porteurs": [], "type_acces": "vigik", "type_libelle": "Vigik",
+            "statut_libelle": "Actif", "perimetre_libelle": "Bât. A", "lot_id": 12, "lot_libelle": "Bât. A / Appartement - 12"}],
          "affaires": [
            {"id": 12, "numero": "TK-012", "titre": "Fuite au 3ème étage", "statut": "ouvert", "etat_libelle": "Ouvert",
-            "close": false, "cree_le": "2026-11-03T10:00:00Z", "ferme_le": null, "auteur_nom": "Sacha EXEMPLE",
+            "close": false, "cree_le": "2026-11-03T10:00:00Z", "ferme_le": null, "auteur_nom": "Claude FICTIF",
+            "auteur": {"nom": "Claude FICTIF", "id": 33, "source": "compte"},
             "lot_id": 12, "lot_nom": "Bât. A / Appartement - 12"}],
          "participation": {"sondages_votes": 1, "idees": 1, "annonces": 0,
             "sondages": [{"id": 4, "titre": "Quel jour pour le ménage ?", "date": "2026-10-01T09:00:00Z", "lien": "/sondages/4"}],
