@@ -41,6 +41,7 @@ import fr.coprofirst.app.commun.onglets.blocDOnglet
 import fr.coprofirst.app.commun.onglets.lignesDOnglet
 import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.commun.texte.nulSiVide
+import fr.coprofirst.app.fonctions.monlot.Sourd
 import fr.coprofirst.app.navigation.Destination
 import java.time.Instant
 import java.time.LocalDate
@@ -124,10 +125,6 @@ internal fun LazyListScope.finDeFiche(aVerifier: List<Constat>, liens: LiensDeFi
         }
     }
 }
-
-/** Un texte sourd : un état vide, une précision. */
-@Composable
-internal fun Sourd(texte: String) = Text(texte, style = MaterialTheme.typography.bodyMedium, color = LocalCouleurs.current.textMuted)
 
 /** Un texte qui ouvre quelque chose ; sans geste, le texte seul. */
 @Composable

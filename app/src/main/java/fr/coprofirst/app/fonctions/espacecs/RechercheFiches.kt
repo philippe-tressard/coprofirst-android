@@ -50,6 +50,7 @@ import fr.coprofirst.app.commun.onglets.chargementDOnglet
 import fr.coprofirst.app.commun.onglets.lignesDOnglet
 import fr.coprofirst.app.commun.texte.Recherche
 import fr.coprofirst.app.commun.texte.Separateur
+import fr.coprofirst.app.fonctions.monlot.SqueletteFiche
 
 /** Une ligne trouvée et son rang servi : deux personnes sans compte peuvent mener au même lot, le rang les distingue. */
 internal data class LigneTrouvee(val rang: Int, val servie: LigneRecherche) {

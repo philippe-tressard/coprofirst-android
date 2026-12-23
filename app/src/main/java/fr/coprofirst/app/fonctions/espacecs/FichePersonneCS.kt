@@ -26,6 +26,7 @@ import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
 import fr.coprofirst.app.commun.onglets.blocDOnglet
 import fr.coprofirst.app.commun.texte.ReplisServis
 import fr.coprofirst.app.commun.texte.Separateur
+import fr.coprofirst.app.fonctions.monlot.Sourd
 import fr.coprofirst.app.navigation.Destination
 import fr.coprofirst.app.navigation.RegistreDesMenus
 

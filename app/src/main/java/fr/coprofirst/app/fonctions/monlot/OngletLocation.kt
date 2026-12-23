@@ -19,10 +19,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -31,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
+import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.EnTeteDepliable
 import fr.coprofirst.app.commun.LigneFiche
@@ -42,15 +45,38 @@ import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.commun.texte.TexteRiche
 
 /**
- * L'onglet « Gestion locative » (`OngletGestionLocative.svelte`), en LECTURE comme l'iOS : les baux du
- * BAILLEUR, ceux de ses lots — le conseil compris, qui tient ceux de la résidence en Espace CS › Baux
- * (coprofirst#3918, #656), avec les badges de chacun (coprofirst#3955, #667). Les gestes d'écriture du bailleur, remettre
- * et reprendre un badge compris (#681), restent sur le site, et l'écran le dit.
+ * L'onglet « Gestion locative » (`OngletGestionLocative.svelte`) : les baux du BAILLEUR, ceux de ses lots — le conseil
+ * compris, qui tient ceux de la résidence en Espace CS › Baux (coprofirst#3918, #656) —, avec les badges de chacun
+ * (coprofirst#3955, #667), qu'il remet à son locataire ou reprend comme le conseil (#681). Le reste — créer ou terminer un
+ * bail, corriger un locataire, l'inventaire — se fait sur le site, et l'écran le dit.
  */
 @Composable
-fun OngletLocation(donnees: DonneesMonLot, historique: HistoriqueDesBaux?) {
-    ListeDeBaux(donnees.baux, donnees.lots, historique, badges = { BadgesDuBail(it, donnees.badges, gestes = null) })
+fun OngletLocation(donnees: DonneesMonLot, service: ServiceMonLot, avis: AvisDuGeste, recharger: () -> Unit) {
+    val confies = service.badgesDuBailleur
+    val ressources = LocalResources.current
+    val gestes = gestesDesBadges(confies, avis, recharger = recharger)
+    var ouvert by remember { mutableStateOf<Bail?>(null) }
+    // La liste se relit APRÈS la fermeture de la feuille, comme en Espace CS › Baux.
+    var aRelire by remember { mutableStateOf(false) }
+    val boutons: @Composable (Bail) -> Unit = { bail ->
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { BoutonsDesBadges(bail, confies, gestes.affecter) { ouvert = it } }
+    }
+    ListeDeBaux(donnees.baux, donnees.lots, service.historiqueDuBailleur, boutons.takeIf { confies.badgesServis }) { bail ->
+        BadgesDuBail(bail, donnees.badges, gestes.surUnBadge.takeIf { confies.decide(bail) })
+    }
     NoteDeBaux(R.string.monlot_gestes_location_sur_le_site)
+    ouvert?.let { bail ->
+        val fermer = {
+            ouvert = null
+            avis.feuilleFermee()
+            if (aRelire) recharger()
+            aRelire = false
+        }
+        FeuilleAccesBail(bail, donnees.lots.firstOrNull { it.id == bail.lotId }?.type, confies, fermer) { texte, ton ->
+            avis.direApresFermeture(ressources.getString(texte), ton)
+            aRelire = true
+        }
+    }
 }
 
 /**

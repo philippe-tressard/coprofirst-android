@@ -40,8 +40,8 @@ interface ServiceMonLot {
     /** GET /bailleur/mes-baux : les baux du copropriétaire, ceux de SES lots (#656 : le conseil lit les siens en Espace CS). */
     suspend fun mesBaux(): List<Bail>
 
-    /** GET /bailleur/acces-des-baux : sous chacun de ses baux en cours, les badges de son lot (contrat 3.39.0, #667). */
-    suspend fun badgesDesBaux(): BadgesDesBaux
+    /** Les badges de ses baux, que le bailleur lit (#667), remet à son locataire et reprend (#681). */
+    val badgesDuBailleur: ServiceAccesBail
 
     /** GET /acces/mes-vigiks ou /acces/mes-telecommandes : ce que l'on détient. */
     suspend fun mesAcces(type: TypeAcces): List<AccesDetenu>
@@ -57,9 +57,6 @@ interface ServiceMonLot {
 
     /** PATCH /acces/{vigiks|telecommandes}/{id}/perdu. */
     suspend fun signalerPerdu(acces: AccesDetenu)
-
-    /** POST /bailleur/baux/{id}/recuperer-acces : reprendre ce qu'on a confié ; rend le nombre de badges REVENUS. */
-    suspend fun recupererAcces(bail: Int): Int
 
     /** PUT /acces/{type_cle}/{id}/personne-exterieure : confier le badge à cette personne, ou corriger sa fiche. */
     suspend fun confier(acces: AccesDetenu, personne: PersonneExterieure)
@@ -92,7 +89,7 @@ class ServiceMonLotApi(private val session: SessionOuverte) : ServiceMonLot {
 
     override suspend fun mesBaux(): List<Bail> = session.appeler { b, c -> BailleurApi(b, c).getBailleurMesBaux().map { it.lu() } }
 
-    override suspend fun badgesDesBaux(): BadgesDesBaux = session.badgesDesBaux { getBailleurAccesDesBaux() }
+    override val badgesDuBailleur: ServiceAccesBail = ServiceAccesBailApi(session, QuiConfie.Bailleur)
 
     override suspend fun mesAcces(type: TypeAcces) = session.appeler { b, c ->
         val api = AccesApi(b, c)
@@ -127,9 +124,6 @@ class ServiceMonLotApi(private val session: SessionOuverte) : ServiceMonLot {
             }
         }
     }
-
-    override suspend fun recupererAcces(bail: Int): Int =
-        session.appeler { b, c -> BailleurApi(b, c).postBailleurBauxBailIdRecupererAcces(bail).size }
 
     override suspend fun confier(acces: AccesDetenu, personne: PersonneExterieure) {
         val saisie = personne.saisie()

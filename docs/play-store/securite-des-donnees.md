@@ -206,6 +206,7 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `patchAccesTelecommandesTcIdPerdu` | — |
 | `patchAccesVigiksVigikIdPerdu` | — |
 | `postBailleurBauxBailIdRecupererAcces` | — |
+| `postBailleurBauxBailIdTransfererAcces` | — |
 | `postBailleurArrivants` | `Nom` `E-mail` `Téléphone` `Contenu utilisateur` |
 | `patchBailleurArrivantsBailId` | `Nom` `E-mail` `Téléphone` `Contenu utilisateur` |
 | `postBailleurArrivantsBailIdTerminer` | — |

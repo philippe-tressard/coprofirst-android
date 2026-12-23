@@ -77,6 +77,17 @@ object ReperesMonLot {
     fun remettreBadge(bail: Int, cle: String) = "acces.location.remettre.$bail.$cle"
     fun rendreBadge(bail: Int, cle: String) = "acces.location.rendre.$bail.$cle"
 
+    // « Accès » et « Auto » d'un bail, et la feuille de ses badges : au conseil (#664), au bailleur (#681).
+    fun accesDuBail(bail: Int) = "acces.location.acces.$bail"
+    fun accesAuto(bail: Int) = "acces.location.auto.$bail"
+    fun badgeDuBail(cle: String) = "acces.bail.badge.$cle"
+    fun lotSource(lot: Int) = "acces.bail.source.$lot"
+    const val BAIL_TRANSFERER = "acces.bail.transferer"
+    const val BAIL_RECUPERER = "acces.bail.recuperer"
+    const val BAIL_TOUT_RECUPERER = "acces.bail.tout-recuperer"
+    const val BAIL_TOUT_RECUPERER_CONFIRMER = "acces.bail.tout-recuperer.confirmer"
+    const val BAIL_HISTORIQUE = "acces.bail.historique"
+
     // L'historique d'un bail et les baux supprimés, communs aux trois lecteurs ; les baux terminés du locataire (#676).
     fun historiqueDuBail(bail: Int) = "acces.location.historique.$bail"
     const val BAUX_SUPPRIMES = "acces.location.supprimes"
@@ -137,7 +148,7 @@ internal fun EcranMonLot(
                 charger = { DonneesMonLot.lire(service, droitsConnus, relire) },
                 cle = relecture,
                 squelette = { SqueletteMonLot() },
-            ) { donnees, _ ->
+            ) { donnees, recharger ->
                 // Un onglet masqué ne s'atteint pas (la redirection du site).
                 val ouvert = onglet.takeIf { id -> donnees.onglets.any { it.id == id } } ?: DroitsMonLot.ONGLET_LOTS
                 Column(
@@ -151,7 +162,7 @@ internal fun EcranMonLot(
                     ) {
                         Descriptif(ouvert)
                         if (donnees.droits.voitLesBauxDeLaResidence(ouvert)) LienVersLesBaux(bauxAuSite, ouvrirLesBaux)
-                        Page(ouvert, donnees, service, versionAcces, avis, barre) { feuille = it }
+                        Page(ouvert, donnees, service, versionAcces, avis, barre, recharger) { feuille = it }
                     }
                 }
                 when (feuille) {
@@ -184,6 +195,7 @@ private fun Page(
     versionAcces: Int,
     avis: AvisDuGeste,
     barre: BarreDuHaut,
+    recharger: () -> Unit,
     ouvrir: (FeuilleAcces) -> Unit,
 ) {
     val acces = onglet == DroitsMonLot.ONGLET_BADGES || onglet == DroitsMonLot.ONGLET_TELECOMMANDES
@@ -192,13 +204,13 @@ private fun Page(
         acces -> {
             GestesAcces(barre, donnees.droits.peutDemander(donnees.lots), ouvrir)
             val type = if (onglet == DroitsMonLot.ONGLET_BADGES) TypeAcces.Vigik else TypeAcces.Telecommande
-            OngletAcces(type, donnees, service, versionAcces, avis)
+            OngletAcces(type, donnees, service, versionAcces, avis, recharger)
         }
         erreur != null -> {
             Text(stringResource(R.string.monlot_erreur_lots), style = MaterialTheme.typography.titleMedium, color = LocalCouleurs.current.text)
             MessageErreur(erreur)
         }
-        onglet == DroitsMonLot.ONGLET_LOCATION -> OngletLocation(donnees, service.historiqueDuBailleur)
+        onglet == DroitsMonLot.ONGLET_LOCATION -> OngletLocation(donnees, service, avis, recharger)
         else -> OngletLots(donnees, service.historiqueDuLocataire)
     }
 }

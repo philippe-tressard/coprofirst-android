@@ -178,8 +178,8 @@ class ServiceMonLotTest {
         assertTrue(service.declarer(TypeAcces.Vigik, "IMPORT-1"))
         assertFalse(service.declarer(TypeAcces.Telecommande, "TC-7777"))
         service.demander(DemandeAcces(TypeAcces.Telecommande, 450, 2, "  "))
-        assertEquals("le Vigik 13, chez le locataire du bail 3", 1, service.recupererAcces(3))
-        assertEquals("rien n'est revenu", 0, service.recupererAcces(4))
+        assertEquals("le Vigik 13, chez le locataire du bail 3", 1, service.badgesDuBailleur.toutReprendre(3))
+        assertEquals("rien n'est revenu", 0, service.badgesDuBailleur.toutReprendre(4))
         val gestes = residence.recues.filterNot { it.startsWith("GET") }
         assertEquals("PATCH /api/acces/telecommandes/21/perdu {\"raison\":\"\"}", gestes[0])
         assertTrue(gestes[1].startsWith("PATCH /api/acces/vigiks/12/perdu"))
@@ -247,13 +247,45 @@ class ServiceMonLotTest {
     @Test
     fun lesBadgesDesBauxDuBailleur() = runTest {
         val ouvert = ServiceMonLotApi(session(VersionContrat.BADGES_SOUS_BAIL.toString()))
-        val lus = ouvert.badgesDesBaux() as BadgesDesBaux.Lus
+        val lus = ouvert.badgesDuBailleur.badgesDesBaux() as BadgesDesBaux.Lus
         assertEquals(mapOf(3 to listOf("vigik.11", "vigik.12", "vigik.13"), 4 to emptyList()), lus.parBail.mapValues { (_, l) -> l.map { it.cle } })
         assertTrue(ouvert.mesAcces(TypeAcces.Vigik).all { it.repriseSansBail })
-        assertEquals(BadgesDesBaux.NonServis, service.badgesDesBaux())
+        assertEquals(BadgesDesBaux.NonServis, service.badgesDuBailleur.badgesDesBaux())
         assertFalse(service.mesAcces(TypeAcces.Vigik).any { it.repriseSansBail })
         residence.badgesIllisibles = true
-        assertEquals(BadgesDesBaux.Illisibles, ouvert.badgesDesBaux())
+        assertEquals(BadgesDesBaux.Illisibles, ouvert.badgesDuBailleur.badgesDesBaux())
+    }
+
+    /**
+     * #681 : le bailleur remet et reprend par SES routes, sur un bail en cours ; chaque geste rend le nombre de badges qui ont
+     * changé de main, un choix vide ne part pas, et le refus du serveur garde sa phrase.
+     */
+    @Test
+    fun leBailleurRemetPuisReprendSesBadges() = runTest {
+        val ouvert = ServiceMonLotApi(session(VersionContrat.BADGES_SOUS_BAIL.toString()))
+        val confies = ouvert.badgesDuBailleur
+        val baux = ouvert.mesBaux().associateBy { it.id }
+        assertEquals(listOf(true, false), listOf(3, 2).map { confies.decide(baux.getValue(it)) })
+        assertFalse("sans l'historique des badges, rien ne s'offre", service.badgesDuBailleur.badgesServis)
+        val lus = confies.badges(3).associateBy { it.cle }
+        assertEquals(listOf("vigik.11", "vigik.12"), lus.values.filter { it.recommande }.map { it.cle })
+        assertTrue("d'un autre de ses lots, il se choisit", lus.getValue("telecommande.21").choisissable(baux.getValue(3)))
+        assertEquals("Accès inactif", lus.getValue("vigik.13").motif)
+        assertEquals(1, confies.remettre(3, listOf(lus.getValue("vigik.12"))))
+        assertEquals("un badge qui n'est plus à lui est ignoré", 0, confies.remettre(3, listOf(lus.getValue("vigik.12").copy(id = 99))))
+        assertEquals(1, confies.reprendre(3, listOf(lus.getValue("vigik.12"))))
+        assertEquals("déjà revenu", 0, confies.reprendre(3, listOf(lus.getValue("vigik.12"))))
+        assertTrue(runCatching { confies.reprendre(3, emptyList()) }.exceptionOrNull() is IllegalArgumentException)
+        assertEquals("« Auto » : les deux recommandés", 2, confies.affecterRecommandes(3))
+        assertEquals("plus rien à remettre", 0, confies.affecterRecommandes(3))
+        assertEquals(3, confies.historique(3).size)
+        val gestes = residence.recues.filter { it.startsWith("POST") }
+        assertEquals("POST /api/bailleur/baux/3/transferer-acces {\"vigik_ids\":[12],\"tc_ids\":[]}", gestes[0])
+        assertEquals("POST /api/bailleur/baux/3/recuperer-acces {\"vigik_ids\":[12],\"tc_ids\":[]}", gestes[2])
+        assertEquals(5, gestes.size)
+        residence.refusAuBailleur = "Ce bail est terminé"
+        val refus = runCatching { confies.remettre(3, listOf(lus.getValue("telecommande.21"))) }.exceptionOrNull()
+        assertEquals("Ce bail est terminé", (refus as ErreurService.Refus).phraseServie)
     }
 
     /**

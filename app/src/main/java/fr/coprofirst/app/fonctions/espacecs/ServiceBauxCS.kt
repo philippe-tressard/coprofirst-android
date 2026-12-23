@@ -15,6 +15,9 @@ import fr.coprofirst.app.fonctions.monlot.Bail
 import fr.coprofirst.app.fonctions.monlot.HistoriqueDesBaux
 import fr.coprofirst.app.fonctions.monlot.LecteurDeBaux
 import fr.coprofirst.app.fonctions.monlot.LotDuCompte
+import fr.coprofirst.app.fonctions.monlot.QuiConfie
+import fr.coprofirst.app.fonctions.monlot.ServiceAccesBail
+import fr.coprofirst.app.fonctions.monlot.ServiceAccesBailApi
 import fr.coprofirst.app.fonctions.monlot.historiqueDesBaux
 import fr.coprofirst.app.fonctions.monlot.lu
 import fr.coprofirst.app.session.SessionOuverte
@@ -72,7 +75,7 @@ interface ServiceBauxCS : ServiceAccesBail {
 }
 
 /** L'onglet « Baux » par le client généré, à travers LA porte de la résidence. */
-class ServiceBauxCSApi(private val session: SessionOuverte) : ServiceBauxCS, ServiceAccesBail by ServiceAccesBailApi(session) {
+class ServiceBauxCSApi(private val session: SessionOuverte) : ServiceBauxCS, ServiceAccesBail by ServiceAccesBailApi(session, QuiConfie.Conseil) {
     override val arrivantsServis: Boolean get() = session.installation.sert(VersionContrat.ARRIVANTS)
 
     override val historiqueDesBaux = session.historiqueDesBaux(LecteurDeBaux.Conseil)

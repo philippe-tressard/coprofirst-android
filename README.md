@@ -177,7 +177,8 @@ rédige reste dans sa langue.
   lui-même) et la note du conseil syndical pour l'occupant — le commentaire du conseil reste au
   conseil (coprofirst#3849, coprofirst#3850) ;
   ce que le bailleur a confié au locataire, et, au bailleur, la vue par locataire avec
-  « Tout récupérer » ; la gestion locative en lecture (baux actifs, archives, inventaire, les badges de chaque bail depuis le contrat 3.39.0, #667, et son historique, bail supprimé compris, depuis le contrat 4.5.0, #676), au bailleur pour SES lots — un membre du conseil qui loue le sien compris ; ceux de la résidence sont en Espace CS › Baux (#656), où le lien « Tous les baux de la résidence » mène le conseil (#657).
+  « Tout récupérer » ; la gestion locative (baux actifs, archives, inventaire ; les badges de chaque bail depuis le contrat 3.39.0, #667, que
+  le bailleur remet à son locataire et reprend, un par un, au choix ou d'un « Auto », #681 ; et son historique, bail supprimé compris, depuis le contrat 4.5.0, #676), au bailleur pour SES lots — un membre du conseil qui loue le sien compris ; ceux de la résidence sont en Espace CS › Baux (#656), où le lien « Tous les baux de la résidence » mène le conseil (#657).
   Le locataire lit de même tous ses baux, une carte par propriétaire, terminés et supprimés compris (contrat 4.5.0, #676).
   Le tableau des charges, créer ou terminer un bail et tenir l'inventaire restent sur le
   site, et l'écran le dit.

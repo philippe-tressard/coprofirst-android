@@ -77,7 +77,7 @@ fun VueParLocataire(
         ) {
             portee.launch {
                 try {
-                    val revenus = groupe.bauxIds.sumOf { service.recupererAcces(it) }
+                    val revenus = groupe.bauxIds.sumOf { service.badgesDuBailleur.toutReprendre(it) }
                     erreur = null
                     // Rien n'est revenu : « Accès récupérés » serait faux (coprofirst#3962).
                     if (revenus > 0) annoncer(R.string.monlot_acces_recuperes, TonAvis.Succes) else annoncer(R.string.bauxcs_rien_a_recuperer, TonAvis.Avertissement)

@@ -91,3 +91,18 @@ fun CarteLot(
         }
     }
 }
+
+/** Un texte sourd : un état vide, une précision. */
+@Composable
+internal fun Sourd(texte: String) = Text(texte, style = MaterialTheme.typography.bodyMedium, color = LocalCouleurs.current.textMuted)
+
+/** Le squelette d'une fiche ou d'une ligne de la recherche : une carte grisée. */
+@Composable
+internal fun SqueletteFiche() {
+    Carte {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(R.string.squelette_prenom_nom), style = MaterialTheme.typography.titleMedium)
+            repeat(3) { LigneFiche(stringResource(R.string.squelette_libelle), stringResource(R.string.squelette_valeur)) }
+        }
+    }
+}

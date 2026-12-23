@@ -52,7 +52,7 @@ data class DonneesMonLot(
             val locations = if (droits.locataire) service.mesLocations() else LocationsLues.NonServies
             val bail = if (droits.locataire && locations == LocationsLues.NonServies) essai { service.monBail() } else null
             val baux = if (droits.lisSesBaux) essai { service.mesBaux() }.orEmpty() else emptyList()
-            val badges = if (baux.any { it.enCours }) service.badgesDesBaux() else BadgesDesBaux.NonServis
+            val badges = if (baux.any { it.enCours }) service.badgesDuBailleur.badgesDesBaux() else BadgesDesBaux.NonServis
             val lots = lus.await()
             DonneesMonLot(droits, lots.getOrDefault(emptyList()), lots.exceptionOrNull() as ErreurService?, bail, locations, baux, badges)
         }
