@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "3.41.0"
+  "version": "4.1.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -2724,6 +2724,75 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/PorteOuPlace"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/lots/admin/{lot_id}/nom-courant": {
+   "patch": {
+    "tags": [
+     "lots"
+    ],
+    "summary": "Nommer Le Lot",
+    "description": "Le nom que les résidents emploient (#3959) — et rien d'autre : la désignation du\nrèglement vient de l'acte, un import suivant garde ce nom.",
+    "operationId": "patch_lots_admin_lot_id_nom_courant",
+    "parameters": [
+     {
+      "name": "lot_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Lot Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NomCourant"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LotNomme"
         }
        }
       }
@@ -44930,6 +44999,28 @@
       ],
       "title": "Numero Usage"
      },
+     "designation_reglement": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Designation Reglement"
+     },
+     "nom_courant": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nom Courant"
+     },
      "libelle_type": {
       "type": "string",
       "title": "Libelle Type",
@@ -44972,17 +45063,6 @@
       "type": "array",
       "title": "Occupants",
       "default": []
-     },
-     "occupant": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/PersonneLiee"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "deprecated": true
      },
      "coproprietaires": {
       "items": {
@@ -45046,6 +45126,31 @@
      "nature"
     ],
     "title": "LotDeZone"
+   },
+   "LotNomme": {
+    "properties": {
+     "nom_courant": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 60
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nom Courant"
+     },
+     "nom_du_lot": {
+      "type": "string",
+      "title": "Nom Du Lot"
+     }
+    },
+    "type": "object",
+    "required": [
+     "nom_du_lot"
+    ],
+    "title": "LotNomme"
    },
    "LotPropose": {
     "properties": {
@@ -45204,6 +45309,28 @@
        }
       ],
       "title": "Numero Usage"
+     },
+     "designation_reglement": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Designation Reglement"
+     },
+     "nom_courant": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nom Courant"
      },
      "libelle_type": {
       "type": "string",
@@ -45409,6 +45536,28 @@
        }
       ],
       "title": "Numero Usage"
+     },
+     "designation_reglement": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Designation Reglement"
+     },
+     "nom_courant": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nom Courant"
      },
      "libelle_type": {
       "type": "string",
@@ -46972,6 +47121,24 @@
      "circulations"
     ],
     "title": "NiveauSousSol"
+   },
+   "NomCourant": {
+    "properties": {
+     "nom_courant": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 60
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nom Courant"
+     }
+    },
+    "type": "object",
+    "title": "NomCourant"
    },
    "NomRendu": {
     "properties": {

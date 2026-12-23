@@ -166,7 +166,8 @@ rédige reste dans sa langue.
   quand la résidence le sert en anglais (v3.147.0), en français sinon. La rédaction reste au site,
   et l'écran ne le dit qu'à qui le serveur l'ouvre.
 - **Mes lots & accès** (onglet « Accès ») : ses lots et leurs caractéristiques (vue du
-  locataire, du bailleur, ou de tous les autres) ; ses badges Vigik et télécommandes,
+  locataire, du bailleur, ou de tous les autres), dont le nom courant du lot et sa désignation au
+  règlement (contrat 4.1.0, coprofirst#3959, #672) ; ses badges Vigik et télécommandes,
   « Signaler perdu », « Nouvel accès » (pour un de ses lots) et « Déclarer un accès » ; la
   personne extérieure qui a un badge en main (infirmière, proche, artisan : sa fonction, son nom,
   son téléphone et son courriel touchables), et, au copropriétaire du lot, « Confier », « Modifier
