@@ -27,6 +27,14 @@ class PorteTest {
         assertEquals(Aiguillage.PageDePlus("profil"), aiguiller(Destination.Page(PagesDePlus.profil.id)))
     }
 
+    /** #657 : l'onglet visé suit la page, qu'elle soit dans la barre ou dans « Plus ». */
+    @Test
+    fun lOngletViseSuitLaPage() {
+        assertEquals(Aiguillage.Onglet("mon-lot", "badges"), aiguiller(Destination.Page("mon-lot", "badges")))
+        assertEquals(Aiguillage.PageDePlus("communaute", "sondages"), aiguiller(Destination.Page("communaute", "sondages")))
+        assertEquals(Aiguillage.Aucun, aiguiller(Destination.Page("espace-cs", "baux")))
+    }
+
     @Test
     fun pageQueLeCompteNeVoitPasNeMeneNullePart() {
         assertEquals(Aiguillage.Aucun, aiguiller(Destination.Page("admin")))

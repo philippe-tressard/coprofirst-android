@@ -69,6 +69,7 @@ object ReperesMonLot {
     const val DECLARER_CODE = "acces.declarer.code"
     const val DEMANDE_LOT = "acces.demande.lot"
     const val ENREGISTRER = "acces.feuille.enregistrer"
+    const val VERS_LES_BAUX = "acces.versLesBaux"
     const val SOUS_ONGLET_LOCATION = "acces.location.sousOnglet"
     fun confier(id: Int) = "acces.confier.$id"
     fun reprendre(id: Int) = "acces.reprendre.$id"
@@ -91,12 +92,22 @@ enum class FeuilleAcces { Demander, Declarer }
 @Composable
 fun EcranMonLot(contexte: ContexteDeMenu) {
     val service = remember(contexte.session) { ServiceMonLotApi(contexte.session) }
-    EcranMonLot(service, contexte.barre, contexte.droits, contexte.relireDroits)
+    val bauxAuSite = remember(contexte.session.installation) { LienVersLesBaux.auSite(contexte.session.installation.url) }
+    EcranMonLot(service, contexte.barre, contexte.droits, bauxAuSite, { contexte.ouvrir(LienVersLesBaux.DESTINATION) }, contexte.relireDroits)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun EcranMonLot(service: ServiceMonLot, barre: BarreDuHaut, droitsConnus: DroitsOnglet, relire: suspend () -> UserRead?) {
+internal fun EcranMonLot(
+    service: ServiceMonLot,
+    barre: BarreDuHaut,
+    droitsConnus: DroitsOnglet,
+    /** Espace CS › Baux sur le site, pour qui n'a pas la page dans l'app (`LienVersLesBaux`). */
+    bauxAuSite: String?,
+    /** La porte vers Espace CS › Baux ; `false` : le compte n'a pas la page dans l'app. */
+    ouvrirLesBaux: () -> Boolean,
+    relire: suspend () -> UserRead?,
+) {
     var onglet by rememberSaveable { mutableStateOf(DroitsMonLot.ONGLET_LOTS) }
     var relecture by rememberSaveable { mutableIntStateOf(0) }
     var versionAcces by rememberSaveable { mutableIntStateOf(0) }
@@ -128,6 +139,8 @@ internal fun EcranMonLot(service: ServiceMonLot, barre: BarreDuHaut, droitsConnu
                         Modifier.largeurDeLecture().fillMaxWidth().padding(horizontal = Mise.marge, vertical = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(Mise.ecart),
                     ) {
+                        Descriptif(ouvert)
+                        if (donnees.droits.voitLesBauxDeLaResidence(ouvert)) LienVersLesBaux(bauxAuSite, ouvrirLesBaux)
                         Page(ouvert, donnees, service, versionAcces, avis, barre) { feuille = it }
                     }
                 }
@@ -146,6 +159,13 @@ internal fun EcranMonLot(service: ServiceMonLot, barre: BarreDuHaut, droitsConnu
     }
 }
 
+/** Le descriptif de l'onglet, relu (#418) : ceux des deux onglets d'accès décrivent la page web, ils se taisent. */
+@Composable
+private fun Descriptif(onglet: String) {
+    val texte = DescriptifsRelus.affiche(DroitsMonLot.PAGE, onglet) ?: return
+    Text(TexteDuSite.apercu(texte), style = MaterialTheme.typography.bodyMedium, color = LocalCouleurs.current.textMuted)
+}
+
 @Composable
 private fun Page(
     onglet: String,
@@ -157,11 +177,6 @@ private fun Page(
     ouvrir: (FeuilleAcces) -> Unit,
 ) {
     val acces = onglet == DroitsMonLot.ONGLET_BADGES || onglet == DroitsMonLot.ONGLET_TELECOMMANDES
-    // Relu (#418) : ceux des deux onglets d'accès décrivent la page web, ils se taisent.
-    val descriptif = DescriptifsRelus.affiche(DroitsMonLot.PAGE, onglet)
-    if (descriptif != null) {
-        Text(TexteDuSite.apercu(descriptif), style = MaterialTheme.typography.bodyMedium, color = LocalCouleurs.current.textMuted)
-    }
     val erreur = donnees.erreurLots
     when {
         acces -> {

@@ -39,6 +39,8 @@ data class ContexteDeMenu(
     val logement: String? = null,
     /** L'identifiant du compte (`id` servi, #538) ; `null` : pas encore lu — `relireDroits()` le dit alors. */
     val idDuCompte: Int? = null,
+    /** L'onglet sur lequel la porte ouvre la page (`Destination.Page.onglet`, #657) ; `null` : le premier. */
+    val ongletVise: String? = null,
 )
 
 /** L'écran d'une page de menu. */

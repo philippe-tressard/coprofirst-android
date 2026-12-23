@@ -7,16 +7,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.charte.Palettes
 import fr.coprofirst.app.commun.GestesDeSortie
+import fr.coprofirst.app.commun.attendreDisparitionTag
+import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
+import fr.coprofirst.app.commun.onglets.ReperesOnglets
 import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.entree.ServeurDeTest
+import fr.coprofirst.app.fonctions.profil.FixturesProfil
 import org.junit.After
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -73,6 +80,24 @@ class LienInterfaceTest {
         ecran.runOnUiThread { lien = Destination.Page("admin") }
         ecran.waitUntil(DELAI_MS) { suivis == 1 }
         ecran.onNode(isSelectable() and hasText(PagesParDefaut.TITRE_DU_FIL)).assertIsSelected()
+    }
+
+    /** #657 : la porte ouvre une page SUR un onglet ; quittée puis rouverte par le menu, elle revient au premier. */
+    @Test
+    fun unOngletViseSOuvrePuisSOublie() {
+        serveur.fixes["/api/auth/me"] = FixturesProfil.MOI
+        ouvrir()
+        // L'Espace CS est au menu : les droits du conseil sont lus, et la page s'ouvre sur son premier onglet.
+        ecran.ouvrirLaPageDePlus("espace-cs")
+        ecran.attendreTag(ReperesOnglets.onglet("validations"))
+        ecran.runOnUiThread { lien = Destination.Page("espace-cs", "baux") }
+        ecran.waitUntil(DELAI_MS) { ecran.onAllNodes(hasTestTag(ReperesOnglets.onglet("baux")) and isSelected()).fetchSemanticsNodes().isNotEmpty() }
+        ecran.onNodeWithTag(ReperesOnglets.onglet("baux")).assertIsSelected()
+        ecran.runOnUiThread { lien = LienDuSite.FIL }
+        ecran.attendreDisparitionTag(ReperesOnglets.onglet("baux"))
+        ecran.ouvrirLaPageDePlus("espace-cs")
+        ecran.attendreTag(ReperesOnglets.onglet("validations"))
+        ecran.onNodeWithTag(ReperesOnglets.onglet("validations")).assertIsSelected()
     }
 
     private companion object {

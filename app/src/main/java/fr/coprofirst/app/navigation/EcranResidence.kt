@@ -151,6 +151,8 @@ private fun ResidenceOuverte(
     val accueil = OrdrePages.accueil(barre)
     val onglet = etat.onglet.takeIf { it == EtatResidence.PLUS || barre.any { p -> p.id == it } } ?: accueil ?: EtatResidence.PLUS
     var pageDePlus by rememberSaveable { mutableStateOf<String?>(null) }
+    // L'onglet de la page ouverte que la porte vise (#657) : oublié dès qu'on la quitte.
+    var ongletVise by rememberSaveable { mutableStateOf<String?>(null) }
     // La fiche ouverte par la porte : sa nature et son identifiant (`Destination.Element`).
     var ficheNature by rememberSaveable { mutableStateOf<String?>(null) }
     var ficheId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -201,6 +203,7 @@ private fun ResidenceOuverte(
     fun aller(id: String) {
         parcours.choisir(id)
         pageDePlus = null
+        ongletVise = null
         fermerFiche()
     }
     val ouvrir: (Destination) -> Boolean = { destination ->
@@ -208,10 +211,14 @@ private fun ResidenceOuverte(
         // La cloche est une feuille : tout autre écran demandé la referme d'abord (l'iOS).
         if (aiguillage != Aiguillage.Aucun) clocheOuverte = aiguillage == Aiguillage.Cloche
         when (aiguillage) {
-            is Aiguillage.Onglet -> aller(aiguillage.id)
+            is Aiguillage.Onglet -> {
+                aller(aiguillage.id)
+                ongletVise = aiguillage.vise
+            }
             is Aiguillage.PageDePlus -> {
                 aller(EtatResidence.PLUS)
                 pageDePlus = aiguillage.id
+                ongletVise = aiguillage.vise
             }
             is Aiguillage.Fiche -> {
                 ficheDUneListe = colonne.occupee
@@ -282,7 +289,7 @@ private fun ResidenceOuverte(
             fiche != null && enColonne -> null
             fiche != null -> ::fermerFiche
             // Dans la barre latérale, une page de « Plus » est une page comme une autre : pas de retour.
-            enPlus != null && presentation == PresentationNavigation.Barre -> ({ pageDePlus = null })
+            enPlus != null && presentation == PresentationNavigation.Barre -> ({ aller(EtatResidence.PLUS) })
             else -> null
         }
         BackHandler(enabled = retour != null || (enColonne && fiche != null)) { retour?.invoke() ?: fermerFiche() }
@@ -320,7 +327,7 @@ private fun ResidenceOuverte(
                 },
             ) {
                 val id = ficheId
-                fun contexteDePage(page: PageDeNavigation) = contexteDe(page, barreDuHaut)
+                fun contexteDePage(page: PageDeNavigation) = contexteDe(page, barreDuHaut).copy(ongletVise = ongletVise)
                 val contexteDeFiche: (BarreDuHaut) -> ContexteDeMenu? = { barreFiche ->
                     // La fiche reçoit une page à son titre : elle n'est pas une page de la barre.
                     titreFiche?.let {

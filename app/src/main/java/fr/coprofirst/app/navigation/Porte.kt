@@ -15,8 +15,12 @@ import androidx.compose.runtime.Composable
  * connexion qu'il demande sont l'affaire de l'entrée (#7).
  */
 sealed interface Destination {
-    /** Une page du menu, par son identifiant (`PagesParDefaut`), ou une entrée fixe de « Plus ». */
-    data class Page(val id: String) : Destination
+    /**
+     * Une page du menu, par son identifiant (`PagesParDefaut`), ou une entrée fixe de « Plus » ; `onglet` :
+     * celui d'une page à onglets sur lequel l'ouvrir (`espace-cs` › `baux`, #657), que `CadreAOnglets` honore —
+     * un onglet que le compte n'a pas laisse le premier.
+     */
+    data class Page(val id: String, val onglet: String? = null) : Destination
 
     /**
      * Un élément précis, par sa nature (`affaire`, `sondage`… — celles du fil) et son
@@ -36,9 +40,10 @@ class FicheDeMenu(@StringRes val titre: Int, val ecran: @Composable (ContexteDeM
 
 /** Où la porte pose une destination — `Aiguillage` de l'iOS. */
 sealed interface Aiguillage {
-    data class Onglet(val id: String) : Aiguillage
+    /** Une page de la barre, et l'onglet de cette page où l'ouvrir (`Destination.Page.onglet`). */
+    data class Onglet(val id: String, val vise: String? = null) : Aiguillage
 
-    data class PageDePlus(val id: String) : Aiguillage
+    data class PageDePlus(val id: String, val vise: String? = null) : Aiguillage
 
     data class Fiche(val element: Destination.Element) : Aiguillage
 
@@ -65,8 +70,8 @@ sealed interface Aiguillage {
             cloche: Boolean,
         ): Aiguillage = when (destination) {
             is Destination.Page -> when {
-                destination.id in barre -> Onglet(destination.id)
-                destination.id in plus || PagesDePlus.fixe(destination.id) != null -> PageDePlus(destination.id)
+                destination.id in barre -> Onglet(destination.id, destination.onglet)
+                destination.id in plus || PagesDePlus.fixe(destination.id) != null -> PageDePlus(destination.id, destination.onglet)
                 else -> Aucun
             }
             is Destination.Element -> if (destination.nature in fiches) Fiche(destination) else Aucun
