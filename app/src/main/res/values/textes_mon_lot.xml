@@ -121,6 +121,8 @@ OngletGestionLocative, InventaireBail), repris de l'iOS (TextesAcces).
     <string name="monlot_objet_quantite">Qté %1$s</string>
     <string name="monlot_objet_remis">Remis le %1$s</string>
     <string name="monlot_objet_rendu">Rendu le %1$s</string>
+    <string name="monlot_aucun_acces_remis">Aucun accès remis : la liste a changé</string>
+    <string name="monlot_filtrer_lots_source">Filtrer lots source :</string>
     <string name="monlot_gestes_location_sur_le_site">Créer ou terminer un bail, corriger un locataire, tenir l\'inventaire : ces gestes se font sur le site de la résidence.</string>
 
     <!-- Un badge du lot confié à une personne extérieure (coprofirst#3777) -->

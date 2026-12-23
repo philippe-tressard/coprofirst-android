@@ -16,6 +16,7 @@ import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.onglets.blocDOnglet
 import fr.coprofirst.app.fonctions.monlot.CaracteristiquesDuLot
+import fr.coprofirst.app.fonctions.monlot.Sourd
 import fr.coprofirst.app.fonctions.monlot.lu
 
 /**

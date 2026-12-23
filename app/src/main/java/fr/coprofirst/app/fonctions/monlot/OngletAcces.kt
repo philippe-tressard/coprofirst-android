@@ -65,13 +65,13 @@ import kotlinx.coroutines.launch
  * (`montrerRemise` de `MesAcces.svelte`, coprofirst#3849).
  */
 @Composable
-fun OngletAcces(type: TypeAcces, donnees: DonneesMonLot, service: ServiceMonLot, version: Int, avis: AvisDuGeste) {
+fun OngletAcces(type: TypeAcces, donnees: DonneesMonLot, service: ServiceMonLot, version: Int, avis: AvisDuGeste, relireLaPage: () -> Unit) {
     Chargement(
         charger = { DonneesAcces.lire(service, donnees.droits) },
         cle = "${type.code}-$version",
         squelette = { SqueletteAcces() },
     ) { lues, recharger ->
-        ContenuAcces(type, lues, donnees, service, avis, recharger)
+        ContenuAcces(type, lues, donnees, service, avis, relireLaPage, recharger)
     }
 }
 
@@ -82,6 +82,7 @@ private fun ContenuAcces(
     donnees: DonneesMonLot,
     service: ServiceMonLot,
     avis: AvisDuGeste,
+    relireLaPage: () -> Unit,
     recharger: () -> Unit,
 ) {
     val ressources = LocalResources.current
@@ -115,7 +116,11 @@ private fun ContenuAcces(
         }
         if (droits.locataire) AccesConfies(acces.recus)
         if (droits.bailleur && donnees.baux.isNotEmpty()) {
-            VueParLocataire(donnees.bauxActifs, acces.vigiks + acces.telecommandes, service, { texte, ton -> avis.dire(ressources.getString(texte), ton) }, recharger)
+            VueParLocataire(donnees.bauxActifs, acces.vigiks + acces.telecommandes, service, { texte, ton -> avis.dire(ressources.getString(texte), ton) }) {
+                recharger()
+                // Gestion locative montre les mêmes badges : elle ne dit pas chez le locataire ce qui vient de revenir (#681).
+                relireLaPage()
+            }
         }
     }
     aSignaler?.let { lu ->

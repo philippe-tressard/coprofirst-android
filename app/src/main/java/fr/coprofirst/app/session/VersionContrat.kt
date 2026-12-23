@@ -82,7 +82,8 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
         /**
          * Les badges du lot d'un bail, que le conseil remet ou reprend, et leur historique
          * (`/bailleur/arrivants/{id}/acces`, `…/remettre-acces`, `…/rendre-acces`, `…/acces/historique`, coprofirst#3934,
-         * #664) : v4.25.0, contrat 3.36.0, le premier publié qui les sert.
+         * #664) : v4.25.0, contrat 3.36.0, le premier publié qui les sert. Le bailleur aussi (#681) : ses routes sont plus
+         * anciennes, mais l'historique de ses badges (`/bailleur/baux/{id}/acces/historique`) est né là.
          */
         val BADGES_DU_BAIL = VersionContrat(3, 36, 0)
 

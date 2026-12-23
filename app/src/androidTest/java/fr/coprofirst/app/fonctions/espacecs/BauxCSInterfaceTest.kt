@@ -94,7 +94,7 @@ class BauxCSInterfaceTest {
         ecran.attendreTexte("Camille EXEMPLE")
         ecran.attendreTexte("Sans bailleur inscrit")
         // Une installation qui ne sert pas les badges d'un bail n'offre pas « Accès » (#664).
-        ecran.attendreDisparitionTag(ReperesEspaceCS.accesDuBail(6))
+        ecran.attendreDisparitionTag(ReperesMonLot.accesDuBail(6))
         ecran.toucherTag(ReperesEspaceCS.NOUVEL_ARRIVANT)
         ecran.attendreTag(ReperesEspaceCS.ARRIVANT_LOTS)
         // Sans lot ni nom, « Enregistrer » reste éteint.
@@ -166,16 +166,16 @@ class BauxCSInterfaceTest {
     @Test
     fun leConseilRemetLeBadgeRecommandeDuLot() {
         ouvrirAvecBadges()
-        ecran.toucherTag(ReperesEspaceCS.accesDuBail(6))
+        ecran.toucherTag(ReperesMonLot.accesDuBail(6))
         // Le recommandé est coché d'avance ; la télécommande du même numéro ne l'est pas ; le perdu ne se choisit pas.
-        ecran.attendreTag(ReperesEspaceCS.badgeDuBail("vigik.5"))
-        ecran.amenerTag(ReperesEspaceCS.badgeDuBail("vigik.5")).assertIsOn()
-        ecran.amenerTag(ReperesEspaceCS.badgeDuBail("telecommande.5")).assertIsOff()
-        ecran.amenerTag(ReperesEspaceCS.badgeDuBail("vigik.8")).assert(isToggleable().not())
-        ecran.toucherTag(ReperesEspaceCS.BAIL_HISTORIQUE)
+        ecran.attendreTag(ReperesMonLot.badgeDuBail("vigik.5"))
+        ecran.amenerTag(ReperesMonLot.badgeDuBail("vigik.5")).assertIsOn()
+        ecran.amenerTag(ReperesMonLot.badgeDuBail("telecommande.5")).assertIsOff()
+        ecran.amenerTag(ReperesMonLot.badgeDuBail("vigik.8")).assert(isToggleable().not())
+        ecran.toucherTag(ReperesMonLot.BAIL_HISTORIQUE)
         ecran.attendreTexte("remis au locataire par Dominique FICTIF")
         ecran.attendreTexte("rendu à la fin du bail")
-        ecran.toucherTag(ReperesEspaceCS.BAIL_TRANSFERER)
+        ecran.toucherTag(ReperesMonLot.BAIL_TRANSFERER)
         ecran.attendreTexte("Accès transférés au locataire")
         assertEquals(1, residence.recues.count { it.startsWith("POST /api/bailleur/arrivants/6/remettre-acces") })
     }
@@ -183,12 +183,12 @@ class BauxCSInterfaceTest {
     @Test
     fun toutRecupererSeConfirme() {
         ouvrirAvecBadges()
-        ecran.toucherTag(ReperesEspaceCS.accesDuBail(6))
-        ecran.attendreTag(ReperesEspaceCS.BAIL_TOUT_RECUPERER)
-        ecran.toucherTag(ReperesEspaceCS.BAIL_TOUT_RECUPERER)
-        ecran.attendreTag(ReperesEspaceCS.BAIL_TOUT_RECUPERER_CONFIRMER)
+        ecran.toucherTag(ReperesMonLot.accesDuBail(6))
+        ecran.attendreTag(ReperesMonLot.BAIL_TOUT_RECUPERER)
+        ecran.toucherTag(ReperesMonLot.BAIL_TOUT_RECUPERER)
+        ecran.attendreTag(ReperesMonLot.BAIL_TOUT_RECUPERER_CONFIRMER)
         assertTrue(residence.recues.none { it.startsWith("POST") })
-        ecran.toucherTag(ReperesEspaceCS.BAIL_TOUT_RECUPERER_CONFIRMER)
+        ecran.toucherTag(ReperesMonLot.BAIL_TOUT_RECUPERER_CONFIRMER)
         ecran.attendreTexte("Accès récupérés")
         assertEquals(1, residence.recues.count { it.startsWith("POST /api/bailleur/arrivants/6/rendre-acces") })
     }
@@ -197,13 +197,13 @@ class BauxCSInterfaceTest {
     @Test
     fun unBadgeReprisNeRepartPas() {
         ouvrirAvecBadges()
-        ecran.toucherTag(ReperesEspaceCS.accesDuBail(6))
-        ecran.attendreTag(ReperesEspaceCS.badgeDuBail("telecommande.5"))
-        ecran.toucherTag(ReperesEspaceCS.badgeDuBail("telecommande.5"))
-        ecran.toucherTag(ReperesEspaceCS.BAIL_RECUPERER)
+        ecran.toucherTag(ReperesMonLot.accesDuBail(6))
+        ecran.attendreTag(ReperesMonLot.badgeDuBail("telecommande.5"))
+        ecran.toucherTag(ReperesMonLot.badgeDuBail("telecommande.5"))
+        ecran.toucherTag(ReperesMonLot.BAIL_RECUPERER)
         ecran.attendreTexte("Accès récupérés")
-        ecran.attendreDisparitionTag(ReperesEspaceCS.badgeDuBail("telecommande.5"))
-        ecran.attendreDisparitionTag(ReperesEspaceCS.BAIL_TRANSFERER)
+        ecran.attendreDisparitionTag(ReperesMonLot.badgeDuBail("telecommande.5"))
+        ecran.attendreDisparitionTag(ReperesMonLot.BAIL_TRANSFERER)
         assertTrue(residence.recues.none { it.contains("remettre-acces") })
     }
 
@@ -211,10 +211,10 @@ class BauxCSInterfaceTest {
     @Test
     fun toutRecupererManqueQuandCeBailNeDetientRien() {
         ouvrirAvecBadges()
-        ecran.toucherTag(ReperesEspaceCS.accesDuBail(7))
-        ecran.attendreTag(ReperesEspaceCS.badgeDuBail("telecommande.5"))
-        ecran.attendreTag(ReperesEspaceCS.BAIL_TRANSFERER)
-        ecran.attendreDisparitionTag(ReperesEspaceCS.BAIL_TOUT_RECUPERER)
+        ecran.toucherTag(ReperesMonLot.accesDuBail(7))
+        ecran.attendreTag(ReperesMonLot.badgeDuBail("telecommande.5"))
+        ecran.attendreTag(ReperesMonLot.BAIL_TRANSFERER)
+        ecran.attendreDisparitionTag(ReperesMonLot.BAIL_TOUT_RECUPERER)
     }
 
     /** Le message de bienvenue : jamais au groupe d'office, et le bouton disparaît une fois publié (#670). */
@@ -229,7 +229,7 @@ class BauxCSInterfaceTest {
         ecran.amenerTag(ReperesEspaceCS.BIENVENUE_AU_GROUPE).assertIsOff()
         ecran.toucherTag(ReperesMonLot.ENREGISTRER)
         ecran.attendreTexte("Message de bienvenue publié")
-        ecran.attendreTag(ReperesEspaceCS.accesDuBail(6))
+        ecran.attendreTag(ReperesMonLot.accesDuBail(6))
         ecran.attendreDisparitionTag(ReperesEspaceCS.bienvenue(6))
         assertTrue(residence.recues.any { it.startsWith("POST /api/bailleur/arrivants/6/bienvenue") && it.contains("false") })
     }
@@ -248,9 +248,9 @@ class BauxCSInterfaceTest {
     @Test
     fun autoAffecteLesBadgesRecommandes() {
         ouvrirAvecBadges()
-        ecran.toucherTag(ReperesEspaceCS.accesAuto(6))
+        ecran.toucherTag(ReperesMonLot.accesAuto(6))
         ecran.attendreTexte("1 accès affecté automatiquement")
-        ecran.toucherTag(ReperesEspaceCS.accesAuto(6))
+        ecran.toucherTag(ReperesMonLot.accesAuto(6))
         ecran.attendreTexte("Aucun accès à affecter automatiquement")
         assertEquals(1, residence.recues.count { it.startsWith("POST /api/bailleur/arrivants/6/remettre-acces") })
     }
@@ -259,14 +259,14 @@ class BauxCSInterfaceTest {
     @Test
     fun unCoproprietaireInscritDecideSeul() {
         ouvrirAvecBadges()
-        ecran.attendreTag(ReperesEspaceCS.accesAuto(6))
-        ecran.attendreDisparitionTag(ReperesEspaceCS.accesAuto(9))
-        ecran.toucherTag(ReperesEspaceCS.accesDuBail(9))
+        ecran.attendreTag(ReperesMonLot.accesAuto(6))
+        ecran.attendreDisparitionTag(ReperesMonLot.accesAuto(9))
+        ecran.toucherTag(ReperesMonLot.accesDuBail(9))
         ecran.attendreTexte("Un copropriétaire est inscrit sur ce lot : il décide seul de ses badges.")
-        ecran.attendreTag(ReperesEspaceCS.badgeDuBail("vigik.5"))
-        ecran.amenerTag(ReperesEspaceCS.badgeDuBail("vigik.5")).assert(isToggleable().not())
-        ecran.attendreDisparitionTag(ReperesEspaceCS.BAIL_TRANSFERER)
-        ecran.attendreDisparitionTag(ReperesEspaceCS.BAIL_TOUT_RECUPERER)
+        ecran.attendreTag(ReperesMonLot.badgeDuBail("vigik.5"))
+        ecran.amenerTag(ReperesMonLot.badgeDuBail("vigik.5")).assert(isToggleable().not())
+        ecran.attendreDisparitionTag(ReperesMonLot.BAIL_TRANSFERER)
+        ecran.attendreDisparitionTag(ReperesMonLot.BAIL_TOUT_RECUPERER)
     }
 
     private fun ouvrirAvecBadgesSousBail(): Unit = ouvrir(VersionContrat.BADGES_SOUS_BAIL, ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX))

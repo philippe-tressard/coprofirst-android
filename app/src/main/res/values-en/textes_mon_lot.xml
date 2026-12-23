@@ -109,6 +109,8 @@ La traduction anglaise de values/textes_mon_lot.xml (#470) : mêmes noms, même 
     <string name="monlot_objet_quantite">Qty %1$s</string>
     <string name="monlot_objet_remis">Handed over on %1$s</string>
     <string name="monlot_objet_rendu">Returned on %1$s</string>
+    <string name="monlot_aucun_acces_remis">No access items handed over: the list has changed</string>
+    <string name="monlot_filtrer_lots_source">Filter source units:</string>
     <string name="monlot_gestes_location_sur_le_site">Creating or ending a lease, correcting a tenant, keeping the inventory: these actions are done on the residence website.</string>
 
     <!-- An access fob of the unit handed over to an outside person (coprofirst#3777) -->

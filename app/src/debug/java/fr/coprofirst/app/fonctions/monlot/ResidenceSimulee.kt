@@ -74,6 +74,7 @@ class ResidenceSimulee(
         if (supprimes.matches(route)) return lue(bauxSupprimes)
         bienvenue.matchEntire(route)?.let { m -> return accueillir(m.groupValues[1].toInt(), corps) }
         accesDuBail.matchEntire(route)?.let { m -> return badges(m.groupValues[1].toInt(), m.groupValues[2], corps) }
+        accesDuBailDuBailleur.matchEntire(route)?.let { m -> return badgesDuBailleur(m.groupValues[1].toInt(), m.groupValues[2], corps) }
         arrivant.matchEntire(route)?.let { m -> return corrigerOuTerminer(m.groupValues[1].toInt(), m.groupValues[2], corps) }
         personneExterieure.matchEntire(route)?.let { m -> return confier(methode, m.groupValues[1], m.groupValues[2].toInt(), corps) }
         return when ("$methode $route") {
@@ -92,7 +93,7 @@ class ResidenceSimulee(
             "POST /bailleur/arrivants" -> enregistrerArrivant(corps)
             "POST /acces/commandes" -> commander(corps)
             "POST /acces/declarer-badge" -> declarer(corps)
-            else -> recuperer.matchEntire(route)?.let { m -> recupererTout(m.groupValues[1].toInt()) } ?: 404 to """{"detail": "Not Found"}"""
+            else -> 404 to """{"detail": "Not Found"}"""
         }
     }
 
@@ -142,21 +143,44 @@ class ResidenceSimulee(
         if (suite == "acces") return 200 to JsonArray(badgesDuBail.filter { lot(it) == 15 || lot(it) == lot(servi) }).toString()
         if (suite == "acces/historique") return 200 to FixturesBauxCS.HISTORIQUE
         if (servi["acces_par_le_conseil"]?.jsonPrimitive?.content != "true") return 403 to """{"detail": "Accès interdit"}"""
+        return deplacer(badgesDuBail, servi, suite == "remettre-acces", corps)
+    }
+
+    /** Remettre au locataire de ce bail, ou rendre ce qu'il a en main : ceux que le corps nomme, ou TOUS quand il ne nomme rien. */
+    private fun deplacer(badges: MutableList<JsonElement>, servi: JsonObject, remis: Boolean, corps: String): Pair<Int, String> {
         val nommes = Json.parseToJsonElement(corps.ifBlank { "{}" }).jsonObject.let { choix ->
             listOf("vigik" to "vigik_ids", "telecommande" to "tc_ids").flatMap { (type, champ) ->
                 choix[champ]?.jsonArray.orEmpty().map { type to it.jsonPrimitive.int }
             }
         }
-        val remis = suite == "remettre-acces"
         val rendus = mutableListOf<JsonElement>()
-        badgesDuBail.forEachIndexed { i, badge ->
+        badges.forEachIndexed { i, badge ->
             val o = badge.jsonObject
             val vise = (o.getValue("type").jsonPrimitive.content to o.getValue("id").jsonPrimitive.int) in nommes || (!remis && nommes.isEmpty())
             if (!vise || (!remis && !revient(badge, servi))) return@forEachIndexed
-            badgesDuBail[i] = avec(badge, "chez_locataire" to JsonPrimitive(remis), "bail_id" to if (remis) JsonPrimitive(bail) else JsonNull, "recommande" to JsonPrimitive(!remis))
-            rendus += badgesDuBail[i]
+            badges[i] = avec(badge, "chez_locataire" to JsonPrimitive(remis), "bail_id" to if (remis) servi.getValue("id") else JsonNull, "recommande" to JsonPrimitive(!remis))
+            rendus += badges[i]
         }
         return 200 to JsonArray(rendus).toString()
+    }
+
+    /** Ce que le serveur refuse au bailleur (400, sa phrase) ; `null` : rien. */
+    var refusAuBailleur: String? = null
+
+    /** Les routes du bailleur (#681) : les badges de TOUS ses lots, et le geste s'écrit dans « Mes badges ». */
+    private fun badgesDuBailleur(bail: Int, suite: String, corps: String): Pair<Int, String> {
+        val servi = lire(FixturesMonLot.BAUX).firstOrNull { it.jsonObject["id"]?.jsonPrimitive?.int == bail }?.jsonObject
+            ?: return 404 to """{"detail": "Bail introuvable"}"""
+        val siens = accesDuBailleur(servi).toMutableList()
+        if (suite == "acces") return 200 to JsonArray(siens).toString()
+        if (suite == "acces/historique") return 200 to FixturesBauxCS.HISTORIQUE
+        refusAuBailleur?.let { return 400 to """{"detail": "$it"}""" }
+        val reponse = deplacer(siens, servi, suite == "transferer-acces", corps)
+        listOf(vigiks, telecommandes).flatMap { liste -> liste.indices.map { liste to it } }.zip(siens).forEach { (place, badge) ->
+            val (liste, i) = place
+            liste[i] = avec(liste[i], "chez_locataire" to badge.jsonObject.getValue("chez_locataire"), "bail_id" to badge.jsonObject.getValue("bail_id"))
+        }
+        return reponse
     }
 
     /** La lecture groupée échoue-t-elle ? « Impossible de lire » se dit alors sous chaque bail. */
@@ -173,18 +197,17 @@ class ResidenceSimulee(
         ).toString()
     }
 
-    /** Les badges du bailleur, tels que les routes d'un bail les servent (`AccesOut` : la famille en plus). */
-    private fun accesDuBailleur(): List<JsonElement> = listOf("vigik" to vigiks, "telecommande" to telecommandes).flatMap { (type, liste) ->
+    /** Les badges du bailleur, tels que les routes d'un bail les servent (`AccesOut`) ; recommandés : ceux du lot de `bail`, en main. */
+    private fun accesDuBailleur(bail: JsonElement? = null): List<JsonElement> = listOf("vigik" to vigiks, "telecommande" to telecommandes).flatMap { (type, liste) ->
         liste.map { badge ->
             val o = badge.jsonObject
-            avec(badge, "type" to JsonPrimitive(type), "bail_id" to (o["bail_id"] ?: JsonNull), "eligible_transfert" to JsonPrimitive(o["statut"]?.jsonPrimitive?.content == "actif"))
+            val actif = o["statut"]?.jsonPrimitive?.content == "actif"
+            avec(
+                badge, "type" to JsonPrimitive(type), "bail_id" to (o["bail_id"] ?: JsonNull), "lot_label" to (o["lot_libelle"] ?: JsonNull),
+                "eligible_transfert" to JsonPrimitive(actif), "motif_non_eligible" to if (actif) JsonNull else JsonPrimitive("Accès inactif"),
+                "recommande" to JsonPrimitive(actif && bail != null && lot(badge) == lot(bail) && o["chez_locataire"]?.jsonPrimitive?.content != "true"),
+            )
         }
-    }
-
-    /** « Tout récupérer » du bailleur : les badges de ce bail, en réponse ; aucun, une liste vide. */
-    private fun recupererTout(bail: Int): Pair<Int, String> {
-        val servi = lire(FixturesMonLot.BAUX).single { it.jsonObject["id"]?.jsonPrimitive?.int == bail }
-        return 200 to JsonArray(accesDuBailleur().filter { revient(it, servi) }).toString()
     }
 
     /** `se_rend` du serveur : remis par ce bail, ou chez le locataire de son lot sans qu'un bail l'ait remis. */
@@ -277,7 +300,7 @@ class ResidenceSimulee(
         val supprimes = Regex("""/bailleur/(baux-supprimes|baux-supprimes-du-conseil|mes-locations-supprimees)""")
         val bienvenue = Regex("""/bailleur/arrivants/(\d+)/bienvenue""")
         val accesDuBail = Regex("""/bailleur/arrivants/(\d+)/(acces|acces/historique|remettre-acces|rendre-acces)""")
-        val recuperer = Regex("""/bailleur/baux/(\d+)/recuperer-acces""")
+        val accesDuBailDuBailleur = Regex("""/bailleur/baux/(\d+)/(acces|acces/historique|transferer-acces|recuperer-acces)""")
 
         fun lire(json: String) = Json.parseToJsonElement(json).jsonArray.toMutableList()
     }

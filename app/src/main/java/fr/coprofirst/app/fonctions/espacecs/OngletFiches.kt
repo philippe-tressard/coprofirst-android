@@ -4,12 +4,9 @@
 package fr.coprofirst.app.fonctions.espacecs
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.HourglassEmpty
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,17 +15,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.R
-import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.EtatVide
-import fr.coprofirst.app.commun.LigneFiche
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
 import fr.coprofirst.app.commun.onglets.ListeDOnglet
 import fr.coprofirst.app.commun.onglets.RenvoiAuSite
 import fr.coprofirst.app.commun.onglets.blocDOnglet
 import fr.coprofirst.app.commun.onglets.chargementDOnglet
 import fr.coprofirst.app.commun.rememberChargement
+import fr.coprofirst.app.fonctions.monlot.SqueletteFiche
 
 /**
  * Espace CS › Fiches (onglet `fiches`, `OngletFiches.svelte`, coprofirst#3780, #661), en LECTURE : la recherche à
@@ -113,17 +108,6 @@ private fun FichesPasEncoreServies(contexte: ContexteOnglet) = ListeDOnglet(cont
                 FicheVisee.ongletAuSite(contexte.session.installation.url),
                 ReperesFiches.SITE,
             )
-        }
-    }
-}
-
-/** Le squelette d'une fiche ou d'une ligne de la recherche : une carte grisée. */
-@Composable
-internal fun SqueletteFiche() {
-    Carte {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.squelette_prenom_nom), style = MaterialTheme.typography.titleMedium)
-            repeat(3) { LigneFiche(stringResource(R.string.squelette_libelle), stringResource(R.string.squelette_valeur)) }
         }
     }
 }
