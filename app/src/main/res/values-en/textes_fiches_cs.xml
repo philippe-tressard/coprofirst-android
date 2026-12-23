@@ -15,10 +15,6 @@ La traduction anglaise de values/textes_fiches_cs.xml : mêmes noms, même ordre
     <string name="fiches_toutes_natures">All kinds of unit</string>
     <string name="fiches_situation">Location</string>
     <string name="fiches_tous_liens">All links</string>
-    <string name="fiches_lien_proprietaire">Resident co-owner</string>
-    <string name="fiches_lien_bailleur">Landlord co-owner</string>
-    <string name="fiches_lien_locataire">Tenant</string>
-    <string name="fiches_lien_mandataire">Letting agent (management)</string>
     <string name="fiches_avec_ou_sans_bail">With or without a lease</string>
     <string name="fiches_bail_en_cours">Current lease</string>
     <string name="fiches_sans_bail">No current lease</string>

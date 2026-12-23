@@ -47,6 +47,13 @@ class ServiceFichesTest {
         }
     }
 
+    /** Chaque lien que le site publie se demande au serveur : aucun ne se perd faute d'être connu du client (#677). */
+    @Test
+    fun leFiltreOffreChaqueLienPublie() {
+        assertEquals(TablesEspaceCS.typesLien.map { it.second }, liens().map { it.second })
+        assertEquals(listOf(TypeLien.PROPRIÉTAIRE, TypeLien.BAILLEUR, TypeLien.LOCATAIRE, TypeLien.MANDATAIRE), liens().map { it.first })
+    }
+
     @Test
     fun toutEffacerGardeCeQuOnCherche() {
         val filtres = CriteresFiches(lots = true, batiment = "1", aVerifier = true)

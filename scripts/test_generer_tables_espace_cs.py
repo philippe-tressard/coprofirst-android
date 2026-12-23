@@ -27,6 +27,7 @@ def tables(**remplace):
         "teinteDuTon": t({"succes": "badge-green"}),
         "formatsAffiche": t([{"val": "a4", "label": "A4"}]),
         "civilites": t(["Mme", "Mr"]),
+        "typesLien": t([{"value": "bailleur", "libelle": "Copropriétaire bailleur", "abrege": "Bailleur"}]),
         "teinteAge": t({"ancienne": "badge-red"}),
         "modesSuivi": t([{"valeur": "suivi", "libelle": "Suivi affaires"}]),
         "etatsVisite": t({"realisee": {"libelle": "✅ Réalisée", "teinte": "badge-green"}}),
@@ -48,6 +49,7 @@ class TablesEspaceCS(unittest.TestCase):
         self.assertIn('"accepte" to LibelleTeinte("Ajouté au fil", "badge-green"),', texte)
         self.assertIn('"a4" to "A4",', texte)
         self.assertIn('listOf("Mme", "Mr")', texte)
+        self.assertIn('"bailleur" to "Copropriétaire bailleur",', texte)
         self.assertIn('"ancienne" to "badge-red",', texte)
         self.assertIn('"suivi" to "Suivi affaires",', texte)
         self.assertIn('"realisee" to LibelleTeinte("Réalisée", "badge-green"),', texte)  # sans l'émoji
@@ -61,6 +63,7 @@ class TablesEspaceCS(unittest.TestCase):
             {"verdictsReleve": t({"accepte": {"libelle": "x", "ton": "inconnu"}})},
             {"formatsAffiche": t([])},
             {"civilites": t(None)},
+            {"typesLien": t([{"value": "bailleur"}])},
             {"etatsVisite": t({"realisee": {"libelle": "x"}})},
             {"tranchesRepartition": t({"s9": {"background": "var(--serie-9)"}})},  # jeton absent de la charte
             {"tranchesRepartition": t({"s1": {"background": "#fff"}})},
@@ -71,7 +74,8 @@ class TablesEspaceCS(unittest.TestCase):
     def test_le_plancher_se_genere(self):
         publiees = json.loads((RACINE / "contrat" / "tables-clients.json").read_text(encoding="utf-8"))["tables"]
         texte = g.kotlin(publiees, "tables-clients.json")
-        for attendu in ('"a_classer" to ', '"a7" to ', '"Mlle"', '"relance" to selon("Relancer le syndic", "Remind the managing agent")',
+        for attendu in ('"a_classer" to ', '"a7" to ', '"Mlle"', '"locataire" to selon("Locataire", "Tenant")',
+                        '"relance" to selon("Relancer le syndic", "Remind the managing agent")',
                         '"annulee" to LibelleTeinte(', '"autre" to listOf({ it.textMuted })'):
             self.assertIn(attendu, texte)
 
