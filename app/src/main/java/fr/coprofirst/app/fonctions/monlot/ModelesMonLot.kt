@@ -124,6 +124,10 @@ data class Bail(
     val locataireNomServi: String? = null,
     /** Le bail d'un arrivant que le conseil a saisi (`bailleur_id` absent, #636) : personne n'a de badge à lui confier. */
     val sansBailleur: Boolean = false,
+    /** La personne du locataire (`locataire_cle`, contrat 3.33.0, coprofirst#3936) ; `null` : une installation plus ancienne. */
+    val personne: String? = null,
+    /** Le conseil décide des badges de ce bail (`acces_par_le_conseil`) : aucun copropriétaire n'est inscrit sur le lot. */
+    val accesParLeConseil: Boolean = false,
 ) {
     /**
      * `bailEnCours`, `front/src/lib/bail.ts`. Un statut que l'app ne connaît pas (#424) reste avec
@@ -135,8 +139,11 @@ data class Bail(
     val termine: Boolean get() = statut == "termine"
     val nomLocataire: String get() = FormatsDuSite.nomServi(locataireNomServi)
 
-    /** Le regroupement du site : un même locataire, ou ce bail seul (`ext_<id>`). */
-    val cleLocataire: String get() = locataireId?.toString() ?: "ext_$id"
+    /**
+     * Le regroupement du site (`parPersonne`) : la clé SERVIE, qui réunit les baux d'un même compte ou d'un même nom —
+     * jamais recalculée ici. Sans elle, un même compte, ou ce bail seul (`ext_<id>`).
+     */
+    val cleLocataire: String get() = personne ?: locataireId?.toString() ?: "ext_$id"
 }
 
 /** Un objet remis au locataire (`ObjetOut`). */
@@ -200,12 +207,14 @@ fun AccesOut.lu() = AccesDetenu(id, code, statut.value, type, chezLocataire, bai
 fun BailOut.lu() = BailServi(
     id, lotId, statut.value, locataireId, locatairePrenom, locataireNom, locataireEmail, locataireTelephone,
     dateEntree, dateSortiePrevue, dateSortieReelle, notes, objets.orEmpty(), locataireNomAffiche, sansBailleur = false,
+    personne = locataireCle, accesParLeConseil = false,
 ).lu()
 
 /** Un bail de la liste du conseil (`BailArrivantOut`, #636) : le même, dont le bailleur peut manquer. */
 fun BailArrivantOut.lu() = BailServi(
     id, lotId, statut.value, locataireId, locatairePrenom, locataireNom, locataireEmail, locataireTelephone,
     dateEntree, dateSortiePrevue, dateSortieReelle, notes, objets.orEmpty(), locataireNomAffiche, sansBailleur = bailleurId == null,
+    personne = locataireCle, accesParLeConseil = accesParLeConseil == true,
 ).lu()
 
 /** Ce que `BailOut` et `BailArrivantOut` disent pareil : un seul branchement vers `Bail`. */
@@ -225,6 +234,8 @@ private class BailServi(
     val objets: List<ObjetOut>,
     val locataireNomAffiche: String,
     val sansBailleur: Boolean,
+    val personne: String?,
+    val accesParLeConseil: Boolean,
 ) {
     fun lu() = Bail(
         id = id, lotId = lotId, statut = statut, locataireId = locataireId, locatairePrenom = locatairePrenom,
@@ -232,6 +243,7 @@ private class BailServi(
         dateEntree = dateEntree.toString(), dateSortiePrevue = dateSortiePrevue?.toString(),
         dateSortieReelle = dateSortieReelle?.toString(), notes = notes, objets = objets.map { it.lu() },
         locataireNomServi = locataireNomAffiche, sansBailleur = sansBailleur,
+        personne = personne, accesParLeConseil = accesParLeConseil,
     )
 }
 

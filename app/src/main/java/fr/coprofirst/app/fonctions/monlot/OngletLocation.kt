@@ -52,7 +52,7 @@ fun OngletLocation(donnees: DonneesMonLot) {
 }
 
 /**
- * Les baux, actifs ou archives (les deux sous-onglets du site, `bauxParEtat`), une carte par locataire et
+ * Les baux, actifs ou archives (les deux sous-onglets du site, `bauxParEtat`), une carte par personne et
  * l'inventaire de chaque bail : la liste commune à « Gestion locative » et à Espace CS › Baux (#656), comme
  * `OngletGestionLocative` du site, que ses deux écrans emploient. `gestes` pose sous un bail ceux de l'écran
  * qui en a ; `lots` nomme le lot d'un bail (ceux du compte, ou ceux de la résidence pour le conseil).

@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
+import fr.coprofirst.api.NulsExplicites
 import fr.coprofirst.api.modeles.ArrivantCreate
 import fr.coprofirst.api.modeles.BailTerminer
 import fr.coprofirst.api.modeles.BailUpdate
@@ -22,7 +23,7 @@ import java.time.LocalDate
  * ses propres lots ; Mes lots n'y lit plus que les baux du bailleur. Aucune route écrite ici : chacune est une
  * opération du client GÉNÉRÉ, et le serveur reste le seul juge.
  */
-interface ServiceBauxCS {
+interface ServiceBauxCS : ServiceAccesBail {
     /** Cette installation sert-elle les arrivants du conseil (contrat 3.19.0, #636) ? Sinon, la liste est en lecture. */
     val arrivantsServis: Boolean
 
@@ -41,12 +42,15 @@ interface ServiceBauxCS {
     /** PATCH /bailleur/arrivants/{id} : corriger un bail, qu'il ait un bailleur ou non. */
     suspend fun corrigerBail(bail: Int, correction: CorrectionBail)
 
+    /** La même route, pour un autre bail de la personne corrigée : son identité seule, ni sa sortie prévue ni ses notes. */
+    suspend fun corrigerPersonne(bail: Int, locataire: IdentiteLocataire)
+
     /** POST /bailleur/arrivants/{id}/terminer : terminer un bail (sortie réelle : aujourd'hui côté serveur si absente). */
     suspend fun terminerBail(bail: Int, sortie: LocalDate?)
 }
 
 /** L'onglet « Baux » par le client généré, à travers LA porte de la résidence. */
-class ServiceBauxCSApi(private val session: SessionOuverte) : ServiceBauxCS {
+class ServiceBauxCSApi(private val session: SessionOuverte) : ServiceBauxCS, ServiceAccesBail by ServiceAccesBailApi(session) {
     override val arrivantsServis: Boolean get() = session.installation.sert(VersionContrat.ARRIVANTS)
 
     override suspend fun baux(): List<Bail> = session.appeler { b, c ->
@@ -68,18 +72,26 @@ class ServiceBauxCSApi(private val session: SessionOuverte) : ServiceBauxCS {
         }
     }
 
-    override suspend fun corrigerBail(bail: Int, correction: CorrectionBail) {
-        session.appeler { b, c ->
-            BailleurApi(b, c).patchBailleurArrivantsBailId(
-                bail,
-                correction.locataire.pour { nom, prenom, courriel, telephone ->
-                    BailUpdate(locataireNom = nom, locatairePrenom = prenom, locataireEmail = courriel, locataireTelephone = telephone, dateSortiePrevue = correction.dateSortiePrevue, notes = correction.notes.nulSiVide())
-                },
-            )
+    override suspend fun corrigerBail(bail: Int, correction: CorrectionBail) = corriger(bail, correction.locataire, IDENTITE + PROPRE_AU_BAIL) {
+        copy(dateSortiePrevue = correction.dateSortiePrevue, notes = correction.notes.nulSiVide())
+    }
+
+    override suspend fun corrigerPersonne(bail: Int, locataire: IdentiteLocataire) = corriger(bail, locataire, IDENTITE) { this }
+
+    /** `champs` : ceux que cette correction écrit — vidés, ils partent à `null`, sinon le serveur garderait l'ancien. */
+    private suspend fun corriger(bail: Int, locataire: IdentiteLocataire, champs: Set<String>, propre: BailUpdate.() -> BailUpdate) {
+        val identite = locataire.pour { nom, prenom, courriel, telephone ->
+            BailUpdate(locataireNom = nom, locatairePrenom = prenom, locataireEmail = courriel, locataireTelephone = telephone)
         }
+        session.appeler { b, c -> BailleurApi(b, NulsExplicites(c, champs)).patchBailleurArrivantsBailId(bail, identite.propre()) }
     }
 
     override suspend fun terminerBail(bail: Int, sortie: LocalDate?) {
         session.appeler { b, c -> BailleurApi(b, c).postBailleurArrivantsBailIdTerminer(bail, BailTerminer(sortie)) }
+    }
+
+    private companion object {
+        val IDENTITE = setOf("locataire_prenom", "locataire_email", "locataire_telephone")
+        val PROPRE_AU_BAIL = setOf("date_sortie_prevue", "notes")
     }
 }

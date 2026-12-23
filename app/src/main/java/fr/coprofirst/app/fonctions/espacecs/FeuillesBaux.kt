@@ -45,7 +45,7 @@ private fun aujourdhui(): LocalDate = LocalDate.now(FormatsDuSite.PARIS)
 private const val LOTS_MONTRES = 40
 
 /**
- * « Nouvel arrivant » (#636) : le conseil enregistre le locataire qui emménage sur un ou plusieurs lots
+ * « Nouveau locataire » (#636) : le conseil enregistre le locataire qui emménage sur un ou plusieurs lots
  * (l'appartement, sa cave, son parking — un bail par lot) ; le serveur termine le bail en cours de chaque lot.
  */
 @Composable
@@ -97,14 +97,23 @@ fun FeuilleArrivant(service: ServiceBauxCS, fermer: () -> Unit, fait: () -> Unit
     }
 }
 
-/** « Corriger » le locataire d'un bail (`PATCH /bailleur/arrivants/{id}`) : son identité, sa sortie prévue, ses notes. */
+/**
+ * « Corriger » le locataire d'un bail (`PATCH /bailleur/arrivants/{id}`) : son identité, sa sortie prévue, ses notes.
+ * L'identité est celle de la PERSONNE : ses `autres` baux la reçoivent aussi (#664), et la feuille le dit. `ecrit` se dit
+ * dès le premier bail corrigé : si un autre échoue, la liste se relit quand même.
+ */
 @Composable
-fun FeuilleCorrigerBail(bail: Bail, service: ServiceBauxCS, fermer: () -> Unit, fait: () -> Unit) {
+fun FeuilleCorrigerBail(bail: Bail, autres: List<Bail>, service: ServiceBauxCS, fermer: () -> Unit, ecrit: () -> Unit, fait: () -> Unit) {
     var correction by remember { mutableStateOf(CorrectionBail.de(bail)) }
     Feuille(R.string.monlot_corriger_bail, fermer, actif = correction.locataire.nom.isNotBlank(), envoyer = {
         service.corrigerBail(bail.id, correction)
+        ecrit()
+        autres.forEach { service.corrigerPersonne(it.id, correction.locataire) }
         fait()
     }) {
+        if (autres.isNotEmpty()) {
+            Text(stringResource(R.string.bauxcs_corriger_autres), style = MaterialTheme.typography.bodySmall, color = LocalCouleurs.current.textMuted)
+        }
         ChampsLocataire(correction.locataire) { correction = correction.copy(locataire = it) }
         ChampDate(
             stringResource(R.string.monlot_sortie_prevue), correction.dateSortiePrevue, ReperesEspaceCS.ARRIVANT_SORTIE,

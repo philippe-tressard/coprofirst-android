@@ -9,16 +9,25 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.AvisEphemere
 import fr.coprofirst.app.commun.amenerTag
+import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.repartiteur
@@ -26,11 +35,13 @@ import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.entree.ServeurDeTest
+import fr.coprofirst.app.fonctions.monlot.FixturesBauxCS
 import fr.coprofirst.app.fonctions.monlot.ReperesMonLot
 import fr.coprofirst.app.fonctions.monlot.ResidenceSimulee
 import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
-import org.junit.Before
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,14 +56,14 @@ import org.junit.runner.RunWith
 class BauxCSInterfaceTest {
     @get:Rule
     val ecran = createComposeRule()
-    private val residence = ResidenceSimulee()
-    private val serveur = ServeurDeTest().apply {
-        serveur.dispatcher = repartiteur(repondre = residence::repondre)
-    }
+    private var residence = ResidenceSimulee()
+    private val serveur = ServeurDeTest()
 
-    @Before
-    fun ouvrir() {
-        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = VersionContrat.ARRIVANTS.toString()))
+    /** L'onglet, sur une installation à ce contrat ; `servie` tient ses réponses. */
+    private fun ouvrir(contrat: VersionContrat = VersionContrat.ARRIVANTS, servie: ResidenceSimulee = ResidenceSimulee()) {
+        residence = servie
+        serveur.serveur.dispatcher = repartiteur(repondre = servie::repondre)
+        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat.toString()))
         ecran.setContent {
             ThemeCoproFirst {
                 // Le cadre de l'Espace CS, réduit à ce que l'onglet emploie : l'avis et le défilement.
@@ -66,14 +77,19 @@ class BauxCSInterfaceTest {
         }
     }
 
+    private fun ouvrirAvecBadges(): Unit = ouvrir(VersionContrat.BADGES_DU_BAIL, ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX))
+
     @After
     fun fermer() = serveur.close()
 
     @Test
     fun leConseilEnregistreUnArrivantSurDeuxLots() {
+        ouvrir()
         // La liste du conseil montre tous les baux, dont le bail sans bailleur, et dit qu'il n'a pas de bailleur inscrit.
         ecran.attendreTexte("Camille EXEMPLE")
         ecran.attendreTexte("Sans bailleur inscrit")
+        // Une installation qui ne sert pas les badges d'un bail n'offre pas « Accès » (#664).
+        ecran.attendreDisparitionTag(ReperesEspaceCS.accesDuBail(6))
         ecran.toucherTag(ReperesEspaceCS.NOUVEL_ARRIVANT)
         ecran.attendreTag(ReperesEspaceCS.ARRIVANT_LOTS)
         // Sans lot ni nom, « Enregistrer » reste éteint.
@@ -84,7 +100,7 @@ class BauxCSInterfaceTest {
         ecran.toucherTag(ReperesEspaceCS.ARRIVANT_NOM)
         ecran.onNodeWithTag(ReperesEspaceCS.ARRIVANT_NOM).performTextInput("Essai")
         ecran.toucherTag(ReperesMonLot.ENREGISTRER)
-        ecran.attendreTexte("Arrivant enregistré")
+        ecran.attendreTexte("Locataire enregistré")
         // La liste est relue : le locataire arrive sur ses deux lots, et le bail du lot 15 qu'il remplace est terminé.
         ecran.attendreTexte("Essai")
         ecran.waitUntil(DELAI_MS) {
@@ -94,6 +110,7 @@ class BauxCSInterfaceTest {
 
     @Test
     fun leConseilCorrigePuisTermineUnBailSansBailleur() {
+        ouvrir()
         ecran.attendreTexte("Camille EXEMPLE")
         ecran.toucherTag(ReperesEspaceCS.corriger(6))
         ecran.attendreTexte("Corriger le bail")
@@ -106,6 +123,91 @@ class BauxCSInterfaceTest {
         ecran.toucherTag(ReperesMonLot.ENREGISTRER)
         ecran.attendreTexte("Bail terminé")
         ecran.waitUntil(DELAI_MS) { ecran.onAllNodes(hasTestTag(ReperesEspaceCS.terminer(6))).fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test
+    fun unePersonneSurDeuxLotsSeCorrigeEnUneFois() {
+        ouvrirAvecBadges()
+        // Une seule carte pour ses baux : son nom ne paraît qu'une fois.
+        ecran.attendreTag(ReperesEspaceCS.corriger(7))
+        assertEquals(1, ecran.onAllNodes(hasText("Camille EXEMPLE")).fetchSemanticsNodes().size)
+        ecran.toucherTag(ReperesEspaceCS.corriger(6))
+        ecran.attendreTexte("Son nom et ses coordonnées seront corrigés aussi sur ses autres baux en cours.")
+        ecran.toucherTag(ReperesEspaceCS.ARRIVANT_NOM)
+        ecran.onNodeWithTag(ReperesEspaceCS.ARRIVANT_NOM).performTextInput("Bis")
+        ecran.toucherTag(ReperesMonLot.ENREGISTRER)
+        ecran.attendreTexte("Bail corrigé")
+        val corriges = residence.recues.filter { it.startsWith("PATCH") }.map { it.substringAfter("arrivants/").substringBefore(' ') }
+        assertEquals("l'homonyme (8) ne suit pas", listOf("6", "7"), corriges)
+    }
+
+    /** Le premier bail est corrigé, le second refusé : le refus se dit, et la liste relue montre ce qui a changé. */
+    @Test
+    fun uneCorrectionArreteeEnRouteRelitLaListe() {
+        ouvrirAvecBadges()
+        residence.correctionEnEchec = 7
+        ecran.toucherTag(ReperesEspaceCS.corriger(6))
+        ecran.toucherTag(ReperesMonLot.ENREGISTRER)
+        ecran.attendreTexte("Bail en cours de modification")
+        val lectures = residence.recues.count { it.startsWith("GET /api/bailleur/baux-du-conseil") }
+        // La feuille se ferme par son action d'accessibilité : elle a sa propre fenêtre, que le retour de l'activité n'atteint pas.
+        ecran.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss), useUnmergedTree = true).performSemanticsAction(SemanticsActions.Dismiss)
+        ecran.waitUntil(DELAI_MS) { residence.recues.count { it.startsWith("GET /api/bailleur/baux-du-conseil") } > lectures }
+    }
+
+    @Test
+    fun leConseilRemetLeBadgeRecommandeDuLot() {
+        ouvrirAvecBadges()
+        ecran.toucherTag(ReperesEspaceCS.accesDuBail(6))
+        // Le recommandé est coché d'avance ; la télécommande du même numéro ne l'est pas ; le perdu ne se choisit pas.
+        ecran.attendreTag(ReperesEspaceCS.badgeDuBail("vigik.5"))
+        ecran.amenerTag(ReperesEspaceCS.badgeDuBail("vigik.5")).assertIsOn()
+        ecran.amenerTag(ReperesEspaceCS.badgeDuBail("telecommande.5")).assertIsOff()
+        ecran.amenerTag(ReperesEspaceCS.badgeDuBail("vigik.8")).assert(isToggleable().not())
+        ecran.toucherTag(ReperesEspaceCS.BAIL_HISTORIQUE)
+        ecran.attendreTexte("remis au locataire par Dominique FICTIF")
+        ecran.attendreTexte("rendu à la fin du bail")
+        ecran.toucherTag(ReperesEspaceCS.BAIL_TRANSFERER)
+        ecran.attendreTexte("Accès transférés au locataire")
+        assertEquals(1, residence.recues.count { it.startsWith("POST /api/bailleur/arrivants/6/remettre-acces") })
+    }
+
+    @Test
+    fun toutRecupererSeConfirme() {
+        ouvrirAvecBadges()
+        ecran.toucherTag(ReperesEspaceCS.accesDuBail(6))
+        ecran.attendreTag(ReperesEspaceCS.BAIL_TOUT_RECUPERER)
+        ecran.toucherTag(ReperesEspaceCS.BAIL_TOUT_RECUPERER)
+        ecran.attendreTag(ReperesEspaceCS.BAIL_TOUT_RECUPERER_CONFIRMER)
+        assertTrue(residence.recues.none { it.startsWith("POST") })
+        ecran.toucherTag(ReperesEspaceCS.BAIL_TOUT_RECUPERER_CONFIRMER)
+        ecran.attendreTexte("Accès récupérés")
+        assertEquals(1, residence.recues.count { it.startsWith("POST /api/bailleur/arrivants/6/rendre-acces") })
+    }
+
+    /** « Auto » remet les recommandés d'un geste, et le dit ; une seconde fois, il n'y a plus rien à remettre. */
+    @Test
+    fun autoAffecteLesBadgesRecommandes() {
+        ouvrirAvecBadges()
+        ecran.toucherTag(ReperesEspaceCS.accesAuto(6))
+        ecran.attendreTexte("1 accès affecté automatiquement")
+        ecran.toucherTag(ReperesEspaceCS.accesAuto(6))
+        ecran.attendreTexte("Aucun accès à affecter automatiquement")
+        assertEquals(1, residence.recues.count { it.startsWith("POST /api/bailleur/arrivants/6/remettre-acces") })
+    }
+
+    /** Un copropriétaire est inscrit : le conseil lit les badges de son lot, sans case, ni bouton, ni « Auto ». */
+    @Test
+    fun unCoproprietaireInscritDecideSeul() {
+        ouvrirAvecBadges()
+        ecran.attendreTag(ReperesEspaceCS.accesAuto(6))
+        ecran.attendreDisparitionTag(ReperesEspaceCS.accesAuto(9))
+        ecran.toucherTag(ReperesEspaceCS.accesDuBail(9))
+        ecran.attendreTexte("Un copropriétaire est inscrit sur ce lot : il décide seul de ses badges.")
+        ecran.attendreTag(ReperesEspaceCS.badgeDuBail("vigik.5"))
+        ecran.amenerTag(ReperesEspaceCS.badgeDuBail("vigik.5")).assert(isToggleable().not())
+        ecran.attendreDisparitionTag(ReperesEspaceCS.BAIL_TRANSFERER)
+        ecran.attendreDisparitionTag(ReperesEspaceCS.BAIL_TOUT_RECUPERER)
     }
 
     private companion object {

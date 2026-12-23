@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+-->
+<!-- Espace CS › Baux : les badges du lot d'un bail (#664) -->
+<resources>
+    <string name="bauxcs_acces">🔑 Accès</string>
+    <string name="bauxcs_auto">🪄 Auto</string>
+    <string name="bauxcs_auto_aucun">Aucun accès à affecter automatiquement</string>
+    <string name="bauxcs_acces_de">Accès —\u00A0%1$s</string>
+    <string name="bauxcs_coproprietaire_decide">Un copropriétaire est inscrit sur ce lot : il décide seul de ses badges.</string>
+    <string name="bauxcs_bail_parking">Ce bail concerne un parking. TC uniquement : les Vigik ne sont pas autorisés.</string>
+    <string name="bauxcs_bail_cave">Ce bail concerne une cave. TC uniquement : les Vigik ne sont pas autorisés.</string>
+    <string name="bauxcs_aucun_badge">Aucun Vigik ni télécommande rattaché à ce lot.</string>
+    <string name="bauxcs_selection">Sélection intelligente : utilisez un préréglage puis ajustez manuellement. Les règles de cohérence sont appliquées automatiquement (ex. pas de Vigik pour un bail parking seul).</string>
+    <string name="bauxcs_preselection">Présélection recommandée</string>
+    <string name="bauxcs_effacer">Effacer</string>
+    <string name="bauxcs_chez_locataire">Chez locataire</string>
+    <string name="bauxcs_chez_bailleur">Chez bailleur</string>
+    <string name="bauxcs_recommande">Recommandé</string>
+    <string name="bauxcs_transferer">Transférer (%1$d)</string>
+    <string name="bauxcs_recuperer">↩ Récupérer (%1$d)</string>
+    <string name="bauxcs_acces_transferes">Accès transférés au locataire</string>
+    <string name="bauxcs_tout_recuperer_question">Récupérer tous les accès confiés au locataire pour ce bail ?</string>
+    <string name="bauxcs_historique">📁 Historique des badges</string>
+    <string name="bauxcs_historique_vide">Aucun badge remis ni repris pour ce bail.</string>
+    <string name="bauxcs_remis_par">remis au locataire par %1$s</string>
+    <string name="bauxcs_repris_par">repris par %1$s</string>
+    <string name="bauxcs_rendu_fin_de_bail">rendu à la fin du bail</string>
+    <string name="bauxcs_corriger_autres">Son nom et ses coordonnées seront corrigés aussi sur ses autres baux en cours.</string>
+    <plurals name="bauxcs_auto_affectes">
+        <item quantity="one">%1$d accès affecté automatiquement</item>
+        <item quantity="many">%1$d accès affectés automatiquement</item>
+        <item quantity="other">%1$d accès affectés automatiquement</item>
+    </plurals>
+</resources>

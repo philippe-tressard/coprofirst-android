@@ -147,6 +147,14 @@ class ReglesMonLotTest {
         assertEquals(listOf(3, 2), GroupesDeBaux.parLocataire(baux)[0].baux.map { it.id })
     }
 
+    /** #664 : la clé servie fait la personne — sans compte, le même nom sur trois lots est UNE carte. */
+    @Test
+    fun laPersonneServieReunitSesBaux() {
+        val cle = "nom:camille exemple"
+        val baux = listOf(bail(3, null).copy(personne = cle), bail(4, 81).copy(personne = "compte:81"), bail(5, null).copy(personne = cle))
+        assertEquals(listOf(cle to listOf(3, 5), "compte:81" to listOf(4)), GroupesDeBaux.parLocataire(baux).map { g -> g.cle to g.baux.map { it.id } })
+    }
+
     @Test
     fun laVueParLocataireRattacheLesObjetsConfies() {
         val b = bail(3, locataire = 81, email = " Locataire@Exemple.test ")

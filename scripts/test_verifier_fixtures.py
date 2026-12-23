@@ -141,6 +141,19 @@ class JugeDesFixtures(unittest.TestCase):
         self.assertEqual(v.verifier(fichier("→ `Bail`", '{"id": 1}'), facultatif), [])
         self.assertTrue(v.verifier(fichier("→ `Bail`", '{"cle": "x"}'), facultatif), "les autres champs requis le restent")
 
+    def test_un_champ_requis_d_en_haut_greffe_au_plancher_reste_facultatif(self):
+        """#664 : `BailOut.locataire_cle`, requis au-dessus, greffé par `CHAMPS` : la fixture d'une plus ancienne passe."""
+        nom = next(iter(SCHEMAS))
+        haut = json.loads(json.dumps(SCHEMAS))
+        haut[nom].setdefault("properties", {})["cle"] = {"type": "string"}
+        haut[nom]["required"] = [*haut[nom].get("required", []), "cle"]
+        with tempfile.TemporaryDirectory() as d:
+            chemin = pathlib.Path(d, "openapi.json")
+            chemin.write_text(json.dumps({"paths": {}, "components": {"schemas": haut}}), encoding="utf-8")
+            greffes = v.greffer(SCHEMAS, {"CHAMPS": f"{nom}.cle", "FACULTATIFS": f"{nom}.cle"}, chemin)
+        self.assertIn("cle", greffes[nom]["properties"])
+        self.assertNotIn("cle", greffes[nom].get("required", []))
+
     def test_le_depot_est_conforme(self):
         self.assertEqual(v.main(["x"]), 0)
 

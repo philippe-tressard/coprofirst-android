@@ -119,7 +119,7 @@ La traduction anglaise de values/textes_mon_lot.xml (#470) : mêmes noms, même 
     <string name="monlot_personne_aide">Read only by the co-owners\' council and the unit\'s co-owners. The record is erased as soon as the access fob is taken back or changes hands.</string>
 
     <!-- New arrival, #636: the council records the tenant who moves in -->
-    <string name="monlot_nouvel_arrivant">Newcomer</string>
+    <string name="monlot_nouvel_arrivant">New tenant</string>
     <string name="monlot_arrivant_lots">Tenant\'s units</string>
     <string name="monlot_arrivant_chercher_lot">Search for a unit</string>
     <string name="monlot_arrivant_lots_chargement">Loading units…</string>
