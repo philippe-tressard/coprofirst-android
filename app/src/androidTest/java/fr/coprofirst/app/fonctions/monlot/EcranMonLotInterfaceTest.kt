@@ -91,8 +91,15 @@ class EcranMonLotInterfaceTest {
     @Test
     fun lesOngletsDuConseilSOuvrent() {
         ecran.attendreTexte("Caractéristiques")
+        // #672 : le nom courant et la mention du règlement, tus sur un lot qui n'en porte pas.
+        ecran.attendreDisparition(hasText("Nom courant"))
+        ecran.attendreDisparition(hasText("Désignation du règlement"))
         ecran.toucherTag(ReperesMonLot.lot(417))
         ecran.attendreTexte("Sous-sol A")
+        ecran.attendreTexte("Nom courant")
+        ecran.attendreTexte("Local à vélos")
+        ecran.attendreTexte("Désignation du règlement")
+        ecran.attendreTexte("Remise")
         ecran.toucherTag(ReperesMonLot.onglet("badges"))
         ecran.attendreTexte("A4F21C07")
         ecran.toucherTag(ReperesMonLot.onglet("telecommandes"))

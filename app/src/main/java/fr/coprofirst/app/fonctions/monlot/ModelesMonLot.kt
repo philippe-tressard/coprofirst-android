@@ -16,6 +16,7 @@ import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.acces.lue
 import fr.coprofirst.app.commun.constats.ConstatServi
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.texte.nulSiVide
 import java.time.LocalDate
 
 /*
@@ -38,6 +39,10 @@ data class LotDuCompte(
     val typeLien: String? = null,
     /** La porte ou la place, ce que le résident dit (« 5 & 6 »). */
     val numeroUsage: String? = null,
+    /** Le nom que les résidents emploient (« Local à vélos »), saisi par la copropriété : il ne se traduit pas (coprofirst#3959, #672). */
+    val nomCourant: String? = null,
+    /** La mention de l'état descriptif (« Remise »), qui fait foi (coprofirst#3959, #672). */
+    val designationReglement: String? = null,
     val perimetres: List<PerimetreDuLot> = emptyList(),
     val alertes: List<ConstatServi> = emptyList(),
     /** « Appartement – T3 », « 2ème » : les libellés que l'API calcule. */
@@ -64,8 +69,8 @@ data class LotDuCompte(
         get() = servi(libelleTypeComplet)
             ?: listOfNotNull(type, typeAppartement).filter { it.isNotEmpty() }.joinToString(" ").ifEmpty { FormatsDuSite.TIRET }
 
-    /** La vignette du lot d'un bail : sa nature servie, sinon son type. */
-    val natureLue: String get() = servi(libelleNature) ?: typeLu
+    /** La vignette du lot d'un bail : son nom courant, sinon sa nature servie, sinon son type. */
+    val natureLue: String get() = nomCourant ?: servi(libelleNature) ?: typeLu
 
     /** L'étage : le libellé servi (`etage_libelle`), sinon le nombre brut — `etageLabel` n'est jamais recopié. */
     val etageLu: String? get() = servi(etageLibelle) ?: etage?.toString()
@@ -199,6 +204,7 @@ data class DemandeAcces(
 fun LotRead.lu() = LotDuCompte(
     id = id, numero = numero, type = type, typeAppartement = typeAppartement, etage = etage,
     superficie = superficie?.toDouble(), batimentNom = batimentNom, typeLien = typeLien, numeroUsage = numeroUsage,
+    nomCourant = nomCourant?.nulSiVide(), designationReglement = designationReglement?.nulSiVide(),
     perimetres = perimetres.orEmpty().map { PerimetreDuLot(it.libelle, it.relation) },
     // Ce que le propriétaire doit savoir de son lot : le constat commun, sans ce qu'il cite (le lot même).
     alertes = alertes.orEmpty().map { ConstatServi(it.code, it.gravite, it.message) },

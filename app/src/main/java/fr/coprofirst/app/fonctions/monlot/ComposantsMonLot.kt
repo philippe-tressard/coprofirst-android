@@ -31,8 +31,11 @@ fun ChargesSurLeSite() = NoteEnCarte(stringResource(R.string.monlot_charges_sur_
 
 /**
  * Les caractéristiques d'un lot (`CaracteristiquesLot.svelte`), dans l'ordre du site : ce
- * que la carte met avant, puis Type, Étage, Superficie, Porte ou place, Situé dans,
- * Desservi par — puis ce que le propriétaire doit savoir.
+ * que la carte met avant, puis Type, Étage, Superficie, Porte ou place, Nom courant,
+ * Désignation du règlement, Situé dans, Desservi par — puis ce que le propriétaire doit savoir.
+ * Le nom courant et la désignation se taisent quand l'installation ne les sert pas (#672).
+ *
+ * Divergence déclarée (d'étape, coprofirst-ios#761) : l'iOS ne montre pas encore ces deux lignes.
  */
 @Composable
 fun CaracteristiquesDuLot(lot: LotDuCompte, avant: List<Pair<String, String>> = emptyList()) {
@@ -42,6 +45,8 @@ fun CaracteristiquesDuLot(lot: LotDuCompte, avant: List<Pair<String, String>> = 
     // Comme l'iOS : `fmtNombre` partout (« 64,5 m² »), le site écrivant ici la valeur brute (coprofirst#2507).
     lot.superficie?.let { lignes += stringResource(R.string.monlot_superficie) to stringResource(R.string.monlot_superficie_valeur, FormatsDuSite.nombre(it)) }
     lot.numeroUsage?.takeIf { it.isNotEmpty() }?.let { lignes += stringResource(R.string.monlot_porte_ou_place) to it }
+    lot.nomCourant?.let { lignes += stringResource(R.string.monlot_nom_courant) to it }
+    lot.designationReglement?.let { lignes += stringResource(R.string.monlot_designation_reglement) to it }
     lot.perimetres("situe_dans")?.let { lignes += stringResource(R.string.monlot_situe_dans) to it }
     lot.perimetres("desservi_par")?.let { lignes += stringResource(R.string.monlot_desservi_par) to it }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

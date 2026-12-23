@@ -99,6 +99,24 @@ class ServiceMonLotTest {
     }
 
     /**
+     * #672 (coprofirst#3959, contrat 4.1.0) : le nom courant et la mention du règlement se lisent ; blancs ou non servis
+     * (une installation plus ancienne), ils manquent, et la vignette d'un bail dit la nature du lot comme avant.
+     */
+    @Test
+    fun leNomCourantEtLaDesignationDuReglementSeLisent() = runTest {
+        val (logement, cave) = service.mesLots()
+        assertEquals("Local à vélos" to "Remise", cave.nomCourant to cave.designationReglement)
+        assertEquals("Local à vélos", cave.natureLue)
+        assertEquals(null to null, logement.nomCourant to logement.designationReglement)
+        assertEquals("Logement", logement.natureLue)
+        residence.mesLots = FixturesMonLot.MES_LOTS.replace("\"nom_courant\": \"Local à vélos\"", "\"nom_courant\": \"  \"")
+            .replace("\"designation_reglement\": \"Remise\"", "\"designation_reglement\": \"\"")
+        val blanc = service.mesLots()[1]
+        assertEquals(null to null, blanc.nomCourant to blanc.designationReglement)
+        assertEquals("Cave", blanc.natureLue)
+    }
+
+    /**
      * #590 : la pastille du choix du lot dit le type SERVI dans la langue du lecteur (`libelle_type`,
      * coprofirst#3392), jamais le code de l'énumération ; sans lui, le tiret, comme pour le bâtiment.
      */

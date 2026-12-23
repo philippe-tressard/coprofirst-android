@@ -33,7 +33,7 @@ object FixturesMonLot {
     val moiLocataire = moi("locataire", "résident")
     val moiBailleur = moi("copropriétaire_bailleur", "propriétaire")
 
-    /** GET /lots/mes-lots → `[LotRead]`. */
+    /** GET /lots/mes-lots → `[LotRead]` ; le 417 porte un nom courant et sa mention du règlement (contrat 4.1.0, #672). */
     const val MES_LOTS = """
         [
           {"id": 15, "numero": "15", "type": "appartement", "type_appartement": "T3", "etage": 2,
@@ -52,7 +52,8 @@ object FixturesMonLot {
            ]},
           {"id": 417, "numero": "417", "type": "cave", "etage": -1, "superficie": 4, "batiment_nom": "Bât. A",
            "type_lien": "propriétaire", "libelle_type": "Cave", "libelle_type_complet": "Cave",
-           "nom_du_lot": "Cave 417", "etage_libelle": "SS 1",
+           "nom_du_lot": "Local à vélos (lot 417)", "etage_libelle": "SS 1",
+           "nom_courant": "Local à vélos", "designation_reglement": "Remise",
            "perimetres": [{"code": "A-SS", "libelle": "Sous-sol A", "relation": "situe_dans"}], "alertes": []},
           {"id": 450, "numero": "450", "type": "parking", "etage": -2, "batiment_nom": "Bât. B",
            "type_lien": "propriétaire", "numero_usage": "5 & 6", "libelle_type": "Parking",

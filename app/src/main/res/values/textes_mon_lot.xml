@@ -35,6 +35,8 @@ OngletGestionLocative, InventaireBail), repris de l'iOS (TextesAcces).
     <string name="monlot_superficie">Superficie</string>
     <string name="monlot_superficie_valeur">%1$s m²</string>
     <string name="monlot_porte_ou_place">Porte ou place</string>
+    <string name="monlot_nom_courant">Nom courant</string>
+    <string name="monlot_designation_reglement">Désignation du règlement</string>
     <string name="monlot_situe_dans">Situé dans</string>
     <string name="monlot_desservi_par">Desservi par</string>
     <string name="monlot_entree">Entrée</string>
