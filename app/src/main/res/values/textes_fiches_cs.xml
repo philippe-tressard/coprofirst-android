@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+Les textes d'Espace CS › Fiches (#661) : la recherche, la fiche d'une personne, celle d'un lot — ceux du site.
+-->
+<resources>
+    <string name="fiches_recherche">Mercier, 214, bâtiment 2…</string>
+    <string name="fiches_personnes">Personnes</string>
+    <string name="fiches_lots">Lots</string>
+    <string name="fiches_ou">Où</string>
+    <string name="fiches_tous_batiments">Tous les bâtiments</string>
+    <string name="fiches_tous_etages">Tous les étages</string>
+    <string name="fiches_toutes_natures">Toutes les natures de lot</string>
+    <string name="fiches_situation">Situation</string>
+    <string name="fiches_tous_liens">Tous les liens</string>
+    <string name="fiches_lien_proprietaire">Copropriétaire résident</string>
+    <string name="fiches_lien_bailleur">Copropriétaire bailleur</string>
+    <string name="fiches_lien_locataire">Locataire</string>
+    <string name="fiches_lien_mandataire">Mandataire (gestion)</string>
+    <string name="fiches_avec_ou_sans_bail">Avec ou sans bail</string>
+    <string name="fiches_bail_en_cours">Bail en cours</string>
+    <string name="fiches_sans_bail">Sans bail en cours</string>
+    <string name="fiches_avec_ou_sans_badge">Avec ou sans badge</string>
+    <string name="fiches_avec_badge">Avec badge ou télécommande</string>
+    <string name="fiches_sans_badge">Sans badge ni télécommande</string>
+    <string name="fiches_a_verifier_seulement">À vérifier seulement</string>
+    <string name="fiches_tout_effacer">Tout effacer</string>
+    <string name="fiches_aucun_lot">Aucun lot</string>
+    <string name="fiches_aucune_personne">Aucune personne</string>
+    <string name="fiches_rien_ne_correspond">Rien ne correspond à ces filtres : élargissez la recherche.</string>
+    <plurals name="fiches_compte_personnes">
+        <item quantity="one">%1$s personne</item>
+        <item quantity="many">%1$s personnes</item>
+        <item quantity="other">%1$s personnes</item>
+    </plurals>
+    <plurals name="fiches_compte_lots">
+        <item quantity="one">%1$s lot</item>
+        <item quantity="many">%1$s lots</item>
+        <item quantity="other">%1$s lots</item>
+    </plurals>
+    <string name="fiches_n_a_verifier">%1$s à vérifier</string>
+    <string name="fiches_ouvrir">Ouvrir la fiche</string>
+    <string name="fiches_pas_encore_servies">La résidence n’a pas encore la version qui nomme tous les occupants d’un lot.</string>
+    <string name="fiches_deja_sur_le_site">Les fiches des personnes et des lots se lisent déjà sur le site de la résidence.</string>
+    <string name="fiches_retour">Retour à la recherche</string>
+    <string name="fiches_section_comptee">%1$s (%2$s)</string>
+    <string name="fiches_a_verifier">À vérifier</string>
+    <string name="fiches_rien_a_verifier">Rien à vérifier.</string>
+    <string name="fiches_etablie_le">Fiche établie le %1$s</string>
+    <string name="fiches_confidentielle">confidentielle, réservée au conseil syndical</string>
+    <string name="fiches_export_sur_le_site">Exporter la fiche en PDF ou copier son lien se fait sur le site.</string>
+    <string name="fiches_identite">Identité et contact</string>
+    <string name="fiches_profil">Profil</string>
+    <string name="fiches_habite">Habite</string>
+    <string name="fiches_proprietaire_declare">Propriétaire déclaré</string>
+    <string name="fiches_compte_actif">Compte actif</string>
+    <string name="fiches_compte_inactif">Compte inactif</string>
+    <string name="fiches_lots_et_liens">Lots et liens</string>
+    <string name="fiches_aucun_lot_rattache">Aucun lot rattaché.</string>
+    <string name="fiches_lien">Lien</string>
+    <string name="fiches_occupant">Occupant</string>
+    <string name="fiches_coproprietaire">Copropriétaire</string>
+    <string name="fiches_baux">Baux</string>
+    <string name="fiches_aucun_bail">Aucun bail enregistré.</string>
+    <string name="fiches_locataire">Locataire</string>
+    <string name="fiches_bailleur">Bailleur</string>
+    <string name="fiches_periode">Période</string>
+    <string name="fiches_objets_remis">Objets remis, notes</string>
+    <string name="fiches_mandats_et_delegations">Mandats et délégations</string>
+    <string name="fiches_mandats_de_gestion">Mandats de gestion</string>
+    <string name="fiches_aucun_mandat">Aucun mandat de gestion.</string>
+    <string name="fiches_mandataire">Mandataire</string>
+    <string name="fiches_pour">Pour</string>
+    <string name="fiches_en_cours">En cours</string>
+    <string name="fiches_termine">Terminé</string>
+    <string name="fiches_acces">Badges et télécommandes</string>
+    <string name="fiches_aucun_acces">Aucun badge ni télécommande.</string>
+    <string name="fiches_dossiers">Dossiers</string>
+    <string name="fiches_aucun_dossier">Aucun dossier.</string>
+    <string name="fiches_ouvert_le">Ouvert le</string>
+    <string name="fiches_clos_le">Clos le</string>
+    <string name="fiches_auteur">Auteur</string>
+    <string name="fiches_participation">Participation</string>
+    <string name="fiches_acces_ouvert">Accès ouvert</string>
+    <string name="fiches_exclusion_definitive">Exclusion définitive</string>
+    <string name="fiches_suspension_jusqu_au">Suspension jusqu’au %1$s</string>
+    <string name="fiches_sondages_votes">Sondages votés (%1$s)</string>
+    <string name="fiches_aucun_sondage">Aucun sondage voté.</string>
+    <string name="fiches_sens_des_votes">Le sens des votes n’est jamais consulté.</string>
+    <string name="fiches_idees_proposees">Idées proposées (%1$s)</string>
+    <string name="fiches_aucune_idee">Aucune idée proposée.</string>
+    <string name="fiches_petites_annonces">Petites annonces (%1$s)</string>
+    <string name="fiches_aucune_annonce">Aucune petite annonce.</string>
+    <string name="fiches_cree_le">Créé le</string>
+    <string name="fiches_jamais">Jamais</string>
+    <string name="fiches_adresse_verifiee">Adresse vérifiée</string>
+    <string name="fiches_compte_ferme_le">Compte fermé le</string>
+    <string name="fiches_commandes_en_attente">Commandes en attente</string>
+    <string name="fiches_changement_de_profil">Changement de profil</string>
+    <string name="fiches_demande_en_attente">Une demande attend le conseil syndical</string>
+    <string name="fiches_le_bien">Le bien</string>
+    <string name="fiches_tantiemes">Tantièmes</string>
+    <string name="fiches_personnes_liees">Personnes liées</string>
+    <string name="fiches_aucune_personne_liee">Personne n’est rattaché à ce lot.</string>
+    <string name="fiches_autres_lots">Autres lots</string>
+    <string name="fiches_documents">Documents</string>
+    <string name="fiches_aucun_document">Aucun document rattaché.</string>
+    <string name="fiches_publie_le">Publié le</string>
+</resources>

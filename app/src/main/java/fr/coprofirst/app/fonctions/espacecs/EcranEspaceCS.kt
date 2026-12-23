@@ -40,10 +40,12 @@ val PageEspaceCS = PageAOnglets(
 
         "courriels" to { onglet -> OngletCourriels(onglet) },
 
+        "fiches" to { onglet -> OngletFiches(onglet) },
+
         "baux" to { onglet -> OngletBauxCS(onglet) },
     ),
     reserve = R.string.espacecs_reserve,
-    enListe = setOf("badges"),
+    enListe = setOf("badges", "fiches"),
 )
 
 /** Les repères des tests d'interface : les identifiants d'accessibilité de l'iOS (ceux de la file : `ReperesValidations`). */

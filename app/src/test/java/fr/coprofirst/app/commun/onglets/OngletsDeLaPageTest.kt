@@ -27,7 +27,7 @@ class OngletsDeLaPageTest {
      * L'Espace CS sert ces onglets, dans cet ordre : « Écrans du hall » n'en est plus depuis la
      * coupure des écrans de hall (coprofirst#3183, plancher v3.134.0, #454), comme sur l'iPhone
      * (coprofirst-ios#464) — la TV s'appaire depuis Profil › Mes TV. « Fiches », « Baux » et « Plan des
-     * lots » viennent des tables 1.47.0 (#656) ; seul « Baux » est inscrit, les deux autres disent « Bientôt ».
+     * lots » viennent des tables 1.47.0 (#656) ; seul « Plan des lots » n'est pas inscrit : il dit « Bientôt ».
      */
     @Test
     fun lEspaceCSNeSertPlusLesEcransDuHall() {
@@ -99,6 +99,8 @@ class OngletsDeLaPageTest {
         assertEquals("https://residence.example.test/admin?onglet=imports", OngletsSurLeSite.lien(route, "https://residence.example.test"))
         assertEquals("https://residence.example.test/admin?onglet=imports", OngletsSurLeSite.lien(route, "https://residence.example.test/"))
         assertEquals("https://example.com/copro/admin?onglet=imports", OngletsSurLeSite.lien(route, "https://example.com/copro"))
+        // L'ancre d'un lien servi mène à l'élément dans la page (#661).
+        assertEquals("https://residence.example.test/idees#idee-7", OngletsSurLeSite.lien("/idees#idee-7", "https://residence.example.test"))
         assertEquals("https://residence.example.test:8443/residence/carnet", OngletsSurLeSite.lien("/residence/carnet", "https://residence.example.test:8443"))
     }
 

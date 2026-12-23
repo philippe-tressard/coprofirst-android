@@ -75,6 +75,9 @@ IDENTIQUES: dict[str, str] = {
     "espacecs_renouvellements_audits": "le mot est le même en anglais",
     "espacecs_renouvellements_permanent": "le mot est le même en anglais",
     "espacecs_renouvellements_permanent_badge": "le mot est le même en anglais",
+    "fiches_documents": "le mot est le même en anglais",
+    "fiches_occupant": "le mot est le même en anglais",
+    "fiches_participation": "le mot est le même en anglais",
     "fil_bug": "le mot est le même en anglais (« Bug », abrégé identique, coprofirst#3848, #647)",
     "fil_urgent": "le mot est le même en anglais",
     "geste_options": "le mot est le même en anglais",
@@ -150,10 +153,12 @@ HOMONYMES_ADMIS: dict[str, str] = {
     "Email": "synonymes (« Courriel », « E-mail »), comme le serveur — le courriel d'une personne extérieure (#632)",
     "Email address": "synonymes (« Adresse électronique », « Adresse e-mail »)",
     "Follow-up": "forme courte (« Suite », « La suite »), comme le serveur",
+    "Location": "le lieu d'un dossier et la situation d'un lot : synonymes, l'anglais du site pour chacun (#661)",
     "It is loading.": "accord (« Il se charge », « Elle se charge ») : l'anglais n'a pas de genre",
     "No rules added.": "synonymes (« Aucun règlement ajouté. », « Aucune règle ajoutée. »), comme le serveur",
     "Title": "la civilité et le titre d'une affaire ou d'une contribution, que #492 garde « title » "
              "(coprofirst#3362, hors périmètre) ; le titre d'une affiche de hall dit « Heading »",
+    "Units": "synonymes (« Loti », le compte qui a des lots, et « Lots »), comme le serveur (#661)",
 }
 
 

@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.espacecs
 
 import fr.coprofirst.api.modeles.AccesAdminOut
+import fr.coprofirst.api.modeles.AccesFiche
 import fr.coprofirst.api.routes.AccesApi
 import fr.coprofirst.app.commun.acces.PersonneExterieure
 import fr.coprofirst.app.commun.acces.TypeAcces
@@ -89,7 +90,12 @@ data class AccesDuParc(
      * coprofirst#3777) : ni compte ni fiche du carnet. Absente d'une installation plus ancienne.
      */
     val personneExterieure: PersonneExterieure? = null,
+    /** Le type nommé par le serveur (`type_libelle` d'une fiche) ; `null` : celui de la table générée. */
+    val libelleType: String? = null,
 ) {
+    /** Le type à montrer. */
+    val typeLu: String get() = libelleType?.takeIf { it.isNotBlank() } ?: type.libelle
+
     /** L'identifiant d'une ligne, et son repère : `vigik-1`, `telecommande-3`. */
     val id: String get() = "${type.code}-$numero"
 
@@ -110,4 +116,16 @@ internal fun AccesAdminOut.lu(type: TypeAcces) = AccesDuParc(
     perimetreLibelle = perimetreLibelle, porteurSansCompte = porteurSansCompte == true,
     prestataire = prestataireId != null, exceptionCs = exceptionCs == true, commentaire = commentaire?.takeIf { it.isNotBlank() },
     personneExterieure = personneExterieure?.lue(),
+)
+
+/**
+ * Le badge d'une fiche du conseil (`AccesFiche`, #661) : la vue du parc. Une famille que l'app ne connaît pas garde
+ * le libellé que le serveur sert (`libelleType`) ; son `type` ne sert alors qu'au repère de la carte.
+ */
+internal fun AccesFiche.lu() = AccesDuParc(
+    TypeAcces.entries.firstOrNull { it.code == typeAcces } ?: TypeAcces.Vigik, id, code, porteurNom, porteurRang,
+    lotLibelle = lotLibelle, statut = statut.value, chezLocataire = chezLocataire, perimetreLibelle = perimetreLibelle,
+    porteurSansCompte = porteurSansCompte == true, prestataire = prestataireId != null, exceptionCs = exceptionCs == true,
+    commentaire = commentaire?.takeIf { it.isNotBlank() }, personneExterieure = personneExterieure?.lue(),
+    libelleType = typeLibelle,
 )

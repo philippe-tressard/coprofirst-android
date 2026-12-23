@@ -7,7 +7,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
@@ -26,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -101,15 +99,7 @@ private fun CarteBaux(groupe: GroupesDeBaux.Groupe, lots: List<LotDuCompte>, ges
     val premier = groupe.baux.first()
     Carte {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    premier.nomLocataire,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = LocalCouleurs.current.text,
-                    modifier = Modifier.weight(1f).semantics { heading() },
-                )
-                PastilleTeinte(LibellesMonLot.statutBail(premier.statut))
-            }
+            TeteDeCarte(premier.nomLocataire) { PastilleTeinte(LibellesMonLot.statutBail(premier.statut)) }
             Coordonnees(premier.locataireEmail, listOfNotNull(premier.locataireTelephone))
             groupe.baux.forEach { bail ->
                 HorizontalDivider(color = LocalCouleurs.current.border)

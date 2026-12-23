@@ -3,33 +3,13 @@
 
 package fr.coprofirst.app.fonctions.admin
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
-import fr.coprofirst.app.charte.Mise
-import fr.coprofirst.app.commun.cliquable
 import fr.coprofirst.app.commun.onglets.CadreAOnglets
 import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
 import fr.coprofirst.app.commun.onglets.PageAOnglets
+import fr.coprofirst.app.commun.onglets.RenvoiAuSite
 import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.navigation.OngletsDuSite
 
@@ -111,40 +91,10 @@ object ReperesAdmin {
     const val DEMANDE_REJETER = "admin.demande.rejeter"
 }
 
-/**
- * Ce qu'un onglet du Paramétrage laisse au site, comme l'iOS (`RenvoiAuSite`) : une
- * phrase, et le lien vers l'onglet du site qui le porte en entier — ouvert par le
- * navigateur, à l'adresse de la résidence.
- */
+/** Ce qu'un onglet du Paramétrage laisse au site (`RenvoiAuSite` commun) : la phrase, et l'onglet du site qui le porte. */
 @Composable
-fun RenvoiAuSite(texte: String, onglet: String, adresse: String) {
-    val couleurs = LocalCouleurs.current
-    val site = LocalUriHandler.current
-    val lien = OngletsDuSite.routes[OngletsAdmin.PAGE]?.get(onglet)?.let { OngletsSurLeSite.lien(it, adresse) }
-    Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.Outlined.Public, contentDescription = null, tint = couleurs.textMuted)
-            Text(texte, style = MaterialTheme.typography.bodySmall, color = couleurs.textMuted)
-        }
-        if (lien != null) {
-            val action = stringResource(R.string.onglets_ouvrir_le_site)
-            Row(
-                Modifier
-                    .heightIn(min = Mise.cible)
-                    .cliquable(action) { site.openUri(lien) }
-                    .testTag(ReperesAdmin.surLeSite(onglet)),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, tint = couleurs.primary)
-                Text(
-                    stringResource(R.string.admin_sur_le_site),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = couleurs.primary,
-                )
-            }
-        }
-    }
-}
-
+fun RenvoiAuSite(texte: String, onglet: String, adresse: String) = RenvoiAuSite(
+    texte,
+    lien = OngletsDuSite.routes[OngletsAdmin.PAGE]?.get(onglet)?.let { OngletsSurLeSite.lien(it, adresse) },
+    repere = ReperesAdmin.surLeSite(onglet),
+)

@@ -70,6 +70,13 @@ class ResidenceSimuleeCS {
                 val titre = Json.parseToJsonElement(corps).jsonObject["titre"]?.jsonPrimitive?.content.orEmpty()
                 if (titre.isBlank()) 422 to """{"detail": "Le titre est requis"}""" else 201 to FixturesAnnoncesCourriels.creee(titre)
             }
+            "GET /admin/fiches/recherche" -> 200 to when {
+                chemin.contains("a_verifier=true") -> FixturesFiches.AUCUNE
+                chemin.contains("objet=lots") -> FixturesFiches.LOTS
+                else -> FixturesFiches.PERSONNES
+            }
+            "GET /admin/fiches/personnes/31" -> 200 to FixturesFiches.PERSONNE
+            "GET /admin/fiches/lots/12" -> 200 to FixturesFiches.LOT
             else -> 404 to """{"detail": "Not Found"}"""
         }
     }

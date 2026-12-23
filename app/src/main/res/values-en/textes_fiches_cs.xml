@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/textes_fiches_cs.xml : mêmes noms, même ordre.
+-->
+<resources>
+    <string name="fiches_recherche">Mercier, 214, block 2…</string>
+    <string name="fiches_personnes">People</string>
+    <string name="fiches_lots">Units</string>
+    <string name="fiches_ou">Where</string>
+    <string name="fiches_tous_batiments">All blocks</string>
+    <string name="fiches_tous_etages">All floors</string>
+    <string name="fiches_toutes_natures">All kinds of unit</string>
+    <string name="fiches_situation">Location</string>
+    <string name="fiches_tous_liens">All links</string>
+    <string name="fiches_lien_proprietaire">Resident co-owner</string>
+    <string name="fiches_lien_bailleur">Landlord co-owner</string>
+    <string name="fiches_lien_locataire">Tenant</string>
+    <string name="fiches_lien_mandataire">Letting agent (management)</string>
+    <string name="fiches_avec_ou_sans_bail">With or without a lease</string>
+    <string name="fiches_bail_en_cours">Current lease</string>
+    <string name="fiches_sans_bail">No current lease</string>
+    <string name="fiches_avec_ou_sans_badge">With or without an access fob</string>
+    <string name="fiches_avec_badge">With an access fob or remote</string>
+    <string name="fiches_sans_badge">Without an access fob or remote</string>
+    <string name="fiches_a_verifier_seulement">To check only</string>
+    <string name="fiches_tout_effacer">Clear all</string>
+    <string name="fiches_aucun_lot">No unit</string>
+    <string name="fiches_aucune_personne">No one</string>
+    <string name="fiches_rien_ne_correspond">Nothing matches these filters: widen the search.</string>
+    <plurals name="fiches_compte_personnes">
+        <item quantity="one">%1$s person</item>
+        <item quantity="other">%1$s people</item>
+    </plurals>
+    <plurals name="fiches_compte_lots">
+        <item quantity="one">%1$s unit</item>
+        <item quantity="other">%1$s units</item>
+    </plurals>
+    <string name="fiches_n_a_verifier">%1$s to check</string>
+    <string name="fiches_ouvrir">Open the record</string>
+    <string name="fiches_pas_encore_servies">The residence does not yet have the version that names every occupant of a unit.</string>
+    <string name="fiches_deja_sur_le_site">The records of people and units can already be read on the residence website.</string>
+    <string name="fiches_retour">Back to the search</string>
+    <string name="fiches_section_comptee">%1$s (%2$s)</string>
+    <string name="fiches_a_verifier">To check</string>
+    <string name="fiches_rien_a_verifier">Nothing to check.</string>
+    <string name="fiches_etablie_le">Record drawn up on %1$s</string>
+    <string name="fiches_confidentielle">confidential, reserved for the co-owners\' council</string>
+    <string name="fiches_export_sur_le_site">Exporting the record as a PDF or copying its link is done on the website.</string>
+    <string name="fiches_identite">Identity and contact</string>
+    <string name="fiches_profil">Profile</string>
+    <string name="fiches_habite">Lives in</string>
+    <string name="fiches_proprietaire_declare">Declared owner</string>
+    <string name="fiches_compte_actif">Active account</string>
+    <string name="fiches_compte_inactif">Inactive account</string>
+    <string name="fiches_lots_et_liens">Units and links</string>
+    <string name="fiches_aucun_lot_rattache">No unit linked.</string>
+    <string name="fiches_lien">Link</string>
+    <string name="fiches_occupant">Occupant</string>
+    <string name="fiches_coproprietaire">Co-owner</string>
+    <string name="fiches_baux">Leases</string>
+    <string name="fiches_aucun_bail">No lease recorded.</string>
+    <string name="fiches_locataire">Tenant</string>
+    <string name="fiches_bailleur">Landlord</string>
+    <string name="fiches_periode">Period</string>
+    <string name="fiches_objets_remis">Handover items, notes</string>
+    <string name="fiches_mandats_et_delegations">Mandates and delegations</string>
+    <string name="fiches_mandats_de_gestion">Management mandates</string>
+    <string name="fiches_aucun_mandat">No management mandate.</string>
+    <string name="fiches_mandataire">Letting agent</string>
+    <string name="fiches_pour">For</string>
+    <string name="fiches_en_cours">In progress</string>
+    <string name="fiches_termine">Done</string>
+    <string name="fiches_acces">Access fobs and remotes</string>
+    <string name="fiches_aucun_acces">No access fob or remote.</string>
+    <string name="fiches_dossiers">Cases</string>
+    <string name="fiches_aucun_dossier">No cases.</string>
+    <string name="fiches_ouvert_le">Opened on</string>
+    <string name="fiches_clos_le">Closed on</string>
+    <string name="fiches_auteur">Author</string>
+    <string name="fiches_participation">Participation</string>
+    <string name="fiches_acces_ouvert">Access open</string>
+    <string name="fiches_exclusion_definitive">Permanent exclusion</string>
+    <string name="fiches_suspension_jusqu_au">Suspended until %1$s</string>
+    <string name="fiches_sondages_votes">Polls voted in (%1$s)</string>
+    <string name="fiches_aucun_sondage">No poll voted in.</string>
+    <string name="fiches_sens_des_votes">How the person voted is never looked up.</string>
+    <string name="fiches_idees_proposees">Ideas submitted (%1$s)</string>
+    <string name="fiches_aucune_idee">No idea submitted.</string>
+    <string name="fiches_petites_annonces">Classified ads (%1$s)</string>
+    <string name="fiches_aucune_annonce">No classified ad.</string>
+    <string name="fiches_cree_le">Created on</string>
+    <string name="fiches_jamais">Never</string>
+    <string name="fiches_adresse_verifiee">Address verified</string>
+    <string name="fiches_compte_ferme_le">Account closed on</string>
+    <string name="fiches_commandes_en_attente">Pending orders</string>
+    <string name="fiches_changement_de_profil">Profile change</string>
+    <string name="fiches_demande_en_attente">A request is waiting for the co-owners\' council</string>
+    <string name="fiches_le_bien">The property</string>
+    <string name="fiches_tantiemes">Co-ownership shares</string>
+    <string name="fiches_personnes_liees">Linked people</string>
+    <string name="fiches_aucune_personne_liee">No one is linked to this unit.</string>
+    <string name="fiches_autres_lots">Other units</string>
+    <string name="fiches_documents">Documents</string>
+    <string name="fiches_aucun_document">No document attached.</string>
+    <string name="fiches_publie_le">Published on</string>
+</resources>

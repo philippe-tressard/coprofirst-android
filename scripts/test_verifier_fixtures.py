@@ -128,6 +128,19 @@ class JugeDesFixtures(unittest.TestCase):
         self.assertNotIn("jamais", greffes["Lot"].get("required", []), "le Lot du plancher reste celui du plancher")
         self.assertTrue(v.verifier(fichier("→ `Arrivee`", '{"nom": "Alix"}'), SCHEMAS), "sans la greffe, le schéma est inconnu")
 
+    def test_un_champ_facultatif_declare_n_est_plus_requis(self):
+        """#661 : `locataire_cle`, né après la porte de sa route : l'installation que la porte ouvre ne le sert pas."""
+        haut = {"paths": {"/x": {"get": {"schema": {"$ref": "#/components/schemas/Bail"}}}}, "components": {"schemas": {
+            "Bail": {"type": "object", "required": ["id", "cle"], "properties": {"id": {"type": "integer"}, "cle": {"type": "string"}}}}}}
+        with tempfile.TemporaryDirectory() as d:
+            chemin = pathlib.Path(d, "openapi.json")
+            chemin.write_text(json.dumps(haut), encoding="utf-8")
+            requis = v.greffer(SCHEMAS, {"GREFFES": "/x"}, chemin)
+            facultatif = v.greffer(SCHEMAS, {"GREFFES": "/x", "FACULTATIFS": "Bail.cle"}, chemin)
+        self.assertTrue(v.verifier(fichier("→ `Bail`", '{"id": 1}'), requis))
+        self.assertEqual(v.verifier(fichier("→ `Bail`", '{"id": 1}'), facultatif), [])
+        self.assertTrue(v.verifier(fichier("→ `Bail`", '{"cle": "x"}'), facultatif), "les autres champs requis le restent")
+
     def test_le_depot_est_conforme(self):
         self.assertEqual(v.main(["x"]), 0)
 

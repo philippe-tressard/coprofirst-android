@@ -5,21 +5,13 @@ package fr.coprofirst.app.fonctions.monlot
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -27,7 +19,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
-import fr.coprofirst.app.charte.Typo
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.LigneFiche
 import fr.coprofirst.app.commun.NoteEnCarte
@@ -60,6 +51,20 @@ fun CaracteristiquesDuLot(lot: LotDuCompte, avant: List<Pair<String, String>> = 
     }
 }
 
+/** La tête d'une carte de « Mes lots & accès » : son titre, annoncé comme tel, et ce qui le complète à droite. */
+@Composable
+fun TeteDeCarte(titre: String, complement: @Composable () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            titre,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = LocalCouleurs.current.text,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        complement()
+    }
+}
+
 /** Une carte de lot : son intitulé (« Bât. A / 15 »), un complément en tête, ses caractéristiques, un pied. */
 @Composable
 fun CarteLot(
@@ -70,15 +75,7 @@ fun CarteLot(
 ) {
     Carte {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    lot.intitule,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = LocalCouleurs.current.text,
-                    modifier = Modifier.weight(1f).semantics { heading() },
-                )
-                complement()
-            }
+            TeteDeCarte(lot.intitule, complement)
             CaracteristiquesDuLot(lot, avant)
             pied()
         }

@@ -71,5 +71,12 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * coprofirst#3775, v4.10.0, contrat 3.20.0 — le premier publié qui les sert, #638).
          */
         val PASSKEYS = VersionContrat(3, 20, 0)
+
+        /**
+         * Les fiches du conseil (`GET /admin/fiches/recherche`, `…/personnes/{id}`, `…/lots/{id}`, coprofirst#3780,
+         * #661) : v4.25.0, contrat 3.36.0, le premier publié qui sert `occupants`. Les fiches existent depuis v4.11.0,
+         * avec le seul `occupant`, dont le retrait est annoncé : lues là, elles tairaient qui occupe un lot.
+         */
+        val FICHES = VersionContrat(3, 36, 0)
     }
 }

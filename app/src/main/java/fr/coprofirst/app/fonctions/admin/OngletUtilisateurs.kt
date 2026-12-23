@@ -5,7 +5,6 @@ package fr.coprofirst.app.fonctions.admin
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.LazyListScope
@@ -16,8 +15,6 @@ import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.HourglassTop
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SearchOff
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,6 +44,7 @@ import fr.coprofirst.app.commun.EtatVide
 import fr.coprofirst.app.commun.FlowCapsules
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.Pastille
+import fr.coprofirst.app.commun.PastilleDeroulante
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.Roles
 import fr.coprofirst.app.commun.SqueletteEstompe
@@ -138,23 +136,13 @@ private fun Filtres(etat: EtatUtilisateurs, affiches: Int) {
 
 /** Le filtre « Type » : une pastille qui déroule les statuts de compte, dans l'ordre du site. */
 @Composable
-private fun FiltreType(etat: EtatUtilisateurs) {
-    var deplie by remember { mutableStateOf(false) }
-    val tous = stringResource(R.string.admin_utilisateurs_tous_types)
-    Box {
-        Pastille(
-            etat.statut?.let(Roles::statutAbrege) ?: tous,
-            etat.statut != null,
-            Modifier.testTag(ReperesAdmin.TYPE),
-        ) { deplie = true }
-        DropdownMenu(expanded = deplie, onDismissRequest = { deplie = false }) {
-            DropdownMenuItem(text = { Text(tous) }, onClick = { etat.statut = null; deplie = false })
-            TablesCommunes.statuts.keys.forEach { statut ->
-                DropdownMenuItem(text = { Text(Roles.statut(statut).libelle) }, onClick = { etat.statut = statut; deplie = false })
-            }
-        }
-    }
-}
+private fun FiltreType(etat: EtatUtilisateurs) = PastilleDeroulante(
+    options = TablesCommunes.statuts.keys.map { it to Roles.statut(it).libelle },
+    choisie = etat.statut,
+    tous = stringResource(R.string.admin_utilisateurs_tous_types),
+    modifier = Modifier.testTag(ReperesAdmin.TYPE),
+    court = Roles::statutAbrege,
+) { etat.statut = it }
 
 private fun libelle(filtre: FiltreCompte): Int = when (filtre) {
     FiltreCompte.Tous -> R.string.admin_utilisateurs_tous_comptes

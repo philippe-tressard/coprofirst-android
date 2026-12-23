@@ -7,7 +7,6 @@ La traduction anglaise de values/strings_admin.xml (#470) : mêmes noms, même o
 -->
 <resources>
     <string name="admin_reserve">Settings are reserved for the administration and the platform operator.</string>
-    <string name="admin_sur_le_site">On the site</string>
     <string name="admin_maintenance_intro_operateur">Scheduled tasks run on the installation\'s nodes. The active node handles application maintenance (purges, VACUUM); the standby node does its local housekeeping and sends its report to the active node.</string>
     <string name="admin_maintenance_intro_admin">Technical supervision of the installation — scheduled tasks, reliability checks, database — is reserved for the platform operator.</string>
     <string name="admin_maintenance_sante_titre">Scheduled task health</string>

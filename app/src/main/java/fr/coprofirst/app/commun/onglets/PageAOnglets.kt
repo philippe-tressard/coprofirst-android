@@ -127,6 +127,8 @@ object OngletsSurLeSite {
         if (cible.isAbsolute || cible.rawAuthority != null || !cible.rawPath.orEmpty().startsWith("/")) return null
         val chemin = base.rawPath.orEmpty().removeSuffix("/") + cible.rawPath
         val requete = cible.rawQuery?.let { "?$it" }.orEmpty()
-        return "${base.scheme}://${base.rawAuthority}$chemin$requete"
+        // L'ancre d'un lien servi (« /idees#idee-3 ») mène à l'élément dans la page.
+        val ancre = cible.rawFragment?.let { "#$it" }.orEmpty()
+        return "${base.scheme}://${base.rawAuthority}$chemin$requete$ancre"
     }
 }

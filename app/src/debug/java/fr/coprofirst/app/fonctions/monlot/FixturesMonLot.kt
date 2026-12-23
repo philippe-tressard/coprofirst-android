@@ -136,7 +136,8 @@ object FixturesMonLot {
 
     /**
      * Un élément de GET /bailleur/baux-du-conseil → `BailArrivantOut` : un bail SANS bailleur (`bailleur_id` nul, #636),
-     * le locataire saisi sur le lot d'un copropriétaire sans compte. Inventé, comme le reste.
+     * le locataire saisi sur le lot d'un copropriétaire sans compte. Inventé, comme le reste. Sans `locataire_cle`, comme
+     * une installation 3.19 à 3.32 que la porte ouvre (`FACULTATIFS` de contrat/plancher.env, #661) : elle doit se lire.
      */
     const val BAIL_SANS_BAILLEUR = """
         {"id": 6, "lot_id": 417, "bailleur_id": null, "locataire_id": null, "locataire_nom": "Exemple",

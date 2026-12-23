@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "3.27.0"
+  "version": "3.36.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -1418,6 +1418,56 @@
     }
    }
   },
+  "/lots/schema-coupe": {
+   "get": {
+    "tags": [
+     "lots"
+    ],
+    "summary": "Schema Coupe",
+    "description": "Où se trouve chaque lot : bâtiments, étages, sous-sols par circulation (#3855).\n\nRéservé au conseil et à l'administration. La réponse ne porte que la situation des\nlots, ni personne ni tantième : l'ouvrir à d'autres lecteurs ne demandera que ce droit.",
+    "operationId": "get_lots_schema_coupe",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SchemaCoupe"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/lots/{lot_id}/etage": {
    "patch": {
     "tags": [
@@ -2622,6 +2672,75 @@
     }
    }
   },
+  "/lots/admin/{lot_id}/porte": {
+   "patch": {
+    "tags": [
+     "lots"
+    ],
+    "summary": "Corriger La Porte",
+    "description": "La porte ou la place d'un lot, corrigée à la main (#3860) — et rien d'autre.\n\nElle n'était écrite que par l'import de l'état descriptif : une place mal saisie\n(« 86 » pour « 66 ») obligeait à tout réimporter. ⚠️ Un import suivant la réécrit\ndepuis son fichier (`etat_descriptif_application`) : l'écran le dit, et le fichier\nse corrige aussi.",
+    "operationId": "patch_lots_admin_lot_id_porte",
+    "parameters": [
+     {
+      "name": "lot_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Lot Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PorteOuPlace"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PorteOuPlace"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/lots/admin/cles": {
    "get": {
     "tags": [
@@ -2728,6 +2847,295 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/CleRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/plan": {
+   "get": {
+    "tags": [
+     "plan"
+    ],
+    "summary": "Lire",
+    "description": "Le plan de la résidence : parcelles et contours des bâtiments, prêts à tracer.",
+    "operationId": "get_plan",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlanResidence"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/plan/parcelles": {
+   "post": {
+    "tags": [
+     "plan"
+    ],
+    "summary": "Parcelles",
+    "description": "Les parcelles autour de l'adresse de la copropriété, la plus probable proposée.",
+    "operationId": "post_plan_parcelles",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CandidatsPlan"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/plan/situer": {
+   "post": {
+    "tags": [
+     "plan"
+    ],
+    "summary": "Situer",
+    "description": "Lit les bâtiments des parcelles choisies et les enregistre comme contours du plan.",
+    "operationId": "post_plan_situer",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChoixParcelles"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlanResidence"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/plan/angle": {
+   "put": {
+    "tags": [
+     "plan"
+    ],
+    "summary": "Tourner",
+    "description": "L'angle dont on tourne le plan pour le montrer.",
+    "operationId": "put_plan_angle",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Angle"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlanResidence"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/plan/contours/{contour_id}": {
+   "put": {
+    "tags": [
+     "plan"
+    ],
+    "summary": "Rattacher",
+    "description": "Rattache un contour à un bâtiment de la base, ou l'en détache (`batiment_id` nul).",
+    "operationId": "put_plan_contours_contour_id",
+    "parameters": [
+     {
+      "name": "contour_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Contour Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RattachementContour"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlanResidence"
         }
        }
       }
@@ -13737,14 +14145,75 @@
     }
    }
   },
-  "/acces/admin/{type_cle}/export.csv": {
+  "/acces/admin/{type_cle}/export.xlsx": {
    "get": {
     "tags": [
      "acces"
     ],
     "summary": "Exporter Parc",
-    "description": "Le parc d'UN type, en CSV — une ligne par accès.\n\n## Deux fichiers, et non plus un (15/09/2026)\n\nLe 14/09, un fichier unique avait été arbitré : *« un fichier se trie et se\nfiltre dans un tableur ; deux obligent à les rapprocher à la main »*.\nL'usage a tranché l'inverse :\n\n> « ne fais pas qu'un seul export en format CSV, mais 2 : l'un pour les vigik\n>   et l'autre pour les télécommandes »\n\nEt c'est cohérent avec ce que le reste du produit dit de ces deux objets :\nils n'ont ni les mêmes accès possibles (`codes_autorises`), ni le même\nrapport au lot (`acces_suit_le_lot`), ni les mêmes colonnes utiles. Les\nempiler dans un tableur obligeait à filtrer sur « Type » avant tout usage.\n\n🔒 **Une seule écriture du format.** La route est paramétrée par le\ndescripteur, comme les trois autres de ce fichier : ajouter un troisième\ntype d'accès — une clé, un bip — donnera son export sans qu'on touche ici.\nDeux fonctions `exporter_vigiks` / `exporter_telecommandes` auraient divergé\nà la première colonne ajoutée.",
+    "description": "Le parc d'UN type, en classeur Excel — une ligne par accès, rangées par bâtiment\npuis par nom de famille.\n\n🔒 **Une seule écriture du format.** La route est paramétrée par le descripteur :\nun troisième type d'accès aura son export sans qu'on touche ici. Deux fonctions\n`exporter_vigiks` / `exporter_telecommandes` auraient divergé à la première colonne.",
+    "operationId": "get_acces_admin_type_cle_export_xlsx",
+    "parameters": [
+     {
+      "name": "type_cle",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Type Cle"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Le fichier, avec son type",
+      "content": {
+       "application/octet-stream": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/acces/admin/{type_cle}/export.csv": {
+   "get": {
+    "tags": [
+     "acces"
+    ],
+    "summary": "Exporter Parc Csv",
+    "description": "Le même parc, en CSV — gardé pour le contrat des apps en circulation, dépréciée.",
     "operationId": "get_acces_admin_type_cle_export_csv",
+    "deprecated": true,
     "parameters": [
      {
       "name": "type_cle",
@@ -20308,6 +20777,69 @@
     }
    }
   },
+  "/bailleur/baux/{bail_id}/acces/historique": {
+   "get": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Historique Des Acces",
+    "description": "Qui a remis ou repris les badges de ce bail, et quand — le conseil compris (#3934).",
+    "operationId": "get_bailleur_baux_bail_id_acces_historique",
+    "parameters": [
+     {
+      "name": "bail_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Bail Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/RemiseAccesOut"
+         },
+         "title": "Response Get Bailleur Baux Bail Id Acces Historique"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/bailleur/mes-acces-recus": {
    "get": {
     "tags": [
@@ -20933,6 +21465,281 @@
           "$ref": "#/components/schemas/LocataireInfo"
          },
          "title": "Response Get Bailleur Search Locataire"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/arrivants/{bail_id}/acces": {
+   "get": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Acces Du Lot",
+    "description": "Conseil / admin : les badges du lot du bail, et ce qui les rend transférables.",
+    "operationId": "get_bailleur_arrivants_bail_id_acces",
+    "parameters": [
+     {
+      "name": "bail_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Bail Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/AccesOut"
+         },
+         "title": "Response Get Bailleur Arrivants Bail Id Acces"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/arrivants/{bail_id}/remettre-acces": {
+   "post": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Remettre Acces",
+    "description": "Conseil / admin : remettre des badges du lot au locataire — sans copropriétaire inscrit.",
+    "operationId": "post_bailleur_arrivants_bail_id_remettre_acces",
+    "parameters": [
+     {
+      "name": "bail_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Bail Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TransfertAccesIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/AccesOut"
+         },
+         "title": "Response Post Bailleur Arrivants Bail Id Remettre Acces"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/arrivants/{bail_id}/rendre-acces": {
+   "post": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Rendre Acces",
+    "description": "Conseil / admin : les badges du bail reviennent au lot — sans copropriétaire inscrit.",
+    "operationId": "post_bailleur_arrivants_bail_id_rendre_acces",
+    "parameters": [
+     {
+      "name": "bail_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Bail Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TransfertAccesIn",
+        "default": {
+         "vigik_ids": [],
+         "tc_ids": []
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/AccesOut"
+         },
+         "title": "Response Post Bailleur Arrivants Bail Id Rendre Acces"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/arrivants/{bail_id}/acces/historique": {
+   "get": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Historique Du Lot",
+    "description": "Conseil / admin : qui a remis ou repris les badges de ce bail, et quand.",
+    "operationId": "get_bailleur_arrivants_bail_id_acces_historique",
+    "parameters": [
+     {
+      "name": "bail_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Bail Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/RemiseAccesOut"
+         },
+         "title": "Response Get Bailleur Arrivants Bail Id Acces Historique"
         }
        }
       }
@@ -29801,6 +30608,21 @@
     "title": "Anglais",
     "description": "L'écran du conseil : où en est l'anglais, et de quoi partir pour le relire."
    },
+   "Angle": {
+    "properties": {
+     "angle": {
+      "type": "number",
+      "maximum": 360.0,
+      "minimum": -360.0,
+      "title": "Angle"
+     }
+    },
+    "type": "object",
+    "required": [
+     "angle"
+    ],
+    "title": "Angle"
+   },
    "Annonce": {
     "properties": {
      "ton": {
@@ -31664,6 +32486,15 @@
      "locataire_nom_affiche": {
       "type": "string",
       "title": "Locataire Nom Affiche"
+     },
+     "locataire_cle": {
+      "type": "string",
+      "title": "Locataire Cle"
+     },
+     "acces_par_le_conseil": {
+      "type": "boolean",
+      "title": "Acces Par Le Conseil",
+      "default": false
      }
     },
     "type": "object",
@@ -31682,7 +32513,8 @@
      "notes",
      "cree_le",
      "mis_a_jour_le",
-     "locataire_nom_affiche"
+     "locataire_nom_affiche",
+     "locataire_cle"
     ],
     "title": "BailArrivantOut",
     "description": "Un bail tel que le CONSEIL le lit : son bailleur peut manquer (#3778).\n\nLe locataire arrivant que le conseil saisit sur le lot d'un copropriétaire sans\ncompte n'a pas de bailleur. ⚠️ `BailOut` le dit `int`, et les apps publiées le\ndécodent ainsi : un vide les casserait. Ces baux ne passent donc QUE par les\nroutes du conseil (`routers/bailleur/arrivants`), sous ce schéma-ci."
@@ -31929,6 +32761,15 @@
       "type": "string",
       "title": "Locataire Nom Affiche"
      },
+     "locataire_cle": {
+      "type": "string",
+      "title": "Locataire Cle"
+     },
+     "acces_par_le_conseil": {
+      "type": "boolean",
+      "title": "Acces Par Le Conseil",
+      "default": false
+     },
      "lot_nom": {
       "type": "string",
       "title": "Lot Nom",
@@ -31963,6 +32804,7 @@
      "cree_le",
      "mis_a_jour_le",
      "locataire_nom_affiche",
+     "locataire_cle",
      "bailleur",
      "locataire"
     ],
@@ -32314,6 +33156,10 @@
      "locataire_nom_affiche": {
       "type": "string",
       "title": "Locataire Nom Affiche"
+     },
+     "locataire_cle": {
+      "type": "string",
+      "title": "Locataire Cle"
      }
     },
     "type": "object",
@@ -32333,7 +33179,8 @@
      "notes",
      "cree_le",
      "mis_a_jour_le",
-     "locataire_nom_affiche"
+     "locataire_nom_affiche",
+     "locataire_cle"
     ],
     "title": "BailOut"
    },
@@ -32510,6 +33357,32 @@
     "type": "object",
     "title": "BaseModel"
    },
+   "BatimentEnCoupe": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle"
+     },
+     "niveaux": {
+      "items": {
+       "$ref": "#/components/schemas/Niveau"
+      },
+      "type": "array",
+      "title": "Niveaux"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "libelle",
+     "niveaux"
+    ],
+    "title": "BatimentEnCoupe"
+   },
    "BatimentLettre": {
     "properties": {
      "id": {
@@ -32538,6 +33411,24 @@
      "libelle"
     ],
     "title": "BatimentLettre"
+   },
+   "BatimentPlan": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "libelle"
+    ],
+    "title": "BatimentPlan"
    },
    "BatimentPublic": {
     "properties": {
@@ -33356,6 +34247,57 @@
     "title": "CandidateFusion",
     "description": "Une affaire liée proposée à la fusion — la forme d'une affaire nommée\n(date de création comprise, #2173) —, et ce qui l'en empêche le cas échéant\n(avec le plan pour l'autoriser quand c'est une fuite de lecture)."
    },
+   "CandidatsPlan": {
+    "properties": {
+     "adresse_lue": {
+      "type": "string",
+      "title": "Adresse Lue"
+     },
+     "source": {
+      "type": "string",
+      "title": "Source",
+      "default": "Sources : IGN — BD TOPO®, cadastre (API Carto), Base adresse nationale ; Licence Ouverte 2.0"
+     },
+     "largeur": {
+      "type": "number",
+      "title": "Largeur"
+     },
+     "hauteur": {
+      "type": "number",
+      "title": "Hauteur"
+     },
+     "adresse": {
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "type": "array",
+      "maxItems": 2,
+      "minItems": 2,
+      "title": "Adresse"
+     },
+     "parcelles": {
+      "items": {
+       "$ref": "#/components/schemas/ParcelleCandidate"
+      },
+      "type": "array",
+      "title": "Parcelles"
+     }
+    },
+    "type": "object",
+    "required": [
+     "adresse_lue",
+     "largeur",
+     "hauteur",
+     "adresse",
+     "parcelles"
+    ],
+    "title": "CandidatsPlan"
+   },
    "CarnetLu": {
     "properties": {
      "entrees": {
@@ -33393,6 +34335,51 @@
     ],
     "title": "CarnetLu",
     "description": "Le carnet de ce lecteur (#2505 : typé, il était déclaré `{}` au contrat)."
+   },
+   "CaseLot": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "numero": {
+      "type": "string",
+      "title": "Numero"
+     },
+     "numero_usage": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Numero Usage"
+     },
+     "nature": {
+      "type": "string",
+      "title": "Nature"
+     },
+     "libelle_nature": {
+      "type": "string",
+      "title": "Libelle Nature"
+     },
+     "nom_du_lot": {
+      "type": "string",
+      "title": "Nom Du Lot"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "numero",
+     "nature",
+     "libelle_nature",
+     "nom_du_lot"
+    ],
+    "title": "CaseLot",
+    "description": "Un lot dans le schéma : de quoi le nommer et le retrouver, rien de plus."
    },
    "CategorieAnnonce": {
     "type": "string",
@@ -33712,6 +34699,24 @@
      "palette"
     ],
     "title": "ChoixPalette"
+   },
+   "ChoixParcelles": {
+    "properties": {
+     "parcelles": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Parcelles"
+     }
+    },
+    "type": "object",
+    "required": [
+     "parcelles"
+    ],
+    "title": "ChoixParcelles"
    },
    "Classement": {
     "properties": {
@@ -35269,6 +36274,88 @@
      "echeances"
     ],
     "title": "ConstatConservation"
+   },
+   "ContourPlan": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "reference": {
+      "type": "string",
+      "title": "Reference"
+     },
+     "batiment_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Batiment Id"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle",
+      "default": ""
+     },
+     "points": {
+      "items": {
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array",
+       "maxItems": 2,
+       "minItems": 2
+      },
+      "type": "array",
+      "title": "Points"
+     },
+     "centre": {
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "type": "array",
+      "maxItems": 2,
+      "minItems": 2,
+      "title": "Centre"
+     },
+     "surface": {
+      "type": "number",
+      "title": "Surface"
+     },
+     "rang": {
+      "type": "integer",
+      "title": "Rang"
+     },
+     "notable": {
+      "type": "boolean",
+      "title": "Notable"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "reference",
+     "points",
+     "centre",
+     "surface",
+     "rang",
+     "notable"
+    ],
+    "title": "ContourPlan"
    },
    "ContratARenouveler": {
     "properties": {
@@ -41174,6 +42261,39 @@
     "title": "GroupeCarnet",
     "description": "Les entrées d'un équipement, dans l'ordre où l'écran les montre."
    },
+   "GroupeCirculation": {
+    "properties": {
+     "code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Code"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle",
+      "default": ""
+     },
+     "lots": {
+      "items": {
+       "$ref": "#/components/schemas/CaseLot"
+      },
+      "type": "array",
+      "title": "Lots"
+     }
+    },
+    "type": "object",
+    "required": [
+     "lots"
+    ],
+    "title": "GroupeCirculation",
+    "description": "Les lots d'un niveau du sous-sol que dessert une même circulation."
+   },
    "GroupeEntree": {
     "properties": {
      "ids": {
@@ -42542,6 +43662,22 @@
       "type": "integer",
       "title": "Nb A Verifier",
       "default": 0
+     },
+     "rang_coproprietaire": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rang Coproprietaire"
+     },
+     "coproprietaire": {
+      "type": "string",
+      "title": "Coproprietaire",
+      "default": ""
      }
     },
     "type": "object",
@@ -42844,6 +43980,14 @@
       "title": "Type Lien Libelle",
       "default": ""
      },
+     "occupants": {
+      "items": {
+       "$ref": "#/components/schemas/PersonneLiee"
+      },
+      "type": "array",
+      "title": "Occupants",
+      "default": []
+     },
      "occupant": {
       "anyOf": [
        {
@@ -42852,7 +43996,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "deprecated": true
      },
      "coproprietaires": {
       "items": {
@@ -44468,6 +45613,66 @@
     ],
     "title": "NatureServie"
    },
+   "Niveau": {
+    "properties": {
+     "etage": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Etage"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle"
+     },
+     "lots": {
+      "items": {
+       "$ref": "#/components/schemas/CaseLot"
+      },
+      "type": "array",
+      "title": "Lots"
+     }
+    },
+    "type": "object",
+    "required": [
+     "etage",
+     "libelle",
+     "lots"
+    ],
+    "title": "Niveau",
+    "description": "Un étage d'un bâtiment, au-dessus du sol."
+   },
+   "NiveauSousSol": {
+    "properties": {
+     "etage": {
+      "type": "integer",
+      "title": "Etage"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle"
+     },
+     "circulations": {
+      "items": {
+       "$ref": "#/components/schemas/GroupeCirculation"
+      },
+      "type": "array",
+      "title": "Circulations"
+     }
+    },
+    "type": "object",
+    "required": [
+     "etage",
+     "libelle",
+     "circulations"
+    ],
+    "title": "NiveauSousSol"
+   },
    "NomRendu": {
     "properties": {
      "nom_affiche": {
@@ -45319,6 +46524,57 @@
      "fond"
     ],
     "title": "PaletteRead"
+   },
+   "ParcelleCandidate": {
+    "properties": {
+     "idu": {
+      "type": "string",
+      "title": "Idu"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle"
+     },
+     "contenance": {
+      "type": "integer",
+      "title": "Contenance"
+     },
+     "distance": {
+      "type": "number",
+      "title": "Distance"
+     },
+     "proposee": {
+      "type": "boolean",
+      "title": "Proposee"
+     },
+     "points": {
+      "items": {
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array",
+       "maxItems": 2,
+       "minItems": 2
+      },
+      "type": "array",
+      "title": "Points"
+     }
+    },
+    "type": "object",
+    "required": [
+     "idu",
+     "libelle",
+     "contenance",
+     "distance",
+     "proposee",
+     "points"
+    ],
+    "title": "ParcelleCandidate"
    },
    "PartAppareil": {
     "properties": {
@@ -46551,6 +47807,91 @@
     "title": "PieceJointeRecue",
     "description": "Ce que rend `POST /uploads/fichier` — typé dans le contrat (#2508)."
    },
+   "PlanResidence": {
+    "properties": {
+     "situe": {
+      "type": "boolean",
+      "title": "Situe",
+      "default": false
+     },
+     "adresse_lue": {
+      "type": "string",
+      "title": "Adresse Lue",
+      "default": ""
+     },
+     "angle": {
+      "type": "number",
+      "title": "Angle",
+      "default": 0.0
+     },
+     "lu_le": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lu Le"
+     },
+     "source": {
+      "type": "string",
+      "title": "Source",
+      "default": "Sources : IGN — BD TOPO®, cadastre (API Carto), Base adresse nationale ; Licence Ouverte 2.0"
+     },
+     "largeur": {
+      "type": "number",
+      "title": "Largeur",
+      "default": 0.0
+     },
+     "hauteur": {
+      "type": "number",
+      "title": "Hauteur",
+      "default": 0.0
+     },
+     "parcelles": {
+      "items": {
+       "items": {
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array",
+        "maxItems": 2,
+        "minItems": 2
+       },
+       "type": "array"
+      },
+      "type": "array",
+      "title": "Parcelles",
+      "default": []
+     },
+     "contours": {
+      "items": {
+       "$ref": "#/components/schemas/ContourPlan"
+      },
+      "type": "array",
+      "title": "Contours",
+      "default": []
+     },
+     "batiments": {
+      "items": {
+       "$ref": "#/components/schemas/BatimentPlan"
+      },
+      "type": "array",
+      "title": "Batiments",
+      "default": []
+     }
+    },
+    "type": "object",
+    "title": "PlanResidence"
+   },
    "PointCreate": {
     "properties": {
      "debut": {
@@ -46855,6 +48196,24 @@
     },
     "type": "object",
     "title": "PointUpdate"
+   },
+   "PorteOuPlace": {
+    "properties": {
+     "numero_usage": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 20
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Numero Usage"
+     }
+    },
+    "type": "object",
+    "title": "PorteOuPlace"
    },
    "PorteProposee": {
     "properties": {
@@ -48564,6 +49923,23 @@
     ],
     "title": "Rattachement"
    },
+   "RattachementContour": {
+    "properties": {
+     "batiment_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Batiment Id"
+     }
+    },
+    "type": "object",
+    "title": "RattachementContour"
+   },
    "RattachementLocation": {
     "properties": {
      "lot_ids": {
@@ -49075,6 +50451,47 @@
     "type": "object",
     "title": "ReleveUpdate"
    },
+   "RemiseAccesOut": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "title": "Type"
+     },
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "geste": {
+      "type": "string",
+      "title": "Geste"
+     },
+     "auteur": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Auteur"
+     },
+     "le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Le"
+     }
+    },
+    "type": "object",
+    "required": [
+     "type",
+     "code",
+     "geste",
+     "le"
+    ],
+    "title": "RemiseAccesOut",
+    "description": "Une remise ou un retour d'un badge du bail, et son auteur (#3934)."
+   },
    "RendezVous": {
     "properties": {
      "id": {
@@ -49498,6 +50915,45 @@
      "acces"
     ],
     "title": "ResultatConciliation"
+   },
+   "ResultatOption": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle"
+     },
+     "ordre": {
+      "type": "integer",
+      "title": "Ordre",
+      "default": 0
+     },
+     "champ_libre": {
+      "type": "boolean",
+      "title": "Champ Libre",
+      "default": false
+     },
+     "nb_votes": {
+      "type": "integer",
+      "title": "Nb Votes",
+      "default": 0
+     },
+     "part": {
+      "type": "integer",
+      "title": "Part",
+      "default": 0
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "libelle"
+    ],
+    "title": "ResultatOption",
+    "description": "Une réponse et son décompte, tels que `votes_communaute.resultats_par_sondage`\nles calcule : la fiche et la carte lisent la même part (#3060, #3829)."
    },
    "ResultatRecherche": {
     "properties": {
@@ -50234,6 +51690,38 @@
     "type": "object",
     "title": "Sauvegarde"
    },
+   "SchemaCoupe": {
+    "properties": {
+     "batiments": {
+      "items": {
+       "$ref": "#/components/schemas/BatimentEnCoupe"
+      },
+      "type": "array",
+      "title": "Batiments"
+     },
+     "sous_sols": {
+      "items": {
+       "$ref": "#/components/schemas/NiveauSousSol"
+      },
+      "type": "array",
+      "title": "Sous Sols"
+     },
+     "non_situes": {
+      "items": {
+       "$ref": "#/components/schemas/CaseLot"
+      },
+      "type": "array",
+      "title": "Non Situes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "batiments",
+     "sous_sols",
+     "non_situes"
+    ],
+    "title": "SchemaCoupe"
+   },
    "Segment": {
     "properties": {
      "texte": {
@@ -50686,6 +52174,20 @@
         "type": "null"
        }
       ]
+     },
+     "resultats": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/ResultatOption"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Resultats"
      },
      "perimetre_libelle": {
       "type": "string",
