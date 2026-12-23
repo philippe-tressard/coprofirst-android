@@ -16,7 +16,6 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,7 +32,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
-import fr.coprofirst.app.commun.BoutonPlein
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.EnTeteDepliable
 import fr.coprofirst.app.commun.LigneFiche
@@ -45,20 +43,28 @@ import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.commun.texte.TexteRiche
 
 /**
- * L'onglet « Gestion locative » (`OngletGestionLocative.svelte`), en LECTURE comme l'iOS :
- * baux actifs ou archives, une carte par locataire, l'inventaire de chaque bail. Les
- * gestes d'écriture restent sur le site, et l'écran le dit — sauf ceux du CONSEIL sur les arrivants
- * (#636) : « Nouvel arrivant », puis corriger ou terminer un bail sans bailleur (`ouvrir`, nul sans eux).
+ * L'onglet « Gestion locative » (`OngletGestionLocative.svelte`), en LECTURE comme l'iOS : les baux du
+ * BAILLEUR, ceux de ses lots — le conseil compris, qui tient ceux de la résidence en Espace CS › Baux
+ * (coprofirst#3918, #656). Les gestes d'écriture du bailleur restent sur le site, et l'écran le dit.
  */
 @Composable
-fun OngletLocation(donnees: DonneesMonLot, ouvrir: ((GesteLocation) -> Unit)? = null) {
+fun OngletLocation(donnees: DonneesMonLot) {
+    ListeDeBaux(donnees.baux, donnees.lots)
+    NoteDeBaux(R.string.monlot_gestes_location_sur_le_site)
+}
+
+/**
+ * Les baux, actifs ou archives (les deux sous-onglets du site, `bauxParEtat`), une carte par locataire et
+ * l'inventaire de chaque bail : la liste commune à « Gestion locative » et à Espace CS › Baux (#656), comme
+ * `OngletGestionLocative` du site, que ses deux écrans emploient. `gestes` pose sous un bail ceux de l'écran
+ * qui en a ; `lots` nomme le lot d'un bail (ceux du compte, ou ceux de la résidence pour le conseil).
+ */
+@Composable
+fun ListeDeBaux(baux: List<Bail>, lots: List<LotDuCompte>, gestes: (@Composable (Bail) -> Unit)? = null) {
     var archives by rememberSaveable { mutableStateOf(false) }
-    val actifs = donnees.bauxLocation.filter { it.enCours }
-    val termines = donnees.bauxLocation.filter { it.termine }
+    val actifs = baux.filter { it.enCours }
+    val termines = baux.filter { it.termine }
     val groupes = GroupesDeBaux.parLocataire(if (archives) termines else actifs)
-    if (ouvrir != null) {
-        BoutonPlein(R.string.monlot_nouvel_arrivant, Modifier.testTag(ReperesMonLot.NOUVEL_ARRIVANT)) { ouvrir(GesteLocation.Arrivant) }
-    }
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().testTag(ReperesMonLot.SOUS_ONGLET_LOCATION)) {
         listOf(
             false to stringResource(R.string.monlot_baux_actifs, actifs.size),
@@ -74,10 +80,15 @@ fun OngletLocation(donnees: DonneesMonLot, ouvrir: ((GesteLocation) -> Unit)? = 
     if (groupes.isEmpty()) {
         NoteEnCarte(stringResource(if (archives) R.string.monlot_aucun_bail_termine else R.string.monlot_aucun_bail_actif_point))
     } else {
-        groupes.forEach { CarteBaux(it, donnees.lots, ouvrir) }
+        groupes.forEach { CarteBaux(it, lots, gestes) }
     }
+}
+
+/** La phrase qui suit la liste : où se font les gestes qu'elle n'offre pas. */
+@Composable
+fun NoteDeBaux(texte: Int) {
     Text(
-        stringResource(if (ouvrir != null) R.string.monlot_gestes_location_conseil else R.string.monlot_gestes_location_sur_le_site),
+        stringResource(texte),
         style = MaterialTheme.typography.bodySmall,
         color = LocalCouleurs.current.textMuted,
         modifier = Modifier.padding(top = 4.dp),
@@ -86,7 +97,7 @@ fun OngletLocation(donnees: DonneesMonLot, ouvrir: ((GesteLocation) -> Unit)? = 
 
 /** Un locataire et ses baux : coordonnées, statut, dates, notes, inventaire. */
 @Composable
-private fun CarteBaux(groupe: GroupesDeBaux.Groupe, lots: List<LotDuCompte>, ouvrir: ((GesteLocation) -> Unit)?) {
+private fun CarteBaux(groupe: GroupesDeBaux.Groupe, lots: List<LotDuCompte>, gestes: (@Composable (Bail) -> Unit)?) {
     val premier = groupe.baux.first()
     Carte {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -102,14 +113,14 @@ private fun CarteBaux(groupe: GroupesDeBaux.Groupe, lots: List<LotDuCompte>, ouv
             Coordonnees(premier.locataireEmail, listOfNotNull(premier.locataireTelephone))
             groupe.baux.forEach { bail ->
                 HorizontalDivider(color = LocalCouleurs.current.border)
-                UnBail(bail, lots.firstOrNull { it.id == bail.lotId }, plusieurs = groupe.baux.size > 1, ouvrir)
+                UnBail(bail, lots.firstOrNull { it.id == bail.lotId }, plusieurs = groupe.baux.size > 1, gestes)
             }
         }
     }
 }
 
 @Composable
-private fun UnBail(bail: Bail, lot: LotDuCompte?, plusieurs: Boolean, ouvrir: ((GesteLocation) -> Unit)?) {
+private fun UnBail(bail: Bail, lot: LotDuCompte?, plusieurs: Boolean, gestes: (@Composable (Bail) -> Unit)?) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
             if (lot != null) {
@@ -126,17 +137,7 @@ private fun UnBail(bail: Bail, lot: LotDuCompte?, plusieurs: Boolean, ouvrir: ((
         }
         bail.notes?.takeIf { it.isNotEmpty() }?.let { TexteRiche(it, style = MaterialTheme.typography.bodyMedium) }
         Inventaire(bail.objets)
-        // Corriger ou terminer : les routes du conseil servent aussi un bail avec bailleur, mais celui-là reste à son bailleur.
-        if (ouvrir != null && bail.sansBailleur && bail.enCours) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { ouvrir(GesteLocation.Corriger(bail)) }, modifier = Modifier.testTag(ReperesMonLot.corriger(bail.id))) {
-                    Text(stringResource(R.string.monlot_corriger_bail))
-                }
-                TextButton(onClick = { ouvrir(GesteLocation.Terminer(bail)) }, modifier = Modifier.testTag(ReperesMonLot.terminer(bail.id))) {
-                    Text(stringResource(R.string.monlot_terminer_bail))
-                }
-            }
-        }
+        gestes?.invoke(bail)
     }
 }
 

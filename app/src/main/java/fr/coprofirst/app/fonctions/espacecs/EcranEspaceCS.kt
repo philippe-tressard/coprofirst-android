@@ -39,6 +39,8 @@ val PageEspaceCS = PageAOnglets(
         "annuaire" to { onglet -> OngletAnnuaireCS(onglet) },
 
         "courriels" to { onglet -> OngletCourriels(onglet) },
+
+        "baux" to { onglet -> OngletBauxCS(onglet) },
     ),
     reserve = R.string.espacecs_reserve,
     enListe = setOf("badges"),
@@ -101,4 +103,15 @@ object ReperesEspaceCS {
     const val FEUILLE_NOM = "cs.feuille.nom"
     const val FEUILLE_NOM_AFFICHE = "cs.feuille.nom-affiche"
     const val FEUILLE_LOGEMENT = "cs.feuille.logement"
+
+    // Espace CS › Baux (#656) : les repères de l'iOS, nés dans Mes lots (`acces.…`, #636), gardés tels quels.
+    const val NOUVEL_ARRIVANT = "acces.location.arrivant"
+    const val ARRIVANT_RECHERCHE = "acces.arrivant.recherche"
+    const val ARRIVANT_LOTS = "acces.arrivant.lots"
+    const val ARRIVANT_PRENOM = "acces.arrivant.prenom"
+    const val ARRIVANT_NOM = "acces.arrivant.nom"
+    const val ARRIVANT_ENTREE = "acces.arrivant.entree"
+    const val ARRIVANT_SORTIE = "acces.arrivant.sortie"
+    fun corriger(bail: Int) = "acces.location.corriger.$bail"
+    fun terminer(bail: Int) = "acces.location.terminer.$bail"
 }

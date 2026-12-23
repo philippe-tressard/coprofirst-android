@@ -67,7 +67,7 @@ class ServiceMonLotTest {
         assertEquals(listOf("vigik", "vigik", "vigik"), service.mesAcces(TypeAcces.Vigik).map { it.type })
         assertEquals(listOf("telecommande"), service.mesAcces(TypeAcces.Telecommande).map { it.type })
         assertEquals(listOf("vigik"), service.accesRecus().map { it.type })
-        val baux = service.baux(tous = true)
+        val baux = service.mesBaux()
         assertEquals(listOf("2025-09-01", "2023-02-15", "2021-03-01"), baux.map { it.dateEntree })
         assertEquals("Locataire DU LOT 15", baux[0].nomLocataire)
         assertEquals(listOf("cle"), baux[0].objets.map { it.type })
@@ -228,13 +228,23 @@ class ServiceMonLotTest {
         assertEquals(ErreurService.Refus("Vigik déjà enregistré sur votre compte", 409), deja)
     }
 
-    /** L'échec des lots ne bloque pas l'écran ; le bail et les baux suivent les droits. */
+    /**
+     * L'échec des lots ne bloque pas l'écran ; le bail et les baux suivent les droits. Le conseil ne lit ici que
+     * SES baux de bailleur (`mes-baux`) — ceux de la résidence sont en Espace CS › Baux (coprofirst#3918, #656).
+     */
     @Test
     fun lesDonneesSuiventCeQueLeCompteEst() = runTest {
         val conseil = DonneesMonLot.lire(service, DroitsOnglet(), relire)
-        assertEquals(3, conseil.baux.size)
+        assertEquals(emptyList<Bail>(), conseil.baux)
         assertNull(conseil.bail)
-        assertEquals(listOf("lots", "badges", "telecommandes", "location"), conseil.onglets.map { it.id })
+        assertEquals(listOf("lots", "badges", "telecommandes"), conseil.onglets.map { it.id })
+        assertTrue(residence.recues.none { it.contains("/bailleur/") && it.contains("baux") })
+        residence.moi = FixturesMonLot.moiConseilBailleur
+        val conseilBailleur = DonneesMonLot.lire(service, DroitsOnglet(), relire)
+        assertEquals(3, conseilBailleur.baux.size)
+        assertEquals(listOf("lots", "badges", "telecommandes", "location"), conseilBailleur.onglets.map { it.id })
+        assertTrue(residence.recues.any { it.startsWith("GET /api/bailleur/mes-baux") })
+        assertTrue(residence.recues.none { it.contains("tous-les-baux") || it.contains("baux-du-conseil") })
         residence.moi = FixturesMonLot.moiLocataire
         residence.monBail = FixturesMonLot.MON_BAIL
         val locataire = DonneesMonLot.lire(service, DroitsOnglet(), relire)

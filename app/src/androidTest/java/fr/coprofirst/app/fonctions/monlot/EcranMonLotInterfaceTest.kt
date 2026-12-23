@@ -30,6 +30,7 @@ import fr.coprofirst.app.navigation.ServiceCompteApi
 import fr.coprofirst.app.navigation.moiOuRien
 import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -69,7 +70,7 @@ class EcranMonLotInterfaceTest {
     fun fermer() = serveur.close()
 
     @Test
-    fun lesQuatreOngletsSOuvrent() {
+    fun lesOngletsDuConseilSOuvrent() {
         ecran.attendreTexte("Caractéristiques")
         ecran.toucherTag(ReperesMonLot.lot(417))
         ecran.attendreTexte("Sous-sol A")
@@ -77,11 +78,9 @@ class EcranMonLotInterfaceTest {
         ecran.attendreTexte("A4F21C07")
         ecran.toucherTag(ReperesMonLot.onglet("telecommandes"))
         ecran.attendreTexte("TC-2048")
-        // Le compte simulé est au conseil syndical : la gestion locative lui est ouverte.
-        ecran.toucherTag(ReperesMonLot.onglet("location"))
-        ecran.attendreTexte("Locataire DU LOT 15")
-        ecran.toucherTexte("📁 Archives", substring = true)
-        ecran.attendreTexte("Ancien locataire DU LOT 15")
+        // Le compte simulé est au conseil sans lot à louer : les baux de la résidence sont en Espace CS
+        // (#656, `BauxCSInterfaceTest`) ; ses baux de bailleur, s'il en avait, se lisent ici (`ServiceMonLotTest`).
+        assertTrue(ecran.onAllNodes(hasTestTag(ReperesMonLot.onglet("location"))).fetchSemanticsNodes().isEmpty())
     }
 
     @Test

@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
 
-package fr.coprofirst.app.fonctions.monlot
+package fr.coprofirst.app.fonctions.espacecs
 
 import fr.coprofirst.app.commun.texte.nulSiVide
+import fr.coprofirst.app.fonctions.monlot.Bail
 import java.time.LocalDate
 
 /** Le locataire qu'on saisit ou corrige : prénom, nom (requis), courriel, téléphone. */
@@ -45,9 +46,9 @@ data class CorrectionBail(val locataire: IdentiteLocataire, val dateSortiePrevue
     }
 }
 
-/** Ce que le conseil fait d'un bail depuis « Gestion locative » : un seul geste ouvert à la fois. */
-sealed interface GesteLocation {
-    data object Arrivant : GesteLocation
-    data class Corriger(val bail: Bail) : GesteLocation
-    data class Terminer(val bail: Bail) : GesteLocation
+/** Ce que le conseil fait depuis Espace CS › Baux (#656) : un seul geste ouvert à la fois. */
+sealed interface GesteBail {
+    data object Arrivant : GesteBail
+    data class Corriger(val bail: Bail) : GesteBail
+    data class Terminer(val bail: Bail) : GesteBail
 }

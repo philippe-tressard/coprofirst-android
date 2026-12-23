@@ -25,8 +25,11 @@ object FixturesMonLot {
          "cree_le": "2025-01-01T09:00:00Z", "nom_affiche": "Compte EXEMPLE", "nom_aide_affiche": ""}
     """.trimIndent()
 
-    /** Le compte du conseil syndical, sans lot à louer : les quatre onglets, la vue standard. */
+    /** Le compte du conseil syndical, sans lot à louer : trois onglets — les baux de la résidence sont en Espace CS (#656). */
     val moiConseil = moi("mandataire", "conseil_syndical", moderateur = true)
+
+    /** Un membre du conseil qui loue son lot : « Gestion locative » lui montre SES baux, comme à tout bailleur (#656). */
+    val moiConseilBailleur = moi("copropriétaire_bailleur", "conseil_syndical", moderateur = true)
     val moiLocataire = moi("locataire", "résident")
     val moiBailleur = moi("copropriétaire_bailleur", "propriétaire")
 

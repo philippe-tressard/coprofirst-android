@@ -29,15 +29,11 @@ data class DroitsMonLot(val statut: String?, val onglet: DroitsOnglet) {
     /** `isCS` : conseil syndical ou administration. */
     val conseil: Boolean get() = onglet.cs
 
-    /** Quels baux CE compte gère (`lireBaux` de `mon-lot`) : les siens (copropriétaire), tous (conseil), aucun sinon. */
-    val baux: LectureBaux?
-        get() = when {
-            coproprietaire -> LectureBaux.Siens
-            conseil -> LectureBaux.Tous
-            else -> null
-        }
-
-    enum class LectureBaux { Siens, Tous }
+    /**
+     * Ce compte lit-il des baux (`lireBaux` de `mon-lot`) ? Les siens, s'il est copropriétaire — le conseil
+     * compris, qui tient ceux de la résidence en Espace CS › Baux (coprofirst#3918, #656).
+     */
+    val lisSesBaux: Boolean get() = coproprietaire
 
     /**
      * Dire « Chez le locataire » sur un badge remis (`montrerRemise` de `MesAcces.svelte`, coprofirst#3849) :
@@ -45,8 +41,14 @@ data class DroitsMonLot(val statut: String?, val onglet: DroitsOnglet) {
      */
     val montrerRemise: Boolean get() = !locataire
 
-    /** L'onglet « Gestion locative » (`peutGererLocation`) : bailleur, conseil, ou résident qui a des baux terminés. */
-    fun voitLocation(bauxTermines: Int): Boolean = bailleur || conseil || (resident && bauxTermines > 0)
+    /**
+     * L'onglet « Gestion locative » (`peutGererLocation`) : le bailleur, et l'ancien bailleur qui relit ses baux
+     * terminés — ses lots seuls, conseil compris (coprofirst#3918, #656).
+     *
+     * Divergence déclarée (d'étape, #657) : le site montre au conseil, ici, le lien « Tous les baux de la
+     * résidence » vers Espace CS › Baux ; la porte de l'app n'ouvre pas encore un onglet précis.
+     */
+    fun voitLocation(bauxTermines: Int): Boolean = bailleur || (resident && bauxTermines > 0)
 
     /** « Nouvel accès » : POST /acces/commandes exige un lot rattaché au compte — offert à qui en a un. */
     fun peutDemander(lots: List<LotDuCompte>): Boolean = lots.isNotEmpty()

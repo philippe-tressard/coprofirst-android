@@ -1,12 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
 
-package fr.coprofirst.app.fonctions.monlot
+package fr.coprofirst.app.fonctions.espacecs
 
 import fr.coprofirst.app.commun.repartiteur
-import fr.coprofirst.app.navigation.DroitsOnglet
-import fr.coprofirst.app.navigation.ServiceCompteApi
-import fr.coprofirst.app.navigation.moiOuRien
+import fr.coprofirst.app.fonctions.monlot.ResidenceSimulee
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
@@ -21,16 +19,16 @@ import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * #636 (coprofirst#3778, contrat 3.19.0) : le conseil enregistre le locataire qui emménage. Le service réel,
- * par le client GÉNÉRÉ et greffé, contre la résidence simulée : la porte de version, la liste du conseil
- * (un bail sans bailleur s'y lit), et chaque geste sur sa route, au corps que le serveur attend.
+ * Espace CS › Baux (coprofirst#3918, #656), né des arrivants de #636 (coprofirst#3778, contrat 3.19.0) : le
+ * conseil lit tous les baux de la résidence et enregistre le locataire qui emménage. Le service réel, par le
+ * client GÉNÉRÉ et greffé, contre la résidence simulée : la porte de version, la liste du conseil (un bail sans
+ * bailleur s'y lit), les lots de la résidence, et chaque geste sur sa route, au corps que le serveur attend.
  */
-class ServiceArrivantsTest {
+class ServiceBauxCSTest {
     private val residence = ResidenceSimulee()
     private val serveur = MockWebServer().apply {
         dispatcher = repartiteur(repondre = residence::repondre)
@@ -44,7 +42,7 @@ class ServiceArrivantsTest {
     ) { _: AdresseInstallation -> serveur.url("/api").toString() }
 
     private val ouverte = session(VersionContrat.ARRIVANTS.toString())
-    private val service = ServiceMonLotApi(ouverte)
+    private val service = ServiceBauxCSApi(ouverte)
 
     @After
     fun arreter() = serveur.close()
@@ -52,10 +50,10 @@ class ServiceArrivantsTest {
     @Test
     fun laPorteNeSOuvreQuAuContratQuiLeSert() = runTest {
         assertTrue(service.arrivantsServis)
-        assertFalse(ServiceMonLotApi(session("3.18.0")).arrivantsServis)
-        assertFalse(ServiceMonLotApi(session(null)).arrivantsServis)
+        assertFalse(ServiceBauxCSApi(session("3.18.0")).arrivantsServis)
+        assertFalse(ServiceBauxCSApi(session(null)).arrivantsServis)
         // Fermée : le conseil lit toujours `tous-les-baux`, qui ne sert jamais un bail sans bailleur.
-        val ferme = ServiceMonLotApi(session("3.18.0")).baux(tous = true)
+        val ferme = ServiceBauxCSApi(session("3.18.0")).baux()
         assertEquals(3, ferme.size)
         assertTrue(ferme.none { it.sansBailleur })
         assertTrue(residence.recues.any { it.startsWith("GET /api/bailleur/tous-les-baux") })
@@ -64,29 +62,28 @@ class ServiceArrivantsTest {
 
     @Test
     fun laListeDuConseilLitUnBailSansBailleur() = runTest {
-        val baux = service.baux(tous = true)
+        val baux = service.baux()
         assertEquals(4, baux.size)
         val arrivant = baux.single { it.sansBailleur }
         assertEquals("Camille EXEMPLE", arrivant.nomLocataire)
         assertEquals(417, arrivant.lotId)
         assertTrue(arrivant.enCours)
-        assertFalse(baux.filter { !it.sansBailleur }.any { it.sansBailleur })
+        assertTrue(residence.recues.none { it.contains("tous-les-baux") || it.contains("mes-baux") })
     }
 
-    /** Le conseil d'une installation qui sert les arrivants lit ses baux ; un conseil bailleur garde les siens à part. */
+    /** L'onglet lit les baux et les lots de la résidence ; des lots illisibles ne taisent que le nom d'un lot. */
     @Test
-    fun lesDonneesDuConseilPortentSaListe() = runTest {
-        val donnees = DonneesMonLot.lire(service, DroitsOnglet(), { ServiceCompteApi(ouverte).moiOuRien() })
-        assertTrue(donnees.arrivantsOuverts)
-        assertEquals(4, donnees.bauxLocation.size)
-        val fermee = DonneesMonLot.lire(ServiceMonLotApi(session("3.18.0")), DroitsOnglet(), { ServiceCompteApi(ouverte).moiOuRien() })
-        assertFalse(fermee.arrivantsOuverts)
-        assertNull(fermee.bauxConseil)
-        assertEquals(3, fermee.bauxLocation.size)
-        residence.moi = FixturesMonLot.moiBailleur
-        val bailleur = DonneesMonLot.lire(service, DroitsOnglet(), { ServiceCompteApi(ouverte).moiOuRien() })
-        assertFalse("un bailleur n'est pas le conseil", bailleur.arrivantsOuverts)
-        assertNull(bailleur.bauxConseil)
+    fun lesDonneesDeLOngletPortentLesLotsDeLaResidence() = runTest {
+        val donnees = DonneesBauxCS.lire(service)
+        assertEquals(4, donnees.baux.size)
+        assertEquals(listOf(15, 417, 450), donnees.lots.map { it.id })
+        val sansLots = DonneesBauxCS.lire(
+            object : ServiceBauxCS by service {
+                override suspend fun tousLesLots() = throw ErreurService.Injoignable
+            },
+        )
+        assertEquals(4, sansLots.baux.size)
+        assertTrue(sansLots.lots.isEmpty())
     }
 
     @Test
@@ -98,7 +95,7 @@ class ServiceArrivantsTest {
                 dateSortiePrevue = LocalDate.of(2027, 6, 30),
             ),
         )
-        val crees = service.bauxDuConseil().filter { it.locataireNom == "Essai" }
+        val crees = service.baux().filter { it.locataireNom == "Essai" }
         assertEquals(listOf(15, 450), crees.map { it.lotId })
         assertTrue(crees.all { it.sansBailleur && it.enCours })
         service.corrigerBail(crees[0].id, CorrectionBail(IdentiteLocataire("Nina", "Essai", "", "01 99 00 00 99"), null, "Une note"))
@@ -115,7 +112,7 @@ class ServiceArrivantsTest {
             gestes[1],
         )
         assertEquals("POST /api/bailleur/arrivants/${crees[1].id}/terminer {\"date_sortie_reelle\":\"2026-12-31\"}", gestes[2])
-        val relus = service.bauxDuConseil().associateBy { it.id }
+        val relus = service.baux().associateBy { it.id }
         assertEquals("termine", relus.getValue(crees[1].id).statut)
         assertEquals("Une note", relus.getValue(crees[0].id).notes)
     }

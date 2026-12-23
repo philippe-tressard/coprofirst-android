@@ -33,14 +33,14 @@ class ReglesMonLotTest {
     fun leLocataireNeGerePasDeBaux() {
         val d = droits("locataire", locataire = true)
         assertTrue(d.locataire)
-        assertNull(d.baux)
+        assertFalse(d.lisSesBaux)
         assertFalse(d.voitLocation(bauxTermines = 3))
     }
 
     @Test
     fun leBailleurLitSesBauxEtVoitLaGestionLocative() {
         val d = droits("copropriétaire_bailleur")
-        assertEquals(DroitsMonLot.LectureBaux.Siens, d.baux)
+        assertTrue(d.lisSesBaux)
         assertTrue(d.voitLocation(bauxTermines = 0))
     }
 
@@ -51,11 +51,18 @@ class ReglesMonLotTest {
         assertTrue(d.voitLocation(1))
     }
 
-    /** Copropriétaire ET conseil : ses baux d'abord, comme `lireBaux` du site. */
+    /**
+     * coprofirst#3918 (#656) : Gestion locative ne montre au conseil que SES baux de bailleur — ceux de la
+     * résidence sont en Espace CS › Baux. Un conseil qui ne loue rien ne la voit pas, ni ne lit de baux.
+     */
     @Test
-    fun leConseilLitTousLesBauxSIlNEstPasCoproprietaire() {
-        assertEquals(DroitsMonLot.LectureBaux.Tous, droits("mandataire", cs = true).baux)
-        assertEquals(DroitsMonLot.LectureBaux.Siens, droits("copropriétaire_bailleur", cs = true).baux)
+    fun leConseilNeLitQueSesBauxDeBailleur() {
+        val conseil = droits("mandataire", cs = true)
+        assertFalse(conseil.lisSesBaux)
+        assertFalse(conseil.voitLocation(bauxTermines = 0))
+        val conseilBailleur = droits("copropriétaire_bailleur", cs = true)
+        assertTrue(conseilBailleur.lisSesBaux)
+        assertTrue(conseilBailleur.voitLocation(bauxTermines = 0))
     }
 
     /** « Nouvel accès » n'est offert qu'à qui a un lot : la route exige qu'il soit le sien. */

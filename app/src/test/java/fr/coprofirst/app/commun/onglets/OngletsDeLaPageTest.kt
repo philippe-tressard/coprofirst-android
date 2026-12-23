@@ -26,12 +26,13 @@ class OngletsDeLaPageTest {
     /**
      * L'Espace CS sert ces onglets, dans cet ordre : « Écrans du hall » n'en est plus depuis la
      * coupure des écrans de hall (coprofirst#3183, plancher v3.134.0, #454), comme sur l'iPhone
-     * (coprofirst-ios#464) — la TV s'appaire depuis Profil › Mes TV.
+     * (coprofirst-ios#464) — la TV s'appaire depuis Profil › Mes TV. « Fiches », « Baux » et « Plan des
+     * lots » viennent des tables 1.47.0 (#656) ; seul « Baux » est inscrit, les deux autres disent « Bientôt ».
      */
     @Test
     fun lEspaceCSNeSertPlusLesEcransDuHall() {
         assertEquals(
-            listOf("validations", "badges", "reporting", "annonces-hall", "annuaire", "courriels"),
+            listOf("validations", "badges", "reporting", "annonces-hall", "annuaire", "courriels", "fiches", "baux", "plan-lots"),
             OngletsDuSite.ouverts("espace-cs", conseil).map { it.id },
         )
     }
