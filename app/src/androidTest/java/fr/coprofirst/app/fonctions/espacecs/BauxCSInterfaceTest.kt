@@ -185,6 +185,30 @@ class BauxCSInterfaceTest {
         assertEquals(1, residence.recues.count { it.startsWith("POST /api/bailleur/arrivants/6/rendre-acces") })
     }
 
+    /** Un badge repris ne se recoche pas sous les doigts : la feuille se ferme, et rien ne repart au locataire. */
+    @Test
+    fun unBadgeReprisNeRepartPas() {
+        ouvrirAvecBadges()
+        ecran.toucherTag(ReperesEspaceCS.accesDuBail(6))
+        ecran.attendreTag(ReperesEspaceCS.badgeDuBail("telecommande.5"))
+        ecran.toucherTag(ReperesEspaceCS.badgeDuBail("telecommande.5"))
+        ecran.toucherTag(ReperesEspaceCS.BAIL_RECUPERER)
+        ecran.attendreTexte("Accès récupérés")
+        ecran.attendreDisparitionTag(ReperesEspaceCS.badgeDuBail("telecommande.5"))
+        ecran.attendreDisparitionTag(ReperesEspaceCS.BAIL_TRANSFERER)
+        assertTrue(residence.recues.none { it.contains("remettre-acces") })
+    }
+
+    /** La télécommande est en main du même locataire, mais au titre du bail 6 : le bail 7 n'a rien à récupérer. */
+    @Test
+    fun toutRecupererManqueQuandCeBailNeDetientRien() {
+        ouvrirAvecBadges()
+        ecran.toucherTag(ReperesEspaceCS.accesDuBail(7))
+        ecran.attendreTag(ReperesEspaceCS.badgeDuBail("telecommande.5"))
+        ecran.attendreTag(ReperesEspaceCS.BAIL_TRANSFERER)
+        ecran.attendreDisparitionTag(ReperesEspaceCS.BAIL_TOUT_RECUPERER)
+    }
+
     /** « Auto » remet les recommandés d'un geste, et le dit ; une seconde fois, il n'y a plus rien à remettre. */
     @Test
     fun autoAffecteLesBadgesRecommandes() {

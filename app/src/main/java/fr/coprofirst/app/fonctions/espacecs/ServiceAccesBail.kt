@@ -30,8 +30,11 @@ data class BadgeDuBail(
     /** Un badge et une télécommande peuvent porter le même numéro : la famille les distingue. */
     val cle: String get() = "$type.$id"
 
+    /** Remis au titre de CE bail : ce que « tout récupérer » reprend (`confies` du serveur), même perdu ou inactif. */
+    fun detenu(bail: Int): Boolean = chezLocataire && bailId == bail
+
     /** `isSelectable` de `ModaleAccesBail.svelte` : admis par le serveur, et pas en main d'un autre bail. */
-    fun choisissable(bail: Int): Boolean = eligible && !(chezLocataire && bailId != bail)
+    fun choisissable(bail: Int): Boolean = eligible && (!chezLocataire || detenu(bail))
 }
 
 /** Une remise ou un retour (`RemiseAccesOut`) ; sans auteur, le retour vient de la fin du bail. */

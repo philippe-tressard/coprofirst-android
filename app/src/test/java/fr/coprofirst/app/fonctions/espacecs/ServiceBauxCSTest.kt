@@ -165,6 +165,10 @@ class ServiceBauxCSTest {
         assertFalse("en main d'un autre bail", telecommande.choisissable(7))
         assertFalse(perdu.choisissable(6))
         assertEquals("Accès inactif", perdu.motif)
+        // « Tout récupérer » : ce que CE bail détient, seul ; un badge perdu en main du locataire ne se coche pas, mais revient.
+        assertTrue(telecommande.detenu(6))
+        assertFalse("détenu au titre d'un autre bail", telecommande.detenu(7))
+        assertTrue(perdu.copy(chezLocataire = true, bailId = 6).let { it.detenu(6) && !it.choisissable(6) })
         service.remettre(6, listOf(vigik))
         service.reprendre(6, listOf(telecommande))
         assertEquals(listOf(true, false), service.badges(6).take(2).map { it.chezLocataire })

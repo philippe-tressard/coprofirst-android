@@ -110,7 +110,7 @@ fun FeuilleAccesBail(bail: Bail, typeDuLot: String?, service: ServiceAccesBail, 
                 BoutonDuChoix(R.string.bauxcs_recuperer, aReprendre, ReperesEspaceCS.BAIL_RECUPERER, envoi.enCours) {
                     agir(R.string.monlot_acces_recuperes) { service.reprendre(bail.id, aReprendre) }
                 }
-                if (offerts.any { it.chezLocataire }) {
+                if (bail.accesParLeConseil && badges.any { it.detenu(bail.id) }) {
                     val geste = gesteEnLigne(!envoi.enCours)
                     TextButton(
                         onClick = { toutReprendre = true }, enabled = geste.actif,
