@@ -62,11 +62,12 @@ val greffer by tasks.registering {
             }
             // Une description n'est pas un type : le client n'en fait qu'un commentaire (#593 : celle de
             // `AccesAdminOut.perimetre_libelle` raccourcie en v3.153.4). Elle s'écarte du jugement. `readOnly` de même
-            // (#664 : `BailOut.locataire_nom_affiche` l'a perdu en v4.25.0) : le champ se lit pareil dans une réponse.
+            // (#664 : `BailOut.locataire_nom_affiche` l'a perdu en v4.25.0) : le champ se lit pareil dans une réponse. L'ordre
+            // des champs requis n'en est pas un non plus (#676 : `ObjetOut` les sert dans un autre ordre, contrat 4.5.0) : un ENSEMBLE.
             fun sansAnnotations(noeud: Any?): Any? = when (noeud) {
                 // Une PROPRIÉTÉ nommée « description » est un objet, et se juge : seul le texte s'écarte.
                 is Map<*, *> -> noeud.filter { (cle, valeur) -> !(cle == "description" && valeur is String) && !(cle == "readOnly" && valeur is Boolean) }
-                    .mapValues { sansAnnotations(it.value) }
+                    .mapValues { (cle, valeur) -> if (cle == "required" && valeur is List<*>) valeur.toSet() else sansAnnotations(valeur) }
                 is List<*> -> noeud.map { sansAnnotations(it) }
                 else -> noeud
             }
@@ -110,7 +111,7 @@ val greffer by tasks.registering {
                 val nom = aGreffer.removeFirst()
                 val haute = schemasHaut[nom] ?: error("schéma $nom absent de contrat/au-dessus/openapi.json")
                 if (nom in schemas) {
-                    require(schemas[nom] == haute) { "schéma $nom changé au-dessus du plancher : la greffe ne réécrit pas le plancher" }
+                    require(sansAnnotations(schemas[nom]) == sansAnnotations(haute)) { "schéma $nom changé au-dessus du plancher : la greffe ne réécrit pas le plancher" }
                 } else {
                     schemas[nom] = haute
                     aGreffer += cites(haute)

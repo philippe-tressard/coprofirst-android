@@ -3,7 +3,6 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -20,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,10 +37,8 @@ import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.Chargement
 import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.EncartAvertissement
-import fr.coprofirst.app.commun.EnTeteDepliable
 import fr.coprofirst.app.commun.FeuilleDeSaisie
 import fr.coprofirst.app.commun.PastilleTeinte
-import fr.coprofirst.app.commun.TitreDeBloc
 import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.commun.acces.LibellesAcces
 import fr.coprofirst.app.commun.formats.FormatsDuSite
@@ -51,6 +47,7 @@ import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.commun.rememberEtatDeFeuille
 import fr.coprofirst.app.fonctions.monlot.Bail
 import fr.coprofirst.app.fonctions.monlot.BadgeDuBail
+import fr.coprofirst.app.fonctions.monlot.HistoriquePlie
 import fr.coprofirst.app.fonctions.monlot.PastilleDuPorteur
 
 /**
@@ -125,7 +122,7 @@ fun FeuilleAccesBail(bail: Bail, typeDuLot: String?, service: ServiceAccesBail, 
                 }
             }
         }
-        Historique(bail.id, service)
+        HistoriquePlie(R.string.bauxcs_historique, R.string.bauxcs_historique_vide, ReperesEspaceCS.BAIL_HISTORIQUE, { service.historique(bail.id) }) { UneRemise(it) }
     }
     if (toutReprendre) {
         ConfirmationDeGeste(
@@ -181,26 +178,7 @@ private fun Pastilles(contenu: @Composable () -> Unit) = FlowRow(
     itemVerticalAlignment = Alignment.CenterVertically,
 ) { contenu() }
 
-/** Qui a remis ou repris les badges du bail, et quand (`HistoriqueAccesBail.svelte`) : replié, lu au premier dépliage. */
-@Composable
-private fun Historique(bail: Int, service: ServiceAccesBail) {
-    var ouvert by rememberSaveable { mutableStateOf(false) }
-    val titre = stringResource(R.string.bauxcs_historique)
-    Column {
-        EnTeteDepliable(ouvert, titre, { ouvert = !ouvert }, Modifier.testTag(ReperesEspaceCS.BAIL_HISTORIQUE)) {
-            Row(Modifier.weight(1f)) { TitreDeBloc(titre) }
-        }
-        AnimatedVisibility(ouvert) {
-            Chargement(charger = { service.historique(bail) }, squelette = { SqueletteFiche() }) { remises, _ ->
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (remises.isEmpty()) Sourd(stringResource(R.string.bauxcs_historique_vide))
-                    remises.forEach { UneRemise(it) }
-                }
-            }
-        }
-    }
-}
-
+/** Une remise ou un retour de badge, une ligne de son historique (`HistoriqueAccesBail.svelte`). */
 @Composable
 private fun UneRemise(remise: RemiseDeBadge) {
     Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(2.dp)) {

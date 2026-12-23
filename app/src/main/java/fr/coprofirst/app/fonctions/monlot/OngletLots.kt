@@ -15,9 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,7 +38,6 @@ import fr.coprofirst.app.charte.Typo
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.Intertitre
 import fr.coprofirst.app.commun.Libelle
-import fr.coprofirst.app.commun.LigneFiche
 import fr.coprofirst.app.commun.NoteEnCarte
 import fr.coprofirst.app.commun.Pastille
 import fr.coprofirst.app.commun.PastilleTeinte
@@ -52,7 +49,7 @@ import fr.coprofirst.app.commun.formats.FormatsDuSite
  * (`mon-lot/+page.svelte`) et l'iOS — locataire, bailleur, ou la vue de tous les autres.
  */
 @Composable
-fun OngletLots(donnees: DonneesMonLot) {
+fun OngletLots(donnees: DonneesMonLot, historiqueDuLocataire: HistoriqueDesBaux?) {
     val droits = donnees.droits
     when {
         donnees.lots.isEmpty() && !droits.locataire -> NoteEnCarte(
@@ -60,7 +57,7 @@ fun OngletLots(donnees: DonneesMonLot) {
             stringResource(R.string.monlot_aucun_lot),
             Icons.Outlined.Home,
         )
-        droits.locataire -> LotsDuLocataire(donnees.bail, donnees.lots)
+        droits.locataire -> LotsDuLocataire(donnees, historiqueDuLocataire)
         droits.bailleur -> LotsDuBailleur(donnees.lots, donnees.bauxActifs)
         else -> LotsStandard(donnees.lots)
     }
@@ -105,47 +102,6 @@ private fun LotsStandard(lots: List<LotDuCompte>) {
                     )
                 }
             }
-        }
-    }
-}
-
-/** Vue locataire (`LotsLocataire.svelte`) : le lot loué par bail, puis ses lots. */
-@Composable
-private fun LotsDuLocataire(bail: BailDuLocataire?, lots: List<LotDuCompte>) {
-    val loues = lots.filter { it.loue }
-    val possedes = lots.filterNot { it.loue }
-    if (bail != null) {
-        Intertitre(stringResource(R.string.monlot_lot_loue))
-        CarteDuBail(bail)
-    } else if (loues.isEmpty()) {
-        NoteEnCarte(stringResource(R.string.monlot_aucun_bail_actif_aide), stringResource(R.string.monlot_aucun_bail_actif), Icons.Outlined.Key)
-    }
-    if (bail == null && loues.isNotEmpty()) {
-        Intertitre(stringResource(R.string.monlot_lots_loues, loues.size))
-        loues.forEach { CarteLot(it) }
-    }
-    if (possedes.isNotEmpty()) {
-        Intertitre(stringResource(R.string.monlot_lots_en_propriete, possedes.size))
-        ChargesSurLeSite()
-        possedes.forEach { CarteLot(it) }
-    }
-}
-
-@Composable
-private fun CarteDuBail(bail: BailDuLocataire) {
-    val apres = buildList {
-        add(stringResource(R.string.monlot_entree) to entreeLue(bail.dateEntree, bail.entreeConnue))
-        if (bail.dateSortiePrevue != null) add(stringResource(R.string.monlot_sortie_prevue) to FormatsDuSite.dateCourte(bail.dateSortiePrevue))
-    }
-    CarteLot(
-        bail.lot,
-        avant = listOf(stringResource(R.string.monlot_batiment) to (bail.lot.batimentNom ?: FormatsDuSite.TIRET)),
-        complement = { PastilleTeinte(LibellesMonLot.statutBail(bail.statut), compacte = true) },
-    ) {
-        apres.forEach { (libelle, valeur) -> LigneFiche(libelle, valeur) }
-        if (bail.nomBailleur != FormatsDuSite.TIRET) {
-            HorizontalDivider(color = LocalCouleurs.current.border)
-            Coordonnees(bail.bailleurEmail, listOfNotNull(bail.bailleurTelephone), stringResource(R.string.monlot_proprietaire, bail.nomBailleur))
         }
     }
 }

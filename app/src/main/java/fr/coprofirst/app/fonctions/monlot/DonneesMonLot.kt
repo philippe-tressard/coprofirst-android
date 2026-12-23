@@ -21,6 +21,8 @@ data class DonneesMonLot(
     /** Non nulle = on n'a PAS pu regarder les lots — distinct de « aucun lot » (#816 du site). */
     val erreurLots: ErreurService? = null,
     val bail: BailDuLocataire? = null,
+    /** Tous les baux du locataire (contrat 4.5.0, #676) ; non servis, `bail` dit celui en cours. */
+    val locations: LocationsLues = LocationsLues.NonServies,
     /** Les baux du copropriétaire, ceux de SES lots ; le conseil lit ceux de la résidence en Espace CS (#656). */
     val baux: List<Bail> = emptyList(),
     /** Les badges sous chacun de ses baux en cours (coprofirst#3955, #667). */
@@ -47,11 +49,12 @@ data class DonneesMonLot(
                     Result.failure(erreur)
                 }
             }
-            val bail = if (droits.locataire) essai { service.monBail() } else null
+            val locations = if (droits.locataire) service.mesLocations() else LocationsLues.NonServies
+            val bail = if (droits.locataire && locations == LocationsLues.NonServies) essai { service.monBail() } else null
             val baux = if (droits.lisSesBaux) essai { service.mesBaux() }.orEmpty() else emptyList()
             val badges = if (baux.any { it.enCours }) service.badgesDesBaux() else BadgesDesBaux.NonServis
             val lots = lus.await()
-            DonneesMonLot(droits, lots.getOrDefault(emptyList()), lots.exceptionOrNull() as ErreurService?, bail, baux, badges)
+            DonneesMonLot(droits, lots.getOrDefault(emptyList()), lots.exceptionOrNull() as ErreurService?, bail, locations, baux, badges)
         }
 
         /** Une lecture qui ne bloque pas l'écran : son échec (toujours une `ErreurService`) rend `null`. */

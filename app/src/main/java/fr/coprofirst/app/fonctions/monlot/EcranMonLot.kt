@@ -76,6 +76,11 @@ object ReperesMonLot {
     fun badgesDuBail(bail: Int) = "acces.location.badges.$bail"
     fun remettreBadge(bail: Int, cle: String) = "acces.location.remettre.$bail.$cle"
     fun rendreBadge(bail: Int, cle: String) = "acces.location.rendre.$bail.$cle"
+
+    // L'historique d'un bail et les baux supprimés, communs aux trois lecteurs ; les baux terminés du locataire (#676).
+    fun historiqueDuBail(bail: Int) = "acces.location.historique.$bail"
+    const val BAUX_SUPPRIMES = "acces.location.supprimes"
+    const val ARCHIVES_DU_LOCATAIRE = "acces.location.archives"
     fun confier(id: Int) = "acces.confier.$id"
     fun reprendre(id: Int) = "acces.reprendre.$id"
     fun note(id: Int) = "acces.note.$id"
@@ -193,8 +198,8 @@ private fun Page(
             Text(stringResource(R.string.monlot_erreur_lots), style = MaterialTheme.typography.titleMedium, color = LocalCouleurs.current.text)
             MessageErreur(erreur)
         }
-        onglet == DroitsMonLot.ONGLET_LOCATION -> OngletLocation(donnees)
-        else -> OngletLots(donnees)
+        onglet == DroitsMonLot.ONGLET_LOCATION -> OngletLocation(donnees, service.historiqueDuBailleur)
+        else -> OngletLots(donnees, service.historiqueDuLocataire)
     }
 }
 

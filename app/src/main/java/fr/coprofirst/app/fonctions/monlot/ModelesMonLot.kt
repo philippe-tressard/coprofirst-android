@@ -8,8 +8,10 @@ import fr.coprofirst.api.modeles.AccesPorteur
 import fr.coprofirst.api.modeles.BailLocataireOut
 import fr.coprofirst.api.modeles.BailArrivantOut
 import fr.coprofirst.api.modeles.BailOut
+import fr.coprofirst.api.modeles.LocationOut
 import fr.coprofirst.api.modeles.LotRead
 import fr.coprofirst.api.modeles.ObjetOut
+import fr.coprofirst.api.modeles.ObjetRecuOut
 import fr.coprofirst.api.modeles.StatutBail
 import fr.coprofirst.app.commun.acces.PersonneExterieure
 import fr.coprofirst.app.commun.acces.TypeAcces
@@ -18,6 +20,7 @@ import fr.coprofirst.app.commun.constats.ConstatServi
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.commun.texte.nulSiVide
+import fr.coprofirst.app.session.ErreurService
 import java.time.LocalDate
 
 /*
@@ -202,6 +205,33 @@ data class BailDuLocataire(
     val entreeConnue: Boolean = true,
 )
 
+/**
+ * Un bail vu de son locataire, en cours ou terminé (`LocationOut`, contrat 4.5.0, coprofirst#3974, #676) : le bail commun,
+ * sans notes, son lot, les badges confiés, et son propriétaire.
+ */
+data class Location(
+    val bail: Bail,
+    val lot: LotDuCompte,
+    /** Les baux de même clé forment une carte ; vide sans bailleur inscrit. */
+    val bailleurCle: String,
+    /** `bailleur_nom_affiche` ; `null` : le propriétaire n'a pas de compte. */
+    val nomBailleur: String?,
+    val bailleurEmail: String?,
+    val bailleurTelephone: String?,
+    val badges: List<BadgeDuBail>,
+)
+
+/** Les baux du locataire : « je n'ai pas pu lire » n'est jamais « aucun bail ». */
+sealed interface LocationsLues {
+    /** Une installation plus ancienne : seul le bail en cours se lit (`BailDuLocataire`). */
+    data object NonServies : LocationsLues
+    data class Illisibles(val erreur: ErreurService) : LocationsLues
+    data class Lues(val locations: List<Location>) : LocationsLues {
+        val enCours: List<Location> get() = locations.filter { it.bail.enCours }
+        val termines: List<Location> get() = locations.filter { it.bail.termine }
+    }
+}
+
 /** Une demande d'accès (`CommandeAccesCreate`). */
 data class DemandeAcces(
     val type: TypeAcces = TypeAcces.Vigik,
@@ -287,15 +317,38 @@ fun ObjetOut.lu() = ObjetRemis(
     id, type.value, libelle, quantite, reference, statut.value, remisLe?.toString(), renduLe?.toString(),
 )
 
+/** Le même objet, lu par son locataire : sans les notes du bailleur. */
+fun ObjetRecuOut.lu() = ObjetRemis(
+    id, type.value, libelle, quantite, reference, statut.value, remisLe?.toString(), renduLe?.toString(),
+)
+
+/** Le lot que son locataire lit dans le bail : il se lit comme un lot du compte. */
+private fun lotLoue(
+    id: Int, numero: String?, type: String?, typeAppartement: String?, etage: Int?, superficie: Number?,
+    batiment: String?, typeComplet: String?, nom: String?, etageLibelle: String?,
+) = LotDuCompte(
+    id = id, numero = numero ?: FormatsDuSite.TIRET, type = type, typeAppartement = typeAppartement, etage = etage,
+    superficie = superficie?.toDouble(), batimentNom = batiment, libelleTypeComplet = typeComplet, nom = nom?.nulSiVide(), etageLibelle = etageLibelle,
+)
+
+fun LocationOut.lu() = Location(
+    bail = Bail(
+        id = id, lotId = lotId, statut = statut.value, dateEntree = dateEntree.toString(), dateSortiePrevue = dateSortiePrevue?.toString(),
+        dateSortieReelle = dateSortieReelle?.toString(), objets = objets.orEmpty().map { it.lu() }, entreeConnue = dateEntreeConnue != false,
+    ),
+    lot = lotLoue(lotId, lotNumero, lotType, lotTypeAppartement, lotEtage, lotSuperficie, lotBatimentNom, lotLibelleTypeComplet, lotNom, lotEtageLibelle),
+    bailleurCle = bailleurCle.orEmpty(),
+    nomBailleur = bailleurNomAffiche.nulSiVide(),
+    bailleurEmail = bailleurEmail,
+    bailleurTelephone = bailleurTelephone,
+    badges = acces.orEmpty().map { it.duBail(repriseSansBail = true) },
+)
+
 /** Le bail servi : son lot se lit comme un lot du compte (l'étage en clair compris). */
 fun BailLocataireOut.lu() = BailDuLocataire(
     id = id,
     statut = statut.value,
-    lot = LotDuCompte(
-        id = lotId, numero = lotNumero ?: FormatsDuSite.TIRET, type = lotType, typeAppartement = lotTypeAppartement,
-        etage = lotEtage, superficie = lotSuperficie?.toDouble(), batimentNom = lotBatimentNom,
-        libelleTypeComplet = lotLibelleTypeComplet, nom = lotNom?.nulSiVide(), etageLibelle = lotEtageLibelle,
-    ),
+    lot = lotLoue(lotId, lotNumero, lotType, lotTypeAppartement, lotEtage, lotSuperficie, lotBatimentNom, lotLibelleTypeComplet, lotNom, lotEtageLibelle),
     dateEntree = dateEntree.toString(),
     dateSortiePrevue = dateSortiePrevue?.toString(),
     bailleurEmail = bailleurEmail,

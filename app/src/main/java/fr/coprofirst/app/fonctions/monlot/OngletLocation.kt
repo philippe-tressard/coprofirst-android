@@ -17,6 +17,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -44,11 +45,11 @@ import fr.coprofirst.app.commun.texte.TexteRiche
  * L'onglet « Gestion locative » (`OngletGestionLocative.svelte`), en LECTURE comme l'iOS : les baux du
  * BAILLEUR, ceux de ses lots — le conseil compris, qui tient ceux de la résidence en Espace CS › Baux
  * (coprofirst#3918, #656), avec les badges de chacun (coprofirst#3955, #667). Les gestes d'écriture du bailleur, remettre
- * et reprendre un badge compris, restent sur le site, et l'écran le dit.
+ * et reprendre un badge compris (#681), restent sur le site, et l'écran le dit.
  */
 @Composable
-fun OngletLocation(donnees: DonneesMonLot) {
-    ListeDeBaux(donnees.baux, donnees.lots, badges = { BadgesDuBail(it, donnees.badges, gestes = null) })
+fun OngletLocation(donnees: DonneesMonLot, historique: HistoriqueDesBaux?) {
+    ListeDeBaux(donnees.baux, donnees.lots, historique, badges = { BadgesDuBail(it, donnees.badges, gestes = null) })
     NoteDeBaux(R.string.monlot_gestes_location_sur_le_site)
 }
 
@@ -56,12 +57,15 @@ fun OngletLocation(donnees: DonneesMonLot) {
  * Les baux, actifs ou archives (les deux sous-onglets du site, `bauxParEtat`), une carte par personne et
  * l'inventaire de chaque bail : la liste commune à « Gestion locative » et à Espace CS › Baux (#656), comme
  * `OngletGestionLocative` du site, que ses deux écrans emploient. `gestes` pose sous un bail ceux de l'écran
- * qui en a, `badges` ceux de son lot, `accueil` sous l'en-tête de la personne ceux qui la visent, elle ; `lots` nomme le lot d'un bail (ceux du compte, ou ceux de la résidence pour le conseil).
+ * qui en a, `badges` ceux de son lot, `accueil` sous l'en-tête de la personne ceux qui la visent, elle ; `lots` nomme le lot d'un
+ * bail (ceux du compte, ou ceux de la résidence pour le conseil) ; `historique`, ce qui s'est fait sur chacun, et aux Archives
+ * les baux supprimés (#676) — `null` : une installation plus ancienne.
  */
 @Composable
 fun ListeDeBaux(
     baux: List<Bail>,
     lots: List<LotDuCompte>,
+    historique: HistoriqueDesBaux?,
     gestes: (@Composable (Bail) -> Unit)? = null,
     accueil: (@Composable (Bail) -> Unit)? = null,
     badges: @Composable (Bail) -> Unit = {},
@@ -85,8 +89,16 @@ fun ListeDeBaux(
     if (groupes.isEmpty()) {
         NoteEnCarte(stringResource(if (archives) R.string.monlot_aucun_bail_termine else R.string.monlot_aucun_bail_actif_point))
     } else {
-        groupes.forEach { CarteBaux(it, lots, gestes, accueil, badges) }
+        val pose = SurChaqueBail(historique, gestes, badges)
+        groupes.forEach { groupe ->
+            val premier = groupe.baux.first()
+            CarteDeBaux(
+                PersonneDuBail(premier.nomLocataire, premier.locataireEmail, premier.locataireTelephone),
+                groupe.baux, { bail -> lots.firstOrNull { it.id == bail.lotId } }, pose,
+            ) { accueil?.invoke(premier) }
+        }
     }
+    if (archives && historique != null) BauxSupprimes(historique, baux)
 }
 
 /** La phrase qui suit la liste : où se font les gestes qu'elle n'offre pas. */
@@ -100,31 +112,42 @@ fun NoteDeBaux(texte: Int) {
     )
 }
 
-/** Un locataire et ses baux : coordonnées, statut, dates, notes, inventaire. */
+/** L'autre partie du bail, en tête de sa carte : le locataire pour qui loue, le propriétaire pour le locataire (`role`). */
+class PersonneDuBail(val nom: String, val courriel: String?, val telephone: String?, val role: Int? = null)
+
+/** Ce qu'un écran pose sur chaque bail de la carte commune : son historique, ses gestes, les badges de son lot. */
+class SurChaqueBail(
+    val historique: HistoriqueDesBaux?,
+    val gestes: (@Composable (Bail) -> Unit)? = null,
+    val badges: @Composable (Bail) -> Unit = {},
+)
+
+/**
+ * Une personne et ses baux, la même carte pour le conseil, le bailleur et le locataire (`BlocBail.svelte`, coprofirst#3974) :
+ * coordonnées, statut, puis chaque bail. Ils ne diffèrent que par ce que l'écran y `pose` : le locataire lit.
+ */
 @Composable
-private fun CarteBaux(
-    groupe: GroupesDeBaux.Groupe,
-    lots: List<LotDuCompte>,
-    gestes: (@Composable (Bail) -> Unit)?,
-    accueil: (@Composable (Bail) -> Unit)?,
-    badges: @Composable (Bail) -> Unit,
-) {
-    val premier = groupe.baux.first()
+fun CarteDeBaux(personne: PersonneDuBail, baux: List<Bail>, lot: (Bail) -> LotDuCompte?, pose: SurChaqueBail, sousLaTete: @Composable () -> Unit = {}) {
+    val couleurs = LocalCouleurs.current
     Carte {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            TeteDeCarte(premier.nomLocataire) { PastilleTeinte(LibellesMonLot.statutBail(premier.statut)) }
-            Coordonnees(premier.locataireEmail, listOfNotNull(premier.locataireTelephone))
-            accueil?.invoke(premier)
-            groupe.baux.forEach { bail ->
-                HorizontalDivider(color = LocalCouleurs.current.border)
-                UnBail(bail, lots.firstOrNull { it.id == bail.lotId }, plusieurs = groupe.baux.size > 1, gestes, badges)
+            TeteDeCarte(personne.nom) { PastilleTeinte(LibellesMonLot.statutBail(baux.first().statut)) }
+            personne.role?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted) }
+            Coordonnees(personne.courriel, listOfNotNull(personne.telephone))
+            sousLaTete()
+            baux.forEach { bail ->
+                // Chaque section dépliée reste à son bail quand la liste change.
+                key(bail.id) {
+                    HorizontalDivider(color = couleurs.border)
+                    UnBail(bail, lot(bail), plusieurs = baux.size > 1, pose)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun UnBail(bail: Bail, lot: LotDuCompte?, plusieurs: Boolean, gestes: (@Composable (Bail) -> Unit)?, badges: @Composable (Bail) -> Unit) {
+private fun UnBail(bail: Bail, lot: LotDuCompte?, plusieurs: Boolean, pose: SurChaqueBail) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
             if (lot != null) {
@@ -139,9 +162,10 @@ private fun UnBail(bail: Bail, lot: LotDuCompte?, plusieurs: Boolean, gestes: (@
             LigneFiche(stringResource(R.string.monlot_sortie_reelle_le), FormatsDuSite.dateCourte(bail.dateSortieReelle))
         }
         bail.notes?.takeIf { it.isNotEmpty() }?.let { TexteRiche(it, style = MaterialTheme.typography.bodyMedium) }
-        badges(bail)
+        pose.badges(bail)
         Inventaire(bail.objets)
-        gestes?.invoke(bail)
+        pose.historique?.let { HistoriqueDuBail(bail.id, it) }
+        pose.gestes?.invoke(bail)
     }
 }
 

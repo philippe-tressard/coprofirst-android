@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "4.4.0"
+  "version": "4.5.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -21649,6 +21649,411 @@
     }
    }
   },
+  "/bailleur/mes-locations": {
+   "get": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Mes Locations",
+    "description": "Locataire : TOUS ses baux — logement, cave, parking —, terminés compris, en lecture.\n\n`mon-bail` n'en rend qu'un, et les apps publiées le lisent : il ne change pas.",
+    "operationId": "get_bailleur_mes_locations",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/LocationOut"
+         },
+         "title": "Response Get Bailleur Mes Locations"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/baux/{bail_id}/historique": {
+   "get": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Historique Du Bailleur",
+    "description": "Bailleur : tout ce qui s'est fait sur ce bail, le conseil compris.",
+    "operationId": "get_bailleur_baux_bail_id_historique",
+    "parameters": [
+     {
+      "name": "bail_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Bail Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/GesteBailOut"
+         },
+         "title": "Response Get Bailleur Baux Bail Id Historique"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/arrivants/{bail_id}/historique": {
+   "get": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Historique Pour Le Conseil",
+    "description": "Conseil / admin : tout ce qui s'est fait sur ce bail, qu'il ait un bailleur ou non.",
+    "operationId": "get_bailleur_arrivants_bail_id_historique",
+    "parameters": [
+     {
+      "name": "bail_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Bail Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/GesteBailOut"
+         },
+         "title": "Response Get Bailleur Arrivants Bail Id Historique"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/mes-locations/{bail_id}/historique": {
+   "get": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Historique Du Locataire",
+    "description": "Locataire : ce qui s'est fait sur SON bail, sans les notes du bailleur.",
+    "operationId": "get_bailleur_mes_locations_bail_id_historique",
+    "parameters": [
+     {
+      "name": "bail_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Bail Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/GesteBailOut"
+         },
+         "title": "Response Get Bailleur Mes Locations Bail Id Historique"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/baux-supprimes": {
+   "get": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Mes Baux Supprimes",
+    "description": "Bailleur : ses baux qui n'existent plus, et leur historique.",
+    "operationId": "get_bailleur_baux_supprimes",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/BailSupprimeOut"
+         },
+         "title": "Response Get Bailleur Baux Supprimes"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/baux-supprimes-du-conseil": {
+   "get": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Baux Supprimes Du Conseil",
+    "description": "Conseil / admin : tous les baux supprimés, et leur historique.",
+    "operationId": "get_bailleur_baux_supprimes_du_conseil",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/BailSupprimeOut"
+         },
+         "title": "Response Get Bailleur Baux Supprimes Du Conseil"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/mes-locations-supprimees": {
+   "get": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Mes Locations Supprimees",
+    "description": "Locataire : ses baux que le conseil a supprimés, et leur historique.",
+    "operationId": "get_bailleur_mes_locations_supprimees",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/BailSupprimeOut"
+         },
+         "title": "Response Get Bailleur Mes Locations Supprimees"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/bailleur/mes-baux": {
    "get": {
     "tags": [
@@ -34257,6 +34662,39 @@
     "title": "BailSigne",
     "description": "Le bail et la signature de la référence, sur `canonique(bail)`."
    },
+   "BailSupprimeOut": {
+    "properties": {
+     "bail_id": {
+      "type": "integer",
+      "title": "Bail Id"
+     },
+     "lot_nom": {
+      "type": "string",
+      "title": "Lot Nom"
+     },
+     "supprime_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Supprime Le"
+     },
+     "historique": {
+      "items": {
+       "$ref": "#/components/schemas/GesteBailOut"
+      },
+      "type": "array",
+      "title": "Historique"
+     }
+    },
+    "type": "object",
+    "required": [
+     "bail_id",
+     "lot_nom",
+     "supprime_le",
+     "historique"
+    ],
+    "title": "BailSupprimeOut",
+    "description": "Un bail qui n'existe plus, et ce qui s'y est fait."
+   },
    "BailTerminer": {
     "properties": {
      "date_sortie_reelle": {
@@ -43390,6 +43828,45 @@
     ],
     "title": "Geste"
    },
+   "GesteBailOut": {
+    "properties": {
+     "texte": {
+      "type": "string",
+      "title": "Texte"
+     },
+     "precisions": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Precisions",
+      "default": []
+     },
+     "auteur": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Auteur"
+     },
+     "le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Le"
+     }
+    },
+    "type": "object",
+    "required": [
+     "texte",
+     "le"
+    ],
+    "title": "GesteBailOut",
+    "description": "Une ligne de l'historique : ce qui a été fait, par qui, et quand."
+   },
    "GestesFaq": {
     "properties": {
      "peut_rediger": {
@@ -45008,6 +45485,220 @@
     ],
     "title": "LocataireInfo",
     "description": "Un compte locataire proposé au bailleur — son adresse MASQUÉE (#2153).\n\nL'adresse entière servait d'annuaire : tout copropriétaire balayait `q=aa`,\n`q=ab`… et repartait avec le nom et l'adresse de chaque compte. Masquée, elle\nsuffit à distinguer deux homonymes ; le bailleur qui la connaît la saisit."
+   },
+   "LocationOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "lot_id": {
+      "type": "integer",
+      "title": "Lot Id"
+     },
+     "lot_numero": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lot Numero"
+     },
+     "lot_nom": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lot Nom"
+     },
+     "lot_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lot Type"
+     },
+     "lot_type_appartement": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lot Type Appartement"
+     },
+     "lot_libelle_type_complet": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lot Libelle Type Complet"
+     },
+     "lot_etage": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lot Etage"
+     },
+     "lot_etage_libelle": {
+      "type": "string",
+      "title": "Lot Etage Libelle",
+      "default": ""
+     },
+     "lot_superficie": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lot Superficie"
+     },
+     "lot_batiment_nom": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lot Batiment Nom"
+     },
+     "bailleur_nom": {
+      "type": "string",
+      "title": "Bailleur Nom"
+     },
+     "bailleur_prenom": {
+      "type": "string",
+      "title": "Bailleur Prenom"
+     },
+     "bailleur_email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bailleur Email"
+     },
+     "bailleur_telephone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bailleur Telephone"
+     },
+     "date_entree": {
+      "type": "string",
+      "format": "date",
+      "title": "Date Entree"
+     },
+     "date_entree_connue": {
+      "type": "boolean",
+      "title": "Date Entree Connue",
+      "default": true
+     },
+     "date_sortie_prevue": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Sortie Prevue"
+     },
+     "statut": {
+      "$ref": "#/components/schemas/StatutBail"
+     },
+     "acces": {
+      "items": {
+       "$ref": "#/components/schemas/AccesOut"
+      },
+      "type": "array",
+      "title": "Acces",
+      "default": []
+     },
+     "date_sortie_reelle": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Sortie Reelle"
+     },
+     "bailleur_cle": {
+      "type": "string",
+      "title": "Bailleur Cle",
+      "default": ""
+     },
+     "objets": {
+      "items": {
+       "$ref": "#/components/schemas/ObjetRecuOut"
+      },
+      "type": "array",
+      "title": "Objets",
+      "default": []
+     },
+     "bailleur_nom_affiche": {
+      "type": "string",
+      "title": "Bailleur Nom Affiche",
+      "description": "« Prénom NOM » du bailleur (`utils/noms.nom_affiche`), servi au locataire (#2633).",
+      "readOnly": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "lot_id",
+     "bailleur_nom",
+     "bailleur_prenom",
+     "bailleur_email",
+     "bailleur_telephone",
+     "date_entree",
+     "date_sortie_prevue",
+     "statut",
+     "bailleur_nom_affiche"
+    ],
+    "title": "LocationOut",
+    "description": "Un bail du locataire, en cours ou terminé, avec ce qui lui a été remis (#3974)."
    },
    "LoginRequest": {
     "properties": {
@@ -47903,6 +48594,11 @@
       ],
       "title": "Rendu Le"
      },
+     "cree_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Cree Le"
+     },
      "notes": {
       "anyOf": [
        {
@@ -47913,6 +48609,83 @@
        }
       ],
       "title": "Notes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "bail_id",
+     "type",
+     "libelle",
+     "quantite",
+     "reference",
+     "statut",
+     "remis_le",
+     "rendu_le",
+     "cree_le",
+     "notes"
+    ],
+    "title": "ObjetOut",
+    "description": "Le même, pour le bailleur et le conseil."
+   },
+   "ObjetRecuOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "bail_id": {
+      "type": "integer",
+      "title": "Bail Id"
+     },
+     "type": {
+      "$ref": "#/components/schemas/TypeObjet"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle"
+     },
+     "quantite": {
+      "type": "integer",
+      "title": "Quantite"
+     },
+     "reference": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reference"
+     },
+     "statut": {
+      "$ref": "#/components/schemas/StatutObjet"
+     },
+     "remis_le": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Remis Le"
+     },
+     "rendu_le": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rendu Le"
      },
      "cree_le": {
       "type": "string",
@@ -47931,10 +48704,10 @@
      "statut",
      "remis_le",
      "rendu_le",
-     "notes",
      "cree_le"
     ],
-    "title": "ObjetOut"
+    "title": "ObjetRecuOut",
+    "description": "Un objet de l'inventaire tel que le LOCATAIRE le lit : sans la note du bailleur (#3974)."
    },
    "ObjetUpdate": {
     "properties": {

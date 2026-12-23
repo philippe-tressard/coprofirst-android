@@ -44,8 +44,8 @@ import kotlinx.coroutines.coroutineScope
  * Espace CS › Baux (onglet `baux`, `OngletBauxConseil.svelte`, coprofirst#3918, #656) : tous les baux de la
  * résidence, une carte par personne, et les gestes du conseil sur les arrivants (#636) — « Nouveau locataire », puis
  * corriger ou terminer un bail sans bailleur, les badges du lot de chaque bail (contrat 3.36.0, #664), sous chacun depuis le
- * contrat 3.39.0 (#667), et
- * le message de bienvenue d'une personne, une fois (contrat 3.38.0, #670). Nés dans
+ * contrat 3.39.0 (#667), le message de bienvenue d'une personne, une fois (contrat 3.38.0, #670), et ce qui s'est fait sur
+ * chaque bail, supprimé compris (contrat 4.5.0, #676). Nés dans
  * « Mes lots & accès », l'écran de chacun pour SES lots ; la liste est la même (`ListeDeBaux`), les lots qui nomment un
  * bail sont ceux de la résidence.
  *
@@ -127,7 +127,7 @@ internal fun OngletBauxCS(service: ServiceBauxCS, avis: AvisDuGeste, actualisati
                     }
                 }
             }
-            ListeDeBaux(donnees.baux, donnees.lots, gestesDuBail.takeIf { gestes }, accueil.takeIf { service.bienvenueServie }) { bail ->
+            ListeDeBaux(donnees.baux, donnees.lots, service.historiqueDesBaux, gestesDuBail.takeIf { gestes }, accueil.takeIf { service.bienvenueServie }) { bail ->
                 // Un copropriétaire inscrit décide seul de ses badges : le conseil les lit (`peutConfier`).
                 BadgesDuBail(bail, donnees.badges, gestesDeBadge.takeIf { bail.accesParLeConseil })
             }
