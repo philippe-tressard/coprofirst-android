@@ -63,8 +63,8 @@ class AvisDuGeste {
 
 /**
  * Le ton d'un avis, celui du site (`success | warning | error | info`) : l'`annonce` d'un
- * geste le sert. Il choisit le pictogramme et le retour haptique, comme l'iOS ; la bulle
- * garde les couleurs de l'avis du site, quel que soit le ton.
+ * geste le sert. Il choisit le pictogramme, le retour haptique, et les couleurs de la bulle
+ * (`teintesDeLAvis`), comme l'avis du site.
  */
 enum class TonAvis(val valeur: String) {
     Succes("success"),

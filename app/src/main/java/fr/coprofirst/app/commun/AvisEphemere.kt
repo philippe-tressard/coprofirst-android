@@ -12,6 +12,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -32,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -43,6 +45,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
+import fr.coprofirst.app.charte.Couleurs
 import fr.coprofirst.app.charte.Mise
 import kotlinx.coroutines.delay
 
@@ -100,26 +103,44 @@ private fun BulleAvis(avis: AvisDuGeste, modifier: Modifier) {
 
 @Composable
 private fun Bulle(phrase: PhraseAffichee) {
-    val couleurs = LocalCouleurs.current
+    val teintes = teintesDeLAvis(phrase.ton, LocalCouleurs.current)
     Row(
         Modifier
             .padding(horizontal = Mise.marge)
             .padding(bottom = 12.dp)
-            .background(couleurs.text.copy(alpha = OPACITE_BULLE), CircleShape)
+            .background(teintes.fond, CircleShape)
+            .border(1.dp, teintes.filet, CircleShape)
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
             .testTag(REPERE_AVIS),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(pictogramme(phrase.ton), contentDescription = null, tint = couleurs.textInverse, modifier = Modifier.size(20.dp))
+        Icon(pictogramme(phrase.ton), contentDescription = null, tint = teintes.texte, modifier = Modifier.size(20.dp))
         Text(
             phrase.texte,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
-            color = couleurs.textInverse,
+            color = teintes.texte,
         )
     }
+}
+
+/** Les trois couleurs de la bulle, toutes opaques : la page ne transparaît pas sous la phrase. */
+internal class TeintesDeLAvis(val texte: Color, val fond: Color, val filet: Color)
+
+/**
+ * Les couleurs du ton, celles de l'avis du site (`.toast-…` de `Toast.svelte`) : le texte et le fond d'un ÉTAT s'inversent
+ * ensemble avec le thème et se lisent dans les deux (4,5 pour 1 au moins, `TeintesDeLAvisTest`, #685).
+ *
+ * Divergence déclarée (d'étape, coprofirst-ios#772) : l'iOS écrit encore en texte inverse sur le texte de la charte,
+ * illisible en sombre.
+ */
+internal fun teintesDeLAvis(ton: TonAvis, c: Couleurs): TeintesDeLAvis = when (ton) {
+    TonAvis.Succes -> TeintesDeLAvis(c.successTexte, c.successFond, c.success)
+    TonAvis.Avertissement -> TeintesDeLAvis(c.warningTexte, c.warningFond, c.warning)
+    TonAvis.Erreur -> TeintesDeLAvis(c.danger, c.dangerFond, c.danger)
+    TonAvis.Info -> TeintesDeLAvis(c.primaryDark, c.primaryLight, c.primary)
 }
 
 private fun pictogramme(ton: TonAvis): ImageVector = when (ton) {
@@ -148,6 +169,4 @@ internal fun animationsCoupees(): Boolean {
     }
 }
 
-/** La bulle de l'iOS : le texte de la charte à 92 %, sous le texte inverse. */
-private const val OPACITE_BULLE = 0.92f
 private const val DUREE_ANIMATION_MS = 250
