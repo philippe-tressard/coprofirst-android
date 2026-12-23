@@ -75,6 +75,7 @@ IDENTIQUES: dict[str, str] = {
     "espacecs_renouvellements_audits": "le mot est le même en anglais",
     "espacecs_renouvellements_permanent": "le mot est le même en anglais",
     "espacecs_renouvellements_permanent_badge": "le mot est le même en anglais",
+    "bauxcs_auto": "le mot est le même en anglais, au catalogue du site aussi",
     "fiches_documents": "le mot est le même en anglais",
     "fiches_occupant": "le mot est le même en anglais",
     "fiches_participation": "le mot est le même en anglais",

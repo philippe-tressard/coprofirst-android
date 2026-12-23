@@ -4,6 +4,8 @@
 package fr.coprofirst.app.fonctions.espacecs
 
 import fr.coprofirst.app.commun.repartiteur
+import fr.coprofirst.app.fonctions.monlot.FixturesBauxCS
+import fr.coprofirst.app.fonctions.monlot.GroupesDeBaux
 import fr.coprofirst.app.fonctions.monlot.ResidenceSimulee
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.ErreurService
@@ -11,6 +13,7 @@ import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
 import fr.coprofirst.app.session.VersionContrat
+import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
@@ -108,13 +111,93 @@ class ServiceBauxCSTest {
         )
         assertEquals(
             "PATCH /api/bailleur/arrivants/${crees[0].id} {\"locataire_nom\":\"Essai\",\"locataire_prenom\":\"Nina\"," +
-                "\"locataire_telephone\":\"01 99 00 00 99\",\"notes\":\"Une note\"}",
+                "\"locataire_telephone\":\"01 99 00 00 99\",\"notes\":\"Une note\",\"locataire_email\":null,\"date_sortie_prevue\":null}",
             gestes[1],
         )
         assertEquals("POST /api/bailleur/arrivants/${crees[1].id}/terminer {\"date_sortie_reelle\":\"2026-12-31\"}", gestes[2])
         val relus = service.baux().associateBy { it.id }
         assertEquals("termine", relus.getValue(crees[1].id).statut)
         assertEquals("Une note", relus.getValue(crees[0].id).notes)
+    }
+
+    /** La liste d'une installation 3.36.0, par le service réel : la personne et le droit du conseil se lisent. */
+    private fun avecBadges(essai: suspend (ServiceBauxCS, ResidenceSimulee) -> Unit) = runTest {
+        val servie = ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX)
+        serveur.dispatcher = repartiteur(repondre = servie::repondre)
+        essai(ServiceBauxCSApi(session(VersionContrat.BADGES_DU_BAIL.toString())), servie)
+    }
+
+    /** Sous 3.36.0, ni badge offert ni personne servie : les baux se groupent comme avant, et se lisent (#661). */
+    @Test
+    fun uneInstallationPlusAncienneGardeSonRegroupement() = runTest {
+        assertFalse(service.badgesServis)
+        assertFalse(ServiceBauxCSApi(session("3.35.0")).badgesServis)
+        val arrivant = service.baux().single { it.sansBailleur }
+        assertEquals("ext_6", arrivant.cleLocataire)
+        assertFalse(arrivant.accesParLeConseil)
+    }
+
+    @Test
+    fun corrigerUnePersonneSuitSesAutresBauxMaisPasSonHomonyme() = avecBadges { service, servie ->
+        val baux = service.baux()
+        assertEquals(listOf(listOf(6, 7, 8), listOf(9)), GroupesDeBaux.parLocataire(baux).map { g -> g.baux.map { it.id } })
+        assertEquals(listOf(7), autresBauxDeLaPersonne(baux, baux.first { it.id == 6 }).map { it.id })
+        assertTrue("un compte fait foi", autresBauxDeLaPersonne(baux, baux.first { it.id == 9 }).isEmpty())
+        val fini = baux.map { if (it.id == 7) it.copy(statut = "termine") else it }
+        assertTrue("un bail terminé ne se corrige pas", autresBauxDeLaPersonne(fini, fini.first()).isEmpty())
+        // L'identité seule : un courriel vidé s'efface, la sortie prévue et les notes de l'autre bail ne partent pas.
+        service.corrigerPersonne(7, IdentiteLocataire("Camille", "Essai"))
+        assertEquals(
+            "PATCH /api/bailleur/arrivants/7 {\"locataire_nom\":\"Essai\",\"locataire_prenom\":\"Camille\"," +
+                "\"locataire_email\":null,\"locataire_telephone\":null}",
+            servie.recues.single { it.startsWith("PATCH") },
+        )
+        val corrige = service.baux().first { it.id == 7 }
+        assertEquals("Essai" to null, corrige.locataireNom to corrige.locataireEmail)
+    }
+
+    @Test
+    fun leConseilRemetPuisReprendLesBadgesDuLot() = avecBadges { service, servie ->
+        assertTrue(service.badgesServis)
+        val (vigik, telecommande, perdu) = service.badges(6)
+        assertTrue(vigik.recommande && vigik.choisissable(6))
+        assertTrue("remise à ce bail, elle se reprend", telecommande.choisissable(6))
+        assertFalse("en main d'un autre bail", telecommande.choisissable(7))
+        assertFalse(perdu.choisissable(6))
+        assertEquals("Accès inactif", perdu.motif)
+        // « Tout récupérer » : ce que CE bail détient, seul ; un badge perdu en main du locataire ne se coche pas, mais revient.
+        assertTrue(telecommande.detenu(6))
+        assertFalse("détenu au titre d'un autre bail", telecommande.detenu(7))
+        assertTrue(perdu.copy(chezLocataire = true, bailId = 6).let { it.detenu(6) && !it.choisissable(6) })
+        service.remettre(6, listOf(vigik))
+        service.reprendre(6, listOf(telecommande))
+        assertEquals(listOf(true, false), service.badges(6).take(2).map { it.chezLocataire })
+        service.toutReprendre(6)
+        assertTrue(service.badges(6).none { it.chezLocataire })
+        val gestes = servie.recues.filter { it.startsWith("POST") }
+        assertEquals("POST /api/bailleur/arrivants/6/remettre-acces {\"vigik_ids\":[5],\"tc_ids\":[]}", gestes[0])
+        assertEquals("POST /api/bailleur/arrivants/6/rendre-acces {\"vigik_ids\":[],\"tc_ids\":[5]}", gestes[1])
+        // Un choix vide se lirait « tous » : il ne part pas.
+        assertTrue(runCatching { service.reprendre(6, emptyList()) }.exceptionOrNull() is IllegalArgumentException)
+        assertEquals(3, servie.recues.count { it.startsWith("POST") })
+    }
+
+    @Test
+    fun autoRemetLesRecommandesEtRienDAutre() = avecBadges { service, servie ->
+        assertEquals(1, service.affecterRecommandes(6))
+        assertEquals("plus rien à remettre", 0, service.affecterRecommandes(6))
+        assertEquals(1, servie.recues.count { it.startsWith("POST") })
+        // Un copropriétaire inscrit : le serveur refuse, sa phrase remonte.
+        val refus = runCatching { service.toutReprendre(9) }.exceptionOrNull()
+        assertEquals(ErreurService.Refus("Accès interdit", 403), refus)
+    }
+
+    @Test
+    fun lHistoriqueDitQuiEtQuand() = avecBadges { service, _ ->
+        val remises = service.historique(6)
+        assertEquals(listOf(true, false, false), remises.map { it.remis })
+        assertEquals(listOf("Dominique FICTIF", "Dominique FICTIF", null), remises.map { it.auteur })
+        assertEquals(Instant.parse("2026-12-02T09:30:00Z"), remises[0].le)
     }
 
     @Test

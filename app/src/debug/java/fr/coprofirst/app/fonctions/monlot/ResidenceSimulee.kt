@@ -30,12 +30,21 @@ class ResidenceSimulee(
     var mesLots: String = FixturesMonLot.MES_LOTS,
     /** Les badges servis : une installation peut en servir plus que le porteur ne doit lire. */
     vigiksServis: String = FixturesMonLot.MES_VIGIKS,
+    /** Les baux du conseil d'une installation 3.36.0 (`FixturesBauxCS`, #664) ; `null` : ceux d'une plus ancienne. */
+    bauxDuConseil: String? = null,
 ) {
     private val vigiks = lire(vigiksServis)
     private val telecommandes = lire(FixturesMonLot.MES_TELECOMMANDES)
 
     /** Les baux du conseil : les baux du bailleur, et celui d'un arrivant sans bailleur (#636). */
-    private val bauxConseil = lire(FixturesMonLot.BAUX).apply { add(Json.parseToJsonElement(FixturesMonLot.BAIL_SANS_BAILLEUR)) }
+    private val bauxConseil = bauxDuConseil?.let(::lire)
+        ?: lire(FixturesMonLot.BAUX).apply { add(Json.parseToJsonElement(FixturesMonLot.BAIL_SANS_BAILLEUR)) }
+
+    /** Les badges du lot d'un bail, que le conseil remet et reprend (#664). */
+    private val badgesDuBail = lire(FixturesBauxCS.BADGES)
+
+    /** Le bail dont la correction échoue (`null` : aucune) : une correction de personne peut s'arrêter en route. */
+    var correctionEnEchec: Int? = null
 
     /** Les requêtes reçues : « MÉTHODE /chemin corps ». */
     val recues = mutableListOf<String>()
@@ -51,6 +60,7 @@ class ResidenceSimulee(
             liste[i] = JsonObject(liste[i].jsonObject + ("statut" to JsonPrimitive("perdu")))
             return 200 to FixturesMonLot.PERDU
         }
+        accesDuBail.matchEntire(route)?.let { m -> return badges(m.groupValues[1].toInt(), m.groupValues[2], corps) }
         arrivant.matchEntire(route)?.let { m -> return corrigerOuTerminer(m.groupValues[1].toInt(), m.groupValues[2], corps) }
         personneExterieure.matchEntire(route)?.let { m -> return confier(methode, m.groupValues[1], m.groupValues[2].toInt(), corps) }
         return when ("$methode $route") {
@@ -95,15 +105,38 @@ class ResidenceSimulee(
         return 201 to JsonArray(crees).toString()
     }
 
+    /** La règle du serveur : lire est ouvert, écrire demande `acces_par_le_conseil` ; rendre sans rien nommer rend tout. */
+    private fun badges(bail: Int, suite: String, corps: String): Pair<Int, String> {
+        val servi = bauxConseil.firstOrNull { it.jsonObject["id"]?.jsonPrimitive?.int == bail }?.jsonObject
+            ?: return 404 to """{"detail": "Bail introuvable"}"""
+        if (suite == "acces") return 200 to JsonArray(badgesDuBail).toString()
+        if (suite == "acces/historique") return 200 to FixturesBauxCS.HISTORIQUE
+        if (servi["acces_par_le_conseil"]?.jsonPrimitive?.content != "true") return 403 to """{"detail": "Accès interdit"}"""
+        val nommes = Json.parseToJsonElement(corps.ifBlank { "{}" }).jsonObject.let { choix ->
+            listOf("vigik" to "vigik_ids", "telecommande" to "tc_ids").flatMap { (type, champ) ->
+                choix[champ]?.jsonArray.orEmpty().map { type to it.jsonPrimitive.int }
+            }
+        }
+        val remis = suite == "remettre-acces"
+        badgesDuBail.forEachIndexed { i, badge ->
+            val o = badge.jsonObject
+            val vise = (o.getValue("type").jsonPrimitive.content to o.getValue("id").jsonPrimitive.int) in nommes || (!remis && nommes.isEmpty())
+            if (vise) badgesDuBail[i] = avec(badge, "chez_locataire" to JsonPrimitive(remis), "bail_id" to if (remis) JsonPrimitive(bail) else JsonNull, "recommande" to JsonPrimitive(!remis))
+        }
+        return 200 to "[]"
+    }
+
     /** PATCH corrige, POST …/terminer termine : la réponse est le bail, comme le serveur. */
     private fun corrigerOuTerminer(id: Int, suite: String, corps: String): Pair<Int, String> {
         val i = bauxConseil.indexOfFirst { it.jsonObject["id"]?.jsonPrimitive?.int == id }
         if (i < 0) return 404 to """{"detail": "Bail introuvable"}"""
+        if (id == correctionEnEchec) return 409 to """{"detail": "Bail en cours de modification"}"""
         val modifs = Json.parseToJsonElement(corps).jsonObject
         bauxConseil[i] = if (suite == "/terminer") {
             avec(bauxConseil[i], "statut" to JsonPrimitive("termine"), "date_sortie_reelle" to (modifs["date_sortie_reelle"] ?: JsonNull))
         } else {
-            JsonObject(bauxConseil[i].jsonObject + modifs.filterValues { it !is JsonNull })
+            // Un `null` envoyé efface, un champ absent reste (`exclude_unset` du serveur).
+            JsonObject(bauxConseil[i].jsonObject + modifs)
         }
         return 200 to bauxConseil[i].toString()
     }
@@ -163,6 +196,7 @@ class ResidenceSimulee(
         val perdu = Regex("""/acces/(vigiks|telecommandes)/(\d+)/perdu""")
         val personneExterieure = Regex("""/acces/(vigik|telecommande)/(\d+)/personne-exterieure""")
         val arrivant = Regex("""/bailleur/arrivants/(\d+)(/terminer)?""")
+        val accesDuBail = Regex("""/bailleur/arrivants/(\d+)/(acces|acces/historique|remettre-acces|rendre-acces)""")
         val recuperer = Regex("""/bailleur/baux/\d+/recuperer-acces""")
 
         fun lire(json: String) = Json.parseToJsonElement(json).jsonArray.toMutableList()

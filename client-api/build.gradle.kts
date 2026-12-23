@@ -24,6 +24,7 @@ val genere = layout.buildDirectory.dir("generated/openapi")
 // jamais le plancher, elle n'y AJOUTE que des champs facultatifs), un dossier au-dessus/ sans greffe.
 // FACULTATIFS (#661) : un champ REQUIS d'un schéma greffé, né après la porte de sa route — l'installation
 // que cette porte ouvre ne le sert pas, et toute la réponse échouerait au décodage. Le client le lit facultatif.
+// Un champ de CHAMPS requis au-dessus du plancher s'y déclare de même (#664).
 val greffe = layout.buildDirectory.file("generated/greffe/openapi.json")
 val greffer by tasks.registering {
     val plancher = rootProject.file("contrat/openapi.json")
@@ -37,6 +38,7 @@ val greffer by tasks.registering {
         val cles = lirePlancherEnv(env)
         val chemins = cles["GREFFES"].orEmpty().split(' ').filter { it.isNotBlank() }
         val champs = cles["CHAMPS"].orEmpty().split(' ').filter { it.isNotBlank() }
+        val facultatifs = cles["FACULTATIFS"].orEmpty().split(' ').filter { it.isNotBlank() }
         val lecteur = groovy.json.JsonSlurper()
         @Suppress("UNCHECKED_CAST")
         val contrat = lecteur.parse(plancher) as MutableMap<String, Any?>
@@ -59,12 +61,13 @@ val greffer by tasks.registering {
                 else -> emptyList()
             }
             // Une description n'est pas un type : le client n'en fait qu'un commentaire (#593 : celle de
-            // `AccesAdminOut.perimetre_libelle` raccourcie en v3.153.4). Elle s'écarte du jugement.
-            fun sansDescriptions(noeud: Any?): Any? = when (noeud) {
+            // `AccesAdminOut.perimetre_libelle` raccourcie en v3.153.4). Elle s'écarte du jugement. `readOnly` de même
+            // (#664 : `BailOut.locataire_nom_affiche` l'a perdu en v4.25.0) : le champ se lit pareil dans une réponse.
+            fun sansAnnotations(noeud: Any?): Any? = when (noeud) {
                 // Une PROPRIÉTÉ nommée « description » est un objet, et se juge : seul le texte s'écarte.
-                is Map<*, *> -> noeud.filter { (cle, valeur) -> !(cle == "description" && valeur is String) }
-                    .mapValues { sansDescriptions(it.value) }
-                is List<*> -> noeud.map { sansDescriptions(it) }
+                is Map<*, *> -> noeud.filter { (cle, valeur) -> !(cle == "description" && valeur is String) && !(cle == "readOnly" && valeur is Boolean) }
+                    .mapValues { sansAnnotations(it.value) }
+                is List<*> -> noeud.map { sansAnnotations(it) }
                 else -> noeud
             }
             val aGreffer = ArrayDeque<String>()
@@ -79,13 +82,19 @@ val greffer by tasks.registering {
                 @Suppress("UNCHECKED_CAST")
                 val proprietes = bas["properties"] as MutableMap<String, Any?>
                 val hautes = haute["properties"] as Map<*, *>
+                val requisHauts = (haute["required"] as? List<*>).orEmpty()
                 noms.forEach { champ ->
                     require(champ !in proprietes) { "greffe morte : $nom.$champ est au plancher — le retirer de CHAMPS" }
                     require(champ in hautes) { "CHAMPS : $nom.$champ absent de contrat/au-dessus/openapi.json" }
-                    require(champ !in (haute["required"] as? List<*>).orEmpty()) { "CHAMPS : $nom.$champ est requis — une installation plus ancienne ne le sert pas" }
+                    require(champ !in requisHauts || "$nom.$champ" in facultatifs) {
+                        "CHAMPS : $nom.$champ est requis, et une installation plus ancienne ne le sert pas — le déclarer dans FACULTATIFS"
+                    }
                 }
-                val sansGreffes = haute.toMutableMap().apply { put("properties", hautes.filterKeys { it !in noms }) }
-                require(sansDescriptions(sansGreffes) == sansDescriptions(bas)) {
+                val sansGreffes = haute.toMutableMap().apply {
+                    put("properties", hautes.filterKeys { it !in noms })
+                    if (requisHauts.any { it in noms }) put("required", requisHauts.filter { it !in noms })
+                }
+                require(sansAnnotations(sansGreffes) == sansAnnotations(bas)) {
                     "schéma $nom changé au-dessus du plancher hors de CHAMPS : la greffe ne réécrit pas le plancher"
                 }
                 noms.forEach { proprietes[it] = hautes[it] }
@@ -108,7 +117,12 @@ val greffer by tasks.registering {
                 }
             }
             val auPlancher = ((lecteur.parse(plancher) as Map<*, *>)["components"] as Map<*, *>)["schemas"] as Map<*, *>
-            cles["FACULTATIFS"].orEmpty().split(' ').filter { it.isNotBlank() }.forEach { cite ->
+            // Un champ greffé par CHAMPS n'est jamais posé dans `required` du plancher : il n'est jugé qu'ici.
+            facultatifs.filter { it in champs }.forEach { cite ->
+                val haute = schemasHaut[cite.substringBefore('.')] as Map<*, *>
+                require(cite.substringAfter('.') in (haute["required"] as? List<*>).orEmpty()) { "FACULTATIFS : $cite n'est pas requis — le retirer de la liste" }
+            }
+            facultatifs.filter { it !in champs }.forEach { cite ->
                 val nom = cite.substringBefore('.')
                 val champ = cite.substringAfter('.')
                 require(nom !in auPlancher) { "FACULTATIFS : $nom est au plancher, que la greffe ne réécrit pas" }

@@ -76,7 +76,7 @@ data class DroitsMonLot(val statut: String?, val onglet: DroitsOnglet) {
     }
 }
 
-/** Le regroupement des baux par locataire, comme le site (`locataire_id`, sinon le bail seul). */
+/** Le regroupement des baux par locataire, comme le site : une personne, un groupe (`Bail.cleLocataire`). */
 object GroupesDeBaux {
     data class Groupe(val cle: String, val baux: List<Bail>)
 

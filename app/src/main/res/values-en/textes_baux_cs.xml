@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+-->
+<!-- Espace CS › Baux : les badges du lot d'un bail (#664) -->
+<resources>
+    <string name="bauxcs_acces">🔑 Access</string>
+    <string name="bauxcs_auto">🪄 Auto</string>
+    <string name="bauxcs_auto_aucun">No access to assign automatically</string>
+    <string name="bauxcs_acces_de">Access —\u00A0%1$s</string>
+    <string name="bauxcs_coproprietaire_decide">A co-owner is registered on this unit: they alone decide on its access fobs.</string>
+    <string name="bauxcs_bail_parking">This lease is for a parking space. Remotes only: Vigik access fobs are not allowed.</string>
+    <string name="bauxcs_bail_cave">This lease is for a cellar. Remotes only: Vigik access fobs are not allowed.</string>
+    <string name="bauxcs_aucun_badge">No Vigik access fob or remote control linked to this unit.</string>
+    <string name="bauxcs_selection">Smart selection: use a preset, then adjust by hand. Consistency rules apply automatically (e.g. no Vigik access fob for a parking-only lease).</string>
+    <string name="bauxcs_preselection">Recommended preselection</string>
+    <string name="bauxcs_effacer">Clear</string>
+    <string name="bauxcs_chez_locataire">With tenant</string>
+    <string name="bauxcs_chez_bailleur">With landlord</string>
+    <string name="bauxcs_recommande">Recommended</string>
+    <string name="bauxcs_transferer">Transfer (%1$d)</string>
+    <string name="bauxcs_recuperer">↩ Take back (%1$d)</string>
+    <string name="bauxcs_acces_transferes">Access transferred to the tenant</string>
+    <string name="bauxcs_tout_recuperer_question">Take back all the access entrusted to the tenant for this lease?</string>
+    <string name="bauxcs_historique">📁 Access fob history</string>
+    <string name="bauxcs_historique_vide">No access fob handed over or taken back for this lease.</string>
+    <string name="bauxcs_remis_par">handed to the tenant by %1$s</string>
+    <string name="bauxcs_repris_par">taken back by %1$s</string>
+    <string name="bauxcs_rendu_fin_de_bail">returned at the end of the lease</string>
+    <string name="bauxcs_corriger_autres">Their name and contact details will also be corrected on their other current leases.</string>
+    <plurals name="bauxcs_auto_affectes">
+        <item quantity="one">%1$d access item assigned automatically</item>
+        <item quantity="other">%1$d access items assigned automatically</item>
+    </plurals>
+</resources>

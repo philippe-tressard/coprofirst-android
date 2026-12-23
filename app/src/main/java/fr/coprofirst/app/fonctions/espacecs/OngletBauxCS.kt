@@ -5,7 +5,7 @@ package fr.coprofirst.app.fonctions.espacecs
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,7 +23,11 @@ import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.BoutonPlein
 import fr.coprofirst.app.commun.Chargement
+import fr.coprofirst.app.commun.TonAvis
+import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
+import fr.coprofirst.app.commun.phrase
+import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.fonctions.monlot.Bail
 import fr.coprofirst.app.fonctions.monlot.ListeDeBaux
 import fr.coprofirst.app.fonctions.monlot.LotDuCompte
@@ -34,13 +38,12 @@ import kotlinx.coroutines.coroutineScope
 
 /**
  * Espace CS › Baux (onglet `baux`, `OngletBauxConseil.svelte`, coprofirst#3918, #656) : tous les baux de la
- * résidence, et les gestes du conseil sur les arrivants (#636) — « Nouvel arrivant », puis corriger ou terminer
- * un bail sans bailleur. Nés dans « Mes lots & accès », l'écran de chacun pour SES lots ; la liste est la même
- * (`ListeDeBaux`), les lots qui nomment un bail sont ceux de la résidence.
+ * résidence, une carte par personne, et les gestes du conseil sur les arrivants (#636) — « Nouveau locataire », puis
+ * corriger ou terminer un bail sans bailleur, et les badges du lot de chaque bail (contrat 3.36.0, #664). Nés dans
+ * « Mes lots & accès », l'écran de chacun pour SES lots ; la liste est la même (`ListeDeBaux`), les lots qui nomment un
+ * bail sont ceux de la résidence.
  *
  * Une installation qui ne sert pas les arrivants (contrat 3.19.0) garde la lecture de tous les baux, sans geste.
- *
- * Divergence déclarée (d'étape, coprofirst-ios#744) : l'iOS montre encore ces baux au conseil dans Mes lots.
  */
 @Composable
 fun OngletBauxCS(contexte: ContexteOnglet) {
@@ -72,12 +75,27 @@ internal fun OngletBauxCS(service: ServiceBauxCS, avis: AvisDuGeste, actualisati
     var aRelire by remember { mutableStateOf(false) }
     val ressources = LocalResources.current
     val gestes = service.arrivantsServis
+    val auto = rememberEnvoi()
     Chargement(charger = { DonneesBauxCS.lire(service) }, cle = actualisation, squelette = { SqueletteFiche() }) { donnees, recharger ->
+        val affecter: (Bail) -> Unit = { bail ->
+            auto.lancer(echec = { avis.dire(it.phrase(ressources), TonAvis.Erreur) }) {
+                val n = service.affecterRecommandes(bail.id)
+                if (n == 0) {
+                    avis.dire(ressources.getString(R.string.bauxcs_auto_aucun), TonAvis.Info)
+                } else {
+                    avis.dire(ressources.getQuantityString(R.plurals.bauxcs_auto_affectes, n, n))
+                    recharger()
+                }
+            }
+        }
         Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
             if (gestes) {
                 BoutonPlein(R.string.monlot_nouvel_arrivant, Modifier.testTag(ReperesEspaceCS.NOUVEL_ARRIVANT)) { geste = GesteBail.Arrivant }
             }
-            ListeDeBaux(donnees.baux, donnees.lots, if (gestes) { bail -> GestesDuBail(bail) { geste = it } } else null)
+            val gestesDuBail: @Composable (Bail) -> Unit = { bail ->
+                GestesDuBail(bail, service.badgesServis, affecter.takeUnless { auto.enCours }) { geste = it }
+            }
+            ListeDeBaux(donnees.baux, donnees.lots, gestesDuBail.takeIf { gestes })
             NoteDeBaux(if (gestes) R.string.monlot_gestes_location_conseil else R.string.monlot_gestes_location_sur_le_site)
         }
         geste?.let { ouvert ->
@@ -92,18 +110,38 @@ internal fun OngletBauxCS(service: ServiceBauxCS, avis: AvisDuGeste, actualisati
             val apres: (Int) -> Unit = { texte -> avis.direApresFermeture(ressources.getString(texte)); aRelire = true }
             when (ouvert) {
                 GesteBail.Arrivant -> FeuilleArrivant(service, fermer) { apres(R.string.monlot_arrivant_enregistre) }
-                is GesteBail.Corriger -> FeuilleCorrigerBail(ouvert.bail, service, fermer) { apres(R.string.monlot_bail_corrige) }
+                is GesteBail.Corriger -> FeuilleCorrigerBail(
+                    ouvert.bail, autresBauxDeLaPersonne(donnees.baux, ouvert.bail), service, fermer, ecrit = { aRelire = true },
+                ) { apres(R.string.monlot_bail_corrige) }
+                is GesteBail.Acces -> FeuilleAccesBail(ouvert.bail, donnees.lots.firstOrNull { it.id == ouvert.bail.lotId }?.type, service, fermer, apres)
                 is GesteBail.Terminer -> FeuilleTerminerBail(ouvert.bail, service, fermer) { apres(R.string.monlot_bail_termine) }
             }
         }
     }
 }
 
-/** Corriger ou terminer : les routes du conseil servent aussi un bail avec bailleur, mais celui-là reste à son bailleur. */
+/**
+ * « Accès », sur tout bail en cours : le conseil lit les badges de son lot. « Auto », là seulement où il en décide ;
+ * `affecter` manque le temps d'un envoi. Corriger ou terminer : les routes du conseil servent aussi un bail avec
+ * bailleur, mais celui-là reste à son bailleur.
+ */
 @Composable
-private fun GestesDuBail(bail: Bail, ouvrir: (GesteBail) -> Unit) {
-    if (!bail.sansBailleur || !bail.enCours) return
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun GestesDuBail(bail: Bail, badges: Boolean, affecter: ((Bail) -> Unit)?, ouvrir: (GesteBail) -> Unit) {
+    if (!bail.enCours) return
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (badges) {
+            TextButton(onClick = { ouvrir(GesteBail.Acces(bail)) }, modifier = Modifier.testTag(ReperesEspaceCS.accesDuBail(bail.id))) {
+                Text(stringResource(R.string.bauxcs_acces))
+            }
+        }
+        if (badges && bail.accesParLeConseil) {
+            val geste = gesteEnLigne(affecter != null)
+            TextButton(
+                onClick = { affecter?.invoke(bail) }, enabled = geste.actif,
+                modifier = geste.modifier.testTag(ReperesEspaceCS.accesAuto(bail.id)),
+            ) { Text(stringResource(R.string.bauxcs_auto)) }
+        }
+        if (!bail.sansBailleur) return@FlowRow
         TextButton(onClick = { ouvrir(GesteBail.Corriger(bail)) }, modifier = Modifier.testTag(ReperesEspaceCS.corriger(bail.id))) {
             Text(stringResource(R.string.monlot_corriger_bail))
         }

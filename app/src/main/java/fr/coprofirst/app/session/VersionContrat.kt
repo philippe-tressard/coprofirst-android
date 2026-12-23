@@ -78,5 +78,12 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * avec le seul `occupant`, dont le retrait est annoncé : lues là, elles tairaient qui occupe un lot.
          */
         val FICHES = VersionContrat(3, 36, 0)
+
+        /**
+         * Les badges du lot d'un bail, que le conseil remet ou reprend, et leur historique
+         * (`/bailleur/arrivants/{id}/acces`, `…/remettre-acces`, `…/rendre-acces`, `…/acces/historique`, coprofirst#3934,
+         * #664) : v4.25.0, contrat 3.36.0, le premier publié qui les sert.
+         */
+        val BADGES_DU_BAIL = VersionContrat(3, 36, 0)
     }
 }

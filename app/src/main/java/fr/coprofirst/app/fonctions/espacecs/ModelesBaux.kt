@@ -19,7 +19,7 @@ data class IdentiteLocataire(val prenom: String = "", val nom: String = "", val 
 }
 
 /**
- * Ce que le conseil saisit pour « Nouvel arrivant » (`ArrivantCreate`, #636) : le locataire qui
+ * Ce que le conseil saisit pour « Nouveau locataire » (`ArrivantCreate`, #636) : le locataire qui
  * emménage sur un ou plusieurs lots (l'appartement, sa cave, son parking — un bail par lot). Le
  * nom est requis ; le serveur juge le reste et dit sa phrase.
  */
@@ -46,9 +46,23 @@ data class CorrectionBail(val locataire: IdentiteLocataire, val dateSortiePrevue
     }
 }
 
+/**
+ * Les autres baux en cours de la même personne, que sa correction doit suivre (`bauxDeLaPersonne`, `front/src/lib/bail.ts`,
+ * coprofirst#3936) : sinon, corriger un nom scinderait sa carte. Le même nom réunit la carte, mais deux homonymes ne sont
+ * pas une personne : seuls suivent les baux dont la saisie était IDENTIQUE. Un compte fait foi : le serveur ignore les
+ * coordonnées envoyées avec lui, rien n'est à reporter.
+ */
+fun autresBauxDeLaPersonne(baux: List<Bail>, cible: Bail): List<Bail> {
+    if (cible.locataireId != null) return emptyList()
+    fun saisie(bail: Bail) =
+        listOf(bail.locataireNom, bail.locatairePrenom, bail.locataireEmail, bail.locataireTelephone).map { it.orEmpty().trim().lowercase() }
+    return baux.filter { it.id != cible.id && it.enCours && it.cleLocataire == cible.cleLocataire && saisie(it) == saisie(cible) }
+}
+
 /** Ce que le conseil fait depuis Espace CS › Baux (#656) : un seul geste ouvert à la fois. */
 sealed interface GesteBail {
     data object Arrivant : GesteBail
     data class Corriger(val bail: Bail) : GesteBail
+    data class Acces(val bail: Bail) : GesteBail
     data class Terminer(val bail: Bail) : GesteBail
 }

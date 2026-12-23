@@ -116,4 +116,14 @@ object ReperesEspaceCS {
     const val ARRIVANT_SORTIE = "acces.arrivant.sortie"
     fun corriger(bail: Int) = "acces.location.corriger.$bail"
     fun terminer(bail: Int) = "acces.location.terminer.$bail"
+
+    // Les badges du lot d'un bail (#664).
+    fun accesDuBail(bail: Int) = "acces.location.acces.$bail"
+    fun accesAuto(bail: Int) = "acces.location.auto.$bail"
+    fun badgeDuBail(cle: String) = "acces.bail.badge.$cle"
+    const val BAIL_TRANSFERER = "acces.bail.transferer"
+    const val BAIL_RECUPERER = "acces.bail.recuperer"
+    const val BAIL_TOUT_RECUPERER = "acces.bail.tout-recuperer"
+    const val BAIL_TOUT_RECUPERER_CONFIRMER = "acces.bail.tout-recuperer.confirmer"
+    const val BAIL_HISTORIQUE = "acces.bail.historique"
 }
