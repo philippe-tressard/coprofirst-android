@@ -23,12 +23,13 @@ phrase n'efface jamais celle qui l'a remplacée.
 |---|---|---|
 | `AvisDuGeste()` | `AvisDuGeste` | L'avis d'un écran : `dire(texte, ton = TonAvis.Succes)`, `dire(PhraseAvis)` ; `texte`, `phrase` (lus par l'avis seul). |
 | `avis.direApresFermeture(texte, ton)`, `avis.feuilleFermee()` | idem | Dite par une FEUILLE : la phrase attend que la feuille soit fermée (`feuilleFermee()` dans son `fermer`) — sinon elle passerait derrière. |
-| `TonAvis` (`Succes`, `Avertissement`, `Erreur`, `Info`), `TonAvis.depuis(v)` | `TonAvis` | Le ton du site (`success`, `warning`, `error`, `info`) : le pictogramme et le retour haptique ; un ton servi inconnu se dit en `Info`. |
+| `TonAvis` (`Succes`, `Avertissement`, `Erreur`, `Info`), `TonAvis.depuis(v)` | `TonAvis` | Le ton du site (`success`, `warning`, `error`, `info`) : le pictogramme, les couleurs et le retour haptique ; un ton servi inconnu se dit en `Info`. |
 | `AvisEphemere(avis) { contenu }` | `.avisEphemere(avis)` | Le contenu, et l'avis en bas, par-dessus (repère `avis`). Le cadre à onglets le pose déjà : un onglet dit `contexte.avis.dire(…)`. |
 
-⚠️ Divergence déclarée : la bulle garde les couleurs de l'avis du site quel que soit le ton
-(`text` à 92 %, `textInverse`), comme l'iOS ; `teinteDuTon` de `tables-clients.json` est
-celle des verdicts du journal (`journal-verdicts.ts`), pas celle de l'avis.
+Les couleurs suivent le ton, comme l'avis du site (`.toast-…` de `Toast.svelte`) : texte, fond et filet d'un
+état de la charte, lisibles en clair et en sombre (#685 ; `TeintesDeLAvisTest` mesure 4,5 pour 1 au moins, sur
+chaque palette). ⚠️ `teinteDuTon` de `tables-clients.json` est celle des verdicts du journal
+(`journal-verdicts.ts`), pas celle de l'avis.
 
 ```kotlin
 val avis = remember { AvisDuGeste() }
