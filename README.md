@@ -177,7 +177,8 @@ rédige reste dans sa langue.
   lui-même) et la note du conseil syndical pour l'occupant — le commentaire du conseil reste au
   conseil (coprofirst#3849, coprofirst#3850) ;
   ce que le bailleur a confié au locataire, et, au bailleur, la vue par locataire avec
-  « Tout récupérer » ; la gestion locative en lecture (baux actifs, archives, inventaire, et les badges de chaque bail depuis le contrat 3.39.0, #667), au bailleur pour SES lots — un membre du conseil qui loue le sien compris ; ceux de la résidence sont en Espace CS › Baux (#656), où le lien « Tous les baux de la résidence » mène le conseil (#657).
+  « Tout récupérer » ; la gestion locative en lecture (baux actifs, archives, inventaire, les badges de chaque bail depuis le contrat 3.39.0, #667, et son historique, bail supprimé compris, depuis le contrat 4.5.0, #676), au bailleur pour SES lots — un membre du conseil qui loue le sien compris ; ceux de la résidence sont en Espace CS › Baux (#656), où le lien « Tous les baux de la résidence » mène le conseil (#657).
+  Le locataire lit de même tous ses baux, une carte par propriétaire, terminés et supprimés compris (contrat 4.5.0, #676).
   Le tableau des charges, créer ou terminer un bail et tenir l'inventaire restent sur le
   site, et l'écran le dit.
 - **Prestataires** (conseil syndical) : fiches, contrats et consommations ; la moyenne des
@@ -273,7 +274,7 @@ rédige reste dans sa langue.
   arrivants (contrat 3.19.0, #636), « Nouveau locataire » — le locataire qui emménage sur un ou plusieurs
   lots, dont le bail en cours se termine — puis corriger ou terminer un bail sans bailleur ; à
   une installation qui les sert (contrat 3.36.0, coprofirst#3934, #664), les badges du lot de chaque bail, que le conseil
-  remet ou reprend tant qu'aucun copropriétaire n'y est inscrit, avec l'historique des remises — sous chaque bail aussi, d'un
+  remet ou reprend tant qu'aucun copropriétaire n'y est inscrit, avec l'historique des remises ; l'historique de chaque bail, supprimé compris (contrat 4.5.0, #676) — sous chaque bail aussi, d'un
   toucher, et avec une date d'entrée facultative (contrat 3.39.0, coprofirst#3955, coprofirst#3956, #667) ; et, une
   fois par personne, le message de bienvenue d'un locataire, au fil et, si on le coche, au groupe WhatsApp (contrat 3.38.0,
   coprofirst#3935, #670), tant que le serveur ne juge pas son arrivée ancienne (coprofirst#3973, #679). **Fiches** — à une installation

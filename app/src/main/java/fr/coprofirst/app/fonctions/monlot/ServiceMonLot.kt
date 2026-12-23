@@ -12,6 +12,7 @@ import fr.coprofirst.api.routes.BailleurApi
 import fr.coprofirst.api.routes.LotsApi
 import fr.coprofirst.app.commun.acces.PersonneExterieure
 import fr.coprofirst.app.commun.acces.TypeAcces
+import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.VersionContrat
 import fr.coprofirst.app.session.facultative
@@ -28,6 +29,13 @@ interface ServiceMonLot {
 
     /** GET /bailleur/mon-bail : le bail du locataire, `null` sans bail. */
     suspend fun monBail(): BailDuLocataire?
+
+    /** GET /bailleur/mes-locations : TOUS les baux du locataire, terminés compris (contrat 4.5.0, #676) ; son échec se dit. */
+    suspend fun mesLocations(): LocationsLues
+
+    /** Ce qui s'est fait sur les baux, lu par leur bailleur ou par leur locataire ; `null` : une installation plus ancienne (#676). */
+    val historiqueDuBailleur: HistoriqueDesBaux?
+    val historiqueDuLocataire: HistoriqueDesBaux?
 
     /** GET /bailleur/mes-baux : les baux du copropriétaire, ceux de SES lots (#656 : le conseil lit les siens en Espace CS). */
     suspend fun mesBaux(): List<Bail>
@@ -62,6 +70,18 @@ interface ServiceMonLot {
 
 /** « Mes lots & accès » par le client généré, à travers LA porte de la résidence. */
 class ServiceMonLotApi(private val session: SessionOuverte) : ServiceMonLot {
+    override val historiqueDuBailleur = session.historiqueDesBaux(LecteurDeBaux.Bailleur)
+    override val historiqueDuLocataire = session.historiqueDesBaux(LecteurDeBaux.Locataire)
+
+    override suspend fun mesLocations(): LocationsLues {
+        if (!session.installation.sert(VersionContrat.HISTORIQUE_DU_BAIL)) return LocationsLues.NonServies
+        return try {
+            LocationsLues.Lues(session.appeler { b, c -> BailleurApi(b, c).getBailleurMesLocations().map { it.lu() } })
+        } catch (erreur: ErreurService) {
+            LocationsLues.Illisibles(erreur)
+        }
+    }
+
     override suspend fun mesLots() = session.appeler { b, c -> LotsApi(b, c).getLotsMesLots() }
         .map { it.lu(session.installation.sert(VersionContrat.NOM_DU_LOT)) }
 

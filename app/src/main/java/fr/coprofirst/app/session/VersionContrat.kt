@@ -106,5 +106,12 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * lit au sol : c'est la version qui dit lequel des deux on lit, le champ ne le dit pas.
          */
         val NOM_DU_LOT = VersionContrat(4, 4, 0)
+
+        /**
+         * L'historique d'un bail, lu par le bailleur, le conseil et le locataire (`…/{id}/historique`, `…-supprimes…`), et tous les
+         * baux du locataire (`/bailleur/mes-locations`) : coprofirst#3974, contrat 4.5.0, #676. Avant lui, le locataire ne lit que
+         * son bail en cours (`/bailleur/mon-bail`).
+         */
+        val HISTORIQUE_DU_BAIL = VersionContrat(4, 5, 0)
     }
 }

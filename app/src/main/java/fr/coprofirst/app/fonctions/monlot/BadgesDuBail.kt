@@ -107,13 +107,14 @@ class GestesDeBadge(val actif: Boolean, val remettre: (Bail, BadgeDuBail) -> Uni
 
 /**
  * « Vigik et télécommandes », sous un bail en cours (`BadgesDuBail.svelte`, coprofirst#3955, #667) : où est chaque badge de
- * son lot et, à qui en décide (`gestes`), le geste qui le déplace. La lecture est celle de l'écran, faite une fois pour tous.
+ * son lot et, à qui en décide (`gestes`), le geste qui le déplace. La lecture est celle de l'écran, faite une fois pour tous ;
+ * `vide` : ce que dit un lot sans badge.
  *
  * Divergence déclarée (d'étape, coprofirst-ios#756) : l'iOS ne montre pas encore les badges sous les baux, ni une date
  * d'entrée « non renseignée ».
  */
 @Composable
-fun BadgesDuBail(bail: Bail, lecture: BadgesDesBaux, gestes: GestesDeBadge?) {
+fun BadgesDuBail(bail: Bail, lecture: BadgesDesBaux, gestes: GestesDeBadge?, vide: Int = R.string.bauxcs_aucun_badge) {
     if (!bail.enCours) return
     val couleurs = LocalCouleurs.current
     val siens = when (lecture) {
@@ -130,7 +131,7 @@ fun BadgesDuBail(bail: Bail, lecture: BadgesDesBaux, gestes: GestesDeBadge?) {
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = couleurs.text,
         )
         if (siens.isEmpty()) {
-            Text(stringResource(R.string.bauxcs_aucun_badge), style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted)
+            Text(stringResource(vide), style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted)
         }
         siens.forEach { badge ->
             HorizontalDivider(color = couleurs.border)

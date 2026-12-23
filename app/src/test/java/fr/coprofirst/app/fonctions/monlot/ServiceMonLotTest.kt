@@ -189,6 +189,60 @@ class ServiceMonLotTest {
         assertTrue(gestes[5].startsWith("POST /api/bailleur/baux/3/recuperer-acces"))
     }
 
+    /**
+     * #676 (coprofirst#3974) : le locataire lit tous ses baux, terminés compris, chacun avec son lot, ses badges et son
+     * inventaire ; ceux d'un même propriétaire portent la même clé, et un propriétaire sans compte n'a pas de nom.
+     */
+    @Test
+    fun leLocataireLitTousSesBaux() = runTest {
+        residence.moi = FixturesMonLot.moiLocataire
+        val ouvert = ServiceMonLotApi(session(VersionContrat.HISTORIQUE_DU_BAIL.toString()))
+        val donnees = DonneesMonLot.lire(ouvert, DroitsOnglet(), relire)
+        val lues = donnees.locations as LocationsLues.Lues
+        assertEquals(listOf(3, 5, 6) to listOf(2), lues.enCours.map { it.bail.id } to lues.termines.map { it.bail.id })
+        assertEquals(listOf("u70", "u70", ""), lues.enCours.map { it.bailleurCle })
+        assertEquals(listOf("Sacha EXEMPLE", "Sacha EXEMPLE", null), lues.enCours.map { it.nomBailleur })
+        val premier = lues.enCours.first()
+        assertEquals("Bât. A / Logement 21 (lot 15)", premier.lot.intitule)
+        assertEquals(listOf("vigik.13") to listOf("Clé de la porte palière"), premier.badges.map { it.cle } to premier.bail.objets.map { it.libelle })
+        assertNull("les notes du bailleur ne se servent pas au locataire", premier.bail.notes)
+        assertEquals("2025-07-02", lues.termines.single().bail.dateSortieReelle)
+        assertNull(donnees.bail)
+        assertTrue("l'ancienne route ne se demande plus", residence.recues.none { it.contains("mon-bail") })
+        residence.locations = null
+        assertTrue("« pas pu lire » n'est pas « aucun bail »", ouvert.mesLocations() is LocationsLues.Illisibles)
+    }
+
+    /** Chaque lecteur a ses deux routes ; une installation plus ancienne n'en sert aucune, et aucune n'est appelée (#676). */
+    @Test
+    fun lHistoriqueSeLitParLesRoutesDeSonLecteur() = runTest {
+        residence.bauxSupprimes = FixturesHistorique.SUPPRIMES
+        val ouverte = session(VersionContrat.HISTORIQUE_DU_BAIL.toString())
+        LecteurDeBaux.entries.forEach { lecteur ->
+            val historique = checkNotNull(ouverte.historiqueDesBaux(lecteur))
+            assertEquals(listOf(null, "Dominique FICTIF"), historique.duBail(3).map { it.auteur })
+            assertTrue(historique.duBail(3).last().precisions.single().endsWith("31/12/2026"))
+            val supprime = historique.supprimes().single()
+            assertEquals("Place 50 (lot 490)" to "Bail supprimé", supprime.lot to supprime.historique.single().texte)
+        }
+        assertEquals(
+            listOf(
+                "GET /api/bailleur/baux/3/historique", "GET /api/bailleur/baux-supprimes",
+                "GET /api/bailleur/arrivants/3/historique", "GET /api/bailleur/baux-supprimes-du-conseil",
+                "GET /api/bailleur/mes-locations/3/historique", "GET /api/bailleur/mes-locations-supprimees",
+            ),
+            residence.recues.distinct(),
+        )
+        residence.recues.clear()
+        residence.moi = FixturesMonLot.moiLocataire
+        val ancienne = ServiceMonLotApi(session("4.4.0"))
+        assertNull(ancienne.historiqueDuBailleur ?: ancienne.historiqueDuLocataire)
+        val donnees = DonneesMonLot.lire(ancienne, DroitsOnglet(), relire)
+        assertEquals(LocationsLues.NonServies, donnees.locations)
+        assertTrue(residence.recues.none { it.contains("mes-locations") || it.contains("historique") || it.contains("supprime") })
+        assertEquals(1, residence.recues.count { it.contains("mon-bail") })
+    }
+
     /** #667 : le bailleur lit les badges de ses baux en cours, en une fois ; l'échec se distingue de « aucun badge ». */
     @Test
     fun lesBadgesDesBauxDuBailleur() = runTest {

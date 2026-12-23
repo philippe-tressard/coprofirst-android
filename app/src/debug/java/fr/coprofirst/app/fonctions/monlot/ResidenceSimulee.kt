@@ -47,6 +47,15 @@ class ResidenceSimulee(
     /** Le bail dont la correction échoue (`null` : aucune) : une correction de personne peut s'arrêter en route. */
     var correctionEnEchec: Int? = null
 
+    /** L'historique d'un bail et les baux supprimés, tels qu'ils se servent (#676) ; `null` : la lecture échoue. */
+    var gestesDuBail: String? = FixturesHistorique.GESTES
+    var bauxSupprimes: String? = "[]"
+
+    /** Les baux du locataire (contrat 4.5.0) ; `null` : la lecture échoue. */
+    var locations: String? = FixturesHistorique.LOCATIONS
+
+    private fun lue(servie: String?) = servie?.let { 200 to it } ?: (500 to """{"detail": "Erreur interne"}""")
+
     /** Les requêtes reçues : « MÉTHODE /chemin corps ». */
     val recues = mutableListOf<String>()
 
@@ -61,6 +70,8 @@ class ResidenceSimulee(
             liste[i] = JsonObject(liste[i].jsonObject + ("statut" to JsonPrimitive("perdu")))
             return 200 to FixturesMonLot.PERDU
         }
+        if (historiqueDuBail.matches(route)) return lue(gestesDuBail)
+        if (supprimes.matches(route)) return lue(bauxSupprimes)
         bienvenue.matchEntire(route)?.let { m -> return accueillir(m.groupValues[1].toInt(), corps) }
         accesDuBail.matchEntire(route)?.let { m -> return badges(m.groupValues[1].toInt(), m.groupValues[2], corps) }
         arrivant.matchEntire(route)?.let { m -> return corrigerOuTerminer(m.groupValues[1].toInt(), m.groupValues[2], corps) }
@@ -72,6 +83,7 @@ class ResidenceSimulee(
             "GET /acces/mes-telecommandes" -> 200 to JsonArray(telecommandes).toString()
             "GET /bailleur/mes-acces-recus" -> 200 to FixturesMonLot.ACCES_RECUS
             "GET /bailleur/mon-bail" -> 200 to monBail
+            "GET /bailleur/mes-locations" -> lue(locations)
             "GET /bailleur/tous-les-baux", "GET /bailleur/mes-baux" -> 200 to FixturesMonLot.BAUX
             "GET /bailleur/baux-du-conseil" -> 200 to JsonArray(bauxConseil).toString()
             "GET /bailleur/acces-des-baux-du-conseil" -> badgesDesBaux(bauxConseil, badgesDuBail)
@@ -261,6 +273,8 @@ class ResidenceSimulee(
         val perdu = Regex("""/acces/(vigiks|telecommandes)/(\d+)/perdu""")
         val personneExterieure = Regex("""/acces/(vigik|telecommande)/(\d+)/personne-exterieure""")
         val arrivant = Regex("""/bailleur/arrivants/(\d+)(/terminer)?""")
+        val historiqueDuBail = Regex("""/bailleur/(baux|arrivants|mes-locations)/\d+/historique""")
+        val supprimes = Regex("""/bailleur/(baux-supprimes|baux-supprimes-du-conseil|mes-locations-supprimees)""")
         val bienvenue = Regex("""/bailleur/arrivants/(\d+)/bienvenue""")
         val accesDuBail = Regex("""/bailleur/arrivants/(\d+)/(acces|acces/historique|remettre-acces|rendre-acces)""")
         val recuperer = Regex("""/bailleur/baux/(\d+)/recuperer-acces""")

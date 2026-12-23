@@ -12,7 +12,10 @@ import fr.coprofirst.api.routes.BailleurApi
 import fr.coprofirst.api.routes.LotsApi
 import fr.coprofirst.app.commun.texte.nulSiVide
 import fr.coprofirst.app.fonctions.monlot.Bail
+import fr.coprofirst.app.fonctions.monlot.HistoriqueDesBaux
+import fr.coprofirst.app.fonctions.monlot.LecteurDeBaux
 import fr.coprofirst.app.fonctions.monlot.LotDuCompte
+import fr.coprofirst.app.fonctions.monlot.historiqueDesBaux
 import fr.coprofirst.app.fonctions.monlot.lu
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.VersionContrat
@@ -33,6 +36,9 @@ interface ServiceBauxCS : ServiceAccesBail {
      * installation qui ne sert pas les arrivants n'a que GET /bailleur/tous-les-baux.
      */
     suspend fun baux(): List<Bail>
+
+    /** Ce qui s'est fait sur chaque bail de la résidence, et les baux supprimés (contrat 4.5.0, #676) ; `null` : une installation plus ancienne. */
+    val historiqueDesBaux: HistoriqueDesBaux?
 
     /** GET /lots/admin/tous : les lots de la résidence — nommer le lot d'un bail, choisir ceux d'un arrivant. */
     suspend fun tousLesLots(): List<LotDuCompte>
@@ -68,6 +74,8 @@ interface ServiceBauxCS : ServiceAccesBail {
 /** L'onglet « Baux » par le client généré, à travers LA porte de la résidence. */
 class ServiceBauxCSApi(private val session: SessionOuverte) : ServiceBauxCS, ServiceAccesBail by ServiceAccesBailApi(session) {
     override val arrivantsServis: Boolean get() = session.installation.sert(VersionContrat.ARRIVANTS)
+
+    override val historiqueDesBaux = session.historiqueDesBaux(LecteurDeBaux.Conseil)
 
     override suspend fun baux(): List<Bail> = session.appeler { b, c ->
         val api = BailleurApi(b, c)

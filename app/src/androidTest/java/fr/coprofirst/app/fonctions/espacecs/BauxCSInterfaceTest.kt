@@ -40,6 +40,7 @@ import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.fonctions.monlot.FixturesBauxCS
+import fr.coprofirst.app.fonctions.monlot.FixturesHistorique
 import fr.coprofirst.app.fonctions.monlot.ReperesMonLot
 import fr.coprofirst.app.fonctions.monlot.ResidenceSimulee
 import fr.coprofirst.app.session.VersionContrat
@@ -313,5 +314,20 @@ class BauxCSInterfaceTest {
 
     private companion object {
         const val DELAI_MS = 10_000L
+    }
+
+    /** #676 : le conseil lit ce qui s'est fait sur un bail de la résidence, et ce que disent les baux supprimés. */
+    @Test
+    fun leConseilLitLHistoriqueDUnBail() {
+        val servie = ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX).apply { bauxSupprimes = FixturesHistorique.SUPPRIMES }
+        ouvrir(VersionContrat.HISTORIQUE_DU_BAIL, servie)
+        ecran.attendreTag(ReperesMonLot.historiqueDuBail(6))
+        ecran.toucherTag(ReperesMonLot.historiqueDuBail(6))
+        ecran.attendreTexte("Vigik A4F21C15 rendu à la fin du bail")
+        assertEquals(1, residence.recues.count { it == "GET /api/bailleur/arrivants/6/historique" })
+        ecran.attendreDisparitionTag(ReperesMonLot.BAUX_SUPPRIMES)
+        ecran.toucherTexte("Archives (", substring = true)
+        ecran.toucherTag(ReperesMonLot.BAUX_SUPPRIMES)
+        ecran.attendreTexte("Place 50 (lot 490)")
     }
 }
