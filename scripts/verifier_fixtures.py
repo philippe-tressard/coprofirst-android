@@ -152,7 +152,8 @@ def cites(noeud) -> list[str]:
 def greffer(schemas: dict, env: dict[str, str], au_dessus: pathlib.Path) -> dict:
     """Les schémas du plancher, plus les champs de `CHAMPS` lus au contrat d'au-dessus, et les schémas
     neufs qu'ils citent (#632 : `personne_exterieure` cite `PersonneExterieureOut`) — comme ceux des routes de
-    `GREFFES` (#636) —, comme la greffe du build ; un schéma du plancher n'est jamais remplacé."""
+    `GREFFES` (#636) —, comme la greffe du build ; un schéma du plancher n'est jamais remplacé. Un champ de
+    `FACULTATIFS` (#661) n'y est plus requis : l'installation que la porte ouvre peut ne pas le servir."""
     champs = env.get("CHAMPS", "").split()
     routes = env.get("GREFFES", "").split()
     if not champs and not routes:
@@ -170,6 +171,8 @@ def greffer(schemas: dict, env: dict[str, str], au_dessus: pathlib.Path) -> dict
         if nom not in greffes:
             greffes[nom] = hauts[nom]
             a_greffer += cites(hauts[nom])
+    for nom, champ in (c.split(".", 1) for c in env.get("FACULTATIFS", "").split()):
+        greffes[nom] = {**greffes[nom], "required": [r for r in greffes[nom].get("required", []) if r != champ]}
     return greffes
 
 

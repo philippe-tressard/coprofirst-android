@@ -6,7 +6,6 @@ package fr.coprofirst.app.fonctions.espacecs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,9 +22,7 @@ import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.BoutonPlein
-import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.Chargement
-import fr.coprofirst.app.commun.LigneFiche
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
 import fr.coprofirst.app.fonctions.monlot.Bail
 import fr.coprofirst.app.fonctions.monlot.ListeDeBaux
@@ -75,7 +72,7 @@ internal fun OngletBauxCS(service: ServiceBauxCS, avis: AvisDuGeste, actualisati
     var aRelire by remember { mutableStateOf(false) }
     val ressources = LocalResources.current
     val gestes = service.arrivantsServis
-    Chargement(charger = { DonneesBauxCS.lire(service) }, cle = actualisation, squelette = { SqueletteBaux() }) { donnees, recharger ->
+    Chargement(charger = { DonneesBauxCS.lire(service) }, cle = actualisation, squelette = { SqueletteFiche() }) { donnees, recharger ->
         Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
             if (gestes) {
                 BoutonPlein(R.string.monlot_nouvel_arrivant, Modifier.testTag(ReperesEspaceCS.NOUVEL_ARRIVANT)) { geste = GesteBail.Arrivant }
@@ -112,17 +109,6 @@ private fun GestesDuBail(bail: Bail, ouvrir: (GesteBail) -> Unit) {
         }
         TextButton(onClick = { ouvrir(GesteBail.Terminer(bail)) }, modifier = Modifier.testTag(ReperesEspaceCS.terminer(bail.id))) {
             Text(stringResource(R.string.monlot_terminer_bail))
-        }
-    }
-}
-
-/** Le squelette : une carte de bail grisée. */
-@Composable
-private fun SqueletteBaux() {
-    Carte {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.squelette_libelle), style = MaterialTheme.typography.titleMedium)
-            repeat(3) { LigneFiche(stringResource(R.string.squelette_libelle), stringResource(R.string.squelette_valeur)) }
         }
     }
 }

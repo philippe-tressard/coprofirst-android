@@ -22,6 +22,8 @@ val genere = layout.buildDirectory.dir("generated/openapi")
 // retirer la ligne), un champ requis (une installation plus ancienne ne le sert pas), un
 // schéma cité qui a changé entre les deux hors de ses champs greffés (la greffe ne réécrit
 // jamais le plancher, elle n'y AJOUTE que des champs facultatifs), un dossier au-dessus/ sans greffe.
+// FACULTATIFS (#661) : un champ REQUIS d'un schéma greffé, né après la porte de sa route — l'installation
+// que cette porte ouvre ne le sert pas, et toute la réponse échouerait au décodage. Le client le lit facultatif.
 val greffe = layout.buildDirectory.file("generated/greffe/openapi.json")
 val greffer by tasks.registering {
     val plancher = rootProject.file("contrat/openapi.json")
@@ -104,6 +106,16 @@ val greffer by tasks.registering {
                     schemas[nom] = haute
                     aGreffer += cites(haute)
                 }
+            }
+            val auPlancher = ((lecteur.parse(plancher) as Map<*, *>)["components"] as Map<*, *>)["schemas"] as Map<*, *>
+            cles["FACULTATIFS"].orEmpty().split(' ').filter { it.isNotBlank() }.forEach { cite ->
+                val nom = cite.substringBefore('.')
+                val champ = cite.substringAfter('.')
+                require(nom !in auPlancher) { "FACULTATIFS : $nom est au plancher, que la greffe ne réécrit pas" }
+                val haute = schemas[nom] as? Map<*, *> ?: error("FACULTATIFS : aucune route de GREFFES ne cite $nom")
+                val requis = (haute["required"] as? List<*>).orEmpty()
+                require(champ in requis) { "FACULTATIFS : $cite n'est pas requis — le retirer de la liste" }
+                schemas[nom] = haute + ("required" to requis - champ)
             }
         }
         sortie.get().asFile.apply {

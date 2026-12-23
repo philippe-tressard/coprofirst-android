@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
@@ -29,10 +30,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -52,6 +56,7 @@ import fr.coprofirst.app.commun.acces.LibellesAcces
 import fr.coprofirst.app.commun.acces.LigneSousLeBadge
 import fr.coprofirst.app.commun.acces.MentionPersonneExterieure
 import fr.coprofirst.app.commun.acces.TypeAcces
+import fr.coprofirst.app.commun.cliquable
 import fr.coprofirst.app.commun.constats.ConstatServi
 import fr.coprofirst.app.commun.constats.ListeDeConstats
 import fr.coprofirst.app.commun.formats.FormatsDuSite
@@ -217,21 +222,23 @@ private fun FiltreTypes(type: TypeAcces?, choisir: (TypeAcces?) -> Unit) {
 /**
  * Un accès du parc : son code, son type et son état, puis qui le porte (un prestataire se dit, une
  * personne extérieure aussi), pour quel lot, ce qu'il ouvre (une exception du conseil se dit), et le commentaire du conseil.
+ * Une fiche du conseil (#661) montre la même carte, son porteur et son lot y menant à leur fiche : `ouvrirPorteur`,
+ * `ouvrirLot` ; `null` : le nom seul.
  */
 @Composable
-private fun CarteAccesDuParc(acces: AccesDuParc) {
+internal fun CarteAccesDuParc(acces: AccesDuParc, ouvrirPorteur: (() -> Unit)? = null, ouvrirLot: (() -> Unit)? = null) {
     val c = LocalCouleurs.current
     Carte(Modifier.testTag(ReperesEspaceCS.badge(acces.id))) {
         Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                 Text(acces.code, style = MaterialTheme.typography.titleMedium, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, color = c.text)
-                Text(acces.type.libelle, style = MaterialTheme.typography.bodyMedium, color = c.textMuted)
+                Text(acces.typeLu, style = MaterialTheme.typography.bodyMedium, color = c.textMuted)
                 PastilleTeinte(LibellesAcces.statutAcces(acces.statut), compacte = true)
             }
             if (acces.porteurNom.isNotEmpty()) {
                 // « Sans compte » en pastille grise après le nom (`TableParcAcces.svelte`, #593) ; à la ligne si le nom est long.
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                    LigneSousLeBadge(if (acces.prestataire) Icons.Outlined.Handyman else Icons.Outlined.Person, acces.porteurNom, c.text)
+                    LigneQuiOuvre(if (acces.prestataire) Icons.Outlined.Handyman else Icons.Outlined.Person, acces.porteurNom, c.text, ouvrirPorteur)
                     if (acces.porteurSansCompte) PastilleTeinte(stringResource(R.string.espacecs_badges_sans_compte), "badge-gray", compacte = true)
                     // L'entreprise qui le détient, ni lot ni compte (`TableParcAcces.svelte`, #607).
                     if (acces.prestataire) PastilleTeinte(stringResource(R.string.espacecs_badges_prestataire), "badge-gray", compacte = true)
@@ -239,7 +246,7 @@ private fun CarteAccesDuParc(acces: AccesDuParc) {
             }
             // La personne extérieure à qui le lot l'a confié, dans la colonne Porteur du site (#3777).
             acces.personneExterieure?.let { MentionPersonneExterieure(it) }
-            acces.lotLibelle?.let { LigneSousLeBadge(Icons.Outlined.Home, it, c.textMuted) }
+            acces.lotLibelle?.let { LigneQuiOuvre(Icons.Outlined.Home, it, c.textMuted, ouvrirLot) }
             if (acces.lieu != null || acces.exceptionCs) {
                 // Ce qu'il ouvre, puis l'exception décidée par le conseil : il s'écarte exprès de la règle (`TableParcAcces.svelte`).
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
@@ -256,6 +263,14 @@ private fun CarteAccesDuParc(acces: AccesDuParc) {
             }
         }
     }
+}
+
+/** Une ligne sous le badge ; `ouvrir` en fait un lien vers la fiche qu'elle nomme. */
+@Composable
+private fun LigneQuiOuvre(icone: ImageVector, texte: String, couleur: Color, ouvrir: (() -> Unit)?) {
+    if (ouvrir == null) return LigneSousLeBadge(icone, texte, couleur)
+    val lien = Modifier.heightIn(min = Mise.cible).cliquable(stringResource(R.string.fiches_ouvrir), ouvrir)
+    LigneSousLeBadge(icone, AnnotatedString(texte), LocalCouleurs.current.primary, lien)
 }
 
 @Composable

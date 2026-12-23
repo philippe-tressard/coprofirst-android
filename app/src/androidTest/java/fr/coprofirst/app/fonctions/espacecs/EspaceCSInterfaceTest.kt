@@ -18,9 +18,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.ThemeCoproFirst
-import fr.coprofirst.app.commun.Apparence
-import fr.coprofirst.app.commun.ChaineGardee
-import fr.coprofirst.app.commun.GestesDeSortie
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.amener
 import fr.coprofirst.app.commun.amenerTag
@@ -35,11 +32,6 @@ import fr.coprofirst.app.commun.toucher
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.validations.ReperesValidations
 import fr.coprofirst.app.entree.ServeurDeTest
-import fr.coprofirst.app.fonctions.profil.AccesSimules
-import fr.coprofirst.app.navigation.BarreDuHaut
-import fr.coprofirst.app.navigation.ContexteDeMenu
-import fr.coprofirst.app.navigation.DroitsOnglet
-import fr.coprofirst.app.navigation.PagesParDefaut
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -64,21 +56,7 @@ class EspaceCSInterfaceTest {
 
     @Before
     fun ouvrir() {
-        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
-        val contexte = ContexteDeMenu(
-            page = PagesParDefaut.toutes.first { it.id == "espace-cs" },
-            session = session,
-            droits = DroitsOnglet.depuis(listOf("conseil_syndical"), null, "copropriétaire_résident", estModerateur = true, accesMenu = AccesSimules.CONSEIL),
-            sortie = object : GestesDeSortie {
-                override fun deconnecter() = Unit
-                override fun oublierTout() = Unit
-            },
-            apparence = Apparence(object : ChaineGardee {
-                override fun lire(): String? = null
-                override fun ecrire(valeur: String) = Unit
-            }),
-            barre = BarreDuHaut(),
-        )
+        val contexte = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines")))
         ecran.setContent { ThemeCoproFirst { EcranEspaceCS(contexte) } }
     }
 
@@ -94,7 +72,7 @@ class EspaceCSInterfaceTest {
 
     @Test
     fun lesOngletsDuSite() {
-        // « Baux » (#656), « Fiches » et « Plan des lots » : tables 1.47.0 ; ces deux-là disent « Bientôt ».
+        // « Baux » (#656), « Fiches » (#661) et « Plan des lots » : tables 1.47.0 ; ce dernier dit « Bientôt ».
         listOf("validations", "badges", "reporting", "annonces-hall", "annuaire", "courriels", "fiches", "baux", "plan-lots").forEach {
             ecran.attendreTag(ReperesOnglets.onglet(it))
         }

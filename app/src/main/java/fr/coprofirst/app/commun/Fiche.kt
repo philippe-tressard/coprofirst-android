@@ -69,16 +69,20 @@ fun TitreDeBloc(titre: String, modifier: Modifier = Modifier, intro: String? = n
 
 /** Une ligne « libellé — valeur » d'une fiche (le `<dl>` du site) ; la valeur passe dessous quand la place manque. */
 @Composable
-fun LigneFiche(libelle: String, valeur: String) {
+fun LigneFiche(libelle: String, valeur: String) = LigneFiche(libelle) {
+    SelectionContainer { Text(valeur, style = MaterialTheme.typography.bodyLarge, color = LocalCouleurs.current.text) }
+}
+
+/** La même ligne, dont la valeur n'est pas un simple texte : un lien, une pastille, plusieurs lignes (#661). */
+@Composable
+fun LigneFiche(libelle: String, valeur: @Composable () -> Unit) {
     val couleurs = LocalCouleurs.current
     FlowRow(
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(libelle, style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted, modifier = Modifier.widthIn(min = 110.dp))
-        SelectionContainer {
-            Text(valeur, style = MaterialTheme.typography.bodyLarge, color = couleurs.text)
-        }
+        valeur()
     }
 }
 

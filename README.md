@@ -269,7 +269,10 @@ rédige reste dans sa langue.
   pourquoi ; « Dossier #… » ouvre le dossier rejoint. **Baux** — tous les baux de la résidence,
   actifs et archives, avec leur inventaire (coprofirst#3918, #656) ; à une installation qui sert les
   arrivants (contrat 3.19.0, #636), « Nouvel arrivant » — le locataire qui emménage sur un ou plusieurs
-  lots, dont le bail en cours se termine — puis corriger ou terminer un bail sans bailleur. Les écrans de hall sont coupés
+  lots, dont le bail en cours se termine — puis corriger ou terminer un bail sans bailleur. **Fiches** — à une installation
+  qui nomme tous les occupants d'un lot (contrat 3.36.0, coprofirst#3780, #661), la recherche d'une personne ou d'un lot, à filtres
+  cumulés, puis sa fiche complète en lecture : lots, baux, mandats, badges, dossiers, participation, ce qui reste à
+  vérifier, et d'une fiche à l'autre par ses liens ; l'export en PDF reste au site. Les écrans de hall sont coupés
   (v3.134.0) : une TV s'appaire depuis Profil › Mes TV.
 - **Paramétrage** (administration et opérateur de la plateforme), en partie :
   **À traiter** (la file des comptes et des commandes d'accès, celle de l'Espace CS, puis

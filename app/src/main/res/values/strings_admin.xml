@@ -11,7 +11,6 @@ GÉNÉRÉS (`TablesAdmin`).
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
     <!-- Le cadre -->
     <string name="admin_reserve">Le paramétrage est réservé à l\'administration et à l\'opérateur de la plateforme.</string>
-    <string name="admin_sur_le_site">Sur le site</string>
 
     <!-- Maintenance -->
     <string name="admin_maintenance_intro_operateur">Exécution des tâches planifiées sur les nœuds de l\'installation. Le nœud actif assure la maintenance applicative (purges, VACUUM) ; le nœud en veille fait son hygiène locale et transmet son rapport au nœud actif.</string>
