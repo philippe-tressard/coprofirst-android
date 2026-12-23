@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "4.1.0"
+  "version": "4.4.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -11040,6 +11040,124 @@
       "schema": {
        "type": "integer",
        "title": "Compte Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/fiches/sans-compte/{reference}": {
+   "get": {
+    "tags": [
+     "admin",
+     "fiches-conseil"
+    ],
+    "summary": "La fiche d'une personne sans compte (CS/Admin)",
+    "operationId": "get_admin_fiches_sans_compte_reference",
+    "parameters": [
+     {
+      "name": "reference",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^(bail|fichier)-[0-9]{1,9}$",
+       "title": "Reference"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FicheSansCompte"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/fiches/sans-compte/{reference}/pdf": {
+   "get": {
+    "tags": [
+     "admin",
+     "fiches-conseil"
+    ],
+    "summary": "La fiche d'une personne sans compte en PDF (CS/Admin)",
+    "operationId": "get_admin_fiches_sans_compte_reference_pdf",
+    "parameters": [
+     {
+      "name": "reference",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^(bail|fichier)-[0-9]{1,9}$",
+       "title": "Reference"
       }
      },
      {
@@ -33382,6 +33500,11 @@
       "type": "boolean",
       "title": "Bienvenue Publiee",
       "default": false
+     },
+     "arrivee_ancienne": {
+      "type": "boolean",
+      "title": "Arrivee Ancienne",
+      "default": false
      }
     },
     "type": "object",
@@ -33673,6 +33796,11 @@
       "title": "Bienvenue Publiee",
       "default": false
      },
+     "arrivee_ancienne": {
+      "type": "boolean",
+      "title": "Arrivee Ancienne",
+      "default": false
+     },
      "lot_nom": {
       "type": "string",
       "title": "Lot Nom",
@@ -33734,6 +33862,17 @@
        }
       ],
       "title": "Lot Numero"
+     },
+     "lot_nom": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lot Nom"
      },
      "lot_type": {
       "anyOf": [
@@ -35318,6 +35457,17 @@
      "libelle_nature": {
       "type": "string",
       "title": "Libelle Nature"
+     },
+     "nom_courant": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nom Courant"
      },
      "nom_du_lot": {
       "type": "string",
@@ -42731,6 +42881,108 @@
     "title": "FichePersonne",
     "description": "Le dossier d'une personne, dans l'ordre de ses sections."
    },
+   "FicheSansCompte": {
+    "properties": {
+     "reference": {
+      "type": "string",
+      "title": "Reference"
+     },
+     "nom_affiche": {
+      "type": "string",
+      "title": "Nom Affiche"
+     },
+     "liens_libelles": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Liens Libelles",
+      "default": []
+     },
+     "sources": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Sources",
+      "default": []
+     },
+     "courriels": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Courriels",
+      "default": []
+     },
+     "telephones": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Telephones",
+      "default": []
+     },
+     "comptes_du_meme_nom": {
+      "items": {
+       "$ref": "#/components/schemas/PersonneLiee"
+      },
+      "type": "array",
+      "title": "Comptes Du Meme Nom",
+      "default": []
+     },
+     "avertissement": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avertissement"
+     },
+     "lots": {
+      "items": {
+       "$ref": "#/components/schemas/LotDeLaPersonne"
+      },
+      "type": "array",
+      "title": "Lots",
+      "default": []
+     },
+     "baux": {
+      "items": {
+       "$ref": "#/components/schemas/BailFiche"
+      },
+      "type": "array",
+      "title": "Baux",
+      "default": []
+     },
+     "acces": {
+      "items": {
+       "$ref": "#/components/schemas/AccesFiche"
+      },
+      "type": "array",
+      "title": "Acces",
+      "default": []
+     },
+     "a_verifier": {
+      "items": {
+       "$ref": "#/components/schemas/Constat"
+      },
+      "type": "array",
+      "title": "A Verifier",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "reference",
+     "nom_affiche"
+    ],
+    "title": "FicheSansCompte",
+    "description": "Le dossier d'une personne SANS compte : ce que ses baux et le fichier des lots en\ndisent. Les sections qui n'existent que par un compte n'y sont pas."
+   },
    "FiltreGestionnaire": {
     "properties": {
      "propose": {
@@ -44673,6 +44925,17 @@
       "type": "boolean",
       "title": "Sans Compte",
       "default": false
+     },
+     "fiche_sans_compte": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fiche Sans Compte"
      },
      "nb_a_verifier": {
       "type": "integer",
@@ -49286,6 +49549,17 @@
        }
       ],
       "title": "Source"
+     },
+     "fiche_sans_compte": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fiche Sans Compte"
      },
      "autres_lots": {
       "items": {

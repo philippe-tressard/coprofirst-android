@@ -75,7 +75,7 @@ class ServiceBauxCSApi(private val session: SessionOuverte) : ServiceBauxCS, Ser
     }
 
     override suspend fun tousLesLots(): List<LotDuCompte> = session.appeler { b, c ->
-        LotsApi(b, c).getLotsAdminTous().map { it.lu() }
+        LotsApi(b, c).getLotsAdminTous().map { it.lu(session.installation.sert(VersionContrat.NOM_DU_LOT)) }
     }
 
     override suspend fun enregistrerArrivant(saisie: SaisieArrivant) {

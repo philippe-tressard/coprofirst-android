@@ -166,7 +166,8 @@ rédige reste dans sa langue.
   quand la résidence le sert en anglais (v3.147.0), en français sinon. La rédaction reste au site,
   et l'écran ne le dit qu'à qui le serveur l'ouvre.
 - **Mes lots & accès** (onglet « Accès ») : ses lots et leurs caractéristiques (vue du
-  locataire, du bailleur, ou de tous les autres), dont le nom courant du lot et sa désignation au
+  locataire, du bailleur, ou de tous les autres), nommés par leur porte ou leur place, puis leur
+  numéro (« Place 50 (lot 490) », coprofirst#3975, #675), dont le nom courant du lot et sa désignation au
   règlement (contrat 4.1.0, coprofirst#3959, #672) ; ses badges Vigik et télécommandes,
   « Signaler perdu », « Nouvel accès » (pour un de ses lots) et « Déclarer un accès » ; la
   personne extérieure qui a un badge en main (infirmière, proche, artisan : sa fonction, son nom,
@@ -275,11 +276,11 @@ rédige reste dans sa langue.
   remet ou reprend tant qu'aucun copropriétaire n'y est inscrit, avec l'historique des remises — sous chaque bail aussi, d'un
   toucher, et avec une date d'entrée facultative (contrat 3.39.0, coprofirst#3955, coprofirst#3956, #667) ; et, une
   fois par personne, le message de bienvenue d'un locataire, au fil et, si on le coche, au groupe WhatsApp (contrat 3.38.0,
-  coprofirst#3935, #670). **Fiches** — à une installation
+  coprofirst#3935, #670), tant que le serveur ne juge pas son arrivée ancienne (coprofirst#3973, #679). **Fiches** — à une installation
   qui nomme tous les occupants d'un lot (contrat 3.36.0, coprofirst#3780, #661), la recherche d'une personne ou d'un lot, à filtres
   cumulés, puis sa fiche complète en lecture : lots, baux, mandats, badges, dossiers, participation, ce qui reste à
   vérifier, et d'une fiche à l'autre par ses liens — copropriétaires d'un lot, porteurs d'un badge, auteur d'un dossier (contrat
-  3.38.0, coprofirst#3954, #666) ; l'export en PDF reste au site. Les écrans de hall sont coupés
+  3.38.0, coprofirst#3954, #666) ; une personne sans compte a la sienne (contrat 4.2.0, coprofirst#3972, #674) ; l'export en PDF reste au site. Les écrans de hall sont coupés
   (v3.134.0) : une TV s'appaire depuis Profil › Mes TV.
 - **Paramétrage** (administration et opérateur de la plateforme), en partie :
   **À traiter** (la file des comptes et des commandes d'accès, celle de l'Espace CS, puis

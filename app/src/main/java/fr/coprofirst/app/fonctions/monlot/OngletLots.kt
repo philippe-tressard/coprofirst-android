@@ -46,7 +46,6 @@ import fr.coprofirst.app.commun.Pastille
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.annuaire.Coordonnees
 import fr.coprofirst.app.commun.formats.FormatsDuSite
-import fr.coprofirst.app.commun.texte.Separateur
 
 /**
  * L'onglet « Mes lots » : la vue dépend de ce que l'on est, comme le site
@@ -78,7 +77,7 @@ private fun LotsStandard(lots: List<LotDuCompte>) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 lots.forEach { lot ->
                     Pastille(
-                        libelle = lot.pastille,
+                        libelle = lot.designation,
                         retenue = lot.id == selection?.id,
                         modifier = Modifier.testTag(ReperesMonLot.lot(lot.id)),
                     ) { choisi = lot.id }
@@ -92,7 +91,7 @@ private fun LotsStandard(lots: List<LotDuCompte>) {
             Carte {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        stringResource(R.string.monlot_caracteristiques),
+                        lot.intitule,
                         style = Typo.titre(MaterialTheme.typography.titleLarge),
                         color = LocalCouleurs.current.text,
                         modifier = Modifier.semantics { heading() },
@@ -222,7 +221,7 @@ private fun CarteLocataire(groupe: GroupesDeBaux.Groupe, lots: List<LotDuCompte>
             groupe.baux.forEach { bail ->
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     lots.firstOrNull { it.id == bail.lotId }?.let { lot ->
-                        Text("${lot.intitule}${Separateur.point}${lot.natureLue}", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
+                        Text(lot.designation, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
                     }
                     Text(
                         periodeDuBail(bail),

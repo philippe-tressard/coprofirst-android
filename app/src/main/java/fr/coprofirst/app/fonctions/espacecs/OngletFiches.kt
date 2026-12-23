@@ -32,7 +32,8 @@ import fr.coprofirst.app.commun.rememberChargement
 
 /**
  * Espace CS › Fiches (onglet `fiches`, `OngletFiches.svelte`, coprofirst#3780, #661), en LECTURE : la recherche à
- * filtres combinés, puis la fiche complète d'une personne ou d'un lot, et d'une fiche à l'autre par ses liens.
+ * filtres combinés, puis la fiche complète d'une personne, inscrite ou sans compte (#674), ou d'un lot, et d'une fiche à
+ * l'autre par ses liens.
  *
  * Comme sur le site, la fiche s'ouvre DANS l'onglet : la recherche et ses filtres restent tels qu'on les a
  * laissés. Le « retour » du système remonte de fiche en fiche, puis à la recherche ; « Retour à la recherche »
@@ -41,7 +42,8 @@ import fr.coprofirst.app.commun.rememberChargement
  * Une installation plus ancienne que [fr.coprofirst.app.session.VersionContrat.FICHES] ne nomme pas tous les
  * occupants d'un lot : l'onglet le dit et renvoie au site, plutôt que d'en taire un.
  *
- * Divergence déclarée (d'étape, coprofirst-ios#746) : l'iOS n'a pas encore cet onglet, il le dit « Bientôt ».
+ * Divergence déclarée (d'étape, coprofirst-ios#765) : l'iOS n'ouvre pas encore la fiche d'une personne sans compte, il
+ * mène à celle de son lot.
  */
 @Composable
 fun OngletFiches(contexte: ContexteOnglet) {
@@ -74,7 +76,7 @@ private fun Fiches(contexte: ContexteOnglet, service: ServiceFiches) {
     }
 }
 
-/** La fiche demandée : elle se charge ici, une fois pour les deux types. */
+/** La fiche demandée : elle se charge ici, une fois pour les trois types. */
 @Composable
 private fun UneFiche(contexte: ContexteOnglet, service: ServiceFiches, visee: FicheVisee, ouvrir: (FicheVisee) -> Unit, revenir: () -> Unit) {
     val chargeur = rememberChargement({ service.lire(visee) }, visee to contexte.actualisation)
@@ -91,6 +93,7 @@ private fun UneFiche(contexte: ContexteOnglet, service: ServiceFiches, visee: Fi
             when (lue) {
                 is FicheLue.Personne -> fichePersonne(lue.donnees, liens)
                 is FicheLue.Lot -> ficheLot(lue.donnees, liens)
+                is FicheLue.SansCompte -> ficheSansCompte(lue.donnees, liens)
             }
         }
     }

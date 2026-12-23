@@ -55,6 +55,11 @@ Les textes d'Espace CS › Fiches (#661) : la recherche, la fiche d'une personne
     <string name="fiches_profil">Profil</string>
     <string name="fiches_habite">Habite</string>
     <string name="fiches_proprietaire_declare">Propriétaire déclaré</string>
+    <string name="fiches_connu_par">Connu par</string>
+    <string name="fiches_source_bail">Un bail en cours</string>
+    <string name="fiches_source_fichier">Le fichier des lots</string>
+    <string name="fiches_compte_du_meme_nom">Compte au même nom</string>
+    <string name="fiches_a_savoir">À savoir</string>
     <string name="fiches_compte_actif">Compte actif</string>
     <string name="fiches_compte_inactif">Compte inactif</string>
     <string name="fiches_lots_et_liens">Lots et liens</string>

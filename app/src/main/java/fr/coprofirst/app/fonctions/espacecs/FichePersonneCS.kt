@@ -47,10 +47,7 @@ internal fun LazyListScope.fichePersonne(fiche: FichePersonne, liens: LiensDeFic
     titreDeSection("identite", R.string.fiches_identite)
     blocDOnglet("identite") { Identite(compte) }
 
-    val lots = fiche.lots.orEmpty()
-    titreDeSection("lots", R.string.fiches_lots_et_liens, lots.size)
-    cartesDeSection("lots", lots, R.string.fiches_aucun_lot_rattache) { LotDUnePersonne(it, liens) }
-
+    sectionLots(fiche.lots.orEmpty(), liens)
     sectionBaux(fiche.baux.orEmpty(), liens)
 
     val delegations = fiche.delegations.orEmpty()
@@ -77,6 +74,12 @@ private fun Identite(compte: CompteFiche) = CarteDeFiche {
     }
     jointsParPoint(compte.batimentNom, compte.etageLibelle)?.let { LigneFiche(stringResource(R.string.fiches_habite), it) }
     compte.nomProprietaire?.takeIf { it.isNotBlank() }?.let { LigneFiche(stringResource(R.string.fiches_proprietaire_declare), it) }
+}
+
+/** « Lots et liens » d'une personne, inscrite ou sans compte (`TableLotsFiche.svelte`). */
+internal fun LazyListScope.sectionLots(lots: List<LotDeLaPersonne>, liens: LiensDeFiche) {
+    titreDeSection("lots", R.string.fiches_lots_et_liens, lots.size)
+    cartesDeSection("lots", lots, R.string.fiches_aucun_lot_rattache) { LotDUnePersonne(it, liens) }
 }
 
 /**

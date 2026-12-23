@@ -75,8 +75,8 @@ fun autresBauxDeLaPersonne(baux: List<Bail>, cible: Bail): List<Bail> {
     return baux.filter { it.id != cible.id && it.enCours && it.cleLocataire == cible.cleLocataire && saisie(it) == saisie(cible) }
 }
 
-/** Le message de bienvenue s'offre (`EntetePersonneBail.svelte`) : pas encore publié, et le locataire a un nom et un bail en cours. */
-fun aAccueillir(bail: Bail): Boolean = bail.enCours && !bail.bienvenuePubliee && !bail.locataireNomServi.isNullOrBlank()
+/** Le message de bienvenue s'offre (`EntetePersonneBail.svelte`) : pas encore publié, à qui arrive (#679), a un nom et un bail en cours. */
+fun aAccueillir(bail: Bail): Boolean = bail.enCours && !bail.bienvenuePubliee && !bail.arriveeAncienne && !bail.locataireNomServi.isNullOrBlank()
 
 /** Ce que le conseil fait depuis Espace CS › Baux (#656) : un seul geste ouvert à la fois. */
 sealed interface GesteBail {

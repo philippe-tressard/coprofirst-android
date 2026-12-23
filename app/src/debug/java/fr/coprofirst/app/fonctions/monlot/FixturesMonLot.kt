@@ -39,8 +39,8 @@ object FixturesMonLot {
           {"id": 15, "numero": "15", "type": "appartement", "type_appartement": "T3", "etage": 2,
            "superficie": 64.5, "batiment_id": 1, "batiment_nom": "Bât. A", "est_logement_de_reference": true,
            "type_lien": "propriétaire", "nature": "logement", "numero_usage": "21",
-           "libelle_type": "Appartement", "libelle_type_complet": "Appartement – T3", "libelle_nature": "Logement",
-           "nom_du_lot": "Logement 15", "etage_libelle": "2ème",
+           "libelle_type_complet": "Appartement – T3", "libelle_nature": "Logement",
+           "nom_du_lot": "Logement 21 (lot 15)", "etage_libelle": "2ème",
            "perimetres": [
              {"code": "A", "libelle": "Bâtiment A", "relation": "situe_dans", "derive": true},
              {"code": "A-ESC", "libelle": "Escalier A", "relation": "desservi_par", "derive": true}
@@ -51,13 +51,13 @@ object FixturesMonLot {
               "lots": ["15"]}
            ]},
           {"id": 417, "numero": "417", "type": "cave", "etage": -1, "superficie": 4, "batiment_nom": "Bât. A",
-           "type_lien": "propriétaire", "libelle_type": "Cave", "libelle_type_complet": "Cave",
+           "type_lien": "propriétaire", "libelle_type_complet": "Cave",
            "nom_du_lot": "Local à vélos (lot 417)", "etage_libelle": "SS 1",
            "nom_courant": "Local à vélos", "designation_reglement": "Remise",
            "perimetres": [{"code": "A-SS", "libelle": "Sous-sol A", "relation": "situe_dans"}], "alertes": []},
           {"id": 450, "numero": "450", "type": "parking", "etage": -2, "batiment_nom": "Bât. B",
-           "type_lien": "propriétaire", "numero_usage": "5 & 6", "libelle_type": "Parking",
-           "libelle_type_complet": "Parking", "nom_du_lot": "Place 450", "etage_libelle": "SS 2",
+           "type_lien": "propriétaire", "numero_usage": "5 & 6",
+           "libelle_type_complet": "Parking", "nom_du_lot": "Place 5 & 6 (lot 450)", "etage_libelle": "SS 2",
            "perimetres": [{"code": "B-P2", "libelle": "Parking niveau -2", "relation": "situe_dans"}], "alertes": []}
         ]
     """
@@ -71,15 +71,15 @@ object FixturesMonLot {
     const val MES_VIGIKS = """
         [
           {"id": 11, "code": "A4F21C07", "statut": "actif", "chez_locataire": false, "lot_id": 15,
-           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15", "cree_le": "2025-01-10T09:00:00Z",
+           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 21 (lot 15)", "cree_le": "2025-01-10T09:00:00Z",
            "personne_exterieure": {"id": 4, "fonction": "Infirmière", "nom": "Lucie EXEMPLE", "telephone": "06 39 98 00 01",
            "courriel": null}, "peut_confier": true,
            "note_occupant": "  Reprogrammé : il ouvre aussi le local vélos.  ", "modifie_le": "2026-12-20T16:45:00Z"},
           {"id": 12, "code": "A4F21C08", "statut": "actif", "chez_locataire": false, "lot_id": 15,
-           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15", "cree_le": "2025-01-10T09:00:00Z",
+           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 21 (lot 15)", "cree_le": "2025-01-10T09:00:00Z",
            "personne_exterieure": null, "peut_confier": true, "note_occupant": "   ", "modifie_le": null},
           {"id": 13, "code": "9B0E33D1", "statut": "perdu", "chez_locataire": true, "bail_id": 3, "lot_id": 15,
-           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15", "cree_le": "2024-06-02T14:30:00Z"}
+           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 21 (lot 15)", "cree_le": "2024-06-02T14:30:00Z"}
         ]
     """
 
@@ -87,7 +87,7 @@ object FixturesMonLot {
     const val MES_TELECOMMANDES = """
         [
           {"id": 21, "code": "TC-2048", "statut": "actif", "chez_locataire": false, "lot_id": 450,
-           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Place 450", "cree_le": "2025-03-01T10:00:00Z",
+           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Place 5 & 6 (lot 450)", "cree_le": "2025-03-01T10:00:00Z",
            "note_occupant": "À rapporter au gardien en fin de bail.", "modifie_le": "2026-11-02T08:00:00Z"}
         ]
     """
@@ -151,6 +151,7 @@ object FixturesMonLot {
     /** GET /bailleur/mon-bail (compte locataire) → `BailLocataireOut`. */
     const val MON_BAIL = """
         {"id": 3, "lot_id": 15, "statut": "actif", "lot_batiment_nom": "Bât. A", "lot_numero": "15",
+         "lot_nom": "Logement 21 (lot 15)",
          "lot_type": "appartement", "lot_type_appartement": "T3", "lot_etage": 2, "lot_etage_libelle": "2ème",
          "lot_superficie": 64.5, "date_entree": "2025-09-01", "date_sortie_prevue": null,
          "bailleur_prenom": "Sacha", "bailleur_nom": "Exemple", "bailleur_nom_affiche": "Sacha EXEMPLE",

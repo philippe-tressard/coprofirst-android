@@ -16,6 +16,7 @@ import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.acces.lue
 import fr.coprofirst.app.commun.constats.ConstatServi
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.commun.texte.nulSiVide
 import java.time.LocalDate
 
@@ -47,30 +48,38 @@ data class LotDuCompte(
     val alertes: List<ConstatServi> = emptyList(),
     /** « Appartement – T3 », « 2ème » : les libellés que l'API calcule. */
     val libelleTypeComplet: String? = null,
-    /** « Appartement », « Flat » : le type dans la langue du lecteur (`libelle_type`, coprofirst#3392), jamais le code. */
-    val libelleType: String? = null,
-    /** « Logement », « Cave », « Parking » (`libelle_nature`) : la vignette du lot d'un bail (coprofirst#3955, #667). */
+    /**
+     * « Place 50 (lot 490) », « Local à vélos (lot 12) » : le nom SERVI (`nom_du_lot`, `lot_nom` d'un bail), dans la langue
+     * du lecteur — la porte ou la place d'abord, le numéro de l'acte ensuite (coprofirst#3975, #675). `null` : une
+     * installation d'avant `VersionContrat.NOM_DU_LOT`, dont le nom porte le numéro de l'acte à la place de la porte.
+     */
+    val nom: String? = null,
+    /** « Logement », « Cave », « Parking » (`libelle_nature`, coprofirst#3955, #667). */
     val libelleNature: String? = null,
     val etageLibelle: String? = null,
 ) {
     val loue: Boolean get() = typeLien == "locataire"
 
-    /** « Bât. A / 12 » — l'en-tête de la carte d'un lot sur le site. */
-    val intitule: String get() = "${batimentNom ?: FormatsDuSite.TIRET} / $numero"
+    /**
+     * Le lot et son bâtiment, en tête de sa carte (`lotSitue`, `nom-lot.ts`) : « Bât. 1 / Logement 321 (lot 312) »,
+     * « Place 50 (lot 490) » sans bâtiment. Le nom ne se recompose jamais ici ; sans lui, « Bât. 1 / 312 ».
+     *
+     * Divergence déclarée (d'étape, coprofirst-ios#766) : l'iOS compose encore le nom du numéro.
+     */
+    val intitule: String
+        get() = if (nom == null) "${batimentNom ?: FormatsDuSite.TIRET} / $numero" else listOfNotNull(batimentNom, nom).joinToString(" / ")
 
     /**
-     * « Bât. A / Appartement - 15 », la pastille du choix du lot (`optionsLots` du site) : le type
-     * SERVI ; sans lui, le tiret, comme pour le bâtiment — jamais le code de l'énumération (#590).
+     * Le lot dans une liste ou un choix, sans ses caractéristiques à côté : son intitulé, qui dit déjà ce qu'il est ; sans nom
+     * servi, son nom courant ou sa nature à la suite — « Bât. 1 / 312 · Logement ».
      */
-    val pastille: String get() = "${batimentNom ?: FormatsDuSite.TIRET} / ${servi(libelleType) ?: FormatsDuSite.TIRET} - $numero"
+    val designation: String
+        get() = if (nom == null) intitule + Separateur.point + (nomCourant ?: servi(libelleNature) ?: typeLu) else intitule
 
     /** Le type : le libellé servi (`libelle_type_complet`), sinon la donnée brute — `lotTypeLabel` n'est jamais recopié. */
     val typeLu: String
         get() = servi(libelleTypeComplet)
             ?: listOfNotNull(type, typeAppartement).filter { it.isNotEmpty() }.joinToString(" ").ifEmpty { FormatsDuSite.TIRET }
-
-    /** La vignette du lot d'un bail : son nom courant, sinon sa nature servie, sinon son type. */
-    val natureLue: String get() = nomCourant ?: servi(libelleNature) ?: typeLu
 
     /** L'étage : le libellé servi (`etage_libelle`), sinon le nombre brut — `etageLabel` n'est jamais recopié. */
     val etageLu: String? get() = servi(etageLibelle) ?: etage?.toString()
@@ -142,6 +151,8 @@ data class Bail(
     val accesParLeConseil: Boolean = false,
     /** La personne a déjà son message de bienvenue, du conseil ou le sien (`bienvenue_publiee`, coprofirst#3935, #670). */
     val bienvenuePubliee: Boolean = false,
+    /** La personne est entrée depuis deux mois ou plus, jugé par le SERVEUR sur tous ses baux (`arrivee_ancienne`, coprofirst#3973, #679). */
+    val arriveeAncienne: Boolean = false,
     /** Faux : personne ne connaît la date d'entrée, et `dateEntree` porte le jour de la SAISIE (`date_entree_connue`, coprofirst#3956, #667). */
     val entreeConnue: Boolean = true,
 ) {
@@ -201,14 +212,15 @@ data class DemandeAcces(
 
 // ── Lus des types générés : le MÊME branchement pour le service réel et les tests ──
 
-fun LotRead.lu() = LotDuCompte(
+/** `parLaPorte` : l'installation nomme un lot par sa porte ou sa place (`VersionContrat.NOM_DU_LOT`) ; sinon son nom ne se lit pas. */
+fun LotRead.lu(parLaPorte: Boolean = false) = LotDuCompte(
     id = id, numero = numero, type = type, typeAppartement = typeAppartement, etage = etage,
     superficie = superficie?.toDouble(), batimentNom = batimentNom, typeLien = typeLien, numeroUsage = numeroUsage,
     nomCourant = nomCourant?.nulSiVide(), designationReglement = designationReglement?.nulSiVide(),
     perimetres = perimetres.orEmpty().map { PerimetreDuLot(it.libelle, it.relation) },
     // Ce que le propriétaire doit savoir de son lot : le constat commun, sans ce qu'il cite (le lot même).
     alertes = alertes.orEmpty().map { ConstatServi(it.code, it.gravite, it.message) },
-    libelleTypeComplet = libelleTypeComplet, libelleType = libelleType, libelleNature = libelleNature, etageLibelle = etageLibelle,
+    libelleTypeComplet = libelleTypeComplet, nom = nomDuLot?.takeIf { parLaPorte }?.nulSiVide(), libelleNature = libelleNature, etageLibelle = etageLibelle,
 )
 
 /**
@@ -238,7 +250,7 @@ fun BailArrivantOut.lu() = BailServi(
     id, lotId, statut.value, locataireId, locatairePrenom, locataireNom, locataireEmail, locataireTelephone,
     dateEntree, dateSortiePrevue, dateSortieReelle, notes, objets.orEmpty(), locataireNomAffiche, sansBailleur = bailleurId == null,
     personne = locataireCle, accesParLeConseil = accesParLeConseil == true, entreeConnue = dateEntreeConnue != false,
-).lu().copy(bienvenuePubliee = bienvenuePubliee == true)
+).lu().copy(bienvenuePubliee = bienvenuePubliee == true, arriveeAncienne = arriveeAncienne == true)
 
 /** Ce que `BailOut` et `BailArrivantOut` disent pareil : un seul branchement vers `Bail`. */
 private class BailServi(
@@ -282,7 +294,7 @@ fun BailLocataireOut.lu() = BailDuLocataire(
     lot = LotDuCompte(
         id = lotId, numero = lotNumero ?: FormatsDuSite.TIRET, type = lotType, typeAppartement = lotTypeAppartement,
         etage = lotEtage, superficie = lotSuperficie?.toDouble(), batimentNom = lotBatimentNom,
-        libelleTypeComplet = lotLibelleTypeComplet, etageLibelle = lotEtageLibelle,
+        libelleTypeComplet = lotLibelleTypeComplet, nom = lotNom?.nulSiVide(), etageLibelle = lotEtageLibelle,
     ),
     dateEntree = dateEntree.toString(),
     dateSortiePrevue = dateSortiePrevue?.toString(),

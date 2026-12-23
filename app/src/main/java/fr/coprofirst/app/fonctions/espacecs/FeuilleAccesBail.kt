@@ -49,7 +49,6 @@ import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.commun.rememberEtatDeFeuille
-import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.fonctions.monlot.Bail
 import fr.coprofirst.app.fonctions.monlot.BadgeDuBail
 import fr.coprofirst.app.fonctions.monlot.PastilleDuPorteur
@@ -165,7 +164,7 @@ private fun CarteBadge(badge: BadgeDuBail, coche: Boolean?, cocher: (Boolean) ->
                     Text(LibellesAcces.typeAcces(badge.type), style = MaterialTheme.typography.bodyMedium, color = c.textMuted)
                     PastilleTeinte(LibellesAcces.statutAcces(badge.statut), compacte = true)
                 }
-                Sourd(listOfNotNull(badge.lotLibelle, badge.lotType).joinToString(Separateur.point).ifEmpty { FormatsDuSite.TIRET })
+                Sourd(badge.lotLibelle ?: FormatsDuSite.TIRET)
                 Pastilles {
                     PastilleDuPorteur(badge)
                     if (badge.recommande) PastilleTeinte(stringResource(R.string.bauxcs_recommande), "badge-green", compacte = true)

@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
@@ -33,6 +34,8 @@ import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.repartiteur
 import fr.coprofirst.app.commun.residenceSimulee
+import fr.coprofirst.app.commun.texte.Separateur
+import fr.coprofirst.app.commun.toucher
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.entree.ServeurDeTest
@@ -96,8 +99,11 @@ class BauxCSInterfaceTest {
         // Sans lot ni nom, « Enregistrer » reste éteint.
         ecran.amenerTag(ReperesMonLot.ENREGISTRER)
         ecran.onNodeWithTag(ReperesMonLot.ENREGISTRER).assertIsNotEnabled()
-        ecran.toucherTexte("Bât. B / Parking - 450")
-        ecran.toucherTexte("Bât. A / Appartement - 15")
+        // Le lot d'un bail se nomme de même dans la liste, sous la feuille : c'est la case qu'on touche. Une installation d'avant
+        // le contrat 4.4.0 ne nomme pas un lot par sa porte (#675).
+        listOf("Bât. B / 450${Separateur.point}Parking", "Bât. A / 15${Separateur.point}Logement").forEach {
+            ecran.toucher(hasText(it) and hasAnyAncestor(hasTestTag(ReperesEspaceCS.ARRIVANT_LOTS)))
+        }
         ecran.toucherTag(ReperesEspaceCS.ARRIVANT_NOM)
         ecran.onNodeWithTag(ReperesEspaceCS.ARRIVANT_NOM).performTextInput("Essai")
         ecran.toucherTag(ReperesMonLot.ENREGISTRER)

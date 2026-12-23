@@ -68,7 +68,7 @@ internal fun LazyListScope.cartesDesMandats(mandats: List<MandatFiche>, liens: L
 internal fun LazyListScope.sectionAcces(acces: List<AccesFiche>, liens: LiensDeFiche) {
     titreDeSection("acces", R.string.fiches_acces, acces.size)
     cartesDeSection("acces", acces, R.string.fiches_aucun_acces) {
-        val porteurs = it.porteurs.orEmpty().map { p -> p.nom to liens.vers(liens.personne(p.id)) }
+        val porteurs = it.porteurs.orEmpty().map { p -> p.nom to liens.vers(liens.personne(p)) }
         CarteAccesDuParc(
             it.lu(),
             porteurs.ifEmpty { listOf(it.porteurNom to liens.vers(liens.personne(it.porteurId))) },

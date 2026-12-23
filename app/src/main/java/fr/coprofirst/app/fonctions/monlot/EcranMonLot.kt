@@ -237,7 +237,7 @@ private fun SqueletteMonLot() {
     Column(Modifier.padding(Mise.marge)) {
         Carte {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(stringResource(R.string.monlot_caracteristiques), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.squelette_lot), style = MaterialTheme.typography.titleLarge)
                 repeat(5) { LigneFiche(stringResource(R.string.squelette_libelle), stringResource(R.string.squelette_valeur)) }
             }
         }

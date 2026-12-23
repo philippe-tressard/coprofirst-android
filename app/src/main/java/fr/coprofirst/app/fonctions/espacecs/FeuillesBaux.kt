@@ -75,10 +75,10 @@ fun FeuilleArrivant(service: ServiceBauxCS, fermer: () -> Unit, fait: () -> Unit
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag(ReperesEspaceCS.ARRIVANT_RECHERCHE),
         )
-        val visibles = lots.orEmpty().filter { Recherche.contientTousLesMots(listOf(it.pastille), recherche) || it.id in saisie.lotIds }
+        val visibles = lots.orEmpty().filter { Recherche.contientTousLesMots(listOf(it.designation), recherche) || it.id in saisie.lotIds }
         Column(Modifier.testTag(ReperesEspaceCS.ARRIVANT_LOTS)) {
             visibles.take(LOTS_MONTRES).forEach { lot ->
-                CaseLot(lot.pastille, lot.id in saisie.lotIds) { saisie = saisie.avecLot(lot.id, it) }
+                CaseLot(lot.designation, lot.id in saisie.lotIds) { saisie = saisie.avecLot(lot.id, it) }
             }
         }
         when {

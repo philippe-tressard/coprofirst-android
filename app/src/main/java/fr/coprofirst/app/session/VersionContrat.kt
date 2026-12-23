@@ -99,5 +99,12 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * reprendre un badge « chez le locataire » qu'aucun bail n'a remis.
          */
         val BADGES_SOUS_BAIL = VersionContrat(3, 39, 0)
+
+        /**
+         * Un lot nommé par sa porte ou sa place, puis son numéro : « Place 50 (lot 490) » (coprofirst#3975, contrat 4.4.0,
+         * #675). `nom_du_lot` est servi depuis toujours, mais disait avant « Place 490 », le numéro de l'acte, que personne ne
+         * lit au sol : c'est la version qui dit lequel des deux on lit, le champ ne le dit pas.
+         */
+        val NOM_DU_LOT = VersionContrat(4, 4, 0)
     }
 }

@@ -7,6 +7,7 @@ import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.app.commun.acces.PersonneExterieure
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.repartiteur
+import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.ServiceCompteApi
 import fr.coprofirst.app.navigation.moiOuRien
@@ -100,35 +101,47 @@ class ServiceMonLotTest {
 
     /**
      * #672 (coprofirst#3959, contrat 4.1.0) : le nom courant et la mention du règlement se lisent ; blancs ou non servis
-     * (une installation plus ancienne), ils manquent, et la vignette d'un bail dit la nature du lot comme avant.
+     * (une installation plus ancienne), ils manquent.
      */
     @Test
     fun leNomCourantEtLaDesignationDuReglementSeLisent() = runTest {
         val (logement, cave) = service.mesLots()
         assertEquals("Local à vélos" to "Remise", cave.nomCourant to cave.designationReglement)
-        assertEquals("Local à vélos", cave.natureLue)
         assertEquals(null to null, logement.nomCourant to logement.designationReglement)
-        assertEquals("Logement", logement.natureLue)
         residence.mesLots = FixturesMonLot.MES_LOTS.replace("\"nom_courant\": \"Local à vélos\"", "\"nom_courant\": \"  \"")
             .replace("\"designation_reglement\": \"Remise\"", "\"designation_reglement\": \"\"")
         val blanc = service.mesLots()[1]
         assertEquals(null to null, blanc.nomCourant to blanc.designationReglement)
-        assertEquals("Cave", blanc.natureLue)
     }
 
     /**
-     * #590 : la pastille du choix du lot dit le type SERVI dans la langue du lecteur (`libelle_type`,
-     * coprofirst#3392), jamais le code de l'énumération ; sans lui, le tiret, comme pour le bâtiment.
+     * #675 (coprofirst#3975) : un lot se dit par son nom SERVI, dans la langue du lecteur, derrière son bâtiment s'il en a un ;
+     * le nom ne se recompose jamais du type ou du numéro.
      */
     @Test
-    fun laPastilleDuLotDitLeTypeServi() = runTest {
+    fun leLotSeNommeParSonNomServi() = runTest {
         residence.mesLots = """
-            [{"id": 11, "numero": "A11", "type": "appartement", "batiment_nom": "Block A", "libelle_type": "Flat"},
-             {"id": 12, "numero": "P01", "type": "parking", "libelle_type": "Parking space"},
-             {"id": 13, "numero": "C02", "type": "cave", "batiment_nom": "Block B"}]
+            [{"id": 11, "numero": "312", "type": "appartement", "batiment_nom": "Block A", "nom_du_lot": "Dwelling 321 (unit 312)"},
+             {"id": 12, "numero": "490", "type": "parking", "numero_usage": "50", "nom_du_lot": "Space 50 (unit 490)"},
+             {"id": 13, "numero": "417", "type": "cave", "batiment_nom": "Block B", "nom_du_lot": ""}]
         """
-        val pastilles = service.mesLots().map { it.pastille }
-        assertEquals(listOf("Block A / Flat - A11", "— / Parking space - P01", "Block B / — - C02"), pastilles)
+        val lots = ServiceMonLotApi(session(VersionContrat.NOM_DU_LOT.toString())).mesLots()
+        assertEquals(listOf("Block A / Dwelling 321 (unit 312)", "Space 50 (unit 490)", "Block B / 417"), lots.map { it.intitule })
+        assertEquals(listOf("Block A / Dwelling 321 (unit 312)", "Space 50 (unit 490)"), lots.take(2).map { it.designation })
+    }
+
+    /**
+     * Une installation d'avant le contrat 4.4.0 sert « Place 450 » pour la place « 5 & 6 » : ce nom ne se lit pas, il ferait
+     * chercher un emplacement 450. L'app dit le bâtiment, le numéro et ce qu'est le lot, comme avant (#675).
+     */
+    @Test
+    fun leNomDUneInstallationPlusAncienneNeSeLitPas() = runTest {
+        residence.mesLots = FixturesMonLot.MES_LOTS.replace("Place 5 & 6 (lot 450)", "Place 450")
+        listOf("4.3.0", "3.16.0", null).forEach { contrat ->
+            val lots = ServiceMonLotApi(session(contrat)).mesLots()
+            assertEquals("$contrat", listOf("Bât. A / 15", "Bât. A / 417", "Bât. B / 450"), lots.map { it.intitule })
+            assertEquals("$contrat", listOf("Logement", "Local à vélos", "Parking").zip(lots) { quoi, lot -> lot.intitule + Separateur.point + quoi }, lots.map { it.designation })
+        }
     }
 
     @Test
@@ -150,7 +163,10 @@ class ServiceMonLotTest {
         residence.monBail = FixturesMonLot.MON_BAIL
         val bail = service.monBail()!!
         assertEquals("Sacha EXEMPLE", bail.nomBailleur)
-        assertEquals("Bât. A / 15", bail.lot.intitule)
+        assertEquals("Bât. A / Logement 21 (lot 15)", bail.lot.intitule)
+        // Un bail d'avant le contrat 4.4.0 ne nomme pas son lot : le bâtiment et le numéro, comme avant (#675).
+        residence.monBail = FixturesMonLot.MON_BAIL.replace("\"lot_nom\": \"Logement 21 (lot 15)\",", "")
+        assertEquals("Bât. A / 15", service.monBail()!!.lot.intitule)
         assertEquals("2ème", bail.lot.etageLu)
     }
 
@@ -230,7 +246,7 @@ class ServiceMonLotTest {
             .associateBy { it.id }
         assertEquals("Reprogrammé : il ouvre aussi le local vélos.", vigiks.getValue(11).noteOccupant)
         assertEquals("2026-12-20T16:45Z", vigiks.getValue(11).modifieLe)
-        assertEquals("Logement 15", vigiks.getValue(11).lotLibelle)
+        assertEquals("Logement 21 (lot 15)", vigiks.getValue(11).lotLibelle)
         assertNull("une note blanche ne se montre pas", vigiks.getValue(12).noteOccupant)
         assertNull(vigiks.getValue(12).modifieLe)
         assertNull("une installation qui ne la sert pas encore", vigiks.getValue(13).noteOccupant)
@@ -238,7 +254,7 @@ class ServiceMonLotTest {
         assertFalse("le commentaire reste au conseil", vigiks.values.any { it.toString().contains("Voisin difficile") })
         val telecommande = service.mesAcces(TypeAcces.Telecommande).single()
         assertEquals("À rapporter au gardien en fin de bail.", telecommande.noteOccupant)
-        assertEquals("Place 450", telecommande.lotLibelle)
+        assertEquals("Place 5 & 6 (lot 450)", telecommande.lotLibelle)
     }
 
     /** « Chez le locataire » se dit au copropriétaire et au conseil, jamais au locataire lui-même. */
