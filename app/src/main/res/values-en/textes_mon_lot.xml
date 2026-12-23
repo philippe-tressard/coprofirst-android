@@ -10,7 +10,6 @@ La traduction anglaise de values/textes_mon_lot.xml (#470) : mêmes noms, même 
     <string name="monlot_aucun_lot_detail">Your account is not linked to a unit yet.\n\nIf your account has just been approved, the link is made automatically. If no unit appears, contact the website administrator or make a new request.</string>
     <string name="monlot_erreur_lots">Could not display your units</string>
     <string name="monlot_lot_affiche">Unit shown</string>
-    <string name="monlot_caracteristiques">Features</string>
     <string name="monlot_lot_loue">🏠 Rented unit</string>
     <string name="monlot_lots_loues">🏠 Rented units (%1$d)</string>
     <string name="monlot_lots_en_propriete">🏢 Owned units (%1$d)</string>
@@ -81,7 +80,6 @@ La traduction anglaise de values/textes_mon_lot.xml (#470) : mêmes noms, même 
     <string name="monlot_nouvelle_demande">New access request</string>
     <string name="monlot_type_d_acces">Access type</string>
     <string name="monlot_lot_concerne">Unit concerned</string>
-    <string name="monlot_lot_numero">Unit %1$s</string>
     <string name="monlot_quantite">Quantity</string>
     <string name="monlot_moins">One fewer</string>
     <string name="monlot_plus">One more</string>

@@ -5,6 +5,7 @@ package fr.coprofirst.app.fonctions.espacecs
 
 import fr.coprofirst.api.modeles.FicheLot
 import fr.coprofirst.api.modeles.FichePersonne
+import fr.coprofirst.api.modeles.FicheSansCompte
 import fr.coprofirst.api.modeles.ResultatRecherche
 import fr.coprofirst.api.modeles.TypeLien
 import fr.coprofirst.api.routes.FichesConseilApi
@@ -14,14 +15,22 @@ import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.VersionContrat
 import java.io.Serializable
 
-/** Ce qu'une fiche décrit, et son code dans l'adresse du site (`?personne=12`, `?lot=34`, `#lib/fiches`). */
+/** Ce qu'une fiche décrit, et son code dans l'adresse du site (`?personne=12`, `?lot=34`, `?sans-compte=fichier-34`, `#lib/fiches`). */
 enum class TypeFiche(val code: String) {
     Personne("personne"),
     Lot("lot"),
+
+    /** Le copropriétaire que seul le fichier des lots nomme, le locataire que seul un bail décrit (coprofirst#3972, #674). */
+    SansCompte("sans-compte"),
 }
 
-/** Une fiche à ouvrir. Gardée avec l'écran (`rememberSaveable`) : elle se sérialise. */
-data class FicheVisee(val type: TypeFiche, val id: Int) : Serializable {
+/**
+ * Une fiche à ouvrir : le numéro d'un compte ou d'un lot, ou la référence SERVIE d'une personne sans compte (`bail-12`,
+ * `fichier-34`), qui ne dit jamais son nom. Gardée avec l'écran (`rememberSaveable`) : elle se sérialise.
+ */
+data class FicheVisee(val type: TypeFiche, val id: String) : Serializable {
+    constructor(type: TypeFiche, id: Int) : this(type, id.toString())
+
     /** Comme l'iOS (`identifiant`) : `personne.12`, `lot.34`. */
     val cle: String get() = "${type.code}.$id"
 
@@ -60,6 +69,7 @@ data class CriteresFiches(
 sealed interface FicheLue {
     data class Personne(val donnees: FichePersonne) : FicheLue
     data class Lot(val donnees: FicheLot) : FicheLue
+    data class SansCompte(val donnees: FicheSansCompte) : FicheLue
 }
 
 /**
@@ -73,7 +83,7 @@ interface ServiceFiches {
     /** GET /admin/fiches/recherche : les lignes retenues, et les choix des trois premiers filtres. */
     suspend fun chercher(criteres: CriteresFiches): ResultatRecherche
 
-    /** GET /admin/fiches/personnes/{id} ou /admin/fiches/lots/{id}. */
+    /** GET /admin/fiches/personnes/{id}, /admin/fiches/lots/{id} ou /admin/fiches/sans-compte/{reference}. */
     suspend fun lire(fiche: FicheVisee): FicheLue
 }
 
@@ -101,8 +111,9 @@ class ServiceFichesApi(private val session: SessionOuverte) : ServiceFiches {
     override suspend fun lire(fiche: FicheVisee): FicheLue = session.appeler { b, c ->
         val api = FichesConseilApi(b, c)
         when (fiche.type) {
-            TypeFiche.Personne -> FicheLue.Personne(api.getAdminFichesPersonnesCompteId(fiche.id))
-            TypeFiche.Lot -> FicheLue.Lot(api.getAdminFichesLotsLotId(fiche.id))
+            TypeFiche.Personne -> FicheLue.Personne(api.getAdminFichesPersonnesCompteId(fiche.id.toInt()))
+            TypeFiche.Lot -> FicheLue.Lot(api.getAdminFichesLotsLotId(fiche.id.toInt()))
+            TypeFiche.SansCompte -> FicheLue.SansCompte(api.getAdminFichesSansCompteReference(fiche.id))
         }
     }
 }

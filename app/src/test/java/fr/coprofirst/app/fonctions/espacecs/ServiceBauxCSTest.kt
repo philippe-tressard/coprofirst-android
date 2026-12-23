@@ -283,6 +283,19 @@ class ServiceBauxCSTest {
         assertEquals("POST /api/bailleur/arrivants/6/bienvenue {\"partager_whatsapp\":true}", servie.recues.last())
     }
 
+    /** Entrée depuis deux mois ou plus, la personne n'est plus accueillie ; non servi (avant le contrat 4.4.0), le geste reste (#679). */
+    @Test
+    fun leMessageDeBienvenueNeSOffrePlusAUneArriveeAncienne() = runTest {
+        mapOf("\"arrivee_ancienne\": true," to false, "\"arrivee_ancienne\": false," to true, "" to true).forEach { (servi, offert) ->
+            val baux = FixturesBauxCS.BAUX.replace("\"bienvenue_publiee\": false,", "\"bienvenue_publiee\": false, $servi")
+            ResidenceSimulee(bauxDuConseil = baux).let { servie ->
+                serveur.dispatcher = repartiteur(repondre = servie::repondre)
+                val bail = ServiceBauxCSApi(session(VersionContrat.BIENVENUE.toString())).baux().single { it.id == 6 }
+                assertEquals("servi : « $servi »", offert, aAccueillir(bail))
+            }
+        }
+    }
+
     @Test
     fun leMessageDeBienvenueNeSOffreNiSansNomNiSurUnBailFiniNiAvantSaVersion() = avecBadges { service, _ ->
         assertFalse(service.bienvenueServie)

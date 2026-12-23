@@ -46,19 +46,19 @@ object FixturesBauxCS {
     const val BADGES = """
         [
           {"id": 5, "code": "A4F21C15", "type": "vigik", "lot_id": 15, "lot_type": "appartement", "lot_libelle_type": "Appartement",
-           "lot_label": "Bât. A — Lot 15", "statut": "actif", "chez_locataire": false, "bail_id": null, "eligible_transfert": true,
+           "lot_label": "Logement 21 (lot 15)", "statut": "actif", "chez_locataire": false, "bail_id": null, "eligible_transfert": true,
            "recommande": true, "motif_non_eligible": null, "cree_le": "2025-01-10T09:00:00Z"},
           {"id": 5, "code": "TC-0015", "type": "telecommande", "lot_id": 15, "lot_type": "appartement", "lot_libelle_type": "Appartement",
-           "lot_label": "Bât. A — Lot 15", "statut": "actif", "chez_locataire": true, "bail_id": 6, "eligible_transfert": true,
+           "lot_label": "Logement 21 (lot 15)", "statut": "actif", "chez_locataire": true, "bail_id": 6, "eligible_transfert": true,
            "recommande": false, "motif_non_eligible": null, "cree_le": "2025-01-10T09:00:00Z"},
           {"id": 8, "code": "A4F21C16", "type": "vigik", "lot_id": 15, "lot_type": "appartement", "lot_libelle_type": "Appartement",
-           "lot_label": "Bât. A — Lot 15", "statut": "perdu", "chez_locataire": false, "bail_id": null, "eligible_transfert": false,
+           "lot_label": "Logement 21 (lot 15)", "statut": "perdu", "chez_locataire": false, "bail_id": null, "eligible_transfert": false,
            "recommande": false, "motif_non_eligible": "Accès inactif", "cree_le": "2025-01-10T09:00:00Z"},
           {"id": 12, "code": "A4F21C20", "type": "vigik", "lot_id": 417, "lot_type": "appartement", "lot_libelle_type": "Appartement",
-           "lot_label": "Bât. A — Lot 417", "statut": "actif", "chez_locataire": true, "bail_id": null, "eligible_transfert": true,
+           "lot_label": "Local à vélos (lot 417)", "statut": "actif", "chez_locataire": true, "bail_id": null, "eligible_transfert": true,
            "recommande": false, "motif_non_eligible": null, "cree_le": "2025-01-10T09:00:00Z"},
           {"id": 14, "code": "A4F21C32", "type": "vigik", "lot_id": 32, "lot_type": "appartement", "lot_libelle_type": "Appartement",
-           "lot_label": "Bât. B — Lot 32", "statut": "actif", "chez_locataire": false, "bail_id": null, "eligible_transfert": true,
+           "lot_label": "Logement 32 (lot 32)", "statut": "actif", "chez_locataire": false, "bail_id": null, "eligible_transfert": true,
            "recommande": false, "motif_non_eligible": null, "cree_le": "2025-01-10T09:00:00Z"}
         ]
     """

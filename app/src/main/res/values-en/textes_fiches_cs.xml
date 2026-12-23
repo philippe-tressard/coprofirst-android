@@ -53,6 +53,11 @@ La traduction anglaise de values/textes_fiches_cs.xml : mêmes noms, même ordre
     <string name="fiches_profil">Profile</string>
     <string name="fiches_habite">Lives in</string>
     <string name="fiches_proprietaire_declare">Declared owner</string>
+    <string name="fiches_connu_par">Known from</string>
+    <string name="fiches_source_bail">A current lease</string>
+    <string name="fiches_source_fichier">The unit register</string>
+    <string name="fiches_compte_du_meme_nom">Account with the same name</string>
+    <string name="fiches_a_savoir">Good to know</string>
     <string name="fiches_compte_actif">Active account</string>
     <string name="fiches_compte_inactif">Inactive account</string>
     <string name="fiches_lots_et_liens">Units and links</string>

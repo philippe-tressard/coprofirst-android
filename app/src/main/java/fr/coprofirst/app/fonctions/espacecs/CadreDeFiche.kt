@@ -40,6 +40,7 @@ import fr.coprofirst.app.commun.onglets.RenvoiAuSite
 import fr.coprofirst.app.commun.onglets.blocDOnglet
 import fr.coprofirst.app.commun.onglets.lignesDOnglet
 import fr.coprofirst.app.commun.texte.Separateur
+import fr.coprofirst.app.commun.texte.nulSiVide
 import fr.coprofirst.app.navigation.Destination
 import java.time.Instant
 import java.time.LocalDate
@@ -56,8 +57,14 @@ internal class LiensDeFiche(
     fun vers(visee: FicheVisee?): (() -> Unit)? = visee?.takeIf { it != courante }?.let { { fiche(it) } }
 
     fun personne(id: Int?): FicheVisee? = id?.let { FicheVisee(TypeFiche.Personne, it) }
+
+    /** Une personne NOMMÉE (`PersonneFiche.svelte`) : la fiche de son compte, sinon celle d'une personne sans compte (#674). */
+    fun personne(nommee: PersonneLiee): FicheVisee? = personne(nommee.id) ?: viseeSansCompte(nommee.ficheSansCompte)
     fun lot(id: Int?): FicheVisee? = id?.let { FicheVisee(TypeFiche.Lot, it) }
 }
+
+/** La fiche à la référence servie (`fiche_sans_compte`) ; `null` : aucune, ou une installation plus ancienne. */
+internal fun viseeSansCompte(reference: String?): FicheVisee? = reference?.nulSiVide()?.let { FicheVisee(TypeFiche.SansCompte, it) }
 
 /** « ‹ Retour à la recherche » : la recherche telle qu'on l'a quittée. */
 @Composable
@@ -100,7 +107,7 @@ internal fun <T> LazyListScope.cartesDeSection(code: String, liste: List<T>, @St
     }
 }
 
-/** La fin des deux fiches : « À vérifier », la mention de confidentialité, et ce qui reste au site. */
+/** La fin de chaque fiche : « À vérifier », la mention de confidentialité, et ce qui reste au site. */
 internal fun LazyListScope.finDeFiche(aVerifier: List<Constat>, liens: LiensDeFiche) {
     titreDeSection("a-verifier", R.string.fiches_a_verifier, aVerifier.size)
     blocDOnglet("a-verifier") {
@@ -147,7 +154,7 @@ internal fun LienDeFiche(texte: String, visee: FicheVisee?, liens: LiensDeFiche,
     TexteQuiOuvre(texte, liens.vers(visee), stringResource(R.string.fiches_ouvrir), visee?.let(ReperesFiches::vers).orEmpty(), style)
 
 /**
- * Une personne qu'une fiche NOMME (`PersonneFiche.svelte`) : son nom, qui mène à sa fiche si elle a un compte ;
+ * Une personne qu'une fiche NOMME (`PersonneFiche.svelte`) : son nom, qui mène à sa fiche, qu'elle ait un compte ou non ;
  * « Sans compte » quand seuls un bail ou le fichier des lots la nomment ; ses coordonnées si on les demande. Un compte
  * technique arrive sans `id` ni `source` : son nom seul.
  */
@@ -155,7 +162,7 @@ internal fun LienDeFiche(texte: String, visee: FicheVisee?, liens: LiensDeFiche,
 internal fun PersonneNommee(personne: PersonneLiee, liens: LiensDeFiche, coordonnees: Boolean = false) {
     Column {
         FlowCapsules(espace = 8.dp) {
-            LienDeFiche(personne.nom, liens.personne(personne.id), liens)
+            LienDeFiche(personne.nom, liens.personne(personne), liens)
             if (personne.id == null && !personne.source.isNullOrBlank()) PastilleSansCompte()
         }
         if (coordonnees) Coordonnees(personne.courriel, listOfNotNull(personne.telephone))

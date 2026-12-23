@@ -13,7 +13,6 @@ OngletGestionLocative, InventaireBail), repris de l'iOS (TextesAcces).
     <string name="monlot_aucun_lot_detail">Votre compte n\'est pas encore lié à un lot.\n\nSi votre compte vient d\'être validé, la liaison se fait automatiquement. Si aucun lot n\'apparaît, contactez le gestionnaire du site ou faites une nouvelle demande.</string>
     <string name="monlot_erreur_lots">Impossible d’afficher vos lots</string>
     <string name="monlot_lot_affiche">Lot affiché</string>
-    <string name="monlot_caracteristiques">Caractéristiques</string>
     <string name="monlot_lot_loue">🏠 Lot loué</string>
     <string name="monlot_lots_loues">🏠 Lots loués (%1$d)</string>
     <string name="monlot_lots_en_propriete">🏢 Lots en propriété (%1$d)</string>
@@ -89,7 +88,6 @@ OngletGestionLocative, InventaireBail), repris de l'iOS (TextesAcces).
     <string name="monlot_nouvelle_demande">Nouvelle demande d\'accès</string>
     <string name="monlot_type_d_acces">Type d\'accès</string>
     <string name="monlot_lot_concerne">Lot concerné</string>
-    <string name="monlot_lot_numero">Lot %1$s</string>
     <string name="monlot_quantite">Quantité</string>
     <string name="monlot_moins">Un de moins</string>
     <string name="monlot_plus">Un de plus</string>

@@ -55,17 +55,19 @@ class ServiceFichesTest {
         assertFalse(filtres.effaces().filtre)
     }
 
-    /** Le texte filtre la liste reçue ; une personne sans compte mène à son lot, et sa pastille tient lieu de situation. */
+    /** Le texte filtre la liste reçue ; une personne sans compte mène à sa fiche (#674), et sa pastille tient lieu de situation. */
     @Test
     fun laRechercheTapeeFiltreLaListeRecue() = runTest {
         val resultat = service.chercher(CriteresFiches())
         assertEquals(3, resultat.retenues("").size)
         assertEquals(listOf("Morgan FICTIF"), resultat.retenues("morgan locataire").map { it.servie.titre })
         val sansCompte = resultat.retenues("celeste").single()
-        assertEquals(FicheVisee(TypeFiche.Lot, 12), sansCompte.fiche)
+        assertEquals(FicheVisee(TypeFiche.SansCompte, "bail-5"), sansCompte.fiche)
         assertNull(sansCompte.situation)
-        assertEquals("Locataire", resultat.retenues("morgan").single().situation)
-        assertNull(LigneTrouvee(0, sansCompte.servie.copy(type = "immeuble")).fiche)
+        val inscrite = resultat.retenues("morgan").single()
+        assertEquals("Locataire", inscrite.situation)
+        // Un type de fiche qu'une installation plus récente ajoute n'ouvre rien.
+        assertNull(LigneTrouvee(0, inscrite.servie.copy(type = "immeuble")).fiche)
     }
 
     /** La réponse n'a pas d'`occupant`, dont le retrait est annoncé : la liste se lit seule, avec chacun de ses occupants. */
@@ -85,19 +87,34 @@ class ServiceFichesTest {
         assertEquals("Remis à la livraison.", badge.commentaire)
     }
 
-    /** Une installation 3.36 ou 3.37 ne sert ni `porteurs` ni `auteur` : la fiche se lit quand même, avec leurs noms (#666). */
+    /** La référence servie ouvre la fiche ; toutes ses coordonnées s'y lisent, et son propre nom ne mène nulle part (#674). */
+    @Test
+    fun laFicheDUnePersonneSansCompte() = runTest {
+        val fiche = (service.lire(FicheVisee(TypeFiche.SansCompte, "bail-5")) as FicheLue.SansCompte).donnees
+        assertEquals("GET /api/admin/fiches/sans-compte/bail-5", serveur.residence.recues.last())
+        assertEquals("Céleste MODÈLE" to listOf("celeste@exemple.test", "c.modele@exemple.test"), fiche.nomAffiche to fiche.courriels)
+        assertEquals(listOf(36), fiche.comptesDuMemeNom.orEmpty().map { it.id })
+        assertNull(fiche.lots.orEmpty().single().occupants.orEmpty().single().ficheSansCompte)
+        assertTrue(runCatching { service.lire(FicheVisee(TypeFiche.SansCompte, "bail-9")) }.exceptionOrNull() is ErreurService)
+    }
+
+    /**
+     * Une installation 3.36 ou 3.37 ne sert ni `porteurs` ni `auteur` : la fiche se lit quand même, avec leurs noms (#666).
+     * Avant la 4.2.0, aucune fiche sans compte : la ligne trouvée mène au lot, comme avant (#674).
+     */
     @Test
     fun laFicheDUneInstallationPlusAncienneSeLit() = runTest {
         serveur.residence.fichesAnciennes = true
         val fiche = (service.lire(FicheVisee(TypeFiche.Personne, 31)) as FicheLue.Personne).donnees
         assertTrue(fiche.acces.orEmpty().first().let { it.porteurs.isNullOrEmpty() && it.porteurId == 31 })
+        assertEquals(FicheVisee(TypeFiche.Lot, 12), service.chercher(CriteresFiches()).retenues("celeste").single().fiche)
         assertEquals("Claude FICTIF" to null, fiche.affaires.orEmpty().single().let { it.auteurNom to it.auteur })
     }
 
     @Test
     fun laFicheDUnLotEtUneFicheAbsente() = runTest {
         val fiche = (service.lire(FicheVisee(TypeFiche.Lot, 12)) as FicheLue.Lot).donnees
-        assertEquals("Bât. A / Appartement - 12", fiche.lot.nomDuLot)
+        assertEquals("Logement 31 (lot 12)", fiche.lot.nomDuLot)
         assertEquals(2, fiche.personnes.orEmpty().size)
         val refus = runCatching { service.lire(FicheVisee(TypeFiche.Lot, 999)) }.exceptionOrNull()
         assertTrue("$refus", refus is ErreurService)
@@ -108,6 +125,10 @@ class ServiceFichesTest {
         assertEquals(
             "https://residence.test/espace-cs/fiches?personne=31",
             FicheVisee(TypeFiche.Personne, 31).auSite("https://residence.test"),
+        )
+        assertEquals(
+            "https://residence.test/espace-cs/fiches?sans-compte=fichier-34",
+            FicheVisee(TypeFiche.SansCompte, "fichier-34").auSite("https://residence.test"),
         )
         assertEquals("https://residence.test/espace-cs/fiches", FicheVisee.ongletAuSite("https://residence.test"))
     }

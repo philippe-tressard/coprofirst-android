@@ -53,8 +53,12 @@ import fr.coprofirst.app.commun.texte.Separateur
 
 /** Une ligne trouvée et son rang servi : deux personnes sans compte peuvent mener au même lot, le rang les distingue. */
 internal data class LigneTrouvee(val rang: Int, val servie: LigneRecherche) {
-    /** La fiche qu'elle ouvre ; `null` : un type que l'app ne connaît pas, la ligne se lit sans s'ouvrir. */
-    val fiche: FicheVisee? get() = TypeFiche.entries.firstOrNull { it.code == servie.type }?.let { FicheVisee(it, servie.id) }
+    /**
+     * La fiche qu'elle ouvre : celle d'une personne sans compte à sa référence servie — à défaut (une installation d'avant
+     * le contrat 4.2.0), celle de son lot (`type` et `id`). `null` : un type que l'app ne connaît pas, elle se lit sans s'ouvrir.
+     */
+    val fiche: FicheVisee?
+        get() = viseeSansCompte(servie.ficheSansCompte) ?: TypeFiche.entries.firstOrNull { it.code == servie.type }?.let { FicheVisee(it, servie.id) }
 
     /** Ce qui la situe ; une personne sans compte n'en a pas, sa pastille le dit (`RechercheFiches.svelte`). */
     val situation: String? get() = servie.sousTitre?.takeIf { it.isNotBlank() && servie.sansCompte != true }
@@ -68,8 +72,7 @@ internal fun ResultatRecherche.retenues(recherche: String): List<LigneTrouvee> =
 
 /**
  * La recherche du conseil (`RechercheFiches.svelte`) : des personnes ou des lots, des filtres qui se cumulent, puis
- * les lignes trouvées, chacune vers sa fiche. Une personne SANS compte mène à la fiche de son lot, la seule qui la
- * décrive.
+ * les lignes trouvées, chacune vers sa fiche. Une personne SANS compte a la sienne (#674).
  */
 @Composable
 internal fun RechercheFiches(
@@ -215,7 +218,7 @@ private fun LigneDeRecherche(ligne: LigneTrouvee, ouvrir: (FicheVisee) -> Unit) 
     }
 }
 
-/** « Sans compte » : nommé par un bail ou par le fichier des lots, la personne n'a pas de fiche à elle. */
+/** « Sans compte » : seuls un bail ou le fichier des lots la nomment. */
 @Composable
 internal fun PastilleSansCompte() = PastilleTeinte(stringResource(R.string.espacecs_badges_sans_compte), "badge-gray", compacte = true)
 

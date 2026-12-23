@@ -128,8 +128,7 @@ private fun UnBail(bail: Bail, lot: LotDuCompte?, plusieurs: Boolean, gestes: (@
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
             if (lot != null) {
-                Text(lot.intitule, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold))
-                PastilleTeinte(lot.natureLue, "badge-gray", compacte = true)
+                Text(lot.designation, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold))
             }
             if (plusieurs) PastilleTeinte(LibellesMonLot.statutBail(bail.statut), compacte = true)
             if (bail.sansBailleur) PastilleTeinte(stringResource(R.string.monlot_sans_bailleur), "badge-gray", compacte = true)

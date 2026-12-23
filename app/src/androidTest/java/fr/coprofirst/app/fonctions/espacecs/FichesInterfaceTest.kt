@@ -17,6 +17,7 @@ import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.amener
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendre
+import fr.coprofirst.app.commun.attendreDisparition
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreQue
 import fr.coprofirst.app.commun.attendreTag
@@ -48,6 +49,9 @@ class FichesInterfaceTest {
     private val serveur = ServeurDeTest().apply {
         serveur.dispatcher = repartiteur(requete = true, repondre = residence::repondre)
     }
+
+    /** Le nom d'une personne sans compte, qui mène à sa fiche. */
+    private val sansCompte = hasTestTag(ReperesFiches.vers(FicheVisee(TypeFiche.SansCompte, "bail-5")))
 
     private fun ouvrir(contrat: String = VersionContrat.FICHES.toString()) {
         val contexte = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat)))
@@ -87,9 +91,9 @@ class FichesInterfaceTest {
         ecran.attendreQue("la recherche porte le lien") { residence.recues.any { it.contains("lien=mandataire") } }
         ecran.toucherTag(ReperesFiches.trouvee(0))
         ecran.attendreTag(ReperesFiches.RETOUR)
-        // Tous les occupants du lot : celui qui a un compte mène à sa fiche, l'autre se dit « Sans compte ».
+        // Tous les occupants du lot : chacun mène à sa fiche, qu'il ait un compte ou non (#674).
         ecran.amenerTag(ReperesFiches.vers(FicheVisee(TypeFiche.Personne, 32)))
-        ecran.amener(hasText("Occupant") and hasText("Céleste MODÈLE")).assertIsDisplayed()
+        ecran.amener(sansCompte and hasAnyAncestor(hasTestTag(ReperesFiches.carte("lots", 0)))).assertIsDisplayed()
         ecran.amenerTag(ReperesFiches.dossier(12))
         ecran.amener(hasText("Le sens des votes n’est jamais consulté.")).assertIsDisplayed()
         ecran.amener(hasText("Le logement habité ne correspond à aucun lot.")).assertIsDisplayed()
@@ -120,6 +124,36 @@ class FichesInterfaceTest {
         ecran.amener(claude and hasAnyAncestor(hasTestTag(ReperesFiches.carte("lots", 0)))).assertIsDisplayed()
         ecran.amener(hasText("Claude FICTIF") and hasClickAction() and hasAnyAncestor(hasTestTag(ReperesFiches.carte("acces", 0)))).assertIsDisplayed()
         ecran.amener(claude and hasAnyAncestor(hasTestTag(ReperesFiches.carte("dossiers", 0)))).assertIsDisplayed()
+    }
+
+    /**
+     * #674 (coprofirst#3972) : la ligne « Sans compte » ouvre SA fiche — toutes ses coordonnées, d'où on la connaît, le compte au
+     * même nom, l'avertissement du serveur —, et son propre nom n'y mène nulle part.
+     */
+    @Test
+    fun unePersonneSansCompteASaFiche() {
+        ouvrir()
+        ecran.toucherTag(ReperesFiches.trouvee(2))
+        ecran.attendreTag(ReperesFiches.RETOUR)
+        ecran.attendreQue("la fiche se lit à sa référence") { residence.recues.any { it.endsWith("/admin/fiches/sans-compte/bail-5") } }
+        listOf("celeste@exemple.test", "c.modele@exemple.test", "01 99 00 00 35").forEach { ecran.amener(hasText(it)).assertIsDisplayed() }
+        ecran.amener(hasText("Connu par") and hasText("Un bail en cours", substring = true)).assertIsDisplayed()
+        ecran.amenerTag(ReperesFiches.vers(FicheVisee(TypeFiche.Personne, 36)))
+        ecran.amener(hasText("À savoir") and hasText("deux homonymes", substring = true)).assertIsDisplayed()
+        ecran.amener(hasText("Occupant") and hasText("Céleste MODÈLE")).assertIsDisplayed()
+        ecran.amener(hasText("Aucun badge ni télécommande.")).assertIsDisplayed()
+        ecran.amener(hasText("Son bail n'a pas de date de sortie.")).assertIsDisplayed()
+        ecran.attendreDisparition(sansCompte)
+    }
+
+    /** Une installation d'avant le contrat 4.2.0 ne sert pas cette fiche : la ligne « Sans compte » mène au lot, comme avant. */
+    @Test
+    fun sansLaFicheSansCompteLaLigneMeneAuLot() {
+        residence.fichesAnciennes = true
+        ouvrir()
+        ecran.toucherTag(ReperesFiches.trouvee(2))
+        ecran.amenerTag(ReperesFiches.section("personnes"))
+        assertTrue(residence.recues.none { it.contains("sans-compte") })
     }
 
     /** Une installation au contrat 3.35 ne nomme pas tous les occupants : l'onglet renvoie au site et ne lit rien. */

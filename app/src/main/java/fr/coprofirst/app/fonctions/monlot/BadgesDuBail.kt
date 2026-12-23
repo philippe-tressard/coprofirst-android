@@ -58,7 +58,6 @@ data class BadgeDuBail(
     val code: String,
     val statut: String,
     val lotLibelle: String?,
-    val lotType: String?,
     override val chezLocataire: Boolean,
     override val bailId: Int?,
     /** `eligible_transfert` : il peut partir avec ce bail ; sinon `motif` dit pourquoi, dans les mots du serveur. */
@@ -79,7 +78,7 @@ data class BadgeDuBail(
 }
 
 fun AccesOut.duBail(repriseSansBail: Boolean) = BadgeDuBail(
-    id = id, type = type, code = code, statut = statut.value, lotLibelle = lotLabel, lotType = lotLibelleType,
+    id = id, type = type, code = code, statut = statut.value, lotLibelle = lotLabel,
     chezLocataire = chezLocataire, bailId = bailId, eligible = eligibleTransfert == true, recommande = recommande == true,
     motif = motifNonEligible?.takeIf { it.isNotBlank() }, lotId = lotId, repriseSansBail = repriseSansBail,
 )

@@ -75,7 +75,7 @@ fun TeteDeCarte(titre: String, complement: @Composable () -> Unit) {
     }
 }
 
-/** Une carte de lot : son intitulé (« Bât. A / 15 »), un complément en tête, ses caractéristiques, un pied. */
+/** Une carte de lot : son intitulé (« Bât. A / Logement 21 (lot 15) »), un complément en tête, ses caractéristiques, un pied. */
 @Composable
 fun CarteLot(
     lot: LotDuCompte,

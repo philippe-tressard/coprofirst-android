@@ -62,7 +62,8 @@ interface ServiceMonLot {
 
 /** « Mes lots & accès » par le client généré, à travers LA porte de la résidence. */
 class ServiceMonLotApi(private val session: SessionOuverte) : ServiceMonLot {
-    override suspend fun mesLots() = session.appeler { b, c -> LotsApi(b, c).getLotsMesLots().map { it.lu() } }
+    override suspend fun mesLots() = session.appeler { b, c -> LotsApi(b, c).getLotsMesLots() }
+        .map { it.lu(session.installation.sert(VersionContrat.NOM_DU_LOT)) }
 
     /** « Pas de bail » est un 200 qui porte `null` (ou un 404) : ce n'est pas une erreur, comme l'iOS (`facultative`). */
     override suspend fun monBail(): BailDuLocataire? = session.appeler { b, c ->

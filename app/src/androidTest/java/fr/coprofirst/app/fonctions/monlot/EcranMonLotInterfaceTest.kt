@@ -11,12 +11,14 @@ import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.amenerTag
+import fr.coprofirst.app.commun.attendre
 import fr.coprofirst.app.commun.attendreDisparition
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
@@ -66,8 +68,9 @@ class EcranMonLotInterfaceTest {
 
     @Before
     fun ouvrir() {
-        // Le contrat qui sert « Confier » (3.18.0, coprofirst#3777) : la porte fermée est jugée par les tests JVM.
-        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = VersionContrat.PERSONNE_EXTERIEURE.toString()))
+        // Le contrat qui nomme un lot par sa porte (4.4.0, #675), et sert donc « Confier » (3.18.0, coprofirst#3777) : les portes
+        // fermées sont jugées par les tests JVM.
+        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = VersionContrat.NOM_DU_LOT.toString()))
         val barre = BarreDuHaut()
         ecran.setContent {
             ThemeCoproFirst {
@@ -90,7 +93,9 @@ class EcranMonLotInterfaceTest {
 
     @Test
     fun lesOngletsDuConseilSOuvrent() {
-        ecran.attendreTexte("Caractéristiques")
+        ecran.attendreTexte("Porte ou place")
+        // #675 : la carte se titre du nom servi du lot, derrière son bâtiment.
+        ecran.attendre(hasText("Bât. A / Logement 21 (lot 15)") and isHeading())
         // #672 : le nom courant et la mention du règlement, tus sur un lot qui n'en porte pas.
         ecran.attendreDisparition(hasText("Nom courant"))
         ecran.attendreDisparition(hasText("Désignation du règlement"))
@@ -131,7 +136,7 @@ class EcranMonLotInterfaceTest {
 
     @Test
     fun signalerPerduPuisDeclarer() {
-        ecran.attendreTexte("Caractéristiques")
+        ecran.attendreTexte("Porte ou place")
         ecran.toucherTag(ReperesMonLot.onglet("badges"))
         ecran.toucherTag(ReperesMonLot.perdu(12))
         ecran.toucherTag(ReperesMonLot.PERDU_CONFIRMER)
@@ -151,7 +156,7 @@ class EcranMonLotInterfaceTest {
     /** #324 : un code déjà enregistré : le refus du serveur se dit dans la feuille, qui reste ouverte. */
     @Test
     fun unCodeDejaEnregistreDitLeRefusDuServeur() {
-        ecran.attendreTexte("Caractéristiques")
+        ecran.attendreTexte("Porte ou place")
         ecran.toucherTag(ReperesMonLot.onglet("badges"))
         ecran.toucherTag(ReperesMonLot.GESTES)
         ecran.toucherTag(ReperesMonLot.DECLARER)
@@ -164,15 +169,15 @@ class EcranMonLotInterfaceTest {
 
     @Test
     fun nouvelAccesNeProposeQueSesLots() {
-        ecran.attendreTexte("Caractéristiques")
+        ecran.attendreTexte("Porte ou place")
         ecran.toucherTag(ReperesMonLot.onglet("badges"))
         ecran.toucherTag(ReperesMonLot.GESTES)
         ecran.toucherTag(ReperesMonLot.DEMANDER)
         ecran.attendreTexte("Nouvelle demande d'accès")
         ecran.toucherTag(ReperesMonLot.ENREGISTRER)
         ecran.attendreTexte("Sélectionnez un lot") // un lot est exigé
-        ecran.attendreTexte("Lot 450")
-        ecran.toucherTexte("Lot 15")
+        ecran.attendreTexte("Bât. B / Place 5 & 6 (lot 450)")
+        ecran.toucherTexte("Bât. A / Logement 21 (lot 15)")
         ecran.toucherTag(ReperesMonLot.ENREGISTRER)
         ecran.attendreTexte("Demande envoyée au conseil syndical")
     }
@@ -184,7 +189,7 @@ class EcranMonLotInterfaceTest {
      */
     @Test
     fun confierPuisReprendreUnBadge() {
-        ecran.attendreTexte("Caractéristiques")
+        ecran.attendreTexte("Porte ou place")
         ecran.toucherTag(ReperesMonLot.onglet("badges"))
         ecran.attendreTexte("Lucie EXEMPLE", useUnmergedTree = true)
         ecran.toucherTag(ReperesMonLot.confier(12))
@@ -210,13 +215,13 @@ class EcranMonLotInterfaceTest {
      */
     @Test
     fun laNoteDuConseilLaDateEtLaRemiseSeDisent() {
-        ecran.attendreTexte("Caractéristiques")
+        ecran.attendreTexte("Porte ou place")
         ecran.toucherTag(ReperesMonLot.onglet("badges"))
         ecran.amenerTag(ReperesMonLot.note(11))
         ecran.attendreTag(ReperesMonLot.note(11), "Note du conseil syndical")
         ecran.attendreTag(ReperesMonLot.note(11), "Reprogrammé : il ouvre aussi le local vélos.")
         ecran.attendreTag(ReperesMonLot.modifieLe(11), "Modifié le ")
-        ecran.attendreTexte("Logement 15")
+        ecran.attendreTexte("Logement 21 (lot 15)")
         ecran.amenerTag(ReperesMonLot.chezLocataire(13))
         ecran.attendreDisparitionTag(ReperesMonLot.note(12))
         ecran.attendreDisparitionTag(ReperesMonLot.modifieLe(13))

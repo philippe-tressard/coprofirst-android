@@ -38,7 +38,10 @@ class ResidenceSimuleeCS {
     /** Le nombre de badges d'un grand parc à servir à la place des badges ordinaires (`0` : ceux-ci, #539). */
     var grandParc: Int = 0
 
-    /** Une installation d'avant le contrat 3.38.0 : ni les porteurs un par un, ni de quoi lier l'auteur d'un dossier (#666). */
+    /**
+     * Une installation d'avant le contrat 3.38.0 : ni les porteurs un par un, ni de quoi lier l'auteur d'un dossier (#666), ni
+     * la fiche d'une personne sans compte (4.2.0, #674).
+     */
     var fichesAnciennes: Boolean = false
 
     @Synchronized
@@ -78,13 +81,17 @@ class ResidenceSimuleeCS {
             "GET /admin/fiches/recherche" -> 200 to when {
                 chemin.contains("a_verifier=true") -> FixturesFiches.AUCUNE
                 chemin.contains("objet=lots") -> FixturesFiches.LOTS
-                else -> FixturesFiches.PERSONNES
+                else -> fiche(FixturesFiches.PERSONNES)
             }
-            "GET /admin/fiches/personnes/31" -> 200 to if (fichesAnciennes) sans(FixturesFiches.PERSONNE, "porteurs", "auteur") else FixturesFiches.PERSONNE
+            "GET /admin/fiches/personnes/31" -> 200 to fiche(FixturesFiches.PERSONNE)
+            "GET /admin/fiches/sans-compte/bail-5" -> 200 to FixturesFiches.SANS_COMPTE
             "GET /admin/fiches/lots/12" -> 200 to FixturesFiches.LOT
             else -> 404 to """{"detail": "Not Found"}"""
         }
     }
+
+    /** Une réponse des fiches, telle que l'installation simulée la sert. */
+    private fun fiche(servie: String) = if (fichesAnciennes) sans(servie, "porteurs", "auteur", "fiche_sans_compte") else servie
 
     /** La réponse sans ces champs, où qu'ils soient. */
     private fun sans(reponse: String, vararg champs: String): String {
