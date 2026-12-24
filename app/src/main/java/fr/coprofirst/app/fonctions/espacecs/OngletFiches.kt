@@ -36,9 +36,6 @@ import fr.coprofirst.app.fonctions.monlot.SqueletteFiche
  *
  * Une installation plus ancienne que [fr.coprofirst.app.session.VersionContrat.FICHES] ne nomme pas tous les
  * occupants d'un lot : l'onglet le dit et renvoie au site, plutôt que d'en taire un.
- *
- * Divergence déclarée (d'étape, coprofirst-ios#765) : l'iOS n'ouvre pas encore la fiche d'une personne sans compte, il
- * mène à celle de son lot.
  */
 @Composable
 fun OngletFiches(contexte: ContexteOnglet) {

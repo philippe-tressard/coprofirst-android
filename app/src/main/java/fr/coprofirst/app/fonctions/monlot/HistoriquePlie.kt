@@ -63,9 +63,6 @@ fun <T> HistoriquePlie(titre: Int, vide: Int, repere: String, charger: suspend (
 
 /**
  * « 📁 Historique du bail » : ce qui s'y est fait, par qui, quand (coprofirst#3974, #676).
- *
- * Divergence déclarée (d'étape, coprofirst-ios#767) : l'iOS n'a pas encore l'historique d'un bail, ni ceux des baux
- * supprimés, ni tous les baux du locataire.
  */
 @Composable
 fun HistoriqueDuBail(bail: Int, historique: HistoriqueDesBaux) = HistoriquePlie(
