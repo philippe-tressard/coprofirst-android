@@ -10,6 +10,7 @@ import fr.coprofirst.api.modeles.BailUpdate
 import fr.coprofirst.api.modeles.BienvenueIn
 import fr.coprofirst.api.routes.BailleurApi
 import fr.coprofirst.api.routes.LotsApi
+import fr.coprofirst.app.commun.acces.nommeParLaPorte
 import fr.coprofirst.app.commun.texte.nulSiVide
 import fr.coprofirst.app.fonctions.monlot.Bail
 import fr.coprofirst.app.fonctions.monlot.HistoriqueDesBaux
@@ -86,7 +87,7 @@ class ServiceBauxCSApi(private val session: SessionOuverte) : ServiceBauxCS, Ser
     }
 
     override suspend fun tousLesLots(): List<LotDuCompte> = session.appeler { b, c ->
-        LotsApi(b, c).getLotsAdminTous().map { it.lu(session.installation.sert(VersionContrat.NOM_DU_LOT)) }
+        LotsApi(b, c).getLotsAdminTous().map { it.lu(session.installation.nommeParLaPorte) }
     }
 
     override suspend fun enregistrerArrivant(saisie: SaisieArrivant) {

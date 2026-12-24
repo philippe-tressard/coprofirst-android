@@ -153,6 +153,7 @@ le contrat ne sert que des CODES, les libellés et les teintes viennent du site.
 | `TablesAcces.statutsAcces`, `TablesAcces.typesAcces` | `TablesAcces` | **Générées** (`scripts/generer_tables.py`, `kotlin_acces`) depuis `statutsAcces`, `typesAcces` de `tables-clients.json` (`types-acces.ts`). On les lit par `LibellesAcces`. |
 | `PersonneExterieure` (`fonction`, `nom`, `telephone`, `courriel`, `incomplete`, `saisie()`, `FONCTION_MAX`…), `.lue()` du type généré | — | La personne extérieure qui a en main un badge du lot (coprofirst#3777, contrat 3.18.0) : ni compte ni fiche du carnet. Les longueurs sont celles du contrat (`PersonneExterieureTest`). |
 | `MentionPersonneExterieure(personne, modifier?)` | `MentionPersonneExterieure` | Qui a le badge en main (`MentionPersonneExterieure.svelte`) : la pastille « Personne extérieure », « fonction — nom », puis courriel et téléphone par `Coordonnees`. Un seul rendu, pour le parc du conseil et pour Mes lots & accès ; repère `ReperesAcces.PERSONNE_EXTERIEURE`. |
+| `nomDeLot(servi, parLaPorte)`, `Installation.nommeParLaPorte` | — (coprofirst-ios#790) | Le nom servi d'un lot, tel quel ; d'une installation d'avant le contrat 4.4.0, dont le numéro est celui de l'acte, « Place 490 (numéro de lot) » (#692). |
 
 ## File des validations — `fr.coprofirst.app.commun.validations`
 

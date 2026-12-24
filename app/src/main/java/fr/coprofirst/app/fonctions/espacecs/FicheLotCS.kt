@@ -27,7 +27,7 @@ import fr.coprofirst.app.fonctions.monlot.lu
  */
 internal fun LazyListScope.ficheLot(fiche: FicheLot, liens: LiensDeFiche) {
     val lot = fiche.lot
-    enteteDeFiche(FormatsDuSite.nomServi(lot.nomDuLot), jointsParPoint(lot.batimentNom, lot.etageLibelleComplet), fiche.aVerifier.orEmpty().size) {
+    enteteDeFiche({ liens.nomDuLot(lot.nomDuLot) }, jointsParPoint(lot.batimentNom, lot.etageLibelleComplet), fiche.aVerifier.orEmpty().size) {
         lot.libelleNature?.takeIf { it.isNotBlank() }?.let { PastilleTeinte(it, "badge-blue") }
     }
 
@@ -55,7 +55,7 @@ internal fun LazyListScope.ficheLot(fiche: FicheLot, liens: LiensDeFiche) {
                 personne.lienLibelle?.takeIf { it.isNotBlank() }?.let { Sourd(it) }
             }
             personne.autresLots.orEmpty().takeIf { it.isNotEmpty() }?.let {
-                LigneFiche(stringResource(R.string.fiches_autres_lots), it.joinToString(", "))
+                LigneFiche(stringResource(R.string.fiches_autres_lots), liens.nomDuLot(it.joinToString(", ")))
             }
         }
     }

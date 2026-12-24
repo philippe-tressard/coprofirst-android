@@ -11,6 +11,7 @@ import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.api.routes.AdminApi
 import fr.coprofirst.app.commun.PhraseAvis
 import fr.coprofirst.app.commun.TonAvis
+import fr.coprofirst.app.commun.acces.nommeParLaPorte
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.session.SessionOuverte
 import java.time.Instant
@@ -51,7 +52,7 @@ class ServiceValidationsApi(private val session: SessionOuverte) : ServiceValida
         session.appeler { b, c -> AdminApi(b, c).getAdminComptesEnAttente().map { it.lu() } }
 
     override suspend fun commandesEnAttente() =
-        session.appeler { b, c -> AdminApi(b, c).getAdminCommandesAcces().map { it.lu() } }
+        session.appeler { b, c -> AdminApi(b, c).getAdminCommandesAcces().map { it.lu(session.installation.nommeParLaPorte) } }
 
     override suspend fun traiterCompte(id: Int, valider: Boolean) = session.appeler { b, c ->
         val action = CompteAction(if (valider) "valider" else "refuser")
@@ -101,6 +102,8 @@ data class CommandeEnAttente(
     val demandeurNom: String,
     /** Le lot, tel que le serveur le libelle. */
     val lot: String,
+    /** Ce nom dit la porte ou la place ; sinon le numéro de l'acte, et la carte le dit (`nomDeLot`, #692). */
+    val lotParLaPorte: Boolean,
     val batiment: String? = null,
     val creeLe: Instant? = null,
 )
@@ -119,4 +122,5 @@ internal fun UserRead.lu() = CompteEnAttente(
     id, statut.value, batimentNom, prenomAide, nomAide, creeLe.toInstant(), nomAffiche, nomAideAffiche,
 )
 
-internal fun CommandeAccesEnAttente.lu() = CommandeEnAttente(id, type, quantite, demandeurNom, lot, batiment, creeLe.toInstant())
+internal fun CommandeAccesEnAttente.lu(parLaPorte: Boolean) =
+    CommandeEnAttente(id, type, quantite, demandeurNom, lot, parLaPorte, batiment, creeLe.toInstant())

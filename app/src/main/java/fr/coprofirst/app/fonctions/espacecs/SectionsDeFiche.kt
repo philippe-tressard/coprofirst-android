@@ -70,7 +70,7 @@ internal fun LazyListScope.sectionAcces(acces: List<AccesFiche>, liens: LiensDeF
     cartesDeSection("acces", acces, R.string.fiches_aucun_acces) {
         val porteurs = it.porteurs.orEmpty().map { p -> p.nom to liens.vers(liens.personne(p)) }
         CarteAccesDuParc(
-            it.lu(),
+            it.lu(liens.lotsParLaPorte),
             porteurs.ifEmpty { listOf(it.porteurNom to liens.vers(liens.personne(it.porteurId))) },
             liens.vers(liens.lot(it.lotId)),
         )
@@ -95,7 +95,7 @@ internal fun LazyListScope.sectionDossiers(affaires: List<AffaireFiche>, liens: 
                     PastilleTeinte(it, if (affaire.close == true) "badge-gray" else "badge-blue", compacte = true)
                 }
                 affaire.lotNom?.takeIf { avecLot && it.isNotBlank() }?.let {
-                    Text(it, style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted)
+                    Text(liens.nomDuLot(it), style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted)
                 }
             }
             LigneFiche(stringResource(R.string.fiches_ouvert_le), FormatsDuSite.date(affaire.creeLe.toInstant()))
@@ -118,7 +118,7 @@ internal fun CarteDeFiche(contenu: @Composable () -> Unit) = Carte { Column(vert
 @Composable
 private fun LotDeLaCarte(nom: String?, id: Int, liens: LiensDeFiche) {
     val visee = liens.lot(id)
-    if (visee != liens.courante) LienDeFiche(FormatsDuSite.nomServi(nom), visee, liens, MaterialTheme.typography.titleMedium)
+    if (visee != liens.courante) LienDeFiche(liens.nomDuLot(nom), visee, liens, MaterialTheme.typography.titleMedium)
 }
 
 /** « 2 × Clé » : une quantité et ce qu'elle compte. */

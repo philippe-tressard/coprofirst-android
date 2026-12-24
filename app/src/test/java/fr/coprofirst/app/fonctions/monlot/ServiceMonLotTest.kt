@@ -144,6 +144,16 @@ class ServiceMonLotTest {
         }
     }
 
+    /** Le lot d'un badge aussi porte, avant 4.4.0, le numéro de l'acte : il se garde, et l'écran dit ce qu'est ce numéro (#692). */
+    @Test
+    fun leLotDUnBadgeDitSIlEstNommeParLActe() = runTest {
+        listOf("4.4.0" to true, "4.3.0" to false, "3.16.0" to false, null to false).forEach { (contrat, parLaPorte) ->
+            val acces = ServiceMonLotApi(session(contrat)).let { it.mesAcces(TypeAcces.Vigik) + it.mesAcces(TypeAcces.Telecommande) }
+            assertEquals("$contrat", setOf(parLaPorte), acces.map { it.lotParLaPorte }.toSet())
+            assertEquals("$contrat", "Place 5 & 6 (lot 450)", acces.last().lotLibelle)
+        }
+    }
+
     @Test
     fun lesDroitsSeLisentDansLeProfilServi() = runTest {
         assertTrue(DonneesMonLot.lire(service, DroitsOnglet(), relire).droits.conseil)

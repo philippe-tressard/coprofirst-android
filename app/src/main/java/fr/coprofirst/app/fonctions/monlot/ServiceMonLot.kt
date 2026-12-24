@@ -12,6 +12,7 @@ import fr.coprofirst.api.routes.BailleurApi
 import fr.coprofirst.api.routes.LotsApi
 import fr.coprofirst.app.commun.acces.PersonneExterieure
 import fr.coprofirst.app.commun.acces.TypeAcces
+import fr.coprofirst.app.commun.acces.nommeParLaPorte
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.VersionContrat
@@ -80,7 +81,7 @@ class ServiceMonLotApi(private val session: SessionOuverte) : ServiceMonLot {
     }
 
     override suspend fun mesLots() = session.appeler { b, c -> LotsApi(b, c).getLotsMesLots() }
-        .map { it.lu(session.installation.sert(VersionContrat.NOM_DU_LOT)) }
+        .map { it.lu(session.installation.nommeParLaPorte) }
 
     /** « Pas de bail » est un 200 qui porte `null` (ou un 404) : ce n'est pas une erreur, comme l'iOS (`facultative`). */
     override suspend fun monBail(): BailDuLocataire? = session.appeler { b, c ->
@@ -97,7 +98,7 @@ class ServiceMonLotApi(private val session: SessionOuverte) : ServiceMonLot {
         when (type) {
             TypeAcces.Vigik -> api.getAccesMesVigiks()
             TypeAcces.Telecommande -> api.getAccesMesTelecommandes()
-        }.map { it.lu(type, geste, session.installation.sert(VersionContrat.BADGES_SOUS_BAIL)) }
+        }.map { it.lu(type, geste, session.installation.sert(VersionContrat.BADGES_SOUS_BAIL), session.installation.nommeParLaPorte) }
     }
 
     override suspend fun accesRecus() = session.appeler { b, c -> BailleurApi(b, c).getBailleurMesAccesRecus().map { it.lu() } }

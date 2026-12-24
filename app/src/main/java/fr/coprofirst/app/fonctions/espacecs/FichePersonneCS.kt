@@ -36,7 +36,7 @@ import fr.coprofirst.app.navigation.RegistreDesMenus
  */
 internal fun LazyListScope.fichePersonne(fiche: FichePersonne, liens: LiensDeFiche) {
     val compte = fiche.compte
-    enteteDeFiche(compte.nomAffiche, null, fiche.aVerifier.orEmpty().size) {
+    enteteDeFiche({ compte.nomAffiche }, null, fiche.aVerifier.orEmpty().size) {
         PastilleTeinte(Roles.statut(compte.statut).copy(libelle = Roles.statutAbrege(compte.statut)))
         PastilleTeinte(
             stringResource(if (compte.actif) R.string.fiches_compte_actif else R.string.fiches_compte_inactif),
@@ -61,7 +61,7 @@ internal fun LazyListScope.fichePersonne(fiche: FichePersonne, liens: LiensDeFic
     sectionParticipation(compte, fiche.participation, liens)
 
     titreDeSection("compte", R.string.admin_fiche_compte)
-    blocDOnglet("compte") { Compte(fiche) }
+    blocDOnglet("compte") { Compte(fiche, liens) }
 
     finDeFiche(fiche.aVerifier.orEmpty(), liens)
 }
@@ -89,7 +89,7 @@ internal fun LazyListScope.sectionLots(lots: List<LotDeLaPersonne>, liens: Liens
  */
 @Composable
 private fun LotDUnePersonne(lot: LotDeLaPersonne, liens: LiensDeFiche) = CarteDeFiche {
-    LienDeFiche(FormatsDuSite.nomServi(lot.nomDuLot), liens.lot(lot.id), liens, MaterialTheme.typography.titleMedium)
+    LienDeFiche(liens.nomDuLot(lot.nomDuLot), liens.lot(lot.id), liens, MaterialTheme.typography.titleMedium)
     jointsParPoint(lot.libelleTypeComplet, lot.batimentNom, lot.etageLibelleComplet)?.let { Sourd(it) }
     lot.typeLienLibelle?.takeIf { it.isNotBlank() }?.let { LigneFiche(stringResource(R.string.fiches_lien), it) }
     lot.occupants.orEmpty().takeIf { it.isNotEmpty() }?.let { LigneFiche(stringResource(R.string.fiches_occupant)) { PersonnesNommees(it, liens) } }
@@ -160,7 +160,7 @@ private fun accesALaCommunaute(compte: CompteFiche): String = when (compte.commu
 }
 
 @Composable
-private fun Compte(fiche: FichePersonne) = CarteDeFiche {
+private fun Compte(fiche: FichePersonne, liens: LiensDeFiche) = CarteDeFiche {
     val compte = fiche.compte
     LigneFiche(stringResource(R.string.fiches_cree_le), FormatsDuSite.date(compte.creeLe.toInstant()))
     LigneFiche(
@@ -172,10 +172,10 @@ private fun Compte(fiche: FichePersonne) = CarteDeFiche {
     fiche.commandes.orEmpty().takeIf { it.isNotEmpty() }?.let { commandes ->
         LigneFiche(
             stringResource(R.string.fiches_commandes_en_attente),
-            commandes.joinToString("\n") {
-                listOf(quantite(it.quantite, it.typeLibelle), it.lotNom).filterNot { m -> m.isNullOrBlank() }.joinToString(Separateur.tiret) +
-                    " (${FormatsDuSite.date(it.creeLe.toInstant())})"
-            },
+            commandes.map {
+                val lot = it.lotNom?.takeIf { nom -> nom.isNotBlank() }?.let { nom -> liens.nomDuLot(nom) }
+                listOfNotNull(quantite(it.quantite, it.typeLibelle), lot).joinToString(Separateur.tiret) + " (${FormatsDuSite.date(it.creeLe.toInstant())})"
+            }.joinToString("\n"),
         )
     }
     if (fiche.demandeProfilEnAttente == true) LigneFiche(stringResource(R.string.fiches_changement_de_profil), stringResource(R.string.fiches_demande_en_attente))

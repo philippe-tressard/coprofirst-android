@@ -9,6 +9,7 @@ import fr.coprofirst.api.routes.AccesApi
 import fr.coprofirst.app.commun.acces.PersonneExterieure
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.acces.lue
+import fr.coprofirst.app.commun.acces.nommeParLaPorte
 import fr.coprofirst.app.commun.constats.ConstatServi
 import fr.coprofirst.app.commun.constats.lu
 import fr.coprofirst.app.commun.texte.Recherche
@@ -41,7 +42,8 @@ class ServiceBadgesApi(private val session: SessionOuverte) : ServiceBadges {
     override suspend fun parc(): List<AccesDuParc> = coroutineScope {
         val vigiks = async { session.appeler { b, c -> AccesApi(b, c).getAccesAdminVigiks() } }
         val telecommandes = async { session.appeler { b, c -> AccesApi(b, c).getAccesAdminTelecommandes() } }
-        vigiks.await().map { it.lu(TypeAcces.Vigik) } + telecommandes.await().map { it.lu(TypeAcces.Telecommande) }
+        val parLaPorte = session.installation.nommeParLaPorte
+        vigiks.await().map { it.lu(TypeAcces.Vigik, parLaPorte) } + telecommandes.await().map { it.lu(TypeAcces.Telecommande, parLaPorte) }
     }
 
     override suspend fun constatsBadges(): List<ConstatServi> =
@@ -64,6 +66,8 @@ data class AccesDuParc(
      */
     val porteurRang: Int,
     val lotLibelle: String? = null,
+    /** Ce nom dit la porte ou la place ; sinon le numéro de l'acte, et la carte le dit (`nomDeLot`, #692). */
+    val lotParLaPorte: Boolean = false,
     val statut: String,
     val chezLocataire: Boolean = false,
     /** Le locataire du bail qui l'a en main, inscrit ou non (`locataire_nom`, contrat 3.40.0, coprofirst#3958, #668) ; `null` : pas nommé. */
@@ -114,21 +118,21 @@ fun List<AccesDuParc>.filtrer(type: TypeAcces?, recherche: String): List<AccesDu
     filter { (type == null || it.type == type) && Recherche.contientTousLesMots(listOf(it.code, it.porteurNom, it.lotLibelle), recherche) }
         .sortedBy { it.porteurRang }
 
-internal fun AccesAdminOut.lu(type: TypeAcces) = AccesDuParc(
+internal fun AccesAdminOut.lu(type: TypeAcces, parLaPorte: Boolean = false) = AccesDuParc(
     type, id, code, porteurNom, porteurRang, lotLibelle = lotLibelle, statut = statut.value, chezLocataire = chezLocataire,
     perimetreLibelle = perimetreLibelle, porteurSansCompte = porteurSansCompte == true,
     prestataire = prestataireId != null, exceptionCs = exceptionCs == true, commentaire = commentaire?.nulSiVide(),
-    personneExterieure = personneExterieure?.lue(), locataireNom = locataireNom,
+    personneExterieure = personneExterieure?.lue(), locataireNom = locataireNom, lotParLaPorte = parLaPorte,
 )
 
 /**
  * Le badge d'une fiche du conseil (`AccesFiche`, #661) : la vue du parc. Une famille que l'app ne connaît pas garde
  * le libellé que le serveur sert (`libelleType`) ; son `type` ne sert alors qu'au repère de la carte.
  */
-internal fun AccesFiche.lu() = AccesDuParc(
+internal fun AccesFiche.lu(parLaPorte: Boolean = false) = AccesDuParc(
     TypeAcces.entries.firstOrNull { it.code == typeAcces } ?: TypeAcces.Vigik, id, code, porteurNom, porteurRang,
     lotLibelle = lotLibelle, statut = statut.value, chezLocataire = chezLocataire, perimetreLibelle = perimetreLibelle,
     porteurSansCompte = porteurSansCompte == true, prestataire = prestataireId != null, exceptionCs = exceptionCs == true,
     commentaire = commentaire?.nulSiVide(), personneExterieure = personneExterieure?.lue(),
-    libelleType = typeLibelle, locataireNom = locataireNom,
+    libelleType = typeLibelle, locataireNom = locataireNom, lotParLaPorte = parLaPorte,
 )

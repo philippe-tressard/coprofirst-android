@@ -228,6 +228,8 @@ class EcranMonLotInterfaceTest {
         ecran.attendreDisparitionTag(ReperesMonLot.chezLocataire(11))
         ecran.toucherTag(ReperesMonLot.onglet("telecommandes"))
         ecran.attendreTag(ReperesMonLot.note(21), "À rapporter au gardien en fin de bail.")
+        // Nommé par sa place (contrat 4.4.0), le lot se lit tel quel : l'app n'y ajoute rien (#692).
+        ecran.attendreTexte("Place 5 & 6 (lot 450)")
     }
 
     private companion object {

@@ -50,6 +50,7 @@ import fr.coprofirst.app.commun.acces.LigneSousLeBadge
 import fr.coprofirst.app.commun.acces.MentionPersonneExterieure
 import fr.coprofirst.app.commun.acces.NoteDuConseil
 import fr.coprofirst.app.commun.acces.TypeAcces
+import fr.coprofirst.app.commun.acces.nomDeLot
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.session.ErreurService
 import kotlinx.coroutines.launch
@@ -196,7 +197,7 @@ private fun LigneAcces(acces: AccesDetenu, montrerRemise: Boolean, gestes: Geste
                 modifier = Modifier.testTag(ReperesMonLot.modifieLe(acces.id)),
             )
         }
-        acces.lotLibelle?.let { LigneSousLeBadge(Icons.Outlined.Home, it, couleurs.textMuted) }
+        acces.lotLibelle?.let { LigneSousLeBadge(Icons.Outlined.Home, nomDeLot(it, acces.lotParLaPorte), couleurs.textMuted) }
         acces.personneExterieure?.let { MentionPersonneExterieure(it) }
         acces.noteOccupant?.let { NoteDuConseil(it, Modifier.testTag(ReperesMonLot.note(acces.id))) }
         if (acces.confiable) {

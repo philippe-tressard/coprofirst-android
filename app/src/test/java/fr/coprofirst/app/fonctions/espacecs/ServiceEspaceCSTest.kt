@@ -47,7 +47,7 @@ class ServiceEspaceCSTest {
         assertNull(file.comptes[0].nomAideAffiche)
         assertEquals("Claude FICTIF", file.comptes[2].nomAideAffiche)
         assertEquals(listOf(71, 72), file.commandes.map { it.id })
-        assertEquals("Lot 104 — parking", file.commandes[1].lot)
+        assertEquals("Place 104", file.commandes[1].lot)
         assertNull(file.commandes[1].batiment)
     }
 
@@ -127,6 +127,23 @@ class ServiceEspaceCSTest {
         val sansLieu = parc.first { it.id == "vigik-4" }
         assertNull(sansLieu.lieu)
         assertEquals("Bât. A", parc.first { it.id == "vigik-1" }.lieu)
+    }
+
+    /**
+     * #692 : avant le contrat 4.4.0, « Place 104 » porte le numéro de l'acte — le parc et les demandes le savent, et l'écran le
+     * dit (`nomDeLot`) ; le nom servi reste lisible et cherchable. À partir de 4.4.0, il se lit tel quel.
+     */
+    @Test
+    fun leNumeroDeLActeNePasseJamaisPourLaPlace() = runTest {
+        listOf("4.4.0" to true, "4.3.0" to false, "3.16.0" to false, null to false).forEach { (contrat, parLaPorte) ->
+            ServeurCS(contrat).use { serveur ->
+                val parc = ServiceBadgesApi(serveur.session).parc()
+                assertEquals("$contrat", setOf(parLaPorte), parc.map { it.lotParLaPorte }.toSet())
+                assertEquals("$contrat", listOf("telecommande-3"), parc.filtrer(null, "place 104").map { it.id })
+                val demandes = ServiceValidationsApi(serveur.session).commandesEnAttente()
+                assertEquals("$contrat", listOf("Logement 12" to parLaPorte, "Place 104" to parLaPorte), demandes.map { it.lot to it.lotParLaPorte })
+            }
+        }
     }
 
     /** #593 (coprofirst#3607) : le porteur sans compte se dit (`porteur_sans_compte`), au plancher depuis v3.155.0. */

@@ -37,6 +37,7 @@ import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.RangeeDeChiffres
 import fr.coprofirst.app.commun.Roles
 import fr.coprofirst.app.commun.acces.LibellesAcces
+import fr.coprofirst.app.commun.acces.nomDeLot
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
 import fr.coprofirst.app.commun.texte.Separateur
@@ -193,7 +194,7 @@ private fun CarteCommande(commande: CommandeEnAttente, enCours: Boolean, approuv
     CarteDeFile(ReperesValidations.commande(commande.id), enCours, approuver, rejeter) {
         Text(commande.demandeurNom, style = MaterialTheme.typography.titleMedium, color = c.text)
         Text(
-            listOfNotNull(commande.batiment, commande.lot, LibellesAcces.typeAcces(commande.type), FormatsDuSite.nombre(commande.quantite))
+            listOfNotNull(commande.batiment, nomDeLot(commande.lot, commande.lotParLaPorte), LibellesAcces.typeAcces(commande.type), FormatsDuSite.nombre(commande.quantite))
                 .joinToString(Separateur.point),
             style = MaterialTheme.typography.bodyMedium,
             color = c.textMuted,

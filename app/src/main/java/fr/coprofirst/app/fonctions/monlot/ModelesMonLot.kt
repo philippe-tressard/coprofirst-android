@@ -113,6 +113,8 @@ data class AccesDetenu(
     val peutConfier: Boolean = false,
     /** Le lot, nommé par le serveur dans la langue de la requête (`lot_libelle`, « Logement 12 ») ; `null` : aucun. */
     val lotLibelle: String? = null,
+    /** Ce nom dit la porte ou la place ; sinon le numéro de l'acte, et l'écran le dit (`nomDeLot`, #692). */
+    val lotParLaPorte: Boolean = false,
     /**
      * La note que le conseil écrit POUR l'occupant (`note_occupant`, coprofirst#3849), sans ses blancs ;
      * `null` : aucune, ou une installation plus ancienne. Le `commentaire` du conseil n'est jamais lu ici.
@@ -259,9 +261,9 @@ fun LotRead.lu(parLaPorte: Boolean = false) = LotDuCompte(
  * Le geste « Confier » ne s'offre qu'à une installation qui sert sa route (`geste`, la porte de version) ; de même pour
  * `repriseSansBail`.
  */
-fun AccesPorteur.lu(type: TypeAcces, geste: Boolean = false, repriseSansBail: Boolean = false) = AccesDetenu(
+fun AccesPorteur.lu(type: TypeAcces, geste: Boolean = false, repriseSansBail: Boolean = false, parLaPorte: Boolean = false) = AccesDetenu(
     id, code, statut.value, type.code, chezLocataire, bailId, personneExterieure?.lue(), geste && peutConfier == true,
-    lotLibelle = lotLibelle?.takeIf { it.isNotBlank() },
+    lotLibelle = lotLibelle?.takeIf { it.isNotBlank() }, lotParLaPorte = parLaPorte,
     noteOccupant = noteOccupant?.trim()?.takeIf { it.isNotEmpty() },
     modifieLe = modifieLe?.toString(),
     lotId = lotId, repriseSansBail = repriseSansBail,

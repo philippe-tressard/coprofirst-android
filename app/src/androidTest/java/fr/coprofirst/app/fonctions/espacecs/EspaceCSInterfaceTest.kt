@@ -146,6 +146,15 @@ class EspaceCSInterfaceTest {
         ecran.amener(sansCompte).assertIsDisplayed()
     }
 
+    /** #692 : la résidence simulée ne dit pas son contrat ; « Place 104 » y porte le numéro de l'acte, et l'écran le dit. */
+    @Test
+    fun leNumeroDeLActeSeDit() {
+        val nomme = hasAnyDescendant(hasText("Place 104 (numéro de lot)", substring = true))
+        ecran.amener(hasTestTag(ReperesValidations.commande(72)) and nomme).assertIsDisplayed()
+        ecran.toucherTag(ReperesOnglets.onglet("badges"))
+        ecran.amener(hasTestTag(ReperesEspaceCS.badge("telecommande-3")) and nomme).assertIsDisplayed()
+    }
+
     /** #632 (coprofirst#3777) : la personne extérieure à qui le lot a confié l'accès se dit dans sa carte. */
     @Test
     fun laPersonneExterieureSeDit() {

@@ -31,6 +31,7 @@ import fr.coprofirst.app.charte.Typo
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.FlowCapsules
 import fr.coprofirst.app.commun.Intertitre
+import fr.coprofirst.app.commun.acces.nomDeLot
 import fr.coprofirst.app.commun.annuaire.Coordonnees
 import fr.coprofirst.app.commun.cliquable
 import fr.coprofirst.app.commun.constats.ListeDeConstats
@@ -53,7 +54,13 @@ internal class LiensDeFiche(
     val affaire: (Int) -> (() -> Unit)?,
     val ouvrir: (Destination) -> Boolean,
     val adresse: String,
+    /** Les lots de ces fiches se nomment par leur porte ; sinon par le numéro de l'acte (`nomDeLot`, #692). */
+    val lotsParLaPorte: Boolean,
 ) {
+    /** Le nom servi d'un lot de la fiche, tel qu'il se lit ; vide, le tiret du site. */
+    @Composable
+    fun nomDuLot(servi: String?): String = if (servi.isNullOrBlank()) FormatsDuSite.nomServi(servi) else nomDeLot(servi, lotsParLaPorte)
+
     /** Le geste qui ouvre `visee` ; `null` : rien à ouvrir, ou la fiche qu'on lit déjà — un nom ne renvoie pas à lui-même. */
     fun vers(visee: FicheVisee?): (() -> Unit)? = visee?.takeIf { it != courante }?.let { { fiche(it) } }
 
@@ -73,11 +80,11 @@ internal fun RetourALaRecherche(revenir: () -> Unit) =
     TextButton(revenir, Modifier.testTag(ReperesFiches.RETOUR)) { Text(stringResource(R.string.fiches_retour)) }
 
 /** L'en-tête d'une fiche (`CadreFiche.svelte`) : son titre, ce qui la situe, ses pastilles, et ce qui reste à vérifier. */
-internal fun LazyListScope.enteteDeFiche(titre: String, sousTitre: String?, aVerifier: Int, pastilles: @Composable () -> Unit) =
+internal fun LazyListScope.enteteDeFiche(titre: @Composable () -> String, sousTitre: String?, aVerifier: Int, pastilles: @Composable () -> Unit) =
     blocDOnglet("titre") {
         val couleurs = LocalCouleurs.current
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(titre, style = Typo.titre(), color = couleurs.text, modifier = Modifier.semantics { heading() })
+            Text(titre(), style = Typo.titre(), color = couleurs.text, modifier = Modifier.semantics { heading() })
             sousTitre?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted) }
             FlowCapsules {
                 pastilles()

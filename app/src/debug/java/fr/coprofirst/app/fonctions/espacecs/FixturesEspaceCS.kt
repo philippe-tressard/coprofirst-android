@@ -31,10 +31,10 @@ object FixturesEspaceCS {
     const val COMMANDES = """
         [
           {"id": 71, "user_id": 31, "lot_id": 12, "type": "vigik", "quantite": 2, "statut": "en_attente",
-           "demandeur_nom": "Sacha Exemple", "lot": "Lot 12 — appartement", "batiment": "Bâtiment A",
+           "demandeur_nom": "Sacha Exemple", "lot": "Logement 12", "batiment": "Bâtiment A",
            "cree_le": "2026-11-03T10:00:00Z"},
           {"id": 72, "user_id": 32, "lot_id": 104, "type": "telecommande", "quantite": 1, "statut": "en_attente",
-           "demandeur_nom": "Morgan Fictif", "lot": "Lot 104 — parking", "batiment": null,
+           "demandeur_nom": "Morgan Fictif", "lot": "Place 104", "batiment": null,
            "cree_le": "2026-11-07T15:00:00Z"}
         ]
     """

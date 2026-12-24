@@ -40,7 +40,7 @@ class ResidenceSimuleeCS {
 
     /**
      * Une installation d'avant le contrat 3.38.0 : ni les porteurs un par un, ni de quoi lier l'auteur d'un dossier (#666), ni
-     * la fiche d'une personne sans compte (4.2.0, #674).
+     * la fiche d'une personne sans compte (4.2.0, #674) ; un lot s'y nomme par le numéro de l'acte, « Logement 12 » (#692).
      */
     var fichesAnciennes: Boolean = false
 
@@ -80,18 +80,22 @@ class ResidenceSimuleeCS {
             }
             "GET /admin/fiches/recherche" -> 200 to when {
                 chemin.contains("a_verifier=true") -> FixturesFiches.AUCUNE
-                chemin.contains("objet=lots") -> FixturesFiches.LOTS
+                chemin.contains("objet=lots") -> fiche(FixturesFiches.LOTS)
                 else -> fiche(FixturesFiches.PERSONNES)
             }
             "GET /admin/fiches/personnes/31" -> 200 to fiche(FixturesFiches.PERSONNE)
             "GET /admin/fiches/sans-compte/bail-5" -> 200 to FixturesFiches.SANS_COMPTE
-            "GET /admin/fiches/lots/12" -> 200 to FixturesFiches.LOT
+            "GET /admin/fiches/lots/12" -> 200 to fiche(FixturesFiches.LOT)
             else -> 404 to """{"detail": "Not Found"}"""
         }
     }
 
     /** Une réponse des fiches, telle que l'installation simulée la sert. */
-    private fun fiche(servie: String) = if (fichesAnciennes) sans(servie, "porteurs", "auteur", "fiche_sans_compte") else servie
+    private fun fiche(servie: String) = if (fichesAnciennes) {
+        sans(servie, "porteurs", "auteur", "fiche_sans_compte").replace("Logement 31 (lot 12)", "Logement 12").replace("Cave (lot 45)", "Cave 45")
+    } else {
+        servie
+    }
 
     /** La réponse sans ces champs, où qu'ils soient. */
     private fun sans(reponse: String, vararg champs: String): String {

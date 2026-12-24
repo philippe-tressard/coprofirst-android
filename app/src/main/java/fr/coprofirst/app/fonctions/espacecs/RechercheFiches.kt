@@ -42,6 +42,8 @@ import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.Pastille
 import fr.coprofirst.app.commun.PastilleDeroulante
 import fr.coprofirst.app.commun.PastilleTeinte
+import fr.coprofirst.app.commun.acces.nomDeLot
+import fr.coprofirst.app.commun.acces.nommeParLaPorte
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
 import fr.coprofirst.app.commun.onglets.ListeDOnglet
@@ -92,7 +94,9 @@ internal fun RechercheFiches(
     val trouvees = remember(charge, recherche) { charge?.retenues(recherche) }
     ListeDOnglet(contexte) {
         blocDOnglet("filtres") { Filtres(choix, criteres, choisir, recherche, chercher, trouvees?.size) }
-        chargementDOnglet(chargeur, squelette = { SqueletteFiche() }) { resultats(trouvees.orEmpty(), criteres.lots, ouvrir) }
+        chargementDOnglet(chargeur, squelette = { SqueletteFiche() }) {
+            resultats(trouvees.orEmpty(), criteres.lots, contexte.session.installation.nommeParLaPorte, ouvrir)
+        }
     }
 }
 
@@ -159,7 +163,7 @@ internal fun liens(): List<Pair<TypeLien, String>> = TablesEspaceCS.typesLien.ma
     TypeLien.entries.firstOrNull { it.value == code }?.let { it to libelle }
 }
 
-private fun LazyListScope.resultats(trouvees: List<LigneTrouvee>, lots: Boolean, ouvrir: (FicheVisee) -> Unit) {
+private fun LazyListScope.resultats(trouvees: List<LigneTrouvee>, lots: Boolean, parLaPorte: Boolean, ouvrir: (FicheVisee) -> Unit) {
     if (trouvees.isEmpty()) {
         blocDOnglet("vide") {
             EtatVide(
@@ -170,7 +174,7 @@ private fun LazyListScope.resultats(trouvees: List<LigneTrouvee>, lots: Boolean,
         }
         return
     }
-    lignesDOnglet(trouvees, { it.rang }) { LigneDeRecherche(it, ouvrir) }
+    lignesDOnglet(trouvees, { it.rang }) { LigneDeRecherche(it, lots, parLaPorte, ouvrir) }
     blocDOnglet("compte") {
         val n = trouvees.size
         Text(
@@ -182,9 +186,9 @@ private fun LazyListScope.resultats(trouvees: List<LigneTrouvee>, lots: Boolean,
     }
 }
 
-/** Une ligne trouvée : son titre et ses pastilles, ce qui la situe, puis ses liens (ses lots, ou ses occupants). */
+/** Une ligne trouvée : son titre et ses pastilles, ce qui la situe, puis ses liens (ses lots, ou ses occupants si l'on cherche des `lots`). */
 @Composable
-private fun LigneDeRecherche(ligne: LigneTrouvee, ouvrir: (FicheVisee) -> Unit) {
+private fun LigneDeRecherche(ligne: LigneTrouvee, lots: Boolean, parLaPorte: Boolean, ouvrir: (FicheVisee) -> Unit) {
     val couleurs = LocalCouleurs.current
     val servie = ligne.servie
     val fiche = ligne.fiche
@@ -199,13 +203,14 @@ private fun LigneDeRecherche(ligne: LigneTrouvee, ouvrir: (FicheVisee) -> Unit) 
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(servie.titre, style = MaterialTheme.typography.titleMedium, color = couleurs.text)
+                Text(if (lots) nomDeLot(servie.titre, parLaPorte) else servie.titre, style = MaterialTheme.typography.titleMedium, color = couleurs.text)
                 if (servie.sansCompte == true) PastilleSansCompte()
                 servie.nbAVerifier?.takeIf { it > 0 }?.let { PastilleAVerifier(it) }
             }
             ligne.situation?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted) }
             servie.liens.orEmpty().takeIf { it.isNotEmpty() }?.let {
-                Text(it.joinToString(Separateur.point), style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted)
+                val joints = it.joinToString(Separateur.point)
+                Text(if (lots) joints else nomDeLot(joints, parLaPorte), style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted)
             }
         }
     }

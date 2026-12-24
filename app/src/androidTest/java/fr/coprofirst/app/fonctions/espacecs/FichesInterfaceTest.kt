@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -154,6 +155,42 @@ class FichesInterfaceTest {
         ecran.toucherTag(ReperesFiches.trouvee(2))
         ecran.amenerTag(ReperesFiches.section("personnes"))
         assertTrue(residence.recues.none { it.contains("sans-compte") })
+    }
+
+    /**
+     * #692 : avant le contrat 4.4.0, le nom servi d'un lot porte le numéro de l'acte (« Logement 12 » pour la porte 31). Chaque
+     * endroit qui le montre dit ce qu'est ce numéro : la recherche, la fiche du lot, celle de la personne et ses badges.
+     */
+    @Test
+    fun leNumeroDeLActeSeDitDansLesFiches() {
+        residence.fichesAnciennes = true
+        ouvrir(contrat = "4.3.0")
+        val nomme = hasText("Logement 12 (numéro de lot)")
+        ecran.toucherTag(ReperesFiches.LOTS)
+        ecran.amener(hasTestTag(ReperesFiches.trouvee(0)) and nomme).assertIsDisplayed()
+        ecran.toucherTag(ReperesFiches.trouvee(0))
+        ecran.attendreTag(ReperesFiches.RETOUR)
+        ecran.amener(nomme and isHeading()).assertIsDisplayed()
+        ecran.amener(hasText("Cave 45 (numéro de lot)") and hasAnyAncestor(hasTestTag(ReperesFiches.carte("personnes", 0)))).assertIsDisplayed()
+        ecran.toucherTag(ReperesFiches.RETOUR)
+        ecran.toucherTag(ReperesFiches.PERSONNES)
+        ecran.amener(hasTestTag(ReperesFiches.trouvee(1)) and nomme).assertIsDisplayed()
+        ecran.toucherTag(ReperesFiches.trouvee(0))
+        ecran.attendreTag(ReperesFiches.RETOUR)
+        listOf("lots", "baux", "acces").forEach {
+            ecran.amener(nomme and hasAnyAncestor(hasTestTag(ReperesFiches.carte(it, 0)))).assertIsDisplayed()
+        }
+        ecran.amener(hasText("Logement 12 (numéro de lot)", substring = true) and hasText("2 × Badge Vigik", substring = true)).assertIsDisplayed()
+    }
+
+    /** À partir du contrat 4.4.0, le nom dit la porte : il se lit tel quel (#692). */
+    @Test
+    fun leNomParLaPorteSeLitTelQuel() {
+        ouvrir(contrat = VersionContrat.NOM_DU_LOT.toString())
+        ecran.toucherTag(ReperesFiches.LOTS)
+        ecran.toucher(hasTestTag(ReperesFiches.trouvee(0)) and hasText("Logement 31 (lot 12)"))
+        ecran.amener(hasText("Logement 31 (lot 12)") and isHeading()).assertIsDisplayed()
+        ecran.attendreDisparition(hasText("numéro de lot", substring = true))
     }
 
     /** Une installation au contrat 3.35 ne nomme pas tous les occupants : l'onglet renvoie au site et ne lit rien. */

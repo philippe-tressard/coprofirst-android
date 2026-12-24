@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.EtatVide
+import fr.coprofirst.app.commun.acces.nommeParLaPorte
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
 import fr.coprofirst.app.commun.onglets.ListeDOnglet
 import fr.coprofirst.app.commun.onglets.RenvoiAuSite
@@ -78,6 +79,7 @@ private fun UneFiche(contexte: ContexteOnglet, service: ServiceFiches, visee: Fi
         affaire = { id -> lienAffaire(contexte.ouvrir, id) },
         ouvrir = contexte.ouvrir,
         adresse = contexte.session.installation.url,
+        lotsParLaPorte = contexte.session.installation.nommeParLaPorte,
     )
     ListeDOnglet(contexte) {
         blocDOnglet("retour") { RetourALaRecherche(revenir) }

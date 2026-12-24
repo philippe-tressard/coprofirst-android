@@ -56,6 +56,7 @@ import fr.coprofirst.app.commun.acces.LibellesAcces
 import fr.coprofirst.app.commun.acces.LigneSousLeBadge
 import fr.coprofirst.app.commun.acces.MentionPersonneExterieure
 import fr.coprofirst.app.commun.acces.TypeAcces
+import fr.coprofirst.app.commun.acces.nomDeLot
 import fr.coprofirst.app.commun.cliquable
 import fr.coprofirst.app.commun.constats.ConstatServi
 import fr.coprofirst.app.commun.constats.ListeDeConstats
@@ -251,7 +252,7 @@ internal fun CarteAccesDuParc(
             }
             // La personne extérieure à qui le lot l'a confié, dans la colonne Porteur du site (#3777).
             acces.personneExterieure?.let { MentionPersonneExterieure(it) }
-            acces.lotLibelle?.let { LigneQuiOuvre(Icons.Outlined.Home, it, c.textMuted, ouvrirLot) }
+            acces.lotLibelle?.let { LigneQuiOuvre(Icons.Outlined.Home, nomDeLot(it, acces.lotParLaPorte), c.textMuted, ouvrirLot) }
             if (acces.lieu != null || acces.exceptionCs) {
                 // Ce qu'il ouvre, puis l'exception décidée par le conseil : il s'écarte exprès de la règle (`TableParcAcces.svelte`).
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
@@ -285,7 +286,7 @@ private fun LigneQuiOuvre(icone: ImageVector, texte: String, couleur: Color, ouv
 private fun SqueletteParc() {
     val exemple = AccesDuParc(
         TypeAcces.Vigik, 0, "0000", stringResource(R.string.squelette_prenom_nom), 0,
-        lotLibelle = stringResource(R.string.squelette_lot), statut = "actif",
+        lotLibelle = stringResource(R.string.squelette_lot), lotParLaPorte = true, statut = "actif",
     )
     Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) { repeat(3) { CarteAccesDuParc(exemple) } }
 }

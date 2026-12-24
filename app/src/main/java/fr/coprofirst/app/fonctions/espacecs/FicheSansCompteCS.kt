@@ -19,7 +19,7 @@ import fr.coprofirst.app.commun.texte.ReplisServis
  * délégations, dossiers, participation, compte).
  */
 internal fun LazyListScope.ficheSansCompte(fiche: FicheSansCompte, liens: LiensDeFiche) {
-    enteteDeFiche(fiche.nomAffiche, null, fiche.aVerifier.orEmpty().size) { PastilleSansCompte() }
+    enteteDeFiche({ fiche.nomAffiche }, null, fiche.aVerifier.orEmpty().size) { PastilleSansCompte() }
 
     titreDeSection("identite", R.string.fiches_identite)
     blocDOnglet("identite") { Identite(fiche, liens) }
