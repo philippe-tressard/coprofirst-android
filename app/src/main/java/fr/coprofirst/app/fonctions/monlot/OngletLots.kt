@@ -74,7 +74,7 @@ private fun LotsStandard(lots: List<LotDuCompte>) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 lots.forEach { lot ->
                     Pastille(
-                        libelle = lot.designation,
+                        libelle = lot.designation(),
                         retenue = lot.id == selection?.id,
                         modifier = Modifier.testTag(ReperesMonLot.lot(lot.id)),
                     ) { choisi = lot.id }
@@ -88,7 +88,7 @@ private fun LotsStandard(lots: List<LotDuCompte>) {
             Carte {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        lot.intitule,
+                        lot.intitule(),
                         style = Typo.titre(MaterialTheme.typography.titleLarge),
                         color = LocalCouleurs.current.text,
                         modifier = Modifier.semantics { heading() },
@@ -177,7 +177,7 @@ private fun CarteLocataire(groupe: GroupesDeBaux.Groupe, lots: List<LotDuCompte>
             groupe.baux.forEach { bail ->
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     lots.firstOrNull { it.id == bail.lotId }?.let { lot ->
-                        Text(lot.designation, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
+                        Text(lot.designation(), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
                     }
                     Text(
                         periodeDuBail(bail),

@@ -83,7 +83,7 @@ fun FeuilleDemander(lots: List<LotDuCompte>, service: ServiceMonLot, fermer: () 
         Libelle(stringResource(R.string.monlot_lot_concerne))
         // Seuls SES lots : `/lots/mes-lots` ne sert jamais celui d'un voisin.
         Column(Modifier.selectableGroup().testTag(ReperesMonLot.DEMANDE_LOT)) {
-            lots.forEach { lot -> Choix(lot.designation, lotId == lot.id) { lotId = lot.id } }
+            lots.forEach { lot -> Choix(lot.designation(), lotId == lot.id) { lotId = lot.id } }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.monlot_quantite), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))

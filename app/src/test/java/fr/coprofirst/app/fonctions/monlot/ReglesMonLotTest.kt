@@ -118,7 +118,7 @@ class ReglesMonLotTest {
         val brut = LotDuCompte(417, "417", type = "cave", etage = -1, libelleTypeComplet = "", etageLibelle = "")
         assertEquals("cave", brut.typeLu)
         assertEquals("-1", brut.etageLu)
-        assertEquals("— / 417", brut.intitule)
+        assertEquals("sans bâtiment ni nom servi", "Lot 417", brut.intitule("Lot 417"))
         assertEquals("—", LotDuCompte(1, "1").typeLu)
     }
 

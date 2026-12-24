@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -73,6 +74,18 @@ fun TeteDeCarte(titre: String, complement: @Composable () -> Unit) {
     }
 }
 
+/** « Lot 312 » : un lot que l'installation ne nomme pas (avant `VersionContrat.NOM_DU_LOT`). */
+@Composable
+private fun LotDuCompte.parNumero(): String = pluralStringResource(R.plurals.constats_lots, 1, numero)
+
+/** Le lot en tête de sa carte, dans la langue de l'écran. */
+@Composable
+fun LotDuCompte.intitule(): String = intitule(parNumero())
+
+/** Le lot dans une liste ou un choix, dans la langue de l'écran. */
+@Composable
+fun LotDuCompte.designation(): String = designation(parNumero())
+
 /** Une carte de lot : son intitulé (« Bât. A / Logement 21 (lot 15) »), un complément en tête, ses caractéristiques, un pied. */
 @Composable
 fun CarteLot(
@@ -83,7 +96,7 @@ fun CarteLot(
 ) {
     Carte {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            TeteDeCarte(lot.intitule, complement)
+            TeteDeCarte(lot.intitule(), complement)
             CaracteristiquesDuLot(lot, avant)
             pied()
         }
