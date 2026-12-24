@@ -1,8 +1,6 @@
 Nouveautés :
-• Être averti sur le téléphone des actualités urgentes de la résidence (« Activer » dans la cloche).
-• L'application en anglais : Profil › Langue, ou la langue du téléphone.
-• Signaler ou masquer un contenu ou une personne.
-• Dossiers : modifier ou supprimer son message, ajouter un dossier daté à l'agenda.
-• Tablette et pliable : la liste et la fiche côte à côte, raccourcis clavier.
-• Le Fil marque en rouge ce qui presse.
-• De nombreuses corrections.
+• Locataires : tous vos baux sur un écran, avec les badges confiés et l'historique.
+• Bailleurs : remettez un badge à votre locataire et reprenez-le ; l'historique de chaque bail.
+• Un lot se nomme par sa porte ou sa place.
+• Conseil syndical : les fiches des personnes et des lots, les baux par personne, le message de bienvenue.
+• Les messages de confirmation se lisent en thème sombre.
