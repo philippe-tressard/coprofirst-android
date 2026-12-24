@@ -10,6 +10,7 @@ l'étiquette `v<version>` que seul un contrôle vert pose. Ce test :
 
 - joue `pret-a-envoyer.sh` dans un dépôt jetable : sans l'étiquette, refus et AAB retirés ;
   avec, AAB gardés ;
+- pilote le contrôle : non déclarée dans coprofirst, ou illisible, aucune étiquette (#690) ;
 - lit l'ordre de `construire-release.sh` : le build, puis le contrôle `--taguer`, puis la porte ;
 - refuse qu'un texte versionné dise l'état PUBLIÉ lisible aux étiquettes (#410) : une étiquette
   dit « contrôlée et soumise » ; la publication se constate sur la piste, dans la Play Console
@@ -21,13 +22,20 @@ l'étiquette `v<version>` que seul un contrôle vert pose. Ce test :
 
 from __future__ import annotations
 
+import contextlib
+import io
 import os
 import pathlib
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
+from unittest import mock
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import controle_avant_soumission as controle  # noqa: E402
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 INVITATION = RACINE / "docs" / "play-store" / "invitation-testeurs.md"
@@ -96,6 +104,31 @@ class PorteDEnvoi(unittest.TestCase):
         git(self.dossier, "tag", "-a", "v0.8.9", "-m", "soumise")
         self.assertEqual(self.porte("0").returncode, 0)
         self.assertTrue(self.aab.exists())
+
+
+class EtiquetteApresDeclaration(unittest.TestCase):
+    """L'étiquette ne se pose que sur une version déclarée dans coprofirst (#690), tout le reste vert."""
+
+    def taguer_si(self, verdict: tuple[int, list[str]]) -> tuple[int, int]:
+        vert = (controle.OK, ["vert"])
+        with mock.patch.multiple(controle, commit_soumis=lambda: (controle.OK, ["commit"], "a" * 40),
+                                 version=lambda: "0.8.9", executions_ci=lambda sha: [], verdict_ci=lambda *_: vert,
+                                 verdict_script=lambda *_: vert, verdict_notes=lambda *_: vert,
+                                 tickets_bloquants=lambda: vert, taguer=mock.DEFAULT) as doublures, \
+                mock.patch.object(controle.declaration_serveur, "controler", return_value=verdict) as lue, \
+                contextlib.redirect_stdout(io.StringIO()):
+            doublures["taguer"].return_value = vert
+            code = controle.main(["--taguer"])
+        lue.assert_called_once_with("0.8.9", "a" * 40)
+        return code, doublures["taguer"].call_count
+
+    def test_declaree_l_etiquette_se_pose(self):
+        self.assertEqual(self.taguer_si((controle.OK, ["déclarée"])), (controle.OK, 1))
+
+    def test_non_declaree_ou_illisible_aucune_etiquette(self):
+        for code in (controle.ROUGE, controle.INCONNU):
+            with self.subTest(code=code):
+                self.assertEqual(self.taguer_si((code, ["non"])), (code, 0))
 
 
 class OrdreDeLaRelease(unittest.TestCase):

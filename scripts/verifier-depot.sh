@@ -321,6 +321,10 @@ python3 -I scripts/arreter_emulateur.py --autotest >/dev/null \
 python3 -I scripts/constantes_ajoutees.py --autotest >/dev/null \
   || echec "constantes_ajoutees.py : autotest en échec (python3 -I scripts/constantes_ajoutees.py --autotest)"
 
+# La déclaration dans coprofirst, exigée avant l'étiquette (#690), se prouve sur des sources simulées, sans réseau.
+python3 -I scripts/declaration_serveur.py --autotest >/dev/null \
+  || echec "declaration_serveur.py : autotest en échec (python3 -I scripts/declaration_serveur.py --autotest)"
+
 # Le contrôle avant soumission (#4) se prouve : il départage un vert, un rouge et un INCONNU.
 python3 -I scripts/controle_avant_soumission.py --autotest >/dev/null \
   || echec "controle_avant_soumission.py : autotest en échec"

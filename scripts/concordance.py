@@ -338,13 +338,22 @@ def verdict_branches(depot: str) -> tuple[int, list[str]]:
                *(f"- `{b}`" for b in seules)]
 
 
-def lire_ios(chemin: str) -> str:
-    """Un fichier de la branche `main` de l'iOS, par GitHub : jamais un clone local (#534)."""
-    lu = subprocess.run(["gh", "api", f"repos/{jumeaux_ios.DEPOT_IOS}/contents/{chemin}",
-                         "-H", "Accept: application/vnd.github.raw"], capture_output=True, text=True)
+def lire_github(depot: str, chemin: str, format_lu: str = "application/vnd.github.raw") -> str:
+    """Une route `repos/<depot>/…` de GitHub (`contents/<fichier>` : sa branche par défaut), par `gh` :
+    jamais un clone local."""
+    try:
+        lu = subprocess.run(["gh", "api", f"repos/{depot}/{chemin}", "-H", f"Accept: {format_lu}"],
+                            capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise Illisible(f"{depot}:{chemin} illisible ({type(e).__name__})") from e
     if lu.returncode != 0 or not lu.stdout.strip():
-        raise Illisible(f"{jumeaux_ios.DEPOT_IOS}:{chemin} illisible (gh auth status ?)")
+        raise Illisible(f"{depot}:{chemin} illisible (gh auth status ?)")
     return lu.stdout
+
+
+def lire_ios(chemin: str) -> str:
+    """Un fichier de la branche `main` de l'iOS (#534)."""
+    return lire_github(jumeaux_ios.DEPOT_IOS, f"contents/{chemin}")
 
 
 # ── Autotest : un écart posé exprès est vu, un cas zéro passe ───────────────────────

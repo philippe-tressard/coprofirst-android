@@ -47,7 +47,9 @@ Un autre emplacement de la clé : `COPROFIRST_CLE_TELEVERSEMENT=/chemin/vers/la.
 
 ## 2. Construire l'AAB signé
 
-Depuis la copie principale, sur `main` à jour et sans modification :
+Une fois la version déclarée dans coprofirst (`docs/play-store/guide-philippe.md`, « Avant CHAQUE
+envoi », #690), depuis la copie principale, sur `main` à jour — ou sur le commit de `main` annoncé —
+et sans modification :
 
 ```bash
 bash scripts/construire-release.sh --verifier
@@ -57,7 +59,8 @@ bash scripts/construire-release.sh --verifier
 bash scripts/construire-release.sh
 ```
 
-Le script refuse une branche, un arbre modifié ou un `main` décalé d'`origin`. Il
+Le script refuse une branche, un arbre modifié, un `main` décalé d'`origin` ou une version que
+coprofirst ne déclare pas. Il
 affiche la version (`versionCode` = nombre de commits de `main`, toujours croissant ;
 `versionName` = `<coprofirst.version.base>.<versionCode>`), le chemin de chaque AAB
 — le téléphone (`app/build/outputs/bundle/release/app-release.aab`) et la montre Wear OS
