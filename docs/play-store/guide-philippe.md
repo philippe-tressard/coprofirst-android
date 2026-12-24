@@ -60,8 +60,31 @@ Compte validé le 17/11/2026.
 
 ## Avant CHAQUE envoi d'un AAB : le contrôle de cohérence (#4)
 
-Sur le commit exact à soumettre, poussé sur `main`, dans le clone, et non sur une
-copie de travail, une seule commande (rien n'est envoyé) :
+L'ordre, depuis coprofirst v4.36.0 (#690) : **déclarer, construire, étiqueter, déposer**. Pour le
+serveur, une étiquette `v*` de ce dépôt est une version en circulation : posée avant sa déclaration,
+elle fait rougir la CI de toutes les PR de coprofirst. Le script la refuse donc.
+
+**1. Choisir le commit**, sur `main`, à la CI verte, notes de version écrites. Le contrôle seul
+(`python3 -I scripts/controle_avant_soumission.py`) doit être vert, hors deux lignes attendues avant
+la déclaration et la construction : « Déclaration dans coprofirst » et « Manifeste fusionné ».
+Corriger après la déclaration changerait le commit, donc l'annonce.
+
+**2. Déclarer la version** (une session, dans coprofirst). Cette commande imprime le texte à coller,
+commit, plancher et greffes compris, puis refuse tant que la version n'est pas déclarée :
+
+```bash
+bash scripts/construire-release.sh --verifier
+```
+
+Une PR de coprofirst porte l'entrée dans `EN_CIRCULATION`, le contrat figé et ses greffes
+(`--figer-greffes`), puis l'`Annonce` dans `api/app/contrat/annonces.py` : app, étiquette, commit
+**entier**, jour. Elle compte une fois arrivée sur la branche `main` de coprofirst.
+
+**3. Construire et étiqueter ce même commit**, sous 14 jours : passé ce délai, l'annonce échue fait
+rougir la CI de coprofirst. Si `main` a avancé entre-temps, extraire d'abord le commit annoncé
+(`git switch --detach <commit>`, et `git switch main` à la fin). Pour soumettre un autre commit,
+corriger d'abord l'annonce. Dans le clone, et non sur une copie de travail, une seule commande (rien
+n'est envoyé) :
 
 ```bash
 bash scripts/construire-release.sh
@@ -73,7 +96,8 @@ données » ne nomme pas, #327), puis lance elle-même le contrôle, qui rejuge 
 verte sur ce commit (tests d'interface et parcours sombre au plus grand texte compris),
 contrat servi en production, fiche, « Sécurité des données », permissions du manifeste
 fusionné de cette version, notes de version (`docs/play-store/notes/<base>.txt`, `0.8.txt`),
-aucun ticket `bloque-soumission` ouvert. Tout vert, il pose et pousse le tag `v<version>` ;
+aucun ticket `bloque-soumission` ouvert, version déclarée dans coprofirst pour ce commit et ce
+plancher (`scripts/declaration_serveur.py`, relue juste avant l'étiquette). Tout vert, il pose et pousse le tag `v<version>` ;
 sinon — rouge, ou INCONNU (réseau, `gh`) — les AAB sont retirés (`scripts/pret-a-envoyer.sh`,
 #322), comme à toute autre sortie non verte (build, manifeste, signal : le script retire les AAB
 dès qu'il s'arrête sans avoir tout contrôlé, #643) : n'existent à la fin que des AAB contrôlés, à
@@ -87,13 +111,8 @@ envoyé) dit **contrôlée et soumise**, jamais en ligne : restent l'envoi de l'
 de Google et la mise à disposition sur la piste. Ce qui est servi se constate dans la Play
 Console (§4, **Constater la publication**) ; aucun script de ce dépôt ne le lit encore (#410).
 
-**Après le tag, la déclaration au serveur (#332).** Le rapport se termine par la ligne
-« → À déclarer dans philippe-tressard/coprofirst : contrat figé de coprofirst-android
-`<version>` au plancher `<vX.Y.Z>` ». Pour le serveur, une version envoyée sur la piste de test
-fermé est en circulation. La CI du serveur (`check_versions_en_circulation.py`) lit les tags
-`v*` de ce dépôt : tant que la
-version n'a pas son entrée en circulation et son contrat figé, toute PR du serveur rougit.
-Ouvrir ce ticket dans coprofirst (ou le confier à une session) le jour même de l'envoi.
+**4. Déposer l'AAB** dans la Play Console : le geste de Philippe (§4). Une version déclarée puis
+abandonnée se retire de coprofirst (entrée, contrat figé, annonce) avant l'échéance.
 
 ## 3. D'abord pour soi : le test interne (facultatif, sans attente)
 

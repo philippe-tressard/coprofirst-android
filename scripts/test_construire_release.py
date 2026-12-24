@@ -16,6 +16,8 @@ qu'il pilote :
   build, manifeste INCONNU ou refusé, contrôle rouge ou INCONNU — retire les AAB ;
 - les AAB d'une release précédente ne survivent pas à un build qui n'en produit pas ;
 - le manifeste est jugé à la version ÉPINGLÉE avant le build, jamais lue après sur un autre HEAD ;
+- une version que coprofirst ne déclare pas pour ce commit ne se construit pas, et `--verifier` le dit
+  (#690) ; le commit annoncé se construit même si `main` a avancé, un commit hors de `main` jamais ;
 - le cas vert garde les AAB (le contrôle ne ment pas par excès de zèle).
 """
 
@@ -52,6 +54,11 @@ if code == 0:
     subprocess.run(["git", "-c", "user.name=c", "-c", "user.email=c@example.invalid", "tag", "-a", "v" + version, "-m", "soumise"], check=True)
 sys.exit(code)
 """
+# La déclaration dans coprofirst (#690) : enregistre ce qu'on lui demande ; son verdict est celui du test.
+DECLARATION = """import os, sys
+open("build-declaration-jugee.txt", "w").write(" ".join(sys.argv[1:]))
+sys.exit(int(os.environ.get("DOUBLURE_DECLARATION", "0")))
+"""
 DOUBLURES_PATH = {
     "security": "#!/bin/bash\necho motdepasse\n",
     "jarsigner": "#!/bin/bash\nexit 0\n",
@@ -87,8 +94,9 @@ class ReleaseJetable(unittest.TestCase):
             shutil.copy(RACINE / "scripts" / nom, self.clone / "scripts" / nom)
         ecrire(self.clone / "scripts" / "verifier_manifeste_fusionne.py", MANIFESTE)
         ecrire(self.clone / "scripts" / "controle_avant_soumission.py", CONTROLE)
+        ecrire(self.clone / "scripts" / "declaration_serveur.py", DECLARATION)
         ecrire(self.clone / "gradlew", GRADLEW % {"aabs": " ".join(AABS)}, executable=True)
-        ecrire(self.clone / ".gitignore", "app/\nmontre/\nbuild/\nbuild-version-jugee.txt\n")
+        ecrire(self.clone / ".gitignore", "app/\nmontre/\nbuild/\nbuild-version-jugee.txt\nbuild-declaration-jugee.txt\n")
         git(self.clone, "add", "-A")
         git(self.clone, "commit", "-q", "-m", "départ")
         git(self.clone, "push", "-q", "origin", "main")
@@ -107,15 +115,46 @@ class ReleaseJetable(unittest.TestCase):
     def aabs_restants(self) -> list[str]:
         return [a for a in AABS if (self.clone / a).exists()]
 
-    def release(self, **doublures: str) -> subprocess.CompletedProcess:
+    def release(self, *options: str, **doublures: str) -> subprocess.CompletedProcess:
         env = {**self.env, **doublures}
-        return subprocess.run(["bash", "scripts/construire-release.sh"], cwd=self.clone, capture_output=True, text=True, env=env)
+        return subprocess.run(["bash", "scripts/construire-release.sh", *options], cwd=self.clone, capture_output=True, text=True, env=env)
 
     def test_le_cas_vert_garde_les_aab(self):
         sortie = self.release()
         self.assertEqual(sortie.returncode, 0, sortie.stderr + sortie.stdout)
         self.assertEqual(self.aabs_restants(), list(AABS))
         self.assertEqual((self.clone / "build-version-jugee.txt").read_text(), self.version_de_depart)
+
+    def test_une_version_non_declaree_ne_se_construit_pas(self):
+        for code, attendu in (("1", 1), ("2", 2)):
+            for options in ((), ("--verifier",)):
+                with self.subTest(declaration=code, options=options):
+                    sortie = self.release(*options, DOUBLURE_DECLARATION=code)
+                    self.assertEqual(sortie.returncode, attendu, sortie.stderr)
+                    self.assertIn("#690", sortie.stderr)
+                    self.assertEqual(self.aabs_restants(), [])
+                    self.assertFalse((self.clone / "build-version-jugee.txt").exists(), "Gradle n'a pas à tourner")
+                    self.assertEqual(git(self.clone, "tag", "-l"), "")
+        commit = git(self.clone, "rev-parse", "HEAD")
+        self.assertEqual((self.clone / "build-declaration-jugee.txt").read_text(), f"{self.version_de_depart} {commit}")
+
+    def test_le_commit_annonce_se_construit_meme_si_main_a_avance(self):
+        annonce = git(self.clone, "rev-parse", "HEAD")
+        git(self.clone, "commit", "-q", "--allow-empty", "-m", "main avance")
+        git(self.clone, "push", "-q", "origin", "main")
+        git(self.clone, "switch", "-q", "--detach", annonce)
+        sortie = self.release()
+        self.assertEqual(sortie.returncode, 0, sortie.stderr + sortie.stdout)
+        self.assertEqual(git(self.clone, "rev-parse", f"v{self.version_de_depart}^{{commit}}"), annonce)
+        self.assertEqual(self.aabs_restants(), list(AABS))
+
+    def test_un_commit_hors_de_main_ou_une_branche_est_refuse(self):
+        git(self.clone, "switch", "-q", "--detach")
+        git(self.clone, "commit", "-q", "--allow-empty", "-m", "jamais publié")
+        self.assertIn("pas sur origin/main", self.release().stderr)
+        git(self.clone, "switch", "-q", "-c", "lot")
+        self.assertIn("pas sur main", self.release().stderr)
+        self.assertEqual(self.aabs_restants(), [])
 
     def test_un_build_en_echec_ne_laisse_aucun_aab(self):
         # Gradle a eu le temps d'écrire des AAB avant de tomber : ils ne restent pas.
@@ -168,11 +207,11 @@ class ReleaseJetable(unittest.TestCase):
 
     def test_le_script_arme_son_retrait_avant_le_build(self):
         texte = (RACINE / "scripts" / "construire-release.sh").read_text(encoding="utf-8")
-        reperes = ["COMMIT=$(git rev-parse HEAD)", "trap retirer_les_aab EXIT", "./gradlew", 'epingle "pendant le build"',
+        reperes = ["COMMIT=$(git rev-parse HEAD)", "scripts/declaration_serveur.py", "trap retirer_les_aab EXIT", "./gradlew", 'epingle "pendant le build"',
                    "scripts/verifier_manifeste_fusionne.py", 'epingle "avant le contrôle"', "scripts/controle_avant_soumission.py"]
         positions = [texte.find(r) for r in reperes]
         self.assertNotIn(-1, positions, f"construire-release.sh ne porte pas {reperes}")
-        self.assertEqual(positions, sorted(positions), "l'ordre doit être : épingler, armer le retrait, construire, vérifier HEAD, juger")
+        self.assertEqual(positions, sorted(positions), "l'ordre doit être : épingler, exiger la déclaration, armer le retrait, construire, vérifier HEAD, juger")
 
 
 if __name__ == "__main__":

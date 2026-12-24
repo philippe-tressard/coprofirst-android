@@ -8,7 +8,10 @@
 # de Philippe (docs/signature-android.md).
 #
 # Il refuse de construire ce qui ne serait pas `main` tel que publié : une branche,
-# un arbre modifié, ou un `main` local décalé d'origin. La version se déduit au build
+# un arbre modifié, ou un `main` local décalé d'origin. Un commit de `main` extrait par son nom
+# (`git switch --detach <commit>`) se construit aussi : c'est celui que coprofirst annonce, quand
+# `main` a avancé depuis (#690). Une version que coprofirst ne déclare pas pour CE commit
+# (`declaration_serveur.py`) ne se construit pas : son étiquette ferait rougir toutes ses PR. La version se déduit au build
 # (versionCode = nombre de commits, build racine ; la montre se place au-dessus).
 # Le contrôle avant CHAQUE envoi est sa dernière étape, pas une consigne du guide (#322) :
 # il rejuge ce build (`controle_avant_soumission.py --taguer`, #4), qui pose l'étiquette
@@ -17,7 +20,8 @@
 # dans ce clone pendant l'attente du verrou ou le build ; HEAD qui bouge = refus. Et SORTIE NON VERTE,
 # par n'importe quelle porte (build, manifeste INCONNU, signal) = AAB retirés : un build échoué ne laisse
 # pas d'AAB non contrôlé prêt à téléverser (#322, #643).
-#   --verifier : contrôle les prérequis (clé, mot de passe, arbre) sans construire.
+#   --verifier : contrôle les prérequis (clé, mot de passe, arbre, déclaration) sans construire ;
+#   version non déclarée : il imprime ce qui est à déclarer.
 # Un prérequis illisible rend INCONNU (sortie 2), jamais OK.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -41,20 +45,31 @@ MDP=$(security find-generic-password -s "$SERVICE" -a "$USER" -w 2>/dev/null) \
   || echec "mot de passe absent du trousseau (service $SERVICE) : docs/signature-android.md"
 
 git fetch -q origin main || inconnu "origin/main illisible"
-[ "$(git rev-parse --abbrev-ref HEAD)" = main ] || echec "pas sur main"
 [ -z "$(git status --porcelain)" ] || echec "arbre modifié : la release se construit d'un main propre"
-[ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || echec "main local ≠ origin/main : git pull --ff-only"
+case "$(git rev-parse --abbrev-ref HEAD)" in
+  main) [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || echec "main local ≠ origin/main : git pull --ff-only" ;;
+  HEAD) git merge-base --is-ancestor HEAD origin/main || echec "ce commit n'est pas sur origin/main" ;;
+  *) echec "pas sur main" ;;
+esac
+
+# Le commit et la version à juger sont ceux d'ICI, avant le build (#643) : le clone n'est pas à nous seuls,
+# une autre session y avance `main`.
+COMMIT=$(git rev-parse HEAD) || inconnu "HEAD illisible"
+VERSION="$(sed -n 's/^coprofirst\.version\.base=//p' gradle.properties).$(git rev-list --count HEAD)"
+python3 -I scripts/declaration_serveur.py "$VERSION" "$COMMIT"
+case $? in
+  0) ;;
+  1) echec "$VERSION n'est pas déclarée dans coprofirst pour ce commit : rien de construit, aucune étiquette (#690)" ;;
+  *) inconnu "déclaration de $VERSION dans coprofirst illisible (#690)" ;;
+esac
 
 if [ "${1:-}" = "--verifier" ]; then
-  echo "✅ prérequis réunis : clé $CLE (600), mot de passe au trousseau, main = origin/main"
+  echo "✅ prérequis réunis : clé $CLE (600), mot de passe au trousseau, commit publié sur main, $VERSION déclarée"
   exit 0
 fi
 
-# Le commit et la version à juger sont ceux d'ICI, avant le build (#643) : le clone n'est pas à nous seuls,
-# une autre session y avance `main`. Les AAB d'une release précédente sont retirés tout de suite, et plus
-# aucune sortie non verte ne les laisse : ils n'existent que contrôlés (#322).
-COMMIT=$(git rev-parse HEAD) || inconnu "HEAD illisible"
-VERSION="$(sed -n 's/^coprofirst\.version\.base=//p' gradle.properties).$(git rev-list --count HEAD)"
+# Les AAB d'une release précédente sont retirés tout de suite, et plus aucune sortie non verte ne les
+# laisse : ils n'existent que contrôlés (#322).
 AABS=(app/build/outputs/bundle/release/app-release.aab montre/build/outputs/bundle/release/montre-release.aab)
 VERT=0
 retirer_les_aab() { [ "$VERT" = 1 ] || rm -f -- "${AABS[@]}"; }
