@@ -65,20 +65,17 @@ data class LotDuCompte(
 
     /**
      * Le lot et son bâtiment, en tête de sa carte (`lotSitue`, `nom-lot.ts`) : « Bât. 1 / Logement 321 (lot 312) »,
-     * « Place 50 (lot 490) » sans bâtiment. Le nom ne se recompose jamais ici ; sans lui, « Bât. 1 / 312 ».
-     *
-     * Divergence déclarée (d'étape, coprofirst-ios#783) : d'une installation d'avant `VersionContrat.NOM_DU_LOT`, l'iOS
-     * affiche encore le nom servi, qui y dit le numéro de l'acte (« Place 490 »).
+     * « Place 50 (lot 490) » sans bâtiment. Le nom ne se recompose jamais ici ; sans lui, `parNumero` (« Lot 312 », dans la
+     * langue de l'écran) : « Bât. 1 / Lot 312 », comme l'iOS (coprofirst-ios#783). Un écran lit `LotDuCompte.intitule()`.
      */
-    val intitule: String
-        get() = if (nom == null) "${batimentNom ?: FormatsDuSite.TIRET} / $numero" else listOfNotNull(batimentNom, nom).joinToString(" / ")
+    fun intitule(parNumero: String): String = listOfNotNull(batimentNom, nom ?: parNumero).joinToString(" / ")
 
     /**
      * Le lot dans une liste ou un choix, sans ses caractéristiques à côté : son intitulé, qui dit déjà ce qu'il est ; sans nom
-     * servi, son nom courant ou sa nature à la suite — « Bât. 1 / 312 · Logement ».
+     * servi, son nom courant ou sa nature à la suite — « Bât. 1 / Lot 312 · Logement ».
      */
-    val designation: String
-        get() = if (nom == null) intitule + Separateur.point + (nomCourant ?: servi(libelleNature) ?: typeLu) else intitule
+    fun designation(parNumero: String): String =
+        if (nom == null) intitule(parNumero) + Separateur.point + (nomCourant ?: servi(libelleNature) ?: typeLu) else intitule(parNumero)
 
     /** Le type : le libellé servi (`libelle_type_complet`), sinon la donnée brute — `lotTypeLabel` n'est jamais recopié. */
     val typeLu: String

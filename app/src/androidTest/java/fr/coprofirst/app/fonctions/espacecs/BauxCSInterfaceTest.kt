@@ -102,7 +102,7 @@ class BauxCSInterfaceTest {
         ecran.onNodeWithTag(ReperesMonLot.ENREGISTRER).assertIsNotEnabled()
         // Le lot d'un bail se nomme de même dans la liste, sous la feuille : c'est la case qu'on touche. Une installation d'avant
         // le contrat 4.4.0 ne nomme pas un lot par sa porte (#675).
-        listOf("Bât. B / 450${Separateur.point}Parking", "Bât. A / 15${Separateur.point}Logement").forEach {
+        listOf("Bât. B / Lot 450${Separateur.point}Parking", "Bât. A / Lot 15${Separateur.point}Logement").forEach {
             ecran.toucher(hasText(it) and hasAnyAncestor(hasTestTag(ReperesEspaceCS.ARRIVANT_LOTS)))
         }
         ecran.toucherTag(ReperesEspaceCS.ARRIVANT_NOM)

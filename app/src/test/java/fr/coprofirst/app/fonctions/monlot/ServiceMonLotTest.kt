@@ -87,7 +87,7 @@ class ServiceMonLotTest {
             .replace("\"Bât. A\"", "\"Block A\"")
         val lots = service.mesLots()
         // #526 : le bâtiment servi dans la langue de la requête, tel quel dans l'en-tête de la carte.
-        assertEquals(listOf("Block A / 15", "Block A / 417", "Bât. B / 450"), lots.map { it.intitule })
+        assertEquals(listOf("Block A / Lot 15", "Block A / Lot 417", "Bât. B / Lot 450"), lots.map { it.intitule(parNumero(it)) })
         assertEquals(listOf("Flat – T3", "Cellar", "Parking"), lots.map { it.typeLu })
         assertEquals(listOf("2nd floor", "Basement 1", "SS 2"), lots.map { it.etageLu })
         residence.moi = FixturesMonLot.moiLocataire
@@ -126,21 +126,21 @@ class ServiceMonLotTest {
              {"id": 13, "numero": "417", "type": "cave", "batiment_nom": "Block B", "nom_du_lot": ""}]
         """
         val lots = ServiceMonLotApi(session(VersionContrat.NOM_DU_LOT.toString())).mesLots()
-        assertEquals(listOf("Block A / Dwelling 321 (unit 312)", "Space 50 (unit 490)", "Block B / 417"), lots.map { it.intitule })
-        assertEquals(listOf("Block A / Dwelling 321 (unit 312)", "Space 50 (unit 490)"), lots.take(2).map { it.designation })
+        assertEquals(listOf("Block A / Dwelling 321 (unit 312)", "Space 50 (unit 490)", "Block B / Lot 417"), lots.map { it.intitule(parNumero(it)) })
+        assertEquals(listOf("Block A / Dwelling 321 (unit 312)", "Space 50 (unit 490)"), lots.take(2).map { it.designation(parNumero(it)) })
     }
 
     /**
      * Une installation d'avant le contrat 4.4.0 sert « Place 450 » pour la place « 5 & 6 » : ce nom ne se lit pas, il ferait
-     * chercher un emplacement 450. L'app dit le bâtiment, le numéro et ce qu'est le lot, comme avant (#675).
+     * chercher un emplacement 450. L'app dit le bâtiment, « Lot 450 » et ce qu'est le lot, comme l'iOS (#675, coprofirst-ios#783).
      */
     @Test
     fun leNomDUneInstallationPlusAncienneNeSeLitPas() = runTest {
         residence.mesLots = FixturesMonLot.MES_LOTS.replace("Place 5 & 6 (lot 450)", "Place 450")
         listOf("4.3.0", "3.16.0", null).forEach { contrat ->
             val lots = ServiceMonLotApi(session(contrat)).mesLots()
-            assertEquals("$contrat", listOf("Bât. A / 15", "Bât. A / 417", "Bât. B / 450"), lots.map { it.intitule })
-            assertEquals("$contrat", listOf("Logement", "Local à vélos", "Parking").zip(lots) { quoi, lot -> lot.intitule + Separateur.point + quoi }, lots.map { it.designation })
+            assertEquals("$contrat", listOf("Bât. A / Lot 15", "Bât. A / Lot 417", "Bât. B / Lot 450"), lots.map { it.intitule(parNumero(it)) })
+            assertEquals("$contrat", listOf("Logement", "Local à vélos", "Parking").zip(lots) { quoi, lot -> lot.intitule(parNumero(lot)) + Separateur.point + quoi }, lots.map { it.designation(parNumero(it)) })
         }
     }
 
@@ -163,10 +163,10 @@ class ServiceMonLotTest {
         residence.monBail = FixturesMonLot.MON_BAIL
         val bail = service.monBail()!!
         assertEquals("Sacha EXEMPLE", bail.nomBailleur)
-        assertEquals("Bât. A / Logement 21 (lot 15)", bail.lot.intitule)
-        // Un bail d'avant le contrat 4.4.0 ne nomme pas son lot : le bâtiment et le numéro, comme avant (#675).
+        assertEquals("Bât. A / Logement 21 (lot 15)", bail.lot.intitule(parNumero(bail.lot)))
+        // Un bail d'avant le contrat 4.4.0 ne nomme pas son lot : le bâtiment et « Lot 15 » (#675).
         residence.monBail = FixturesMonLot.MON_BAIL.replace("\"lot_nom\": \"Logement 21 (lot 15)\",", "")
-        assertEquals("Bât. A / 15", service.monBail()!!.lot.intitule)
+        assertEquals("Bât. A / Lot 15", service.monBail()!!.lot.let { it.intitule(parNumero(it)) })
         assertEquals("2ème", bail.lot.etageLu)
     }
 
@@ -203,7 +203,7 @@ class ServiceMonLotTest {
         assertEquals(listOf("u70", "u70", ""), lues.enCours.map { it.bailleurCle })
         assertEquals(listOf("Sacha EXEMPLE", "Sacha EXEMPLE", null), lues.enCours.map { it.nomBailleur })
         val premier = lues.enCours.first()
-        assertEquals("Bât. A / Logement 21 (lot 15)", premier.lot.intitule)
+        assertEquals("Bât. A / Logement 21 (lot 15)", premier.lot.intitule(parNumero(premier.lot)))
         assertEquals(listOf("vigik.13") to listOf("Clé de la porte palière"), premier.badges.map { it.cle } to premier.bail.objets.map { it.libelle })
         assertNull("les notes du bailleur ne se servent pas au locataire", premier.bail.notes)
         assertEquals("2025-07-02", lues.termines.single().bail.dateSortieReelle)
@@ -392,4 +392,7 @@ class ServiceMonLotTest {
         assertTrue(horsLigne.droits.conseil)
         assertEquals(ErreurService.Injoignable, horsLigne.erreurLots)
     }
+
+    /** Ce que l'écran donne d'un lot sans nom servi (`LotDuCompte.intitule()`), en français. */
+    private fun parNumero(lot: LotDuCompte) = "Lot ${lot.numero}"
 }
