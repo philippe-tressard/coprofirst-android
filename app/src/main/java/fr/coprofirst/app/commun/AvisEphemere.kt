@@ -130,11 +130,9 @@ private fun Bulle(phrase: PhraseAffichee) {
 internal class TeintesDeLAvis(val texte: Color, val fond: Color, val filet: Color)
 
 /**
- * Les couleurs du ton, celles de l'avis du site (`.toast-…` de `Toast.svelte`) : le texte et le fond d'un ÉTAT s'inversent
- * ensemble avec le thème et se lisent dans les deux (4,5 pour 1 au moins, `TeintesDeLAvisTest`, #685).
- *
- * Divergence déclarée (d'étape, coprofirst-ios#773) : l'avis de l'iOS se lit dans les deux thèmes, mais n'a pas encore les
- * couleurs du ton — une seule paire, seul le pictogramme distingue un succès d'une erreur.
+ * Les couleurs du ton, celles de l'avis du site (`.toast-…` de `Toast.svelte`) et de l'iOS (`AvisEphemere.teintes`) : le
+ * texte et le fond d'un ÉTAT s'inversent ensemble avec le thème et se lisent dans les deux (4,5 pour 1 au moins,
+ * `TeintesDeLAvisTest`, #685).
  */
 internal fun teintesDeLAvis(ton: TonAvis, c: Couleurs): TeintesDeLAvis = when (ton) {
     TonAvis.Succes -> TeintesDeLAvis(c.successTexte, c.successFond, c.success)
