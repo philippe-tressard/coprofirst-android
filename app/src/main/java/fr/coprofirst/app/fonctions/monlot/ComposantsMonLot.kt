@@ -34,8 +34,6 @@ fun ChargesSurLeSite() = NoteEnCarte(stringResource(R.string.monlot_charges_sur_
  * que la carte met avant, puis Type, Étage, Superficie, Porte ou place, Nom courant,
  * Désignation du règlement, Situé dans, Desservi par — puis ce que le propriétaire doit savoir.
  * Le nom courant et la désignation se taisent quand l'installation ne les sert pas (#672).
- *
- * Divergence déclarée (d'étape, coprofirst-ios#761) : l'iOS ne montre pas encore ces deux lignes.
  */
 @Composable
 fun CaracteristiquesDuLot(lot: LotDuCompte, avant: List<Pair<String, String>> = emptyList()) {

@@ -146,8 +146,6 @@ fun FeuilleTerminerBail(bail: Bail, service: ServiceBauxCS, fermer: () -> Unit, 
  * « Message de bienvenue » (`BienvenueLocataire.svelte`, coprofirst#3935, #670) : au fil d'actualité, et au groupe WhatsApp
  * si la case est cochée — jamais d'office, toute la résidence le lit. La feuille dit ce qu'il annonce et qu'il ne se publie
  * qu'une fois ; `fait` reçoit l'avis, qui dit quand la diffusion au groupe est éteinte.
- *
- * Divergence déclarée (d'étape, coprofirst-ios#760) : l'iOS n'a pas encore ce geste.
  */
 @Composable
 fun FeuilleBienvenue(bail: Bail, service: ServiceBauxCS, fermer: () -> Unit, fait: (Int, TonAvis) -> Unit) {

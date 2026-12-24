@@ -53,7 +53,6 @@ import fr.coprofirst.app.commun.rememberEtatDeFeuille
  * bouton. Les badges recommandés par le serveur sont cochés d'avance ; ceux du bailleur viennent de tous ses lots, et se
  * filtrent par lot source — le filtre cache, il ne décoche pas.
  *
- * Divergence déclarée (d'étape, coprofirst-ios#770) : l'iOS n'a pas encore ces gestes chez le bailleur.
  * Divergence déclarée : une fois le geste fait, la feuille se ferme et l'avis le dit, comme toute feuille de l'app — un
  * avis dit sous une feuille ouverte d'Android ne se voit pas ; celle du site reste ouverte.
  */

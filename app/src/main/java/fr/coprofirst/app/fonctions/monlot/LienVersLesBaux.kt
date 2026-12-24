@@ -36,9 +36,6 @@ object LienVersLesBaux {
  * Les baux de la RÉSIDENCE vivent en Espace CS (coprofirst#3918, #656) : qui peut les lire y trouve le chemin
  * d'ici, comme sur le site. L'administrateur seul n'a pas l'Espace CS à son menu : la porte ne l'y mène pas,
  * et le lien ouvre la page du site, qui la lui sert.
- *
- * Divergence déclarée (d'étape, coprofirst-ios#750) : l'iOS ouvre l'Espace CS à son premier onglet, sa porte ne
- * sachant pas encore viser celui des baux.
  */
 @Composable
 fun LienVersLesBaux(auSite: String?, ouvrir: () -> Boolean) {

@@ -9,8 +9,8 @@
 - une divergence **définitive** (une contrainte d'Android : pas de barre dans une feuille,
   pas de balayage dans une liste) se déclare avec sa raison, sans ticket — aucun ne la
   résorbera ;
-- une divergence d'**étape** (« pas encore », « d'ici là », « en attendant »…) nomme le
-  ticket qui la résorbe : sans lui, l'étape devient définitive sans que personne l'ait décidé.
+- une divergence d'**étape** (dite telle, `(d'étape, dépôt#N)`, ou « pas encore », « d'ici là »,
+  « en attendant »…) nomme le ticket qui la résorbe : sans lui, l'étape devient définitive sans que personne l'ait décidé.
 
 La liste des divergences se lit par recherche : `git grep -n -i "divergence déclarée"`. Ce
 test lit chaque mention jusqu'à la fin de son commentaire ou de son paragraphe, et refuse une
@@ -34,7 +34,9 @@ import unittest
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 MENTION = re.compile(r"divergence déclarée", re.I)
-ETAPE = re.compile(r"pas encore|pour l'heure|pour le moment|en attendant|d'ici là|à retirer quand|"
+#: Une divergence qui se DIT d'étape (`(d'étape, dépôt#N)`) en est une, quels que soient ses mots : « l'iOS écrit encore… » échappait
+#: aux marqueurs, et son ticket clos n'était pas vu (#687). La parenthèse distingue la déclaration de la règle qui la cite.
+ETAPE = re.compile(r"\(d'étape\b|pas encore|pour l'heure|pour le moment|en attendant|d'ici là|à retirer quand|"
                    r"étape intermédiaire|temporaire|viendra|au lot suivant", re.I)
 ATTENTE = re.compile(r"pour l'heure|pour le moment|en attendant|d'ici là|à retirer quand|au lot suivant", re.I)
 TICKET = re.compile(r"(?<![\w/#])([\w-]*)#(\d+)\b")
@@ -177,6 +179,7 @@ class Divergences(unittest.TestCase):
         cas = {
             "etape.kt": "/**\n * ⚠️ Divergence déclarée : une notification touchée n'ouvre pas encore\n * son élément.\n */\n",
             "etape_ticket.kt": "/**\n * ⚠️ Divergence déclarée : pas encore servie par le site\n * (coprofirst#2900, #333).\n */\n",
+            "etape_nue.kt": "// Divergence déclarée (d'étape) : l'iOS dit encore « Confié », sans nom.\n",
             "definitive.kt": "// Divergence déclarée : pas de barre dans une feuille d'Android.\n// Le pied la remplace.\n",
             "ligne.kt": "// Divergence déclarée : en attendant le site.\nval x = 1 // #12\n",
             "doc.md": "⚠️ Divergence déclarée : l'iOS teinte d'un aplat vert ;\nici, deux contours.\n\n#12 plus loin\n",
@@ -184,14 +187,16 @@ class Divergences(unittest.TestCase):
             "bang.xml": "<!-- Divergence déclarée : d'ici là, le libellé local. --!>\n<string>#5</string>\n",
         }
         refus, mentions = fautes(cas)
-        self.assertEqual(mentions, 7)
-        self.assertEqual(sorted(r.split(":")[0] for r in refus), ["bang.xml", "etape.kt", "ligne.kt", "res.xml"])
+        self.assertEqual(mentions, 8)
+        self.assertEqual(sorted(r.split(":")[0] for r in refus), ["bang.xml", "etape.kt", "etape_nue.kt", "ligne.kt", "res.xml"])
 
     def test_autotest_tickets_cites(self):
         cites = tickets_cites({
             "a.sh": "# Une suite iOS ne prend pas le verrou (coprofirst-ios#213) : on la regarde\n"
                     "# encore ici. À retirer quand elle passera par lui (#40).\nx=1 # #99\n",
             "b.kt": "/**\n * ⚠️ Divergence déclarée : un toucher n'ouvre pas encore son élément (#23).\n */\nval y = 2 // #98\n",
+            # Déclarée d'étape sans autre marqueur (#687) : son ticket est attendu.
+            "e.kt": "/**\n * Divergence déclarée (d'étape, coprofirst-ios#77) : l'iOS dit encore « Confié », sans nom.\n */\n",
             "d.kt": "// Divergence déclarée : l'iOS ouvre le navigateur ; ici le fil, comme le demande #147.\n",
             "c.kt": "// la ligne d'une liste pas encore composée (#119)\n// Le mien (#138) : servi.\n",
             # La règle elle-même cite ses marqueurs entre guillemets : elle n'attend rien.
@@ -199,7 +204,7 @@ class Divergences(unittest.TestCase):
                          "  « d'ici là »), avec son ticket — test_divergences.py (#336, #338).\n",
             "c.yml": "      - name: Tickets attendus (un « d'ici là » qui cite un ticket clos, #338)\n",
         })
-        self.assertEqual(sorted(cites), ["coprofirst-android#23", "coprofirst-android#40", "coprofirst-ios#213"])
+        self.assertEqual(sorted(cites), ["coprofirst-android#23", "coprofirst-android#40", "coprofirst-ios#213", "coprofirst-ios#77"])
 
 
 if __name__ == "__main__":

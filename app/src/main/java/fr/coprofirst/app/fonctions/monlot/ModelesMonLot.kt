@@ -67,7 +67,8 @@ data class LotDuCompte(
      * Le lot et son bâtiment, en tête de sa carte (`lotSitue`, `nom-lot.ts`) : « Bât. 1 / Logement 321 (lot 312) »,
      * « Place 50 (lot 490) » sans bâtiment. Le nom ne se recompose jamais ici ; sans lui, « Bât. 1 / 312 ».
      *
-     * Divergence déclarée (d'étape, coprofirst-ios#766) : l'iOS compose encore le nom du numéro.
+     * Divergence déclarée (d'étape, coprofirst-ios#783) : d'une installation d'avant `VersionContrat.NOM_DU_LOT`, l'iOS
+     * affiche encore le nom servi, qui y dit le numéro de l'acte (« Place 490 »).
      */
     val intitule: String
         get() = if (nom == null) "${batimentNom ?: FormatsDuSite.TIRET} / $numero" else listOfNotNull(batimentNom, nom).joinToString(" / ")

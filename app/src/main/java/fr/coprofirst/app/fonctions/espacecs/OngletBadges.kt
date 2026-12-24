@@ -261,8 +261,7 @@ internal fun CarteAccesDuParc(
             }
             if (acces.chezLocataire) {
                 // Nommé quand un bail le lui a confié, compte ou non (`PorteurAcces.svelte`, coprofirst#3958). Dire qui l'a « En main »
-                // reste au site : l'app n'a pas le formulaire d'un accès. Divergence déclarée (d'étape, coprofirst-ios#758) :
-                // l'iOS dit encore « Confié au locataire », sans nom.
+                // reste au site, comme sur l'iOS : l'app n'a pas le formulaire d'un accès.
                 val chezLui = acces.locataireNom?.let { stringResource(R.string.espacecs_badges_chez_le_locataire, it) } ?: stringResource(R.string.monlot_chez_locataire)
                 Text(chezLui, style = MaterialTheme.typography.bodySmall, color = c.textMuted)
             }
