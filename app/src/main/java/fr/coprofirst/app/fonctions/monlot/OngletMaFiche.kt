@@ -47,7 +47,7 @@ class ServiceMaFiche(private val session: SessionOuverte) {
 
     /** GET /ma-fiche/pdf, établi au toucher, dans la langue de l'interface, puis gardé jusqu'à la `relecture` suivante, comme l'iOS. */
     fun exporter(ouverture: Ouverture, titre: String, relecture: Int) =
-        ouverture.fichier("fiche", "moi", NOM_DU_PDF, NOM_DU_PDF, titre) { base, client -> pdf(base, client, relecture) }
+        ouverture.fichier("fiche", "moi", NOM_DU_PDF, NOM_DU_PDF, titre, compose = true) { base, client -> pdf(base, client, relecture) }
 
     /**
      * Le serveur en accepte cinq par minute (429 au-delà) : celui qu'on a déjà ne se redemande pas. Le client généré type ce PDF
@@ -96,7 +96,7 @@ internal fun OngletMaFiche(
             )
             maFiche(fiche, liens) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    BoutonContour(R.string.fiches_exporter_pdf, Modifier.testTag(ReperesMonLot.EXPORTER_MA_FICHE), actif = ouverture.enCours == null) {
+                    BoutonContour(R.string.fiches_exporter_pdf, Modifier.testTag(ReperesMonLot.EXPORTER_MA_FICHE), enCours = ouverture.enCours != null) {
                         service.exporter(ouverture, titre, relecture)
                     }
                     AvisOuverture(ouverture)

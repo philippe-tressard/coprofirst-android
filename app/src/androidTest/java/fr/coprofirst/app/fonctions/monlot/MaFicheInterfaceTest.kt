@@ -6,8 +6,13 @@ package fr.coprofirst.app.fonctions.monlot
 import android.graphics.pdf.PdfDocument
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -18,11 +23,14 @@ import fr.coprofirst.app.commun.LangueAppliquee
 import fr.coprofirst.app.commun.LangueDeLInterface
 import fr.coprofirst.app.commun.amener
 import fr.coprofirst.app.commun.amenerTag
+import fr.coprofirst.app.commun.attendre
+import fr.coprofirst.app.commun.attendreDisparition
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreQue
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.pieces.REPERE_PARTAGER
+import fr.coprofirst.app.commun.pieces.REPERE_TELECHARGEMENT
 import fr.coprofirst.app.commun.plan.ReperesPlan
 import fr.coprofirst.app.commun.repartiteur
 import fr.coprofirst.app.commun.residenceSimulee
@@ -44,6 +52,9 @@ import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * « Mes lots & accès › Ma fiche » (coprofirst#4026, #696) à l'écran : les sections de la fiche, sans « À vérifier » ni la
@@ -57,12 +68,19 @@ class MaFicheInterfaceTest {
     private val ouvertes = mutableListOf<Destination>()
     private val barre = BarreDuHaut()
 
+    /** Le PDF ne part que `pret` ouvert ; ouvert d'avance, sauf pour qui regarde l'attente. */
+    @Volatile
+    private var pret = CountDownLatch(0)
+    private val pdfDemandes = AtomicInteger()
+
     /** La résidence simulée, et un vrai PDF d'une page : le répartiteur commun ne sert que du texte. */
     private val serveur = ServeurDeTest().apply {
         val json = repartiteur(repondre = residence::repondre)
         serveur.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 if (!request.url.encodedPath.endsWith("/ma-fiche/pdf") || residence.pdfDeMaFiche.first != 200) return json.dispatch(request)
+                pdfDemandes.incrementAndGet()
+                pret.await(30, TimeUnit.SECONDS)
                 return MockResponse.Builder().code(200).body(Buffer().write(unePage())).build()
             }
         }
@@ -91,6 +109,7 @@ class MaFicheInterfaceTest {
 
     @After
     fun fermer() {
+        pret.countDown()
         // La suite partage le processus : un anglais resté ici parlerait dans les tests suivants.
         LangueDeLInterface.langue = LangueDeLInterface.FRANCAIS
         serveur.close()
@@ -138,6 +157,25 @@ class MaFicheInterfaceTest {
         residence.pdfDeMaFiche = 200 to ""
         ecran.toucherTag(ReperesMonLot.EXPORTER_MA_FICHE)
         ecran.attendreTag(REPERE_PARTAGER)
+    }
+
+    /** #721 : le temps que le PDF se compose, l'attente est SUR le bouton, qui n'en redemande pas ; rien ne s'ouvre avant lui. */
+    @Test
+    fun lAttenteDuPdfSeVoitSurSonBouton() {
+        pret = CountDownLatch(1)
+        ouvrir()
+        ecran.toucherTag(ReperesMonLot.onglet("fiche"))
+        ecran.toucherTag(ReperesMonLot.EXPORTER_MA_FICHE)
+        val attente = hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate) and hasAnyAncestor(hasTestTag(ReperesMonLot.EXPORTER_MA_FICHE))
+        ecran.attendre(attente, useUnmergedTree = true)
+        ecran.attendreQue("le PDF demandé") { pdfDemandes.get() == 1 }
+        ecran.onNode(hasTestTag(ReperesMonLot.EXPORTER_MA_FICHE)).assertIsDisplayed().assertIsNotEnabled()
+        ecran.attendreDisparitionTag(REPERE_TELECHARGEMENT)
+        pret.countDown()
+        ecran.attendreTag(REPERE_PARTAGER)
+        ecran.attendreDisparition(attente, useUnmergedTree = true)
+        ecran.onNode(hasTestTag(ReperesMonLot.EXPORTER_MA_FICHE)).assertIsEnabled()
+        assertEquals("un seul PDF demandé", 1, pdfDemandes.get())
     }
 
     @Test

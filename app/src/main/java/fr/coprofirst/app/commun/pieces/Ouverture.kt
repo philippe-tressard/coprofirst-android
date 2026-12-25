@@ -110,6 +110,8 @@ class Ouverture internal constructor(
      * Un fichier servi par une ROUTE de l'API (un rapport, un export…), que le client généré
      * télécharge — comme `fichierServi` de l'iOS. `sous` et `cle` rangent la copie
      * (`<sous>/<cle>/<nom sûr>`) ; `nom` est le nom montré, `defaut` celui d'un nom absent.
+     * `compose` : le serveur le compose à la demande (un PDF, jusqu'à vingt secondes) — l'attente se
+     * voit sur le bouton touché (`enCours`), et le document ne s'ouvre qu'une fois prêt (#721).
      * ```
      * ouverture.fichier("rapports", id.toString(), nom, "rapport-$id") { base, client ->
      *     DiagnosticsApi(base, client).getDiagnosticsRapportsRapportIdTlcharger(id)
@@ -122,16 +124,17 @@ class Ouverture internal constructor(
         nom: String?,
         defaut: String,
         titre: String? = null,
+        compose: Boolean = false,
         appel: (base: String, client: Call.Factory) -> File,
-    ) = lancer(cleFichier(sous, cle), nom ?: defaut, titre) { locales.fichierServi(session, sous, cle, nom, defaut, appel) }
+    ) = lancer(cleFichier(sous, cle), nom ?: defaut, titre, dAvance = !compose) { locales.fichierServi(session, sous, cle, nom, defaut, appel) }
 
     /**
      * `nom` : celui montré, et ce qui dit d'avance si la visionneuse sait montrer le fichier ;
-     * inconnu, on le sait au fichier lu.
+     * inconnu, on le sait au fichier lu. `dAvance` : la visionneuse s'ouvre dès le toucher.
      */
-    private fun lancer(cle: String, nom: String?, titre: String? = null, lire: suspend () -> File) {
+    private fun lancer(cle: String, nom: String?, titre: String? = null, dAvance: Boolean = true, lire: suspend () -> File) {
         if (enCours != null) return
-        val avant = nom?.takeIf { visionneuses > 0 && Visionnable.de(it) != null }?.let { titre ?: it }
+        val avant = nom?.takeIf { dAvance && visionneuses > 0 && Visionnable.de(it) != null }?.let { titre ?: it }
         if (avant != null) montre = DocumentMontre(cle, avant, null)
         enCours = cle
         echec = null
