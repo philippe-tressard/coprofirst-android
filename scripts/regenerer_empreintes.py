@@ -11,6 +11,10 @@ régénère, relit le diff, committe et pousse sur la branche de la PR (aucun je
 Le fichier vaut pour le poste (macOS) et la CI (Linux) : l'outil aapt2, seul artefact propre à un système,
 y entre pour les deux. Les tâches résolues sont celles de `scripts/pipeline.sh`, sous le verrou du poste.
 
+Gradle y tourne sur un cache VIDE (`GRADLE_USER_HOME` jetable) : un POM parent ou un BOM déjà dans le cache du
+poste ne se relit pas, donc ne s'écrit pas, et la CI, au cache froid, le refusait (PR 706 : cinq manquants).
+Compter le téléchargement de toutes les dépendances, près d'un gigaoctet.
+
 Il part d'un fichier vide, donc ce que le build ne demande plus s'en va. Deux refus, qui rendent le fichier
 d'avant : Gradle en échec, ou un artefact d'une version DÉJÀ connue dont l'empreinte a changé — une version
 publiée ne change pas, c'est ce que ce fichier garde.
@@ -18,6 +22,7 @@ publiée ne change pas, c'est ce que ce fichier garde.
 
 from __future__ import annotations
 
+import contextlib
 import os
 import pathlib
 import re
@@ -71,6 +76,25 @@ def gradle(*arguments: str) -> bool:
     return subprocess.run(commande, cwd=RACINE).returncode == 0
 
 
+@contextlib.contextmanager
+def cache_vide():
+    """Un `GRADLE_USER_HOME` jetable : aucune dépendance connue. Seule la distribution de Gradle vient du poste,
+    déjà vérifiée par le wrapper (`distributionSha256Sum`). Son démon s'arrête avant que le dossier ne parte."""
+    ancien = os.environ.get("GRADLE_USER_HOME")
+    distribution = pathlib.Path(ancien or pathlib.Path.home() / ".gradle") / "wrapper"
+    with tempfile.TemporaryDirectory(prefix="gradle-vide-", ignore_cleanup_errors=True) as dossier:
+        if distribution.is_dir():
+            (pathlib.Path(dossier) / "wrapper").symlink_to(distribution)
+        os.environ["GRADLE_USER_HOME"] = dossier
+        try:
+            yield
+        finally:
+            subprocess.run(["./gradlew", "--stop"], cwd=RACINE, stdout=subprocess.DEVNULL)
+            os.environ.pop("GRADLE_USER_HOME")
+            if ancien:
+                os.environ["GRADLE_USER_HOME"] = ancien
+
+
 def ecrire() -> str | None:
     """Les deux passages de Gradle ; rend la phrase de l'échec."""
     if not gradle(*taches((RACINE / "scripts/pipeline.sh").read_text(encoding="utf-8"))):
@@ -95,7 +119,8 @@ def main() -> int:
     fichier.write_text(VIDE, encoding="utf-8")
     refus = "interrompu"
     try:
-        refus = ecrire()
+        with cache_vide():
+            refus = ecrire()
         apres = lire(fichier.read_text(encoding="utf-8"))
         if refus is None and (fautes := changees(avant, apres)):
             refus = "l'empreinte d'une version déjà connue a changé, à élucider avant tout : " + ", ".join(fautes)
