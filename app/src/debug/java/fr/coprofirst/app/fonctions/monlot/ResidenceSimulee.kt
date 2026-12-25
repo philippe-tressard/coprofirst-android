@@ -54,6 +54,9 @@ class ResidenceSimulee(
     /** Les baux du locataire ; `null` : la lecture échoue. */
     var locations: String? = FixturesHistorique.LOCATIONS
 
+    /** Les baux du bailleur ; `null` : la lecture échoue (#712). */
+    var mesBaux: String? = FixturesMonLot.BAUX
+
     /** Le PDF de « Ma fiche » (#696), ou le refus du serveur qui en borne le nombre. */
     var pdfDeMaFiche: Pair<Int, String> = 200 to "%PDF-1.7 ma fiche"
 
@@ -93,7 +96,7 @@ class ResidenceSimulee(
             "GET /ma-fiche" -> 200 to FixturesMaFiche.FICHE
             "GET /ma-fiche/pdf" -> pdfDeMaFiche
             "GET /bailleur/mes-locations" -> lue(locations)
-            "GET /bailleur/mes-baux" -> 200 to FixturesMonLot.BAUX
+            "GET /bailleur/mes-baux" -> lue(mesBaux)
             "GET /bailleur/baux-du-conseil" -> 200 to JsonArray(bauxConseil).toString()
             "GET /bailleur/acces-des-baux-du-conseil" -> badgesDesBaux(bauxConseil, badgesDuBail)
             "GET /bailleur/acces-des-baux" -> badgesDesBaux(lire(FixturesMonLot.BAUX), accesDuBailleur())

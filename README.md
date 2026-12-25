@@ -183,6 +183,7 @@ rédige reste dans sa langue.
   « Tout récupérer » ; la gestion locative (baux actifs, archives, inventaire ; les badges de chaque bail, #667, que
   le bailleur remet à son locataire et reprend, un par un, au choix ou d'un « Auto », #681 ; et son historique, bail supprimé compris, #676), au bailleur pour SES lots — un membre du conseil qui loue le sien compris ; ceux de la résidence sont en Espace CS › Baux (#656), sans lien d'ici (coprofirst#4032, #697).
   Le locataire lit de même tous ses baux, une carte par propriétaire, terminés et supprimés compris (#676).
+  Des baux que l'app n'a pas pu lire se disent : aucun lot n'est alors dit vacant ni occupé (#712).
   « Ma fiche » (coprofirst#4026, #696) : tout ce que la résidence sait de soi sur une
   page — coordonnées, lots, baux, badges, dossiers, participation, compte —, d'un autre son seul nom, et son PDF, qui s'ouvre dans
   l'app et se partage.

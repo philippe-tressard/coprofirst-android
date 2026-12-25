@@ -23,6 +23,7 @@ import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -344,6 +345,19 @@ class ServiceMonLotTest {
         val horsLigne = DonneesMonLot.lire(service, DroitsOnglet(cs = true), relire)
         assertTrue(horsLigne.droits.conseil)
         assertEquals(ErreurService.Injoignable, horsLigne.erreurLots)
+    }
+
+    /** #712 : des baux refusés gardent leur erreur, et les lots se lisent quand même. */
+    @Test
+    fun desBauxRefusesNeSontPasAucunBail() = runTest {
+        residence.moi = FixturesMonLot.moiBailleur
+        assertNull(DonneesMonLot.lire(service, DroitsOnglet(), relire).erreurBaux)
+        residence.mesBaux = null
+        val lues = DonneesMonLot.lire(service, DroitsOnglet(), relire)
+        assertNotNull(lues.erreurBaux)
+        assertNull(lues.erreurLots)
+        assertEquals(3, lues.lots.size)
+        assertTrue("sans bail lu, aucun badge à demander", lues.badges is BadgesDesBaux.Lus)
     }
 
     /** Ce que l'écran donne d'un lot sans nom servi (`LotDuCompte.intitule()`), en français. */

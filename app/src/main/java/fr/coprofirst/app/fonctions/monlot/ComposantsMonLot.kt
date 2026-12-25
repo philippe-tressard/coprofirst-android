@@ -22,9 +22,11 @@ import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.LigneFiche
+import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.NoteEnCarte
 import fr.coprofirst.app.commun.constats.ListeDeConstats
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.session.ErreurService
 
 /** La note qui tient la place du tableau des charges (calculé dans le front du site). */
 @Composable
@@ -53,6 +55,13 @@ fun CaracteristiquesDuLot(lot: LotDuCompte, avant: List<Pair<String, String>> = 
         // Les constats du lot (`ConstatsLots.svelte`), ce qui bloque d'abord : le rendu commun (`ListeDeConstats`).
         if (lot.alertes.isNotEmpty()) ListeDeConstats(lot.alertes, Modifier.padding(top = 4.dp))
     }
+}
+
+/** Une lecture de l'écran qui a échoué, à la place de ce qu'elle aurait montré : ce qui manque, puis la raison. */
+@Composable
+fun LectureImpossible(titre: Int, erreur: ErreurService) {
+    Text(stringResource(titre), style = MaterialTheme.typography.titleMedium, color = LocalCouleurs.current.text)
+    MessageErreur(erreur)
 }
 
 /** La date d'entrée d'un bail (`entreeDuBail`, `bail.ts`) : « non renseignée » quand personne ne la connaît (coprofirst#3956). */

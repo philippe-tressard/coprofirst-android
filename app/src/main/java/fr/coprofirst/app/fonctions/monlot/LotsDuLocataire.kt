@@ -7,15 +7,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Key
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.Intertitre
-import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.NoteEnCarte
 import fr.coprofirst.app.commun.plan.PlanDuLot
 
@@ -28,8 +24,7 @@ internal fun LotsDuLocataire(donnees: DonneesMonLot, historique: HistoriqueDesBa
     val (loues, possedes) = donnees.lots.partition { it.loue }
     val montres = when (val lues = donnees.locations) {
         is LocationsLues.Illisibles -> {
-            Text(stringResource(R.string.monlot_erreur_bail), style = MaterialTheme.typography.titleMedium, color = LocalCouleurs.current.text)
-            MessageErreur(lues.erreur)
+            LectureImpossible(R.string.monlot_erreur_bail, lues.erreur)
             false
         }
         is LocationsLues.Lues -> {

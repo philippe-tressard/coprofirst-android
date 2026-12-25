@@ -115,6 +115,7 @@ private fun ContenuAcces(
             }
         }
         if (droits.locataire) AccesConfies(acces.recus)
+        if (droits.bailleur) donnees.erreurBaux?.let { LectureImpossible(R.string.monlot_erreur_baux, it) }
         if (droits.bailleur && donnees.baux.isNotEmpty()) {
             VueParLocataire(donnees.bauxActifs, acces.vigiks + acces.telecommandes, service, { texte, ton -> avis.dire(ressources.getString(texte), ton) }) {
                 recharger()
