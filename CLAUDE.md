@@ -35,7 +35,9 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-andro
   Décision du 15/11/2026 (Philippe) : l'app Android rejoint l'iOS, qui restait
   « iOS seul » au 01/11 (coprofirst#2460) — native, pas une WebView, comme l'iOS.
 - **Gradle** (wrapper épinglé, empreinte de la distribution vérifiée) ; versions dans
-  `gradle/libs.versions.toml`, la seule liste. JDK 21. `compileSdk` 37.2,
+  `gradle/libs.versions.toml`, la seule liste ; l'empreinte de chaque artefact téléchargé est vérifiée
+  (`gradle/verification-metadata.xml`, #369) : une dépendance qui change, PR Dependabot comprise, se régénère au poste
+  par `python3 scripts/regenerer_empreintes.py`, commitée sur sa branche (`scripts/test_empreintes_gradle.py`). JDK 21. `compileSdk` 37.2,
   `targetSdk` 37, `minSdk` 26.
 - **Client d'API** : module `client-api`, généré à chaque build par
   openapi-generator (Kotlin, kotlinx.serialization) depuis `contrat/openapi.json`,
