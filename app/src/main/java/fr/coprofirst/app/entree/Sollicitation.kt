@@ -16,8 +16,9 @@ import fr.coprofirst.app.session.Installation
  *   vise (une affaire, une page — `LienDuSite`, #147) ; `/auth/connexion` ne vise que la
  *   connexion. Un hôte jamais vu se découvre puis se confirme TOUJOURS avant le premier mot
  *   de passe (`OrigineAdresse.Lien`) ;
- * - une **notification push touchée** (#280), comme `NotificationsPush.touchee` de l'iOS : la
- *   cloche de SA résidence, retrouvée par l'abonnement. Jamais de découverte sur une
+ * - une **notification push touchée** (#280), comme `NotificationsPush.touchee` de l'iOS : ce dont
+ *   parle l'alerte, quand la bannière le sait (#701), sinon la cloche — dans SA résidence, retrouvée
+ *   par l'abonnement. Jamais de découverte sur une
  *   notification : une résidence que l'appareil ne connaît plus n'ouvre rien.
  */
 data class Sollicitation(val adresse: AdresseInstallation, val enAttente: LienEnAttente?) {
@@ -27,10 +28,13 @@ data class Sollicitation(val adresse: AdresseInstallation, val enAttente: LienEn
             return Sollicitation(adresse, LienDuSite.destination(LienDApplication.chemin(lien))?.let { LienEnAttente(adresse, it) })
         }
 
-        /** `residence` : l'adresse (`Installation.url`) que l'abonnement nomme ; `connues` : celles de l'appareil. */
-        fun deNotification(residence: String, connues: List<Installation>): Sollicitation? {
+        /**
+         * `residence` : l'adresse (`Installation.url`) que l'abonnement nomme ; `connues` : celles de l'appareil ;
+         * `lien` : le chemin servi de l'alerte, comme dans la cloche (`LienDuSite.deLAlerte`).
+         */
+        fun deNotification(residence: String, connues: List<Installation>, lien: String? = null): Sollicitation? {
             val adresse = AdresseInstallation.relire(residence)?.takeIf { a -> connues.any { it.adresse == a } } ?: return null
-            return Sollicitation(adresse, LienEnAttente(adresse, Destination.Notifications))
+            return Sollicitation(adresse, LienEnAttente(adresse, LienDuSite.deLAlerte(lien) ?: Destination.Notifications))
         }
     }
 }

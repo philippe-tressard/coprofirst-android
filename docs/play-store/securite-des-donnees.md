@@ -55,7 +55,11 @@ identifiant d'installation Firebase et un jeton d'appareil (le jeton FCM), et en
 jeton à la résidence avec un **abonnement** aléatoire tiré par l'app (`postAppareils`), si
 elle dit servir le plancher de l'app (`contrat/plancher.env`, `Installation.sertLePlancher`). Le relais de CoproFirst rend le jeton à Google pour acheminer
 chaque notification, qui ne porte qu'un texte fixe et l'abonnement, jamais de donnée
-personnelle : le détail se lit ensuite par l'API (garde-fou du projet). À la déconnexion,
+personnelle : le détail se lit ensuite par l'API (garde-fou du projet). Pour l'afficher dans la
+notification (#701, contrat 4.17.0), l'app demande à la résidence un **jeton de lecture** propre à ce
+téléphone (`postAppareilsAbonnementJetonLecture`), le garde chiffré par une clé du Keystore, et lit avec
+lui la dernière alerte ⚡ directement chez elle (`GET /appareils/avertissement`) : Google n'en voit rien,
+et rien de plus n'est collecté. À la déconnexion,
 l'app retire l'appareil (`deleteAppareilsAbonnement`). Firebase ne s'initialise jamais au
 lancement : son initialisation automatique est éteinte et aucune autre bibliothèque
 Firebase n'est liée (ni Analytics, ni Crashlytics : `verifier_dependances_google.py`).
@@ -115,13 +119,14 @@ ni ci-dessus ni ci-dessous y est refusée (#327). Relevé au build du 23/11/2026
 <!-- table:permissions-bibliotheques -->
 | Permission (manifeste fusionné) | Qui l'ajoute, et pourquoi |
 |---|---|
-| `android.permission.WAKE_LOCK` | Firebase Messaging (téléphone) : traiter un message reçu écran éteint ; aucune donnée de plus |
+| `android.permission.WAKE_LOCK` | Firebase Messaging et WorkManager (téléphone) : traiter un message reçu écran éteint, puis lire l'alerte (#701) ; aucune donnée de plus |
 | `com.google.android.c2dm.permission.RECEIVE` | Firebase Messaging (téléphone) : recevoir ses messages ; aucune donnée de plus |
 | `fr.coprofirst.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | AndroidX Core (téléphone et montre) : une permission interne à l'app, de niveau signature, qui protège ses récepteurs ; elle ne donne accès à rien |
 
 Le fournisseur d'initialisation de Firebase (`FirebaseInitProvider`) est retiré du manifeste
 fusionné (#280), comme `android.permission.USE_FINGERPRINT`, qu'AndroidX Biometric (apporté par
-la connexion par passkey) demande pour une invite que l'app n'appelle pas (#638).
+la connexion par passkey) demande pour une invite que l'app n'appelle pas (#638), et comme `RECEIVE_BOOT_COMPLETED` et `FOREGROUND_SERVICE`,
+que WorkManager demande pour des usages que l'app n'a pas (#701).
 
 ## 3. Les données, dans la grille de Google
 
@@ -173,6 +178,7 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `deleteAuthMeTelemetrie` | — |
 | `postTelemetryCollect` | `Interactions` |
 | `postAppareils` | `ID appareil` |
+| `postAppareilsAbonnementJetonLecture` | `ID appareil` |
 | `deleteAppareilsAbonnement` | `ID appareil` |
 | `postMontres` | `ID appareil` |
 | `postMontresMontreIdRenouveler` | `ID appareil` |

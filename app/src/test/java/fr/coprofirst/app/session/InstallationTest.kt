@@ -145,6 +145,12 @@ class InstallationTest {
         assertTrue("le plancher ne sert plus « Ma fiche » : lui remettre une porte et la greffe", plancher >= VersionContrat(4, 14, 0))
     }
 
+    /** #701 : la bannière détaillée et les pastilles de la cloche, tant que le plancher ne les atteint pas. */
+    @Test
+    fun laPorteDeLAlerteDetailleeEstAuDessusDuPlancher() {
+        assertTrue("le plancher sert l'alerte détaillée : retirer sa porte et sa greffe", VersionContrat.ALERTE_DETAILLEE > VersionContrat.PLANCHER)
+    }
+
     /** #485 : la version logicielle servie se lit ; une porte logicielle s'ouvre à celle qui l'atteint. */
     @Test
     fun laVersionLogicielleSeLitEtOuvreSaPorte() {

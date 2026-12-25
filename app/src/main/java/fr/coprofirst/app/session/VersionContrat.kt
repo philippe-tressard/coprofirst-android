@@ -35,7 +35,7 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * v3.133.14 (#447) ; le nombre de documents d'un contrat (3.9.0, #577), depuis v3.153.2 (#471) ;
          * le porteur d'un badge sans compte (3.10.0, #593), depuis v3.155.0 (#471) ; le constat des
          * télécommandes (3.14.0, coprofirst#3702), depuis v3.158.1 (#603) ; du reclassement
-         * d'un dossier (3.17.0) au plan des lots (4.12.0) et à « Ma fiche » (4.14.0), depuis v4.38.0 (#639) : aucune porte ne reste.
+         * d'un dossier (3.17.0) au plan des lots (4.12.0) et à « Ma fiche » (4.14.0), depuis v4.38.0 (#639).
          * Une nouveauté que le contrat ne date pas
          * (un fichier du site) a sa porte LOGICIELLE (`Installation.sertLeLogiciel`, #485), qui se lit
          * comme celles-ci : trois nombres ; elle ne meurt PAS quand `PLANCHER` l'atteint (il se mesure sur le
@@ -44,5 +44,12 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * aucune porte logicielle ne reste.
          */
         val PLANCHER: VersionContrat = requireNotNull(lire(VERSION_CONTRAT_PLANCHER))
+
+        /**
+         * La dernière alerte ⚡ lue par le téléphone, app fermée, avec un jeton à lui
+         * (`POST /appareils/{abonnement}/jeton-lecture`, `GET /appareils/avertissement`), et les
+         * pastilles de la cloche (coprofirst#4053, #701) : v4.42.0, le premier publié qui les sert.
+         */
+        val ALERTE_DETAILLEE = VersionContrat(4, 17, 0)
     }
 }

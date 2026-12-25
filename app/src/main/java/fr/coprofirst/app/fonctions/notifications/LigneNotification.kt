@@ -9,6 +9,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -140,7 +141,7 @@ private class FondGeste(val couleur: Color, val icone: ImageVector, @param:Strin
 
 /**
  * La carte d'une alerte, dans l'ordre décidé le 25/12/2026 (#701, comme l'iOS) : le point des non
- * lues, l'icône de son type, le titre et l'heure, « Urgent », puis trois lignes de texte au plus ;
+ * lues, l'icône de son type, le titre et l'heure, ses pastilles, puis trois lignes de texte au plus ;
  * un chevron quand un toucher ouvre un écran. `toucher` nul : rien ne la touche. L'icône est celle que coprofirst publie pour le type
  * (`TypesNotification`, #250) — un type inconnu prend le défaut — et son libellé se lit au
  * lecteur d'écran, avec la carte.
@@ -205,9 +206,7 @@ fun CarteNotification(
                         color = couleurs.textMuted,
                     )
                 }
-                if (notification.urgente) {
-                    PastilleTeinte(stringResource(R.string.notifications_urgent), "badge-red", compacte = true)
-                }
+                PastillesDeLAlerte(notification)
                 TexteDeLAlerte(notification.corps, depliee)
             }
             if (ouvre && choisie == null) {
@@ -219,6 +218,24 @@ fun CarteNotification(
         }
     }
 }
+
+/**
+ * Les pastilles servies d'une alerte (contrat 4.17.0, #701), à la ligne quand elles ne tiennent pas. « Urgent »
+ * s'ajoute à une alerte urgente dont aucune n'est rouge : une alerte sans dossier, ou une installation plus
+ * ancienne, n'en sert pas — et rien ne le dit deux fois. La teinte se lit, jamais le texte.
+ */
+@Composable
+private fun PastillesDeLAlerte(notification: NotificationRecue) {
+    val urgent = notification.urgente && notification.pastilles.none { it.teinte == TEINTE_URGENTE }
+    if (!urgent && notification.pastilles.isEmpty()) return
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (urgent) PastilleTeinte(stringResource(R.string.notifications_urgent), TEINTE_URGENTE, compacte = true)
+        notification.pastilles.forEach { PastilleTeinte(it.texte, it.teinte, compacte = true) }
+    }
+}
+
+/** La classe du badge « Urgent » du site. */
+private const val TEINTE_URGENTE = "badge-red"
 
 /** Le texte d'une alerte : son aperçu sur trois lignes, ou le texte riche entier. */
 @Composable

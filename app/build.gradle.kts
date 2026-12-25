@@ -131,6 +131,9 @@ dependencies {
     // Les notifications push (#280) : Firebase Cloud Messaging, permis par la licence (point 4,
     // rouvert le 18/11/2026, voie A) ; allumé par RelaisPush.ACTIF (20/12/2026), sans effet sans configuration Firebase.
     implementation(libs.firebase.messaging)
+    // L'alerte lue après la notification (#701) : un travail accéléré de WorkManager (AndroidX, Apache-2.0),
+    // le moyen que nomme Firebase — jamais de réseau dans `onMessageReceived`.
+    implementation(libs.androidx.work.runtime)
     debugImplementation(libs.compose.ui.tooling)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

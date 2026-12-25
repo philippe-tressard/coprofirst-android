@@ -138,7 +138,7 @@ class ParcoursEntree(
     fun suivreLien(lien: String) = Sollicitation.deLien(lien)?.let(::suivre)
 
     /** Une notification push touchée (#280), `residence` retrouvée par son abonnement : `Sollicitation.deNotification`. */
-    fun suivreNotification(residence: String) = Sollicitation.deNotification(residence, connues.liste)?.let(::suivre)
+    fun suivreNotification(residence: String, lien: String? = null) = Sollicitation.deNotification(residence, connues.liste, lien)?.let(::suivre)
 
     /**
      * Vers la résidence ouverte : elle reste, et l'écran visé se pose tout de suite. Vers une

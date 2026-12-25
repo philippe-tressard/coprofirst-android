@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import fr.coprofirst.api.modeles.AppareilEnregistre
 import fr.coprofirst.api.routes.AppareilsApi
+import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.SessionOuverte
 
 /**
@@ -35,6 +36,15 @@ interface ServiceAppareils {
 
     /** DELETE /appareils/{abonnement} : l'abonnement d'un autre compte rend 404. */
     suspend fun retirer(abonnement: String, session: SessionOuverte)
+
+    /**
+     * POST /appareils/{abonnement}/jeton-lecture (contrat 4.17.0) : le jeton par lequel CE téléphone lira la
+     * dernière alerte, app fermée. Rendu une fois ; il remplace le précédent et dure 60 jours.
+     */
+    suspend fun jetonDeLecture(abonnement: String, session: SessionOuverte): JetonLecture
+
+    /** La dernière alerte ⚡ du compte, lue avec ce seul jeton, sans session. */
+    suspend fun derniereAlerte(residence: AdresseInstallation, jeton: JetonLecture): LectureAlerte
 }
 
 /** Les appareils par le client GÉNÉRÉ. */
@@ -54,4 +64,10 @@ object ServiceAppareilsApi : ServiceAppareils {
     override suspend fun retirer(abonnement: String, session: SessionOuverte) {
         session.appeler { base, client -> AppareilsApi(base, client).deleteAppareilsAbonnement(abonnement) }
     }
+
+    override suspend fun jetonDeLecture(abonnement: String, session: SessionOuverte): JetonLecture =
+        JetonLecture(session.appeler { base, client -> AppareilsApi(base, client).postAppareilsAbonnementJetonLecture(abonnement) }.jeton)
+
+    override suspend fun derniereAlerte(residence: AdresseInstallation, jeton: JetonLecture): LectureAlerte =
+        AlerteParJeton(residence.baseApi, jeton).lire()
 }

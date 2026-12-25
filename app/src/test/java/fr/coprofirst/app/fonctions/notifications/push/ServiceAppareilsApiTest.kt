@@ -44,4 +44,15 @@ class ServiceAppareilsApiTest {
         assertEquals("jeton-fcm", corps["jeton"]?.jsonPrimitive?.content)
         assertEquals("abonnement-1", corps["abonnement"]?.jsonPrimitive?.content)
     }
+
+    /** #701 : le jeton de lecture de CE téléphone, demandé par la session, jamais écrit en clair par l'app. */
+    @Test
+    fun leJetonDeLectureSeDemandeParLAbonnement() = runTest {
+        serveur.enqueue(reponseJson(201, """{"jeton": "brut", "expire_le": "2027-02-23T20:00:00Z"}"""))
+        val jeton = ServiceAppareilsApi.jetonDeLecture("abonnement-1", session)
+        val requete = serveur.takeRequest()
+        assertEquals("POST /api/appareils/abonnement-1/jeton-lecture", "${requete.method} ${requete.url.encodedPath}")
+        assertEquals("brut", jeton.valeur)
+        assertEquals("JetonLecture(…)", jeton.toString())
+    }
 }

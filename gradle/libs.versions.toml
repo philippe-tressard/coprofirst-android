@@ -42,6 +42,8 @@ play-services-wearable = "20.0.1"
 # Google qu'il tire — permis par la licence (point 4, rouvert le 18/11/2026).
 firebase-messaging = "26.0.3"
 concurrent-futures = "1.3.0"
+# La lecture de l'alerte après une notification (#701) : WorkManager (AndroidX, Apache-2.0), que Firebase nomme.
+work = "2.12.0"
 androidx-test-services = "1.6.0"
 
 [libraries]
@@ -85,6 +87,7 @@ wear-protolayout-material3 = { module = "androidx.wear.protolayout:protolayout-m
 wear-remote-interactions = { module = "androidx.wear:wear-remote-interactions", version.ref = "wear-remote-interactions" }
 play-services-wearable = { module = "com.google.android.gms:play-services-wearable", version.ref = "play-services-wearable" }
 firebase-messaging = { module = "com.google.firebase:firebase-messaging", version.ref = "firebase-messaging" }
+androidx-work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
 androidx-concurrent-futures = { module = "androidx.concurrent:concurrent-futures", version.ref = "concurrent-futures" }
 wear-tiles-renderer = { module = "androidx.wear.tiles:tiles-renderer", version.ref = "wear-tiles" }
 androidx-test-services-storage = { module = "androidx.test.services:storage", version.ref = "androidx-test-services" }

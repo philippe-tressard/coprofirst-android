@@ -109,11 +109,13 @@ class ActiviteAccueil : ComponentActivity() {
 
     private fun suivre(intent: Intent?) {
         intent ?: return
-        // Une notification touchée : son seul abonnement, posé par Android (app en arrière-plan)
-        // ou par `AvertissementPush`. Il ne se suit qu'une fois.
+        // Une notification touchée : son abonnement, posé par Android (app en arrière-plan) ou par
+        // `AvertissementPush`, et le lien de l'alerte une fois lue (#701). Elle ne se suit qu'une fois.
         intent.getStringExtra(NotificationsPush.CLE_ABONNEMENT)?.let { abonnement ->
+            val lien = intent.getStringExtra(NotificationsPush.CLE_LIEN)
             intent.removeExtra(NotificationsPush.CLE_ABONNEMENT)
-            NotificationsPush.de(applicationContext).residenceDe(abonnement)?.let(parcours::suivreNotification)
+            intent.removeExtra(NotificationsPush.CLE_LIEN)
+            NotificationsPush.de(applicationContext).residenceDe(abonnement)?.let { parcours.suivreNotification(it, lien) }
             return
         }
         if (intent.action != Intent.ACTION_VIEW) return
