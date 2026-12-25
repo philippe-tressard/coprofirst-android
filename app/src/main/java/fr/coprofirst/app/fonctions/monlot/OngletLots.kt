@@ -68,7 +68,7 @@ fun OngletLots(donnees: DonneesMonLot, service: ServiceMonLot, relecture: Int) {
             Icons.Outlined.Home,
         )
         droits.locataire -> LotsDuLocataire(donnees, service.historiqueDuLocataire, niveaux)
-        droits.bailleur -> LotsDuBailleur(donnees.lots, donnees.bauxActifs, niveaux)
+        droits.bailleur -> LotsDuBailleur(donnees, niveaux)
         else -> LotsStandard(donnees.lots, niveaux)
     }
 }
@@ -134,12 +134,19 @@ private fun PlanDesLotsPossedes(lots: List<LotDuCompte>, niveaux: EtagesDeMesLot
     }
 }
 
-/** Vue bailleur (`LotsBailleur.svelte`) : ses lots, occupés ou vacants, et ses locataires. */
+/**
+ * Vue bailleur (`LotsBailleur.svelte`) : ses lots, occupés ou vacants, et ses locataires. Ses baux illisibles, elle le dit et
+ * montre les lots sans rien affirmer de leur occupation (#712, coprofirst#4067).
+ */
 @Composable
-private fun LotsDuBailleur(lots: List<LotDuCompte>, bauxActifs: List<Bail>, niveaux: EtagesDeMesLots) {
+private fun LotsDuBailleur(donnees: DonneesMonLot, niveaux: EtagesDeMesLots) {
+    val lots = donnees.lots
+    val bauxActifs = donnees.bauxActifs
+    val bauxLus = donnees.erreurBaux == null
     fun bailDu(lot: LotDuCompte) = bauxActifs.firstOrNull { it.lotId == lot.id }
-    val vacants = lots.filter { bailDu(it) == null }
+    val vacants = if (bauxLus) lots.filter { bailDu(it) == null } else emptyList()
     val couleurs = LocalCouleurs.current
+    donnees.erreurBaux?.let { LectureImpossible(R.string.monlot_erreur_baux, it) }
     ChargesSurLeSite()
     Intertitre(stringResource(R.string.monlot_lots_possedes, lots.size))
     lots.forEach { lot ->
@@ -147,11 +154,13 @@ private fun LotsDuBailleur(lots: List<LotDuCompte>, bauxActifs: List<Bail>, nive
         CarteLot(
             lot,
             complement = {
-                PastilleTeinte(
-                    stringResource(if (bail == null) R.string.monlot_vacant else R.string.monlot_occupe),
-                    if (bail == null) "badge-gray" else "badge-green",
-                    compacte = true,
-                )
+                if (bauxLus) {
+                    PastilleTeinte(
+                        stringResource(if (bail == null) R.string.monlot_vacant else R.string.monlot_occupe),
+                        if (bail == null) "badge-gray" else "badge-green",
+                        compacte = true,
+                    )
+                }
             },
         ) {
             if (bail != null) {

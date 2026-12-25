@@ -47,7 +47,6 @@ import fr.coprofirst.app.commun.AvisEphemere
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.Chargement
 import fr.coprofirst.app.commun.LigneFiche
-import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.onglets.BarreOnglets
 import fr.coprofirst.app.commun.onglets.DescriptifsRelus
@@ -217,10 +216,7 @@ private fun Page(
             val type = if (onglet == DroitsMonLot.ONGLET_BADGES) TypeAcces.Vigik else TypeAcces.Telecommande
             OngletAcces(type, donnees, service, versionAcces, avis, recharger)
         }
-        erreur != null -> {
-            Text(stringResource(R.string.monlot_erreur_lots), style = MaterialTheme.typography.titleMedium, color = LocalCouleurs.current.text)
-            MessageErreur(erreur)
-        }
+        erreur != null -> LectureImpossible(R.string.monlot_erreur_lots, erreur)
         onglet == DroitsMonLot.ONGLET_LOCATION -> OngletLocation(donnees, service, avis, recharger)
         else -> OngletLots(donnees, service, relecture)
     }

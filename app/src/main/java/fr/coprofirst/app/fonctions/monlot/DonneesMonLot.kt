@@ -24,6 +24,8 @@ data class DonneesMonLot(
     val locations: LocationsLues = LocationsLues.Lues(emptyList()),
     /** Les baux du copropriétaire, ceux de SES lots ; le conseil lit ceux de la résidence en Espace CS (#656). */
     val baux: List<Bail> = emptyList(),
+    /** Non nulle = on n'a PAS pu lire ces baux : aucun lot n'est alors dit vacant, ni occupé (#712). */
+    val erreurBaux: ErreurService? = null,
     /** Les badges sous chacun de ses baux en cours (coprofirst#3955, #667) ; sans bail en cours, rien à lire. */
     val badges: BadgesDesBaux = BadgesDesBaux.Lus(emptyMap()),
 ) {
@@ -41,25 +43,22 @@ data class DonneesMonLot(
             // Le compte se relit à chaque chargement, par la résidence (`relireDroits`, #538) : sa barre suit
             // aussi, comme `rafraichirProfil` de l'iOS ; illisible, il garde les droits connus.
             val droits = relire()?.let(DroitsMonLot::depuis) ?: DroitsMonLot(null, droitsConnus)
-            val lus = async {
-                try {
-                    Result.success(service.mesLots())
-                } catch (erreur: ErreurService) {
-                    Result.failure(erreur)
-                }
-            }
+            val lus = async { essai { service.mesLots() } }
             val locations = if (droits.locataire) service.mesLocations() else LocationsLues.Lues(emptyList())
-            val baux = if (droits.lisSesBaux) essai { service.mesBaux() }.orEmpty() else emptyList()
+            val bauxLus = if (droits.lisSesBaux) essai { service.mesBaux() } else Lecture<Bail>(emptyList())
+            val baux = bauxLus.liste
             val badges = if (baux.any { it.enCours }) service.badgesDuBailleur.badgesDesBaux() else BadgesDesBaux.Lus(emptyMap())
             val lots = lus.await()
-            DonneesMonLot(droits, lots.getOrDefault(emptyList()), lots.exceptionOrNull() as ErreurService?, locations, baux, badges)
+            DonneesMonLot(droits, lots.liste, lots.erreur, locations, baux, bauxLus.erreur, badges)
         }
 
-        /** Une lecture qui ne bloque pas l'écran : son échec (toujours une `ErreurService`) rend `null`. */
-        private suspend fun <T> essai(lire: suspend () -> T): T? = try {
-            lire()
-        } catch (_: ErreurService) {
-            null
+        /** Une liste lue sans bloquer l'écran : son échec reste avec elle, « pas pu lire » n'est jamais « aucun ». */
+        private class Lecture<T>(val liste: List<T>, val erreur: ErreurService? = null)
+
+        private suspend fun <T> essai(lire: suspend () -> List<T>): Lecture<T> = try {
+            Lecture(lire())
+        } catch (erreur: ErreurService) {
+            Lecture(emptyList(), erreur)
         }
     }
 }

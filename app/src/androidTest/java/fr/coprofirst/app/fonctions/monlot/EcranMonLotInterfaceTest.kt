@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
@@ -52,19 +53,7 @@ class EcranMonLotInterfaceTest {
     }
 
     @Before
-    fun ouvrir() {
-        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
-        val barre = BarreDuHaut()
-        ecran.setContent {
-            ThemeCoproFirst {
-                // La barre du haut de la résidence, réduite à ses actions : le « + » s'y pose.
-                Column {
-                    Row { ActionsDeclarees(barre) }
-                    EcranMonLot(ServiceMonLotApi(session), session, barre, DroitsOnglet(), { false }) { ServiceCompteApi(session).moiOuRien() }
-                }
-            }
-        }
-    }
+    fun ouvrir() = ecran.ouvrirMesLots(serveur)
 
     @After
     fun fermer() = serveur.close()
@@ -197,5 +186,19 @@ class EcranMonLotInterfaceTest {
 
     private companion object {
         const val DELAI_MS = 10_000L
+    }
+}
+
+/** « Mes lots & accès », sous la barre du haut de la résidence réduite à ses actions : le « + » s'y pose. */
+internal fun ComposeContentTestRule.ouvrirMesLots(serveur: ServeurDeTest) {
+    val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
+    val barre = BarreDuHaut()
+    setContent {
+        ThemeCoproFirst {
+            Column {
+                Row { ActionsDeclarees(barre) }
+                EcranMonLot(ServiceMonLotApi(session), session, barre, DroitsOnglet(), { false }) { ServiceCompteApi(session).moiOuRien() }
+            }
+        }
     }
 }

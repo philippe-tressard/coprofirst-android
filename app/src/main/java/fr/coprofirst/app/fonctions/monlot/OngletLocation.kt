@@ -61,8 +61,12 @@ fun OngletLocation(donnees: DonneesMonLot, service: ServiceMonLot, avis: AvisDuG
     val boutons: @Composable (Bail) -> Unit = { bail ->
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { BoutonsDesBadges(bail, confies, gestes.affecter) { ouvert = it } }
     }
-    ListeDeBaux(donnees.baux, donnees.lots, service.historiqueDuBailleur, boutons) { bail ->
-        BadgesDuBail(bail, donnees.badges, gestes.surUnBadge.takeIf { confies.decide(bail) })
+    if (donnees.erreurBaux != null) {
+        LectureImpossible(R.string.monlot_erreur_baux, donnees.erreurBaux)
+    } else {
+        ListeDeBaux(donnees.baux, donnees.lots, service.historiqueDuBailleur, boutons) { bail ->
+            BadgesDuBail(bail, donnees.badges, gestes.surUnBadge.takeIf { confies.decide(bail) })
+        }
     }
     NoteDeBaux(R.string.monlot_gestes_location_sur_le_site)
     ouvert?.let { bail ->
