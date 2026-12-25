@@ -23,7 +23,7 @@ espresso = "3.7.0"
 # CameraX reste en 1.5 : la 1.6 embarque Dagger et Guava entiers (#6), la 1.7 aussi (Dagger,
 # jsr305 : #309) — Dependabot ne la propose plus (.github/dependabot.yml).
 camerax = "1.5.3"
-zxing = "3.5.4"
+zxing = "3.6.0"
 # Fragment n'est déclaré par aucun module : CameraX (camera-view, via appcompat 1.1.0) et
 # Google Play services (base, basement) tirent la 1.1.0, que son éditeur a déclarée obsolète
 # (Play Console, #306). Ce plancher s'impose par une contrainte des applications
