@@ -48,6 +48,8 @@ internal class FicheDUnePersonne(
 )
 
 internal class LotDeFiche(
+    /** Le lot, à situer sur le plan ; `id`, lui, mène à sa fiche. */
+    val lot: Int,
     val nom: String?,
     val id: Int?,
     val situation: String?,
@@ -105,7 +107,7 @@ internal fun FichePersonne.enFiche() = FicheDUnePersonne(
 )
 
 internal fun LotDeLaPersonne.enFiche() = LotDeFiche(
-    nomDuLot, id, jointsParPoint(libelleTypeComplet, batimentNom, etageLibelleComplet), typeLienLibelle?.nulSiVide(), occupants.orEmpty(), coproprietaires.orEmpty(),
+    id, nomDuLot, id, jointsParPoint(libelleTypeComplet, batimentNom, etageLibelleComplet), typeLienLibelle?.nulSiVide(), occupants.orEmpty(), coproprietaires.orEmpty(),
 )
 
 internal fun BailFiche.enFiche() = BailDeFiche(
@@ -137,7 +139,7 @@ internal fun MaFiche.enFiche() = FicheDUnePersonne(
     compte = compte,
     lots = lots.orEmpty().map {
         LotDeFiche(
-            it.nomDuLot, null, jointsParPoint(it.libelleTypeComplet, it.batimentSituation, it.etageLibelleComplet), it.typeLienLibelle?.nulSiVide(),
+            it.id, it.nomDuLot, null, jointsParPoint(it.libelleTypeComplet, it.batimentSituation, it.etageLibelleComplet), it.typeLienLibelle?.nulSiVide(),
             it.occupants.orEmpty().map(::nommee), it.coproprietaires.orEmpty().map(::nommee),
         )
     },

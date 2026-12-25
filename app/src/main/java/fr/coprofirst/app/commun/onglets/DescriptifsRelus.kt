@@ -41,6 +41,7 @@ object DescriptifsRelus {
         "espace-cs.annuaire" to "7ebef4c5",
         "espace-cs.courriels" to "9b5e203a",
         "espace-cs.fiches" to "5ada45b9",
+        "espace-cs.plan-lots" to "dc8ccd73",
         "admin.a_traiter" to "4166b969",
         "admin.telemetry" to "d6000b57",
         "prestataires.prestataires" to "a040ec49",

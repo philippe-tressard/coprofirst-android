@@ -42,8 +42,6 @@ internal fun LazyListScope.fichePersonne(fiche: FichePersonne, liens: LiensDeFic
 /**
  * « Ma fiche » (`OngletMaFiche.svelte`, coprofirst#4026, #696) : la même, lue par la personne elle-même. Sans « À vérifier »,
  * un travail du conseil, et ouverte par `exporter`, son PDF, en tête comme sur le site.
- *
- * Divergence déclarée (d'étape, #660) : le site y montre aussi les plans de ses lots ; l'app n'a pas encore les plans.
  */
 internal fun LazyListScope.maFiche(fiche: MaFiche, liens: LiensDeFiche, exporter: @Composable () -> Unit) {
     blocDOnglet("exporter", exporter)
@@ -92,10 +90,11 @@ private fun Identite(compte: CompteFiche) = CarteDeFiche {
     compte.nomProprietaire?.takeIf { it.isNotBlank() }?.let { LigneFiche(stringResource(R.string.fiches_proprietaire_declare), it) }
 }
 
-/** « Lots et liens » d'une personne, inscrite ou sans compte (`TableLotsFiche.svelte`). */
+/** « Lots et liens » d'une personne, inscrite ou sans compte (`TableLotsFiche.svelte`), puis où ils sont. */
 internal fun LazyListScope.sectionLots(lots: List<LotDeFiche>, liens: LiensDeFiche) {
     titreDeSection("lots", R.string.fiches_lots_et_liens, lots.size)
     cartesDeSection("lots", lots, R.string.fiches_aucun_lot_rattache) { LotDUnePersonne(it, liens) }
+    plansDesLots(lots.map { LotSitue(it.lot, FormatsDuSite.nomServi(it.nom)) }, liens)
 }
 
 /**

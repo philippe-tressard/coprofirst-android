@@ -14,8 +14,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
@@ -39,14 +47,25 @@ import fr.coprofirst.app.commun.SqueletteEstompe
  * au-dessus de la liste, et chaque ligne a sa clé (`lignesDOnglet`).
  */
 @Composable
-fun ListeDOnglet(contexte: ContexteOnglet, espacement: Dp = 10.dp, contenu: LazyListScope.() -> Unit) =
-    ListeDOnglet(contexte.entete, espacement, contenu)
+fun ListeDOnglet(
+    contexte: ContexteOnglet,
+    espacement: Dp = 10.dp,
+    /** Pour amener une ligne à l'écran ; l'en-tête est la ligne 0. */
+    etat: LazyListState = rememberLazyListState(),
+    contenu: LazyListScope.() -> Unit,
+) = ListeDOnglet(contexte.entete, espacement, etat, contenu)
 
 /** La même, pour une page qui garde sa mise en page (Mes lots & accès) et compose son en-tête (`EnteteDeListe`). */
 @Composable
-fun ListeDOnglet(entete: (@Composable () -> Unit)?, espacement: Dp = 10.dp, contenu: LazyListScope.() -> Unit) {
+fun ListeDOnglet(
+    entete: (@Composable () -> Unit)?,
+    espacement: Dp = 10.dp,
+    etat: LazyListState = rememberLazyListState(),
+    contenu: LazyListScope.() -> Unit,
+) {
     LazyColumn(
         Modifier.fillMaxSize(),
+        state = etat,
         contentPadding = PaddingValues(bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(espacement),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -62,6 +81,27 @@ fun ListeDOnglet(entete: (@Composable () -> Unit)?, espacement: Dp = 10.dp, cont
         }
         contenu()
     }
+}
+
+/**
+ * L'état d'une liste qu'on quitte pour y revenir (`ContexteOnglet.visiter`, #660) : le temps que son contenu se relise, elle est trop
+ * courte pour la position gardée, et repartirait du haut. `prete` : tout ce qui l'allonge est lu.
+ */
+@Composable
+fun rememberListeRetrouvee(prete: Boolean): LazyListState {
+    val liste = rememberLazyListState()
+    var rang by rememberSaveable { mutableIntStateOf(0) }
+    var decalage by rememberSaveable { mutableIntStateOf(0) }
+    if (prete) {
+        LaunchedEffect(liste) {
+            if (rang != liste.firstVisibleItemIndex || decalage != liste.firstVisibleItemScrollOffset) liste.scrollToItem(rang, decalage)
+            snapshotFlow { liste.firstVisibleItemIndex to liste.firstVisibleItemScrollOffset }.collect { (premier, reste) ->
+                rang = premier
+                decalage = reste
+            }
+        }
+    }
+    return liste
 }
 
 /** Un bloc de la liste (filtres, état vide, renvoi au site), dans la largeur de lecture et les marges du cadre. */

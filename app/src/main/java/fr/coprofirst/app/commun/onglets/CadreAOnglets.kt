@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.commun.onglets
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -25,6 +26,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,12 +67,15 @@ import fr.coprofirst.app.session.audience.CheminDuSite
 @Composable
 fun CadreAOnglets(contexte: ContexteDeMenu, page: PageAOnglets) {
     val surLeSite = OngletDuSite(OngletsSurLeSite.ID, stringResource(R.string.onglets_sur_le_site), null, true)
-    val onglets = remember(page, contexte.droits, surLeSite) {
-        OngletsDeLaPage(page.id, page.ecrans.keys, page.renvoieAuSite, contexte.droits, surLeSite)
+    val onglets = remember(page, contexte.droits, surLeSite, contexte.session) {
+        OngletsDeLaPage(page.id, page.ecrans.keys, page.renvoieAuSite, contexte.droits, surLeSite, page.absents(contexte.session.installation))
     }
     // La porte peut viser un onglet (`Destination.Page.onglet`, #657) : la page s'ouvre sur lui.
     var choisi by rememberSaveable(page.id, contexte.ongletVise) { mutableStateOf(contexte.ongletVise) }
-    val actif = onglets.actif(choisi)
+    // Les onglets ouverts l'un par l'autre (`ContexteOnglet.visiter`, #660), le dernier au-dessus.
+    var visites by rememberSaveable(page.id, contexte.ongletVise) { mutableStateOf<List<VisiteDOnglet>>(emptyList()) }
+    val visite = visites.lastOrNull()
+    val actif = onglets.actif(visite?.onglet ?: choisi)
     val fond = Modifier.fillMaxSize().background(LocalCouleurs.current.bg)
     if (actif == null) {
         Column(fond.testTag(ReperesOnglets.RESERVEE), verticalArrangement = Arrangement.Center) {
@@ -80,8 +85,26 @@ fun CadreAOnglets(contexte: ContexteDeMenu, page: PageAOnglets) {
     }
     // L'onglet vu se mesure comme sur le site (`trackTabView`) ; « Sur le site » n'en est pas un.
     PageVue(actif.id.takeIf { it != OngletsSurLeSite.ID }?.let { CheminDuSite.onglet(it, contexte.page.route) })
-    Contenu(contexte, page, onglets, actif, fond) { choisi = it }
+    val etats = rememberSaveableStateHolder()
+    fun quitter(reste: Int) {
+        (visites.size downTo reste + 1).forEach { etats.removeState(it) }
+        visites = visites.take(reste)
+    }
+    BackHandler(enabled = visite != null) { quitter(visites.size - 1) }
+    val visiter = { onglet: String, cible: String ->
+        if (onglets.barre.any { it.id == onglet }) visites = visites + VisiteDOnglet(onglet, cible)
+    }
+    // Chaque visite garde son état tant qu'une autre est au-dessus : revenir retrouve l'onglet tel qu'on l'a laissé.
+    etats.SaveableStateProvider(visites.size) {
+        Contenu(contexte, page, onglets, actif, fond, Visite(visite?.cible, visiter)) {
+            quitter(0)
+            choisi = it
+        }
+    }
 }
+
+/** Ce que l'onglet affiché reçoit d'un autre, et de quoi en ouvrir un. */
+private class Visite(val cible: String?, val visiter: (String, String) -> Unit)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,6 +114,7 @@ private fun Contenu(
     onglets: OngletsDeLaPage,
     actif: OngletDuSite,
     modifier: Modifier,
+    visite: Visite,
     choisir: (String) -> Unit,
 ) {
     val avis = remember { AvisDuGeste() }
@@ -103,9 +127,9 @@ private fun Contenu(
             if (actif.id in page.enListe) {
                 // L'onglet porte sa liste paresseuse, ouverte par la barre et le descriptif (#539).
                 val entete = @Composable { EnteteDeListe(onglets.barre, actif.id, descriptif, choisir) }
-                Onglet(contexte, page, onglets, actif, avis, actualisation, entete)
+                Onglet(contexte, page, onglets, actif, visite, avis, actualisation, entete)
             } else {
-                Defilant(contexte, page, onglets, actif, avis, actualisation, descriptif, choisir)
+                Defilant(contexte, page, onglets, actif, visite, avis, actualisation, descriptif, choisir)
             }
         }
     }
@@ -118,6 +142,7 @@ private fun Defilant(
     page: PageAOnglets,
     onglets: OngletsDeLaPage,
     actif: OngletDuSite,
+    visite: Visite,
     avis: AvisDuGeste,
     actualisation: Int,
     descriptif: String?,
@@ -132,7 +157,7 @@ private fun Defilant(
             ) {
                 if (descriptif != null) Descriptif(descriptif)
                 Crossfade(actif, animationSpec = tween(DUREE_TRANSITION_MS), label = "onglet") { onglet ->
-                    Onglet(contexte, page, onglets, onglet, avis, actualisation)
+                    Onglet(contexte, page, onglets, onglet, visite, avis, actualisation)
                 }
             }
         }
@@ -160,6 +185,7 @@ private fun Onglet(
     page: PageAOnglets,
     onglets: OngletsDeLaPage,
     onglet: OngletDuSite,
+    visite: Visite,
     avis: AvisDuGeste,
     actualisation: Int,
     entete: (@Composable () -> Unit)? = null,
@@ -169,7 +195,12 @@ private fun Onglet(
         onglet.id == OngletsSurLeSite.ID ->
             OngletSurLeSite(onglets.ailleurs, page.descriptifs, page.routes, contexte.session.installation.url, page.chemins, contexte.ouvrir)
         ecran != null ->
-            ecran(ContexteOnglet(contexte.page, onglet, contexte.session, contexte.droits, avis, actualisation, contexte.barre, contexte.ouvrir, contexte.relireDroits, contexte.idDuCompte, entete))
+            ecran(
+                ContexteOnglet(
+                    contexte.page, onglet, contexte.session, contexte.droits, avis, actualisation, contexte.barre, contexte.ouvrir, contexte.relireDroits,
+                    contexte.idDuCompte, entete, visite.cible, visite.visiter,
+                ),
+            )
         else -> OngletBientot(onglet)
     }
 }

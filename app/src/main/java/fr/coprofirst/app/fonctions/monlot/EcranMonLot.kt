@@ -64,6 +64,7 @@ import fr.coprofirst.app.session.SessionOuverte
 object ReperesMonLot {
     fun onglet(id: String) = "onglet.$id"
     fun lot(id: Int) = "acces.lot.$id"
+
     fun perdu(id: Int) = "acces.perdu.$id"
     const val PERDU_CONFIRMER = "acces.perdu.confirmer"
     const val GESTES = "acces.gestes"
@@ -157,7 +158,7 @@ internal fun EcranMonLot(
                 val maFiche = service.maFiche
                 if (ouvert == DroitsMonLot.ONGLET_FICHE && maFiche != null) {
                     // Elle porte sa liste paresseuse, qui ne se pose pas dans une page qui défile déjà.
-                    OngletMaFiche(maFiche, session, ouvrirDestination, relecture) {
+                    OngletMaFiche(maFiche, service.plan, session, ouvrirDestination, relecture) {
                         EnteteDeListe(donnees.onglets, ouvert, DescriptifsRelus.affiche(DroitsMonLot.PAGE, ouvert)) { onglet = it }
                     }
                     return@Chargement
@@ -172,7 +173,7 @@ internal fun EcranMonLot(
                         verticalArrangement = Arrangement.spacedBy(Mise.ecart),
                     ) {
                         Descriptif(ouvert)
-                        Page(ouvert, donnees, service, versionAcces, avis, barre, recharger) { feuille = it }
+                        Page(ouvert, donnees, service, versionAcces, relecture, avis, barre, recharger) { feuille = it }
                     }
                 }
                 when (feuille) {
@@ -203,6 +204,7 @@ private fun Page(
     donnees: DonneesMonLot,
     service: ServiceMonLot,
     versionAcces: Int,
+    relecture: Int,
     avis: AvisDuGeste,
     barre: BarreDuHaut,
     recharger: () -> Unit,
@@ -221,7 +223,7 @@ private fun Page(
             MessageErreur(erreur)
         }
         onglet == DroitsMonLot.ONGLET_LOCATION -> OngletLocation(donnees, service, avis, recharger)
-        else -> OngletLots(donnees, service.historiqueDuLocataire)
+        else -> OngletLots(donnees, service, relecture)
     }
 }
 
