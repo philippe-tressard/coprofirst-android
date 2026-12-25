@@ -31,7 +31,7 @@ RACINE = pathlib.Path(__file__).resolve().parent.parent
 MODULES = ("app", "montre", "partage", "partage-android")
 FENETRE = 70
 #: Le volume mesuré après #541, puis #530 et #531 ; il ne fait que descendre.
-PLAFOND = 540
+PLAFOND = 538
 MONTRES = 8
 
 MOTS = frozenset(
@@ -39,9 +39,9 @@ MOTS = frozenset(
     "is in as null true false this super private internal public protected override open abstract sealed data "
     "enum companion const suspend inline lateinit by get set where typealias init constructor".split()
 )
-#: Une ligne de table — une constante ou une fonction d'une ligne qui rend un littéral (les objets de repères) :
+#: Une ligne de table — une constante ou une fonction d'une ligne qui rend un littéral (les objets de repères), une paire de littéraux :
 #: une liste de déclarations de même forme n'est pas un bloc recopié.
-TABLE = re.compile(r'^(?:(?:private |internal )?const val \w+(?:: \w+)? = .+|fun \w+\(\w+: \w+\) = "[^"]*")$')
+TABLE = re.compile(r'^(?:(?:private |internal )?const val \w+(?:: \w+)? = .+|fun \w+\(\w+: \w+\) = "[^"]*"|"[^"]*" to "[^"]*",?)$')
 JETON = re.compile(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)\'|\d+(?:\.\d+)?[fFL]?|[A-Za-z_]\w*'
                    r"|==|!=|<=|>=|->|\?\.|\?:|&&|\|\||::|\.\.|[^\s\w]")
 
@@ -121,6 +121,8 @@ def autotest() -> None:
         "different": ({"A.kt": corps.format(n="f", t="x"), "B.kt": autre}, False),
         "table": ({"A.kt": "".join(f'    const val R{i} = "a.{i}"\n' for i in range(40)),
                    "B.kt": "".join(f'    fun r{i}(id: Int) = "b.$id.{i}"\n' for i in range(40))}, False),
+        "paires": ({"A.kt": "".join(f'    "a.{i}" to "x{i}",\n' for i in range(40)),
+                    "B.kt": "".join(f'    "b.{i}" to "y{i}",\n' for i in range(40))}, False),
         "commentaire": ({"A.kt": corps.format(n="f", t="x"), "B.kt": "/*\n" + corps.format(n="g", t="y") + "*/\n"}, False),
     }
     for nom, (textes, clone) in cas.items():

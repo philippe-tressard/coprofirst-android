@@ -31,7 +31,7 @@ class OngletsDeLaPageTest {
      * L'Espace CS sert ces onglets, dans cet ordre : « Écrans du hall » n'en est plus depuis la
      * coupure des écrans de hall (coprofirst#3183, plancher v3.134.0, #454), comme sur l'iPhone
      * (coprofirst-ios#464) — la TV s'appaire depuis Profil › Mes TV. « Fiches », « Baux » et « Plan des
-     * lots » viennent des tables 1.47.0 (#656) ; seul « Plan des lots » n'est pas inscrit : il dit « Bientôt ».
+     * lots » viennent des tables 1.47.0 (#656).
      */
     @Test
     fun lEspaceCSNeSertPlusLesEcransDuHall() {
@@ -48,6 +48,14 @@ class OngletsDeLaPageTest {
         // Un onglet non inscrit reste dans la barre : il dira « Bientôt ».
         assertTrue(onglets.barre.size > 1)
         assertEquals(emptyList<OngletDuSite>(), onglets.ailleurs)
+    }
+
+    /** Un onglet que l'installation ne sert pas (`PageAOnglets.depuis`, #660) n'est ni dans la barre, ni « Bientôt ». */
+    @Test
+    fun unOngletAbsentNEstPasDansLaBarre() {
+        val onglets = OngletsDeLaPage("espace-cs", setOf("badges", "plan-lots"), false, conseil, surLeSite, absents = setOf("plan-lots"))
+        assertEquals(OngletsDuSite.ouverts("espace-cs", conseil).map { it.id } - "plan-lots", onglets.barre.map { it.id })
+        assertTrue(onglets.ailleurs.isEmpty())
     }
 
     @Test

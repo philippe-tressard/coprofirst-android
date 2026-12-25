@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+Le plan des lots (commun/plan, #660) : le dessin d'un étage, où est mon lot, l'onglet de l'Espace CS et sa coupe. Mot pour mot
+ceux du site.
+-->
+<resources>
+    <string name="plan_ou_se_trouve_mon_lot">Où se trouve mon lot</string>
+    <string name="plan_tout_voir">Tout voir</string>
+    <string name="plan_agrandir">Agrandir</string>
+    <string name="plan_reduire">Réduire</string>
+    <string name="plan_agrandir_le_plan">Agrandir le plan</string>
+    <string name="plan_metres">%1$s m</string>
+    <string name="plan_du_niveau">Plan : %1$s, %2$s</string>
+    <string name="plan_mention">Plan indicatif, dessiné d’après les contours du cadastre et de la BD TOPO de l’IGN. Il situe les lots ; il ne vaut ni mesurage, ni titre.</string>
+    <string name="plan_touchez_un_lot">Touchez un lot pour le nommer et ouvrir sa fiche.</string>
+    <string name="plan_fiche_du_lot">Fiche : %1$s</string>
+    <string name="plan_piece_partagee">%1$s : la pièce dessinée réunit plusieurs lots, son emplacement exact n’y figure pas.</string>
+    <string name="plan_erreur_mon_etage">Le plan de votre étage n’a pas pu être chargé : %1$s</string>
+    <string name="plan_erreur">Impossible d’afficher le plan</string>
+    <string name="plan_voir_sur_le_plan">Voir sur le plan des lots</string>
+    <string name="plan_dans_la_coupe">%1$s dans la coupe</string>
+    <plurals name="plan_pas_encore_dessines">
+        <item quantity="one">Pas encore dessiné sur le plan :</item>
+        <item quantity="many">Pas encore dessinés sur le plan :</item>
+        <item quantity="other">Pas encore dessinés sur le plan :</item>
+    </plurals>
+    <string name="plan_vue">Vue</string>
+    <string name="plan_vue_plan">Plan</string>
+    <string name="plan_vue_coupe">Coupe</string>
+    <string name="plan_batiment">Bâtiment</string>
+    <string name="plan_etage">Étage</string>
+    <string name="plan_residence">Résidence</string>
+    <string name="plan_de_la_residence">Plan de la résidence</string>
+    <string name="plan_contour">Le contour des bâtiments de la résidence, à l’échelle.</string>
+    <string name="plan_recherche">214, parking 12…</string>
+    <plurals name="plan_trouves">
+        <item quantity="one">%1$s lot trouvé</item>
+        <item quantity="many">%1$s lots trouvés</item>
+        <item quantity="other">%1$s lots trouvés</item>
+    </plurals>
+    <plurals name="plan_hors_plan">
+        <item quantity="one">dont %1$s pas encore dessiné : il est dans la coupe.</item>
+        <item quantity="many">dont %1$s pas encore dessinés : ils sont dans la coupe.</item>
+        <item quantity="other">dont %1$s pas encore dessinés : ils sont dans la coupe.</item>
+    </plurals>
+    <string name="plan_aucun_lot">Aucun lot enregistré.</string>
+    <string name="plan_coupe_intro">Schéma, pas à l’échelle : les cases suivent les numéros, pas leur place sur le palier. Une case ouvre la fiche du lot.</string>
+    <string name="plan_sans_circulation">Sans circulation</string>
+    <string name="plan_etage_non_renseigne">Étage non renseigné</string>
+    <string name="plan_non_situes">Non situés</string>
+    <string name="plan_non_situes_aide">Bâtiment non renseigné : la fiche du lot dit ce qui manque.</string>
+    <string name="plan_case_lot">lot %1$s</string>
+    <string name="plan_case_nom_et_porte">%1$s, n° %2$s</string>
+    <string name="plan_voir_photos">Voir les photos de %1$s</string>
+</resources>

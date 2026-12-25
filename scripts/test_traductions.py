@@ -89,6 +89,7 @@ IDENTIQUES: dict[str, str] = {
     "montre_urgent": "le mot est le même en anglais",
     "notifications_urgent": "le mot est le même en anglais",
     "nouvelle_description": "le mot est le même en anglais",
+    "plan_vue_plan": "le mot est le même en anglais",
     "prestataires_archives": "le mot est le même en anglais",
     "prestataires_description": "le mot est le même en anglais",
     "prestataires_documents": "le mot est le même en anglais",

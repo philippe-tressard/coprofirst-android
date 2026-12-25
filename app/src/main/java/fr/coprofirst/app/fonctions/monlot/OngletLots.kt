@@ -36,6 +36,7 @@ import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Typo
 import fr.coprofirst.app.commun.Carte
+import fr.coprofirst.app.commun.EtatChargement
 import fr.coprofirst.app.commun.Intertitre
 import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.NoteEnCarte
@@ -43,13 +44,22 @@ import fr.coprofirst.app.commun.Pastille
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.annuaire.Coordonnees
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.plan.NiveauDessine
+import fr.coprofirst.app.commun.plan.PlanDuLot
+import fr.coprofirst.app.commun.plan.ReperesPlan
+import fr.coprofirst.app.commun.rememberChargement
+
+/** Où en est la lecture des étages dessinés de mes lots (#660) ; `null` : l'installation ne sert pas le plan. */
+internal typealias EtagesDeMesLots = EtatChargement<List<NiveauDessine>>?
 
 /**
  * L'onglet « Mes lots » : la vue dépend de ce que l'on est, comme le site
  * (`mon-lot/+page.svelte`) et l'iOS — locataire, bailleur, ou la vue de tous les autres.
  */
 @Composable
-fun OngletLots(donnees: DonneesMonLot, historiqueDuLocataire: HistoriqueDesBaux?) {
+fun OngletLots(donnees: DonneesMonLot, service: ServiceMonLot, relecture: Int) {
+    // Lus à part : un plan qui tarde ou qui échoue ne retient pas les lots.
+    val niveaux = service.plan?.let { rememberChargement(it::mesNiveaux, relecture).etat }
     val droits = donnees.droits
     when {
         donnees.lots.isEmpty() && !droits.locataire -> NoteEnCarte(
@@ -57,31 +67,18 @@ fun OngletLots(donnees: DonneesMonLot, historiqueDuLocataire: HistoriqueDesBaux?
             stringResource(R.string.monlot_aucun_lot),
             Icons.Outlined.Home,
         )
-        droits.locataire -> LotsDuLocataire(donnees, historiqueDuLocataire)
-        droits.bailleur -> LotsDuBailleur(donnees.lots, donnees.bauxActifs)
-        else -> LotsStandard(donnees.lots)
+        droits.locataire -> LotsDuLocataire(donnees, service.historiqueDuLocataire, niveaux)
+        droits.bailleur -> LotsDuBailleur(donnees.lots, donnees.bauxActifs, niveaux)
+        else -> LotsStandard(donnees.lots, niveaux)
     }
 }
 
 /** Vue standard : un sélecteur de lot s'il y en a plusieurs, puis sa carte. */
 @Composable
-private fun LotsStandard(lots: List<LotDuCompte>) {
+private fun LotsStandard(lots: List<LotDuCompte>, niveaux: EtagesDeMesLots) {
     var choisi by rememberSaveable { mutableStateOf<Int?>(null) }
     val selection = lots.firstOrNull { it.id == choisi } ?: lots.firstOrNull()
-    if (lots.size > 1) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Libelle(stringResource(R.string.monlot_lot_affiche))
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                lots.forEach { lot ->
-                    Pastille(
-                        libelle = lot.designation(),
-                        retenue = lot.id == selection?.id,
-                        modifier = Modifier.testTag(ReperesMonLot.lot(lot.id)),
-                    ) { choisi = lot.id }
-                }
-            }
-        }
-    }
+    ChoixDuLot(lots, selection, ReperesMonLot::lot) { choisi = it }
     ChargesSurLeSite()
     if (selection != null) {
         AnimatedContent(selection, transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(120)) }, label = "lot") { lot ->
@@ -100,15 +97,46 @@ private fun LotsStandard(lots: List<LotDuCompte>) {
                             stringResource(R.string.monlot_batiment) to (lot.batimentNom ?: FormatsDuSite.TIRET),
                         ),
                     )
+                    PlanDuLot(lot.id, niveaux)
                 }
             }
         }
     }
 }
 
+/** « Lot affiché » : une pastille par lot, s'il y en a plusieurs. */
+@Composable
+private fun ChoixDuLot(lots: List<LotDuCompte>, selection: LotDuCompte?, repere: (Int) -> String, choisir: (Int) -> Unit) {
+    if (lots.size < 2) return
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Libelle(stringResource(R.string.monlot_lot_affiche))
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            lots.forEach { lot ->
+                Pastille(lot.designation(), retenue = lot.id == selection?.id, modifier = Modifier.testTag(repere(lot.id))) { choisir(lot.id) }
+            }
+        }
+    }
+}
+
+/** Le plan des lots du bailleur, un à la fois, sous leurs cartes : seuls ceux qui sont dessinés se choisissent. */
+@Composable
+private fun PlanDesLotsPossedes(lots: List<LotDuCompte>, niveaux: EtagesDeMesLots) {
+    val dessines = (niveaux as? EtatChargement.Pret)?.valeur.orEmpty().flatMap { it.lots }.toSet()
+    val situes = lots.filter { it.id in dessines }
+    var choisi by rememberSaveable { mutableStateOf<Int?>(null) }
+    val selection = situes.firstOrNull { it.id == choisi } ?: situes.firstOrNull()
+    if (selection == null && niveaux !is EtatChargement.Echec) return
+    Carte {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            ChoixDuLot(situes, selection, ReperesPlan::lot) { choisi = it }
+            PlanDuLot(selection?.id ?: 0, niveaux)
+        }
+    }
+}
+
 /** Vue bailleur (`LotsBailleur.svelte`) : ses lots, occupés ou vacants, et ses locataires. */
 @Composable
-private fun LotsDuBailleur(lots: List<LotDuCompte>, bauxActifs: List<Bail>) {
+private fun LotsDuBailleur(lots: List<LotDuCompte>, bauxActifs: List<Bail>, niveaux: EtagesDeMesLots) {
     fun bailDu(lot: LotDuCompte) = bauxActifs.firstOrNull { it.lotId == lot.id }
     val vacants = lots.filter { bailDu(it) == null }
     val couleurs = LocalCouleurs.current
@@ -134,6 +162,7 @@ private fun LotsDuBailleur(lots: List<LotDuCompte>, bauxActifs: List<Bail>) {
             }
         }
     }
+    PlanDesLotsPossedes(lots, niveaux)
     val groupes = GroupesDeBaux.parLocataire(bauxActifs)
     if (groupes.isNotEmpty()) {
         Intertitre(stringResource(R.string.monlot_locataires, groupes.size))

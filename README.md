@@ -183,6 +183,8 @@ rédige reste dans sa langue.
   « Ma fiche », à une installation qui la sert (contrat 4.14.0, coprofirst#4026, #696) : tout ce que la résidence sait de soi sur une
   page — coordonnées, lots, baux, badges, dossiers, participation, compte —, d'un autre son seul nom, et son PDF, qui s'ouvre dans
   l'app et se partage.
+  « Où se trouve mon lot », sous chaque lot et dans « Ma fiche », à une installation qui sert le plan (contrat 4.12.0,
+  coprofirst#3931, #660) : son étage à l'échelle, le sien en or, à agrandir et à déplacer du doigt ; ceux des autres restent muets.
   Le tableau des charges, créer ou terminer un bail et tenir l'inventaire restent sur le
   site, et l'écran le dit.
 - **Prestataires** (conseil syndical) : fiches, contrats et consommations ; la moyenne des
@@ -285,7 +287,10 @@ rédige reste dans sa langue.
   qui nomme tous les occupants d'un lot (contrat 3.36.0, coprofirst#3780, #661), la recherche d'une personne ou d'un lot, à filtres
   cumulés, puis sa fiche complète en lecture : lots, baux, mandats, badges, dossiers, participation, ce qui reste à
   vérifier, et d'une fiche à l'autre par ses liens — copropriétaires d'un lot, porteurs d'un badge, auteur d'un dossier (contrat
-  3.38.0, coprofirst#3954, #666) ; une personne sans compte a la sienne (contrat 4.2.0, coprofirst#3972, #674) ; l'export en PDF reste au site. Les écrans de hall sont coupés
+  3.38.0, coprofirst#3954, #666) ; une personne sans compte a la sienne (contrat 4.2.0, coprofirst#3972, #674) ; l'export en PDF reste au site.
+  **Plan des lots** — à une installation qui le sert (contrat 4.12.0, coprofirst#3931, #660), où est chaque lot : le plan de chaque
+  étage dessiné, bâtiment par bâtiment, la résidence vue d'en haut, et la coupe, qui range tous les lots ; toucher un lot mène à sa
+  fiche, qui montre son étage à son tour. Le dessin et le dépôt des photos restent au site. Les écrans de hall sont coupés
   (v3.134.0) : une TV s'appaire depuis Profil › Mes TV.
 - **Paramétrage** (administration et opérateur de la plateforme), en partie :
   **À traiter** (la file des comptes et des commandes d'accès, celle de l'Espace CS, puis

@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.espacecs
 
 import fr.coprofirst.app.commun.perimetres.FixturesPerimetres
+import fr.coprofirst.app.commun.plan.FixturesPlan
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -44,6 +45,12 @@ class ResidenceSimuleeCS {
      */
     var fichesAnciennes: Boolean = false
 
+    /** La résidence n'a dessiné aucun étage (#660) : la coupe seule. */
+    var aucunEtageDessine: Boolean = false
+
+    /** Une installation plus récente sert une teinte et un signe nés après cette version (#660). */
+    var planPlusRecent: Boolean = false
+
     @Synchronized
     fun repondre(methode: String, chemin: String, corps: String): Pair<Int, String> {
         recues += "$methode $chemin $corps".trim()
@@ -52,6 +59,10 @@ class ResidenceSimuleeCS {
         commandeTraitee.matchEntire(route)?.let { m -> return traiterCommande(m.groupValues[1].toInt(), corps) }
         if (methode == "POST" && accueil.matches(route)) return 200 to FixturesEspaceCS.ACCUEIL
         annuaire.repondre(methode, route, corps)?.let { return it }
+        if (aucunEtageDessine && route == "/plan/niveaux") return 200 to "[]"
+        FixturesPlan.repondre(methode, route)?.let { (code, plan) ->
+            return code to if (planPlusRecent) plan.replace("\"sortie_parking\"", "\"signe_a_venir\"").replace("\"escalier\"", "\"teinte_a_venir\"") else plan
+        }
         annonceGeste.matchEntire(route)?.let { m -> return gesteAnnonce(methode, m.groupValues[1].toInt(), m.groupValues[2]) }
         return when ("$methode $route") {
             "GET /admin/comptes-en-attente" -> 200 to JsonArray(comptes).toString()

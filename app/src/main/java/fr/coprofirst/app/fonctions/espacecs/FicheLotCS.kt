@@ -15,6 +15,7 @@ import fr.coprofirst.app.commun.LigneFiche
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.onglets.blocDOnglet
+import fr.coprofirst.app.commun.plan.ReperesPlan
 import fr.coprofirst.app.fonctions.monlot.CaracteristiquesDuLot
 import fr.coprofirst.app.fonctions.monlot.Sourd
 import fr.coprofirst.app.fonctions.monlot.lu
@@ -23,7 +24,7 @@ import fr.coprofirst.app.fonctions.monlot.lu
  * La fiche d'un lot (`FicheLot.svelte`) : le bien selon le règlement, puis ce qui s'y rattache — les personnes, les
  * baux, les mandats, les badges, les dossiers, les documents — et ce qui est « À vérifier ».
  *
- * Divergence déclarée (d'étape, #661) : « Voir sur le plan des lots » n'y est pas, le plan n'est pas encore dans l'app.
+ * Sous le bien, où il est (#660) : « Voir sur le plan des lots », puis son étage dessiné.
  */
 internal fun LazyListScope.ficheLot(fiche: FicheLot, liens: LiensDeFiche) {
     val lot = fiche.lot
@@ -45,6 +46,15 @@ internal fun LazyListScope.ficheLot(fiche: FicheLot, liens: LiensDeFiche) {
             lot.explication?.takeIf { it.isNotBlank() }?.let { Sourd(it) }
         }
     }
+
+    liens.plans?.voir?.let { voir ->
+        blocDOnglet("vers-plan") {
+            TexteQuiOuvre(
+                stringResource(R.string.plan_voir_sur_le_plan), { voir(lot.id) }, stringResource(R.string.plan_voir_sur_le_plan), ReperesPlan.voir(lot.id),
+            )
+        }
+    }
+    plansDesLots(listOf(LotSitue(lot.id, FormatsDuSite.nomServi(lot.nomDuLot))), liens)
 
     val personnes = fiche.personnes.orEmpty()
     titreDeSection("personnes", R.string.fiches_personnes_liees, personnes.size)
