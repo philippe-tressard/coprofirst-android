@@ -50,7 +50,7 @@ In French or in English: the app follows the language of your device, and you ca
 
 To get in: enter your residence's address, scan the QR code on your arrival sheet, or try the demo. Your fingerprint or your face can protect your session.
 
-Privacy. What you read and write is kept by your residence, not by the app's publisher. No advertising, no trackers. As on its website, your residence counts the pages viewed for its visit statistics; you can refuse this in your profile. Notifications contain no personal information: the details are read in the app.
+Privacy. What you read and write is kept by your residence. One exception, off by default: if your residence turns it on, a “Bug” case and your replies are also sent to the publisher, without your name, so the fault can be fixed. No advertising, no trackers. As on its website, your residence counts the pages viewed for its visit statistics; you can refuse this in your profile. Notifications contain no personal information: the details are read in the app.
 
 CoproFirst is free software (AGPL-3.0): its code is public, and so is this app's.
 ```

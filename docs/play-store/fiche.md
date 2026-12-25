@@ -50,7 +50,7 @@ En français ou en anglais : l'application suit la langue de votre appareil, et 
 
 Pour entrer : saisissez l'adresse de votre résidence, scannez le QR code de votre fiche d'arrivée, ou essayez la démonstration. Votre empreinte ou votre visage peut protéger votre session.
 
-Confidentialité. Ce que vous lisez et écrivez est gardé par votre résidence, pas par l'éditeur de l'application. Aucune publicité, aucun traceur. Comme sur son site, votre résidence compte les pages consultées pour ses statistiques de fréquentation ; vous pouvez le refuser dans votre profil. Les notifications ne contiennent aucune information personnelle : le détail se lit dans l'application.
+Confidentialité. Ce que vous lisez et écrivez est gardé par votre résidence. Une exception, coupée par défaut : si votre résidence l'active, un dossier « Bug » et vos réponses sont aussi transmis à l'éditeur, sans votre nom, pour corriger le défaut. Aucune publicité, aucun traceur. Comme sur son site, votre résidence compte les pages consultées pour ses statistiques de fréquentation ; vous pouvez le refuser dans votre profil. Les notifications ne contiennent aucune information personnelle : le détail se lit dans l'application.
 
 CoproFirst est un logiciel libre (AGPL-3.0) : son code est public, celui de cette application aussi.
 ```
