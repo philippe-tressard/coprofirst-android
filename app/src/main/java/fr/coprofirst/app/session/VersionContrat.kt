@@ -114,5 +114,11 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * son bail en cours (`/bailleur/mon-bail`).
          */
         val HISTORIQUE_DU_BAIL = VersionContrat(4, 5, 0)
+
+        /**
+         * « Ma fiche », la fiche de chacun lue par lui-même, et son PDF (`GET /ma-fiche`, `/ma-fiche/pdf`, coprofirst#4026,
+         * #696) : v4.38.0, contrat 4.14.0, le premier publié qui les sert.
+         */
+        val MA_FICHE = VersionContrat(4, 14, 0)
     }
 }

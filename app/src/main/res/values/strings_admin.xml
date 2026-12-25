@@ -11,6 +11,8 @@ GÉNÉRÉS (`TablesAdmin`).
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
     <!-- Le cadre -->
     <string name="admin_reserve">Le paramétrage est réservé à l\'administration et à l\'opérateur de la plateforme.</string>
+    <!-- Sous « Audit lots », laissé au site : le chemin vers les baux, la phrase du site (coprofirst#4032, #697). -->
+    <string name="admin_baux_de_la_residence">Tous les baux de la résidence, actifs et terminés, se lisent dans Espace CS › Baux.</string>
 
     <!-- Maintenance -->
     <string name="admin_maintenance_intro_operateur">Exécution des tâches planifiées sur les nœuds de l\'installation. Le nœud actif assure la maintenance applicative (purges, VACUUM) ; le nœud en veille fait son hygiène locale et transmet son rapport au nœud actif.</string>

@@ -153,7 +153,7 @@ La traduction anglaise de values/textes_mon_lot.xml (#470) : mêmes noms, même 
     <string name="monlot_bail_termine">Lease ended.</string>
     <string name="monlot_sans_bailleur">No registered landlord</string>
     <string name="monlot_gestes_location_conseil">Landlord co-owners\' leases and the inventory are managed on the residence website.</string>
-    <string name="monlot_tous_les_baux">All the leases of the residence</string>
+    <string name="monlot_ma_fiche">My record</string>
 
     <!-- L'historique d'un bail et la carte du locataire (coprofirst#3974, #676). -->
     <string name="monlot_historique_bail">📁 Lease history</string>

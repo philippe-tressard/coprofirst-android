@@ -95,6 +95,8 @@ data class AccesDuParc(
     val personneExterieure: PersonneExterieure? = null,
     /** Le type nommé par le serveur (`type_libelle` d'une fiche) ; `null` : celui de la table générée. */
     val libelleType: String? = null,
+    /** La note que le conseil adresse à l'occupant (`note_occupant`), dite dans SA fiche (#696) ; la fiche du conseil n'en dit rien. */
+    val noteOccupant: String? = null,
 ) {
     /** Le type à montrer. */
     val typeLu: String get() = libelleType?.takeIf { it.isNotBlank() } ?: type.libelle

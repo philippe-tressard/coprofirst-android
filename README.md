@@ -178,8 +178,11 @@ rédige reste dans sa langue.
   conseil (coprofirst#3849, coprofirst#3850) ;
   ce que le bailleur a confié au locataire, et, au bailleur, la vue par locataire avec
   « Tout récupérer » ; la gestion locative (baux actifs, archives, inventaire ; les badges de chaque bail depuis le contrat 3.39.0, #667, que
-  le bailleur remet à son locataire et reprend, un par un, au choix ou d'un « Auto », #681 ; et son historique, bail supprimé compris, depuis le contrat 4.5.0, #676), au bailleur pour SES lots — un membre du conseil qui loue le sien compris ; ceux de la résidence sont en Espace CS › Baux (#656), où le lien « Tous les baux de la résidence » mène le conseil (#657).
+  le bailleur remet à son locataire et reprend, un par un, au choix ou d'un « Auto », #681 ; et son historique, bail supprimé compris, depuis le contrat 4.5.0, #676), au bailleur pour SES lots — un membre du conseil qui loue le sien compris ; ceux de la résidence sont en Espace CS › Baux (#656), sans lien d'ici (coprofirst#4032, #697).
   Le locataire lit de même tous ses baux, une carte par propriétaire, terminés et supprimés compris (contrat 4.5.0, #676).
+  « Ma fiche », à une installation qui la sert (contrat 4.14.0, coprofirst#4026, #696) : tout ce que la résidence sait de soi sur une
+  page — coordonnées, lots, baux, badges, dossiers, participation, compte —, d'un autre son seul nom, et son PDF, qui s'ouvre dans
+  l'app et se partage.
   Le tableau des charges, créer ou terminer un bail et tenir l'inventaire restent sur le
   site, et l'écran le dit.
 - **Prestataires** (conseil syndical) : fiches, contrats et consommations ; la moyenne des
@@ -296,7 +299,7 @@ rédige reste dans sa langue.
   accès, et les utilisateurs actifs) et **Maintenance** (à l'opérateur, la
   santé des tâches planifiées et leurs échecs récents ; à l'administration, le dernier
   export de la copropriété). Les autres onglets sont « Sur le site », chacun avec son
-  lien ; lancer une tâche ou un export reste au site, et l'écran le dit.
+  lien, et, sous « Audit lots », le chemin vers Espace CS › Baux — celui de l'administrateur hors du conseil, par la page du site (#697) ; lancer une tâche ou un export reste au site, et l'écran le dit.
 
 - **Mesure d'audience** : comme sur le site, la résidence compte les écrans vus (sous le
   chemin de la page équivalente du site, canal « android », et la classe de l'appareil :

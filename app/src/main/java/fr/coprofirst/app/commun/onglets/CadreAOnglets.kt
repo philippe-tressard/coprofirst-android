@@ -102,15 +102,7 @@ private fun Contenu(
         Actualisable(enCours = false, actualiser = { actualisation += 1 }, modifier = Modifier.fillMaxSize()) {
             if (actif.id in page.enListe) {
                 // L'onglet porte sa liste paresseuse, ouverte par la barre et le descriptif (#539).
-                val entete = @Composable {
-                    Column {
-                        BarreOnglets(onglets.barre, actif.id, marges = PaddingValues(horizontal = Mise.marge), choisir = choisir)
-                        // 16 dp sous le descriptif, 12 sous la barre seule : `ListeDOnglet` pose les 12 communs.
-                        if (descriptif != null) {
-                            Descriptif(descriptif, Modifier.padding(horizontal = Mise.marge).padding(top = 12.dp, bottom = 4.dp))
-                        }
-                    }
-                }
+                val entete = @Composable { EnteteDeListe(onglets.barre, actif.id, descriptif, choisir) }
                 Onglet(contexte, page, onglets, actif, avis, actualisation, entete)
             } else {
                 Defilant(contexte, page, onglets, actif, avis, actualisation, descriptif, choisir)
@@ -147,6 +139,16 @@ private fun Defilant(
     }
 }
 
+/** La barre et le descriptif d'un onglet qui porte sa liste paresseuse (`ListeDOnglet`) ; Mes lots & accès les pose aussi (#696). */
+@Composable
+internal fun EnteteDeListe(onglets: List<OngletDuSite>, actif: String, descriptif: String?, choisir: (String) -> Unit) {
+    Column {
+        BarreOnglets(onglets, actif, marges = PaddingValues(horizontal = Mise.marge), choisir = choisir)
+        // 16 dp sous le descriptif, 12 sous la barre seule : `ListeDOnglet` pose les 12 communs.
+        if (descriptif != null) Descriptif(descriptif, Modifier.padding(horizontal = Mise.marge).padding(top = 12.dp, bottom = 4.dp))
+    }
+}
+
 @Composable
 private fun Descriptif(texte: String, modifier: Modifier = Modifier) {
     Text(TexteDuSite.apercu(texte), modifier, style = MaterialTheme.typography.bodyMedium, color = LocalCouleurs.current.textMuted)
@@ -165,7 +167,7 @@ private fun Onglet(
     val ecran = page.ecrans[onglet.id]
     when {
         onglet.id == OngletsSurLeSite.ID ->
-            OngletSurLeSite(onglets.ailleurs, page.descriptifs, page.routes, contexte.session.installation.url)
+            OngletSurLeSite(onglets.ailleurs, page.descriptifs, page.routes, contexte.session.installation.url, page.chemins, contexte.ouvrir)
         ecran != null ->
             ecran(ContexteOnglet(contexte.page, onglet, contexte.session, contexte.droits, avis, actualisation, contexte.barre, contexte.ouvrir, contexte.relireDroits, contexte.idDuCompte, entete))
         else -> OngletBientot(onglet)

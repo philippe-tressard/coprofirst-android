@@ -43,6 +43,9 @@ interface ServiceMonLot {
     /** Les badges de ses baux, que le bailleur lit (#667), remet à son locataire et reprend (#681). */
     val badgesDuBailleur: ServiceAccesBail
 
+    /** « Ma fiche » et son PDF (#696) ; `null` : une installation plus ancienne ne les sert pas. */
+    val maFiche: ServiceMaFiche?
+
     /** GET /acces/mes-vigiks ou /acces/mes-telecommandes : ce que l'on détient. */
     suspend fun mesAcces(type: TypeAcces): List<AccesDetenu>
 
@@ -90,6 +93,8 @@ class ServiceMonLotApi(private val session: SessionOuverte) : ServiceMonLot {
     override suspend fun mesBaux(): List<Bail> = session.appeler { b, c -> BailleurApi(b, c).getBailleurMesBaux().map { it.lu() } }
 
     override val badgesDuBailleur: ServiceAccesBail = ServiceAccesBailApi(session, QuiConfie.Bailleur)
+
+    override val maFiche: ServiceMaFiche? = if (session.installation.sert(VersionContrat.MA_FICHE)) ServiceMaFiche(session) else null
 
     override suspend fun mesAcces(type: TypeAcces) = session.appeler { b, c ->
         val api = AccesApi(b, c)

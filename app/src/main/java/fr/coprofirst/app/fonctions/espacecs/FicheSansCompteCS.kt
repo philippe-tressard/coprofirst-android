@@ -24,9 +24,9 @@ internal fun LazyListScope.ficheSansCompte(fiche: FicheSansCompte, liens: LiensD
     titreDeSection("identite", R.string.fiches_identite)
     blocDOnglet("identite") { Identite(fiche, liens) }
 
-    sectionLots(fiche.lots.orEmpty(), liens)
-    sectionBaux(fiche.baux.orEmpty(), liens)
-    sectionAcces(fiche.acces.orEmpty(), liens)
+    sectionLots(fiche.lots.orEmpty().map { it.enFiche() }, liens)
+    sectionBaux(fiche.baux.orEmpty().map { it.enFiche() }, liens)
+    sectionAcces(fiche.acces.orEmpty().map { it.enFiche() }, liens)
 
     finDeFiche(fiche.aVerifier.orEmpty(), liens)
 }

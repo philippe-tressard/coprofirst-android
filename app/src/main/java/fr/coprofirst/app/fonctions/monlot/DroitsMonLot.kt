@@ -47,22 +47,21 @@ data class DroitsMonLot(val statut: String?, val onglet: DroitsOnglet) {
      */
     fun voitLocation(bauxTermines: Int): Boolean = bailleur || (resident && bauxTermines > 0)
 
-    /**
-     * Le lien « Tous les baux de la résidence » vers Espace CS › Baux (#657) : à qui peut les lire (`estModerateur`
-     * du site), l'administrateur seul compris, sur Mes lots et Gestion locative.
-     */
-    fun voitLesBauxDeLaResidence(onglet: String): Boolean = conseil && (onglet == ONGLET_LOTS || onglet == ONGLET_LOCATION)
-
     /** « Nouvel accès » : POST /acces/commandes exige un lot rattaché au compte — offert à qui en a un. */
     fun peutDemander(lots: List<LotDuCompte>): Boolean = lots.isNotEmpty()
 
     /**
      * Les onglets que ce compte ouvre (`OngletsDuSite.ouverts`), et « Gestion locative »
      * masquée à qui ne la gère pas : ce masquage dépend des DONNÉES (des baux), seul
-     * l'écran le sait.
+     * l'écran le sait. « Ma fiche » est à tous, si l'installation la sert (`ficheServie`, #696).
      */
-    fun onglets(bauxTermines: Int): List<OngletDuSite> =
-        OngletsDuSite.ouverts(PAGE, onglet).filter { it.id != ONGLET_LOCATION || voitLocation(bauxTermines) }
+    fun onglets(bauxTermines: Int, ficheServie: Boolean): List<OngletDuSite> = OngletsDuSite.ouverts(PAGE, onglet).filter {
+        when (it.id) {
+            ONGLET_LOCATION -> voitLocation(bauxTermines)
+            ONGLET_FICHE -> ficheServie
+            else -> true
+        }
+    }
 
     companion object {
         /** Ce que le compte relu par la résidence EST (`ContexteDeMenu.relireDroits`, #538). */
@@ -73,6 +72,7 @@ data class DroitsMonLot(val statut: String?, val onglet: DroitsOnglet) {
         const val ONGLET_BADGES = "badges"
         const val ONGLET_TELECOMMANDES = "telecommandes"
         const val ONGLET_LOCATION = "location"
+        const val ONGLET_FICHE = "fiche"
     }
 }
 

@@ -114,15 +114,17 @@ internal fun LazyListScope.finDeFiche(aVerifier: List<Constat>, liens: LiensDeFi
     blocDOnglet("a-verifier") {
         if (aVerifier.isEmpty()) Sourd(stringResource(R.string.fiches_rien_a_verifier)) else Carte { ListeDeConstats(aVerifier.map { it.lu() }) }
     }
-    blocDOnglet("pied") {
-        Column {
-            Sourd(
-                stringResource(R.string.fiches_etablie_le, FormatsDuSite.date(Instant.now())) +
-                    Separateur.point + stringResource(R.string.fiches_confidentielle),
-            )
-            // Divergence déclarée (définitive) : l'export en PDF et la copie du lien restent au site, l'app n'est qu'une lecture.
-            RenvoiAuSite(stringResource(R.string.fiches_export_sur_le_site), liens.courante.auSite(liens.adresse), ReperesFiches.SITE)
-        }
+    piedDeFiche(R.string.fiches_confidentielle) {
+        // Divergence déclarée (définitive) : l'export en PDF et la copie du lien restent au site, l'app n'est qu'une lecture.
+        RenvoiAuSite(stringResource(R.string.fiches_export_sur_le_site), liens.courante.auSite(liens.adresse), ReperesFiches.SITE)
+    }
+}
+
+/** Le pied d'une fiche : le jour où elle est lue, à qui elle est (`mention`), puis ce qu'on en fait. */
+internal fun LazyListScope.piedDeFiche(@StringRes mention: Int, suite: @Composable () -> Unit = {}) = blocDOnglet("pied") {
+    Column {
+        Sourd(stringResource(R.string.fiches_etablie_le, FormatsDuSite.date(Instant.now())) + Separateur.point + stringResource(mention))
+        suite()
     }
 }
 

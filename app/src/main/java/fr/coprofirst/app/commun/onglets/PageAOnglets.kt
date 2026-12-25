@@ -64,6 +64,9 @@ data class ContexteOnglet(
  *
  * `enListe` : les onglets dont la liste croît avec la résidence, qui portent leur propre liste
  * paresseuse (`ListeDOnglet`, #539) ; le cadre ne les fait pas défiler.
+ *
+ * `chemins` : sous « Sur le site », l'onglet laissé au site → le chemin que le site y donne vers un onglet que l'app
+ * porte (#697).
  */
 class PageAOnglets(
     val id: String,
@@ -73,7 +76,18 @@ class PageAOnglets(
     val descriptifs: Map<String, String> = OngletsDuSite.descriptifs[id].orEmpty(),
     val routes: Map<String, String> = OngletsDuSite.routes[id].orEmpty(),
     val enListe: Set<String> = emptySet(),
+    val chemins: Map<String, CheminVersUnOnglet> = emptyMap(),
 )
+
+/**
+ * Sous un onglet laissé au site, le chemin d'ici vers un onglet que l'app porte, comme `CheminVersUnOnglet` de l'iOS : le
+ * site mène d'« Audit lots » à Espace CS › Baux (#697, coprofirst#4032). `texte` est la phrase du site.
+ */
+class CheminVersUnOnglet(@param:StringRes val texte: Int, val vise: Destination.Page) {
+    /** Le même onglet sur le site, pour le compte qui n'a pas sa page dans l'app ; `null` : il n'a pas d'adresse. */
+    fun auSite(adresse: String): String? =
+        OngletsDuSite.routes[vise.id]?.get(vise.onglet)?.let { OngletsSurLeSite.lien(it, adresse) }
+}
 
 /**
  * La barre d'une page à onglets pour un compte, comme `CadreAOnglets` de l'iOS l'établit :
@@ -108,6 +122,7 @@ class OngletsDeLaPage(
 object ReperesOnglets {
     fun onglet(id: String) = "onglet.$id"
     fun surLeSite(id: String) = "site.onglet.$id"
+    fun chemin(id: String) = "site.chemin.$id"
     const val RESERVEE = "onglets.reservee"
 }
 
