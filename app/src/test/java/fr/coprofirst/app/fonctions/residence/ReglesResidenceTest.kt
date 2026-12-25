@@ -3,7 +3,6 @@
 
 package fr.coprofirst.app.fonctions.residence
 
-import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.RegistreDesMenus
 import org.junit.Assert.assertEquals
@@ -35,11 +34,6 @@ class ReglesResidenceTest {
         val proprietaire = DroitsOnglet(proprioOuCS = true)
         assertEquals(listOf("fiche", "carnet"), ids(proprietaire, false))
         assertTrue("tant qu'elle n'a pas répondu, l'onglet reste", "reglement" in ids(proprietaire, null))
-    }
-
-    @Test
-    fun laGouttiereCoupeLaDateEnTrois() {
-        assertEquals(listOf("2", "avr.", "2026"), partiesDate(FormatsDuSite.lire("2026-04-02")!!))
     }
 
     @Test

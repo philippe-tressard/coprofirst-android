@@ -18,6 +18,9 @@ class FormatsDuSiteTest {
     @Test
     fun dates() {
         assertEquals("2 avr. 2026", F.date(avril))
+        assertEquals("2 avr. 26", F.dateCompacte(avril))
+        assertEquals("28 sept. 26", F.dateCompacte(F.lire("2026-09-28")))
+        assertEquals(F.TIRET, F.dateCompacte(null))
         assertEquals("02/04/2026", F.dateCourte(avril))
         assertEquals("2 avril 2026", F.dateLongue(avril))
         assertEquals("16:30", F.heure(avril))
