@@ -34,7 +34,6 @@ La traduction anglaise de values/textes_mon_lot.xml (#470) : mêmes noms, même 
     <string name="monlot_designation_reglement">Wording in the co-ownership rules</string>
     <string name="monlot_situe_dans">Located in</string>
     <string name="monlot_desservi_par">Served by</string>
-    <string name="monlot_entree">Move-in</string>
     <string name="monlot_sortie_prevue">Planned move-out</string>
     <string name="monlot_depuis">Since %1$s</string>
     <string name="monlot_depuis_sortie">Since %1$s · Planned exit %2$s</string>

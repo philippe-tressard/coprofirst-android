@@ -37,7 +37,6 @@ OngletGestionLocative, InventaireBail), repris de l'iOS (TextesAcces).
     <string name="monlot_designation_reglement">Désignation du règlement</string>
     <string name="monlot_situe_dans">Situé dans</string>
     <string name="monlot_desservi_par">Desservi par</string>
-    <string name="monlot_entree">Entrée</string>
     <string name="monlot_sortie_prevue">Sortie prévue</string>
     <string name="monlot_depuis">Depuis le %1$s</string>
     <string name="monlot_depuis_sortie">Depuis le %1$s ·\u00A0Sortie prévue %2$s</string>
