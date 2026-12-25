@@ -32,7 +32,7 @@ class NotificationRecueTest {
 
     @Test
     fun `les pastilles servies se lisent, leur absence n'en fait aucune`() {
-        val pastilles = listOf(EtiquetteFil("Panne", EtiquetteFil.Teinte.BADGE_MINUS_ORANGE))
+        val pastilles = listOf(EtiquetteFil("Panne", EtiquetteFil.Teinte.BADGE_ORANGE))
         assertEquals(listOf(PastilleServie("Panne", "badge-orange")), NotificationRecue.depuis(servie(null).copy(etiquettes = pastilles)).pastilles)
         assertEquals(emptyList<PastilleServie>(), NotificationRecue.depuis(servie(null).copy(etiquettes = null)).pastilles)
     }
