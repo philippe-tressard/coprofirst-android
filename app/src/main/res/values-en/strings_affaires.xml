@@ -31,6 +31,7 @@ La traduction anglaise de values/strings_affaires.xml (#470) : mêmes noms, mêm
     <string name="affaires_urgente">Urgent</string>
     <string name="affaires_archivee_vocal">archived</string>
     <string name="affaires_statut_vocal">Status: %1$s</string>
+    <string name="affaires_fusionnee">Merged</string>
     <string name="kanban_erreur">Unable to display the Kanban</string>
     <plurals name="kanban_compte">
         <item quantity="one">%1$d tracked case</item>

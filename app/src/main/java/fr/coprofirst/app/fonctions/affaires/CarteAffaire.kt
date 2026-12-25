@@ -37,9 +37,12 @@ import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.MessageErreur
+import fr.coprofirst.app.commun.PastilleMain
+import fr.coprofirst.app.commun.PastillePrestataires
 import fr.coprofirst.app.commun.PastilleStatut
 import fr.coprofirst.app.commun.PastilleSuites
 import fr.coprofirst.app.commun.desaturee
+import fr.coprofirst.app.commun.mainEnClair
 import fr.coprofirst.app.commun.suitesEnClair
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.lecture.EtiquetteLieu
@@ -87,7 +90,8 @@ internal fun CarteTouchable(
 
 /**
  * Une affaire dans la liste ou aux Archives, comme l'iOS (`CarteAffaire`) : date, urgence,
- * épinglée, nombre de suites (`PastilleSuites`), numéro, titre, aperçu sur trois lignes, statut, qui la lit et lieu.
+ * épinglée, nombre de suites (`PastilleSuites`), qui a la main (`PastilleMain`), numéro, titre, aperçu sur trois
+ * lignes, prestataires qui l'ont en main (l'état, d'une installation qui ne sert pas la main), qui la lit et lieu.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -97,7 +101,7 @@ internal fun CarteAffaire(affaire: Affaire, archive: Boolean, ouvrir: () -> Unit
     val vocal = listOfNotNull(
         if (affaire.urgente) stringResource(R.string.affaires_urgente) else null,
         if (affaire.epingle) OptionAffaire.etatEpingle else null,
-        affaire.titre, affaire.statutLibelle,
+        affaire.titre, *(affaire.main?.let { mainEnClair(it) } ?: listOf(affaire.statutLibelle)).toTypedArray(),
         if (archive) stringResource(R.string.affaires_archivee_vocal) else null,
         date, suitesEnClair(affaire.suites), affaire.lieu?.let { enClair(it) }, Lecture.aMontrer(affaire.lecture)?.let { enClair(it) },
         TexteDuSite.apercu(affaire.apercu),
@@ -123,6 +127,7 @@ internal fun CarteAffaire(affaire: Affaire, archive: Boolean, ouvrir: () -> Unit
                         // La pastille « 📌 Épinglé » du site (coprofirst#3713, #614).
                         if (affaire.epingle) OptionAffaire.etatEpingle?.let { Marque(Icons.Filled.PushPin, it, c.primary) }
                         PastilleSuites(affaire.suites, c.primary)
+                        PastilleMain(affaire.main)
                     }
                     Text(affaire.numero, style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"), color = c.textMuted)
                 }
@@ -132,7 +137,7 @@ internal fun CarteAffaire(affaire: Affaire, archive: Boolean, ouvrir: () -> Unit
                     maxLines = 3, overflow = TextOverflow.Ellipsis,
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                    PastilleStatut(affaire.statut, affaire.statutLibelle)
+                    if (affaire.main == null) PastilleStatut(affaire.statut, affaire.statutLibelle) else PastillePrestataires(affaire.main)
                     PastilleLecture(affaire.lecture)
                     EtiquetteLieu(affaire.lieu)
                 }

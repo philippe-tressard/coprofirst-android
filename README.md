@@ -209,7 +209,8 @@ rédige reste dans sa langue.
   sans agir au nom de la personne aidée.
 - **Mes dossiers** : Liste, Kanban (au conseil et aux copropriétaires) et Archives. Sur la
   ligne de sa date, une carte dit le nombre de suites du dossier, tel que la résidence le compte
-  pour ce compte (rien sans suite). La liste cherche au serveur (et propose les archives trouvées), se filtre par suivi, par
+  pour ce compte (rien sans suite), et qui a la main — le conseil, le syndic, un prestataire, ou l'état
+  final —, avec le nom du prestataire au bas de la carte ; le Fil dit de même. La liste cherche au serveur (et propose les archives trouvées), se filtre par suivi, par
   nature et par « ce qui me concerne » ; un appui long copie le numéro, partage le lien
   ou archive, si le serveur le permet. Au Kanban, « Déplacer
   vers… » change l'état — clore prévient quand des dossiers liés pourraient être

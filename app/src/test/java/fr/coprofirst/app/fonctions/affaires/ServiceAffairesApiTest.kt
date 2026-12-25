@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.affaires
 
+import fr.coprofirst.app.commun.MainDuDossier
 import fr.coprofirst.app.commun.CibleSignalement
 import fr.coprofirst.app.commun.masquages.AuteurAMasquer
 import fr.coprofirst.app.commun.perimetres.Perimetre
@@ -83,6 +84,22 @@ class ServiceAffairesApiTest {
             ticket(5, suites = """, "nombre_suites": 1"""), ticket(6, suites = """, "nombre_suites": 12"""))
         routes("GET /api/tickets" to (200 to tickets.joinToString(prefix = "[", postfix = "]")))
         assertEquals(listOf(0, 0, 1, 12), service.affaires().map { it.suites })
+    }
+
+    /** Qui a la main se lit tel que servi (#714) ; une installation sous le contrat 4.17.0 ne le sert pas : `null`, la liste se lit. */
+    @Test
+    fun quiALaMainSeLitTelQueServi() = runTest {
+        val tickets = listOf(ticket(3), ticket(4, suites = """, "a_la_main": "Syndic", "prestataires_en_main": """""),
+            ticket(5, suites = """, "a_la_main": "Prestataire", "prestataires_en_main": "Ascenseurs du Parc", "fusionnee": true"""),
+            ticket(6, categorie = "actualite", suites = """, "a_la_main": "Résolu", "suivi_actualite": "résolu""""))
+        routes("GET /api/tickets" to (200 to tickets.joinToString(prefix = "[", postfix = "]")))
+        assertEquals(
+            listOf(
+                null, MainDuDossier("Syndic", "ouvert"), MainDuDossier("Prestataire", "ouvert", "Ascenseurs du Parc", fusionnee = true),
+                MainDuDossier("Résolu", "résolu"),
+            ),
+            service.affaires().map { it.main },
+        )
     }
 
     @Test
