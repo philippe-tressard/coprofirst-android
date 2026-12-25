@@ -96,7 +96,7 @@ internal fun OngletBauxCS(service: ServiceBauxCS, avis: AvisDuGeste, actualisati
                     }
                 }
             }
-            ListeDeBaux(donnees.baux, donnees.lots, service.historiqueDesBaux, gestesDuBail, accueil) { bail ->
+            ListeDeBaux(donnees.baux, donnees.lots, service.historiqueDesBaux, avis, gestesDuBail, accueil) { bail ->
                 // Un copropriétaire inscrit décide seul de ses badges : le conseil les lit (`peutConfier`).
                 BadgesDuBail(bail, donnees.badges, badges.surUnBadge.takeIf { service.decide(bail) })
             }

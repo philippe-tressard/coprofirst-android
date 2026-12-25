@@ -178,4 +178,29 @@ OngletGestionLocative, InventaireBail), repris de l'iOS (TextesAcces).
     <string name="monlot_votre_proprietaire">Votre propriétaire</string>
     <string name="monlot_aucun_badge_confie">Aucun Vigik ni télécommande ne vous a été confié pour ce lot.</string>
     <string name="monlot_erreur_bail">Impossible de charger votre bail</string>
+
+    <!-- Rendre un lot, retirer un locataire sans bail, commenter un bail (coprofirst#4055, #716). -->
+    <string name="monlot_autres_lots_loues">🏠 Autres lots loués (%1$d)</string>
+    <string name="monlot_rendre_ce_lot">Rendre ce lot</string>
+    <string name="monlot_rendre_question">Rendre %1$s à votre propriétaire ? Le lot et ses badges lui reviennent tout de suite, et il en est averti.</string>
+    <string name="monlot_motif_jamais_remis">Ce lot ne m’a pas été remis</string>
+    <string name="monlot_motif_rendu">Je le rends</string>
+    <string name="monlot_choisir_un_motif">Choisissez un motif</string>
+    <string name="monlot_lot_rendu">Lot rendu à votre propriétaire</string>
+    <string name="monlot_erreur_retours">Impossible de lire les lots que vous pouvez rendre</string>
+    <string name="monlot_sans_bail">%1$s (sans bail)</string>
+    <string name="monlot_retirer">Retirer</string>
+    <string name="monlot_retirer_question">Retirer ce lot à %1$s ? Ses badges vous reviennent tout de suite.</string>
+    <string name="monlot_lot_retire">Lot retiré</string>
+    <string name="monlot_erreur_rattaches">Impossible de lire les locataires de vos lots</string>
+    <string name="monlot_commentaire">Commentaire</string>
+    <string name="monlot_commentaire_facultatif">Commentaire (facultatif)</string>
+    <string name="monlot_commentaire_aide">Daté et signé, il est lu par le locataire, le bailleur et le conseil syndical. Il ne se modifie pas.</string>
+    <string name="monlot_commentaire_titre">Ajouter un commentaire</string>
+    <string name="monlot_ajouter_un_commentaire">💬 Ajouter un commentaire</string>
+    <string name="monlot_ajouter_le_commentaire">Ajouter le commentaire</string>
+    <string name="monlot_ecrire_un_commentaire">Écrivez un commentaire</string>
+    <string name="monlot_commentaire_ajoute">Commentaire ajouté</string>
+    <string name="monlot_lots_rendus">📁 Lots rendus ou retirés, sans bail (%1$d)</string>
+    <string name="monlot_lots_rendus_illisibles">Impossible de lire les lots rendus</string>
 </resources>

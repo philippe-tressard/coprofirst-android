@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -28,15 +29,17 @@ import fr.coprofirst.app.commun.EnTeteDepliable
 import fr.coprofirst.app.commun.EtatChargement
 import fr.coprofirst.app.commun.LigneFiche
 import fr.coprofirst.app.commun.MessageErreur
+import fr.coprofirst.app.commun.MotsCites
 import fr.coprofirst.app.commun.TitreDeBloc
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.rememberChargement
 import fr.coprofirst.app.commun.texte.Separateur
 
-/** Une section repliée d'abord (`SectionRepliee.svelte`) : l'écran s'ouvre pour agir, pas pour relire. */
+/** Une section repliée d'abord (`SectionRepliee.svelte`) : l'écran s'ouvre pour agir, pas pour relire. Une `revision` nouvelle l'ouvre. */
 @Composable
-fun SectionPliee(titre: String, repere: String, contenu: @Composable () -> Unit) {
+fun SectionPliee(titre: String, repere: String, revision: Int = 0, contenu: @Composable () -> Unit) {
     var ouvert by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(revision) { if (revision > 0) ouvert = true }
     Column {
         EnTeteDepliable(ouvert, titre, { ouvert = !ouvert }, Modifier.testTag(repere)) {
             Row(Modifier.weight(1f)) { TitreDeBloc(titre) }
@@ -47,12 +50,13 @@ fun SectionPliee(titre: String, repere: String, contenu: @Composable () -> Unit)
 
 /**
  * Un historique plié (`HistoriquePlie.svelte`, coprofirst#3974) : celui d'un bail, celui de ses badges. Il se lit à CHAQUE
- * dépliage — un geste fait entre-temps doit s'y lire —, et son échec se dit, sans passer pour vide.
+ * dépliage — un geste fait entre-temps doit s'y lire —, et son échec se dit, sans passer pour vide. `revision` : change
+ * quand un geste vient d'être fait SOUS les yeux — l'historique s'ouvre et le montre.
  */
 @Composable
-fun <T> HistoriquePlie(titre: Int, vide: Int, repere: String, charger: suspend () -> List<T>, ligne: @Composable (T) -> Unit) {
-    SectionPliee(stringResource(titre), repere) {
-        Chargement(charger = charger, squelette = { LigneFiche(stringResource(R.string.squelette_libelle), stringResource(R.string.squelette_valeur)) }) { lignes, _ ->
+fun <T> HistoriquePlie(titre: Int, vide: Int, repere: String, charger: suspend () -> List<T>, revision: Int = 0, ligne: @Composable (T) -> Unit) {
+    SectionPliee(stringResource(titre), repere, revision) {
+        Chargement(charger = charger, cle = revision, squelette = { LigneFiche(stringResource(R.string.squelette_libelle), stringResource(R.string.squelette_valeur)) }) { lignes, _ ->
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (lignes.isEmpty()) Discret(stringResource(vide))
                 lignes.forEach { ligne(it) }
@@ -65,45 +69,72 @@ fun <T> HistoriquePlie(titre: Int, vide: Int, repere: String, charger: suspend (
  * « 📁 Historique du bail » : ce qui s'y est fait, par qui, quand (coprofirst#3974, #676).
  */
 @Composable
-fun HistoriqueDuBail(bail: Int, historique: HistoriqueDesBaux) = HistoriquePlie(
+fun HistoriqueDuBail(bail: Int, historique: HistoriqueDesBaux, revision: Int) = HistoriquePlie(
     R.string.monlot_historique_bail, R.string.monlot_historique_bail_vide, ReperesMonLot.historiqueDuBail(bail),
-    charger = { historique.duBail(bail) },
+    charger = { historique.duBail(bail) }, revision = revision,
 ) { UnGeste(it) }
 
 /**
  * « 📁 Baux supprimés » (`BauxSupprimes.svelte`), aux Archives : un bail supprimé n'a plus de carte où lire ce qui s'y est
- * fait. Se tait quand il n'y en a aucun ; un échec se dit. `baux` : la liste, dont chaque changement le fait relire.
+ * fait. `baux` : la liste, dont chaque changement le fait relire.
  */
 @Composable
-fun BauxSupprimes(historique: HistoriqueDesBaux, baux: List<Bail>) {
-    val lecture = rememberChargement({ historique.supprimes() }, baux)
+fun BauxSupprimes(historique: HistoriqueDesBaux, baux: List<Bail>) = HistoriquesRanges(
+    R.string.monlot_baux_supprimes, R.string.monlot_baux_supprimes_illisibles, ReperesMonLot.BAUX_SUPPRIMES, baux, { historique.supprimes() },
+) { stringResource(R.string.monlot_bail_supprime_le, FormatsDuSite.dateCourte(it.supprimeLe)) }
+
+/**
+ * « 📁 Lots rendus ou retirés, sans bail » (`LotsRendus.svelte`, coprofirst#4055, #716) : au bailleur et au conseil aux
+ * Archives, au locataire et au copropriétaire résident dans « Mes lots ». `cle` : ce dont le changement le fait relire.
+ */
+@Composable
+fun LotsRendus(historique: HistoriqueDesBaux, cle: Any?) = HistoriquesRanges(
+    R.string.monlot_lots_rendus, R.string.monlot_lots_rendus_illisibles, ReperesMonLot.LOTS_RENDUS, cle, { historique.lotsRendus() },
+) { rendu -> rendu.locataire?.let { "👤 $it" } }
+
+/**
+ * Des historiques qui n'ont plus de carte où se lire (`HistoriquesRanges.svelte`) : une carte par objet, ses gestes
+ * dessous. Se tait quand il n'y en a aucun ; un échec se dit. `precision` : ce qui situe l'objet, à droite de son nom.
+ */
+@Composable
+private fun <T : HistoriqueRange> HistoriquesRanges(
+    titre: Int,
+    echec: Int,
+    repere: String,
+    cle: Any?,
+    charger: suspend () -> List<T>,
+    precision: @Composable (T) -> String?,
+) {
+    val lecture = rememberChargement(charger, cle)
     when (val etat = lecture.etat) {
         EtatChargement.EnCours -> Unit
         is EtatChargement.Echec -> {
-            Discret(stringResource(R.string.monlot_baux_supprimes_illisibles))
+            Discret(stringResource(echec))
             MessageErreur(etat.erreur, reessayer = lecture::reessayer)
         }
         is EtatChargement.Pret -> if (etat.valeur.isNotEmpty()) {
-            SectionPliee(stringResource(R.string.monlot_baux_supprimes, etat.valeur.size), ReperesMonLot.BAUX_SUPPRIMES) {
-                Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) { etat.valeur.forEach { UnBailSupprime(it) } }
+            SectionPliee(stringResource(titre, etat.valeur.size), repere) {
+                Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
+                    etat.valeur.forEach { range ->
+                        Carte {
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                TeteDeCarte(range.lot) { precision(range)?.let { Discret(it) } }
+                                range.historique.forEach { UnGeste(it) }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
 }
 
-@Composable
-private fun UnBailSupprime(bail: BailSupprime) = Carte {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        TeteDeCarte(bail.lot) { Discret(stringResource(R.string.monlot_bail_supprime_le, FormatsDuSite.dateCourte(bail.supprimeLe))) }
-        bail.historique.forEach { UnGeste(it) }
-    }
-}
-
-/** Un geste, lu d'un bloc : la phrase du serveur, ce qui a changé, puis qui et quand. */
+/** Un geste, lu d'un bloc : la phrase du serveur, les mots de son auteur, ce qui a changé, puis qui et quand. */
 @Composable
 private fun UnGeste(geste: GesteFait) {
     Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(geste.texte, style = MaterialTheme.typography.bodyMedium, color = LocalCouleurs.current.text)
+        geste.commentaire?.let { MotsCites(it) }
         geste.precisions.forEach { Discret(it) }
         val par = geste.auteur?.let { stringResource(R.string.monlot_par, it) }
         Discret(listOfNotNull(par, FormatsDuSite.dateHeure(geste.le)).joinToString(Separateur.point))

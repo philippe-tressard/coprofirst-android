@@ -37,6 +37,9 @@ interface ServiceMonLot {
     /** GET /bailleur/mes-baux : les baux du copropriétaire, ceux de SES lots (#656 : le conseil lit les siens en Espace CS). */
     suspend fun mesBaux(): List<Bail>
 
+    /** Rendre un lot loué, retirer un locataire sans bail (#716). */
+    val retours: ServiceRetours
+
     /** Les badges de ses baux, que le bailleur lit (#667), remet à son locataire et reprend (#681). */
     val badgesDuBailleur: ServiceAccesBail
 
@@ -72,6 +75,7 @@ interface ServiceMonLot {
 class ServiceMonLotApi(private val session: SessionOuverte) : ServiceMonLot {
     override val historiqueDuBailleur = HistoriqueDesBaux(session, LecteurDeBaux.Bailleur)
     override val historiqueDuLocataire = HistoriqueDesBaux(session, LecteurDeBaux.Locataire)
+    override val retours = ServiceRetours(session)
     override val badgesDuBailleur: ServiceAccesBail = ServiceAccesBailApi(session, QuiConfie.Bailleur)
     override val maFiche: ServiceMaFiche = ServiceMaFiche(session)
     override val plan: ServicePlan = ServicePlanApi(session)

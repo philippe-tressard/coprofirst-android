@@ -220,6 +220,11 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `patchAccesVigiksVigikIdPerdu` | — |
 | `postBailleurBauxBailIdRecupererAcces` | — |
 | `postBailleurBauxBailIdTransfererAcces` | — |
+| `postBailleurMesLotsLouesLotIdRendre` | `Contenu utilisateur` |
+| `postBailleurLotsLotIdLocatairesLocataireIdRetirer` | `Contenu utilisateur` |
+| `postBailleurBauxBailIdCommentaires` | `Contenu utilisateur` |
+| `postBailleurMesLocationsBailIdCommentaires` | `Contenu utilisateur` |
+| `postBailleurArrivantsBailIdCommentaires` | `Contenu utilisateur` |
 | `postBailleurArrivants` | `Nom` `E-mail` `Téléphone` `Contenu utilisateur` |
 | `patchBailleurArrivantsBailId` | `Nom` `E-mail` `Téléphone` `Contenu utilisateur` |
 | `postBailleurArrivantsBailIdTerminer` | — |

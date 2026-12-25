@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Typo
+import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.EtatChargement
 import fr.coprofirst.app.commun.Intertitre
@@ -57,7 +59,7 @@ internal typealias EtagesDeMesLots = EtatChargement<List<NiveauDessine>>?
  * (`mon-lot/+page.svelte`) et l'iOS — locataire, bailleur, ou la vue de tous les autres.
  */
 @Composable
-fun OngletLots(donnees: DonneesMonLot, service: ServiceMonLot, relecture: Int) {
+fun OngletLots(donnees: DonneesMonLot, service: ServiceMonLot, relecture: Int, avis: AvisDuGeste, recharger: () -> Unit) {
     // Lus à part : un plan qui tarde ou qui échoue ne retient pas les lots.
     val niveaux = rememberChargement(service.plan::mesNiveaux, relecture).etat
     val droits = donnees.droits
@@ -67,9 +69,13 @@ fun OngletLots(donnees: DonneesMonLot, service: ServiceMonLot, relecture: Int) {
             stringResource(R.string.monlot_aucun_lot),
             Icons.Outlined.Home,
         )
-        droits.locataire -> LotsDuLocataire(donnees, service.historiqueDuLocataire, niveaux)
-        droits.bailleur -> LotsDuBailleur(donnees, niveaux)
-        else -> LotsStandard(donnees.lots, niveaux)
+        droits.locataire -> LotsDuLocataire(donnees, service, niveaux, avis, recharger)
+        droits.bailleur -> LotsDuBailleur(donnees, service.retours, niveaux, avis, recharger)
+        else -> {
+            LotsStandard(donnees.lots, niveaux)
+            // Un copropriétaire résident n'a pas la gestion locative : l'avis « lot rendu » le ramène ici (#716).
+            if (droits.coproprietaire) LotsRendus(service.historiqueDuBailleur, donnees)
+        }
     }
 }
 
@@ -136,17 +142,23 @@ private fun PlanDesLotsPossedes(lots: List<LotDuCompte>, niveaux: EtagesDeMesLot
 
 /**
  * Vue bailleur (`LotsBailleur.svelte`) : ses lots, occupés ou vacants, et ses locataires. Ses baux illisibles, elle le dit et
- * montre les lots sans rien affirmer de leur occupation (#712, coprofirst#4067).
+ * montre les lots sans rien affirmer de leur occupation (#712, coprofirst#4067). Un locataire rattaché sans bail occupe le lot,
+ * et se retire (coprofirst#4055, #716).
  */
 @Composable
-private fun LotsDuBailleur(donnees: DonneesMonLot, niveaux: EtagesDeMesLots) {
+private fun LotsDuBailleur(donnees: DonneesMonLot, service: ServiceRetours, niveaux: EtagesDeMesLots, avis: AvisDuGeste, recharger: () -> Unit) {
     val lots = donnees.lots
     val bauxActifs = donnees.bauxActifs
-    val bauxLus = donnees.erreurBaux == null
+    val erreurRattaches = donnees.retours?.erreur
+    val occupationLue = donnees.erreurBaux == null && erreurRattaches == null
+    var aRetirer by remember { mutableStateOf<LocataireRattache?>(null) }
     fun bailDu(lot: LotDuCompte) = bauxActifs.firstOrNull { it.lotId == lot.id }
-    val vacants = if (bauxLus) lots.filter { bailDu(it) == null } else emptyList()
+    fun rattachesA(lot: LotDuCompte) = donnees.retours?.rattaches.orEmpty().filter { it.lotId == lot.id }
+    fun occupe(lot: LotDuCompte) = bailDu(lot) != null || rattachesA(lot).isNotEmpty()
+    val vacants = if (occupationLue) lots.filterNot(::occupe) else emptyList()
     val couleurs = LocalCouleurs.current
     donnees.erreurBaux?.let { LectureImpossible(R.string.monlot_erreur_baux, it) }
+    erreurRattaches?.let { LectureImpossible(R.string.monlot_erreur_rattaches, it) }
     ChargesSurLeSite()
     Intertitre(stringResource(R.string.monlot_lots_possedes, lots.size))
     lots.forEach { lot ->
@@ -154,19 +166,17 @@ private fun LotsDuBailleur(donnees: DonneesMonLot, niveaux: EtagesDeMesLots) {
         CarteLot(
             lot,
             complement = {
-                if (bauxLus) {
-                    PastilleTeinte(
-                        stringResource(if (bail == null) R.string.monlot_vacant else R.string.monlot_occupe),
-                        if (bail == null) "badge-gray" else "badge-green",
-                        compacte = true,
-                    )
+                if (occupe(lot)) {
+                    PastilleTeinte(stringResource(R.string.monlot_occupe), "badge-green", compacte = true)
+                } else if (occupationLue) {
+                    PastilleTeinte(stringResource(R.string.monlot_vacant), "badge-gray", compacte = true)
                 }
             },
         ) {
-            if (bail != null) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.Person, contentDescription = null, tint = couleurs.textMuted)
-                    Text(bail.nomLocataire, style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted)
+            if (bail != null) Occupant(bail.nomLocataire)
+            rattachesA(lot).forEach { rattache ->
+                Occupant(stringResource(R.string.monlot_sans_bail, rattache.nom)) {
+                    BoutonDeGeste(stringResource(R.string.monlot_retirer), ReperesMonLot.retirer(rattache.lotId, rattache.locataireId)) { aRetirer = rattache }
                 }
             }
         }
@@ -180,6 +190,18 @@ private fun LotsDuBailleur(donnees: DonneesMonLot, niveaux: EtagesDeMesLots) {
     if (vacants.isNotEmpty()) {
         Intertitre(stringResource(R.string.monlot_lots_vacants, vacants.size))
         Text(stringResource(R.string.monlot_lots_vacants_aide), style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted)
+    }
+    aRetirer?.let { FeuilleRetirer(it, service, avis, fermer = { aRetirer = null }, retire = recharger) }
+}
+
+/** Qui occupe un lot, et ce qu'on peut y faire, à sa droite. */
+@Composable
+private fun Occupant(nom: String, geste: @Composable () -> Unit = {}) {
+    val couleurs = LocalCouleurs.current
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Outlined.Person, contentDescription = null, tint = couleurs.textMuted)
+        Text(nom, style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted, modifier = Modifier.weight(1f))
+        geste()
     }
 }
 

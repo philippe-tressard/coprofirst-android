@@ -35,7 +35,7 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * v3.133.14 (#447) ; le nombre de documents d'un contrat (3.9.0, #577), depuis v3.153.2 (#471) ;
          * le porteur d'un badge sans compte (3.10.0, #593), depuis v3.155.0 (#471) ; le constat des
          * télécommandes (3.14.0, coprofirst#3702), depuis v3.158.1 (#603) ; du reclassement
-         * d'un dossier (3.17.0) au plan des lots (4.12.0) et à « Ma fiche » (4.14.0), depuis v4.38.0 (#639) : aucune porte ne reste.
+         * d'un dossier (3.17.0) au plan des lots (4.12.0) et à « Ma fiche » (4.14.0), depuis v4.38.0 (#639).
          * Une nouveauté que le contrat ne date pas
          * (un fichier du site) a sa porte LOGICIELLE (`Installation.sertLeLogiciel`, #485), qui se lit
          * comme celles-ci : trois nombres ; elle ne meurt PAS quand `PLANCHER` l'atteint (il se mesure sur le
@@ -44,5 +44,8 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * aucune porte logicielle ne reste.
          */
         val PLANCHER: VersionContrat = requireNotNull(lire(VERSION_CONTRAT_PLANCHER))
+
+        /** Rendre un lot, retirer un locataire sans bail, commenter un bail (coprofirst#4055, #716) : servis depuis v4.43.0. */
+        val LOTS_RENDUS = VersionContrat(4, 18, 0)
     }
 }

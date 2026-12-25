@@ -52,6 +52,7 @@ import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.BoutonPlein
+import fr.coprofirst.app.commun.BoutonPleinDestructif
 import fr.coprofirst.app.commun.FeuilleDeSaisie
 import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.MessageErreur
@@ -204,7 +205,7 @@ internal fun ChampPersonne(
 
 /**
  * Une feuille de geste : titre, erreur (la phrase du serveur, ou celle de l'écran),
- * champs, puis « Enregistrer », ou `libelle` quand ce mot ne dit pas le geste. `envoyer` reçoit les ressources (pour la phrase d'un
+ * champs, puis « Enregistrer », ou `libelle` quand ce mot ne dit pas le geste, en rouge si le geste est définitif (`danger`). `envoyer` reçoit les ressources (pour la phrase d'un
  * champ manquant, dite en `Refus` de statut 0 : `MessageErreur` ne dit qu'une
  * `ErreurService`) et lève une `ErreurService` pour dire l'échec ; la feuille se ferme
  * sur un succès.
@@ -216,6 +217,7 @@ internal fun Feuille(
     fermer: () -> Unit,
     actif: Boolean = true,
     libelle: Int = R.string.monlot_enregistrer,
+    danger: Boolean = false,
     envoyer: suspend (Resources) -> Unit,
     champs: @Composable ColumnScope.(envoyer: () -> Unit) -> Unit,
 ) {
@@ -231,7 +233,12 @@ internal fun Feuille(
     }
     FeuilleDeSaisie(envoi, etat, stringResource(titre), fermer) {
         champs(lancer)
-        BoutonPlein(libelle, Modifier.testTag(ReperesMonLot.ENREGISTRER), actif = actif, enCours = envoi.enCours, onClick = lancer)
+        val repere = Modifier.testTag(ReperesMonLot.ENREGISTRER)
+        if (danger) {
+            BoutonPleinDestructif(stringResource(libelle), repere.fillMaxWidth(), actif, envoi.enCours, onClick = lancer)
+        } else {
+            BoutonPlein(libelle, repere, actif = actif, enCours = envoi.enCours, onClick = lancer)
+        }
     }
 }
 
@@ -243,8 +250,9 @@ private fun ChoixType(type: TypeAcces, choisir: (TypeAcces) -> Unit) {
     }
 }
 
+/** Un choix parmi d'autres, d'une touche sur sa ligne. */
 @Composable
-private fun Choix(libelle: String, retenu: Boolean, choisir: () -> Unit) =
+internal fun Choix(libelle: String, retenu: Boolean, choisir: () -> Unit) =
     LigneDeChoix(libelle, Modifier.selectable(retenu, role = Role.RadioButton, onClick = choisir)) { RadioButton(selected = retenu, onClick = null) }
 
 /** Une ligne de choix, de la hauteur d'une cible : la case ou la pastille, puis son libellé ; `modifier` la rend sélectionnable. */

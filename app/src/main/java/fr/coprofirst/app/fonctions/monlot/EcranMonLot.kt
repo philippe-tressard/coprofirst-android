@@ -94,6 +94,14 @@ object ReperesMonLot {
     fun historiqueDuBail(bail: Int) = "acces.location.historique.$bail"
     const val BAUX_SUPPRIMES = "acces.location.supprimes"
     const val ARCHIVES_DU_LOCATAIRE = "acces.location.archives"
+
+    // Rendre un lot, retirer un locataire sans bail, commenter un bail (#716).
+    fun rendre(lot: Int) = "acces.lot.rendre.$lot"
+    fun retirer(lot: Int, locataire: Int) = "acces.lot.retirer.$lot.$locataire"
+    fun commenter(bail: Int) = "acces.location.commenter.$bail"
+    const val RETOUR_MOTIF = "acces.retour.motif"
+    const val COMMENTAIRE = "acces.geste.commentaire"
+    const val LOTS_RENDUS = "acces.location.rendus"
     fun confier(id: Int) = "acces.confier.$id"
     fun reprendre(id: Int) = "acces.reprendre.$id"
     fun note(id: Int) = "acces.note.$id"
@@ -218,7 +226,7 @@ private fun Page(
         }
         erreur != null -> LectureImpossible(R.string.monlot_erreur_lots, erreur)
         onglet == DroitsMonLot.ONGLET_LOCATION -> OngletLocation(donnees, service, avis, recharger)
-        else -> OngletLots(donnees, service, relecture)
+        else -> OngletLots(donnees, service, relecture, avis, recharger)
     }
 }
 

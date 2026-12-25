@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -64,7 +65,7 @@ fun OngletLocation(donnees: DonneesMonLot, service: ServiceMonLot, avis: AvisDuG
     if (donnees.erreurBaux != null) {
         LectureImpossible(R.string.monlot_erreur_baux, donnees.erreurBaux)
     } else {
-        ListeDeBaux(donnees.baux, donnees.lots, service.historiqueDuBailleur, boutons) { bail ->
+        ListeDeBaux(donnees.baux, donnees.lots, service.historiqueDuBailleur, avis, boutons) { bail ->
             BadgesDuBail(bail, donnees.badges, gestes.surUnBadge.takeIf { confies.decide(bail) })
         }
     }
@@ -89,13 +90,14 @@ fun OngletLocation(donnees: DonneesMonLot, service: ServiceMonLot, avis: AvisDuG
  * `OngletGestionLocative` du site, que ses deux écrans emploient. `gestes` pose sous un bail ceux de l'écran
  * qui en a, `badges` ceux de son lot, `accueil` sous l'en-tête de la personne ceux qui la visent, elle ; `lots` nomme le lot d'un
  * bail (ceux du compte, ou ceux de la résidence pour le conseil) ; `historique`, ce qui s'est fait sur chacun, et aux Archives
- * les baux supprimés (#676).
+ * les baux supprimés (#676) et les lots rendus sans bail (#716) ; `avis` dit le commentaire ajouté à un bail.
  */
 @Composable
 fun ListeDeBaux(
     baux: List<Bail>,
     lots: List<LotDuCompte>,
     historique: HistoriqueDesBaux,
+    avis: AvisDuGeste,
     gestes: (@Composable (Bail) -> Unit)? = null,
     accueil: (@Composable (Bail) -> Unit)? = null,
     badges: @Composable (Bail) -> Unit = {},
@@ -119,7 +121,7 @@ fun ListeDeBaux(
     if (groupes.isEmpty()) {
         NoteEnCarte(stringResource(if (archives) R.string.monlot_aucun_bail_termine else R.string.monlot_aucun_bail_actif_point))
     } else {
-        val pose = SurChaqueBail(historique, gestes, badges)
+        val pose = SurChaqueBail(historique, avis, gestes, badges)
         groupes.forEach { groupe ->
             val premier = groupe.baux.first()
             CarteDeBaux(
@@ -128,7 +130,10 @@ fun ListeDeBaux(
             ) { accueil?.invoke(premier) }
         }
     }
-    if (archives) BauxSupprimes(historique, baux)
+    if (archives) {
+        BauxSupprimes(historique, baux)
+        LotsRendus(historique, baux)
+    }
 }
 
 /** La phrase qui suit la liste : où se font les gestes qu'elle n'offre pas. */
@@ -148,13 +153,15 @@ class PersonneDuBail(val nom: String, val courriel: String?, val telephone: Stri
 /** Ce qu'un écran pose sur chaque bail de la carte commune : son historique, ses gestes, les badges de son lot. */
 class SurChaqueBail(
     val historique: HistoriqueDesBaux,
+    /** Dit le commentaire ajouté, une fois sa feuille fermée (#716). */
+    val avis: AvisDuGeste,
     val gestes: (@Composable (Bail) -> Unit)? = null,
     val badges: @Composable (Bail) -> Unit = {},
 )
 
 /**
  * Une personne et ses baux, la même carte pour le conseil, le bailleur et le locataire (`BlocBail.svelte`, coprofirst#3974) :
- * coordonnées, statut, puis chaque bail. Ils ne diffèrent que par ce que l'écran y `pose` : le locataire lit.
+ * coordonnées, statut, puis chaque bail. Ils ne diffèrent que par ce que l'écran y `pose` ; chacun le commente (#716).
  */
 @Composable
 fun CarteDeBaux(personne: PersonneDuBail, baux: List<Bail>, lot: (Bail) -> LotDuCompte?, pose: SurChaqueBail, sousLaTete: @Composable () -> Unit = {}) {
@@ -194,7 +201,9 @@ private fun UnBail(bail: Bail, lot: LotDuCompte?, plusieurs: Boolean, pose: SurC
         bail.notes?.takeIf { it.isNotEmpty() }?.let { TexteRiche(it, style = MaterialTheme.typography.bodyMedium) }
         pose.badges(bail)
         Inventaire(bail.objets)
-        pose.historique?.let { HistoriqueDuBail(bail.id, it) }
+        var revision by remember { mutableIntStateOf(0) }
+        HistoriqueDuBail(bail.id, pose.historique, revision)
+        CommenterLeBail(bail.id, pose.historique, pose.avis) { revision++ }
         pose.gestes?.invoke(bail)
     }
 }

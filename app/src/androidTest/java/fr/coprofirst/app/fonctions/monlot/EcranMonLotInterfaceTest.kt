@@ -14,6 +14,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendre
@@ -190,8 +191,8 @@ class EcranMonLotInterfaceTest {
 }
 
 /** « Mes lots & accès », sous la barre du haut de la résidence réduite à ses actions : le « + » s'y pose. */
-internal fun ComposeContentTestRule.ouvrirMesLots(serveur: ServeurDeTest) {
-    val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
+internal fun ComposeContentTestRule.ouvrirMesLots(serveur: ServeurDeTest, contrat: String = VERSION_CONTRAT_PLANCHER) {
+    val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat))
     val barre = BarreDuHaut()
     setContent {
         ThemeCoproFirst {
