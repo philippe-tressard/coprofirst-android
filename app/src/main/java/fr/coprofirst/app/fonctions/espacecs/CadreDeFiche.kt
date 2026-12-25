@@ -53,6 +53,8 @@ internal class LiensDeFiche(
     val affaire: (Int) -> (() -> Unit)?,
     val ouvrir: (Destination) -> Boolean,
     val adresse: String,
+    /** Où sont ses lots ; `null` : l'installation ne sert pas le plan (#660). */
+    val plans: PlansDeFiche? = null,
 ) {
     /** Le geste qui ouvre `visee` ; `null` : rien à ouvrir, ou la fiche qu'on lit déjà — un nom ne renvoie pas à lui-même. */
     fun vers(visee: FicheVisee?): (() -> Unit)? = visee?.takeIf { it != courante }?.let { { fiche(it) } }

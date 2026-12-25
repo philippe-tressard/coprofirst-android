@@ -72,12 +72,14 @@ class EspaceCSInterfaceTest {
 
     @Test
     fun lesOngletsDuSite() {
-        // « Baux » (#656), « Fiches » (#661) et « Plan des lots » : tables 1.47.0 ; ce dernier dit « Bientôt ».
-        listOf("validations", "badges", "reporting", "annonces-hall", "annuaire", "courriels", "fiches", "baux", "plan-lots").forEach {
+        // « Baux » (#656) et « Fiches » (#661) : tables 1.47.0.
+        listOf("validations", "badges", "reporting", "annonces-hall", "annuaire", "courriels", "fiches", "baux").forEach {
             ecran.attendreTag(ReperesOnglets.onglet(it))
         }
         // « Écrans du hall » n'est plus servi (coprofirst#3183, plancher v3.134.0, #454) : ni dans la barre, ni « Bientôt ».
         assertTrue(ecran.onAllNodes(hasTestTag(ReperesOnglets.onglet("ecrans"))).fetchSemanticsNodes().isEmpty())
+        // « Plan des lots » : seulement sur une installation qui le sert (#660), et celle-ci est au plancher.
+        assertTrue(ecran.onAllNodes(hasTestTag(ReperesOnglets.onglet("plan-lots"))).fetchSemanticsNodes().isEmpty())
     }
 
     @Test

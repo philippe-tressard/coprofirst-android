@@ -171,3 +171,17 @@ textes : `strings_validations.xml` (identifiants `espacecs_*` gardés).
 | `CarteDeFile(repere, enCours, approuver, rejeter) { contenu }` | `CarteDeFile` | La carte d'une ligne d'une file (comptes, commandes, demandes de profil du Paramétrage) : son contenu, puis « Approuver » et « Rejeter » ; repères `<repere>`, `<repere>.approuver`, `<repere>.rejeter`. ⚠️ Divergence déclarée : l'iOS teinte « Approuver » d'un aplat vert ; l'aplat s'écrit une fois (`BoutonPlein`) — ici, deux contours teintés. |
 | `ReperesValidations` | identifiants d'accessibilité | Les repères de la file (`cs.compteur.comptes`, `cs.compte.<id>`, `cs.commande.<id>`, `cs.rejet.confirmer`…), ceux de l'iOS. |
 
+## Plan des lots — `fr.coprofirst.app.commun.plan`
+
+Où est un lot (#660), en LECTURE : le dessin se saisit au site. Le conseil lit tous les étages, chacun ne lit que ceux de ses
+lots ; c'est l'API qui trie, l'app rend ce qu'elle sert. Rien n'existe sous `VersionContrat.PLAN_DES_LOTS`. Ses textes :
+`textes_plan.xml` ; ses repères : `ReperesPlan`, convenus avec l'iOS.
+
+| API | Pendant iOS | Usage |
+|---|---|---|
+| `ServicePlan.de(session)` | — | Le service, ou `null` sur une installation qui ne sert pas le plan : l'écran n'en montre alors rien. `mesNiveaux()` pour chacun ; `niveaux()`, `niveau(id)`, `niveauxDe(lots)`, `residence()`, `coupe()` pour le conseil. |
+| `NiveauDessine` | — | Un étage prêt à tracer ; `vuesDe(lots)` : la portion de leur bâtiment dans un sous-sol commun ; `nommantSeuls(lots)` : la fiche d'une personne n'écrit que ses lots. |
+| `PlanDeNiveau(niveau, allumes, viser?, fiche?)` | — | Le dessin d'un étage, ses gestes (deux doigts, un doigt une fois agrandi, « + », « − », « Tout voir »), son échelle et sa légende. `fiche` : au conseil, toucher un lot propose sa fiche ; sans elle, il ne fait que le nommer. |
+| `NiveauSitue(titre, niveau, allumes, fiche)` | — | Le même sous son titre, le bâtiment et l'étage dits AVANT le dessin, et la phrase d'une pièce à plusieurs lots. |
+| `PlanDuLot(lot, niveaux)` | — | « Où se trouve mon lot », sous ce qu'on dit du lot ; rien pour un lot que personne n'a dessiné. |
+| `PlanDeResidence(service, relecture)` | — | Les bâtiments vus d'en haut ; rien tant que la résidence n'est pas située. |

@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.monlot
 
+import fr.coprofirst.app.commun.plan.FixturesPlan
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -57,6 +58,9 @@ class ResidenceSimulee(
     /** Le PDF de « Ma fiche » (#696), ou le refus du serveur qui en borne le nombre. */
     var pdfDeMaFiche: Pair<Int, String> = 200 to "%PDF-1.7 ma fiche"
 
+    /** Les étages de mes lots (#660) ; `null` : la lecture échoue. */
+    var mesNiveaux: String? = FixturesPlan.MES_NIVEAUX
+
     private fun lue(servie: String?) = servie?.let { 200 to it } ?: (500 to """{"detail": "Erreur interne"}""")
 
     /** Les requêtes reçues : « MÉTHODE /chemin corps ». */
@@ -86,6 +90,7 @@ class ResidenceSimulee(
             "GET /acces/mes-vigiks" -> 200 to JsonArray(vigiks).toString()
             "GET /acces/mes-telecommandes" -> 200 to JsonArray(telecommandes).toString()
             "GET /bailleur/mes-acces-recus" -> 200 to FixturesMonLot.ACCES_RECUS
+            "GET /plan/mes-niveaux" -> lue(mesNiveaux)
             "GET /ma-fiche" -> 200 to FixturesMaFiche.FICHE
             "GET /ma-fiche/pdf" -> pdfDeMaFiche
             "GET /bailleur/mon-bail" -> 200 to monBail

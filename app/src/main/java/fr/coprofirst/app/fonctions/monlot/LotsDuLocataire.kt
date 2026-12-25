@@ -22,6 +22,7 @@ import fr.coprofirst.app.commun.NoteEnCarte
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.annuaire.Coordonnees
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.plan.PlanDuLot
 
 /**
  * Vue locataire (`LotsLocataire.svelte`) : ses baux, une carte par propriétaire, en lecture (contrat 4.5.0, coprofirst#3974,
@@ -29,7 +30,7 @@ import fr.coprofirst.app.commun.formats.FormatsDuSite
  * ne sert que son bail en cours : la carte d'avant.
  */
 @Composable
-internal fun LotsDuLocataire(donnees: DonneesMonLot, historique: HistoriqueDesBaux?) {
+internal fun LotsDuLocataire(donnees: DonneesMonLot, historique: HistoriqueDesBaux?, niveaux: EtagesDeMesLots) {
     val (loues, possedes) = donnees.lots.partition { it.loue }
     val montres = when (val lues = donnees.locations) {
         LocationsLues.NonServies -> {
@@ -45,18 +46,18 @@ internal fun LotsDuLocataire(donnees: DonneesMonLot, historique: HistoriqueDesBa
             false
         }
         is LocationsLues.Lues -> {
-            SesBaux(lues, loues, historique)
+            SesBaux(lues, loues, historique, niveaux)
             lues.enCours.isNotEmpty()
         }
     }
     if (!montres && loues.isNotEmpty()) {
         Intertitre(stringResource(R.string.monlot_lots_loues, loues.size))
-        loues.forEach { CarteLot(it) }
+        loues.forEach { CarteLot(it) { PlanDuLot(it.id, niveaux) } }
     }
     if (possedes.isNotEmpty()) {
         Intertitre(stringResource(R.string.monlot_lots_en_propriete, possedes.size))
         ChargesSurLeSite()
-        possedes.forEach { CarteLot(it) }
+        possedes.forEach { CarteLot(it) { PlanDuLot(it.id, niveaux) } }
     }
 }
 
@@ -70,25 +71,25 @@ private fun AucunBail(loues: List<LotDuCompte>) {
 
 /** Ses baux en cours, les terminés aux Archives, et ceux que le conseil a supprimés. */
 @Composable
-private fun SesBaux(lues: LocationsLues.Lues, loues: List<LotDuCompte>, historique: HistoriqueDesBaux?) {
+private fun SesBaux(lues: LocationsLues.Lues, loues: List<LotDuCompte>, historique: HistoriqueDesBaux?, niveaux: EtagesDeMesLots) {
     val n = lues.enCours.size
     if (n > 0) {
         Intertitre(if (n > 1) stringResource(R.string.monlot_lots_loues, n) else stringResource(R.string.monlot_lot_loue))
-        CartesDesProprietaires(lues.enCours, historique)
+        CartesDesProprietaires(lues.enCours, historique, niveaux)
     } else {
         AucunBail(loues)
     }
     if (lues.termines.isNotEmpty()) {
         SectionPliee(stringResource(R.string.monlot_archives, lues.termines.size), ReperesMonLot.ARCHIVES_DU_LOCATAIRE) {
-            Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) { CartesDesProprietaires(lues.termines, historique) }
+            Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) { CartesDesProprietaires(lues.termines, historique, niveaux = null) }
         }
     }
     historique?.let { BauxSupprimes(it, lues.locations.map(Location::bail)) }
 }
 
-/** Une carte par propriétaire (`bailleur_cle`, servie), avec tous les lots qu'il loue à ce compte : les baux sans bailleur inscrit en font une. */
+/** Une carte par propriétaire (`bailleur_cle`, servie), le plan sous chaque lot d'un bail en cours, avec tous les lots qu'il loue à ce compte : les baux sans bailleur inscrit en font une. */
 @Composable
-private fun CartesDesProprietaires(locations: List<Location>, historique: HistoriqueDesBaux?) {
+private fun CartesDesProprietaires(locations: List<Location>, historique: HistoriqueDesBaux?, niveaux: EtagesDeMesLots) {
     locations.groupBy { it.bailleurCle }.values.forEach { siennes ->
         val premiere = siennes.first()
         val parBail = siennes.associateBy { it.bail.id }
@@ -101,6 +102,7 @@ private fun CartesDesProprietaires(locations: List<Location>, historique: Histor
             SurChaqueBail(historique) { bail ->
                 val location = parBail.getValue(bail.id)
                 CaracteristiquesDuLot(location.lot)
+                PlanDuLot(bail.lotId, niveaux)
                 BadgesDuBail(bail, BadgesDesBaux.Lus(mapOf(bail.id to location.badges)), gestes = null, vide = R.string.monlot_aucun_badge_confie)
             },
         )

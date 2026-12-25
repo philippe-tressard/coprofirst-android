@@ -12,6 +12,7 @@ import fr.coprofirst.api.routes.BailleurApi
 import fr.coprofirst.api.routes.LotsApi
 import fr.coprofirst.app.commun.acces.PersonneExterieure
 import fr.coprofirst.app.commun.acces.TypeAcces
+import fr.coprofirst.app.commun.plan.ServicePlan
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.VersionContrat
@@ -45,6 +46,9 @@ interface ServiceMonLot {
 
     /** « Ma fiche » et son PDF (#696) ; `null` : une installation plus ancienne ne les sert pas. */
     val maFiche: ServiceMaFiche?
+
+    /** Les étages dessinés de MES lots (#660) ; `null` : une installation plus ancienne ne sert pas le plan. */
+    val plan: ServicePlan?
 
     /** GET /acces/mes-vigiks ou /acces/mes-telecommandes : ce que l'on détient. */
     suspend fun mesAcces(type: TypeAcces): List<AccesDetenu>
@@ -95,6 +99,8 @@ class ServiceMonLotApi(private val session: SessionOuverte) : ServiceMonLot {
     override val badgesDuBailleur: ServiceAccesBail = ServiceAccesBailApi(session, QuiConfie.Bailleur)
 
     override val maFiche: ServiceMaFiche? = if (session.installation.sert(VersionContrat.MA_FICHE)) ServiceMaFiche(session) else null
+
+    override val plan: ServicePlan? = ServicePlan.de(session)
 
     override suspend fun mesAcces(type: TypeAcces) = session.appeler { b, c ->
         val api = AccesApi(b, c)

@@ -38,6 +38,10 @@ data class FicheVisee(val type: TypeFiche, val id: String) : Serializable {
     fun auSite(adresse: String): String? = ongletAuSite(adresse, "?${type.code}=$id")
 
     companion object {
+        /** La fiche que désigne sa `cle` : celle qu'un autre onglet demande (`ContexteOnglet.cible`). */
+        fun deCle(cle: String): FicheVisee? =
+            TypeFiche.entries.firstOrNull { cle.startsWith("${it.code}.") }?.let { FicheVisee(it, cle.substringAfter('.')) }
+
         /** L'onglet « Fiches » du site, sous l'adresse de la résidence. */
         fun ongletAuSite(adresse: String, suite: String = ""): String? =
             OngletsDuSite.routes["espace-cs"]?.get("fiches")?.let { OngletsSurLeSite.lien(it + suite, adresse) }
@@ -67,9 +71,20 @@ data class CriteresFiches(
 
 /** Une fiche lue. */
 sealed interface FicheLue {
-    data class Personne(val donnees: FichePersonne) : FicheLue
-    data class Lot(val donnees: FicheLot) : FicheLue
-    data class SansCompte(val donnees: FicheSansCompte) : FicheLue
+    /** Les lots qu'elle situe sur le plan (#660). */
+    val lots: Set<Int>
+
+    data class Personne(val donnees: FichePersonne) : FicheLue {
+        override val lots get() = donnees.lots.orEmpty().map { it.id }.toSet()
+    }
+
+    data class Lot(val donnees: FicheLot) : FicheLue {
+        override val lots get() = setOf(donnees.lot.id)
+    }
+
+    data class SansCompte(val donnees: FicheSansCompte) : FicheLue {
+        override val lots get() = donnees.lots.orEmpty().map { it.id }.toSet()
+    }
 }
 
 /**

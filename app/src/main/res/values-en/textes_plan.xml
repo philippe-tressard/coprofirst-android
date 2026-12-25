@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/textes_plan.xml : mêmes noms, même ordre.
+-->
+<resources>
+    <string name="plan_ou_se_trouve_mon_lot">Where my unit is</string>
+    <string name="plan_tout_voir">See it all</string>
+    <string name="plan_agrandir">Zoom in</string>
+    <string name="plan_reduire">Zoom out</string>
+    <string name="plan_agrandir_le_plan">Zoom the plan</string>
+    <string name="plan_metres">%1$s m</string>
+    <string name="plan_du_niveau">Plan: %1$s, %2$s</string>
+    <string name="plan_mention">Indicative plan, drawn from the land-register and IGN BD TOPO outlines. It shows where the units are; it is neither an official measurement nor a title deed.</string>
+    <string name="plan_touchez_un_lot">Tap a unit to see its name and open its record.</string>
+    <string name="plan_fiche_du_lot">Record: %1$s</string>
+    <string name="plan_piece_partagee">%1$s: the room drawn holds several units; its exact position is not shown.</string>
+    <string name="plan_erreur_mon_etage">The plan of your floor could not be loaded: %1$s</string>
+    <string name="plan_erreur">Unable to show the plan</string>
+    <string name="plan_voir_sur_le_plan">See on the unit map</string>
+    <string name="plan_dans_la_coupe">%1$s in the section</string>
+    <plurals name="plan_pas_encore_dessines">
+        <item quantity="one">Not drawn on the plan yet:</item>
+        <item quantity="other">Not drawn on the plan yet:</item>
+    </plurals>
+    <string name="plan_vue">View</string>
+    <string name="plan_vue_plan">Plan</string>
+    <string name="plan_vue_coupe">Section</string>
+    <string name="plan_batiment">Block</string>
+    <string name="plan_etage">Floor</string>
+    <string name="plan_residence">Residence</string>
+    <string name="plan_de_la_residence">Residence plan</string>
+    <string name="plan_contour">The outline of the residence’s blocks, to scale.</string>
+    <string name="plan_recherche">214, parking space 12…</string>
+    <plurals name="plan_trouves">
+        <item quantity="one">%1$s unit found</item>
+        <item quantity="other">%1$s units found</item>
+    </plurals>
+    <plurals name="plan_hors_plan">
+        <item quantity="one">%1$s of them not drawn yet: it is in the section.</item>
+        <item quantity="other">%1$s of them not drawn yet: they are in the section.</item>
+    </plurals>
+    <string name="plan_aucun_lot">No unit recorded.</string>
+    <string name="plan_coupe_intro">Diagram, not to scale: the boxes follow the numbers, not their place on the landing. A box opens the unit’s record.</string>
+    <string name="plan_sans_circulation">No access route</string>
+    <string name="plan_etage_non_renseigne">Floor not recorded</string>
+    <string name="plan_non_situes">Not located</string>
+    <string name="plan_non_situes_aide">Block not recorded: the unit’s record says what is missing.</string>
+    <string name="plan_case_lot">unit %1$s</string>
+    <string name="plan_case_nom_et_porte">%1$s, no. %2$s</string>
+    <string name="plan_voir_photos">View the photos of %1$s</string>
+</resources>

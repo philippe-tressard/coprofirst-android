@@ -133,9 +133,25 @@ val greffer by tasks.registering {
                 schemas[nom] = haute + ("required" to requis - champ)
             }
         }
+        // Un point du plan des lots (#660) est un tuple de nombres (`prefixItems`, OpenAPI 3.1), que le générateur ne sait pas
+        // lire : il en faisait des `JsonElement`. La même donnée, dite en liste de nombres, se lit `List<Double>` ; un tuple
+        // d'autre chose arrête le build plutôt que de se lire à moitié.
+        fun sansTuples(noeud: Any?): Any? = when (noeud) {
+            is Map<*, *> -> {
+                val tuple = noeud["prefixItems"] as? List<*>
+                if (tuple == null) {
+                    noeud.mapValues { sansTuples(it.value) }
+                } else {
+                    require(tuple.all { (it as? Map<*, *>)?.get("type") == "number" }) { "tuple illisible par le client généré : $noeud" }
+                    noeud - "prefixItems" + ("items" to mapOf("type" to "number", "format" to "double"))
+                }
+            }
+            is List<*> -> noeud.map { sansTuples(it) }
+            else -> noeud
+        }
         sortie.get().asFile.apply {
             parentFile.mkdirs()
-            writeText(groovy.json.JsonOutput.toJson(contrat))
+            writeText(groovy.json.JsonOutput.toJson(sansTuples(contrat)))
         }
     }
 }

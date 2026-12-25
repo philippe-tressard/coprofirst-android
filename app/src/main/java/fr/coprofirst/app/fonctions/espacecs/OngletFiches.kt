@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -16,12 +17,16 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import fr.coprofirst.app.R
+import fr.coprofirst.app.commun.EtatChargement
 import fr.coprofirst.app.commun.EtatVide
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
 import fr.coprofirst.app.commun.onglets.ListeDOnglet
 import fr.coprofirst.app.commun.onglets.RenvoiAuSite
 import fr.coprofirst.app.commun.onglets.blocDOnglet
 import fr.coprofirst.app.commun.onglets.chargementDOnglet
+import fr.coprofirst.app.commun.onglets.rememberListeRetrouvee
+import fr.coprofirst.app.commun.plan.ServicePlan
+import fr.coprofirst.app.commun.plan.niveauxDe
 import fr.coprofirst.app.commun.rememberChargement
 import fr.coprofirst.app.fonctions.monlot.SqueletteFiche
 
@@ -47,15 +52,18 @@ fun OngletFiches(contexte: ContexteOnglet) {
 private fun Fiches(contexte: ContexteOnglet, service: ServiceFiches) {
     var criteres by rememberSaveable { mutableStateOf(CriteresFiches()) }
     var recherche by rememberSaveable { mutableStateOf("") }
-    var ouvertes by rememberSaveable { mutableStateOf<List<FicheVisee>>(emptyList()) }
+    // Le plan des lots demande une fiche : l'onglet s'ouvre sur elle, et le « retour » du système ramène au plan (#660).
+    var ouvertes by rememberSaveable { mutableStateOf(listOfNotNull(contexte.cible?.let(FicheVisee::deCle))) }
+    var socle by rememberSaveable { mutableIntStateOf(ouvertes.size) }
     val ecrans = rememberSaveableStateHolder()
     // Lue ici, au-dessus de la fiche : revenir à la recherche la retrouve, sans la relire.
     val resultat = rememberChargement({ service.chercher(criteres) }, criteres to contexte.actualisation)
     fun revenir(profondeur: Int) {
         (ouvertes.size downTo profondeur + 1).forEach { ecrans.removeState(it) }
         ouvertes = ouvertes.take(profondeur)
+        socle = minOf(socle, profondeur)
     }
-    BackHandler(enabled = ouvertes.isNotEmpty()) { revenir(ouvertes.size - 1) }
+    BackHandler(enabled = ouvertes.size > socle) { revenir(ouvertes.size - 1) }
     val ouvrir: (FicheVisee) -> Unit = { ouvertes = ouvertes + it }
     val visee = ouvertes.lastOrNull()
     // La clé est la profondeur : 0 est la recherche, et une fiche rouverte repart du haut.
@@ -72,14 +80,22 @@ private fun Fiches(contexte: ContexteOnglet, service: ServiceFiches) {
 @Composable
 private fun UneFiche(contexte: ContexteOnglet, service: ServiceFiches, visee: FicheVisee, ouvrir: (FicheVisee) -> Unit, revenir: () -> Unit) {
     val chargeur = rememberChargement({ service.lire(visee) }, visee to contexte.actualisation)
+    val plan = remember(contexte.session) { ServicePlan.de(contexte.session) }
+    val lots = (chargeur.etat as? EtatChargement.Pret)?.valeur?.lots.orEmpty()
+    val plans = rememberPlansDeFiche(plan?.let { { it.niveauxDe(lots) } }, lots to contexte.actualisation) { lot ->
+        contexte.visiter(ONGLET_PLAN_DES_LOTS, lot.toString())
+    }
     val liens = LiensDeFiche(
         courante = visee,
         fiche = ouvrir,
         affaire = { id -> lienAffaire(contexte.ouvrir, id) },
         ouvrir = contexte.ouvrir,
         adresse = contexte.session.installation.url,
+        plans = plans,
     )
-    ListeDOnglet(contexte) {
+    // Revenir du plan des lots retrouve la fiche là où on l'a quittée, une fois ses plans relus.
+    val prete = chargeur.etat is EtatChargement.Pret && plans?.chargeur?.etat != EtatChargement.EnCours
+    ListeDOnglet(contexte, etat = rememberListeRetrouvee(prete)) {
         blocDOnglet("retour") { RetourALaRecherche(revenir) }
         chargementDOnglet(chargeur, squelette = { SqueletteFiche() }) { lue ->
             when (lue) {

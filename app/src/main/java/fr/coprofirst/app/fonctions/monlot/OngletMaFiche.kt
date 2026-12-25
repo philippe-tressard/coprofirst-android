@@ -21,16 +21,18 @@ import fr.coprofirst.app.commun.pieces.FichierProtege
 import fr.coprofirst.app.commun.pieces.Ouverture
 import fr.coprofirst.app.commun.pieces.Visionneuse
 import fr.coprofirst.app.commun.pieces.rememberOuverture
+import fr.coprofirst.app.commun.plan.ServicePlan
 import fr.coprofirst.app.commun.rememberChargement
 import fr.coprofirst.app.fonctions.espacecs.FicheVisee
 import fr.coprofirst.app.fonctions.espacecs.LiensDeFiche
 import fr.coprofirst.app.fonctions.espacecs.TypeFiche
 import fr.coprofirst.app.fonctions.espacecs.lienAffaire
 import fr.coprofirst.app.fonctions.espacecs.maFiche
+import fr.coprofirst.app.fonctions.espacecs.rememberPlansDeFiche
 import fr.coprofirst.app.navigation.Destination
 import fr.coprofirst.app.session.SessionOuverte
-import okhttp3.Call
 import java.io.File
+import okhttp3.Call
 
 /**
  * La fiche du compte connecté (coprofirst#4026, #696), et de lui seul : ni la lecture ni le PDF ne prennent d'identifiant.
@@ -71,12 +73,14 @@ class ServiceMaFiche(private val session: SessionOuverte) {
 @Composable
 internal fun OngletMaFiche(
     service: ServiceMaFiche,
+    plan: ServicePlan?,
     session: SessionOuverte,
     ouvrir: (Destination) -> Boolean,
     relecture: Int,
     entete: @Composable () -> Unit,
 ) {
     val chargeur = rememberChargement(service::lire, relecture)
+    val plans = rememberPlansDeFiche(plan?.let { it::mesNiveaux }, relecture, voir = null)
     val ouverture = rememberOuverture(session)
     val titre = stringResource(R.string.monlot_ma_fiche)
     Visionneuse(ouverture)
@@ -89,6 +93,7 @@ internal fun OngletMaFiche(
                 affaire = { id -> lienAffaire(ouvrir, id) },
                 ouvrir = ouvrir,
                 adresse = session.installation.url,
+                plans = plans,
             )
             maFiche(fiche, liens) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

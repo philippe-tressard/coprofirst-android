@@ -23,6 +23,7 @@ import fr.coprofirst.app.commun.attendreQue
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.pieces.REPERE_PARTAGER
+import fr.coprofirst.app.commun.plan.ReperesPlan
 import fr.coprofirst.app.commun.repartiteur
 import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucherTag
@@ -149,6 +150,21 @@ class MaFicheInterfaceTest {
         ecran.amener(hasText("personal document", substring = true)).assertIsDisplayed()
         ecran.amener(hasTestTag(ReperesMonLot.EXPORTER_MA_FICHE) and hasText("Export to PDF")).assertIsDisplayed()
         assertEquals(0, ecran.onAllNodes(hasText("To check", substring = true)).fetchSemanticsNodes().size)
+    }
+
+    /** Où sont ses lots (#660) : son étage, sans la fiche de personne à ouvrir ; le lot non dessiné, nommé sans lien. */
+    @Test
+    fun saFicheDitOuSontSesLots() {
+        ouvrir()
+        ecran.toucherTag(ReperesMonLot.onglet("fiche"))
+        ecran.amener(hasText("Pas encore dessiné sur le plan :")).assertIsDisplayed()
+        ecran.attendreDisparitionTag(ReperesPlan.voir(45))
+        ecran.amenerTag(ReperesPlan.dessin(3))
+        ecran.toucherTag(ReperesPlan.zone(31))
+        ecran.amenerTag(ReperesPlan.NOM)
+        ecran.attendreDisparitionTag(ReperesPlan.fiche(12))
+        // Ses étages seulement : le plan de la résidence reste au conseil.
+        assertEquals(setOf("GET /api/plan/mes-niveaux"), residence.recues.filter { it.contains("/plan") }.toSet())
     }
 
     /** Une installation d'avant le contrat 4.14.0 n'a pas l'onglet. */

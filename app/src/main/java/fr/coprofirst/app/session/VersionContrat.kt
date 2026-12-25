@@ -120,5 +120,12 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * #696) : v4.38.0, contrat 4.14.0, le premier publié qui les sert.
          */
         val MA_FICHE = VersionContrat(4, 14, 0)
+
+        /**
+         * Le plan des lots en lecture (`/plan`, `/plan/niveaux*`, `/plan/mes-niveaux`, `/lots/schema-coupe`, coprofirst#3931,
+         * #660) : v4.37.0, contrat 4.12.0. Les routes sont plus anciennes (4.6.0), mais sans `partagee` le dessin donnait une
+         * cave de plusieurs lots pour l'emplacement d'un seul ; de 4.12.0 à 4.14.0, seules les photos de la coupe s'ajoutent.
+         */
+        val PLAN_DES_LOTS = VersionContrat(4, 12, 0)
     }
 }
