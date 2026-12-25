@@ -19,9 +19,9 @@ import fr.coprofirst.app.commun.LangueDeLInterface
 import fr.coprofirst.app.commun.amener
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreDisparitionTag
+import fr.coprofirst.app.commun.attendreQue
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
-import fr.coprofirst.app.commun.pieces.REPERE_FERMER
 import fr.coprofirst.app.commun.pieces.REPERE_PARTAGER
 import fr.coprofirst.app.commun.repartiteur
 import fr.coprofirst.app.commun.residenceSimulee
@@ -40,6 +40,7 @@ import mockwebserver3.RecordedRequest
 import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,6 +55,7 @@ class MaFicheInterfaceTest {
     val ecran = createComposeRule()
     private val residence = ResidenceSimulee()
     private val ouvertes = mutableListOf<Destination>()
+    private val barre = BarreDuHaut()
 
     /** La résidence simulée, et un vrai PDF d'une page : le répartiteur commun ne sert que du texte. */
     private val serveur = ServeurDeTest().apply {
@@ -80,7 +82,7 @@ class MaFicheInterfaceTest {
         ecran.setContent {
             CompositionLocalProvider(LocalContext provides contexte) {
                 ThemeCoproFirst {
-                    EcranMonLot(ServiceMonLotApi(session), session, BarreDuHaut(), DroitsOnglet(), { ouvertes += it; true }) { ServiceCompteApi(session).moiOuRien() }
+                    EcranMonLot(ServiceMonLotApi(session), session, barre, DroitsOnglet(), { ouvertes += it; true }) { ServiceCompteApi(session).moiOuRien() }
                 }
             }
         }
@@ -98,8 +100,11 @@ class MaFicheInterfaceTest {
     @Test
     fun saFicheSansRienDuConseilNiDUnAutre() {
         ouvrir()
+        ecran.toucherTag(ReperesMonLot.onglet("badges"))
+        ecran.attendreQue("les gestes d'accès dans la barre") { barre.actions != null }
         ecran.toucherTag(ReperesMonLot.onglet("fiche"))
         ecran.attendreTexte("Sacha EXEMPLE")
+        ecran.runOnIdle { assertNull("les gestes d'accès quittent la barre", barre.actions) }
         listOf("identite", "lots", "baux", "mandats", "acces", "dossiers", "participation", "compte").forEach { code ->
             ecran.amenerTag(ReperesFiches.section(code))
             rienDuConseil()
@@ -125,15 +130,14 @@ class MaFicheInterfaceTest {
     /** Le PDF s'ouvre dans l'app, d'où il se partage ; un refus du serveur se dit sous le bouton. */
     @Test
     fun sonPdfSOuvreEtSePartage() {
+        residence.pdfDeMaFiche = 429 to "{}"
         ouvrir()
         ecran.toucherTag(ReperesMonLot.onglet("fiche"))
         ecran.toucherTag(ReperesMonLot.EXPORTER_MA_FICHE)
-        ecran.attendreTag(REPERE_PARTAGER)
-        ecran.toucherTag(REPERE_FERMER)
-        ecran.attendreDisparitionTag(REPERE_PARTAGER)
-        residence.pdfDeMaFiche = 429 to "{}"
+        ecran.attendreTexte("Trop d'essais. Patientez quelques minutes avant de réessayer.")
+        residence.pdfDeMaFiche = 200 to ""
         ecran.toucherTag(ReperesMonLot.EXPORTER_MA_FICHE)
-        ecran.amener(hasText("Trop d'essais.", substring = true)).assertIsDisplayed()
+        ecran.attendreTag(REPERE_PARTAGER)
     }
 
     @Test

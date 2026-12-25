@@ -37,15 +37,24 @@ import java.io.File
  * Elle n'existe que là où l'installation la sert (`ServiceMonLot.maFiche`).
  */
 class ServiceMaFiche(private val session: SessionOuverte) {
+    /** Le PDF déjà lu, et la relecture de l'onglet à laquelle il appartient. */
+    @Volatile
+    private var garde: Pair<Int, ByteArray>? = null
+
     /** GET /ma-fiche. */
     suspend fun lire(): MaFiche = session.appeler { b, c -> MaFicheApi(b, c).getMaFiche() }
 
-    /** GET /ma-fiche/pdf, établi à la demande, dans la langue de l'interface ; le serveur en borne le nombre (429, dit tel quel). */
-    fun exporter(ouverture: Ouverture, titre: String) = ouverture.fichier("fiche", "moi", NOM_DU_PDF, NOM_DU_PDF, titre, ::pdf)
+    /** GET /ma-fiche/pdf, établi au toucher, dans la langue de l'interface, puis gardé jusqu'à la `relecture` suivante, comme l'iOS. */
+    fun exporter(ouverture: Ouverture, titre: String, relecture: Int) =
+        ouverture.fichier("fiche", "moi", NOM_DU_PDF, NOM_DU_PDF, titre) { base, client -> pdf(base, client, relecture) }
 
-    /** Le client généré type ce PDF en JSON, comme le logo : l'adresse vient de sa configuration, le fichier se lit par `FichierProtege`. */
-    internal fun pdf(base: String, client: Call.Factory): File {
-        val octets = FichierProtege.lire(base, client, base + MaFicheApi(base, client).getMaFichePdfRequestConfig(null).path)
+    /**
+     * Le serveur en accepte cinq par minute (429 au-delà) : celui qu'on a déjà ne se redemande pas. Le client généré type ce PDF
+     * en JSON, comme le logo : l'adresse vient de sa configuration, le fichier se lit par `FichierProtege`.
+     */
+    internal fun pdf(base: String, client: Call.Factory, relecture: Int = 0): File {
+        val octets = garde?.takeIf { it.first == relecture }?.second
+            ?: FichierProtege.lire(base, client, base + MaFicheApi(base, client).getMaFichePdfRequestConfig(null).path).also { garde = relecture to it }
         return File.createTempFile("fiche", null).apply { writeBytes(octets) }
     }
 
@@ -84,7 +93,7 @@ internal fun OngletMaFiche(
             maFiche(fiche, liens) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     BoutonContour(R.string.fiches_exporter_pdf, Modifier.testTag(ReperesMonLot.EXPORTER_MA_FICHE), actif = ouverture.enCours == null) {
-                        service.exporter(ouverture, titre)
+                        service.exporter(ouverture, titre, relecture)
                     }
                     AvisOuverture(ouverture)
                 }

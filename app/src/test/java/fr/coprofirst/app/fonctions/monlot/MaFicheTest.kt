@@ -71,6 +71,7 @@ class MaFicheTest {
             fiche.delegations.flatMap { listOf(it.mandant, it.aidant) } + fiche.acces.flatMap { it.porteurs } + fiche.dossiers.mapNotNull { it.auteur }
         assertTrue("la fixture nomme des personnes", nommees.any { it.nom == "Céleste MODÈLE" } && nommees.any { it.nom == "Claude FICTIF" })
         nommees.forEach { assertEquals("un nom, et rien d'autre", PersonneLiee(it.nom), it) }
+        assertEquals("deux homonymes restent deux", 2, fiche.lots.first().coproprietaires.count { it.nom == "Sacha EXEMPLE" })
         assertTrue((fiche.lots.map { it.id } + fiche.baux.map { it.lotId } + fiche.acces.map { it.lotId }).all { it == null })
         assertEquals(listOf("Appartement T3", "Bât. A, escalier 2", "3ème étage").joinToString(Separateur.point), fiche.lots.first().situation)
         assertEquals(listOf(FixturesMaFiche.NOTE, null), fiche.acces.map { it.acces.noteOccupant })
@@ -84,11 +85,14 @@ class MaFicheTest {
     fun lePdfSeLitEtSaBorneSeDit() = runTest {
         val session = session(VersionContrat.MA_FICHE.toString())
         val service = checkNotNull(ServiceMonLotApi(session).maFiche)
-        val fichier = session.appeler(service::pdf)
+        val fichier = session.appeler { b, c -> service.pdf(b, c, 0) }
         assertEquals("%PDF-1.7 ma fiche", fichier.readText())
         fichier.delete()
         assertEquals("GET /api/ma-fiche/pdf", residence.recues.last())
         residence.pdfDeMaFiche = 429 to """{"detail": "Trop de requêtes"}"""
-        assertEquals(ErreurService.TropDEssais, runCatching { session.appeler(service::pdf) }.exceptionOrNull())
+        val lectures = residence.recues.size
+        assertEquals("gardé, il ne se redemande pas", "%PDF-1.7 ma fiche", session.appeler { b, c -> service.pdf(b, c, 0) }.readText())
+        assertEquals(lectures, residence.recues.size)
+        assertEquals("relu après « tirer pour actualiser »", ErreurService.TropDEssais, runCatching { session.appeler { b, c -> service.pdf(b, c, 1) } }.exceptionOrNull())
     }
 }
