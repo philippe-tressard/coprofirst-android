@@ -36,4 +36,40 @@ class LienDuSiteTest {
     fun laConnexionEstLAffaireDeLEntree() {
         assertNull(LienDuSite.destination("/auth/connexion"))
     }
+
+    /** Les formes que sert `utils/liens.py` de coprofirst (#701). */
+    @Test
+    fun uneAlerteOuvreCeDontElleParle() {
+        val attendues = mapOf(
+            "/tickets/34" to Destination.Element("affaire", "34"),
+            "/tickets/34#msg-45" to Destination.Element("affaire", "34"),
+            "/tickets" to Destination.Page("mes-demandes"),
+            "/sondages/12" to Destination.Element("sondage", "12"),
+            "/sondages" to Destination.Page("communaute"),
+            "/idees#idee-4" to Destination.Page("communaute", "idees"),
+            "/annonces#annonce-12" to Destination.Page("communaute", "annonces"),
+            "/annuaire" to Destination.Page("annuaire"),
+            "/faq#faq-7" to Destination.Page("faq"),
+            "/mon-lot" to Destination.Page("mon-lot"),
+            "/prestataires#presta-23" to Destination.Page("prestataires"),
+            "/prestataires/contrats#contrat-4" to Destination.Page("prestataires", "contrats"),
+            "/residence#doc-5" to Destination.Page("residence"),
+            "/residence/reglement#question-reglement-3" to Destination.Page("residence", "reglement"),
+            "/espace-cs" to Destination.Page("espace-cs"),
+            "/espace-cs/reporting#point-cs-8" to Destination.Page("espace-cs", "reporting"),
+            "/espace-cs/courriels" to Destination.Page("espace-cs", "courriels"),
+            "/admin?onglet=a_traiter" to Destination.Page("admin"),
+            "/profil" to Destination.Page("profil"),
+        )
+        assertEquals(attendues, attendues.mapValues { (lien, _) -> LienDuSite.deLAlerte(lien) })
+    }
+
+    /** Sans écran dans l'app, ou hors de la résidence : rien ne s'ouvre, et rien ne revient au fil. */
+    @Test
+    fun cetteAlerteNOuvreRien() {
+        listOf(
+            null, "", "/", "/consignes", "/auth/connexion", "tickets/3", "//ailleurs.example.com/tickets/3",
+            "https://ailleurs.example.com/tickets/3", "javascript:alert(1)",
+        ).forEach { assertNull(it.toString(), LienDuSite.deLAlerte(it)) }
+    }
 }

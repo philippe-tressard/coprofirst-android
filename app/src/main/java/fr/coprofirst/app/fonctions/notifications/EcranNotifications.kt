@@ -49,6 +49,8 @@ import fr.coprofirst.app.fonctions.notifications.push.OffrePush
 import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.CompteurNonLues
 import fr.coprofirst.app.navigation.ContexteDeMenu
+import fr.coprofirst.app.navigation.Destination
+import fr.coprofirst.app.navigation.LienDuSite
 import fr.coprofirst.app.session.Installation
 import java.time.Instant
 
@@ -58,8 +60,10 @@ import java.time.Instant
  *
  * Les gestes se VOIENT : « Tout marquer lu » en haut dès qu'une alerte attend ; « Supprimer
  * les lues » en tête de la liste dès qu'il y en a une ; « Modifier » en haut, qui permet de
- * choisir plusieurs alertes et de les supprimer. Le balayage reste un raccourci, et un
- * toucher marque lu. Toute suppression se confirme : elle est définitive.
+ * choisir plusieurs alertes et de les supprimer. Le balayage reste un raccourci. Un toucher
+ * marque lu et ouvre ce dont parle l'alerte (`LienDuSite.deLAlerte`, #701) ; quand l'app n'en a
+ * pas l'écran, ou que le compte ne le voit pas, il déplie son texte. Toute suppression se
+ * confirme : elle est définitive.
  *
  * « Tout marquer lu » et « Modifier » sont dans la barre du haut, « 12 non lues » sous son
  * titre, comme l'iOS (`ActionsNotifications`, et sa divergence déclarée). Un échec se dit en
@@ -80,23 +84,38 @@ fun EcranNotifications(contexte: ContexteDeMenu) {
             initializer { ParcoursNotifications(ServiceNotificationsApi(session)) { CompteurNonLues.partage.noter(residence, it) } }
         },
     )
-    EcranNotifications(parcours, contexte.barre, session.installation)
+    EcranNotifications(parcours, contexte.barre, session.installation, contexte.ouvrir)
 }
 
-/** `installation` : la résidence, pour l'offre des notifications push ; `null` (tests) : jamais d'offre. */
+/**
+ * `installation` : la résidence, pour l'offre des notifications push ; `null` (tests) : jamais d'offre.
+ * `ouvrir` : la porte de la résidence (`ContexteDeMenu.ouvrir`), qui referme la feuille de la cloche.
+ */
 @Composable
-fun EcranNotifications(parcours: ParcoursNotifications, barre: BarreDuHaut, installation: Installation? = null) {
+fun EcranNotifications(
+    parcours: ParcoursNotifications,
+    barre: BarreDuHaut,
+    installation: Installation? = null,
+    ouvrir: (Destination) -> Boolean = { false },
+) {
     Chargement(charger = { parcours.charger() }, squelette = { SqueletteNotifications() }) { _, _ ->
-        ListeNotifications(parcours, barre, installation)
+        ListeNotifications(parcours, barre, installation, ouvrir)
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ListeNotifications(parcours: ParcoursNotifications, barre: BarreDuHaut, installation: Installation?) {
+private fun ListeNotifications(
+    parcours: ParcoursNotifications,
+    barre: BarreDuHaut,
+    installation: Installation?,
+    ouvrir: (Destination) -> Boolean,
+) {
     val etat by parcours.etat.collectAsStateWithLifecycle()
     var enEdition by rememberSaveable { mutableStateOf(false) }
     var selection by remember { mutableStateOf(emptySet<Int>()) }
+    // Les alertes dont le texte est montré en entier.
+    var depliees by remember { mutableStateOf(emptySet<Int>()) }
     var aConfirmer by remember { mutableStateOf<SuppressionDemandee?>(null) }
     val haptique = LocalHapticFeedback.current
     val avis = remember { AvisDuGeste() }
@@ -171,12 +190,21 @@ private fun ListeNotifications(parcours: ParcoursNotifications, barre: BarreDuHa
                     }
                     val (aujourdhui, anciennes) = etat.sections()
                     val ligne: @Composable (NotificationRecue) -> Unit = { n ->
+                        val destination = LienDuSite.deLAlerte(n.lien)
+                        val deplier = { depliees = if (n.id in depliees) depliees - n.id else depliees + n.id }
                         LigneNotification(
                             notification = n,
                             gestes = if (enEdition) null else GestesLigne(
                                 marquerLue = if (n.lue) null else ({ parcours.lancer { marquerLue(n) } }),
                                 supprimer = { aConfirmer = SuppressionDemandee.Une(n) },
+                                toucher = {
+                                    parcours.lancer { marquerLue(n) }
+                                    if (destination == null || !ouvrir(destination)) deplier()
+                                },
+                                deplier = deplier,
                             ),
+                            ouvre = destination != null,
+                            depliee = n.id in depliees,
                             choisie = if (enEdition) n.id in selection else null,
                             choisir = {
                                 selection = if (n.id in selection) selection - n.id else selection + n.id
@@ -222,6 +250,6 @@ private fun SqueletteNotifications() {
         Modifier.fillMaxSize().padding(horizontal = Mise.marge, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(Mise.ecart),
     ) {
-        repeat(4) { CarteNotification(squelette, choisie = null) {} }
+        repeat(4) { CarteNotification(squelette, choisie = null, toucher = null) }
     }
 }
