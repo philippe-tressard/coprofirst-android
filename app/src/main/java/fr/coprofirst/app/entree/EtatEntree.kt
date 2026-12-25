@@ -132,12 +132,11 @@ data class EtatEntree(
         get() = reconnue != null && email.isNotBlank() && motDePasse.isNotEmpty() && !connexionEnCours
 
     /**
-     * La résidence reconnue sert la connexion par passkey (#638, `Installation.sertLePlancher`) ; jamais
-     * la démonstration, où le serveur ne les offre pas. Que l'APPAREIL la sache présenter se lit à part
-     * (`AuthentificateurAppareil.disponible`).
+     * La résidence reconnue sert la connexion par passkey (#638, `Installation.offreLesPasskeys`). Que
+     * l'APPAREIL la sache présenter se lit à part (`AuthentificateurAppareil.disponible`).
      */
     val passkeyServie: Boolean
-        get() = reconnue?.let { it.sertLePlancher && it.adresse != AdresseInstallation.DEMO } == true
+        get() = reconnue?.offreLesPasskeys == true
 }
 
 /** Ce que la connexion dit d'une sortie sans réponse du serveur (`Parcours.avis` de l'iOS). */

@@ -63,7 +63,8 @@ rédige reste dans sa langue.
   d'Android 14, la passkey demanderait une bibliothèque de Google que la licence exclut : le
   bouton ne s'y montre pas, et le site reste la voie. Elle ne marche sur une installation
   qu'une fois que celle-ci déclare l'app (`get_login_creds` d'`assetlinks.json`) et accepte son
-  origine (coprofirst#3904).
+  origine (coprofirst#3904). Une passkey s'ajoute et se retire sur le site : « Profil ›
+  Sécurité › Passkeys » y mène, au navigateur (#707).
 - **Mot de passe temporaire** (#371) : le compte initial d'une installation neuve, que le
   serveur marque (`mot_de_passe_a_changer`), n'ouvre que « Choisir votre mot de passe » —
   le temporaire, puis le nouveau saisi deux fois — et « Se déconnecter », confirmé. Le mot

@@ -53,6 +53,8 @@ La traduction anglaise de values/strings_profil.xml (#470) : mêmes noms, même 
     <string name="profil_apparence_note">This choice applies to this device: it is kept by the app, not by your account.</string>
     <string name="profil_securite">Security</string>
     <string name="profil_modifier_mot_de_passe">Change password</string>
+    <string name="profil_passkeys">Passkeys</string>
+    <string name="profil_passkeys_note">Passkeys are added and removed on the residence’s site. It may ask you to sign in there.</string>
     <string name="profil_titre_mot_de_passe">Password</string>
     <string name="profil_mot_de_passe_aide">You need your current password, then the new one entered twice.</string>
     <string name="profil_nouveau_mot_de_passe">New password</string>

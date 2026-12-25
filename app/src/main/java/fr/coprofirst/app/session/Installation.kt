@@ -63,6 +63,9 @@ data class Installation(
      */
     val sertLePlancher: Boolean get() = sert(VersionContrat.PLANCHER)
 
+    /** Offre-t-elle les passkeys (#638, #707) ? Jamais la démonstration, où le serveur ne les offre pas. */
+    val offreLesPasskeys: Boolean get() = sertLePlancher && adresse != AdresseInstallation.DEMO
+
     /** La barre de cette résidence : ses pages, dans son ordre, avec ses libellés. */
     val pages: List<PageDeNavigation>
         get() = OrdrePages.ordonner(PagesParDefaut.toutes, ordrePages, surchargesPages)
