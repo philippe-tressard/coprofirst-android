@@ -67,8 +67,8 @@ import fr.coprofirst.app.session.audience.CheminDuSite
 @Composable
 fun CadreAOnglets(contexte: ContexteDeMenu, page: PageAOnglets) {
     val surLeSite = OngletDuSite(OngletsSurLeSite.ID, stringResource(R.string.onglets_sur_le_site), null, true)
-    val onglets = remember(page, contexte.droits, surLeSite, contexte.session) {
-        OngletsDeLaPage(page.id, page.ecrans.keys, page.renvoieAuSite, contexte.droits, surLeSite, page.absents(contexte.session.installation))
+    val onglets = remember(page, contexte.droits, surLeSite) {
+        OngletsDeLaPage(page.id, page.ecrans.keys, page.renvoieAuSite, contexte.droits, surLeSite)
     }
     // La porte peut viser un onglet (`Destination.Page.onglet`, #657) : la page s'ouvre sur lui.
     var choisi by rememberSaveable(page.id, contexte.ongletVise) { mutableStateOf(contexte.ongletVise) }

@@ -62,12 +62,12 @@ fun gestesDesBadges(service: ServiceAccesBail, avis: AvisDuGeste, envoi: Envoi =
 }
 
 /**
- * « 🔑 Accès », sur tout bail en cours : qui n'en décide pas lit ses badges. « 🪄 Auto », là seulement où il en décide. Rien
- * d'une installation qui ne sert pas ces gestes. La rangée est à l'appelant.
+ * « 🔑 Accès », sur tout bail en cours : qui n'en décide pas lit ses badges. « 🪄 Auto », là seulement où il en décide. La
+ * rangée est à l'appelant.
  */
 @Composable
 fun BoutonsDesBadges(bail: Bail, service: ServiceAccesBail, affecter: ((Bail) -> Unit)?, ouvrir: (Bail) -> Unit) {
-    if (!bail.enCours || !service.badgesServis) return
+    if (!bail.enCours) return
     TextButton(onClick = { ouvrir(bail) }, modifier = Modifier.testTag(ReperesMonLot.accesDuBail(bail.id))) {
         Text(stringResource(R.string.bauxcs_acces))
     }

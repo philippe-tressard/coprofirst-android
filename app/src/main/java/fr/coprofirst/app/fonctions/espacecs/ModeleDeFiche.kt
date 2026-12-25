@@ -121,14 +121,13 @@ private fun DelegationFiche.enFiche() =
     DelegationDeFiche(statutLibelle?.nulSiVide(), PersonneLiee(mandantNom, mandantId), PersonneLiee(aidantNom, aidantId), dateDebut, dateFin)
 
 /**
- * Sans porteur nommé un par un (un stock, un prestataire, ou une installation d'avant le contrat 3.38.0), `porteur_nom` et
- * son seul lien (#666).
+ * Sans porteur nommé un par un (un stock, un prestataire), `porteur_nom` et son seul lien (#666).
  */
 internal fun AccesFiche.enFiche() = AccesDeFiche(lu(), porteurs.orEmpty().ifEmpty { listOf(PersonneLiee(porteurNom, porteurId)) }, lotId)
 
 internal fun AffaireFiche.enFiche() = DossierDeFiche(
     id, numero, titre, etatLibelle?.nulSiVide(), close == true, lotNom?.nulSiVide(), creeLe, fermeLe,
-    auteur?.takeIf { it.nom.isNotBlank() } ?: auteurNom?.nulSiVide()?.let { PersonneLiee(it) },
+    auteur.takeIf { it.nom.isNotBlank() },
 )
 
 /**

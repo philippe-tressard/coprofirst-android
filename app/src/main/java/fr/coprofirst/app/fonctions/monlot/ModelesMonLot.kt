@@ -5,7 +5,6 @@ package fr.coprofirst.app.fonctions.monlot
 
 import fr.coprofirst.api.modeles.AccesOut
 import fr.coprofirst.api.modeles.AccesPorteur
-import fr.coprofirst.api.modeles.BailLocataireOut
 import fr.coprofirst.api.modeles.BailArrivantOut
 import fr.coprofirst.api.modeles.BailOut
 import fr.coprofirst.api.modeles.LocationOut
@@ -53,8 +52,8 @@ data class LotDuCompte(
     val libelleTypeComplet: String? = null,
     /**
      * « Place 50 (lot 490) », « Local à vélos (lot 12) » : le nom SERVI (`nom_du_lot`, `lot_nom` d'un bail), dans la langue
-     * du lecteur — la porte ou la place d'abord, le numéro de l'acte ensuite (coprofirst#3975, #675). `null` : une
-     * installation d'avant `VersionContrat.NOM_DU_LOT`, dont le nom porte le numéro de l'acte à la place de la porte.
+     * du lecteur — la porte ou la place d'abord, le numéro de l'acte ensuite (coprofirst#3975, #675). `null` :
+     * un lot que le serveur ne nomme pas.
      */
     val nom: String? = null,
     /** « Logement », « Cave », « Parking » (`libelle_nature`, coprofirst#3955, #667). */
@@ -104,21 +103,20 @@ data class AccesDetenu(
     val type: String,
     override val chezLocataire: Boolean = false,
     override val bailId: Int? = null,
-    /** La personne extérieure qui l'a en main (`personne_exterieure`, contrat 3.18.0), lue par les copropriétaires du lot. */
+    /** La personne extérieure qui l'a en main (`personne_exterieure`), lue par les copropriétaires du lot. */
     val personneExterieure: PersonneExterieure? = null,
-    /** Le lecteur peut le confier, corriger la fiche ou le reprendre (`peut_confier` servi, contrat 3.18.0). */
+    /** Le lecteur peut le confier, corriger la fiche ou le reprendre (`peut_confier` servi). */
     val peutConfier: Boolean = false,
     /** Le lot, nommé par le serveur dans la langue de la requête (`lot_libelle`, « Logement 12 ») ; `null` : aucun. */
     val lotLibelle: String? = null,
     /**
      * La note que le conseil écrit POUR l'occupant (`note_occupant`, coprofirst#3849), sans ses blancs ;
-     * `null` : aucune, ou une installation plus ancienne. Le `commentaire` du conseil n'est jamais lu ici.
+     * `null` : aucune. Le `commentaire` du conseil n'est jamais lu ici.
      */
     val noteOccupant: String? = null,
     /** La dernière modification (`modifie_le`, coprofirst#3849), ISO ; sans son auteur, qui reste au conseil. */
     val modifieLe: String? = null,
     override val lotId: Int? = null,
-    override val repriseSansBail: Boolean = false,
 ) : BadgeDUnLot {
     /**
      * « Confier » s'offre (`confiable` de `MesAcces.svelte`) : le serveur le permet, et le badge est
@@ -146,7 +144,7 @@ data class Bail(
     val locataireNomServi: String? = null,
     /** Le bail d'un arrivant que le conseil a saisi (`bailleur_id` absent, #636) : personne n'a de badge à lui confier. */
     val sansBailleur: Boolean = false,
-    /** La personne du locataire (`locataire_cle`, contrat 3.33.0, coprofirst#3936) ; `null` : une installation plus ancienne. */
+    /** La personne du locataire (`locataire_cle`, coprofirst#3936). */
     val personne: String? = null,
     /** Le conseil décide des badges de ce bail (`acces_par_le_conseil`) : aucun copropriétaire n'est inscrit sur le lot. */
     val accesParLeConseil: Boolean = false,
@@ -189,22 +187,8 @@ data class ObjetRemis(
     val renduLe: String?,
 )
 
-/** Le bail vu du locataire (`BailLocataireOut`). */
-data class BailDuLocataire(
-    val id: Int,
-    val statut: String,
-    val lot: LotDuCompte,
-    val dateEntree: String,
-    val dateSortiePrevue: String?,
-    val bailleurEmail: String?,
-    val bailleurTelephone: String?,
-    /** `bailleur_nom_affiche` servi, sinon prénom et nom. */
-    val nomBailleur: String,
-    val entreeConnue: Boolean = true,
-)
-
 /**
- * Un bail vu de son locataire, en cours ou terminé (`LocationOut`, contrat 4.5.0, coprofirst#3974, #676) : le bail commun,
+ * Un bail vu de son locataire, en cours ou terminé (`LocationOut`, coprofirst#3974, #676) : le bail commun,
  * sans notes, son lot, les badges confiés, et son propriétaire.
  */
 data class Location(
@@ -221,8 +205,6 @@ data class Location(
 
 /** Les baux du locataire : « je n'ai pas pu lire » n'est jamais « aucun bail ». */
 sealed interface LocationsLues {
-    /** Une installation plus ancienne : seul le bail en cours se lit (`BailDuLocataire`). */
-    data object NonServies : LocationsLues
     data class Illisibles(val erreur: ErreurService) : LocationsLues
     data class Lues(val locations: List<Location>) : LocationsLues {
         val enCours: List<Location> get() = locations.filter { it.bail.enCours }
@@ -240,28 +222,23 @@ data class DemandeAcces(
 
 // ── Lus des types générés : le MÊME branchement pour le service réel et les tests ──
 
-/** `parLaPorte` : l'installation nomme un lot par sa porte ou sa place (`VersionContrat.NOM_DU_LOT`) ; sinon son nom ne se lit pas. */
-fun LotRead.lu(parLaPorte: Boolean = false) = LotDuCompte(
+fun LotRead.lu() = LotDuCompte(
     id = id, numero = numero, type = type, typeAppartement = typeAppartement, etage = etage,
     superficie = superficie?.toDouble(), batimentNom = batimentNom, typeLien = typeLien, numeroUsage = numeroUsage,
     nomCourant = nomCourant?.nulSiVide(), designationReglement = designationReglement?.nulSiVide(),
     perimetres = perimetres.orEmpty().map { PerimetreDuLot(it.libelle, it.relation) },
     // Ce que le propriétaire doit savoir de son lot : le constat commun, sans ce qu'il cite (le lot même).
     alertes = alertes.orEmpty().map { ConstatServi(it.code, it.gravite, it.message) },
-    libelleTypeComplet = libelleTypeComplet, nom = nomDuLot?.takeIf { parLaPorte }?.nulSiVide(), libelleNature = libelleNature, etageLibelle = etageLibelle,
+    libelleTypeComplet = libelleTypeComplet, nom = nomDuLot?.nulSiVide(), libelleNature = libelleNature, etageLibelle = etageLibelle,
 )
 
-/**
- * Un accès DÉTENU (`/acces/mes-vigiks`, `/acces/mes-telecommandes`) : son type est celui de la route.
- * Le geste « Confier » ne s'offre qu'à une installation qui sert sa route (`geste`, la porte de version) ; de même pour
- * `repriseSansBail`.
- */
-fun AccesPorteur.lu(type: TypeAcces, geste: Boolean = false, repriseSansBail: Boolean = false) = AccesDetenu(
-    id, code, statut.value, type.code, chezLocataire, bailId, personneExterieure?.lue(), geste && peutConfier == true,
+/** Un accès DÉTENU (`/acces/mes-vigiks`, `/acces/mes-telecommandes`) : son type est celui de la route. */
+fun AccesPorteur.lu(type: TypeAcces) = AccesDetenu(
+    id, code, statut.value, type.code, chezLocataire, bailId, personneExterieure?.lue(), peutConfier == true,
     lotLibelle = lotLibelle?.takeIf { it.isNotBlank() },
     noteOccupant = noteOccupant?.trim()?.takeIf { it.isNotEmpty() },
     modifieLe = modifieLe?.toString(),
-    lotId = lotId, repriseSansBail = repriseSansBail,
+    lotId = lotId,
 )
 
 /** Un accès CONFIÉ par un bailleur (`AccesOut`, qui porte son type). */
@@ -339,18 +316,5 @@ fun LocationOut.lu() = Location(
     nomBailleur = bailleurNomAffiche.nulSiVide(),
     bailleurEmail = bailleurEmail,
     bailleurTelephone = bailleurTelephone,
-    badges = acces.orEmpty().map { it.duBail(repriseSansBail = true) },
-)
-
-/** Le bail servi : son lot se lit comme un lot du compte (l'étage en clair compris). */
-fun BailLocataireOut.lu() = BailDuLocataire(
-    id = id,
-    statut = statut.value,
-    lot = lotLoue(lotId, lotNumero, lotType, lotTypeAppartement, lotEtage, lotSuperficie, lotBatimentNom, lotLibelleTypeComplet, lotNom, lotEtageLibelle),
-    dateEntree = dateEntree.toString(),
-    dateSortiePrevue = dateSortiePrevue?.toString(),
-    bailleurEmail = bailleurEmail,
-    bailleurTelephone = bailleurTelephone,
-    nomBailleur = FormatsDuSite.nomServi(bailleurNomAffiche),
-    entreeConnue = dateEntreeConnue != false,
+    badges = acces.orEmpty().map { it.duBail() },
 )

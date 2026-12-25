@@ -6,7 +6,7 @@ package fr.coprofirst.app.fonctions.monlot
 import fr.coprofirst.app.fonctions.espacecs.FixturesFiches
 
 /**
- * GET /ma-fiche (contrat 4.14.0, coprofirst#4026, #696) par un serveur qui en servirait TROP : la fiche que le conseil lit de
+ * GET /ma-fiche (coprofirst#4026, #696) par un serveur qui en servirait TROP : la fiche que le conseil lit de
  * la même personne — courriel du locataire, identifiants, commentaire du badge, « À vérifier » —, et les deux champs propres à
  * « Ma fiche ». Rien de ce que la route ne promet pas ne doit atteindre l'écran. Un copropriétaire du premier lot porte le MÊME
  * nom que la personne : des autres il n'y a que le nom, qui n'est donc la clé de rien.

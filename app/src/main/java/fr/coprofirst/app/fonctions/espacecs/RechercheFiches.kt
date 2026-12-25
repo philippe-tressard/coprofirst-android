@@ -55,8 +55,8 @@ import fr.coprofirst.app.fonctions.monlot.SqueletteFiche
 /** Une ligne trouvée et son rang servi : deux personnes sans compte peuvent mener au même lot, le rang les distingue. */
 internal data class LigneTrouvee(val rang: Int, val servie: LigneRecherche) {
     /**
-     * La fiche qu'elle ouvre : celle d'une personne sans compte à sa référence servie — à défaut (une installation d'avant
-     * le contrat 4.2.0), celle de son lot (`type` et `id`). `null` : un type que l'app ne connaît pas, elle se lit sans s'ouvrir.
+     * La fiche qu'elle ouvre : celle d'une personne sans compte à sa référence servie — à défaut,
+     * celle de son lot (`type` et `id`). `null` : un type que l'app ne connaît pas, elle se lit sans s'ouvrir.
      */
     val fiche: FicheVisee?
         get() = viseeSansCompte(servie.ficheSansCompte) ?: TypeFiche.entries.firstOrNull { it.code == servie.type }?.let { FicheVisee(it, servie.id) }

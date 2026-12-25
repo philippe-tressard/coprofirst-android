@@ -16,7 +16,6 @@ import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockWebServer
@@ -36,7 +35,7 @@ import org.junit.Test
 class ServiceMonLotTest {
     private val residence = ResidenceSimulee()
     private val serveur = serveurDe(residence)
-    private val session = session(null)
+    private val session = session(serveur)
     private val service = ServiceMonLotApi(session)
 
     private fun serveurDe(simulee: ResidenceSimulee) = MockWebServer().apply {
@@ -44,9 +43,8 @@ class ServiceMonLotTest {
         start()
     }
 
-    /** Une session sur la résidence simulée, qui sert ce contrat (`null` : aucun). */
-    private fun session(contrat: String?, serveur: MockWebServer = this.serveur) = SessionOuverte(
-        Installation("https://residence.test", "Les Glycines", versionContrat = contrat),
+    private fun session(serveur: MockWebServer) = SessionOuverte(
+        Installation("https://residence.test", "Les Glycines"),
         SessionsParHote(OkHttpClient()),
         Dispatchers.Unconfined,
     ) { _: AdresseInstallation -> serveur.url("/api").toString() }
@@ -84,24 +82,21 @@ class ServiceMonLotTest {
         residence.mesLots = FixturesMonLot.MES_LOTS
             .replace("\"Appartement – T3\"", "\"Flat – T3\"").replace("\"2ème\"", "\"2nd floor\"")
             .replace("\"libelle_type_complet\": \"Cave\"", "\"libelle_type_complet\": \"Cellar\"").replace("\"SS 1\"", "\"Basement 1\"")
-            .replace("\"Bât. A\"", "\"Block A\"")
+            .replace("\"Bât. A\"", "\"Block A\"").replace("Logement 21 (lot 15)", "Dwelling 21 (unit 15)")
         val lots = service.mesLots()
         // #526 : le bâtiment servi dans la langue de la requête, tel quel dans l'en-tête de la carte.
-        assertEquals(listOf("Block A / Lot 15", "Block A / Lot 417", "Bât. B / Lot 450"), lots.map { it.intitule(parNumero(it)) })
+        assertEquals(listOf("Block A / Dwelling 21 (unit 15)", "Block A / Local à vélos (lot 417)", "Bât. B / Place 5 & 6 (lot 450)"), lots.map { it.intitule(parNumero(it)) })
         assertEquals(listOf("Flat – T3", "Cellar", "Parking"), lots.map { it.typeLu })
         assertEquals(listOf("2nd floor", "Basement 1", "SS 2"), lots.map { it.etageLu })
         residence.moi = FixturesMonLot.moiLocataire
-        residence.monBail = FixturesMonLot.MON_BAIL.replace(
-            "\"lot_etage_libelle\": \"2ème\"", "\"lot_etage_libelle\": \"2nd\", \"lot_libelle_type_complet\": \"Flat – T3\"",
-        )
-        val lot = checkNotNull(service.monBail()).lot
+        residence.locations = FixturesHistorique.LOCATIONS.replace("\"2ème\"", "\"2nd\"").replace("Appartement – T3", "Flat – T3")
+        val lot = (service.mesLocations() as LocationsLues.Lues).enCours.first().lot
         assertEquals("Flat – T3", lot.typeLu)
         assertEquals("2nd", lot.etageLu)
     }
 
     /**
-     * #672 (coprofirst#3959, contrat 4.1.0) : le nom courant et la mention du règlement se lisent ; blancs ou non servis
-     * (une installation plus ancienne), ils manquent.
+     * #672 (coprofirst#3959) : le nom courant et la mention du règlement se lisent ; blancs ou non servis, ils manquent.
      */
     @Test
     fun leNomCourantEtLaDesignationDuReglementSeLisent() = runTest {
@@ -125,23 +120,21 @@ class ServiceMonLotTest {
              {"id": 12, "numero": "490", "type": "parking", "numero_usage": "50", "nom_du_lot": "Space 50 (unit 490)"},
              {"id": 13, "numero": "417", "type": "cave", "batiment_nom": "Block B", "nom_du_lot": ""}]
         """
-        val lots = ServiceMonLotApi(session(VersionContrat.NOM_DU_LOT.toString())).mesLots()
+        val lots = service.mesLots()
         assertEquals(listOf("Block A / Dwelling 321 (unit 312)", "Space 50 (unit 490)", "Block B / Lot 417"), lots.map { it.intitule(parNumero(it)) })
         assertEquals(listOf("Block A / Dwelling 321 (unit 312)", "Space 50 (unit 490)"), lots.take(2).map { it.designation(parNumero(it)) })
     }
 
     /**
-     * Une installation d'avant le contrat 4.4.0 sert « Place 450 » pour la place « 5 & 6 » : ce nom ne se lit pas, il ferait
-     * chercher un emplacement 450. L'app dit le bâtiment, « Lot 450 » et ce qu'est le lot, comme l'iOS (#675, coprofirst-ios#783).
+     * Un lot que le serveur ne nomme pas : l'app dit le bâtiment, « Lot 450 » et ce qu'est le lot, comme l'iOS (#675,
+     * coprofirst-ios#783).
      */
     @Test
-    fun leNomDUneInstallationPlusAncienneNeSeLitPas() = runTest {
-        residence.mesLots = FixturesMonLot.MES_LOTS.replace("Place 5 & 6 (lot 450)", "Place 450")
-        listOf("4.3.0", "3.16.0", null).forEach { contrat ->
-            val lots = ServiceMonLotApi(session(contrat)).mesLots()
-            assertEquals("$contrat", listOf("Bât. A / Lot 15", "Bât. A / Lot 417", "Bât. B / Lot 450"), lots.map { it.intitule(parNumero(it)) })
-            assertEquals("$contrat", listOf("Logement", "Local à vélos", "Parking").zip(lots) { quoi, lot -> lot.intitule(parNumero(lot)) + Separateur.point + quoi }, lots.map { it.designation(parNumero(it)) })
-        }
+    fun unLotSansNomServiSeDitParSonNumero() = runTest {
+        residence.mesLots = FixturesMonLot.MES_LOTS.replace(Regex("\"nom_du_lot\": \"[^\"]*\""), "\"nom_du_lot\": \"\"")
+        val lots = service.mesLots()
+        assertEquals(listOf("Bât. A / Lot 15", "Bât. A / Lot 417", "Bât. B / Lot 450"), lots.map { it.intitule(parNumero(it)) })
+        assertEquals(listOf("Logement", "Local à vélos", "Parking").zip(lots) { quoi, lot -> lot.intitule(parNumero(lot)) + Separateur.point + quoi }, lots.map { it.designation(parNumero(it)) })
     }
 
     @Test
@@ -152,22 +145,6 @@ class ServiceMonLotTest {
         residence.moi = FixturesMonLot.moiLocataire
         assertTrue(DonneesMonLot.lire(service, DroitsOnglet(), relire).droits.locataire)
         assertEquals("le compte se relit à chaque chargement, par la résidence seule", 3, residence.recues.count { it == "GET /api/auth/me" })
-    }
-
-    /** « Pas de bail » est un 200 qui porte `null`, ou un 404 : ni l'un ni l'autre n'est une erreur. */
-    @Test
-    fun sansBailLeLocataireNEstPasEnErreur() = runTest {
-        assertNull(service.monBail())
-        residence.monBail = "" // une installation qui répond 200 sans corps
-        assertNull(service.monBail())
-        residence.monBail = FixturesMonLot.MON_BAIL
-        val bail = service.monBail()!!
-        assertEquals("Sacha EXEMPLE", bail.nomBailleur)
-        assertEquals("Bât. A / Logement 21 (lot 15)", bail.lot.intitule(parNumero(bail.lot)))
-        // Un bail d'avant le contrat 4.4.0 ne nomme pas son lot : le bâtiment et « Lot 15 » (#675).
-        residence.monBail = FixturesMonLot.MON_BAIL.replace("\"lot_nom\": \"Logement 21 (lot 15)\",", "")
-        assertEquals("Bât. A / Lot 15", service.monBail()!!.lot.let { it.intitule(parNumero(it)) })
-        assertEquals("2ème", bail.lot.etageLu)
     }
 
     @Test
@@ -196,8 +173,7 @@ class ServiceMonLotTest {
     @Test
     fun leLocataireLitTousSesBaux() = runTest {
         residence.moi = FixturesMonLot.moiLocataire
-        val ouvert = ServiceMonLotApi(session(VersionContrat.HISTORIQUE_DU_BAIL.toString()))
-        val donnees = DonneesMonLot.lire(ouvert, DroitsOnglet(), relire)
+        val donnees = DonneesMonLot.lire(service, DroitsOnglet(), relire)
         val lues = donnees.locations as LocationsLues.Lues
         assertEquals(listOf(3, 5, 6) to listOf(2), lues.enCours.map { it.bail.id } to lues.termines.map { it.bail.id })
         assertEquals(listOf("u70", "u70", ""), lues.enCours.map { it.bailleurCle })
@@ -207,19 +183,16 @@ class ServiceMonLotTest {
         assertEquals(listOf("vigik.13") to listOf("Clé de la porte palière"), premier.badges.map { it.cle } to premier.bail.objets.map { it.libelle })
         assertNull("les notes du bailleur ne se servent pas au locataire", premier.bail.notes)
         assertEquals("2025-07-02", lues.termines.single().bail.dateSortieReelle)
-        assertNull(donnees.bail)
-        assertTrue("l'ancienne route ne se demande plus", residence.recues.none { it.contains("mon-bail") })
         residence.locations = null
-        assertTrue("« pas pu lire » n'est pas « aucun bail »", ouvert.mesLocations() is LocationsLues.Illisibles)
+        assertTrue("« pas pu lire » n'est pas « aucun bail »", service.mesLocations() is LocationsLues.Illisibles)
     }
 
-    /** Chaque lecteur a ses deux routes ; une installation plus ancienne n'en sert aucune, et aucune n'est appelée (#676). */
+    /** Chaque lecteur a ses deux routes (#676). */
     @Test
     fun lHistoriqueSeLitParLesRoutesDeSonLecteur() = runTest {
         residence.bauxSupprimes = FixturesHistorique.SUPPRIMES
-        val ouverte = session(VersionContrat.HISTORIQUE_DU_BAIL.toString())
         LecteurDeBaux.entries.forEach { lecteur ->
-            val historique = checkNotNull(ouverte.historiqueDesBaux(lecteur))
+            val historique = HistoriqueDesBaux(session, lecteur)
             assertEquals(listOf(null, "Dominique FICTIF"), historique.duBail(3).map { it.auteur })
             assertTrue(historique.duBail(3).last().precisions.single().endsWith("31/12/2026"))
             val supprime = historique.supprimes().single()
@@ -233,27 +206,15 @@ class ServiceMonLotTest {
             ),
             residence.recues.distinct(),
         )
-        residence.recues.clear()
-        residence.moi = FixturesMonLot.moiLocataire
-        val ancienne = ServiceMonLotApi(session("4.4.0"))
-        assertNull(ancienne.historiqueDuBailleur ?: ancienne.historiqueDuLocataire)
-        val donnees = DonneesMonLot.lire(ancienne, DroitsOnglet(), relire)
-        assertEquals(LocationsLues.NonServies, donnees.locations)
-        assertTrue(residence.recues.none { it.contains("mes-locations") || it.contains("historique") || it.contains("supprime") })
-        assertEquals(1, residence.recues.count { it.contains("mon-bail") })
     }
 
     /** #667 : le bailleur lit les badges de ses baux en cours, en une fois ; l'échec se distingue de « aucun badge ». */
     @Test
     fun lesBadgesDesBauxDuBailleur() = runTest {
-        val ouvert = ServiceMonLotApi(session(VersionContrat.BADGES_SOUS_BAIL.toString()))
-        val lus = ouvert.badgesDuBailleur.badgesDesBaux() as BadgesDesBaux.Lus
+        val lus = service.badgesDuBailleur.badgesDesBaux() as BadgesDesBaux.Lus
         assertEquals(mapOf(3 to listOf("vigik.11", "vigik.12", "vigik.13"), 4 to emptyList()), lus.parBail.mapValues { (_, l) -> l.map { it.cle } })
-        assertTrue(ouvert.mesAcces(TypeAcces.Vigik).all { it.repriseSansBail })
-        assertEquals(BadgesDesBaux.NonServis, service.badgesDuBailleur.badgesDesBaux())
-        assertFalse(service.mesAcces(TypeAcces.Vigik).any { it.repriseSansBail })
         residence.badgesIllisibles = true
-        assertEquals(BadgesDesBaux.Illisibles, ouvert.badgesDuBailleur.badgesDesBaux())
+        assertEquals(BadgesDesBaux.Illisibles, service.badgesDuBailleur.badgesDesBaux())
     }
 
     /**
@@ -262,11 +223,9 @@ class ServiceMonLotTest {
      */
     @Test
     fun leBailleurRemetPuisReprendSesBadges() = runTest {
-        val ouvert = ServiceMonLotApi(session(VersionContrat.BADGES_SOUS_BAIL.toString()))
-        val confies = ouvert.badgesDuBailleur
-        val baux = ouvert.mesBaux().associateBy { it.id }
+        val confies = service.badgesDuBailleur
+        val baux = service.mesBaux().associateBy { it.id }
         assertEquals(listOf(true, false), listOf(3, 2).map { confies.decide(baux.getValue(it)) })
-        assertFalse("sans l'historique des badges, rien ne s'offre", service.badgesDuBailleur.badgesServis)
         val lus = confies.badges(3).associateBy { it.cle }
         assertEquals(listOf("vigik.11", "vigik.12"), lus.values.filter { it.recommande }.map { it.cle })
         assertTrue("d'un autre de ses lots, il se choisit", lus.getValue("telecommande.21").choisissable(baux.getValue(3)))
@@ -289,37 +248,33 @@ class ServiceMonLotTest {
     }
 
     /**
-     * #632 (coprofirst#3777, contrat 3.18.0) : la personne extérieure se lit ; « Confier » ne s'offre
-     * que derrière la porte de version, à un badge que le serveur dit confiable, en main (ni perdu, ni
+     * #632 (coprofirst#3777) : la personne extérieure se lit ; « Confier » ne s'offre
+     * qu'à un badge que le serveur dit confiable, en main (ni perdu, ni
      * chez le locataire) ; confier part en PUT sans les champs vides, reprendre en DELETE.
      */
     @Test
-    fun unBadgeSeConfieDerriereLaPorte() = runTest {
-        val fermee = service.mesAcces(TypeAcces.Vigik).associateBy { it.id }
-        assertEquals(PersonneExterieure("Infirmière", "Lucie EXEMPLE", "06 39 98 00 01", null), fermee.getValue(11).personneExterieure)
-        assertNull(fermee.getValue(12).personneExterieure)
-        assertEquals("sans le contrat 3.18.0 : rien ne s'offre", emptyList<Int>(), fermee.values.filter { it.confiable }.map { it.id })
-
-        val ouvert = ServiceMonLotApi(session(VersionContrat.PERSONNE_EXTERIEURE.toString()))
-        val lus = ouvert.mesAcces(TypeAcces.Vigik).associateBy { it.id }
+    fun unBadgeSeConfiePuisSeReprend() = runTest {
+        val lus = service.mesAcces(TypeAcces.Vigik).associateBy { it.id }
+        assertEquals(PersonneExterieure("Infirmière", "Lucie EXEMPLE", "06 39 98 00 01", null), lus.getValue(11).personneExterieure)
+        assertNull(lus.getValue(12).personneExterieure)
         assertEquals("le 13 est perdu, chez le locataire", listOf(11, 12), lus.values.filter { it.confiable }.map { it.id })
-        ouvert.confier(lus.getValue(12), PersonneExterieure(" Proche ", "Paul ESSAI", " ", "paul@exemple.test"))
-        ouvert.reprendre(lus.getValue(11))
+        service.confier(lus.getValue(12), PersonneExterieure(" Proche ", "Paul ESSAI", " ", "paul@exemple.test"))
+        service.reprendre(lus.getValue(11))
         val gestes = residence.recues.filterNot { it.startsWith("GET") }
         assertEquals(
             "PUT /api/acces/vigik/12/personne-exterieure {\"fonction\":\"Proche\",\"nom\":\"Paul ESSAI\",\"courriel\":\"paul@exemple.test\"}",
             gestes[0],
         )
         assertEquals("DELETE /api/acces/vigik/11/personne-exterieure", gestes[1])
-        val relus = ouvert.mesAcces(TypeAcces.Vigik).associateBy { it.id }
+        val relus = service.mesAcces(TypeAcces.Vigik).associateBy { it.id }
         assertEquals("Paul ESSAI", relus.getValue(12).personneExterieure?.nom)
         assertNull(relus.getValue(11).personneExterieure)
     }
 
     /**
      * coprofirst#3849 (coprofirst#3850) : la note du conseil pour l'occupant se lit sans ses blancs, une note
-     * blanche n'en est pas une ; la date de modification et le lot se lisent ; une installation qui ne les
-     * sert pas les laisse vides. Le commentaire du conseil, s'il était servi, n'entre jamais dans le modèle.
+     * blanche n'en est pas une ; la date de modification et le lot se lisent ; non servis,
+     * ils restent vides. Le commentaire du conseil, s'il était servi, n'entre jamais dans le modèle.
      */
     @Test
     fun laNoteDuConseilPourLOccupantSeLit() = runTest {
@@ -328,14 +283,14 @@ class ServiceMonLotTest {
             "\"peut_confier\": true, \"commentaire\": \"Voisin difficile\", \"exception_cs\": true,\n",
         )
         assertTrue("cette installation sert le commentaire", servis.contains("Voisin difficile"))
-        val vigiks = serveurDe(ResidenceSimulee(vigiksServis = servis)).use { ServiceMonLotApi(session(null, it)).mesAcces(TypeAcces.Vigik) }
+        val vigiks = serveurDe(ResidenceSimulee(vigiksServis = servis)).use { ServiceMonLotApi(session(it)).mesAcces(TypeAcces.Vigik) }
             .associateBy { it.id }
         assertEquals("Reprogrammé : il ouvre aussi le local vélos.", vigiks.getValue(11).noteOccupant)
         assertEquals("2026-12-20T16:45Z", vigiks.getValue(11).modifieLe)
         assertEquals("Logement 21 (lot 15)", vigiks.getValue(11).lotLibelle)
         assertNull("une note blanche ne se montre pas", vigiks.getValue(12).noteOccupant)
         assertNull(vigiks.getValue(12).modifieLe)
-        assertNull("une installation qui ne la sert pas encore", vigiks.getValue(13).noteOccupant)
+        assertNull("non servie", vigiks.getValue(13).noteOccupant)
         assertNull(vigiks.getValue(13).modifieLe)
         assertFalse("le commentaire reste au conseil", vigiks.values.any { it.toString().contains("Voisin difficile") })
         val telecommande = service.mesAcces(TypeAcces.Telecommande).single()
@@ -363,28 +318,26 @@ class ServiceMonLotTest {
     }
 
     /**
-     * L'échec des lots ne bloque pas l'écran ; le bail et les baux suivent les droits. Le conseil ne lit ici que
+     * L'échec des lots ne bloque pas l'écran ; les baux suivent les droits. Le conseil ne lit ici que
      * SES baux de bailleur (`mes-baux`) — ceux de la résidence sont en Espace CS › Baux (coprofirst#3918, #656).
      */
     @Test
     fun lesDonneesSuiventCeQueLeCompteEst() = runTest {
         val conseil = DonneesMonLot.lire(service, DroitsOnglet(), relire)
         assertEquals(emptyList<Bail>(), conseil.baux)
-        assertNull(conseil.bail)
-        assertEquals(listOf("lots", "badges", "telecommandes"), conseil.onglets.map { it.id })
+        assertEquals(listOf("lots", "badges", "telecommandes", "fiche"), conseil.onglets.map { it.id })
         assertTrue(residence.recues.none { it.contains("/bailleur/") && it.contains("baux") })
         residence.moi = FixturesMonLot.moiConseilBailleur
         val conseilBailleur = DonneesMonLot.lire(service, DroitsOnglet(), relire)
         assertEquals(3, conseilBailleur.baux.size)
-        assertEquals(listOf("lots", "badges", "telecommandes", "location"), conseilBailleur.onglets.map { it.id })
+        assertEquals(listOf("lots", "badges", "telecommandes", "location", "fiche"), conseilBailleur.onglets.map { it.id })
         assertTrue(residence.recues.any { it.startsWith("GET /api/bailleur/mes-baux") })
-        assertTrue(residence.recues.none { it.contains("tous-les-baux") || it.contains("baux-du-conseil") })
+        assertTrue(residence.recues.none { it.contains("baux-du-conseil") })
         residence.moi = FixturesMonLot.moiLocataire
-        residence.monBail = FixturesMonLot.MON_BAIL
         val locataire = DonneesMonLot.lire(service, DroitsOnglet(), relire)
         assertEquals(emptyList<Bail>(), locataire.baux)
-        assertEquals(3, locataire.bail?.id)
-        assertEquals(listOf("lots", "badges", "telecommandes"), locataire.onglets.map { it.id })
+        assertEquals(listOf(3, 5, 6), (locataire.locations as LocationsLues.Lues).enCours.map { it.bail.id })
+        assertEquals(listOf("lots", "badges", "telecommandes", "fiche"), locataire.onglets.map { it.id })
         assertEquals(1, DonneesAcces.lire(service, locataire.droits).recus.size)
         assertEquals(0, DonneesAcces.lire(service, conseil.droits).recus.size)
         serveur.close()

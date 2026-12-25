@@ -30,7 +30,6 @@ import fr.coprofirst.app.commun.acces.LibellesAcces
 import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 
 /** Ce qu'il faut d'un badge pour dire s'il revient avec un bail. */
 interface BadgeDUnLot {
@@ -40,15 +39,12 @@ interface BadgeDUnLot {
     val bailId: Int?
     val lotId: Int?
 
-    /** Cette installation reprend aussi un badge qu'aucun bail n'a remis (`VersionContrat.BADGES_SOUS_BAIL`). */
-    val repriseSansBail: Boolean
-
     /**
      * `seRend` d'`acces-bail.ts` : en main du locataire par CE bail, ou chez le locataire de SON lot sans qu'un bail l'ait
      * remis (coprofirst#3955) — ce que « Tout récupérer » reprend, même perdu ou inactif.
      */
     fun seRend(bail: Bail): Boolean =
-        chezLocataire && if (bailId == null) repriseSansBail && lotId == bail.lotId else bailId == bail.id
+        chezLocataire && if (bailId == null) lotId == bail.lotId else bailId == bail.id
 }
 
 /** Un badge ou une télécommande du lot d'un bail (`AccesOut`), et ce que le serveur dit de sa remise à CE bail. */
@@ -65,7 +61,6 @@ data class BadgeDuBail(
     val recommande: Boolean,
     val motif: String?,
     override val lotId: Int? = null,
-    override val repriseSansBail: Boolean = false,
 ) : BadgeDUnLot {
     /** Un badge et une télécommande peuvent porter le même numéro : la famille les distingue. */
     val cle: String get() = "$type.$id"
@@ -77,29 +72,24 @@ data class BadgeDuBail(
     fun choisissable(bail: Bail): Boolean = eligible && (!chezLocataire || seRend(bail))
 }
 
-fun AccesOut.duBail(repriseSansBail: Boolean) = BadgeDuBail(
+fun AccesOut.duBail() = BadgeDuBail(
     id = id, type = type, code = code, statut = statut.value, lotLibelle = lotLabel,
     chezLocataire = chezLocataire, bailId = bailId, eligible = eligibleTransfert == true, recommande = recommande == true,
-    motif = motifNonEligible?.takeIf { it.isNotBlank() }, lotId = lotId, repriseSansBail = repriseSansBail,
+    motif = motifNonEligible?.takeIf { it.isNotBlank() }, lotId = lotId,
 )
 
 /** Les badges de tous les baux en cours, lus en UNE fois (coprofirst#3955, #667) : « je n'ai pas pu lire » n'est jamais « aucun badge ». */
 sealed interface BadgesDesBaux {
-    /** Une installation plus ancienne : rien sous les baux. */
-    data object NonServis : BadgesDesBaux
     data object Illisibles : BadgesDesBaux
     data class Lus(val parBail: Map<Int, List<BadgeDuBail>>) : BadgesDesBaux
 }
 
 /** `lire` : la route du bailleur, ou celle du conseil. Leur échec ne ferme pas la liste des baux. */
-suspend fun SessionOuverte.badgesDesBaux(lire: BailleurApi.() -> List<AccesDuBailOut>): BadgesDesBaux {
-    if (!installation.sert(VersionContrat.BADGES_SOUS_BAIL)) return BadgesDesBaux.NonServis
-    return try {
-        val lus = appeler { b, c -> BailleurApi(b, c).lire() }
-        BadgesDesBaux.Lus(lus.associate { lu -> lu.bailId to lu.acces.map { it.duBail(repriseSansBail = true) } })
-    } catch (_: ErreurService) {
-        BadgesDesBaux.Illisibles
-    }
+suspend fun SessionOuverte.badgesDesBaux(lire: BailleurApi.() -> List<AccesDuBailOut>): BadgesDesBaux = try {
+    val lus = appeler { b, c -> BailleurApi(b, c).lire() }
+    BadgesDesBaux.Lus(lus.associate { lu -> lu.bailId to lu.acces.map { it.duBail() } })
+} catch (_: ErreurService) {
+    BadgesDesBaux.Illisibles
 }
 
 /** Déplacer un badge depuis la liste ; `actif` manque le temps d'un envoi. */
@@ -115,7 +105,6 @@ fun BadgesDuBail(bail: Bail, lecture: BadgesDesBaux, gestes: GestesDeBadge?, vid
     if (!bail.enCours) return
     val couleurs = LocalCouleurs.current
     val siens = when (lecture) {
-        BadgesDesBaux.NonServis -> return
         BadgesDesBaux.Illisibles -> {
             Text(stringResource(R.string.monlot_badges_illisibles), style = MaterialTheme.typography.bodyMedium, color = couleurs.warningTexte)
             return

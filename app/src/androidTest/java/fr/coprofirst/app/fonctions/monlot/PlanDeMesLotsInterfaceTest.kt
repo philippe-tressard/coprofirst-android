@@ -11,7 +11,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.amener
 import fr.coprofirst.app.commun.amenerTag
-import fr.coprofirst.app.commun.attendreDisparition
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
@@ -24,9 +23,7 @@ import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.ServiceCompteApi
 import fr.coprofirst.app.navigation.moiOuRien
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,9 +35,9 @@ class PlanDeMesLotsInterfaceTest {
     val ecran = createComposeRule()
     private lateinit var serveur: ServeurDeTest
 
-    private fun ouvrir(residence: ResidenceSimulee, contrat: VersionContrat = VersionContrat.PLAN_DES_LOTS) {
+    private fun ouvrir(residence: ResidenceSimulee) {
         serveur = ServeurDeTest().apply { serveur.dispatcher = repartiteur(repondre = residence::repondre) }
-        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat.toString()))
+        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
         ecran.setContent {
             ThemeCoproFirst { EcranMonLot(ServiceMonLotApi(session), session, BarreDuHaut(), DroitsOnglet(), { false }) { ServiceCompteApi(session).moiOuRien() } }
         }
@@ -80,14 +77,5 @@ class PlanDeMesLotsInterfaceTest {
         ouvrir(ResidenceSimulee().apply { mesNiveaux = null })
         ecran.attendreTexte("Le plan de votre étage n’a pas pu être chargé")
         ecran.attendreTexte("Porte ou place")
-    }
-
-    @Test
-    fun uneInstallationPlusAncienneNEnDitRien() {
-        val residence = ResidenceSimulee()
-        ouvrir(residence, VersionContrat.HISTORIQUE_DU_BAIL)
-        ecran.attendreTexte("Porte ou place")
-        ecran.attendreDisparition(hasText("Où se trouve mon lot", substring = true))
-        assertTrue(residence.recues.none { it.contains("/plan/") })
     }
 }

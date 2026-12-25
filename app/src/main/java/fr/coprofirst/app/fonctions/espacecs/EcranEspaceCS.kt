@@ -11,7 +11,6 @@ import fr.coprofirst.app.commun.onglets.ContexteOnglet
 import fr.coprofirst.app.commun.onglets.PageAOnglets
 import fr.coprofirst.app.commun.validations.OngletComptesCS
 import fr.coprofirst.app.navigation.ContexteDeMenu
-import fr.coprofirst.app.session.VersionContrat
 
 /**
  * L'Espace conseil syndical (page `espace-cs`, #24), comme l'iOS (`EspaceCSView`) : les
@@ -49,7 +48,6 @@ val PageEspaceCS = PageAOnglets(
     ),
     reserve = R.string.espacecs_reserve,
     enListe = setOf("badges", ONGLET_FICHES, ONGLET_PLAN_DES_LOTS),
-    depuis = mapOf(ONGLET_PLAN_DES_LOTS to VersionContrat.PLAN_DES_LOTS),
 )
 
 /** Les repères des tests d'interface : les identifiants d'accessibilité de l'iOS (ceux de la file : `ReperesValidations`). */

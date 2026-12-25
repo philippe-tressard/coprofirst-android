@@ -4,12 +4,12 @@
 package fr.coprofirst.app.fonctions.espacecs
 
 /**
- * Les réponses du serveur pour Espace CS › Fiches (coprofirst#3780, #661), en JSON, lues par le client GÉNÉRÉ et
- * greffé. Tout est inventé : aucun nom de personne réelle, des adresses `exemple.test`. Un lot y porte `occupants`,
+ * Les réponses du serveur pour Espace CS › Fiches (coprofirst#3780, #661), en JSON, lues par le client
+ * GÉNÉRÉ. Tout est inventé : aucun nom de personne réelle, des adresses `exemple.test`. Un lot y porte `occupants`,
  * la liste, jamais `occupant`, dont le retrait est annoncé. Dans le build de débogage seulement.
  */
 object FixturesFiches {
-    /** GET /admin/fiches/recherche (personnes) → `ResultatRecherche`. La troisième n'a pas de compte : elle a sa fiche (contrat 4.2.0, #674). */
+    /** GET /admin/fiches/recherche (personnes) → `ResultatRecherche`. La troisième n'a pas de compte : elle a sa fiche (#674). */
     const val PERSONNES = """
         {"lignes": [
            {"type": "personne", "id": 31, "titre": "Sacha EXEMPLE", "sous_titre": "Copropriétaire bailleur",
@@ -52,7 +52,7 @@ object FixturesFiches {
     """
 
     /**
-     * GET /admin/fiches/personnes/{id} → `FichePersonne`, au contrat 3.38.0 (#666). Le lot 12 a deux occupants — l'un a un
+     * GET /admin/fiches/personnes/{id} → `FichePersonne` (#666). Le lot 12 a deux occupants — l'un a un
      * compte, l'autre non — et deux copropriétaires, la personne comprise ; son badge a deux porteurs, le second un stock.
      */
     const val PERSONNE = """
@@ -134,7 +134,7 @@ object FixturesFiches {
     """
 
     /**
-     * GET /admin/fiches/sans-compte/{reference} → `FicheSansCompte` (contrat 4.2.0, #674). Deux homonymes la partagent : ses
+     * GET /admin/fiches/sans-compte/{reference} → `FicheSansCompte` (#674). Deux homonymes la partagent : ses
      * deux courriels, l'avertissement du serveur ; un compte porte le même nom ; une source que l'app ne connaît pas.
      */
     const val SANS_COMPTE = """

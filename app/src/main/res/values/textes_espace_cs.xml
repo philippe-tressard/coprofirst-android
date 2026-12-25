@@ -24,6 +24,7 @@ strings_validations.xml.
     <string name="espacecs_badges_sans_compte">Sans compte</string>
     <string name="espacecs_badges_prestataire">Prestataire</string>
     <string name="espacecs_badges_commentaire">Commentaire</string>
+    <string name="espacecs_badges_modifie_par">Modifié le %1$s par %2$s</string>
     <string name="espacecs_badges_exception_cs">Exception CS</string>
     <string name="espacecs_badges_ecarts">Écarts entre les badges et leurs lots</string>
     <string name="espacecs_badges_ecarts_telecommandes">Écarts entre les télécommandes et leurs accès fixes</string>

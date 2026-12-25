@@ -40,7 +40,6 @@ import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.ServiceCompteApi
 import fr.coprofirst.app.navigation.moiOuRien
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -59,8 +58,8 @@ class OngletLocationInterfaceTest {
     private val residence = ResidenceSimulee(moi = FixturesMonLot.moiBailleur)
     private val serveur = ServeurDeTest().apply { serveur.dispatcher = repartiteur(repondre = residence::repondre) }
 
-    private fun ouvrir(contrat: VersionContrat) {
-        val session = serveur.session(residenceSimulee("https://residence.test", contrat = contrat.toString()))
+    private fun ouvrir() {
+        val session = serveur.session(residenceSimulee("https://residence.test"))
         ecran.setContent {
             ThemeCoproFirst {
                 // Le cadre de l'écran (`EcranMonLot`), réduit à ce que l'onglet emploie : l'avis, le défilement, la colonne.
@@ -91,7 +90,7 @@ class OngletLocationInterfaceTest {
     /** #681 : un badge se remet puis se rend d'un toucher, par les routes du BAILLEUR, et la liste relue le montre. */
     @Test
     fun leBailleurRemetPuisReprendUnBadge() {
-        ouvrir(VersionContrat.BADGES_SOUS_BAIL)
+        ouvrir()
         ecran.attendreTag(ReperesMonLot.badgesDuBail(3))
         // Le Vigik perdu, chez le locataire : il se lit d'un bloc, il revient, mais ne se remet pas.
         ecran.amener(hasTestTag(ReperesMonLot.badgesDuBail(3)) and hasAnyDescendant(hasText("9B0E33D1") and hasText("Chez locataire")))
@@ -114,7 +113,7 @@ class OngletLocationInterfaceTest {
     /** « Accès » : les badges de tous ses lots, à filtrer par lot source ; les recommandés sont cochés d'avance. */
     @Test
     fun leBailleurChoisitParmiSesLots() {
-        ouvrir(VersionContrat.BADGES_SOUS_BAIL)
+        ouvrir()
         ecran.toucherTag(ReperesMonLot.accesDuBail(3))
         ecran.attendreTag(ReperesMonLot.badgeDuBail("vigik.12"))
         ecran.amenerTag(ReperesMonLot.badgeDuBail("vigik.12")).assertIsOn()
@@ -134,7 +133,7 @@ class OngletLocationInterfaceTest {
     @Test
     fun leRefusDuServeurSAfficheTelQuel() {
         residence.refusAuBailleur = "Ce bail est terminé : ses badges ne se remettent plus."
-        ouvrir(VersionContrat.BADGES_SOUS_BAIL)
+        ouvrir()
         ecran.toucherTag(ReperesMonLot.remettreBadge(3, "vigik.12"))
         ecran.attendreTexte("Ce bail est terminé : ses badges ne se remettent plus.")
         ecran.attendreTag(ReperesMonLot.remettreBadge(3, "vigik.12"))
@@ -147,7 +146,7 @@ class OngletLocationInterfaceTest {
     /** « Tout récupérer » de la vue par locataire marche comme avant, et Gestion locative ne montre plus le badge chez le locataire. */
     @Test
     fun toutRecupererSeVoitEnGestionLocative() {
-        val session = serveur.session(residenceSimulee("https://residence.test", contrat = VersionContrat.BADGES_SOUS_BAIL.toString()))
+        val session = serveur.session(residenceSimulee("https://residence.test"))
         ecran.setContent {
             ThemeCoproFirst {
                 EcranMonLot(ServiceMonLotApi(session), session, BarreDuHaut(), DroitsOnglet(), { false }) { ServiceCompteApi(session).moiOuRien() }
@@ -165,20 +164,10 @@ class OngletLocationInterfaceTest {
         ecran.attendreDisparitionTag(ReperesMonLot.rendreBadge(3, "vigik.13"))
     }
 
-    /** Une installation plus ancienne ne sert pas la route : elle n'est pas appelée, et rien ne se dit illisible. */
-    @Test
-    fun uneInstallationPlusAncienneGardeSesBaux() {
-        ouvrir(VersionContrat.BIENVENUE)
-        ecran.attendreTag(ReperesMonLot.SOUS_ONGLET_LOCATION)
-        ecran.attendreDisparitionTag(ReperesMonLot.badgesDuBail(3))
-        assertTrue(residence.recues.none { it.contains("acces-des-baux") })
-        ecran.attendreDisparitionTag(ReperesMonLot.historiqueDuBail(3))
-    }
-
     /** #676 : l'historique se lit à CHAQUE dépliage, dit son échec, et dit qu'il est vide ; sans bail supprimé, rien ne s'affiche. */
     @Test
     fun leBailleurLitCeQuiSEstFaitSurSonBail() {
-        ouvrir(VersionContrat.HISTORIQUE_DU_BAIL)
+        ouvrir()
         ecran.attendreTag(ReperesMonLot.historiqueDuBail(3))
         assertTrue("replié, il ne se demande pas", residence.recues.none { it.contains("/historique") })
         ecran.toucherTag(ReperesMonLot.historiqueDuBail(3))
@@ -201,7 +190,7 @@ class OngletLocationInterfaceTest {
     fun leLocataireLitSesBauxParProprietaire() {
         residence.moi = FixturesMonLot.moiLocataire
         residence.bauxSupprimes = FixturesHistorique.SUPPRIMES
-        ouvrir(VersionContrat.HISTORIQUE_DU_BAIL)
+        ouvrir()
         ecran.attendreTexte("Lots loués (3)")
         ecran.onAllNodesWithText("Sacha EXEMPLE").assertCountEquals(1)
         ecran.amener(hasTestTag(ReperesMonLot.badgesDuBail(3)) and hasAnyDescendant(hasText("9B0E33D1") and hasText("Chez locataire")))
@@ -224,7 +213,7 @@ class OngletLocationInterfaceTest {
     fun desBauxIllisiblesSeDisent() {
         residence.moi = FixturesMonLot.moiLocataire
         residence.locations = null
-        ouvrir(VersionContrat.HISTORIQUE_DU_BAIL)
+        ouvrir()
         ecran.attendreTexte("Impossible de charger votre bail")
         ecran.onAllNodesWithText("Aucun bail actif").assertCountEquals(0)
     }

@@ -5,7 +5,6 @@ package fr.coprofirst.app.fonctions.espacecs
 
 import fr.coprofirst.api.modeles.TypeLien
 import fr.coprofirst.app.session.ErreurService
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -15,24 +14,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Espace CS › Fiches (coprofirst#3780, #661) : le service réel, par le client GÉNÉRÉ et greffé, contre la résidence
- * simulée — la porte de version, les filtres tels que le serveur les attend, et les deux fiches.
+ * Espace CS › Fiches (coprofirst#3780, #661) : le service réel, par le client GÉNÉRÉ, contre la résidence
+ * simulée — les filtres tels que le serveur les attend, et les deux fiches.
  */
 class ServiceFichesTest {
-    private val serveur = ServeurCS(contrat = VersionContrat.FICHES.toString())
+    private val serveur = ServeurCS()
     private val service = ServiceFichesApi(serveur.session)
 
     @After
     fun arreter() = serveur.close()
-
-    /** 3.35 sert les fiches avec le seul `occupant` : l'app ne les lit pas, elle tairait un occupant. */
-    @Test
-    fun laPorteNeSOuvreQuAuContratQuiSertTousLesOccupants() {
-        assertTrue(service.servies)
-        listOf("3.35.0", "3.32.0", null).forEach { contrat ->
-            ServeurCS(contrat).use { assertFalse("$contrat", ServiceFichesApi(it.session).servies) }
-        }
-    }
 
     @Test
     fun lesFiltresPartentTelsQueLeServeurLesAttend() = runTest {
@@ -105,19 +95,6 @@ class ServiceFichesTest {
         assertTrue(runCatching { service.lire(FicheVisee(TypeFiche.SansCompte, "bail-9")) }.exceptionOrNull() is ErreurService)
     }
 
-    /**
-     * Une installation 3.36 ou 3.37 ne sert ni `porteurs` ni `auteur` : la fiche se lit quand même, avec leurs noms (#666).
-     * Avant la 4.2.0, aucune fiche sans compte : la ligne trouvée mène au lot, comme avant (#674).
-     */
-    @Test
-    fun laFicheDUneInstallationPlusAncienneSeLit() = runTest {
-        serveur.residence.fichesAnciennes = true
-        val fiche = (service.lire(FicheVisee(TypeFiche.Personne, 31)) as FicheLue.Personne).donnees
-        assertTrue(fiche.acces.orEmpty().first().let { it.porteurs.isNullOrEmpty() && it.porteurId == 31 })
-        assertEquals(FicheVisee(TypeFiche.Lot, 12), service.chercher(CriteresFiches()).retenues("celeste").single().fiche)
-        assertEquals("Claude FICTIF" to null, fiche.affaires.orEmpty().single().let { it.auteurNom to it.auteur })
-    }
-
     @Test
     fun laFicheDUnLotEtUneFicheAbsente() = runTest {
         val fiche = (service.lire(FicheVisee(TypeFiche.Lot, 12)) as FicheLue.Lot).donnees
@@ -137,6 +114,5 @@ class ServiceFichesTest {
             "https://residence.test/espace-cs/fiches?sans-compte=fichier-34",
             FicheVisee(TypeFiche.SansCompte, "fichier-34").auSite("https://residence.test"),
         )
-        assertEquals("https://residence.test/espace-cs/fiches", FicheVisee.ongletAuSite("https://residence.test"))
     }
 }

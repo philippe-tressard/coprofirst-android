@@ -50,14 +50,6 @@ class OngletsDeLaPageTest {
         assertEquals(emptyList<OngletDuSite>(), onglets.ailleurs)
     }
 
-    /** Un onglet que l'installation ne sert pas (`PageAOnglets.depuis`, #660) n'est ni dans la barre, ni « Bientôt ». */
-    @Test
-    fun unOngletAbsentNEstPasDansLaBarre() {
-        val onglets = OngletsDeLaPage("espace-cs", setOf("badges", "plan-lots"), false, conseil, surLeSite, absents = setOf("plan-lots"))
-        assertEquals(OngletsDuSite.ouverts("espace-cs", conseil).map { it.id } - "plan-lots", onglets.barre.map { it.id })
-        assertTrue(onglets.ailleurs.isEmpty())
-    }
-
     @Test
     fun leChoixSuitLaBarre() {
         val onglets = page("espace-cs", emptySet(), conseil)

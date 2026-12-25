@@ -47,7 +47,7 @@ internal fun LazyListScope.ficheLot(fiche: FicheLot, liens: LiensDeFiche) {
         }
     }
 
-    liens.plans?.voir?.let { voir ->
+    liens.plans.voir?.let { voir ->
         blocDOnglet("vers-plan") {
             TexteQuiOuvre(
                 stringResource(R.string.plan_voir_sur_le_plan), { voir(lot.id) }, stringResource(R.string.plan_voir_sur_le_plan), ReperesPlan.voir(lot.id),

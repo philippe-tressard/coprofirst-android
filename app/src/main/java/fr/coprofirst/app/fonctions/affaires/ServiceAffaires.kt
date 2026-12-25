@@ -27,7 +27,6 @@ import fr.coprofirst.app.commun.perimetres.ServicePerimetresApi
 import fr.coprofirst.app.commun.texte.TexteDuSite
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 import fr.coprofirst.app.session.facultative
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -193,11 +192,10 @@ class ServiceAffairesApi(private val session: SessionOuverte) :
 
     /**
      * GET /tickets/{id}/reclassement : la proposition à trancher, servie à l'auteur d'un dossier Bug — lue
-     * pour un dossier Bug seulement, si l'installation la sert (`VersionContrat.RECLASSEMENT`). Le serveur
-     * répond `null` à tout autre lecteur (`facultative`) ; une erreur tait l'encart, comme le site.
+     * pour un dossier Bug seulement. Le serveur répond `null` à tout autre lecteur (`facultative`) ; une erreur tait l'encart, comme le site.
      */
     private suspend fun reclassement(id: Int, categorie: String): PropositionDeReclassement? {
-        if (categorie != CategorieTicket.BUG.value || !session.installation.sert(VersionContrat.RECLASSEMENT)) return null
+        if (categorie != CategorieTicket.BUG.value) return null
         return ouNul { tickets { getTicketsTicketIdReclassementWithHttpInfo(id, accessToken = null).facultative() } }
             ?.let(PropositionDeReclassement::depuis)
     }

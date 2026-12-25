@@ -15,9 +15,7 @@ import fr.coprofirst.app.navigation.OngletsDuSite
 import fr.coprofirst.app.navigation.PageDeNavigation
 import fr.coprofirst.app.navigation.PagesOuvertes
 import fr.coprofirst.app.navigation.ouverts
-import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 import java.io.Serializable
 import java.net.URI
 
@@ -72,9 +70,6 @@ data class ContexteOnglet(
  * `enListe` : les onglets dont la liste croît avec la résidence, qui portent leur propre liste
  * paresseuse (`ListeDOnglet`, #539) ; le cadre ne les fait pas défiler.
  *
- * `depuis` : un onglet que la page ne montre qu'à partir de ce contrat — sur une installation plus ancienne, il n'est pas dans
- * la barre, ni « Bientôt » ni renvoi au site (#660).
- *
  * `chemins` : sous « Sur le site », l'onglet laissé au site → le chemin que le site y donne vers un onglet que l'app
  * porte (#697).
  */
@@ -87,11 +82,7 @@ class PageAOnglets(
     val routes: Map<String, String> = OngletsDuSite.routes[id].orEmpty(),
     val enListe: Set<String> = emptySet(),
     val chemins: Map<String, CheminVersUnOnglet> = emptyMap(),
-    val depuis: Map<String, VersionContrat> = emptyMap(),
-) {
-    /** Les onglets que cette installation ne sert pas. */
-    fun absents(installation: Installation): Set<String> = depuis.filterValues { !installation.sert(it) }.keys
-}
+)
 
 /** Un onglet ouvert par un autre (`ContexteOnglet.visiter`), sur ce qu'il lui demande de montrer. */
 internal data class VisiteDOnglet(val onglet: String, val cible: String) : Serializable
@@ -118,10 +109,9 @@ class OngletsDeLaPage(
     renvoieAuSite: Boolean,
     droits: DroitsOnglet,
     surLeSite: OngletDuSite,
-    absents: Set<String> = emptySet(),
 ) {
     private val ouverts: List<OngletDuSite> =
-        if (PagesOuvertes.ouverte(page, droits)) OngletsDuSite.ouverts(page, droits).filterNot { it.id in absents } else emptyList()
+        if (PagesOuvertes.ouverte(page, droits)) OngletsDuSite.ouverts(page, droits) else emptyList()
 
     /** Les onglets ouverts que l'app ne porte pas, sur une page qui renvoie au site. */
     val ailleurs: List<OngletDuSite> = if (renvoieAuSite) ouverts.filter { it.id !in portes } else emptyList()
