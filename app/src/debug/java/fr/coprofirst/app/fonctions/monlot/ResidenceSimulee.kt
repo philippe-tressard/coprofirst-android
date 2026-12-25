@@ -111,6 +111,7 @@ class ResidenceSimulee(
         if (saisie["locataire_nom"]?.jsonPrimitive?.contentOrNull.isNullOrBlank()) {
             return 422 to """{"detail": "Le nom du locataire est requis"}"""
         }
+        val nom = listOfNotNull(saisie["locataire_prenom"], saisie["locataire_nom"]).joinToString(" ") { it.jsonPrimitive.content }
         val lots = saisie["lot_ids"]?.jsonArray.orEmpty().map { it.jsonPrimitive.int }
         val crees = lots.map { lot ->
             bauxConseil.indices.filter { bauxConseil[it].jsonObject["lot_id"]?.jsonPrimitive?.int == lot && actif(bauxConseil[it]) }
@@ -120,7 +121,8 @@ class ResidenceSimulee(
                     "id" to JsonPrimitive(100 + bauxConseil.size), "lot_id" to JsonPrimitive(lot),
                     "locataire_nom" to saisie.getValue("locataire_nom"),
                     "locataire_prenom" to (saisie["locataire_prenom"] ?: JsonNull),
-                    "locataire_nom_affiche" to JsonPrimitive(listOfNotNull(saisie["locataire_prenom"], saisie["locataire_nom"]).joinToString(" ") { it.jsonPrimitive.content }),
+                    // La clé se calcule du nom, comme au serveur : gardée du modèle, elle rangeait l'arrivant chez Camille EXEMPLE.
+                    "locataire_nom_affiche" to JsonPrimitive(nom), "locataire_cle" to JsonPrimitive("nom:${nom.lowercase()}"),
                 ) + entreeServie(saisie["date_entree"]),
             )
             bauxConseil += bail
