@@ -39,7 +39,12 @@ import fr.coprofirst.app.commun.SqueletteEstompe
  * au-dessus de la liste, et chaque ligne a sa clé (`lignesDOnglet`).
  */
 @Composable
-fun ListeDOnglet(contexte: ContexteOnglet, espacement: Dp = 10.dp, contenu: LazyListScope.() -> Unit) {
+fun ListeDOnglet(contexte: ContexteOnglet, espacement: Dp = 10.dp, contenu: LazyListScope.() -> Unit) =
+    ListeDOnglet(contexte.entete, espacement, contenu)
+
+/** La même, pour une page qui garde sa mise en page (Mes lots & accès) et compose son en-tête (`EnteteDeListe`). */
+@Composable
+fun ListeDOnglet(entete: (@Composable () -> Unit)?, espacement: Dp = 10.dp, contenu: LazyListScope.() -> Unit) {
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 32.dp),
@@ -47,10 +52,10 @@ fun ListeDOnglet(contexte: ContexteOnglet, espacement: Dp = 10.dp, contenu: Lazy
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // L'en-tête finit 12 dp au-dessus du premier bloc, comme dans le cadre ordinaire, quel que soit l'espacement.
-        contexte.entete?.let { entete ->
+        entete?.let { tete ->
             item(key = "entete") {
                 Column(Modifier.largeurDeLecture().fillMaxWidth()) {
-                    entete()
+                    tete()
                     Spacer(Modifier.height((ECART_SOUS_ENTETE - espacement).coerceAtLeast(0.dp)))
                 }
             }

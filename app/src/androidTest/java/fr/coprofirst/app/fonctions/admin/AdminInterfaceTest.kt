@@ -3,6 +3,9 @@
 
 package fr.coprofirst.app.fonctions.admin
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
@@ -37,9 +40,11 @@ import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
 import fr.coprofirst.app.commun.onglets.ReperesOnglets
 import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucher
+import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.fonctions.profil.AccesSimules
 import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.ContexteDeMenu
+import fr.coprofirst.app.navigation.Destination
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.PagesParDefaut
 import fr.coprofirst.app.session.SessionOuverte
@@ -69,7 +74,7 @@ class AdminInterfaceTest {
     private val administrateur = DroitsOnglet.depuis(listOf("propriétaire", "admin"), null, "copropriétaire_résident", estModerateur = true, accesMenu = AccesSimules.ADMINISTRATEUR)
     private val operateur = DroitsOnglet.depuis(listOf("operateur"), null, "admin_technique", estModerateur = false, accesMenu = AccesSimules.TECHNIQUE)
 
-    private fun ouvrir(droits: DroitsOnglet) {
+    private fun ouvrir(droits: DroitsOnglet, porte: (Destination) -> Boolean = { false }, site: (String) -> Unit = {}) {
         val contexte = ContexteDeMenu(
             page = PagesParDefaut.toutes.first { it.id == OngletsAdmin.PAGE },
             session = SessionOuverte(residenceSimulee("https://residence.exemple.test", "Les Glycines"), SessionsParHote()),
@@ -83,9 +88,15 @@ class AdminInterfaceTest {
                 override fun ecrire(valeur: String) = Unit
             }),
             barre = BarreDuHaut(),
+            ouvrir = porte,
             idDuCompte = 11,
         )
-        ecran.setContent { ThemeCoproFirst { CadreAOnglets(contexte, OngletsAdmin.page(service)) } }
+        val navigateur = object : UriHandler {
+            override fun openUri(uri: String) = site(uri)
+        }
+        ecran.setContent {
+            CompositionLocalProvider(LocalUriHandler provides navigateur) { ThemeCoproFirst { CadreAOnglets(contexte, OngletsAdmin.page(service)) } }
+        }
     }
 
     @Test
@@ -104,6 +115,27 @@ class AdminInterfaceTest {
         // Ce que l'app ne porte pas : « Sur le site », avec son lien.
         ecran.onNodeWithTag(ReperesOnglets.onglet(OngletsSurLeSite.ID)).toucher()
         ecran.onNodeWithTag(ReperesOnglets.surLeSite("imports")).performScrollTo().assertIsDisplayed()
+    }
+
+    /**
+     * #697 (coprofirst#4032) : sous « Audit lots », laissé au site, le chemin vers les baux de la résidence. La porte y mène qui
+     * a l'Espace CS ; l'administrateur hors du conseil, qu'elle refuse, arrive à la page du site.
+     */
+    @Test
+    fun dAuditLotsOnVaAuxBauxDeLaResidence() {
+        val demandees = mutableListOf<Destination>()
+        val pages = mutableListOf<String>()
+        var dansLApp = true
+        ouvrir(administrateur, { demandees += it; dansLApp }, pages::add)
+        ecran.toucherTag(ReperesOnglets.onglet(OngletsSurLeSite.ID))
+        ecran.toucherTag(ReperesOnglets.chemin("audit_lots"))
+        ecran.runOnIdle {
+            assertEquals(listOf<Destination>(Destination.Page("espace-cs", "baux")), demandees)
+            assertEquals(emptyList<String>(), pages)
+            dansLApp = false
+        }
+        ecran.toucherTag(ReperesOnglets.chemin("audit_lots"))
+        ecran.runOnIdle { assertEquals(listOf("https://residence.exemple.test/espace-cs/baux"), pages) }
     }
 
     @Test

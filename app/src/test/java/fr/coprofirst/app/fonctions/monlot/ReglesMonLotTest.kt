@@ -65,19 +65,6 @@ class ReglesMonLotTest {
         assertTrue(conseilBailleur.voitLocation(bauxTermines = 0))
     }
 
-    /** #657 : le lien vers les baux de la résidence, au conseil, sur Mes lots et Gestion locative ; et sa page du site. */
-    @Test
-    fun leLienVersLesBauxEstAuConseil() {
-        val conseil = droits("mandataire", cs = true)
-        assertEquals(
-            listOf(DroitsMonLot.ONGLET_LOTS, DroitsMonLot.ONGLET_LOCATION),
-            listOf("lots", "badges", "telecommandes", "location").filter(conseil::voitLesBauxDeLaResidence),
-        )
-        assertFalse(droits("copropriétaire_bailleur").voitLesBauxDeLaResidence(DroitsMonLot.ONGLET_LOTS))
-        assertEquals("https://residence.test/espace-cs/baux", LienVersLesBaux.auSite("https://residence.test"))
-        assertEquals(null, LienVersLesBaux.auSite("http://residence.test"))
-    }
-
     /** « Nouvel accès » n'est offert qu'à qui a un lot : la route exige qu'il soit le sien. */
     @Test
     fun nouvelAccesExigeUnLot() {
@@ -88,8 +75,17 @@ class ReglesMonLotTest {
     /** « Gestion locative » : ouverte par le site à tous, masquée à qui ne gère pas de bail. */
     @Test
     fun laGestionLocativeSeMasqueSansBail() {
-        assertEquals(listOf("lots", "badges", "telecommandes"), droits("locataire", locataire = true).onglets(0).map { it.id })
-        assertEquals(listOf("lots", "badges", "telecommandes", "location"), droits("copropriétaire_bailleur").onglets(0).map { it.id })
+        assertEquals(listOf("lots", "badges", "telecommandes"), droits("locataire", locataire = true).onglets(0, ficheServie = false).map { it.id })
+        assertEquals(listOf("lots", "badges", "telecommandes", "location"), droits("copropriétaire_bailleur").onglets(0, ficheServie = false).map { it.id })
+    }
+
+    /** #696 : « Ma fiche » est à tous les profils, dès que l'installation la sert. */
+    @Test
+    fun maFicheEstAChacunLaOuElleEstServie() {
+        listOf(droits("locataire", locataire = true), droits("copropriétaire_bailleur"), droits("mandataire", cs = true), droits(null)).forEach { compte ->
+            assertEquals("fiche", compte.onglets(0, ficheServie = true).last().id)
+            assertTrue(compte.onglets(0, ficheServie = false).none { it.id == DroitsMonLot.ONGLET_FICHE })
+        }
     }
 
     /** Les onglets d'accès décrivent la page web : leur descriptif se tait, celui des lots reste (#418). */

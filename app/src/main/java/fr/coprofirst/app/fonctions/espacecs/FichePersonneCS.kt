@@ -10,10 +10,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import fr.coprofirst.api.modeles.CompteFiche
-import fr.coprofirst.api.modeles.DelegationFiche
 import fr.coprofirst.api.modeles.ElementParticipation
 import fr.coprofirst.api.modeles.FichePersonne
-import fr.coprofirst.api.modeles.LotDeLaPersonne
+import fr.coprofirst.api.modeles.MaFiche
 import fr.coprofirst.api.modeles.Participation
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.LigneFiche
@@ -35,8 +34,27 @@ import fr.coprofirst.app.navigation.RegistreDesMenus
  * (« À vérifier »). Le serveur ne sert ni le sens d'un vote, ni une session, ni une préférence : la fiche n'en dit rien.
  */
 internal fun LazyListScope.fichePersonne(fiche: FichePersonne, liens: LiensDeFiche) {
+    val aVerifier = fiche.aVerifier.orEmpty()
+    corpsDeFiche(fiche.enFiche(), liens, aVerifier.size)
+    finDeFiche(aVerifier, liens)
+}
+
+/**
+ * « Ma fiche » (`OngletMaFiche.svelte`, coprofirst#4026, #696) : la même, lue par la personne elle-même. Sans « À vérifier »,
+ * un travail du conseil, et ouverte par `exporter`, son PDF, en tête comme sur le site.
+ *
+ * Divergence déclarée (d'étape, #660) : le site y montre aussi les plans de ses lots ; l'app n'a pas encore les plans.
+ */
+internal fun LazyListScope.maFiche(fiche: MaFiche, liens: LiensDeFiche, exporter: @Composable () -> Unit) {
+    blocDOnglet("exporter", exporter)
+    corpsDeFiche(fiche.enFiche(), liens)
+    piedDeFiche(R.string.fiches_personnelle)
+}
+
+/** Ce que les deux lectures ont en commun : l'en-tête et toutes les sections, écrites une fois. */
+private fun LazyListScope.corpsDeFiche(fiche: FicheDUnePersonne, liens: LiensDeFiche, aVerifier: Int = 0) {
     val compte = fiche.compte
-    enteteDeFiche(compte.nomAffiche, null, fiche.aVerifier.orEmpty().size) {
+    enteteDeFiche(compte.nomAffiche, null, aVerifier) {
         PastilleTeinte(Roles.statut(compte.statut).copy(libelle = Roles.statutAbrege(compte.statut)))
         PastilleTeinte(
             stringResource(if (compte.actif) R.string.fiches_compte_actif else R.string.fiches_compte_inactif),
@@ -48,22 +66,19 @@ internal fun LazyListScope.fichePersonne(fiche: FichePersonne, liens: LiensDeFic
     titreDeSection("identite", R.string.fiches_identite)
     blocDOnglet("identite") { Identite(compte) }
 
-    sectionLots(fiche.lots.orEmpty(), liens)
-    sectionBaux(fiche.baux.orEmpty(), liens)
+    sectionLots(fiche.lots, liens)
+    sectionBaux(fiche.baux, liens)
 
-    val delegations = fiche.delegations.orEmpty()
-    titreDeSection("mandats", R.string.fiches_mandats_et_delegations, fiche.mandats.orEmpty().size + delegations.size)
-    cartesDesMandats(fiche.mandats.orEmpty(), liens)
-    cartesDeSection("delegations", delegations, R.string.delegations_aucune) { CarteDeDelegation(it, liens) }
+    titreDeSection("mandats", R.string.fiches_mandats_et_delegations, fiche.mandats.size + fiche.delegations.size)
+    cartesDesMandats(fiche.mandats, liens)
+    cartesDeSection("delegations", fiche.delegations, R.string.delegations_aucune) { CarteDeDelegation(it, liens) }
 
-    sectionAcces(fiche.acces.orEmpty(), liens)
-    sectionDossiers(fiche.affaires.orEmpty(), liens, avecLot = true)
+    sectionAcces(fiche.acces, liens)
+    sectionDossiers(fiche.dossiers, liens, avecLot = true)
     sectionParticipation(compte, fiche.participation, liens)
 
     titreDeSection("compte", R.string.admin_fiche_compte)
     blocDOnglet("compte") { Compte(fiche) }
-
-    finDeFiche(fiche.aVerifier.orEmpty(), liens)
 }
 
 @Composable
@@ -78,7 +93,7 @@ private fun Identite(compte: CompteFiche) = CarteDeFiche {
 }
 
 /** « Lots et liens » d'une personne, inscrite ou sans compte (`TableLotsFiche.svelte`). */
-internal fun LazyListScope.sectionLots(lots: List<LotDeLaPersonne>, liens: LiensDeFiche) {
+internal fun LazyListScope.sectionLots(lots: List<LotDeFiche>, liens: LiensDeFiche) {
     titreDeSection("lots", R.string.fiches_lots_et_liens, lots.size)
     cartesDeSection("lots", lots, R.string.fiches_aucun_lot_rattache) { LotDUnePersonne(it, liens) }
 }
@@ -88,27 +103,26 @@ internal fun LazyListScope.sectionLots(lots: List<LotDeLaPersonne>, liens: Liens
  * les autres copropriétaires inscrits, chacun vers sa fiche sauf elle (coprofirst#3954, #666).
  */
 @Composable
-private fun LotDUnePersonne(lot: LotDeLaPersonne, liens: LiensDeFiche) = CarteDeFiche {
-    LienDeFiche(FormatsDuSite.nomServi(lot.nomDuLot), liens.lot(lot.id), liens, MaterialTheme.typography.titleMedium)
-    jointsParPoint(lot.libelleTypeComplet, lot.batimentNom, lot.etageLibelleComplet)?.let { Sourd(it) }
-    lot.typeLienLibelle?.takeIf { it.isNotBlank() }?.let { LigneFiche(stringResource(R.string.fiches_lien), it) }
-    lot.occupants.orEmpty().takeIf { it.isNotEmpty() }?.let { LigneFiche(stringResource(R.string.fiches_occupant)) { PersonnesNommees(it, liens) } }
-    lot.coproprietaires.orEmpty().takeIf { it.isNotEmpty() }?.let {
+private fun LotDUnePersonne(lot: LotDeFiche, liens: LiensDeFiche) = CarteDeFiche {
+    LienDeFiche(FormatsDuSite.nomServi(lot.nom), liens.lot(lot.id), liens, MaterialTheme.typography.titleMedium)
+    lot.situation?.let { Sourd(it) }
+    lot.lien?.let { LigneFiche(stringResource(R.string.fiches_lien), it) }
+    lot.occupants.takeIf { it.isNotEmpty() }?.let { LigneFiche(stringResource(R.string.fiches_occupant)) { PersonnesNommees(it, liens) } }
+    lot.coproprietaires.takeIf { it.isNotEmpty() }?.let {
         LigneFiche(stringResource(R.string.fiches_coproprietaire)) { PersonnesNommees(it, liens) }
     }
 }
 
 @Composable
-private fun CarteDeDelegation(delegation: DelegationFiche, liens: LiensDeFiche) = CarteDeFiche {
-    delegation.statutLibelle?.takeIf { it.isNotBlank() }?.let { PastilleTeinte(it, "badge-gray", compacte = true) }
-    LigneFiche(stringResource(R.string.delegations_personne_aidee)) { LienDeFiche(delegation.mandantNom, liens.personne(delegation.mandantId), liens) }
-    LigneFiche(stringResource(R.string.delegations_aidant)) { LienDeFiche(delegation.aidantNom, liens.personne(delegation.aidantId), liens) }
-    LigneFiche(stringResource(R.string.fiches_periode), periode(delegation.dateDebut, delegation.dateFin))
+private fun CarteDeDelegation(delegation: DelegationDeFiche, liens: LiensDeFiche) = CarteDeFiche {
+    delegation.statut?.let { PastilleTeinte(it, "badge-gray", compacte = true) }
+    LigneFiche(stringResource(R.string.delegations_personne_aidee)) { PersonneNommee(delegation.mandant, liens) }
+    LigneFiche(stringResource(R.string.delegations_aidant)) { PersonneNommee(delegation.aidant, liens) }
+    LigneFiche(stringResource(R.string.fiches_periode), periode(delegation.debut, delegation.fin))
 }
 
 /** La participation (`TableParticipationFiche.svelte`) : l'accès à la Communauté, puis les trois natures, toujours, dans cet ordre. */
-private fun LazyListScope.sectionParticipation(compte: CompteFiche, servie: Participation?, liens: LiensDeFiche) {
-    val p = servie ?: Participation()
+private fun LazyListScope.sectionParticipation(compte: CompteFiche, p: Participation, liens: LiensDeFiche) {
     val sondages = p.sondagesVotes ?: 0
     val idees = p.idees ?: 0
     val annonces = p.annonces ?: 0
@@ -160,7 +174,7 @@ private fun accesALaCommunaute(compte: CompteFiche): String = when (compte.commu
 }
 
 @Composable
-private fun Compte(fiche: FichePersonne) = CarteDeFiche {
+private fun Compte(fiche: FicheDUnePersonne) = CarteDeFiche {
     val compte = fiche.compte
     LigneFiche(stringResource(R.string.fiches_cree_le), FormatsDuSite.date(compte.creeLe.toInstant()))
     LigneFiche(
@@ -169,7 +183,7 @@ private fun Compte(fiche: FichePersonne) = CarteDeFiche {
     )
     LigneFiche(stringResource(R.string.fiches_adresse_verifiee), stringResource(if (compte.emailVerifie == true) R.string.avis_oui else R.string.avis_non))
     compte.compteFermeLe?.let { LigneFiche(stringResource(R.string.fiches_compte_ferme_le), FormatsDuSite.date(it.toInstant())) }
-    fiche.commandes.orEmpty().takeIf { it.isNotEmpty() }?.let { commandes ->
+    fiche.commandes.takeIf { it.isNotEmpty() }?.let { commandes ->
         LigneFiche(
             stringResource(R.string.fiches_commandes_en_attente),
             commandes.joinToString("\n") {
@@ -178,7 +192,7 @@ private fun Compte(fiche: FichePersonne) = CarteDeFiche {
             },
         )
     }
-    if (fiche.demandeProfilEnAttente == true) LigneFiche(stringResource(R.string.fiches_changement_de_profil), stringResource(R.string.fiches_demande_en_attente))
+    if (fiche.demandeProfilEnAttente) LigneFiche(stringResource(R.string.fiches_changement_de_profil), stringResource(R.string.fiches_demande_en_attente))
 }
 
 /** La nature de la fiche d'un sondage, déclarée par la couche commune (`RegistreDesMenus.fiches`). */

@@ -44,6 +44,8 @@ La traduction anglaise de values/textes_fiches_cs.xml : mêmes noms, même ordre
     <string name="fiches_rien_a_verifier">Nothing to check.</string>
     <string name="fiches_etablie_le">Record drawn up on %1$s</string>
     <string name="fiches_confidentielle">confidential, reserved for the co-owners\' council</string>
+    <string name="fiches_personnelle">personal document</string>
+    <string name="fiches_exporter_pdf">Export to PDF</string>
     <string name="fiches_export_sur_le_site">Exporting the record as a PDF or copying its link is done on the website.</string>
     <string name="fiches_identite">Identity and contact</string>
     <string name="fiches_profil">Profile</string>

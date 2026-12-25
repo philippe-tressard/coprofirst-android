@@ -55,6 +55,7 @@ import fr.coprofirst.app.commun.TitreDeBloc
 import fr.coprofirst.app.commun.acces.LibellesAcces
 import fr.coprofirst.app.commun.acces.LigneSousLeBadge
 import fr.coprofirst.app.commun.acces.MentionPersonneExterieure
+import fr.coprofirst.app.commun.acces.NoteDuConseil
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.cliquable
 import fr.coprofirst.app.commun.constats.ConstatServi
@@ -269,6 +270,7 @@ internal fun CarteAccesDuParc(
             acces.commentaire?.let {
                 LigneSousLeBadge(Icons.AutoMirrored.Outlined.Comment, it, c.textMuted, stringResource(R.string.espacecs_badges_commentaire), Alignment.Top)
             }
+            acces.noteOccupant?.let { NoteDuConseil(it) }
         }
     }
 }

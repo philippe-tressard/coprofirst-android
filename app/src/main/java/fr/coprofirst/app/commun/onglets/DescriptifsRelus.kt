@@ -33,9 +33,10 @@ object DescriptifsRelus {
     )
 
     /** « page.onglet » → l'empreinte du texte relu contre l'écran : il ne promet rien que l'écran n'offre. */
-    val gardes: Map<String, String> = mapOf(
+    val gardes = mapOf(
         "mon-lot.lots" to "64afc6d9",
         "mon-lot.location" to "1212e8fd",
+        "mon-lot.fiche" to "3e2e49e3",
         "espace-cs.validations" to "3da87d9a",
         "espace-cs.annuaire" to "7ebef4c5",
         "espace-cs.courriels" to "9b5e203a",

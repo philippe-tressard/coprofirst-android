@@ -27,10 +27,12 @@ data class DonneesMonLot(
     val baux: List<Bail> = emptyList(),
     /** Les badges sous chacun de ses baux en cours (coprofirst#3955, #667). */
     val badges: BadgesDesBaux = BadgesDesBaux.NonServis,
+    /** L'installation sert-elle « Ma fiche » (#696) ? L'onglet se lit à part, à son ouverture. */
+    val ficheServie: Boolean = false,
 ) {
     val bauxActifs: List<Bail> get() = baux.filter { it.enCours }
     val bauxTermines: List<Bail> get() = baux.filter { it.termine }
-    val onglets: List<OngletDuSite> get() = droits.onglets(bauxTermines.size)
+    val onglets: List<OngletDuSite> get() = droits.onglets(bauxTermines.size, ficheServie)
 
     companion object {
         /**
@@ -54,7 +56,7 @@ data class DonneesMonLot(
             val baux = if (droits.lisSesBaux) essai { service.mesBaux() }.orEmpty() else emptyList()
             val badges = if (baux.any { it.enCours }) service.badgesDuBailleur.badgesDesBaux() else BadgesDesBaux.NonServis
             val lots = lus.await()
-            DonneesMonLot(droits, lots.getOrDefault(emptyList()), lots.exceptionOrNull() as ErreurService?, bail, locations, baux, badges)
+            DonneesMonLot(droits, lots.getOrDefault(emptyList()), lots.exceptionOrNull() as ErreurService?, bail, locations, baux, badges, service.maFiche != null)
         }
 
         /** Une lecture qui ne bloque pas l'écran : son échec (toujours une `ErreurService`) rend `null`. */

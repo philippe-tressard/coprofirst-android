@@ -150,7 +150,7 @@ class OngletLocationInterfaceTest {
         val session = serveur.session(residenceSimulee("https://residence.test", contrat = VersionContrat.BADGES_SOUS_BAIL.toString()))
         ecran.setContent {
             ThemeCoproFirst {
-                EcranMonLot(ServiceMonLotApi(session), BarreDuHaut(), DroitsOnglet(), null, { false }) { ServiceCompteApi(session).moiOuRien() }
+                EcranMonLot(ServiceMonLotApi(session), session, BarreDuHaut(), DroitsOnglet(), { false }) { ServiceCompteApi(session).moiOuRien() }
             }
         }
         ecran.toucherTag(ReperesMonLot.onglet("location"))

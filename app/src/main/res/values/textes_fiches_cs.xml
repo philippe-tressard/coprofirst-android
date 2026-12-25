@@ -46,6 +46,8 @@ Les textes d'Espace CS › Fiches (#661) : la recherche, la fiche d'une personne
     <string name="fiches_rien_a_verifier">Rien à vérifier.</string>
     <string name="fiches_etablie_le">Fiche établie le %1$s</string>
     <string name="fiches_confidentielle">confidentielle, réservée au conseil syndical</string>
+    <string name="fiches_personnelle">document personnel</string>
+    <string name="fiches_exporter_pdf">Exporter en PDF</string>
     <string name="fiches_export_sur_le_site">Exporter la fiche en PDF ou copier son lien se fait sur le site.</string>
     <string name="fiches_identite">Identité et contact</string>
     <string name="fiches_profil">Profil</string>

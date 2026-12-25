@@ -5,9 +5,6 @@ package fr.coprofirst.app.fonctions.monlot
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -35,7 +32,6 @@ import fr.coprofirst.app.navigation.ServiceCompteApi
 import fr.coprofirst.app.navigation.moiOuRien
 import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -56,16 +52,6 @@ class EcranMonLotInterfaceTest {
         serveur.dispatcher = repartiteur(repondre = residence::repondre)
     }
 
-    /** Le compte a-t-il l'Espace CS dans l'app ? Ce que la porte répond ; `portes` compte ses appels. */
-    private var pageDansLApp = true
-    private var portes = 0
-    private val ouvertes = mutableListOf<String>()
-    private val navigateur = object : UriHandler {
-        override fun openUri(uri: String) {
-            ouvertes += uri
-        }
-    }
-
     @Before
     fun ouvrir() {
         // Le contrat qui nomme un lot par sa porte (4.4.0, #675), et sert donc « Confier » (3.18.0, coprofirst#3777) : les portes
@@ -77,12 +63,7 @@ class EcranMonLotInterfaceTest {
                 // La barre du haut de la résidence, réduite à ses actions : le « + » s'y pose.
                 Column {
                     Row { ActionsDeclarees(barre) }
-                    CompositionLocalProvider(LocalUriHandler provides navigateur) {
-                        EcranMonLot(
-                            ServiceMonLotApi(session), barre, DroitsOnglet(), LienVersLesBaux.auSite("https://residence.test"),
-                            ouvrirLesBaux = { portes++; pageDansLApp },
-                        ) { ServiceCompteApi(session).moiOuRien() }
-                    }
+                    EcranMonLot(ServiceMonLotApi(session), session, barre, DroitsOnglet(), { false }) { ServiceCompteApi(session).moiOuRien() }
                 }
             }
         }
@@ -114,24 +95,11 @@ class EcranMonLotInterfaceTest {
         assertTrue(ecran.onAllNodes(hasTestTag(ReperesMonLot.onglet("location"))).fetchSemanticsNodes().isEmpty())
     }
 
-    /**
-     * #657 (coprofirst#3918) : le conseil trouve, sur Mes lots, le chemin des baux de la résidence — par la porte ;
-     * l'administrateur seul, sans Espace CS dans l'app, par la page du site. Les onglets d'accès n'ont pas le lien.
-     */
+    /** #697 (coprofirst#4032) : « Mes lots & accès » est l'écran de chacun pour SES lots, sans lien vers les baux de la résidence, même au conseil. */
     @Test
-    fun leLienVersLesBauxDeLaResidence() {
-        ecran.attendreTexte("Tous les baux de la résidence")
-        ecran.toucherTag(ReperesMonLot.VERS_LES_BAUX)
-        ecran.waitUntil(DELAI_MS) { portes == 1 }
-        assertEquals(emptyList<String>(), ouvertes)
-
-        pageDansLApp = false
-        ecran.toucherTag(ReperesMonLot.VERS_LES_BAUX)
-        ecran.waitUntil(DELAI_MS) { portes == 2 }
-        assertEquals(listOf("https://residence.test/espace-cs/baux"), ouvertes)
-
-        ecran.toucherTag(ReperesMonLot.onglet("badges"))
-        ecran.attendreDisparitionTag(ReperesMonLot.VERS_LES_BAUX)
+    fun aucunLienVersLesBauxDeLaResidence() {
+        ecran.attendreTexte("Porte ou place")
+        ecran.attendreDisparition(hasText("Tous les baux", substring = true))
     }
 
     @Test

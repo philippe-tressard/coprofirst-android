@@ -60,11 +60,11 @@ internal fun LazyListScope.ficheLot(fiche: FicheLot, liens: LiensDeFiche) {
         }
     }
 
-    sectionBaux(fiche.baux.orEmpty(), liens)
+    sectionBaux(fiche.baux.orEmpty().map { it.enFiche() }, liens)
     titreDeSection("mandats", R.string.fiches_mandats_de_gestion, fiche.mandats.orEmpty().size)
-    cartesDesMandats(fiche.mandats.orEmpty(), liens)
-    sectionAcces(fiche.acces.orEmpty(), liens)
-    sectionDossiers(fiche.affaires.orEmpty(), liens, avecLot = false)
+    cartesDesMandats(fiche.mandats.orEmpty().map { it.enFiche() }, liens)
+    sectionAcces(fiche.acces.orEmpty().map { it.enFiche() }, liens)
+    sectionDossiers(fiche.affaires.orEmpty().map { it.enFiche() }, liens, avecLot = false)
 
     val documents = fiche.documents.orEmpty()
     titreDeSection("documents", R.string.fiches_documents, documents.size)

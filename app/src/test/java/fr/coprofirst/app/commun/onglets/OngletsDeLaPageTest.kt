@@ -3,12 +3,16 @@
 
 package fr.coprofirst.app.commun.onglets
 
+import fr.coprofirst.app.fonctions.admin.OngletsAdmin
+import fr.coprofirst.app.fonctions.admin.ServiceAbsent
+import fr.coprofirst.app.fonctions.profil.AccesSimules
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.OngletDuSite
 import fr.coprofirst.app.navigation.OngletsDuSite
+import fr.coprofirst.app.navigation.PagesOuvertes
 import fr.coprofirst.app.navigation.ouverts
-import fr.coprofirst.app.fonctions.profil.AccesSimules
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -68,6 +72,21 @@ class OngletsDeLaPageTest {
         assertEquals(listOf("a_traiter", "utilisateurs", "telemetry", "maintenance", OngletsSurLeSite.ID), onglets.barre.map { it.id })
         assertTrue(onglets.ailleurs.map { it.id }.containsAll(listOf("imports", "audit_lots")))
         assertTrue(onglets.ailleurs.none { it.id in setOf("a_traiter", "maintenance") })
+    }
+
+    /**
+     * #697 (coprofirst#4032) : « Mes lots » n'a plus de lien vers les baux de la résidence. L'administrateur hors du conseil
+     * n'a pas l'Espace CS à son menu : son chemin est sous « Audit lots », et le mène à la page du site.
+     */
+    @Test
+    fun lAdministrateurSeulGardeUnCheminVersLesBaux() {
+        val page = OngletsAdmin.page(ServiceAbsent)
+        val (onglet, chemin) = page.chemins.entries.single()
+        assertFalse("sans Espace CS dans l'app", PagesOuvertes.ouverte(chemin.vise.id, admin))
+        assertTrue("son chemin se lit", page("admin", page.ecrans.keys, admin, renvoieAuSite = true).ailleurs.any { it.id == onglet })
+        assertEquals("https://residence.test/espace-cs/baux", chemin.auSite("https://residence.test"))
+        assertNull("jamais en clair", chemin.auSite("http://residence.test"))
+        assertTrue("au conseil, l'onglet est dans l'app", OngletsDuSite.ouverts(chemin.vise.id, conseil).any { it.id == chemin.vise.onglet })
     }
 
     @Test

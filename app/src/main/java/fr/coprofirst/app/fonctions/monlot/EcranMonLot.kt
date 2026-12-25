@@ -51,11 +51,14 @@ import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.onglets.BarreOnglets
 import fr.coprofirst.app.commun.onglets.DescriptifsRelus
+import fr.coprofirst.app.commun.onglets.EnteteDeListe
 import fr.coprofirst.app.commun.texte.TexteDuSite
 import fr.coprofirst.app.navigation.ActionsDeBarre
 import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.ContexteDeMenu
+import fr.coprofirst.app.navigation.Destination
 import fr.coprofirst.app.navigation.DroitsOnglet
+import fr.coprofirst.app.session.SessionOuverte
 
 /** Les repères des tests d'interface : les identifiants d'accessibilité de l'iOS. */
 object ReperesMonLot {
@@ -69,7 +72,6 @@ object ReperesMonLot {
     const val DECLARER_CODE = "acces.declarer.code"
     const val DEMANDE_LOT = "acces.demande.lot"
     const val ENREGISTRER = "acces.feuille.enregistrer"
-    const val VERS_LES_BAUX = "acces.versLesBaux"
     const val SOUS_ONGLET_LOCATION = "acces.location.sousOnglet"
 
     // Les badges sous un bail, en Gestion locative et en Espace CS › Baux (#667).
@@ -100,33 +102,34 @@ object ReperesMonLot {
     const val CONFIER_FONCTION = "acces.confier.fonction"
     const val CONFIER_NOM = "acces.confier.nom"
     const val REPRENDRE_CONFIRMER = "acces.reprendre.confirmer"
+
+    // « Exporter en PDF », en tête de « Ma fiche » (#696).
+    const val EXPORTER_MA_FICHE = "mafiche.exporter"
 }
 
 /** Les deux gestes d'accès, chacun dans sa feuille. */
 enum class FeuilleAcces { Demander, Declarer }
 
 /**
- * « Mes lots & accès » (page `mon-lot`, #18), comme l'iOS (`AccesView`) : quatre onglets —
+ * « Mes lots & accès » (page `mon-lot`, #18), comme l'iOS (`AccesView`) : cinq onglets —
  * Mes lots, Mes badges d'accès (Vigik), Télécommandes de parking, Gestion locative (à qui
- * la gère). Les deux gestes d'accès sont dans la barre du haut, sur les deux onglets d'accès.
+ * la gère), Ma fiche (là où elle est servie, #696). Les deux gestes d'accès sont dans la barre du haut, sur les deux onglets d'accès.
  */
 @Composable
 fun EcranMonLot(contexte: ContexteDeMenu) {
     val service = remember(contexte.session) { ServiceMonLotApi(contexte.session) }
-    val bauxAuSite = remember(contexte.session.installation) { LienVersLesBaux.auSite(contexte.session.installation.url) }
-    EcranMonLot(service, contexte.barre, contexte.droits, bauxAuSite, { contexte.ouvrir(LienVersLesBaux.DESTINATION) }, contexte.relireDroits)
+    EcranMonLot(service, contexte.session, contexte.barre, contexte.droits, contexte.ouvrir, contexte.relireDroits)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun EcranMonLot(
     service: ServiceMonLot,
+    session: SessionOuverte,
     barre: BarreDuHaut,
     droitsConnus: DroitsOnglet,
-    /** Espace CS › Baux sur le site, pour qui n'a pas la page dans l'app (`LienVersLesBaux`). */
-    bauxAuSite: String?,
-    /** La porte vers Espace CS › Baux ; `false` : le compte n'a pas la page dans l'app. */
-    ouvrirLesBaux: () -> Boolean,
+    /** La porte du menu : « Ma fiche » y ouvre ses dossiers. */
+    ouvrirDestination: (Destination) -> Boolean,
     relire: suspend () -> UserRead?,
 ) {
     var onglet by rememberSaveable { mutableStateOf(DroitsMonLot.ONGLET_LOTS) }
@@ -151,6 +154,14 @@ internal fun EcranMonLot(
             ) { donnees, recharger ->
                 // Un onglet masqué ne s'atteint pas (la redirection du site).
                 val ouvert = onglet.takeIf { id -> donnees.onglets.any { it.id == id } } ?: DroitsMonLot.ONGLET_LOTS
+                val maFiche = service.maFiche
+                if (ouvert == DroitsMonLot.ONGLET_FICHE && maFiche != null) {
+                    // Elle porte sa liste paresseuse, qui ne se pose pas dans une page qui défile déjà.
+                    OngletMaFiche(maFiche, session, ouvrirDestination, relecture) {
+                        EnteteDeListe(donnees.onglets, ouvert, DescriptifsRelus.affiche(DroitsMonLot.PAGE, ouvert)) { onglet = it }
+                    }
+                    return@Chargement
+                }
                 Column(
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 32.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -161,7 +172,6 @@ internal fun EcranMonLot(
                         verticalArrangement = Arrangement.spacedBy(Mise.ecart),
                     ) {
                         Descriptif(ouvert)
-                        if (donnees.droits.voitLesBauxDeLaResidence(ouvert)) LienVersLesBaux(bauxAuSite, ouvrirLesBaux)
                         Page(ouvert, donnees, service, versionAcces, avis, barre, recharger) { feuille = it }
                     }
                 }

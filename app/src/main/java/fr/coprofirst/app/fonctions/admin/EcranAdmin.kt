@@ -7,10 +7,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.onglets.CadreAOnglets
+import fr.coprofirst.app.commun.onglets.CheminVersUnOnglet
 import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
 import fr.coprofirst.app.commun.onglets.PageAOnglets
 import fr.coprofirst.app.commun.onglets.RenvoiAuSite
 import fr.coprofirst.app.navigation.ContexteDeMenu
+import fr.coprofirst.app.navigation.Destination
 import fr.coprofirst.app.navigation.OngletsDuSite
 
 /**
@@ -40,6 +42,12 @@ fun EcranAdmin(contexte: ContexteDeMenu) {
 object OngletsAdmin {
     const val PAGE = "admin"
 
+    /**
+     * Les baux de la résidence, depuis « Audit lots » comme sur le site : le seul chemin de l'administrateur qui n'est
+     * pas au conseil, sans Espace CS à son menu (#697, coprofirst#4032).
+     */
+    private val CHEMINS = mapOf("audit_lots" to CheminVersUnOnglet(R.string.admin_baux_de_la_residence, Destination.Page("espace-cs", "baux")))
+
     fun page(service: ServiceAdmin) = PageAOnglets(
         PAGE,
         mapOf(
@@ -54,6 +62,7 @@ object OngletsAdmin {
         reserve = R.string.admin_reserve,
         renvoieAuSite = true,
         enListe = setOf("utilisateurs"),
+        chemins = CHEMINS,
     )
 }
 
