@@ -68,6 +68,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <!-- Sécurité -->
     <string name="profil_securite">Sécurité</string>
     <string name="profil_modifier_mot_de_passe">Modifier le mot de passe</string>
+    <!-- Les passkeys (#707) : le titre de la carte du site ; elles ne se gèrent que là. -->
+    <string name="profil_passkeys">Passkeys</string>
+    <string name="profil_passkeys_note">Les passkeys s’ajoutent et se retirent sur le site de la résidence. Il peut vous demander de vous y connecter.</string>
     <string name="profil_titre_mot_de_passe">Mot de passe</string>
     <string name="profil_mot_de_passe_aide">Il vous faut votre mot de passe actuel, puis le nouveau saisi deux fois.</string>
     <string name="profil_nouveau_mot_de_passe">Nouveau mot de passe</string>

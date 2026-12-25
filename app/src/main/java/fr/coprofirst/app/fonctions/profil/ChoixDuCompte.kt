@@ -91,12 +91,7 @@ internal fun ChoixDuCompte(
         Column {
             val geste = gesteEnLigne()
             if (enLignes) {
-                Column(geste.modifier.fillMaxWidth().selectableGroup().testTag(repere)) {
-                    options.forEachIndexed { i, option ->
-                        if (i > 0) HorizontalDivider(color = LocalCouleurs.current.border)
-                        LigneDuChoix(option, option.code == coche, geste.actif, "$repere.${option.code}") { retenir(option) }
-                    }
-                }
+                LignesDuChoix(options, coche, repere, geste.modifier, geste.actif, retenir)
             } else {
                 SingleChoiceSegmentedButtonRow(geste.modifier.fillMaxWidth().testTag(repere)) {
                     options.forEachIndexed { i, option ->
@@ -112,6 +107,24 @@ internal fun ChoixDuCompte(
                 }
             }
             refus?.let { MessageErreur(it) }
+        }
+    }
+}
+
+/** Une option par ligne : aucun libellé ne se coupe, à toute largeur et à toute taille de texte. */
+@Composable
+internal fun LignesDuChoix(
+    options: List<OptionDuCompte>,
+    coche: String,
+    repere: String,
+    modifier: Modifier = Modifier,
+    actif: Boolean = true,
+    retenir: (OptionDuCompte) -> Unit,
+) {
+    Column(modifier.fillMaxWidth().selectableGroup().testTag(repere)) {
+        options.forEachIndexed { i, option ->
+            if (i > 0) HorizontalDivider(color = LocalCouleurs.current.border)
+            LigneDuChoix(option, option.code == coche, actif, "$repere.${option.code}") { retenir(option) }
         }
     }
 }
