@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.commun.fil
 
+import fr.coprofirst.app.commun.MainDuDossier
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.lecture.Lecture
 import fr.coprofirst.app.commun.lecture.LieuServi
@@ -54,6 +55,8 @@ data class MetaDuFil(
      * compté ici. Une installation qui ne le sert pas encore : 0, rien ne s'affiche (`PastilleSuites`).
      */
     val suites: Int = 0,
+    /** Qui a la main (`meta.affaire.a_la_main`, #714) ; `null` hors dossier, ou non servi : la carte n'en dit rien. */
+    val main: MainDuDossier? = null,
 ) {
     companion object {
         fun lire(meta: Map<String, JsonElement>?): MetaDuFil {
@@ -72,8 +75,14 @@ data class MetaDuFil(
                 urgente = affaire?.vrai("urgente") == true,
                 discret = affaire?.vrai("discret") == true,
                 suites = affaire?.entier("nombre_suites") ?: 0,
+                main = affaire?.let(::mainDe),
             )
         }
+
+        private fun mainDe(affaire: JsonObject) = MainDuDossier.servie(
+            affaire.texte("a_la_main"), affaire.texte("prestataires_en_main"), affaire.texte("statut").orEmpty(),
+            affaire.texte("suivi_actualite"), affaire.vrai("fusionnee") == true,
+        )
     }
 }
 

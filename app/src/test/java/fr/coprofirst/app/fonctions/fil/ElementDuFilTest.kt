@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.fil
 
+import fr.coprofirst.app.commun.MainDuDossier
 import fr.coprofirst.api.infrastructure.Serializer
 import fr.coprofirst.api.modeles.FluxItem
 import fr.coprofirst.api.modeles.FluxResponse
@@ -173,6 +174,19 @@ class ElementDuFilTest {
         assertEquals("un nombre JSON flottant reste un nombre", 3, suites("""{"nombre_suites": 3.0}"""))
         assertEquals("une chaîne n'est pas un nombre", 0, suites("""{"nombre_suites": "3"}"""))
         assertEquals("hors de la ligne d'une affaire, rien", 0, un(item("ticket_ouvert", meta = """{"nombre_suites": 3}""")).meta.suites)
+    }
+
+    /** #714 : qui a la main sur un dossier du fil, servi (`meta.affaire.a_la_main`) ; non servi, ou hors d'un dossier : rien. */
+    @Test
+    fun quiALaMainEstServiAuFil() {
+        fun main(affaire: String) = un(item("ticket_mis_a_jour", meta = """{"ticket_id": 7, "affaire": $affaire}""")).meta.main
+        assertNull(main("""{"statut": "en_cours"}"""))
+        assertNull(un(item("ticket_ouvert", meta = """{"a_la_main": "Syndic"}""")).meta.main)
+        assertEquals(MainDuDossier("Syndic", "en_cours"), main("""{"statut": "en_cours", "a_la_main": "Syndic", "prestataires_en_main": ""}"""))
+        val chezEux = main("""{"statut": "chez_prestataire", "a_la_main": "Prestataire", "prestataires_en_main": "Ascenseurs du Parc"}""")
+        assertEquals("Ascenseurs du Parc", chezEux?.noms)
+        assertNull("absorbé : ses noms sont ceux de sa principale", chezEux?.copy(fusionnee = true)?.noms)
+        assertEquals("résolu", main("""{"statut": "publie", "suivi_actualite": "résolu", "a_la_main": "Résolu"}""")?.etat)
     }
 
     /**
