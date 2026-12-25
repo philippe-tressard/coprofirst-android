@@ -107,7 +107,7 @@ sealed interface PageOuverte {
 fun EcranMaResidence(contexte: ContexteDeMenu) {
     val service = remember(contexte.session) { ServiceResidenceApi(contexte.session) }
     val annuaire = remember(contexte.session) { ServiceAnnuaireApi(contexte.session) }
-    PageHorsLigne { EcranMaResidence(service, annuaire, contexte.droits, contexte.session, contexte.ouvrir) }
+    PageHorsLigne { EcranMaResidence(service, annuaire, contexte.droits, contexte.session, contexte.ouvrir, contexte.ongletVise) }
 }
 
 /**
@@ -127,8 +127,10 @@ internal fun EcranMaResidence(
     droits: DroitsOnglet,
     session: SessionOuverte?,
     porte: (Destination) -> Boolean = { false },
+    ongletVise: String? = null,
 ) {
-    var onglet by rememberSaveable { mutableStateOf(OngletsResidence.FICHE) }
+    // La porte peut viser un onglet (`Destination.Page.onglet`) : une alerte du Règlement y mène (#701).
+    var onglet by rememberSaveable(ongletVise) { mutableStateOf(ongletVise ?: OngletsResidence.FICHE) }
     var accesReglement by remember { mutableStateOf<Boolean?>(null) }
     var relecture by rememberSaveable { mutableIntStateOf(0) }
     var destination by remember { mutableStateOf<PageOuverte?>(null) }

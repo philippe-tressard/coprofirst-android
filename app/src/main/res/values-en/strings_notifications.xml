@@ -10,6 +10,9 @@ La traduction anglaise de values/strings_notifications.xml (#470) : mêmes noms,
     <string name="notifications_anciennes">Older</string>
     <string name="notifications_tout_marquer_lu">Mark all as read</string>
     <string name="notifications_marquer_lu">Mark as read</string>
+    <string name="notifications_ouvrir">Open what the notification is about</string>
+    <string name="notifications_deplier">Read the full text</string>
+    <string name="notifications_replier">Collapse the text</string>
     <string name="notifications_non_lue">Unread</string>
     <string name="notifications_urgent">Urgent</string>
     <string name="notifications_vide">No notifications</string>

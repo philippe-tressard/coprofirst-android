@@ -167,4 +167,5 @@ object ReperesNotifications {
     const val TOUT_SELECTIONNER = "notifications.toutSelectionner"
     fun ligne(id: Int) = "notification.$id"
     fun type(id: Int) = "notification.$id.type"
+    fun ouvre(id: Int) = "notification.$id.ouvre"
 }

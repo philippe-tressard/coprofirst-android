@@ -11,6 +11,9 @@ Les textes de l'écran des notifications, écrits une fois — ceux du site
     <string name="notifications_anciennes">Plus anciennes</string>
     <string name="notifications_tout_marquer_lu">Tout marquer lu</string>
     <string name="notifications_marquer_lu">Marquer lu</string>
+    <string name="notifications_ouvrir">Ouvrir ce dont parle la notification</string>
+    <string name="notifications_deplier">Lire tout le texte</string>
+    <string name="notifications_replier">Réduire le texte</string>
     <string name="notifications_non_lue">Non lue</string>
     <string name="notifications_urgent">Urgent</string>
     <string name="notifications_vide">Aucune notification</string>
