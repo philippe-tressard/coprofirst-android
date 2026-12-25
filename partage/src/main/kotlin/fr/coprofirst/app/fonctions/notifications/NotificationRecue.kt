@@ -17,8 +17,9 @@ data class NotificationRecue(
     val urgente: Boolean,
     val creeLe: Instant,
     /**
-     * Le chemin de l'entité sur le site (« /tickets/12 »), ou rien. La montre l'ouvre sur le
-     * téléphone (« Continuer sur le téléphone », #207) ; elle ne le suit jamais elle-même.
+     * Le chemin de l'entité sur le site (« /tickets/12 »), ou rien. Le téléphone ouvre l'écran
+     * correspondant (`LienDuSite.deLAlerte`, #701) ; la montre l'ouvre sur le téléphone
+     * (« Continuer sur le téléphone », #207) ; elle ne le suit jamais elle-même.
      */
     val lien: String? = null,
 ) {

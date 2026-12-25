@@ -5,6 +5,7 @@ package fr.coprofirst.app.fonctions.notifications
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Drafts
 import androidx.compose.material3.Checkbox
@@ -29,15 +31,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
@@ -46,6 +51,7 @@ import fr.coprofirst.app.charte.TracesDuSite
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.texte.TexteDuSite
 import fr.coprofirst.app.commun.texte.TexteRiche
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -54,19 +60,31 @@ import java.time.Instant
 class GestesLigne(
     val marquerLue: (() -> Unit)?,
     val supprimer: (() -> Unit)?,
+    /** Marque lu, et ouvre ce dont parle l'alerte — ou déplie son texte. */
+    val toucher: () -> Unit,
+    /** L'appui long : le texte entier, puis trois lignes. */
+    val deplier: () -> Unit,
 )
 
 /**
- * Une alerte dans la liste : hors édition, un toucher marque lu, un balayage vers la droite
- * aussi, vers la gauche il demande la suppression — et le lecteur d'écran trouve les deux
- * en actions. En édition, un toucher choisit.
+ * Une alerte dans la liste : hors édition, un toucher la marque lue et ouvre ce dont elle parle
+ * (`ouvre`), un balayage vers la droite la marque lue, vers la gauche il demande la suppression —
+ * et le lecteur d'écran trouve les deux en actions. L'appui long montre le texte entier
+ * (`depliee`). En édition, un toucher choisit.
  */
 @Composable
-fun LigneNotification(notification: NotificationRecue, gestes: GestesLigne?, choisie: Boolean?, choisir: () -> Unit) {
+fun LigneNotification(
+    notification: NotificationRecue,
+    gestes: GestesLigne?,
+    ouvre: Boolean,
+    depliee: Boolean,
+    choisie: Boolean?,
+    choisir: () -> Unit,
+) {
     val marquer = stringResource(R.string.notifications_marquer_lu)
     val supprimer = stringResource(R.string.notifications_supprimer)
     if (gestes == null) {
-        CarteNotification(notification, choisie, choisir)
+        CarteNotification(notification, choisie, toucher = choisir)
         return
     }
     val etat = rememberSwipeToDismissBoxState()
@@ -92,7 +110,7 @@ fun LigneNotification(notification: NotificationRecue, gestes: GestesLigne?, cho
             )
         },
     ) {
-        CarteNotification(notification, null, gestes.marquerLue ?: {})
+        CarteNotification(notification, null, ouvre, depliee, gestes.deplier, gestes.toucher)
     }
 }
 
@@ -121,26 +139,40 @@ private fun FondDuBalayage(sens: SwipeToDismissBoxValue) {
 private class FondGeste(val couleur: Color, val icone: ImageVector, @param:StringRes val libelle: Int, val alignement: Alignment)
 
 /**
- * La carte d'une alerte : le point des non lues, l'icône de son type, le titre, « Urgent »,
- * l'heure et le texte. L'icône est celle que coprofirst publie pour le type
+ * La carte d'une alerte, dans l'ordre décidé le 25/12/2026 (#701, comme l'iOS) : le point des non
+ * lues, l'icône de son type, le titre et l'heure, « Urgent », puis trois lignes de texte au plus ;
+ * un chevron quand un toucher ouvre un écran. `toucher` nul : rien ne la touche. L'icône est celle que coprofirst publie pour le type
  * (`TypesNotification`, #250) — un type inconnu prend le défaut — et son libellé se lit au
  * lecteur d'écran, avec la carte.
  */
 @Composable
-fun CarteNotification(notification: NotificationRecue, choisie: Boolean?, toucher: () -> Unit) {
+fun CarteNotification(
+    notification: NotificationRecue,
+    choisie: Boolean?,
+    ouvre: Boolean = false,
+    depliee: Boolean = false,
+    deplier: (() -> Unit)? = null,
+    toucher: (() -> Unit)?,
+) {
     val couleurs = LocalCouleurs.current
     val nonLue = stringResource(R.string.notifications_non_lue)
+    val texte = stringResource(if (depliee) R.string.notifications_replier else R.string.notifications_deplier)
     val action = when (choisie) {
-        null -> if (notification.lue) null else stringResource(R.string.notifications_marquer_lu)
+        null -> when {
+            ouvre -> stringResource(R.string.notifications_ouvrir)
+            notification.lue -> texte
+            else -> stringResource(R.string.notifications_marquer_lu)
+        }
         true -> stringResource(R.string.notifications_deselectionner)
         false -> stringResource(R.string.notifications_selectionner)
     }
+    val gestes = if (toucher == null) Modifier else Modifier.clip(RoundedCornerShape(Mise.rayon)).combinedClickable(
+        onClickLabel = action, role = Role.Button, onLongClickLabel = deplier?.let { texte }, onLongClick = deplier, onClick = toucher,
+    )
     Carte(
-        modifier = Modifier
+        modifier = gestes
             .testTag(ReperesNotifications.ligne(notification.id))
             .semantics(mergeDescendants = true) { if (!notification.lue) stateDescription = nonLue },
-        ouvrir = if (action != null) toucher else null,
-        action = action,
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.alpha(if (notification.lue) 0.7f else 1f)) {
             if (choisie != null) {
@@ -151,7 +183,7 @@ fun CarteNotification(notification: NotificationRecue, choisie: Boolean?, touche
                         .background(if (notification.lue) Color.Transparent else couleurs.primary, CircleShape),
                 )
             }
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     val type = TypesNotification.de(notification.type)
                     TracesDuSite.icone(type.pictogramme)?.let { icone ->
@@ -176,11 +208,32 @@ fun CarteNotification(notification: NotificationRecue, choisie: Boolean?, touche
                 if (notification.urgente) {
                     PastilleTeinte(stringResource(R.string.notifications_urgent), "badge-red", compacte = true)
                 }
-                TexteRiche(notification.corps, style = MaterialTheme.typography.bodyMedium, couleur = couleurs.textMuted)
+                TexteDeLAlerte(notification.corps, depliee)
+            }
+            if (ouvre && choisie == null) {
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = couleurs.textMuted,
+                    modifier = Modifier.align(Alignment.CenterVertically).testTag(ReperesNotifications.ouvre(notification.id)),
+                )
             }
         }
     }
 }
+
+/** Le texte d'une alerte : son aperçu sur trois lignes, ou le texte riche entier. */
+@Composable
+private fun TexteDeLAlerte(corps: String, entier: Boolean) {
+    val style = MaterialTheme.typography.bodyMedium
+    val couleur = LocalCouleurs.current.textMuted
+    if (entier) {
+        TexteRiche(corps, style = style, couleur = couleur)
+    } else {
+        Text(TexteDuSite.apercu(corps), style = style, color = couleur, maxLines = LIGNES_DU_TEXTE, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** Les lignes de texte d'une alerte fermée, comme l'iOS. */
+private const val LIGNES_DU_TEXTE = 3
 
 /** Dans les 24 heures, l'heure seule ; au-delà, la date courte — comme le site. */
 fun dateDeLigne(creeLe: Instant, maintenant: Instant = Instant.now()): String =

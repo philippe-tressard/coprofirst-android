@@ -150,7 +150,9 @@ rédige reste dans sa langue.
   bâtiments et des autres — une case jamais réglée prend le défaut du serveur et le dit.
 - **Notifications** : les alertes du compte, « Aujourd'hui » (les 24 dernières heures)
   puis « Plus anciennes », chacune avec l'icône de son type (dossier, document, sondage…),
-  dont le nom se lit au lecteur d'écran. Un toucher marque lu ; « Tout marquer lu » en haut, le
+  dont le nom se lit au lecteur d'écran, son titre, « Urgent » et trois lignes de texte au plus.
+  Un toucher marque lu et ouvre ce dont elle parle (un dossier, un sondage, un onglet) ; sans écran
+  à ouvrir, il déplie le texte, que l'appui long montre toujours en entier. « Tout marquer lu » en haut, le
   nombre de non lues sous le titre ; « Supprimer les lues » en tête de la liste ;
   « Modifier » pour en choisir plusieurs et les supprimer — toute suppression se confirme,
   elle est définitive ; les lues supprimées, un avis le dit. Balayer vers la droite marque

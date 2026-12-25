@@ -28,9 +28,10 @@ object LienDuSite {
     val FIL = Destination.Page(LibellesBarre.ID_FIL)
 
     private const val NATURE_AFFAIRE = "affaire"
+    private const val NATURE_SONDAGE = "sondage"
 
     fun destination(chemin: String): Destination? {
-        val segments = chemin.substringBefore('#').substringBefore('?').split('/').filter { it.isNotEmpty() }
+        val segments = segments(chemin)
         // La route des affaires (`/tickets`, celle d'une affaire `/tickets/<id>`) : la table générée.
         val affaires = CheminDuSite.affaires
         return when {
@@ -41,6 +42,37 @@ object LienDuSite {
             segments == listOf("auth", "connexion") -> null
             else -> page("/" + segments.joinToString("/")) ?: FIL
         }
+    }
+
+    /**
+     * Ce qu'ouvre une alerte de la cloche (#701) : son `lien` servi, un chemin du site (`/tickets/34`,
+     * `/annonces#annonce-12`, `/espace-cs/reporting`…), comme `Destination.deLAlerte` de l'iOS. `null` : sans
+     * lien, ou l'app n'en a pas l'écran — la carte déplie alors son texte, sans revenir au fil. Un lien servi
+     * ne sort jamais de la résidence : une adresse entière ou un `//hôte` n'ouvre rien.
+     *
+     * ⚠️ Divergence déclarée : un sondage ouvre sa fiche, les idées, les petites annonces et les avis leur
+     * onglet, le compte son Profil ; l'iOS ouvre la Communauté ou déplie le texte. Ici, la porte connaît les
+     * fiches par leur nature (#85) et chaque onglet par son adresse sur le site (`OngletsDuSite.routes`).
+     */
+    fun deLAlerte(lien: String?): Destination? {
+        if (lien == null || !lien.startsWith("/") || lien.startsWith("//")) return null
+        val segments = segments(lien)
+        val premiere = "/" + (segments.firstOrNull() ?: return null)
+        val id = segments.getOrNull(1)?.toIntOrNull()?.takeIf { segments.size == 2 }
+        return when {
+            id != null && CheminDuSite.affaire(id) == "$premiere/$id" -> Destination.Element(NATURE_AFFAIRE, id.toString())
+            id != null && CheminDuSite.sondage(id) == "$premiere/$id" -> Destination.Element(NATURE_SONDAGE, id.toString())
+            premiere == CheminDuSite.PROFIL -> Destination.Page(PagesDePlus.profil.id)
+            else -> page("/" + segments.joinToString("/")) ?: onglet("/" + segments.joinToString("/")) ?: page(premiere)
+        }
+    }
+
+    private fun segments(chemin: String): List<String> =
+        chemin.substringBefore('#').substringBefore('?').split('/').filter { it.isNotEmpty() }
+
+    /** L'onglet qui porte cette adresse : `/annonces` est un onglet de la Communauté. */
+    private fun onglet(route: String): Destination.Page? = OngletsDuSite.routes.firstNotNullOfOrNull { (page, routes) ->
+        routes.entries.firstOrNull { it.value == route }?.let { Destination.Page(page, it.key) }
     }
 
     private fun page(route: String): Destination.Page? =

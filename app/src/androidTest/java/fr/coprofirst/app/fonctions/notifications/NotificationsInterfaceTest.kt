@@ -11,10 +11,13 @@ import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.api.NOTIFICATIONS_SELECTION_PAR_REQUETE
 import fr.coprofirst.app.ThemeCoproFirst
@@ -28,6 +31,7 @@ import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.fonctions.notifications.push.ReperesPush
 import fr.coprofirst.app.navigation.ActionsDeclarees
 import fr.coprofirst.app.navigation.BarreDuHaut
+import fr.coprofirst.app.navigation.Destination
 import fr.coprofirst.app.navigation.EnTeteDeBarre
 import fr.coprofirst.app.session.ErreurService
 import kotlinx.coroutines.delay
@@ -74,12 +78,17 @@ private class BoiteSimulee(nombre: Int = 150) : ServiceNotifications {
     }
 
     private companion object {
+        // Plus de trois lignes, et sans lien : la seule dont le toucher déplie le texte (#701).
+        const val COUPURE = "<p>L'eau sera coupée de 8 h à 11 h dans les bâtiments A et B. Pensez à remplir une carafe la " +
+            "veille, à fermer vos robinets avant de partir et à laisser couler l'eau quelques minutes à la reprise, le temps " +
+            "qu'elle redevienne claire. Merci de prévenir vos voisins absents.</p>"
+
         fun initiale(nombre: Int): List<NotificationRecue> {
             val maintenant = Instant.now()
             fun il(heures: Double) = maintenant.minusSeconds((heures * 3600).toLong())
             val recentes = listOf(
-                NotificationRecue(5, "ticket", "Votre dossier avance", "<p>Le dossier est passé chez le prestataire.</p>", false, false, il(1.5)),
-                NotificationRecue(4, "publication", "Coupure d'eau jeudi matin", "<p>L'eau sera coupée de 8 h à 11 h.</p>", false, true, il(5.0)),
+                NotificationRecue(5, "ticket", "Votre dossier avance", "<p>Le dossier est passé chez le prestataire.</p>", false, false, il(1.5), "/tickets/41"),
+                NotificationRecue(4, "publication", "Coupure d'eau jeudi matin", COUPURE, false, true, il(5.0)),
                 NotificationRecue(3, "sondage", "Nouveau sondage", "<p>Quel jour pour la fête des voisins ?</p>", true, false, il(30.0)),
                 NotificationRecue(2, "compte", "Compte validé", "<p>Le conseil syndical a validé votre compte.</p>", true, false, il(24.0 * 6)),
             )
@@ -101,7 +110,7 @@ class NotificationsInterfaceTest {
     @get:Rule
     val ecran = createComposeRule()
 
-    private fun ouvrir(boite: BoiteSimulee = BoiteSimulee()): BoiteSimulee {
+    private fun ouvrir(boite: BoiteSimulee = BoiteSimulee(), porte: (Destination) -> Boolean = { false }): BoiteSimulee {
         val parcours = ParcoursNotifications(boite)
         val barre = BarreDuHaut()
         // La barre du haut de la feuille : le titre, le sous-titre et les actions que l'écran y déclare.
@@ -112,7 +121,7 @@ class NotificationsInterfaceTest {
                         EnTeteDeBarre("Notifications", barre.sousTitre, Modifier.weight(1f))
                         ActionsDeclarees(barre)
                     }
-                    EcranNotifications(parcours, barre)
+                    EcranNotifications(parcours, barre, ouvrir = porte)
                 }
             }
         }
@@ -131,6 +140,38 @@ class NotificationsInterfaceTest {
         el(ReperesNotifications.type(3)).assertContentDescriptionEquals(TypesNotification.de("sondage").libelle)
         el(ReperesNotifications.type(5)).assertContentDescriptionEquals(TypesNotification.parDefaut.libelle)
     }
+
+    /** #701 : un toucher marque lue et ouvre ce dont parle l'alerte ; un chevron le dit. */
+    @Test
+    fun unToucherMarqueLueEtOuvre() {
+        val demandees = mutableListOf<Destination>()
+        val boite = ouvrir { demandees += it; true }
+        ecran.attendreTag(ReperesNotifications.ouvre(5), useUnmergedTree = true)
+        el(ReperesNotifications.ouvre(4)).assertDoesNotExist()
+        val fermee = hauteur(5)
+        toucher(ReperesNotifications.ligne(5))
+        ecran.attendreTexte("11 non lues")
+        assertEquals(listOf<Destination>(Destination.Element("affaire", "41")), demandees)
+        assertEquals(true, boite.liste.first { it.id == 5 }.lue)
+        assertEquals("ouverte ailleurs, la carte ne se déplie pas", fermee, hauteur(5))
+    }
+
+    /** #701 : sans écran à ouvrir, un toucher marque lue et déplie le texte ; l'appui long le replie. */
+    @Test
+    fun sansEcranUnToucherDeplieLeTexte() {
+        val demandees = mutableListOf<Destination>()
+        ouvrir { demandees += it; true }
+        ecran.attendreTag(ReperesNotifications.ligne(4))
+        val fermee = hauteur(4)
+        toucher(ReperesNotifications.ligne(4))
+        ecran.attendreTexte("11 non lues")
+        ecran.waitUntil(DELAI_MS) { hauteur(4) > fermee }
+        el(ReperesNotifications.ligne(4)).performTouchInput { longClick() }
+        ecran.waitUntil(DELAI_MS) { hauteur(4) == fermee }
+        assertEquals(emptyList<Destination>(), demandees)
+    }
+
+    private fun hauteur(id: Int) = el(ReperesNotifications.ligne(id)).getUnclippedBoundsInRoot().let { it.bottom - it.top }
 
     /**
      * « Tout marquer lu » et « Modifier » se voient dans la barre du haut, « 12 non lues » sous
