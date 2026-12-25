@@ -66,17 +66,18 @@ fun BoutonPlein(
  * Le bouton plein d'un geste DÉFINITIF (supprimer), comme le `Button(role: .destructive)`
  * plein de l'iOS : fond `dangerPlein`, texte `surPlein`, `icone` avant le libellé (la
  * corbeille). À la largeur de son libellé : l'écran le place (l'iOS le cale à droite d'une
- * barre) ; `Modifier.fillMaxWidth()` lui donne toute la largeur.
+ * barre) ; `Modifier.fillMaxWidth()` lui donne toute la largeur. `enCours` : l'attente du principal.
  */
 @Composable
 fun BoutonPleinDestructif(
     libelle: String,
     modifier: Modifier = Modifier,
     actif: Boolean = true,
+    enCours: Boolean = false,
     icone: ImageVector? = null,
     onClick: () -> Unit,
 ) {
-    Plein(libelle, LocalCouleurs.current.dangerPlein, modifier.heightIn(min = Mise.cible), actif, enCours = false, icone, onClick)
+    Plein(libelle, LocalCouleurs.current.dangerPlein, modifier.heightIn(min = Mise.cible), actif, enCours, icone, onClick)
 }
 
 /**

@@ -28,6 +28,8 @@ data class DonneesMonLot(
     val erreurBaux: ErreurService? = null,
     /** Les badges sous chacun de ses baux en cours (coprofirst#3955, #667) ; sans bail en cours, rien à lire. */
     val badges: BadgesDesBaux = BadgesDesBaux.Lus(emptyMap()),
+    /** Les lots à rendre, ou qui loue sans bail (#716) ; `null` : l'installation ne le sert pas, ou ce compte n'en a pas. */
+    val retours: RetoursLus? = null,
 ) {
     val bauxActifs: List<Bail> get() = baux.filter { it.enCours }
     val bauxTermines: List<Bail> get() = baux.filter { it.termine }
@@ -44,12 +46,13 @@ data class DonneesMonLot(
             // aussi, comme `rafraichirProfil` de l'iOS ; illisible, il garde les droits connus.
             val droits = relire()?.let(DroitsMonLot::depuis) ?: DroitsMonLot(null, droitsConnus)
             val lus = async { essai { service.mesLots() } }
+            val retours = async { service.retours.lire(droits) }
             val locations = if (droits.locataire) service.mesLocations() else LocationsLues.Lues(emptyList())
             val bauxLus = if (droits.lisSesBaux) essai { service.mesBaux() } else Lecture<Bail>(emptyList())
             val baux = bauxLus.liste
             val badges = if (baux.any { it.enCours }) service.badgesDuBailleur.badgesDesBaux() else BadgesDesBaux.Lus(emptyMap())
             val lots = lus.await()
-            DonneesMonLot(droits, lots.liste, lots.erreur, locations, baux, bauxLus.erreur, badges)
+            DonneesMonLot(droits, lots.liste, lots.erreur, locations, baux, bauxLus.erreur, badges, retours.await())
         }
 
         /** Une liste lue sans bloquer l'écran : son échec reste avec elle, « pas pu lire » n'est jamais « aucun ». */

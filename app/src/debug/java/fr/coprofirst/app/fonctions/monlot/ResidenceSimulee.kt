@@ -63,7 +63,10 @@ class ResidenceSimulee(
     /** Les étages de mes lots (#660) ; `null` : la lecture échoue. */
     var mesNiveaux: String? = FixturesPlan.MES_NIVEAUX
 
-    private fun lue(servie: String?) = servie?.let { 200 to it } ?: (500 to """{"detail": "Erreur interne"}""")
+    /** Les lots à rendre, les locataires sans bail et les commentaires (#716). */
+    val retours = RetoursSimules(this)
+
+    internal fun lue(servie: String?) = servie?.let { 200 to it } ?: (500 to """{"detail": "Erreur interne"}""")
 
     /** Les requêtes reçues : « MÉTHODE /chemin corps ». */
     val recues = mutableListOf<String>()
@@ -79,6 +82,7 @@ class ResidenceSimulee(
             liste[i] = JsonObject(liste[i].jsonObject + ("statut" to JsonPrimitive("perdu")))
             return 200 to FixturesMonLot.PERDU
         }
+        retours.repondre(methode, route, corps)?.let { return it }
         if (historiqueDuBail.matches(route)) return lue(gestesDuBail)
         if (supprimes.matches(route)) return lue(bauxSupprimes)
         bienvenue.matchEntire(route)?.let { m -> return accueillir(m.groupValues[1].toInt(), corps) }

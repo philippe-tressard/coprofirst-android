@@ -165,4 +165,29 @@ La traduction anglaise de values/textes_mon_lot.xml (#470) : mêmes noms, même 
     <string name="monlot_votre_proprietaire">Your landlord</string>
     <string name="monlot_aucun_badge_confie">No Vigik access fob or remote control has been handed to you for this unit.</string>
     <string name="monlot_erreur_bail">Could not load your lease</string>
+
+    <!-- Rendre un lot, retirer un locataire sans bail, commenter un bail (coprofirst#4055, #716). -->
+    <string name="monlot_autres_lots_loues">🏠 Other rented units (%1$d)</string>
+    <string name="monlot_rendre_ce_lot">Return this unit</string>
+    <string name="monlot_rendre_question">Return %1$s to your landlord? The unit and its access fobs go back to them immediately, and they are notified.</string>
+    <string name="monlot_motif_jamais_remis">This unit was never handed to me</string>
+    <string name="monlot_motif_rendu">I am returning it</string>
+    <string name="monlot_choisir_un_motif">Choose a reason</string>
+    <string name="monlot_lot_rendu">Unit returned to your landlord</string>
+    <string name="monlot_erreur_retours">Unable to load the units you can return</string>
+    <string name="monlot_sans_bail">%1$s (no lease)</string>
+    <string name="monlot_retirer">Remove</string>
+    <string name="monlot_retirer_question">Withdraw this unit from %1$s? Its access fobs come back to you immediately.</string>
+    <string name="monlot_lot_retire">Unit withdrawn</string>
+    <string name="monlot_erreur_rattaches">Unable to load the tenants of your units</string>
+    <string name="monlot_commentaire">Comment</string>
+    <string name="monlot_commentaire_facultatif">Comment (optional)</string>
+    <string name="monlot_commentaire_aide">Dated and signed, it is read by the tenant, the landlord and the co-owners\' council. It cannot be edited.</string>
+    <string name="monlot_commentaire_titre">Add a comment</string>
+    <string name="monlot_ajouter_un_commentaire">💬 Add a comment</string>
+    <string name="monlot_ajouter_le_commentaire">Add the comment</string>
+    <string name="monlot_ecrire_un_commentaire">Write a comment</string>
+    <string name="monlot_commentaire_ajoute">Comment added</string>
+    <string name="monlot_lots_rendus">📁 Units returned or withdrawn, without a lease (%1$d)</string>
+    <string name="monlot_lots_rendus_illisibles">Unable to load the returned units</string>
 </resources>

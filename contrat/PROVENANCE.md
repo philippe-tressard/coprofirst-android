@@ -9,13 +9,13 @@ GÉNÉRÉ par scripts/importer-contrat.sh — NE PAS MODIFIER À LA MAIN.
 
 | | |
 |---|---|
-| Source | philippe-tressard/coprofirst v4.38.0, pièces jointes `openapi.json tables-clients.json constantes-clients.json icones-svg.json glossaire.json` et les textes `ISC MIT CC0-1.0` de la release, tables-clients.json à v4.40.0 |
+| Source | philippe-tressard/coprofirst v4.38.0, pièces jointes `openapi.json tables-clients.json constantes-clients.json icones-svg.json glossaire.json` et les textes `ISC MIT CC0-1.0` de la release, tables-clients.json à v4.43.0 |
 | Commit | `f35d4c225fa3b41b4c7326d760cb2748fc36702d` (`v4.38.0`) |
 | Version du contrat | `4.14.0` (servie par chaque installation en `version_contrat` de `GET /config`) |
 | Préfixe servi | `/api` : les chemins du schéma s'entendent sous `https://<hôte>/api` |
-| Charte | `tables-clients.json` (philippe-tressard/coprofirst v4.40.0) : jetons de la charte et des palettes, d'où `scripts/generer_charte.py` tire `Palette` au build |
+| Charte | `tables-clients.json` (philippe-tressard/coprofirst v4.43.0) : jetons de la charte et des palettes, d'où `scripts/generer_charte.py` tire `Palette` au build |
 | Constantes | `constantes-clients.json` : ce que le serveur applique sans le dire dans le contrat (longueur du mot de passe, schémas de lien…) |
 | Glossaire | `glossaire.json` (philippe-tressard/coprofirst v4.38.0) : le terme anglais de chaque terme de copropriété, sa forme courte et ses traductions retirées, que l'app emploie sans le retraduire (#470, #481) |
 | Icônes | `icones-svg.json` : les tracés Lucide du site (ISC, MIT pour la part issue de Feather), le logo WhatsApp de Simple Icons (CC0-1.0) ; leurs textes dans `LICENSES/` |
-| Au-dessus du plancher | `au-dessus/openapi.json` : la pièce de v4.42.0 ; seuls ses chemins `` (et leurs schémas) et ses champs `TicketRead.a_la_main TicketRead.prestataires_en_main` sont greffés au client, derrière une porte de version |
+| Au-dessus du plancher | `au-dessus/openapi.json` : la pièce de v4.43.0 ; seuls ses chemins `/bailleur/mes-lots-a-rendre /bailleur/mes-lots-loues/{lot_id}/rendre /bailleur/locataires-sans-bail /bailleur/lots/{lot_id}/locataires/{locataire_id}/retirer /bailleur/baux/{bail_id}/commentaires /bailleur/arrivants/{bail_id}/commentaires /bailleur/mes-locations/{bail_id}/commentaires /bailleur/lots-rendus /bailleur/lots-rendus-du-conseil /bailleur/mes-lots-rendus` (et leurs schémas) et ses champs `TicketRead.a_la_main TicketRead.prestataires_en_main GesteBailOut.commentaire` sont greffés au client, derrière une porte de version |
 | Normalisation | aucune : chaque fichier est la pièce jointe, à l'octet |

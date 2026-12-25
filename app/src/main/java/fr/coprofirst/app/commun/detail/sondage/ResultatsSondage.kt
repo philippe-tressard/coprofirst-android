@@ -9,13 +9,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,6 +34,7 @@ import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.FlowCapsules
+import fr.coprofirst.app.commun.MotsCites
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.animationsCoupees
 import fr.coprofirst.app.commun.formats.FormatsDuSite
@@ -141,14 +139,7 @@ private fun LigneResultat(option: OptionSondage, mienne: Boolean) {
         if (option.champLibre && option.reponsesLibres.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 option.reponsesLibres.forEach { reponse ->
-                    Row(Modifier.height(IntrinsicSize.Min).padding(start = 2.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Box(Modifier.width(3.dp).fillMaxHeight().clip(CircleShape).background(couleurs.border))
-                        Text(
-                            "« $reponse »",
-                            style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
-                            color = couleurs.textMuted,
-                        )
-                    }
+                    MotsCites("« $reponse »", MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic), couleurs.textMuted)
                 }
             }
         }
