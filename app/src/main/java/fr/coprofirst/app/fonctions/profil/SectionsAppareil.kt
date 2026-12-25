@@ -6,24 +6,14 @@ package fr.coprofirst.app.fonctions.profil
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.coprofirst.app.R
@@ -37,23 +27,16 @@ import fr.coprofirst.app.commun.Section
 /**
  * « Apparence », comme l'iOS : Automatique / Clair / Sombre (`OPTIONS_THEME`), un réglage
  * de L'APPAREIL — comme le site, qui le retient dans le navigateur et pas dans le compte.
- * La couche commune le garde et l'applique à la racine.
+ * La couche commune le garde et l'applique à la racine. Une option par ligne, comme la langue :
+ * côte à côte, « Automatique » se coupait. Divergence déclarée, définitive : les pastilles de
+ * l'iOS réduisent leur texte pour tenir, celles de Material le coupent.
  */
 @Composable
 fun SectionApparence(apparence: Apparence) {
     val choix by apparence.choix.collectAsStateWithLifecycle()
     Section(stringResource(R.string.profil_apparence), note = stringResource(R.string.profil_apparence_note)) {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().testTag(ReperesProfil.THEME)) {
-            apparence.options.forEachIndexed { i, option ->
-                SegmentedButton(
-                    selected = option.valeur == choix,
-                    onClick = { apparence.choisir(option.valeur) },
-                    shape = SegmentedButtonDefaults.itemShape(i, apparence.options.size),
-                    modifier = Modifier.heightIn(min = Mise.cible).testTag(ReperesProfil.theme(option.valeur))
-                        .semantics { stateDescription = option.description },
-                ) { Text(option.libelle, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            }
-        }
+        val options = apparence.options.map { OptionDuCompte(it.valeur, it.libelle, "${it.libelle} : ${it.description}") }
+        LignesDuChoix(options, choix, ReperesProfil.THEME) { apparence.choisir(it.code) }
     }
 }
 

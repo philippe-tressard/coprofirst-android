@@ -21,8 +21,8 @@ data class IdentiteLocataire(val prenom: String = "", val nom: String = "", val 
 /**
  * Ce que le conseil saisit pour « Nouveau locataire » (`ArrivantCreate`, #636) : le locataire qui
  * emménage sur un ou plusieurs lots (l'appartement, sa cave, son parking — un bail par lot). Le
- * nom est requis ; le serveur juge le reste et dit sa phrase. `dateEntree` : `null`, personne ne la connaît encore — une
- * installation d'avant le contrat 3.39.0 l'exige (`entreeFacultative`, coprofirst#3956, #667).
+ * nom est requis ; le serveur juge le reste et dit sa phrase. `dateEntree` : `null`, personne ne la connaît encore (coprofirst#3956,
+ * #667).
  */
 data class SaisieArrivant(
     val lotIds: Set<Int> = emptySet(),

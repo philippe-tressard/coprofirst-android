@@ -32,9 +32,7 @@ import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.navigation.retourDuSysteme
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,8 +47,8 @@ class PlanDesLotsInterfaceTest {
         serveur.dispatcher = repartiteur(requete = true, repondre = residence::repondre)
     }
 
-    private fun ouvrir(onglet: String = "plan-lots", contrat: String = VersionContrat.PLAN_DES_LOTS.toString()) {
-        val contexte = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat)))
+    private fun ouvrir(onglet: String = "plan-lots") {
+        val contexte = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines")))
         ecran.setContent { ThemeCoproFirst { EcranEspaceCS(contexte) } }
         ecran.toucherTag(ReperesOnglets.onglet(onglet))
     }
@@ -156,15 +154,5 @@ class PlanDesLotsInterfaceTest {
         ecran.toucherTag(ReperesPlan.voir(12))
         ecran.attendre(hasTestTag(ReperesPlan.niveau(3)) and isSelected())
         ecran.amenerTag(ReperesPlan.fiche(12))
-    }
-
-    /** Sous le contrat qui dit `partagee`, l'onglet n'est pas dans la barre, et les fiches ne disent rien du plan. */
-    @Test
-    fun uneInstallationPlusAncienneNEnMontreRien() {
-        ouvrir("fiches", contrat = "4.11.0")
-        ecran.attendreDisparitionTag(ReperesOnglets.onglet("plan-lots"))
-        ecran.toucherTag(ReperesFiches.trouvee(0))
-        ecran.amenerTag(ReperesFiches.section("baux"))
-        assertTrue(residence.recues.none { it.contains("/plan") || it.contains("schema-coupe") })
     }
 }

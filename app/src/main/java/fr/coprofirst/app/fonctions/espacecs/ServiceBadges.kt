@@ -66,33 +66,35 @@ data class AccesDuParc(
     val lotLibelle: String? = null,
     val statut: String,
     val chezLocataire: Boolean = false,
-    /** Le locataire du bail qui l'a en main, inscrit ou non (`locataire_nom`, contrat 3.40.0, coprofirst#3958, #668) ; `null` : pas nommé. */
+    /** Le locataire du bail qui l'a en main, inscrit ou non (`locataire_nom`, coprofirst#3958, #668) ; `null` : pas nommé. */
     val locataireNom: String? = null,
     /** Ce qu'il ouvre, nommé par le serveur (`perimetre_libelle`) ; `""` : rien à dire. */
     val perimetreLibelle: String = "",
     /** Le porteur nommé n'a pas de compte (`porteur_sans_compte`) : la pastille « Sans compte ». */
     val porteurSansCompte: Boolean = false,
     /**
-     * Le porteur est un prestataire du carnet d'entretien (`prestataire_id`, contrat 3.14.0, #607) :
-     * `porteurNom` est son nom, et la pastille « Prestataire » le dit. Absent d'une installation
-     * plus ancienne : non.
+     * Le porteur est un prestataire du carnet d'entretien (`prestataire_id`, #607) :
+     * `porteurNom` est son nom, et la pastille « Prestataire » le dit.
      */
     val prestataire: Boolean = false,
     /**
-     * Une exception décidée par le conseil (`exception_cs`, contrat 3.14.0) : ce que l'accès ouvre
+     * Une exception décidée par le conseil (`exception_cs`) : ce que l'accès ouvre
      * s'écarte exprès de la règle de la copropriété — la pastille « Exception CS ».
      */
     val exceptionCs: Boolean = false,
     /**
-     * Le commentaire du conseil (`commentaire`, contrat 3.14.0), lu par lui seul : la vue du porteur
+     * Le commentaire du conseil (`commentaire`), lu par lui seul : la vue du porteur
      * ne le sert pas. Vide ou blanc : `null`.
      */
     val commentaire: String? = null,
     /**
-     * La personne extérieure à qui le lot l'a confié (`personne_exterieure`, contrat 3.18.0,
-     * coprofirst#3777) : ni compte ni fiche du carnet. Absente d'une installation plus ancienne.
+     * La personne extérieure à qui le lot l'a confié (`personne_exterieure`,
+     * coprofirst#3777) : ni compte ni fiche du carnet.
      */
     val personneExterieure: PersonneExterieure? = null,
+    /** La dernière modification (`modifie_le`), et qui l'a faite (`modifie_par_nom`), au conseil seul ; `null` : le serveur ne le sait pas. */
+    val modifieLe: String? = null,
+    val modifiePar: String? = null,
     /** Le type nommé par le serveur (`type_libelle` d'une fiche) ; `null` : celui de la table générée. */
     val libelleType: String? = null,
     /** La note que le conseil adresse à l'occupant (`note_occupant`), dite dans SA fiche (#696) ; la fiche du conseil n'en dit rien. */
@@ -121,6 +123,7 @@ internal fun AccesAdminOut.lu(type: TypeAcces) = AccesDuParc(
     perimetreLibelle = perimetreLibelle, porteurSansCompte = porteurSansCompte == true,
     prestataire = prestataireId != null, exceptionCs = exceptionCs == true, commentaire = commentaire?.nulSiVide(),
     personneExterieure = personneExterieure?.lue(), locataireNom = locataireNom,
+    modifieLe = modifieLe?.toString(), modifiePar = modifieParNom?.nulSiVide(),
 )
 
 /**
@@ -133,4 +136,5 @@ internal fun AccesFiche.lu() = AccesDuParc(
     porteurSansCompte = porteurSansCompte == true, prestataire = prestataireId != null, exceptionCs = exceptionCs == true,
     commentaire = commentaire?.nulSiVide(), personneExterieure = personneExterieure?.lue(),
     libelleType = typeLibelle, locataireNom = locataireNom,
+    modifieLe = modifieLe?.toString(), modifiePar = modifieParNom?.nulSiVide(),
 )

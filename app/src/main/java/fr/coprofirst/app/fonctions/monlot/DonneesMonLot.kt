@@ -13,30 +13,27 @@ import kotlinx.coroutines.coroutineScope
 
 /**
  * Ce que « Mes lots & accès » charge une fois et que ses onglets partagent, comme l'iOS
- * (`EtatAcces`) : les droits relus, les lots du compte, le bail du locataire, les baux gérés.
+ * (`EtatAcces`) : les droits relus, les lots du compte, les baux du locataire, les baux gérés.
  */
 data class DonneesMonLot(
     val droits: DroitsMonLot,
     val lots: List<LotDuCompte> = emptyList(),
     /** Non nulle = on n'a PAS pu regarder les lots — distinct de « aucun lot » (#816 du site). */
     val erreurLots: ErreurService? = null,
-    val bail: BailDuLocataire? = null,
-    /** Tous les baux du locataire (contrat 4.5.0, #676) ; non servis, `bail` dit celui en cours. */
-    val locations: LocationsLues = LocationsLues.NonServies,
+    /** Tous les baux du locataire (#676) ; aucun à qui ne l'est pas. */
+    val locations: LocationsLues = LocationsLues.Lues(emptyList()),
     /** Les baux du copropriétaire, ceux de SES lots ; le conseil lit ceux de la résidence en Espace CS (#656). */
     val baux: List<Bail> = emptyList(),
-    /** Les badges sous chacun de ses baux en cours (coprofirst#3955, #667). */
-    val badges: BadgesDesBaux = BadgesDesBaux.NonServis,
-    /** L'installation sert-elle « Ma fiche » (#696) ? L'onglet se lit à part, à son ouverture. */
-    val ficheServie: Boolean = false,
+    /** Les badges sous chacun de ses baux en cours (coprofirst#3955, #667) ; sans bail en cours, rien à lire. */
+    val badges: BadgesDesBaux = BadgesDesBaux.Lus(emptyMap()),
 ) {
     val bauxActifs: List<Bail> get() = baux.filter { it.enCours }
     val bauxTermines: List<Bail> get() = baux.filter { it.termine }
-    val onglets: List<OngletDuSite> get() = droits.onglets(bauxTermines.size, ficheServie)
+    val onglets: List<OngletDuSite> get() = droits.onglets(bauxTermines.size)
 
     companion object {
         /**
-         * Le profil d'abord (ce que le compte EST), puis les lots ; le bail et les baux ne
+         * Le profil d'abord (ce que le compte EST), puis les lots ; les baux ne
          * bloquent pas l'écran (le site les signale à part), et l'échec des lots ne ferme
          * que les onglets qui les montrent : les accès se lisent à part.
          */
@@ -51,12 +48,11 @@ data class DonneesMonLot(
                     Result.failure(erreur)
                 }
             }
-            val locations = if (droits.locataire) service.mesLocations() else LocationsLues.NonServies
-            val bail = if (droits.locataire && locations == LocationsLues.NonServies) essai { service.monBail() } else null
+            val locations = if (droits.locataire) service.mesLocations() else LocationsLues.Lues(emptyList())
             val baux = if (droits.lisSesBaux) essai { service.mesBaux() }.orEmpty() else emptyList()
-            val badges = if (baux.any { it.enCours }) service.badgesDuBailleur.badgesDesBaux() else BadgesDesBaux.NonServis
+            val badges = if (baux.any { it.enCours }) service.badgesDuBailleur.badgesDesBaux() else BadgesDesBaux.Lus(emptyMap())
             val lots = lus.await()
-            DonneesMonLot(droits, lots.getOrDefault(emptyList()), lots.exceptionOrNull() as ErreurService?, bail, locations, baux, badges, service.maFiche != null)
+            DonneesMonLot(droits, lots.getOrDefault(emptyList()), lots.exceptionOrNull() as ErreurService?, locations, baux, badges)
         }
 
         /** Une lecture qui ne bloque pas l'écran : son échec (toujours une `ErreurService`) rend `null`. */

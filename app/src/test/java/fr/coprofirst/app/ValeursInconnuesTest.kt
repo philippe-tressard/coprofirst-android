@@ -193,7 +193,8 @@ class ValeursInconnuesTest {
     private fun bail(statut: String) = lire(
         BailOut.serializer(),
         """{"id": 1, "lot_id": 2, "bailleur_id": 3, "date_entree": "2025-09-01", "statut": "$statut",
-           "cree_le": "2025-09-01T00:00:00Z", "mis_a_jour_le": "2025-09-01T00:00:00Z", "locataire_nom_affiche": ""}""",
+           "cree_le": "2025-09-01T00:00:00Z", "mis_a_jour_le": "2025-09-01T00:00:00Z", "locataire_nom_affiche": "",
+           "locataire_cle": "nom:"}""",
     ).lu()
 
     /** Bail : un statut inconnu reste avec les baux en cours (lots loués, vue par locataire). */

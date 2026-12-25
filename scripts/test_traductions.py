@@ -115,6 +115,7 @@ IDENTIQUES: dict[str, str] = {
     "espacecs_annuaire_site_indication": "un exemple d'adresse ou de code, sans langue",
     "espacecs_annuaire_whatsapp_indication": "un exemple d'adresse ou de code, sans langue",
     "televisions_code_exemple": "un exemple d'adresse ou de code, sans langue",
+    "profil_passkeys": "« Passkeys » : le titre de la carte du site, le même en anglais (#707)",
 }
 
 #: Nom de ressource → raison : une lettre accentuée voulue dans l'anglais (un nom propre).

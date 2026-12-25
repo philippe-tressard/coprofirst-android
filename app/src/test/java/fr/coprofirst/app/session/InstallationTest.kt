@@ -136,6 +136,15 @@ class InstallationTest {
         assertTrue("le plancher ne sert plus les objets d'un constat : leur remettre la greffe", plancher >= VersionContrat(3, 15, 0))
     }
 
+    /**
+     * #639 : du reclassement d'un dossier (contrat 3.17.0) au plan des lots (4.12.0) et à « Ma fiche » (4.14.0), tout ce qui
+     * était greffé est AU PLANCHER v4.38.0 — les portes et les écrans d'une installation plus ancienne sont retirés.
+     */
+    @Test
+    fun duReclassementAMaFicheToutEstAuPlancher() {
+        assertTrue("le plancher ne sert plus « Ma fiche » : lui remettre une porte et la greffe", plancher >= VersionContrat(4, 14, 0))
+    }
+
     /** #485 : la version logicielle servie se lit ; une porte logicielle s'ouvre à celle qui l'atteint. */
     @Test
     fun laVersionLogicielleSeLitEtOuvreSaPorte() {

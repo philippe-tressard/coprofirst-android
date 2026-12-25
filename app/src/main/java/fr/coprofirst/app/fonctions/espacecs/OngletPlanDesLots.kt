@@ -44,6 +44,7 @@ import fr.coprofirst.app.commun.plan.PlanDeNiveau
 import fr.coprofirst.app.commun.plan.PlanDeResidence
 import fr.coprofirst.app.commun.plan.ReperesPlan
 import fr.coprofirst.app.commun.plan.ServicePlan
+import fr.coprofirst.app.commun.plan.ServicePlanApi
 import fr.coprofirst.app.commun.rememberChargement
 import fr.coprofirst.app.fonctions.monlot.Sourd
 import kotlinx.coroutines.async
@@ -66,12 +67,11 @@ private class LotsEtEtages(val niveaux: List<NiveauOffert>, val coupe: Coupe) {
  * coupe seule, sous le contour de la résidence. La recherche allume les lots dans les deux vues ; toucher un lot mène à sa
  * fiche, et le « retour » du système en ramène.
  *
- * L'onglet n'existe que sur une installation qui sert le plan (`PageAOnglets.depuis`). Le dessin et les photos se saisissent au
- * site.
+ * Le dessin et les photos se saisissent au site.
  */
 @Composable
 fun OngletPlanDesLots(contexte: ContexteOnglet) {
-    val service = remember(contexte.session) { ServicePlan.de(contexte.session) } ?: return
+    val service = remember(contexte.session) { ServicePlanApi(contexte.session) }
     val chargeur = rememberChargement(
         {
             coroutineScope {

@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.entree
 
+import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.fonctions.profil.FixturesProfil
 import fr.coprofirst.app.session.Authentificateur
@@ -19,17 +20,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * #638 : « Se connecter avec une passkey » — offerte là où l'installation sert les routes
- * (`VersionContrat.PASSKEYS`, contrat 3.20.0), jamais en démonstration ; la passkey présentée,
+ * #638 : « Se connecter avec une passkey » — offerte là où l'installation dit servir le plancher
+ * (`Installation.sertLePlancher`), jamais en démonstration ; la passkey présentée,
  * la résidence s'ouvre comme après le mot de passe (le compte lu d'abord, #391).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ParcoursPasskeyTest : BancEntree() {
     private val appareil = Authentificateur { """{"id":"cGs","type":"public-key","response":{}}""" }
 
-    /** La résidence reconnue, servant le contrat `contrat` ; aucun identifiant saisi. */
-    private fun TestScope.reconnue(contrat: String, hote: String = "connue.exemple.test") {
-        serveur.enqueue(reponseJson(200, """{"site_nom": "Les Glycines", "version_contrat": "$contrat"}"""))
+    /** La résidence reconnue, qui sert ce contrat (`null` : elle ne le dit pas) ; aucun identifiant saisi. */
+    private fun TestScope.reconnue(contrat: String? = VERSION_CONTRAT_PLANCHER, hote: String = "connue.exemple.test") {
+        serveur.enqueue(reponseJson(200, """{"site_nom": "Les Glycines", "version_contrat": ${contrat?.let { "\"$it\"" }}}"""))
         parcours.entrer()
         parcours.saisir(hote)
         advanceUntilIdle()
@@ -37,8 +38,8 @@ class ParcoursPasskeyTest : BancEntree() {
 
     @Test
     fun laPasskeyNEstOfferteQueLaOuLInstallationLaSert() = test {
-        reconnue("3.19.0")
-        assertFalse("contrat 3.19.0 : pas de passkey", parcours.etat.value.passkeyServie)
+        reconnue(contrat = null)
+        assertFalse("contrat non dit : pas de passkey", parcours.etat.value.passkeyServie)
         parcours.seConnecterParPasskey(appareil)
         advanceUntilIdle()
         assertEquals("rien ne part", 1, serveur.requestCount)
@@ -46,14 +47,14 @@ class ParcoursPasskeyTest : BancEntree() {
 
     @Test
     fun laDemonstrationNOffrePasDePasskey() = test {
-        reconnue("3.25.0", "demo.coprofirst.fr")
+        reconnue(hote = "demo.coprofirst.fr")
         assertFalse(parcours.etat.value.passkeyServie)
     }
 
     @Test
     fun laPasskeyOuvreLaResidenceSansMotDePasse() = test {
         connues.retenir(Installation("https://connue.exemple.test", "Les Glycines"))
-        reconnue("3.25.0")
+        reconnue()
         assertTrue(parcours.etat.value.passkeyServie)
         serveur.enqueue(reponseJson(200, """{"challenge":"ZGVmaQ","rpId":"connue.exemple.test"}""")) // POST /auth/passkeys/connexion/defi
         serveur.enqueue(reponseJson(200, FixturesProfil.MOI)) // POST /auth/passkeys/connexion : le compte, comme le site
@@ -67,7 +68,7 @@ class ParcoursPasskeyTest : BancEntree() {
 
     @Test
     fun renoncerLaisseLaConnexionSansRienDire() = test {
-        reconnue("3.25.0")
+        reconnue()
         serveur.enqueue(reponseJson(200, """{"challenge":"ZGVmaQ","rpId":"connue.exemple.test"}"""))
         parcours.seConnecterParPasskey { null }
         advanceUntilIdle()
@@ -78,7 +79,7 @@ class ParcoursPasskeyTest : BancEntree() {
 
     @Test
     fun unAppareilSansPasskeyLeDit() = test {
-        reconnue("3.25.0")
+        reconnue()
         serveur.enqueue(reponseJson(200, """{"challenge":"ZGVmaQ","rpId":"connue.exemple.test"}"""))
         parcours.seConnecterParPasskey { throw ErreurService.AucunePasskey }
         advanceUntilIdle()

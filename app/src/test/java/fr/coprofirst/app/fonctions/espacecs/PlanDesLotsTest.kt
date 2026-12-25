@@ -4,11 +4,10 @@
 package fr.coprofirst.app.fonctions.espacecs
 
 import fr.coprofirst.app.charte.Palettes
-import fr.coprofirst.app.commun.plan.ServicePlan
+import fr.coprofirst.app.commun.plan.ServicePlanApi
 import fr.coprofirst.app.commun.plan.TeintesDuPlan
 import fr.coprofirst.app.commun.plan.Vue
 import fr.coprofirst.app.commun.plan.niveauxDe
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -19,26 +18,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Le plan des lots (coprofirst#3931, #660) : le service réel, par le client GÉNÉRÉ et greffé, contre la résidence simulée — la
- * porte de version, le dessin en mètres, et le choix de l'étage ouvert.
+ * Le plan des lots (coprofirst#3931, #660) : le service réel, par le client GÉNÉRÉ, contre la résidence simulée — le
+ * dessin en mètres, et le choix de l'étage ouvert.
  */
 class PlanDesLotsTest {
-    private val serveur = ServeurCS(contrat = VersionContrat.PLAN_DES_LOTS.toString())
-    private val service = checkNotNull(ServicePlan.de(serveur.session))
+    private val serveur = ServeurCS()
+    private val service = ServicePlanApi(serveur.session)
 
     @After
     fun arreter() = serveur.close()
-
-    @Test
-    fun uneInstallationQuiNeSertPasLePlanNEnMontreRien() {
-        listOf("4.11.0", "3.16.0", null).forEach { contrat ->
-            ServeurCS(contrat).use {
-                assertNull("$contrat", ServicePlan.de(it.session))
-                assertEquals("$contrat", setOf(ONGLET_PLAN_DES_LOTS), PageEspaceCS.absents(it.session.installation))
-            }
-        }
-        assertTrue(PageEspaceCS.absents(serveur.session.installation).isEmpty())
-    }
 
     @Test
     fun unEtageSeLitEnMetres() = runTest {

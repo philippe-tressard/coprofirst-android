@@ -10,7 +10,6 @@ import fr.coprofirst.api.modeles.TransfertAccesIn
 import fr.coprofirst.api.routes.BailleurApi
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 import java.time.Instant
 
 /** Une remise ou un retour (`RemiseAccesOut`) ; sans auteur, le retour vient de la fin du bail. */
@@ -54,13 +53,10 @@ enum class QuiConfie(
  * chaque geste rend donc le nombre de badges qui ont CHANGÉ de main, jamais celui qu'on a demandé.
  */
 interface ServiceAccesBail {
-    /** Cette installation sert-elle les badges d'un bail et leur historique (contrat 3.36.0) ? Sinon, rien ne s'offre. */
-    val badgesServis: Boolean
-
     /** Qui regarde peut-il remettre et reprendre les badges de ce bail (`peutConfier`) ? Sinon, il les lit. */
     fun decide(bail: Bail): Boolean
 
-    /** GET /bailleur/acces-des-baux, ou …-du-conseil : les badges de tous les baux en cours, à montrer sous chacun (contrat 3.39.0, #667). */
+    /** GET /bailleur/acces-des-baux, ou …-du-conseil : les badges de tous les baux en cours, à montrer sous chacun (#667). */
     suspend fun badgesDesBaux(): BadgesDesBaux
 
     /** Les badges candidats, avec ce que le serveur dit de leur remise à CE bail. */
@@ -87,14 +83,12 @@ interface ServiceAccesBail {
 
 /** Les badges d'un bail par le client généré, à travers LA porte de la résidence. */
 class ServiceAccesBailApi(private val session: SessionOuverte, private val qui: QuiConfie) : ServiceAccesBail {
-    override val badgesServis: Boolean get() = session.installation.sert(VersionContrat.BADGES_DU_BAIL)
-
     override fun decide(bail: Bail): Boolean = qui.decide(bail)
 
     override suspend fun badgesDesBaux(): BadgesDesBaux = session.badgesDesBaux(qui.parBail)
 
     override suspend fun badges(bail: Int): List<BadgeDuBail> =
-        session.appeler { b, c -> qui.lire(BailleurApi(b, c), bail).map { it.duBail(session.installation.sert(VersionContrat.BADGES_SOUS_BAIL)) } }
+        session.appeler { b, c -> qui.lire(BailleurApi(b, c), bail).map { it.duBail() } }
 
     override suspend fun remettre(bail: Int, choix: List<BadgeDuBail>): Int =
         session.appeler { b, c -> qui.remettre(BailleurApi(b, c), bail, choix.nommes()).size }

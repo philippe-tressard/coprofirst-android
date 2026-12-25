@@ -74,7 +74,7 @@ fun TeteDeCarte(titre: String, complement: @Composable () -> Unit) {
     }
 }
 
-/** « Lot 312 » : un lot que l'installation ne nomme pas (avant `VersionContrat.NOM_DU_LOT`). */
+/** « Lot 312 » : un lot que le serveur ne nomme pas. */
 @Composable
 private fun LotDuCompte.parNumero(): String = pluralStringResource(R.plurals.constats_lots, 1, numero)
 

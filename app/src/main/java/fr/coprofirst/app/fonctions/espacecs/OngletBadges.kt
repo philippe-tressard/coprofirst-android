@@ -266,6 +266,11 @@ internal fun CarteAccesDuParc(
                 val chezLui = acces.locataireNom?.let { stringResource(R.string.espacecs_badges_chez_le_locataire, it) } ?: stringResource(R.string.monlot_chez_locataire)
                 Text(chezLui, style = MaterialTheme.typography.bodySmall, color = c.textMuted)
             }
+            acces.modifieLe?.let { FormatsDuSite.dateCourte(it) }?.let { quand ->
+                // La dernière modification et son auteur, comme la colonne du site (`TableParcAcces.svelte`, coprofirst-ios#719).
+                val modification = acces.modifiePar?.let { stringResource(R.string.espacecs_badges_modifie_par, quand, it) } ?: stringResource(R.string.monlot_modifie_le, quand)
+                Text(modification, style = MaterialTheme.typography.bodySmall, color = c.textMuted)
+            }
             // Le commentaire du conseil, lu par lui seul (`TableParcAcces.svelte`) : son icône se dit « Commentaire ».
             acces.commentaire?.let {
                 LigneSousLeBadge(Icons.AutoMirrored.Outlined.Comment, it, c.textMuted, stringResource(R.string.espacecs_badges_commentaire), Alignment.Top)

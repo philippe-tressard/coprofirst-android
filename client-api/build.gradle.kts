@@ -134,16 +134,16 @@ val greffer by tasks.registering {
             }
         }
         // Un point du plan des lots (#660) est un tuple de nombres (`prefixItems`, OpenAPI 3.1), que le générateur ne sait pas
-        // lire : il en faisait des `JsonElement`. La même donnée, dite en liste de nombres, se lit `List<Double>` ; un tuple
-        // d'autre chose arrête le build plutôt que de se lire à moitié.
+        // lire : il en faisait des `JsonElement`. La même donnée, dite en liste, se lit `List<Double>` ; de même un tuple dont
+        // toutes les places portent le même schéma (#639). Des places différentes arrêtent le build plutôt que de se lire à moitié.
         fun sansTuples(noeud: Any?): Any? = when (noeud) {
             is Map<*, *> -> {
                 val tuple = noeud["prefixItems"] as? List<*>
                 if (tuple == null) {
                     noeud.mapValues { sansTuples(it.value) }
                 } else {
-                    require(tuple.all { (it as? Map<*, *>)?.get("type") == "number" }) { "tuple illisible par le client généré : $noeud" }
-                    noeud - "prefixItems" + ("items" to mapOf("type" to "number", "format" to "double"))
+                    val place = requireNotNull(tuple.distinct().singleOrNull() as? Map<*, *>) { "tuple illisible par le client généré : $noeud" }
+                    noeud - "prefixItems" + ("items" to if (place["type"] == "number") place + ("format" to "double") else sansTuples(place))
                 }
             }
             is List<*> -> noeud.map { sansTuples(it) }

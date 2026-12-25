@@ -4,7 +4,7 @@
 package fr.coprofirst.app.fonctions.monlot
 
 /**
- * Les baux du conseil d'une installation au contrat 3.39.0 (coprofirst#3934, coprofirst#3936, coprofirst#3935, coprofirst#3956, #664, #670, #667), en JSON comme
+ * Les baux du conseil (coprofirst#3934, coprofirst#3936, coprofirst#3935, coprofirst#3956, #664, #670, #667), en JSON comme
  * `FixturesMonLot` : la personne de chaque bail (`locataire_cle`) le droit du conseil sur ses badges,
  * si sa personne a déjà son message de bienvenue, et une entrée que personne ne connaît (8). Tout est inventé.
  */

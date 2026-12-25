@@ -7,7 +7,6 @@ import fr.coprofirst.api.modeles.BailSupprimeOut
 import fr.coprofirst.api.modeles.GesteBailOut
 import fr.coprofirst.api.routes.BailleurApi
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 import java.time.Instant
 
 /**
@@ -29,8 +28,8 @@ enum class LecteurDeBaux(
     Locataire({ getBailleurMesLocationsBailIdHistorique(it) }, { getBailleurMesLocationsSupprimees() }),
 }
 
-/** L'historique des baux qu'un lecteur voit (contrat 4.5.0, coprofirst#3974, #676), par le client généré. */
-class HistoriqueDesBaux internal constructor(private val session: SessionOuverte, private val lecteur: LecteurDeBaux) {
+/** L'historique des baux qu'un lecteur voit (coprofirst#3974, #676), par le client généré. */
+class HistoriqueDesBaux(private val session: SessionOuverte, private val lecteur: LecteurDeBaux) {
     /** GET …/{id}/historique, dans l'ordre servi. */
     suspend fun duBail(bail: Int): List<GesteFait> =
         session.appeler { b, c -> lecteur.historique(BailleurApi(b, c), bail).map { it.lu() } }
@@ -39,10 +38,6 @@ class HistoriqueDesBaux internal constructor(private val session: SessionOuverte
     suspend fun supprimes(): List<BailSupprime> =
         session.appeler { b, c -> lecteur.supprimes(BailleurApi(b, c)).map { it.lu() } }
 }
-
-/** `null` : une installation plus ancienne, dont aucune de ces routes n'est appelée. */
-fun SessionOuverte.historiqueDesBaux(lecteur: LecteurDeBaux): HistoriqueDesBaux? =
-    if (installation.sert(VersionContrat.HISTORIQUE_DU_BAIL)) HistoriqueDesBaux(this, lecteur) else null
 
 private fun GesteBailOut.lu() = GesteFait(texte, precisions.orEmpty(), auteur, le.toInstant())
 

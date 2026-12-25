@@ -18,6 +18,7 @@ La traduction anglaise de values/textes_espace_cs.xml (#470) : mêmes noms, mêm
     <string name="espacecs_badges_sans_compte">No account</string>
     <string name="espacecs_badges_prestataire">Contractor</string>
     <string name="espacecs_badges_commentaire">Comment</string>
+    <string name="espacecs_badges_modifie_par">Modified on %1$s by %2$s</string>
     <string name="espacecs_badges_exception_cs">Co-owners\' council exception</string>
     <string name="espacecs_badges_ecarts">Differences between access fobs and their units</string>
     <string name="espacecs_badges_ecarts_telecommandes">Differences between remote controls and their fixed access</string>

@@ -34,7 +34,6 @@ import fr.coprofirst.app.navigation.Destination
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.ServiceCompteApi
 import fr.coprofirst.app.navigation.moiOuRien
-import fr.coprofirst.app.session.VersionContrat
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.RecordedRequest
@@ -77,8 +76,8 @@ class MaFicheInterfaceTest {
         }
     }.readByteArray()
 
-    private fun ouvrir(contrat: VersionContrat = VersionContrat.MA_FICHE, langue: String? = null) {
-        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat.toString()))
+    private fun ouvrir(langue: String? = null) {
+        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
         val contexte = LangueAppliquee.envelopper(InstrumentationRegistry.getInstrumentation().targetContext, langue ?: "fr")
         ecran.setContent {
             CompositionLocalProvider(LocalContext provides contexte) {
@@ -165,13 +164,5 @@ class MaFicheInterfaceTest {
         ecran.attendreDisparitionTag(ReperesPlan.fiche(12))
         // Ses étages seulement : le plan de la résidence reste au conseil.
         assertEquals(setOf("GET /api/plan/mes-niveaux"), residence.recues.filter { it.contains("/plan") }.toSet())
-    }
-
-    /** Une installation d'avant le contrat 4.14.0 n'a pas l'onglet. */
-    @Test
-    fun sansLaRoutePasDOnglet() {
-        ouvrir(VersionContrat.HISTORIQUE_DU_BAIL)
-        ecran.attendreTag(ReperesMonLot.onglet("telecommandes"))
-        ecran.attendreDisparitionTag(ReperesMonLot.onglet("fiche"))
     }
 }

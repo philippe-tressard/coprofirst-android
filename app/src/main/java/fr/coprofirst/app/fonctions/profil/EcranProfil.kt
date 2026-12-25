@@ -29,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -53,8 +54,10 @@ import fr.coprofirst.app.commun.Roles
 import fr.coprofirst.app.commun.Section
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.gesteEnLigne
+import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
 import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.session.Installation
+import fr.coprofirst.app.session.audience.CheminDuSite
 
 /** Plus › Profil : l'écran du registre (`RegistreDesMenus`). */
 @Composable
@@ -114,7 +117,7 @@ fun EcranProfil(
                     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
                         SectionResidence(installation, compte) { feuille = Feuille.DemandeModification }
                         SectionIdentite(compte) { feuille = Feuille.Identite }
-                        SectionSecurite { feuille = Feuille.MotDePasse }
+                        SectionSecurite(installation) { feuille = Feuille.MotDePasse }
                         SectionSaisieAffaire(compte, service, relireDroits) { compte = it }
                         SectionLangue(compte, service, relireDroits) { compte = it }
                         SectionApparence(apparence)
@@ -230,10 +233,19 @@ private fun SectionIdentite(compte: UserRead, modifier: () -> Unit) {
     }
 }
 
+/**
+ * Le mot de passe, puis « Passkeys » (#707), comme l'iOS, là où la résidence les offre : l'app n'en crée
+ * pas, la ligne ouvre le Profil du site au navigateur — le seul endroit où Android laisse en créer une.
+ */
 @Composable
-private fun SectionSecurite(modifier: () -> Unit) {
-    Section(stringResource(R.string.profil_securite)) {
+internal fun SectionSecurite(installation: Installation, modifier: () -> Unit) {
+    val site = LocalUriHandler.current
+    val profil = OngletsSurLeSite.lien(CheminDuSite.PROFIL, installation.url).takeIf { installation.offreLesPasskeys }
+    Section(stringResource(R.string.profil_securite), note = profil?.let { stringResource(R.string.profil_passkeys_note) }) {
         LigneAction(stringResource(R.string.profil_modifier_mot_de_passe), ReperesProfil.MOT_DE_PASSE, onClick = modifier)
+        profil?.let { lien ->
+            LigneAction(stringResource(R.string.profil_passkeys), ReperesProfil.PASSKEYS) { site.openUri(lien) }
+        }
     }
 }
 
@@ -267,6 +279,7 @@ object ReperesProfil {
     const val MOT_DE_PASSE_ACTUEL = "profil.motDePasse.actuel"
     const val MOT_DE_PASSE_CONFIRMATION = "profil.motDePasse.confirmation"
     const val MOT_DE_PASSE_NOUVEAU = "profil.motDePasse.nouveau"
+    const val PASSKEYS = "profil.passkeys"
     const val OUBLIER_TOUT = "profil.oublierTout"
     const val FEUILLE_SUPPRESSION_CONFIRMER = "suppression.confirmer"
     const val SUPPRESSION_DEMANDER = "profil.suppression.demander"

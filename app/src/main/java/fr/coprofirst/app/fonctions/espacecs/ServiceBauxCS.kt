@@ -18,10 +18,8 @@ import fr.coprofirst.app.fonctions.monlot.LotDuCompte
 import fr.coprofirst.app.fonctions.monlot.QuiConfie
 import fr.coprofirst.app.fonctions.monlot.ServiceAccesBail
 import fr.coprofirst.app.fonctions.monlot.ServiceAccesBailApi
-import fr.coprofirst.app.fonctions.monlot.historiqueDesBaux
 import fr.coprofirst.app.fonctions.monlot.lu
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 import java.time.LocalDate
 
 /**
@@ -31,17 +29,11 @@ import java.time.LocalDate
  * opération du client GÉNÉRÉ, et le serveur reste le seul juge.
  */
 interface ServiceBauxCS : ServiceAccesBail {
-    /** Cette installation sert-elle les arrivants du conseil (contrat 3.19.0, #636) ? Sinon, la liste est en lecture. */
-    val arrivantsServis: Boolean
-
-    /**
-     * Tous les baux de la résidence : GET /bailleur/baux-du-conseil, qui sert aussi ceux sans bailleur ; une
-     * installation qui ne sert pas les arrivants n'a que GET /bailleur/tous-les-baux.
-     */
+    /** Tous les baux de la résidence, ceux sans bailleur compris : GET /bailleur/baux-du-conseil. */
     suspend fun baux(): List<Bail>
 
-    /** Ce qui s'est fait sur chaque bail de la résidence, et les baux supprimés (contrat 4.5.0, #676) ; `null` : une installation plus ancienne. */
-    val historiqueDesBaux: HistoriqueDesBaux?
+    /** Ce qui s'est fait sur chaque bail de la résidence, et les baux supprimés (#676). */
+    val historiqueDesBaux: HistoriqueDesBaux
 
     /** GET /lots/admin/tous : les lots de la résidence — nommer le lot d'un bail, choisir ceux d'un arrivant. */
     suspend fun tousLesLots(): List<LotDuCompte>
@@ -58,12 +50,6 @@ interface ServiceBauxCS : ServiceAccesBail {
      */
     suspend fun corrigerPersonne(bail: Int, locataire: IdentiteLocataire, entree: LocalDate? = null)
 
-    /** La date d'entrée est-elle facultative, et se corrige-t-elle (contrat 3.39.0, coprofirst#3956, #667) ? */
-    val entreeFacultative: Boolean
-
-    /** Cette installation publie-t-elle le message de bienvenue d'un locataire (contrat 3.38.0, #670) ? */
-    val bienvenueServie: Boolean
-
     /**
      * POST /bailleur/arrivants/{id}/bienvenue : au fil, et au groupe WhatsApp si `auGroupe` ; rend s'il part au groupe —
      * la case cochée n'est pas l'envoi, la diffusion peut être éteinte. Une fois par personne : le serveur refuse le second.
@@ -76,17 +62,14 @@ interface ServiceBauxCS : ServiceAccesBail {
 
 /** L'onglet « Baux » par le client généré, à travers LA porte de la résidence. */
 class ServiceBauxCSApi(private val session: SessionOuverte) : ServiceBauxCS, ServiceAccesBail by ServiceAccesBailApi(session, QuiConfie.Conseil) {
-    override val arrivantsServis: Boolean get() = session.installation.sert(VersionContrat.ARRIVANTS)
-
-    override val historiqueDesBaux = session.historiqueDesBaux(LecteurDeBaux.Conseil)
+    override val historiqueDesBaux = HistoriqueDesBaux(session, LecteurDeBaux.Conseil)
 
     override suspend fun baux(): List<Bail> = session.appeler { b, c ->
-        val api = BailleurApi(b, c)
-        if (arrivantsServis) api.getBailleurBauxDuConseil().map { it.lu() } else api.getBailleurTousLesBaux().map { it.lu() }
+        BailleurApi(b, c).getBailleurBauxDuConseil().map { it.lu() }
     }
 
     override suspend fun tousLesLots(): List<LotDuCompte> = session.appeler { b, c ->
-        LotsApi(b, c).getLotsAdminTous().map { it.lu(session.installation.sert(VersionContrat.NOM_DU_LOT)) }
+        LotsApi(b, c).getLotsAdminTous().map { it.lu() }
     }
 
     override suspend fun enregistrerArrivant(saisie: SaisieArrivant) {
@@ -115,8 +98,6 @@ class ServiceBauxCSApi(private val session: SessionOuverte) : ServiceBauxCS, Ser
     override suspend fun corrigerPersonne(bail: Int, locataire: IdentiteLocataire, entree: LocalDate?) =
         corriger(bail, locataire, IDENTITE) { copy(dateEntree = entree) }
 
-    override val entreeFacultative: Boolean get() = session.installation.sert(VersionContrat.BADGES_SOUS_BAIL)
-
     /** `champs` : ceux que cette correction écrit — vidés, ils partent à `null`, sinon le serveur garderait l'ancien. */
     private suspend fun corriger(bail: Int, locataire: IdentiteLocataire, champs: Set<String>, propre: BailUpdate.() -> BailUpdate) {
         val identite = locataire.pour { nom, prenom, courriel, telephone ->
@@ -124,8 +105,6 @@ class ServiceBauxCSApi(private val session: SessionOuverte) : ServiceBauxCS, Ser
         }
         session.appeler { b, c -> BailleurApi(b, NulsExplicites(c, champs)).patchBailleurArrivantsBailId(bail, identite.propre()) }
     }
-
-    override val bienvenueServie: Boolean get() = session.installation.sert(VersionContrat.BIENVENUE)
 
     override suspend fun publierBienvenue(bail: Int, auGroupe: Boolean): Boolean =
         session.appeler { b, c -> BailleurApi(b, c).postBailleurArrivantsBailIdBienvenue(bail, BienvenueIn(partagerWhatsapp = auGroupe)).whatsapp }

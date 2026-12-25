@@ -24,7 +24,6 @@ OngletGestionLocative, InventaireBail), repris de l'iOS (TextesAcces).
     <string name="monlot_vacant">Vacant</string>
     <string name="monlot_aucun_bail_actif">Aucun bail actif</string>
     <string name="monlot_aucun_bail_actif_aide">Votre propriétaire doit vous rattacher depuis la section Gestion locative de son espace.\n\nLes questions sur votre location se répondent sur le site de la résidence.</string>
-    <string name="monlot_proprietaire">🏢 Propriétaire : %1$s</string>
     <string name="monlot_charges">Mes charges selon le règlement</string>
     <string name="monlot_charges_sur_le_site">Le tableau de vos charges, clé par clé, se consulte sur le site de la résidence : l\'app ne recalcule pas ce que le règlement répartit.</string>
     <string name="monlot_lot">Lot</string>
@@ -38,7 +37,6 @@ OngletGestionLocative, InventaireBail), repris de l'iOS (TextesAcces).
     <string name="monlot_designation_reglement">Désignation du règlement</string>
     <string name="monlot_situe_dans">Situé dans</string>
     <string name="monlot_desservi_par">Desservi par</string>
-    <string name="monlot_entree">Entrée</string>
     <string name="monlot_sortie_prevue">Sortie prévue</string>
     <string name="monlot_depuis">Depuis le %1$s</string>
     <string name="monlot_depuis_sortie">Depuis le %1$s ·\u00A0Sortie prévue %2$s</string>

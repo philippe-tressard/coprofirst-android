@@ -56,14 +56,15 @@ rédige reste dans sa langue.
   connexion réussie est retenu, chiffré par le Keystore, et pré-rempli ensuite. Un refus
   qui suit un mot de passe reconnu (compte en attente, adresse à vérifier, passkey exigée
   de l'administrateur) dit la phrase du serveur, sans accuser les champs (#638).
-- **Se connecter avec une passkey** (#638, Android 14 et plus) : là où la résidence la sert
-  (contrat 3.20.0 et plus, jamais la démonstration), « Se connecter avec une passkey » la fait
+- **Se connecter avec une passkey** (#638, Android 14 et plus) : sur toute résidence
+  (jamais la démonstration), « Se connecter avec une passkey » la fait
   présenter par l'appareil (Credential Manager du système), sans adresse ni mot de passe, comme
   le site. Renoncer ne dit rien ; un appareil sans passkey de la résidence le dit. En dessous
   d'Android 14, la passkey demanderait une bibliothèque de Google que la licence exclut : le
   bouton ne s'y montre pas, et le site reste la voie. Elle ne marche sur une installation
   qu'une fois que celle-ci déclare l'app (`get_login_creds` d'`assetlinks.json`) et accepte son
-  origine (coprofirst#3904).
+  origine (coprofirst#3904). Une passkey s'ajoute et se retire sur le site : « Profil ›
+  Sécurité › Passkeys » y mène, au navigateur (#707).
 - **Mot de passe temporaire** (#371) : le compte initial d'une installation neuve, que le
   serveur marque (`mot_de_passe_a_changer`), n'ouvre que « Choisir votre mot de passe » —
   le temporaire, puis le nouveau saisi deux fois — et « Se déconnecter », confirmé. Le mot
@@ -170,23 +171,23 @@ rédige reste dans sa langue.
 - **Mes lots & accès** (onglet « Accès ») : ses lots et leurs caractéristiques (vue du
   locataire, du bailleur, ou de tous les autres), nommés par leur porte ou leur place, puis leur
   numéro (« Place 50 (lot 490) », coprofirst#3975, #675), dont le nom courant du lot et sa désignation au
-  règlement (contrat 4.1.0, coprofirst#3959, #672) ; ses badges Vigik et télécommandes,
+  règlement (coprofirst#3959, #672) ; ses badges Vigik et télécommandes,
   « Signaler perdu », « Nouvel accès » (pour un de ses lots) et « Déclarer un accès » ; la
   personne extérieure qui a un badge en main (infirmière, proche, artisan : sa fonction, son nom,
   son téléphone et son courriel touchables), et, au copropriétaire du lot, « Confier », « Modifier
-  la personne » et « Reprendre » (contrat 3.18.0, #632) ; sous chaque badge, son lot, la date de
+  la personne » et « Reprendre » (#632) ; sous chaque badge, son lot, la date de
   sa dernière modification, « Chez le locataire » s'il lui est remis (jamais au locataire
   lui-même) et la note du conseil syndical pour l'occupant — le commentaire du conseil reste au
   conseil (coprofirst#3849, coprofirst#3850) ;
   ce que le bailleur a confié au locataire, et, au bailleur, la vue par locataire avec
-  « Tout récupérer » ; la gestion locative (baux actifs, archives, inventaire ; les badges de chaque bail depuis le contrat 3.39.0, #667, que
-  le bailleur remet à son locataire et reprend, un par un, au choix ou d'un « Auto », #681 ; et son historique, bail supprimé compris, depuis le contrat 4.5.0, #676), au bailleur pour SES lots — un membre du conseil qui loue le sien compris ; ceux de la résidence sont en Espace CS › Baux (#656), sans lien d'ici (coprofirst#4032, #697).
-  Le locataire lit de même tous ses baux, une carte par propriétaire, terminés et supprimés compris (contrat 4.5.0, #676).
-  « Ma fiche », à une installation qui la sert (contrat 4.14.0, coprofirst#4026, #696) : tout ce que la résidence sait de soi sur une
+  « Tout récupérer » ; la gestion locative (baux actifs, archives, inventaire ; les badges de chaque bail, #667, que
+  le bailleur remet à son locataire et reprend, un par un, au choix ou d'un « Auto », #681 ; et son historique, bail supprimé compris, #676), au bailleur pour SES lots — un membre du conseil qui loue le sien compris ; ceux de la résidence sont en Espace CS › Baux (#656), sans lien d'ici (coprofirst#4032, #697).
+  Le locataire lit de même tous ses baux, une carte par propriétaire, terminés et supprimés compris (#676).
+  « Ma fiche » (coprofirst#4026, #696) : tout ce que la résidence sait de soi sur une
   page — coordonnées, lots, baux, badges, dossiers, participation, compte —, d'un autre son seul nom, et son PDF, qui s'ouvre dans
   l'app et se partage.
-  « Où se trouve mon lot », sous chaque lot et dans « Ma fiche », à une installation qui sert le plan (contrat 4.12.0,
-  coprofirst#3931, #660) : son étage à l'échelle, le sien en or, à agrandir et à déplacer du doigt ; ceux des autres restent muets.
+  « Où se trouve mon lot », sous chaque lot et dans « Ma fiche »
+  (coprofirst#3931, #660) : son étage à l'échelle, le sien en or, à agrandir et à déplacer du doigt ; ceux des autres restent muets.
   Le tableau des charges, créer ou terminer un bail et tenir l'inventaire restent sur le
   site, et l'écran le dit.
 - **Prestataires** (conseil syndical) : fiches, contrats et consommations ; la moyenne des
@@ -228,7 +229,7 @@ rédige reste dans sa langue.
   À l'auteur d'un dossier Bug que l'éditeur juge du ressort de la copropriété, un encart
   propose de le reclasser dans la catégorie servie (et dit qui le lira) : « Reclasser » le
   fait lire comme les autres dossiers de cette catégorie, « Garder privé » le clôt — l'un et
-  l'autre confirmés, puis la fiche se relit (installations au contrat 3.17.0, coprofirst#3733).
+  l'autre confirmés, puis la fiche se relit (coprofirst#3733).
   « Nouveau dossier » (le « + » du haut) : catégorie, titre, description, lieu, urgence —
   les photos et ce que le conseil désigne se règlent sur le site. « Modifier » règle aussi
   ses prestataires (ajouter, retirer, réordonner), selon le droit servi.
@@ -268,7 +269,7 @@ rédige reste dans sa langue.
   tête, les écarts des badges à leurs lots et ceux des télécommandes à leurs accès fixes,
   repliés sur leur nombre de constats, dépliés d'un toucher, chacun avec les lots qu'il cite et
   les badges ou télécommandes sans lot ; puis la recherche par code, porteur ou lot, et le type. Un accès dit s'il est détenu par
-  un prestataire ou confié par son lot à une personne extérieure (#632), chez quel locataire il est (contrat 3.40.0, coprofirst#3958, #668), s'il est une exception décidée par le conseil, et le commentaire du
+  un prestataire ou confié par son lot à une personne extérieure (#632), chez quel locataire il est (coprofirst#3958, #668), s'il est une exception décidée par le conseil, quand et par qui il a été modifié, et le commentaire du
   conseil, que le porteur ne voit pas ; enregistrer, corriger ou retirer un accès reste
   au site. **Reporting** — le suivi des dossiers en lecture (chiffres, répartitions
   croisées, le plus ancien en tête), celui des entretiens périodiques, puis les
@@ -278,19 +279,17 @@ rédige reste dans sa langue.
   du syndic, à corriger, ajouter, retirer (et, pour le syndic, ordonner). **Courriels
   dossiers** — ce que la relève a fait de chaque message reçu à l'adresse des dossiers, et
   pourquoi ; « Dossier #… » ouvre le dossier rejoint. **Baux** — tous les baux de la résidence,
-  actifs et archives, une carte par personne (coprofirst#3936, #664), avec leur inventaire (coprofirst#3918, #656) ; à une installation qui sert les
-  arrivants (contrat 3.19.0, #636), « Nouveau locataire » — le locataire qui emménage sur un ou plusieurs
-  lots, dont le bail en cours se termine — puis corriger ou terminer un bail sans bailleur ; à
-  une installation qui les sert (contrat 3.36.0, coprofirst#3934, #664), les badges du lot de chaque bail, que le conseil
-  remet ou reprend tant qu'aucun copropriétaire n'y est inscrit, avec l'historique des remises ; l'historique de chaque bail, supprimé compris (contrat 4.5.0, #676) — sous chaque bail aussi, d'un
-  toucher, et avec une date d'entrée facultative (contrat 3.39.0, coprofirst#3955, coprofirst#3956, #667) ; et, une
-  fois par personne, le message de bienvenue d'un locataire, au fil et, si on le coche, au groupe WhatsApp (contrat 3.38.0,
-  coprofirst#3935, #670), tant que le serveur ne juge pas son arrivée ancienne (coprofirst#3973, #679). **Fiches** — à une installation
-  qui nomme tous les occupants d'un lot (contrat 3.36.0, coprofirst#3780, #661), la recherche d'une personne ou d'un lot, à filtres
+  actifs et archives, une carte par personne (coprofirst#3936, #664), avec leur inventaire (coprofirst#3918, #656) ; « Nouveau locataire » (#636) — le locataire qui emménage sur un ou plusieurs
+  lots, dont le bail en cours se termine — puis corriger ou terminer un bail sans bailleur ;
+  les badges du lot de chaque bail (coprofirst#3934, #664), que le conseil
+  remet ou reprend tant qu'aucun copropriétaire n'y est inscrit, avec l'historique des remises ; l'historique de chaque bail, supprimé compris (#676) — sous chaque bail aussi, d'un
+  toucher, et avec une date d'entrée facultative (coprofirst#3955, coprofirst#3956, #667) ; et, une
+  fois par personne, le message de bienvenue d'un locataire, au fil et, si on le coche, au groupe WhatsApp (coprofirst#3935, #670), tant que le serveur ne juge pas son arrivée ancienne (coprofirst#3973, #679). **Fiches** — la
+  recherche d'une personne ou d'un lot (coprofirst#3780, #661), à filtres
   cumulés, puis sa fiche complète en lecture : lots, baux, mandats, badges, dossiers, participation, ce qui reste à
-  vérifier, et d'une fiche à l'autre par ses liens — copropriétaires d'un lot, porteurs d'un badge, auteur d'un dossier (contrat
-  3.38.0, coprofirst#3954, #666) ; une personne sans compte a la sienne (contrat 4.2.0, coprofirst#3972, #674) ; l'export en PDF reste au site.
-  **Plan des lots** — à une installation qui le sert (contrat 4.12.0, coprofirst#3931, #660), où est chaque lot : le plan de chaque
+  vérifier, et d'une fiche à l'autre par ses liens — copropriétaires d'un lot, porteurs d'un badge, auteur d'un dossier (coprofirst#3954,
+  #666) ; une personne sans compte a la sienne (coprofirst#3972, #674) ; l'export en PDF reste au site.
+  **Plan des lots** (coprofirst#3931, #660) — où est chaque lot : le plan de chaque
   étage dessiné, bâtiment par bâtiment, la résidence vue d'en haut, et la coupe, qui range tous les lots ; toucher un lot mène à sa
   fiche, qui montre son étage à son tour. Le dessin et le dépôt des photos restent au site. Les écrans de hall sont coupés
   (v3.134.0) : une TV s'appaire depuis Profil › Mes TV.

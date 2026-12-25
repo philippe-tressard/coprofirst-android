@@ -3,7 +3,7 @@
 
 package fr.coprofirst.app.fonctions.monlot
 
-/** L'historique d'un bail et les baux du locataire (contrat 4.5.0, coprofirst#3974, #676). */
+/** L'historique d'un bail et les baux du locataire (coprofirst#3974, #676). */
 object FixturesHistorique {
     /** GET …/{id}/historique → `[GesteBailOut]`, le plus récent d'abord ; un retour à la fin du bail n'a pas d'auteur. */
     const val GESTES = """

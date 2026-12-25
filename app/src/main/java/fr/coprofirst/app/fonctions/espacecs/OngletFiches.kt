@@ -4,9 +4,6 @@
 package fr.coprofirst.app.fonctions.espacecs
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -15,17 +12,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
-import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.EtatChargement
-import fr.coprofirst.app.commun.EtatVide
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
 import fr.coprofirst.app.commun.onglets.ListeDOnglet
-import fr.coprofirst.app.commun.onglets.RenvoiAuSite
 import fr.coprofirst.app.commun.onglets.blocDOnglet
 import fr.coprofirst.app.commun.onglets.chargementDOnglet
 import fr.coprofirst.app.commun.onglets.rememberListeRetrouvee
-import fr.coprofirst.app.commun.plan.ServicePlan
+import fr.coprofirst.app.commun.plan.ServicePlanApi
 import fr.coprofirst.app.commun.plan.niveauxDe
 import fr.coprofirst.app.commun.rememberChargement
 import fr.coprofirst.app.fonctions.monlot.SqueletteFiche
@@ -38,18 +31,10 @@ import fr.coprofirst.app.fonctions.monlot.SqueletteFiche
  * Comme sur le site, la fiche s'ouvre DANS l'onglet : la recherche et ses filtres restent tels qu'on les a
  * laissés. Le « retour » du système remonte de fiche en fiche, puis à la recherche ; « Retour à la recherche »
  * y va droit. Chaque fiche garde son défilement tant qu'elle est sous une autre.
- *
- * Une installation plus ancienne que [fr.coprofirst.app.session.VersionContrat.FICHES] ne nomme pas tous les
- * occupants d'un lot : l'onglet le dit et renvoie au site, plutôt que d'en taire un.
  */
 @Composable
 fun OngletFiches(contexte: ContexteOnglet) {
     val service = remember(contexte.session) { ServiceFichesApi(contexte.session) }
-    if (service.servies) Fiches(contexte, service) else FichesPasEncoreServies(contexte)
-}
-
-@Composable
-private fun Fiches(contexte: ContexteOnglet, service: ServiceFiches) {
     var criteres by rememberSaveable { mutableStateOf(CriteresFiches()) }
     var recherche by rememberSaveable { mutableStateOf("") }
     // Le plan des lots demande une fiche : l'onglet s'ouvre sur elle, et le « retour » du système ramène au plan (#660).
@@ -80,9 +65,9 @@ private fun Fiches(contexte: ContexteOnglet, service: ServiceFiches) {
 @Composable
 private fun UneFiche(contexte: ContexteOnglet, service: ServiceFiches, visee: FicheVisee, ouvrir: (FicheVisee) -> Unit, revenir: () -> Unit) {
     val chargeur = rememberChargement({ service.lire(visee) }, visee to contexte.actualisation)
-    val plan = remember(contexte.session) { ServicePlan.de(contexte.session) }
+    val plan = remember(contexte.session) { ServicePlanApi(contexte.session) }
     val lots = (chargeur.etat as? EtatChargement.Pret)?.valeur?.lots.orEmpty()
-    val plans = rememberPlansDeFiche(plan?.let { { it.niveauxDe(lots) } }, lots to contexte.actualisation) { lot ->
+    val plans = rememberPlansDeFiche({ plan.niveauxDe(lots) }, lots to contexte.actualisation) { lot ->
         contexte.visiter(ONGLET_PLAN_DES_LOTS, lot.toString())
     }
     val liens = LiensDeFiche(
@@ -94,7 +79,7 @@ private fun UneFiche(contexte: ContexteOnglet, service: ServiceFiches, visee: Fi
         plans = plans,
     )
     // Revenir du plan des lots retrouve la fiche là où on l'a quittée, une fois ses plans relus.
-    val prete = chargeur.etat is EtatChargement.Pret && plans?.chargeur?.etat != EtatChargement.EnCours
+    val prete = chargeur.etat is EtatChargement.Pret && plans.chargeur.etat != EtatChargement.EnCours
     ListeDOnglet(contexte, etat = rememberListeRetrouvee(prete)) {
         blocDOnglet("retour") { RetourALaRecherche(revenir) }
         chargementDOnglet(chargeur, squelette = { SqueletteFiche() }) { lue ->
@@ -103,24 +88,6 @@ private fun UneFiche(contexte: ContexteOnglet, service: ServiceFiches, visee: Fi
                 is FicheLue.Lot -> ficheLot(lue.donnees, liens)
                 is FicheLue.SansCompte -> ficheSansCompte(lue.donnees, liens)
             }
-        }
-    }
-}
-
-@Composable
-private fun FichesPasEncoreServies(contexte: ContexteOnglet) = ListeDOnglet(contexte) {
-    blocDOnglet("attente") {
-        Column {
-            EtatVide(
-                stringResource(R.string.bientot_titre),
-                icone = Icons.Outlined.HourglassEmpty,
-                explication = stringResource(R.string.fiches_pas_encore_servies),
-            )
-            RenvoiAuSite(
-                stringResource(R.string.fiches_deja_sur_le_site),
-                FicheVisee.ongletAuSite(contexte.session.installation.url),
-                ReperesFiches.SITE,
-            )
         }
     }
 }

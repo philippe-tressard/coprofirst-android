@@ -49,7 +49,7 @@ import fr.coprofirst.app.commun.plan.PlanDuLot
 import fr.coprofirst.app.commun.plan.ReperesPlan
 import fr.coprofirst.app.commun.rememberChargement
 
-/** Où en est la lecture des étages dessinés de mes lots (#660) ; `null` : l'installation ne sert pas le plan. */
+/** Où en est la lecture des étages dessinés de mes lots (#660) ; `null` : ceux d'un bail terminé, que l'app ne situe pas. */
 internal typealias EtagesDeMesLots = EtatChargement<List<NiveauDessine>>?
 
 /**
@@ -59,7 +59,7 @@ internal typealias EtagesDeMesLots = EtatChargement<List<NiveauDessine>>?
 @Composable
 fun OngletLots(donnees: DonneesMonLot, service: ServiceMonLot, relecture: Int) {
     // Lus à part : un plan qui tarde ou qui échoue ne retient pas les lots.
-    val niveaux = service.plan?.let { rememberChargement(it::mesNiveaux, relecture).etat }
+    val niveaux = rememberChargement(service.plan::mesNiveaux, relecture).etat
     val droits = donnees.droits
     when {
         donnees.lots.isEmpty() && !droits.locataire -> NoteEnCarte(

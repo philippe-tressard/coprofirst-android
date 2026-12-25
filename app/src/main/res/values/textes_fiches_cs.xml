@@ -38,8 +38,6 @@ Les textes d'Espace CS › Fiches (#661) : la recherche, la fiche d'une personne
     </plurals>
     <string name="fiches_n_a_verifier">%1$s à vérifier</string>
     <string name="fiches_ouvrir">Ouvrir la fiche</string>
-    <string name="fiches_pas_encore_servies">La résidence n’a pas encore la version qui nomme tous les occupants d’un lot.</string>
-    <string name="fiches_deja_sur_le_site">Les fiches des personnes et des lots se lisent déjà sur le site de la résidence.</string>
     <string name="fiches_retour">Retour à la recherche</string>
     <string name="fiches_section_comptee">%1$s (%2$s)</string>
     <string name="fiches_a_verifier">À vérifier</string>

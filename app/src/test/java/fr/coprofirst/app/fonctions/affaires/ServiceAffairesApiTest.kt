@@ -12,7 +12,6 @@ import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
-import fr.coprofirst.app.session.VersionContrat
 import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.serialization.json.Json
@@ -356,37 +355,28 @@ class ServiceAffairesApiTest {
     }
 
     /**
-     * coprofirst#3733 : la proposition de reclassement se lit pour un dossier Bug, derrière la porte
-     * du contrat 3.17.0 ; un 200 qui porte `null` ou une erreur la taisent sans emporter la fiche.
+     * coprofirst#3733 : la proposition de reclassement se lit pour un dossier Bug ; un 200 qui porte `null` ou une erreur la taisent sans emporter la fiche.
      */
     @Test
-    fun laPropositionDeReclassementSeLitDUnDossierBugDerriereSaPorte() = runTest {
-        val auContrat = ServiceAffairesApi(
-            SessionOuverte(
-                Installation("https://residence.exemple.test", "Les Glycines", versionContrat = VersionContrat.RECLASSEMENT.toString()), SessionsParHote(OkHttpClient()),
-                Dispatchers.Unconfined, { _: AdresseInstallation -> serveur.url("/api").toString() },
-            ),
-        )
-        suspend fun fiche(categorie: String, reponse: Pair<Int, String>, lecteur: ServiceAffairesApi): DetailAffaire {
+    fun laPropositionDeReclassementSeLitDUnDossierBug() = runTest {
+        suspend fun fiche(categorie: String, reponse: Pair<Int, String>): DetailAffaire {
             routes(
                 "GET /api/tickets/4" to (200 to ticket(4, categorie = categorie)),
                 "GET /api/tickets/4/evolutions" to (200 to "[]"), "GET /api/tickets/4/messages" to (200 to "[]"),
                 "GET /api/points-conseil/affaires/4" to (200 to "[]"), "GET /api/tickets/4/reclassement" to reponse,
             )
             synchronized(recues) { recues.clear() }
-            return lecteur.affaire(4)
+            return service.affaire(4)
         }
-        val lue = fiche("bug", 200 to PROPOSITION, auContrat).reclassement
+        val lue = fiche("bug", 200 to PROPOSITION).reclassement
         assertEquals("question", lue?.categorie)
         assertEquals("Question", lue?.libelle)
         assertEquals("Tous les résidents", lue?.lecture?.titre)
-        assertNull("un 200 qui porte null", fiche("bug", 200 to "null", auContrat).reclassement)
-        assertNull("une erreur tait l'encart", fiche("bug", 500 to "{}", auContrat).reclassement)
-        assertEquals("la fiche reste lue", "A-0004", fiche("bug", 500 to "{}", auContrat).numero)
-        assertNull(fiche("panne", 200 to PROPOSITION, auContrat).reclassement)
+        assertNull("un 200 qui porte null", fiche("bug", 200 to "null").reclassement)
+        assertNull("une erreur tait l'encart", fiche("bug", 500 to "{}").reclassement)
+        assertEquals("la fiche reste lue", "A-0004", fiche("bug", 500 to "{}").numero)
+        assertNull(fiche("panne", 200 to PROPOSITION).reclassement)
         assertTrue("hors d'un dossier Bug : aucun appel", recues.none { it.contains("/reclassement") })
-        assertNull(fiche("bug", 200 to PROPOSITION, service).reclassement)
-        assertTrue("porte fermée (contrat non servi) : aucun appel", recues.none { it.contains("/reclassement") })
     }
 
     @Test
