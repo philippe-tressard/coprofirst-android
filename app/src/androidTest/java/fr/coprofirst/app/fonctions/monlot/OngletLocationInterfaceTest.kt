@@ -73,7 +73,7 @@ class OngletLocationInterfaceTest {
                             val service = ServiceMonLotApi(session)
                             // `Chargement` superpose ses éléments : sans colonne, un toucher tomberait sur le dernier.
                             Column {
-                                if (donnees.droits.locataire) OngletLots(donnees, service, relecture = 0) else OngletLocation(donnees, service, avis, recharger)
+                                if (donnees.droits.locataire) OngletLots(donnees, service, relecture = 0, avis, recharger) else OngletLocation(donnees, service, avis, recharger)
                             }
                         }
                     }

@@ -51,5 +51,8 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * pastilles de la cloche (coprofirst#4053, #701) : v4.42.0, le premier publié qui les sert.
          */
         val ALERTE_DETAILLEE = VersionContrat(4, 17, 0)
+
+        /** Rendre un lot, retirer un locataire sans bail, commenter un bail (coprofirst#4055, #716) : servis depuis v4.43.0. */
+        val LOTS_RENDUS = VersionContrat(4, 18, 0)
     }
 }

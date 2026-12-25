@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "4.17.0"
+  "version": "4.18.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -22609,6 +22609,595 @@
     }
    }
   },
+  "/bailleur/mes-lots-a-rendre": {
+   "get": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Mes Lots A Rendre",
+    "description": "Locataire : chaque lot qu'il loue, avec ou sans bail, et s'il peut le rendre.",
+    "operationId": "get_bailleur_mes_lots_a_rendre",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/LotARendre"
+         },
+         "title": "Response Get Bailleur Mes Lots A Rendre"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/mes-lots-loues/{lot_id}/rendre": {
+   "post": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Rendre Un Lot",
+    "description": "Locataire : le lot revient à son bailleur, tout de suite, et il en est averti.",
+    "operationId": "post_bailleur_mes_lots_loues_lot_id_rendre",
+    "parameters": [
+     {
+      "name": "lot_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Lot Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RetourLot"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/locataires-sans-bail": {
+   "get": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Mes Locataires Sans Bail",
+    "description": "Bailleur : les comptes rattachés à ses lots comme locataires, sans bail.",
+    "operationId": "get_bailleur_locataires_sans_bail",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/LocataireSansBail"
+         },
+         "title": "Response Get Bailleur Locataires Sans Bail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/lots/{lot_id}/locataires/{locataire_id}/retirer": {
+   "post": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Retirer Un Locataire",
+    "description": "Bailleur : ce locataire, rattaché sans bail, n'a plus ce lot.",
+    "operationId": "post_bailleur_lots_lot_id_locataires_locataire_id_retirer",
+    "parameters": [
+     {
+      "name": "lot_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Lot Id"
+      }
+     },
+     {
+      "name": "locataire_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Locataire Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RetraitLot"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/baux/{bail_id}/commentaires": {
+   "post": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Commenter En Bailleur",
+    "description": "Bailleur : un commentaire daté, lu du locataire et du conseil.",
+    "operationId": "post_bailleur_baux_bail_id_commentaires",
+    "parameters": [
+     {
+      "name": "bail_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Bail Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CommentaireBail"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/arrivants/{bail_id}/commentaires": {
+   "post": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Commenter En Conseil",
+    "description": "Conseil / admin : un commentaire daté sur ce bail, qu'il ait un bailleur ou non.",
+    "operationId": "post_bailleur_arrivants_bail_id_commentaires",
+    "parameters": [
+     {
+      "name": "bail_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Bail Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CommentaireBail"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/mes-locations/{bail_id}/commentaires": {
+   "post": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Commenter En Locataire",
+    "description": "Locataire : un commentaire daté sur SON bail, lu du bailleur et du conseil.",
+    "operationId": "post_bailleur_mes_locations_bail_id_commentaires",
+    "parameters": [
+     {
+      "name": "bail_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Bail Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CommentaireBail"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/lots-rendus": {
+   "get": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Lots Rendus Au Bailleur",
+    "description": "Bailleur : les retours et retraits de ses lots loués sans bail.",
+    "operationId": "get_bailleur_lots_rendus",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/LotSansBailOut"
+         },
+         "title": "Response Get Bailleur Lots Rendus"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/lots-rendus-du-conseil": {
+   "get": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Lots Rendus Du Conseil",
+    "description": "Conseil / admin : les retours et retraits de tous les lots loués sans bail.",
+    "operationId": "get_bailleur_lots_rendus_du_conseil",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/LotSansBailOut"
+         },
+         "title": "Response Get Bailleur Lots Rendus Du Conseil"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/mes-lots-rendus": {
+   "get": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Mes Lots Rendus",
+    "description": "Locataire : les lots loués sans bail qu'il a rendus, ou qu'on lui a retirés.",
+    "operationId": "get_bailleur_mes_lots_rendus",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/LotSansBailOut"
+         },
+         "title": "Response Get Bailleur Mes Lots Rendus"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/bailleur/mes-baux": {
    "get": {
     "tags": [
@@ -37664,6 +38253,21 @@
     "title": "CommandeTraitee",
     "description": "Ce que rend le traitement d'une commande : son nouvel état."
    },
+   "CommentaireBail": {
+    "properties": {
+     "commentaire": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Commentaire"
+     }
+    },
+    "type": "object",
+    "required": [
+     "commentaire"
+    ],
+    "title": "CommentaireBail"
+   },
    "CommentaireBody": {
     "properties": {
      "contenu": {
@@ -44997,6 +45601,17 @@
       "type": "string",
       "title": "Texte"
      },
+     "commentaire": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Commentaire"
+     },
      "precisions": {
       "items": {
        "type": "string"
@@ -46669,6 +47284,34 @@
     "title": "LocataireInfo",
     "description": "Un compte locataire proposé au bailleur — son adresse MASQUÉE (#2153).\n\nL'adresse entière servait d'annuaire : tout copropriétaire balayait `q=aa`,\n`q=ab`… et repartait avec le nom et l'adresse de chaque compte. Masquée, elle\nsuffit à distinguer deux homonymes ; le bailleur qui la connaît la saisit."
    },
+   "LocataireSansBail": {
+    "properties": {
+     "lot_id": {
+      "type": "integer",
+      "title": "Lot Id"
+     },
+     "lot_nom": {
+      "type": "string",
+      "title": "Lot Nom"
+     },
+     "locataire_id": {
+      "type": "integer",
+      "title": "Locataire Id"
+     },
+     "locataire_nom_affiche": {
+      "type": "string",
+      "title": "Locataire Nom Affiche"
+     }
+    },
+    "type": "object",
+    "required": [
+     "lot_id",
+     "lot_nom",
+     "locataire_id",
+     "locataire_nom_affiche"
+    ],
+    "title": "LocataireSansBail"
+   },
    "LocationOut": {
     "properties": {
      "id": {
@@ -46954,6 +47597,47 @@
      "place"
     ],
     "title": "LotAPlacer"
+   },
+   "LotARendre": {
+    "properties": {
+     "lot_id": {
+      "type": "integer",
+      "title": "Lot Id"
+     },
+     "bail_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bail Id"
+     },
+     "peut_rendre": {
+      "type": "boolean",
+      "title": "Peut Rendre"
+     },
+     "refus": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Refus"
+     }
+    },
+    "type": "object",
+    "required": [
+     "lot_id",
+     "peut_rendre"
+    ],
+    "title": "LotARendre",
+    "description": "Un lot que ce compte loue, et s'il peut le rendre."
    },
    "LotAudience": {
     "properties": {
@@ -47928,6 +48612,55 @@
     ],
     "title": "LotRead",
     "description": "Un lot — et sa désignation du règlement (#2212), héritée de `Designation`."
+   },
+   "LotSansBailOut": {
+    "properties": {
+     "cle": {
+      "type": "string",
+      "title": "Cle"
+     },
+     "lot_id": {
+      "type": "integer",
+      "title": "Lot Id"
+     },
+     "lot_nom": {
+      "type": "string",
+      "title": "Lot Nom"
+     },
+     "locataire": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locataire"
+     },
+     "le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Le"
+     },
+     "historique": {
+      "items": {
+       "$ref": "#/components/schemas/GesteBailOut"
+      },
+      "type": "array",
+      "title": "Historique"
+     }
+    },
+    "type": "object",
+    "required": [
+     "cle",
+     "lot_id",
+     "lot_nom",
+     "le",
+     "historique"
+    ],
+    "title": "LotSansBailOut",
+    "description": "Ce qui s'est fait sur un lot loué sans bail, pour un locataire."
    },
    "MaFiche": {
     "properties": {
@@ -49202,6 +49935,15 @@
     ],
     "title": "MontreLue",
     "description": "Une montre de la personne, sans son jeton."
+   },
+   "MotifRetour": {
+    "type": "string",
+    "enum": [
+     "jamais_remis",
+     "rendu"
+    ],
+    "title": "MotifRetour",
+    "description": "Pourquoi le locataire rend un lot (#4055)."
    },
    "MoyenRead": {
     "properties": {
@@ -55895,6 +56637,30 @@
     ],
     "title": "RetourArrivants"
    },
+   "RetourLot": {
+    "properties": {
+     "motif": {
+      "$ref": "#/components/schemas/MotifRetour"
+     },
+     "commentaire": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Commentaire"
+     }
+    },
+    "type": "object",
+    "required": [
+     "motif"
+    ],
+    "title": "RetourLot"
+   },
    "RetourObjet": {
     "properties": {
      "rendu_le": {
@@ -55917,6 +56683,24 @@
     },
     "type": "object",
     "title": "RetourObjet"
+   },
+   "RetraitLot": {
+    "properties": {
+     "commentaire": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Commentaire"
+     }
+    },
+    "type": "object",
+    "title": "RetraitLot"
    },
    "RoleAction": {
     "properties": {
