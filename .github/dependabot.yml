@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
 version: 2
 updates:
+  # Une PR Gradle rougit tant que ses empreintes manquent (#369) : la session qui la traite joue
+  # `python3 scripts/regenerer_empreintes.py` au poste, relit le diff et le pousse sur sa branche.
   - package-ecosystem: gradle
     directory: /
     schedule:
