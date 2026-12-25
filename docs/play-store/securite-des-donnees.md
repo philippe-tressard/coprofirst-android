@@ -22,11 +22,24 @@ données » avant chaque saisie.
 
 ## 1. Le choix : déclarer ce qui part vers la résidence
 
-L'app n'envoie rien à l'éditeur : elle parle au site de **la résidence que l'utilisateur a
+L'app n'envoie rien elle-même à l'éditeur : elle parle au site de **la résidence que l'utilisateur a
 choisie**, qui garde ce qu'il y écrit. Comme pour l'App Store, ce dépôt **déclare quand
 même** ces données comme collectées (l'éditeur tient lui-même des installations : la
 démonstration, sa propre résidence), liées au compte, et **non partagées** : leur envoi à
 la résidence est le geste de l'utilisateur, qui en a saisi l'adresse.
+
+**Une exception, coupée par défaut : la remontée des bugs (#704).** Si la résidence active le
+service `remontee_bugs` (coprofirst v4.1.0), **son serveur** transmet à l'éditeur un dossier de la
+catégorie « Bug » : titre, description, réponses de l'auteur, son rôle, le lien du dossier, une
+description des images ; ni son nom, ni son adresse, ni un fichier. Le lien mène au dossier, donc à
+son auteur : la donnée est pseudonyme, et Google la veut déclarée. L'éditeur la garde un an dans un
+dépôt privé chez GitHub, et un modèle d'Anthropic la lit pour préparer la correction.
+Lu dans la page d'aide de Google le 25/12/2026 :
+- **finalité** : « Analyses » couvre le diagnostic et la correction des bugs. Elle s'ajoute donc aux
+  types que porte ce dossier (`Contenu utilisateur`, `Messages`, et `Autres infos` pour le rôle) ;
+- **non partagée** : l'éditeur est l'organisation de la fiche, et GitHub comme Anthropic traitent la
+  donnée pour lui. Un prestataire n'est pas un tiers ;
+- **coupée par défaut** ne dispense pas : le formulaire vaut pour tous les usages de l'app.
 
 Une seule lecture part ailleurs, et elle n'envoie rien : le texte public de la vitrine,
 `https://coprofirst.fr/contenu.json`, relu une fois par lancement (#153) — une requête GET
@@ -121,9 +134,9 @@ sauf `ID appareil`, partagé avec Google pour l'acheminement des notifications e
 | `E-mail` | Informations personnelles › Adresse e-mail | le courriel de connexion ; celui d'un annuaire ou d'une personne extérieure (#632, facultatif) | obligatoire | Fonctionnement de l'app, Gestion du compte |
 | `Téléphone` | Informations personnelles › Numéro de téléphone | le téléphone du profil ; celui d'un annuaire ou d'une personne extérieure (#632) | facultatif | Fonctionnement de l'app |
 | `ID utilisateur` | Informations personnelles › ID utilisateur | le compte et sa session (cookies posés par la résidence) | obligatoire | Fonctionnement de l'app, Gestion du compte |
-| `Autres infos` | Informations personnelles › Autres informations | mot de passe, preuve d'une passkey (signée par l'appareil, sans la clé, #638), société, fonction (celle d'une personne extérieure à qui un badge est confié, #632), statut et bâtiment demandés, réglages du compte, rôles donnés par un administrateur | obligatoire | Fonctionnement de l'app, Gestion du compte |
-| `Messages` | Messages › Autres messages dans l'application | les messages d'une affaire | facultatif | Fonctionnement de l'app |
-| `Contenu utilisateur` | Activité dans les applications › Autre contenu généré par l'utilisateur | affaires, annonces, idées, avis, votes, commentaires, questions, demandes de badge | facultatif | Fonctionnement de l'app |
+| `Autres infos` | Informations personnelles › Autres informations | mot de passe, preuve d'une passkey (signée par l'appareil, sans la clé, #638), société, fonction (celle d'une personne extérieure à qui un badge est confié, #632), statut et bâtiment demandés, réglages du compte, rôles donnés par un administrateur | obligatoire | Fonctionnement de l'app, Gestion du compte, Analyses |
+| `Messages` | Messages › Autres messages dans l'application | les messages d'une affaire | facultatif | Fonctionnement de l'app, Analyses |
+| `Contenu utilisateur` | Activité dans les applications › Autre contenu généré par l'utilisateur | affaires, annonces, idées, avis, votes, commentaires, questions, demandes de badge | facultatif | Fonctionnement de l'app, Analyses |
 | `Interactions` | Activité dans les applications › Interactions avec l'application | les écrans vus, sous le chemin de la page équivalente du site, le canal « android » et la classe de l'appareil (téléphone, tablette, TV, montre, voiture, ordinateur ; ni modèle, ni version du système, ni identifiant, #77) : la mesure d'audience de la résidence, **jamais** si le compte l'a refusée au Profil | facultatif | Analyses |
 | `ID appareil` | Identifiants de l'appareil ou autres | le jeton d'appareil des notifications (FCM), l'identifiant d'installation Firebase et l'abonnement (#280), seulement après « Activer », relais allumé (`RelaisPush.ACTIF`) ; le jeton de la montre Wear OS reliée et son identifiant (#207), seulement si une montre porte l'app (liaison allumée, `LiaisonMontre.ACTIF`) ; **partagés avec Google** (Firebase Cloud Messaging, Data Layer de Wear OS), pour l'acheminement seulement, sans contenu | facultatif | Fonctionnement de l'app |
 

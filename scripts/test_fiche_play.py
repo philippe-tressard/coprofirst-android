@@ -100,6 +100,15 @@ class FichePlay(unittest.TestCase):
             self.assertNotIn(mot, self.anglais["complete"])
         self.assertIn("refuse this in your profile", self.anglais["complete"])
 
+    def test_la_remontee_des_bugs_a_l_editeur_se_dit(self):
+        """Un dossier « Bug » peut partir chez l'éditeur (#704) : la fiche ne dit jamais que rien n'y va."""
+        for fiche, faux, exception in (
+            (self.champs, "pas par l'éditeur", "un dossier « Bug » et vos réponses sont aussi transmis à l'éditeur"),
+            (self.anglais, "not by the app's publisher", "a “Bug” case and your replies are also sent to the publisher"),
+        ):
+            self.assertNotIn(faux, fiche["complete"])
+            self.assertIn(exception, fiche["complete"])
+
     def test_la_fiche_anglaise_suit_la_francaise(self):
         self.assertEqual(self.anglais["nom"], self.champs["nom"])
         self.assertEqual(structure(self.anglais["complete"]), structure(self.champs["complete"]))
