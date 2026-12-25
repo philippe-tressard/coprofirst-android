@@ -33,7 +33,7 @@ object FixturesMonLot {
     val moiLocataire = moi("locataire", "résident")
     val moiBailleur = moi("copropriétaire_bailleur", "propriétaire")
 
-    /** GET /lots/mes-lots → `[LotRead]` ; le 417 porte un nom courant et sa mention du règlement (contrat 4.1.0, #672). */
+    /** GET /lots/mes-lots → `[LotRead]` ; le 417 porte un nom courant et sa mention du règlement (#672). */
     const val MES_LOTS = """
         [
           {"id": 15, "numero": "15", "type": "appartement", "type_appartement": "T3", "etage": 2,
@@ -64,9 +64,9 @@ object FixturesMonLot {
 
     /**
      * GET /acces/mes-vigiks → `[AccesPorteur]` (sans `type` : c'est la route qui le dit). Le premier est
-     * en main d'une personne extérieure (contrat 3.18.0, coprofirst#3777) ; les deux actifs se confient.
+     * en main d'une personne extérieure (coprofirst#3777) ; les deux actifs se confient.
      * La note du conseil pour l'occupant et la date de modification (coprofirst#3849, coprofirst#3850) :
-     * servies au premier, blanche au deuxième, absentes du troisième (une installation plus ancienne).
+     * servies au premier, blanche au deuxième, absentes du troisième.
      */
     const val MES_VIGIKS = """
         [
@@ -100,12 +100,12 @@ object FixturesMonLot {
         ]
     """
 
-    /** GET /bailleur/tous-les-baux ou /bailleur/mes-baux → `[BailOut]`. */
+    /** GET /bailleur/mes-baux → `[BailOut]`. */
     const val BAUX = """
         [
           {"id": 3, "lot_id": 15, "bailleur_id": 70, "locataire_id": 81, "locataire_nom": "du lot 15",
            "locataire_prenom": "Locataire", "locataire_email": "locataire.15@exemple.test",
-           "locataire_nom_affiche": "Locataire DU LOT 15",
+           "locataire_nom_affiche": "Locataire DU LOT 15", "locataire_cle": "compte:81",
            "locataire_telephone": "01 99 00 00 15", "date_entree": "2025-09-01", "date_sortie_prevue": null,
            "date_sortie_reelle": null, "statut": "actif",
            "notes": "<p>Préavis d'<strong>un mois</strong> (zone tendue).</p>",
@@ -117,13 +117,13 @@ object FixturesMonLot {
            ]},
           {"id": 4, "lot_id": 32, "bailleur_id": 71, "locataire_id": null, "locataire_nom": "du lot 32",
            "locataire_prenom": "Locataire", "locataire_email": null, "locataire_telephone": null,
-           "locataire_nom_affiche": "Locataire DU LOT 32",
+           "locataire_nom_affiche": "Locataire DU LOT 32", "locataire_cle": "nom:locataire du lot 32",
            "date_entree": "2023-02-15", "date_sortie_prevue": "2026-11-30", "date_sortie_reelle": null,
            "statut": "en_cours_sortie", "notes": null, "cree_le": "2023-02-01T10:00:00Z",
            "mis_a_jour_le": "2026-10-01T10:00:00Z", "objets": []},
           {"id": 2, "lot_id": 15, "bailleur_id": 70, "locataire_id": 80, "locataire_nom": "du lot 15",
            "locataire_prenom": "Ancien locataire", "locataire_email": null, "locataire_telephone": null,
-           "locataire_nom_affiche": "Ancien locataire DU LOT 15",
+           "locataire_nom_affiche": "Ancien locataire DU LOT 15", "locataire_cle": "compte:80",
            "date_entree": "2021-03-01", "date_sortie_prevue": "2025-06-30", "date_sortie_reelle": "2025-07-02",
            "statut": "termine", "notes": null, "cree_le": "2021-02-15T10:00:00Z",
            "mis_a_jour_le": "2025-07-02T10:00:00Z",
@@ -137,25 +137,14 @@ object FixturesMonLot {
 
     /**
      * Un élément de GET /bailleur/baux-du-conseil → `BailArrivantOut` : un bail SANS bailleur (`bailleur_id` nul, #636),
-     * le locataire saisi sur le lot d'un copropriétaire sans compte. Inventé, comme le reste. Sans `locataire_cle`, comme
-     * une installation 3.19 à 3.32 que la porte ouvre (`FACULTATIFS` de contrat/plancher.env, #661) : elle doit se lire.
+     * le locataire saisi sur le lot d'un copropriétaire sans compte. Inventé, comme le reste.
      */
     const val BAIL_SANS_BAILLEUR = """
         {"id": 6, "lot_id": 417, "bailleur_id": null, "locataire_id": null, "locataire_nom": "Exemple",
          "locataire_prenom": "Camille", "locataire_email": "arrivant@exemple.test", "locataire_telephone": null,
-         "locataire_nom_affiche": "Camille EXEMPLE", "date_entree": "2026-12-01", "date_sortie_prevue": null,
+         "locataire_nom_affiche": "Camille EXEMPLE", "locataire_cle": "nom:camille exemple", "date_entree": "2026-12-01", "date_sortie_prevue": null,
          "date_sortie_reelle": null, "statut": "actif", "notes": null, "cree_le": "2026-12-01T10:00:00Z",
          "mis_a_jour_le": "2026-12-01T10:00:00Z", "objets": []}
-    """
-
-    /** GET /bailleur/mon-bail (compte locataire) → `BailLocataireOut`. */
-    const val MON_BAIL = """
-        {"id": 3, "lot_id": 15, "statut": "actif", "lot_batiment_nom": "Bât. A", "lot_numero": "15",
-         "lot_nom": "Logement 21 (lot 15)",
-         "lot_type": "appartement", "lot_type_appartement": "T3", "lot_etage": 2, "lot_etage_libelle": "2ème",
-         "lot_superficie": 64.5, "date_entree": "2025-09-01", "date_sortie_prevue": null,
-         "bailleur_prenom": "Sacha", "bailleur_nom": "Exemple", "bailleur_nom_affiche": "Sacha EXEMPLE",
-         "bailleur_email": "bailleur@exemple.test", "bailleur_telephone": "01 99 00 00 70", "acces": []}
     """
 
     /** POST /acces/commandes → `CommandeAccesRead`. */

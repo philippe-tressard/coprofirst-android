@@ -53,14 +53,10 @@ data class DroitsMonLot(val statut: String?, val onglet: DroitsOnglet) {
     /**
      * Les onglets que ce compte ouvre (`OngletsDuSite.ouverts`), et « Gestion locative »
      * masquée à qui ne la gère pas : ce masquage dépend des DONNÉES (des baux), seul
-     * l'écran le sait. « Ma fiche » est à tous, si l'installation la sert (`ficheServie`, #696).
+     * l'écran le sait. « Ma fiche » est à tous (#696).
      */
-    fun onglets(bauxTermines: Int, ficheServie: Boolean): List<OngletDuSite> = OngletsDuSite.ouverts(PAGE, onglet).filter {
-        when (it.id) {
-            ONGLET_LOCATION -> voitLocation(bauxTermines)
-            ONGLET_FICHE -> ficheServie
-            else -> true
-        }
+    fun onglets(bauxTermines: Int): List<OngletDuSite> = OngletsDuSite.ouverts(PAGE, onglet).filter {
+        it.id != ONGLET_LOCATION || voitLocation(bauxTermines)
     }
 
     companion object {

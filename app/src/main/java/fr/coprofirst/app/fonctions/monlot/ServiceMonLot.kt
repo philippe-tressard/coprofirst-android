@@ -13,10 +13,9 @@ import fr.coprofirst.api.routes.LotsApi
 import fr.coprofirst.app.commun.acces.PersonneExterieure
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.plan.ServicePlan
+import fr.coprofirst.app.commun.plan.ServicePlanApi
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
-import fr.coprofirst.app.session.facultative
 
 /**
  * Ce que « Mes lots & accès » demande à la résidence (#18), comme l'iOS (`ServiceAcces`).
@@ -28,15 +27,12 @@ interface ServiceMonLot {
     /** GET /lots/mes-lots : les lots du COMPTE, et seulement eux (jamais ceux d'un voisin). */
     suspend fun mesLots(): List<LotDuCompte>
 
-    /** GET /bailleur/mon-bail : le bail du locataire, `null` sans bail. */
-    suspend fun monBail(): BailDuLocataire?
-
-    /** GET /bailleur/mes-locations : TOUS les baux du locataire, terminés compris (contrat 4.5.0, #676) ; son échec se dit. */
+    /** GET /bailleur/mes-locations : TOUS les baux du locataire, terminés compris (#676) ; son échec se dit. */
     suspend fun mesLocations(): LocationsLues
 
-    /** Ce qui s'est fait sur les baux, lu par leur bailleur ou par leur locataire ; `null` : une installation plus ancienne (#676). */
-    val historiqueDuBailleur: HistoriqueDesBaux?
-    val historiqueDuLocataire: HistoriqueDesBaux?
+    /** Ce qui s'est fait sur les baux, lu par leur bailleur ou par leur locataire (#676). */
+    val historiqueDuBailleur: HistoriqueDesBaux
+    val historiqueDuLocataire: HistoriqueDesBaux
 
     /** GET /bailleur/mes-baux : les baux du copropriétaire, ceux de SES lots (#656 : le conseil lit les siens en Espace CS). */
     suspend fun mesBaux(): List<Bail>
@@ -44,11 +40,11 @@ interface ServiceMonLot {
     /** Les badges de ses baux, que le bailleur lit (#667), remet à son locataire et reprend (#681). */
     val badgesDuBailleur: ServiceAccesBail
 
-    /** « Ma fiche » et son PDF (#696) ; `null` : une installation plus ancienne ne les sert pas. */
-    val maFiche: ServiceMaFiche?
+    /** « Ma fiche » et son PDF (#696). */
+    val maFiche: ServiceMaFiche
 
-    /** Les étages dessinés de MES lots (#660) ; `null` : une installation plus ancienne ne sert pas le plan. */
-    val plan: ServicePlan?
+    /** Les étages dessinés de MES lots (#660). */
+    val plan: ServicePlan
 
     /** GET /acces/mes-vigiks ou /acces/mes-telecommandes : ce que l'on détient. */
     suspend fun mesAcces(type: TypeAcces): List<AccesDetenu>
@@ -74,41 +70,28 @@ interface ServiceMonLot {
 
 /** « Mes lots & accès » par le client généré, à travers LA porte de la résidence. */
 class ServiceMonLotApi(private val session: SessionOuverte) : ServiceMonLot {
-    override val historiqueDuBailleur = session.historiqueDesBaux(LecteurDeBaux.Bailleur)
-    override val historiqueDuLocataire = session.historiqueDesBaux(LecteurDeBaux.Locataire)
-
-    override suspend fun mesLocations(): LocationsLues {
-        if (!session.installation.sert(VersionContrat.HISTORIQUE_DU_BAIL)) return LocationsLues.NonServies
-        return try {
-            LocationsLues.Lues(session.appeler { b, c -> BailleurApi(b, c).getBailleurMesLocations().map { it.lu() } })
-        } catch (erreur: ErreurService) {
-            LocationsLues.Illisibles(erreur)
-        }
-    }
-
-    override suspend fun mesLots() = session.appeler { b, c -> LotsApi(b, c).getLotsMesLots() }
-        .map { it.lu(session.installation.sert(VersionContrat.NOM_DU_LOT)) }
-
-    /** « Pas de bail » est un 200 qui porte `null` (ou un 404) : ce n'est pas une erreur, comme l'iOS (`facultative`). */
-    override suspend fun monBail(): BailDuLocataire? = session.appeler { b, c ->
-        BailleurApi(b, c).getBailleurMonBailWithHttpInfo(accessToken = null).facultative()?.lu()
-    }
-
-    override suspend fun mesBaux(): List<Bail> = session.appeler { b, c -> BailleurApi(b, c).getBailleurMesBaux().map { it.lu() } }
-
+    override val historiqueDuBailleur = HistoriqueDesBaux(session, LecteurDeBaux.Bailleur)
+    override val historiqueDuLocataire = HistoriqueDesBaux(session, LecteurDeBaux.Locataire)
     override val badgesDuBailleur: ServiceAccesBail = ServiceAccesBailApi(session, QuiConfie.Bailleur)
+    override val maFiche: ServiceMaFiche = ServiceMaFiche(session)
+    override val plan: ServicePlan = ServicePlanApi(session)
 
-    override val maFiche: ServiceMaFiche? = if (session.installation.sert(VersionContrat.MA_FICHE)) ServiceMaFiche(session) else null
+    override suspend fun mesLots() = session.appeler { b, c -> LotsApi(b, c).getLotsMesLots().map { it.lu() } }
 
-    override val plan: ServicePlan? = ServicePlan.de(session)
+    override suspend fun mesLocations(): LocationsLues = try {
+        LocationsLues.Lues(session.appeler { b, c -> BailleurApi(b, c).getBailleurMesLocations().map { it.lu() } })
+    } catch (erreur: ErreurService) {
+        LocationsLues.Illisibles(erreur)
+    }
+
+    override suspend fun mesBaux() = session.appeler { b, c -> BailleurApi(b, c).getBailleurMesBaux().map { it.lu() } }
 
     override suspend fun mesAcces(type: TypeAcces) = session.appeler { b, c ->
         val api = AccesApi(b, c)
-        val geste = session.installation.sert(VersionContrat.PERSONNE_EXTERIEURE)
         when (type) {
             TypeAcces.Vigik -> api.getAccesMesVigiks()
             TypeAcces.Telecommande -> api.getAccesMesTelecommandes()
-        }.map { it.lu(type, geste, session.installation.sert(VersionContrat.BADGES_SOUS_BAIL)) }
+        }.map { it.lu(type) }
     }
 
     override suspend fun accesRecus() = session.appeler { b, c -> BailleurApi(b, c).getBailleurMesAccesRecus().map { it.lu() } }

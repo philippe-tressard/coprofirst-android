@@ -114,7 +114,7 @@ enum class FeuilleAcces { Demander, Declarer }
 /**
  * « Mes lots & accès » (page `mon-lot`, #18), comme l'iOS (`AccesView`) : cinq onglets —
  * Mes lots, Mes badges d'accès (Vigik), Télécommandes de parking, Gestion locative (à qui
- * la gère), Ma fiche (là où elle est servie, #696). Les deux gestes d'accès sont dans la barre du haut, sur les deux onglets d'accès.
+ * la gère), Ma fiche (#696). Les deux gestes d'accès sont dans la barre du haut, sur les deux onglets d'accès.
  */
 @Composable
 fun EcranMonLot(contexte: ContexteDeMenu) {
@@ -155,10 +155,9 @@ internal fun EcranMonLot(
             ) { donnees, recharger ->
                 // Un onglet masqué ne s'atteint pas (la redirection du site).
                 val ouvert = onglet.takeIf { id -> donnees.onglets.any { it.id == id } } ?: DroitsMonLot.ONGLET_LOTS
-                val maFiche = service.maFiche
-                if (ouvert == DroitsMonLot.ONGLET_FICHE && maFiche != null) {
+                if (ouvert == DroitsMonLot.ONGLET_FICHE) {
                     // Elle porte sa liste paresseuse, qui ne se pose pas dans une page qui défile déjà.
-                    OngletMaFiche(maFiche, service.plan, session, ouvrirDestination, relecture) {
+                    OngletMaFiche(service.maFiche, service.plan, session, ouvrirDestination, relecture) {
                         EnteteDeListe(donnees.onglets, ouvert, DescriptifsRelus.affiche(DroitsMonLot.PAGE, ouvert)) { onglet = it }
                     }
                     return@Chargement

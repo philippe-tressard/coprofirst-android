@@ -12,7 +12,6 @@ import fr.coprofirst.api.routes.FichesConseilApi
 import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
 import fr.coprofirst.app.navigation.OngletsDuSite
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 import java.io.Serializable
 
 /** Ce qu'une fiche décrit, et son code dans l'adresse du site (`?personne=12`, `?lot=34`, `?sans-compte=fichier-34`, `#lib/fiches`). */
@@ -35,16 +34,13 @@ data class FicheVisee(val type: TypeFiche, val id: String) : Serializable {
     val cle: String get() = "${type.code}.$id"
 
     /** La même fiche sur le site de la résidence (`lienDeFiche`) : l'onglet, à sa route générée, et son paramètre. */
-    fun auSite(adresse: String): String? = ongletAuSite(adresse, "?${type.code}=$id")
+    fun auSite(adresse: String): String? =
+        OngletsDuSite.routes["espace-cs"]?.get("fiches")?.let { OngletsSurLeSite.lien("$it?${type.code}=$id", adresse) }
 
     companion object {
         /** La fiche que désigne sa `cle` : celle qu'un autre onglet demande (`ContexteOnglet.cible`). */
         fun deCle(cle: String): FicheVisee? =
             TypeFiche.entries.firstOrNull { cle.startsWith("${it.code}.") }?.let { FicheVisee(it, cle.substringAfter('.')) }
-
-        /** L'onglet « Fiches » du site, sous l'adresse de la résidence. */
-        fun ongletAuSite(adresse: String, suite: String = ""): String? =
-            OngletsDuSite.routes["espace-cs"]?.get("fiches")?.let { OngletsSurLeSite.lien(it + suite, adresse) }
     }
 }
 
@@ -92,9 +88,6 @@ sealed interface FicheLue {
  * ici, chacune a son écran. Le serveur refuse ces routes à qui n'est ni du conseil ni administrateur.
  */
 interface ServiceFiches {
-    /** Cette installation sert-elle les fiches telles que l'app les lit (`VersionContrat.FICHES`) ? */
-    val servies: Boolean
-
     /** GET /admin/fiches/recherche : les lignes retenues, et les choix des trois premiers filtres. */
     suspend fun chercher(criteres: CriteresFiches): ResultatRecherche
 
@@ -104,8 +97,6 @@ interface ServiceFiches {
 
 /** L'onglet « Fiches » par le client généré, à travers LA porte de la résidence. */
 class ServiceFichesApi(private val session: SessionOuverte) : ServiceFiches {
-    override val servies: Boolean get() = session.installation.sert(VersionContrat.FICHES)
-
     override suspend fun chercher(criteres: CriteresFiches): ResultatRecherche = session.appeler { b, c ->
         FichesConseilApi(b, c).getAdminFichesRecherche(
             objet = if (criteres.lots) {

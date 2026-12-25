@@ -72,14 +72,12 @@ class EspaceCSInterfaceTest {
 
     @Test
     fun lesOngletsDuSite() {
-        // « Baux » (#656) et « Fiches » (#661) : tables 1.47.0.
-        listOf("validations", "badges", "reporting", "annonces-hall", "annuaire", "courriels", "fiches", "baux").forEach {
+        // « Baux » (#656), « Fiches » (#661) et « Plan des lots » (#660).
+        listOf("validations", "badges", "reporting", "annonces-hall", "annuaire", "courriels", "fiches", "baux", "plan-lots").forEach {
             ecran.attendreTag(ReperesOnglets.onglet(it))
         }
         // « Écrans du hall » n'est plus servi (coprofirst#3183, plancher v3.134.0, #454) : ni dans la barre, ni « Bientôt ».
         assertTrue(ecran.onAllNodes(hasTestTag(ReperesOnglets.onglet("ecrans"))).fetchSemanticsNodes().isEmpty())
-        // « Plan des lots » : seulement sur une installation qui le sert (#660), et celle-ci est au plancher.
-        assertTrue(ecran.onAllNodes(hasTestTag(ReperesOnglets.onglet("plan-lots"))).fetchSemanticsNodes().isEmpty())
     }
 
     @Test
@@ -168,6 +166,7 @@ class EspaceCSInterfaceTest {
         val badge = hasTestTag(ReperesEspaceCS.badge("vigik-1"))
         ecran.amener(badge and hasAnyDescendant(hasText("Exception CS"))).assertIsDisplayed()
         ecran.amener(badge and hasAnyDescendant(hasText("Ouvre aussi le bât. B : décision du conseil du 12 mars."))).assertIsDisplayed()
+        ecran.amener(badge and hasAnyDescendant(hasText("Modifié le 18/12/2026 par Céleste Inventé"))).assertIsDisplayed()
         ecran.amener(hasTestTag(ReperesEspaceCS.badge("vigik-4")) and hasAnyDescendant(hasText("Prestataire"))).assertIsDisplayed()
         // Le locataire du bail qui l'a en main, nommé, inscrit ou non (coprofirst#3958, #668).
         ecran.amener(hasTestTag(ReperesEspaceCS.badge("vigik-2")) and hasAnyDescendant(hasText("Chez le locataire${Separateur.tiret}Camille EXEMPLE"))).assertIsDisplayed()

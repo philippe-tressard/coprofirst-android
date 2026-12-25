@@ -75,17 +75,15 @@ class ReglesMonLotTest {
     /** « Gestion locative » : ouverte par le site à tous, masquée à qui ne gère pas de bail. */
     @Test
     fun laGestionLocativeSeMasqueSansBail() {
-        assertEquals(listOf("lots", "badges", "telecommandes"), droits("locataire", locataire = true).onglets(0, ficheServie = false).map { it.id })
-        assertEquals(listOf("lots", "badges", "telecommandes", "location"), droits("copropriétaire_bailleur").onglets(0, ficheServie = false).map { it.id })
+        assertEquals(listOf("lots", "badges", "telecommandes", "fiche"), droits("locataire", locataire = true).onglets(0).map { it.id })
+        assertEquals(listOf("lots", "badges", "telecommandes", "location", "fiche"), droits("copropriétaire_bailleur").onglets(0).map { it.id })
     }
 
-    /** #696 : « Ma fiche » est à tous les profils, dès que l'installation la sert. */
+    /** #696 : « Ma fiche » est à tous les profils. */
     @Test
-    fun maFicheEstAChacunLaOuElleEstServie() {
-        listOf(droits("locataire", locataire = true), droits("copropriétaire_bailleur"), droits("mandataire", cs = true), droits(null)).forEach { compte ->
-            assertEquals("fiche", compte.onglets(0, ficheServie = true).last().id)
-            assertTrue(compte.onglets(0, ficheServie = false).none { it.id == DroitsMonLot.ONGLET_FICHE })
-        }
+    fun maFicheEstAChacun() {
+        listOf(droits("locataire", locataire = true), droits("copropriétaire_bailleur"), droits("mandataire", cs = true), droits(null))
+            .forEach { assertEquals("fiche", it.onglets(0).last().id) }
     }
 
     /** Les onglets d'accès décrivent la page web : leur descriptif se tait, celui des lots reste (#418). */
@@ -161,12 +159,10 @@ class ReglesMonLotTest {
         assertEquals("un même courriel, un même locataire", 1, groupes.size)
         assertEquals(listOf(3, 5), groupes[0].bauxIds)
         assertEquals(listOf(confie), groupes[0].objets)
-        // Chez le locataire du lot, sans qu'un bail l'ait remis (coprofirst#3955) : sien là où le serveur le reprend.
+        // Chez le locataire du lot, sans qu'un bail l'ait remis (coprofirst#3955) : sien.
         val sansBail = AccesDetenu(4, "Z", "actif", "vigik", chezLocataire = true, lotId = b.lotId)
-        assertTrue(GroupeAcces.grouper(listOf(b), listOf(sansBail))[0].objets.isEmpty())
-        val repris = sansBail.copy(repriseSansBail = true)
-        assertEquals(listOf(repris), GroupeAcces.grouper(listOf(b), listOf(repris))[0].objets)
-        assertTrue(GroupeAcces.grouper(listOf(b), listOf(repris.copy(lotId = b.lotId + 1)))[0].objets.isEmpty())
+        assertEquals(listOf(sansBail), GroupeAcces.grouper(listOf(b), listOf(sansBail))[0].objets)
+        assertTrue(GroupeAcces.grouper(listOf(b), listOf(sansBail.copy(lotId = b.lotId + 1)))[0].objets.isEmpty())
     }
 
     @Test

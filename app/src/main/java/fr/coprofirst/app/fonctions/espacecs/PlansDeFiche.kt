@@ -32,10 +32,10 @@ internal data class LotSitue(val id: Int, val nom: String)
  */
 internal class PlansDeFiche(val chargeur: Chargeur<List<NiveauDessine>>, val voir: ((Int) -> Unit)?)
 
-/** Les plans d'une fiche ; `lire` nul : l'installation ne sert pas le plan, la fiche n'en dit rien. */
+/** Les plans d'une fiche, lus à part. */
 @Composable
-internal fun rememberPlansDeFiche(lire: (suspend () -> List<NiveauDessine>)?, cle: Any?, voir: ((Int) -> Unit)?): PlansDeFiche? =
-    lire?.let { PlansDeFiche(rememberChargement(it, cle), voir) }
+internal fun rememberPlansDeFiche(lire: suspend () -> List<NiveauDessine>, cle: Any?, voir: ((Int) -> Unit)?): PlansDeFiche =
+    PlansDeFiche(rememberChargement(lire, cle), voir)
 
 /**
  * Où sont ces lots : d'abord ceux que personne n'a dessinés, nommés, puis un plan par étage où il y en a un, en or. Deux lots au
@@ -43,7 +43,7 @@ internal fun rememberPlansDeFiche(lire: (suspend () -> List<NiveauDessine>)?, cl
  * jamais sur le lot seul : c'est lui qui sert de repère.
  */
 internal fun LazyListScope.plansDesLots(lots: List<LotSitue>, liens: LiensDeFiche) {
-    val plans = liens.plans ?: return
+    val plans = liens.plans
     if (lots.isEmpty()) return
     when (val etat = plans.chargeur.etat) {
         EtatChargement.EnCours -> Unit

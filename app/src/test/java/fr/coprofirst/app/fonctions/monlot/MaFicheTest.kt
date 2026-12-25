@@ -15,14 +15,12 @@ import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -34,28 +32,22 @@ class MaFicheTest {
         start()
     }
 
-    private fun session(contrat: String?) = SessionOuverte(
-        Installation("https://residence.test", "Les Glycines", versionContrat = contrat),
+    private val session = SessionOuverte(
+        Installation("https://residence.test", "Les Glycines"),
         SessionsParHote(OkHttpClient()),
         Dispatchers.Unconfined,
     ) { _: AdresseInstallation -> serveur.url("/api").toString() }
 
-    private suspend fun onglets(session: SessionOuverte) =
+    private suspend fun onglets() =
         DonneesMonLot.lire(ServiceMonLotApi(session), DroitsOnglet()) { ServiceCompteApi(session).moiOuRien() }.onglets.map { it.id }
 
     @After
     fun arreter() = serveur.close()
 
-    /** Une installation plus ancienne ne sert pas la route : pas d'onglet, et rien ne lui est demandé. */
     @Test
-    fun lOngletNEstLaQueSiLInstallationLeSert() = runTest {
-        listOf(null, "4.13.0").forEach { contrat ->
-            val session = session(contrat)
-            assertNull(ServiceMonLotApi(session).maFiche)
-            assertTrue("$contrat", "fiche" !in onglets(session))
-        }
-        assertTrue("fiche" in onglets(session(VersionContrat.MA_FICHE.toString())))
-        assertTrue("la fiche ne se demande qu'à l'ouverture de son onglet", residence.recues.none { "ma-fiche" in it })
+    fun lOngletNeDemandeLaFicheQuASonOuverture() = runTest {
+        assertTrue("fiche" in onglets())
+        assertTrue(residence.recues.none { "ma-fiche" in it })
     }
 
     /**
@@ -64,7 +56,7 @@ class MaFicheTest {
      */
     @Test
     fun dUnAutreIlNeResteQuUnNom() = runTest {
-        val lue = checkNotNull(ServiceMonLotApi(session(VersionContrat.MA_FICHE.toString())).maFiche).lire()
+        val lue = ServiceMonLotApi(session).maFiche.lire()
         assertEquals("GET /api/ma-fiche", residence.recues.last())
         val fiche = lue.enFiche()
         val nommees = fiche.lots.flatMap { it.occupants + it.coproprietaires } + fiche.baux.flatMap { listOf(it.locataire, it.bailleur) } +
@@ -83,8 +75,7 @@ class MaFicheTest {
     /** Le PDF se lit tel que servi, à la route du contrat ; au-delà de la borne du serveur (429), l'attente se dit. */
     @Test
     fun lePdfSeLitEtSaBorneSeDit() = runTest {
-        val session = session(VersionContrat.MA_FICHE.toString())
-        val service = checkNotNull(ServiceMonLotApi(session).maFiche)
+        val service = ServiceMonLotApi(session).maFiche
         val fichier = session.appeler { b, c -> service.pdf(b, c, 0) }
         assertEquals("%PDF-1.7 ma fiche", fichier.readText())
         fichier.delete()

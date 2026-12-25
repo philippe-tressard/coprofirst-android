@@ -36,7 +36,6 @@ import okhttp3.Call
 
 /**
  * La fiche du compte connecté (coprofirst#4026, #696), et de lui seul : ni la lecture ni le PDF ne prennent d'identifiant.
- * Elle n'existe que là où l'installation la sert (`ServiceMonLot.maFiche`).
  */
 class ServiceMaFiche(private val session: SessionOuverte) {
     /** Le PDF déjà lu, et la relecture de l'onglet à laquelle il appartient. */
@@ -73,14 +72,14 @@ class ServiceMaFiche(private val session: SessionOuverte) {
 @Composable
 internal fun OngletMaFiche(
     service: ServiceMaFiche,
-    plan: ServicePlan?,
+    plan: ServicePlan,
     session: SessionOuverte,
     ouvrir: (Destination) -> Boolean,
     relecture: Int,
     entete: @Composable () -> Unit,
 ) {
     val chargeur = rememberChargement(service::lire, relecture)
-    val plans = rememberPlansDeFiche(plan?.let { it::mesNiveaux }, relecture, voir = null)
+    val plans = rememberPlansDeFiche(plan::mesNiveaux, relecture, voir = null)
     val ouverture = rememberOuverture(session)
     val titre = stringResource(R.string.monlot_ma_fiche)
     Visionneuse(ouverture)

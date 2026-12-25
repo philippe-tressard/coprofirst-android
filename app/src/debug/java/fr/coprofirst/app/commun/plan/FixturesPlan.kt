@@ -4,7 +4,7 @@
 package fr.coprofirst.app.commun.plan
 
 /**
- * Le plan des lots tel que l'API le sert (coprofirst#3931, #660), en JSON, lu par le client GÉNÉRÉ et greffé. Une résidence
+ * Le plan des lots tel que l'API le sert (coprofirst#3931, #660), en JSON, lu par le client GÉNÉRÉ. Une résidence
  * INVENTÉE, de rectangles : aucune géométrie d'une vraie copropriété n'entre dans ce dépôt. Dans le build de débogage seulement.
  *
  * Bâtiment A : un rez-de-chaussée (11), un troisième étage (12 et 13, l'escalier) ; bâtiment B : un rez-de-chaussée (21) ; un

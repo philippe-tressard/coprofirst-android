@@ -73,6 +73,7 @@ object FixturesEspaceCS {
            "lot_id": 12, "lot_libelle": "Logement 12", "perimetre_cible": ["copropriete", "bat_a"],
            "perimetre_libelle": "Bât. A", "statut": "actif", "chez_locataire": false,
            "cree_le": "2026-02-10T09:00:00Z", "exception_cs": true,
+           "modifie_le": "2026-12-18T10:30:00Z", "modifie_par_nom": "Céleste Inventé",
            "commentaire": "Ouvre aussi le bât. B : décision du conseil du 12 mars."},
           {"id": 2, "code": "417D5927", "porteur_id": 22, "porteur_nom": "Basile Fictif", "porteur_rang": 1,
            "lot_id": 21, "lot_libelle": "Logement 21", "perimetre_cible": ["copropriete", "bat_b"],
@@ -84,7 +85,7 @@ object FixturesEspaceCS {
            "chez_locataire": false, "cree_le": "2026-06-11T09:00:00Z"},
           {"id": 4, "code": "7731", "porteur_id": null, "porteur_nom": "Céleste Inventé", "porteur_rang": 4,
            "prestataire_id": 7, "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "", "statut": "suspendu",
-           "chez_locataire": false, "cree_le": "2025-12-01T09:00:00Z"}
+           "chez_locataire": false, "cree_le": "2025-12-01T09:00:00Z", "modifie_le": "2026-11-05T08:00:00Z", "modifie_par_nom": "  "}
         ]
     """
 

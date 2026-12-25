@@ -12,7 +12,6 @@ import fr.coprofirst.app.session.LectureDisponible
 import fr.coprofirst.app.session.OrigineAdresse
 import fr.coprofirst.app.session.PreuveHote
 import fr.coprofirst.app.session.ProtectionSession
-import fr.coprofirst.app.session.VersionContrat
 import java.time.Instant
 
 /**
@@ -133,12 +132,12 @@ data class EtatEntree(
         get() = reconnue != null && email.isNotBlank() && motDePasse.isNotEmpty() && !connexionEnCours
 
     /**
-     * La résidence reconnue sert la connexion par passkey (#638, `VersionContrat.PASSKEYS`) ; jamais
+     * La résidence reconnue sert la connexion par passkey (#638, `Installation.sertLePlancher`) ; jamais
      * la démonstration, où le serveur ne les offre pas. Que l'APPAREIL la sache présenter se lit à part
      * (`AuthentificateurAppareil.disponible`).
      */
     val passkeyServie: Boolean
-        get() = reconnue?.let { it.sert(VersionContrat.PASSKEYS) && it.adresse != AdresseInstallation.DEMO } == true
+        get() = reconnue?.let { it.sertLePlancher && it.adresse != AdresseInstallation.DEMO } == true
 }
 
 /** Ce que la connexion dit d'une sortie sans réponse du serveur (`Parcours.avis` de l'iOS). */

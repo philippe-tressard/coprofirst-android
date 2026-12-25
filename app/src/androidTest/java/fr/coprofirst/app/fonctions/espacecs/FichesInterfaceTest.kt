@@ -30,9 +30,7 @@ import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.navigation.retourDuSysteme
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -53,8 +51,8 @@ class FichesInterfaceTest {
     /** Le nom d'une personne sans compte, qui mène à sa fiche. */
     private val sansCompte = hasTestTag(ReperesFiches.vers(FicheVisee(TypeFiche.SansCompte, "bail-5")))
 
-    private fun ouvrir(contrat: String = VersionContrat.FICHES.toString()) {
-        val contexte = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat)))
+    private fun ouvrir() {
+        val contexte = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines")))
         ecran.setContent { ThemeCoproFirst { EcranEspaceCS(contexte) } }
         ecran.toucherTag(ReperesOnglets.onglet("fiches"))
     }
@@ -144,24 +142,5 @@ class FichesInterfaceTest {
         ecran.amener(hasText("Aucun badge ni télécommande.")).assertIsDisplayed()
         ecran.amener(hasText("Son bail n'a pas de date de sortie.")).assertIsDisplayed()
         ecran.attendreDisparition(sansCompte)
-    }
-
-    /** Une installation d'avant le contrat 4.2.0 ne sert pas cette fiche : la ligne « Sans compte » mène au lot, comme avant. */
-    @Test
-    fun sansLaFicheSansCompteLaLigneMeneAuLot() {
-        residence.fichesAnciennes = true
-        ouvrir()
-        ecran.toucherTag(ReperesFiches.trouvee(2))
-        ecran.amenerTag(ReperesFiches.section("personnes"))
-        assertTrue(residence.recues.none { it.contains("sans-compte") })
-    }
-
-    /** Une installation au contrat 3.35 ne nomme pas tous les occupants : l'onglet renvoie au site et ne lit rien. */
-    @Test
-    fun uneInstallationPlusAncienneRenvoieAuSite() {
-        ouvrir(contrat = "3.35.0")
-        ecran.attendreTexte("Bientôt")
-        ecran.attendreTag(ReperesFiches.SITE)
-        assertTrue(residence.recues.none { it.contains("/admin/fiches/") })
     }
 }

@@ -21,7 +21,6 @@ La traduction anglaise de values/textes_mon_lot.xml (#470) : mêmes noms, même 
     <string name="monlot_vacant">Vacant</string>
     <string name="monlot_aucun_bail_actif">No active lease</string>
     <string name="monlot_aucun_bail_actif_aide">Your owner needs to link you from the Lettings section of their space.\n\nQuestions about your tenancy are answered on the residence website.</string>
-    <string name="monlot_proprietaire">🏢 Owner: %1$s</string>
     <string name="monlot_charges">My service charges under the rules</string>
     <string name="monlot_charges_sur_le_site">The table of your service charges, key by key, is on the residence website: the app does not recalculate what the co-ownership rules apportion.</string>
     <string name="monlot_lot">Unit</string>

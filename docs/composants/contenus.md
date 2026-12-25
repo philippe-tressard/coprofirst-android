@@ -151,7 +151,7 @@ le contrat ne sert que des CODES, les libellés et les teintes viennent du site.
 | `LibellesAcces.typeAcces(code)` | `LibellesAcces.typeAcces` | Le libellé d'une famille (« 🏷️ Badge Vigik ») ; un code inconnu s'affiche brut. |
 | `LibellesAcces.statutAcces(code)` | `LibellesAcces.statutAcces` | L'état d'un accès, en `LibelleTeinte` (pour `PastilleTeinte`) ; inconnu, brut et gris. |
 | `TablesAcces.statutsAcces`, `TablesAcces.typesAcces` | `TablesAcces` | **Générées** (`scripts/generer_tables.py`, `kotlin_acces`) depuis `statutsAcces`, `typesAcces` de `tables-clients.json` (`types-acces.ts`). On les lit par `LibellesAcces`. |
-| `PersonneExterieure` (`fonction`, `nom`, `telephone`, `courriel`, `incomplete`, `saisie()`, `FONCTION_MAX`…), `.lue()` du type généré | — | La personne extérieure qui a en main un badge du lot (coprofirst#3777, contrat 3.18.0) : ni compte ni fiche du carnet. Les longueurs sont celles du contrat (`PersonneExterieureTest`). |
+| `PersonneExterieure` (`fonction`, `nom`, `telephone`, `courriel`, `incomplete`, `saisie()`, `FONCTION_MAX`…), `.lue()` du type généré | — | La personne extérieure qui a en main un badge du lot (coprofirst#3777) : ni compte ni fiche du carnet. Les longueurs sont celles du contrat (`PersonneExterieureTest`). |
 | `MentionPersonneExterieure(personne, modifier?)` | `MentionPersonneExterieure` | Qui a le badge en main (`MentionPersonneExterieure.svelte`) : la pastille « Personne extérieure », « fonction — nom », puis courriel et téléphone par `Coordonnees`. Un seul rendu, pour le parc du conseil et pour Mes lots & accès ; repère `ReperesAcces.PERSONNE_EXTERIEURE`. |
 
 ## File des validations — `fr.coprofirst.app.commun.validations`
@@ -174,12 +174,12 @@ textes : `strings_validations.xml` (identifiants `espacecs_*` gardés).
 ## Plan des lots — `fr.coprofirst.app.commun.plan`
 
 Où est un lot (#660), en LECTURE : le dessin se saisit au site. Le conseil lit tous les étages, chacun ne lit que ceux de ses
-lots ; c'est l'API qui trie, l'app rend ce qu'elle sert. Rien n'existe sous `VersionContrat.PLAN_DES_LOTS`. Ses textes :
+lots ; c'est l'API qui trie, l'app rend ce qu'elle sert. Ses textes :
 `textes_plan.xml` ; ses repères : `ReperesPlan`, convenus avec l'iOS.
 
 | API | Pendant iOS | Usage |
 |---|---|---|
-| `ServicePlan.de(session)` | — | Le service, ou `null` sur une installation qui ne sert pas le plan : l'écran n'en montre alors rien. `mesNiveaux()` pour chacun ; `niveaux()`, `niveau(id)`, `niveauxDe(lots)`, `residence()`, `coupe()` pour le conseil. |
+| `ServicePlan`, `ServicePlanApi(session)` | — | Le service. `mesNiveaux()` pour chacun ; `niveaux()`, `niveau(id)`, `niveauxDe(lots)`, `residence()`, `coupe()` pour le conseil. |
 | `NiveauDessine` | — | Un étage prêt à tracer ; `vuesDe(lots)` : la portion de leur bâtiment dans un sous-sol commun ; `nommantSeuls(lots)` : la fiche d'une personne n'écrit que ses lots. |
 | `PlanDeNiveau(niveau, allumes, viser?, fiche?)` | — | Le dessin d'un étage, ses gestes (deux doigts, un doigt une fois agrandi, « + », « − », « Tout voir »), son échelle et sa légende. `fiche` : au conseil, toucher un lot propose sa fiche ; sans elle, il ne fait que le nommer. |
 | `NiveauSitue(titre, niveau, allumes, fiche)` | — | Le même sous son titre, le bâtiment et l'étage dits AVANT le dessin, et la phrase d'une pièce à plusieurs lots. |

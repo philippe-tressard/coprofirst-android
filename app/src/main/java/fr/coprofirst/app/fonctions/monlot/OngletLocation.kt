@@ -61,7 +61,7 @@ fun OngletLocation(donnees: DonneesMonLot, service: ServiceMonLot, avis: AvisDuG
     val boutons: @Composable (Bail) -> Unit = { bail ->
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { BoutonsDesBadges(bail, confies, gestes.affecter) { ouvert = it } }
     }
-    ListeDeBaux(donnees.baux, donnees.lots, service.historiqueDuBailleur, boutons.takeIf { confies.badgesServis }) { bail ->
+    ListeDeBaux(donnees.baux, donnees.lots, service.historiqueDuBailleur, boutons) { bail ->
         BadgesDuBail(bail, donnees.badges, gestes.surUnBadge.takeIf { confies.decide(bail) })
     }
     NoteDeBaux(R.string.monlot_gestes_location_sur_le_site)
@@ -85,13 +85,13 @@ fun OngletLocation(donnees: DonneesMonLot, service: ServiceMonLot, avis: AvisDuG
  * `OngletGestionLocative` du site, que ses deux écrans emploient. `gestes` pose sous un bail ceux de l'écran
  * qui en a, `badges` ceux de son lot, `accueil` sous l'en-tête de la personne ceux qui la visent, elle ; `lots` nomme le lot d'un
  * bail (ceux du compte, ou ceux de la résidence pour le conseil) ; `historique`, ce qui s'est fait sur chacun, et aux Archives
- * les baux supprimés (#676) — `null` : une installation plus ancienne.
+ * les baux supprimés (#676).
  */
 @Composable
 fun ListeDeBaux(
     baux: List<Bail>,
     lots: List<LotDuCompte>,
-    historique: HistoriqueDesBaux?,
+    historique: HistoriqueDesBaux,
     gestes: (@Composable (Bail) -> Unit)? = null,
     accueil: (@Composable (Bail) -> Unit)? = null,
     badges: @Composable (Bail) -> Unit = {},
@@ -124,7 +124,7 @@ fun ListeDeBaux(
             ) { accueil?.invoke(premier) }
         }
     }
-    if (archives && historique != null) BauxSupprimes(historique, baux)
+    if (archives) BauxSupprimes(historique, baux)
 }
 
 /** La phrase qui suit la liste : où se font les gestes qu'elle n'offre pas. */
@@ -143,7 +143,7 @@ class PersonneDuBail(val nom: String, val courriel: String?, val telephone: Stri
 
 /** Ce qu'un écran pose sur chaque bail de la carte commune : son historique, ses gestes, les badges de son lot. */
 class SurChaqueBail(
-    val historique: HistoriqueDesBaux?,
+    val historique: HistoriqueDesBaux,
     val gestes: (@Composable (Bail) -> Unit)? = null,
     val badges: @Composable (Bail) -> Unit = {},
 )

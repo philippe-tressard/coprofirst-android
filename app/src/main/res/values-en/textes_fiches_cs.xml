@@ -36,8 +36,6 @@ La traduction anglaise de values/textes_fiches_cs.xml : mêmes noms, même ordre
     </plurals>
     <string name="fiches_n_a_verifier">%1$s to check</string>
     <string name="fiches_ouvrir">Open the record</string>
-    <string name="fiches_pas_encore_servies">The residence does not yet have the version that names every occupant of a unit.</string>
-    <string name="fiches_deja_sur_le_site">The records of people and units can already be read on the residence website.</string>
     <string name="fiches_retour">Back to the search</string>
     <string name="fiches_section_comptee">%1$s (%2$s)</string>
     <string name="fiches_a_verifier">To check</string>

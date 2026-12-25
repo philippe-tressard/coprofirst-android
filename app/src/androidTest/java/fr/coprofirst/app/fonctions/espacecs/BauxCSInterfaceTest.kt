@@ -34,7 +34,6 @@ import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.repartiteur
 import fr.coprofirst.app.commun.residenceSimulee
-import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.commun.toucher
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
@@ -43,7 +42,6 @@ import fr.coprofirst.app.fonctions.monlot.FixturesBauxCS
 import fr.coprofirst.app.fonctions.monlot.FixturesHistorique
 import fr.coprofirst.app.fonctions.monlot.ReperesMonLot
 import fr.coprofirst.app.fonctions.monlot.ResidenceSimulee
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -52,8 +50,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Espace CS › Baux (coprofirst#3918, #656) à l'écran, né des arrivants de #636 (coprofirst#3778, contrat
- * 3.19.0) : le conseil d'une installation qui sert les arrivants enregistre le locataire qui emménage, puis
+ * Espace CS › Baux (coprofirst#3918, #656) à l'écran, né des arrivants de #636 (coprofirst#3778) :
+ * le conseil enregistre le locataire qui emménage, puis
  * corrige ou termine un bail sans bailleur — contre la résidence simulée, par le vrai client. Les repères sont
  * ceux de `ReperesEspaceCS` (les identifiants de l'iOS) ; « Enregistrer », celui des feuilles de Mes lots.
  */
@@ -64,11 +62,11 @@ class BauxCSInterfaceTest {
     private var residence = ResidenceSimulee()
     private val serveur = ServeurDeTest()
 
-    /** L'onglet, sur une installation à ce contrat ; `servie` tient ses réponses. */
-    private fun ouvrir(contrat: VersionContrat = VersionContrat.ARRIVANTS, servie: ResidenceSimulee = ResidenceSimulee()) {
+    /** L'onglet ; `servie` tient ses réponses. */
+    private fun ouvrir(servie: ResidenceSimulee = ResidenceSimulee()) {
         residence = servie
         serveur.serveur.dispatcher = repartiteur(repondre = servie::repondre)
-        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat.toString()))
+        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
         ecran.setContent {
             ThemeCoproFirst {
                 // Le cadre de l'Espace CS, réduit à ce que l'onglet emploie : l'avis et le défilement.
@@ -82,7 +80,7 @@ class BauxCSInterfaceTest {
         }
     }
 
-    private fun ouvrirAvecBadges(): Unit = ouvrir(VersionContrat.BADGES_DU_BAIL, ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX))
+    private fun ouvrirAvecBadges(): Unit = ouvrir(ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX))
 
     @After
     fun fermer() = serveur.close()
@@ -93,16 +91,13 @@ class BauxCSInterfaceTest {
         // La liste du conseil montre tous les baux, dont le bail sans bailleur, et dit qu'il n'a pas de bailleur inscrit.
         ecran.attendreTexte("Camille EXEMPLE")
         ecran.attendreTexte("Sans bailleur inscrit")
-        // Une installation qui ne sert pas les badges d'un bail n'offre pas « Accès » (#664).
-        ecran.attendreDisparitionTag(ReperesMonLot.accesDuBail(6))
         ecran.toucherTag(ReperesEspaceCS.NOUVEL_ARRIVANT)
         ecran.attendreTag(ReperesEspaceCS.ARRIVANT_LOTS)
         // Sans lot ni nom, « Enregistrer » reste éteint.
         ecran.amenerTag(ReperesMonLot.ENREGISTRER)
         ecran.onNodeWithTag(ReperesMonLot.ENREGISTRER).assertIsNotEnabled()
-        // Le lot d'un bail se nomme de même dans la liste, sous la feuille : c'est la case qu'on touche. Une installation d'avant
-        // le contrat 4.4.0 ne nomme pas un lot par sa porte (#675).
-        listOf("Bât. B / Lot 450${Separateur.point}Parking", "Bât. A / Lot 15${Separateur.point}Logement").forEach {
+        // Le lot d'un bail se nomme de même dans la liste, sous la feuille : c'est la case qu'on touche.
+        listOf("Bât. B / Place 5 & 6 (lot 450)", "Bât. A / Logement 21 (lot 15)").forEach {
             ecran.toucher(hasText(it) and hasAnyAncestor(hasTestTag(ReperesEspaceCS.ARRIVANT_LOTS)))
         }
         ecran.toucherTag(ReperesEspaceCS.ARRIVANT_NOM)
@@ -220,7 +215,7 @@ class BauxCSInterfaceTest {
     /** Le message de bienvenue : jamais au groupe d'office, et le bouton disparaît une fois publié (#670). */
     @Test
     fun leMessageDeBienvenueSePublieUneFois() {
-        ouvrir(VersionContrat.BIENVENUE, ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX))
+        ouvrirAvecBadges()
         ecran.attendreTag(ReperesEspaceCS.bienvenue(6))
         // Le locataire du bail 9 a déjà le sien.
         ecran.attendreDisparitionTag(ReperesEspaceCS.bienvenue(9))
@@ -237,7 +232,7 @@ class BauxCSInterfaceTest {
     /** La diffusion éteinte : l'avis dit que rien n'est parti au groupe, malgré la case cochée. */
     @Test
     fun leGroupeEteintSeDit() {
-        ouvrir(VersionContrat.BIENVENUE, ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX).apply { diffusionAuGroupe = false })
+        ouvrir(ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX).apply { diffusionAuGroupe = false })
         ecran.toucherTag(ReperesEspaceCS.bienvenue(6))
         ecran.toucherTag(ReperesEspaceCS.BIENVENUE_AU_GROUPE)
         ecran.toucherTag(ReperesMonLot.ENREGISTRER)
@@ -269,12 +264,10 @@ class BauxCSInterfaceTest {
         ecran.attendreDisparitionTag(ReperesMonLot.BAIL_TOUT_RECUPERER)
     }
 
-    private fun ouvrirAvecBadgesSousBail(): Unit = ouvrir(VersionContrat.BADGES_SOUS_BAIL, ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX))
-
     /** #667 : sous son bail, un badge se remet puis se rend d'un toucher, et la liste relue le montre. */
     @Test
     fun unBadgeSeRemetPuisSeRendSousSonBail() {
-        ouvrirAvecBadgesSousBail()
+        ouvrirAvecBadges()
         ecran.toucherTag(ReperesMonLot.remettreBadge(6, "vigik.5"))
         ecran.attendreTexte("A4F21C15 remis au locataire")
         ecran.attendreDisparitionTag(ReperesMonLot.remettreBadge(6, "vigik.5"))
@@ -292,7 +285,7 @@ class BauxCSInterfaceTest {
     /** « Je n'ai pas pu lire » n'est pas « aucun badge », et les baux restent. */
     @Test
     fun desBadgesIllisiblesSeDisentSousLeBail() {
-        ouvrir(VersionContrat.BADGES_SOUS_BAIL, ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX).apply { badgesIllisibles = true })
+        ouvrir(ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX).apply { badgesIllisibles = true })
         ecran.attendreTag(ReperesEspaceCS.corriger(6))
         assertEquals(4, ecran.onAllNodes(hasText("Impossible de lire les badges de ce lot.")).fetchSemanticsNodes().size)
         assertTrue(ecran.onAllNodes(hasText("Aucun Vigik ni télécommande rattaché à ce lot.")).fetchSemanticsNodes().isEmpty())
@@ -301,7 +294,7 @@ class BauxCSInterfaceTest {
     /** #667 : une entrée que personne ne connaît se dit, et une correction qui n'y touche pas ne la fabrique pas. */
     @Test
     fun uneEntreeInconnueSeDitEtNePartPas() {
-        ouvrirAvecBadgesSousBail()
+        ouvrirAvecBadges()
         ecran.attendreTag(ReperesEspaceCS.corriger(8))
         ecran.onNode(hasText("non renseignée", substring = true)).assertExists()
         ecran.toucherTag(ReperesEspaceCS.corriger(8))
@@ -320,7 +313,7 @@ class BauxCSInterfaceTest {
     @Test
     fun leConseilLitLHistoriqueDUnBail() {
         val servie = ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX).apply { bauxSupprimes = FixturesHistorique.SUPPRIMES }
-        ouvrir(VersionContrat.HISTORIQUE_DU_BAIL, servie)
+        ouvrir(servie)
         ecran.attendreTag(ReperesMonLot.historiqueDuBail(6))
         ecran.toucherTag(ReperesMonLot.historiqueDuBail(6))
         ecran.attendreTexte("Vigik A4F21C15 rendu à la fin du bail")

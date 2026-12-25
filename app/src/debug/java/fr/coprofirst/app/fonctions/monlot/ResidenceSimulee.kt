@@ -27,12 +27,11 @@ import kotlinx.serialization.json.put
  */
 class ResidenceSimulee(
     var moi: String = FixturesMonLot.moiConseil,
-    var monBail: String = "null",
     /** Les lots servis : une autre langue les sert autrement (#517). */
     var mesLots: String = FixturesMonLot.MES_LOTS,
     /** Les badges servis : une installation peut en servir plus que le porteur ne doit lire. */
     vigiksServis: String = FixturesMonLot.MES_VIGIKS,
-    /** Les baux du conseil d'une installation 3.36.0 (`FixturesBauxCS`, #664) ; `null` : ceux d'une plus ancienne. */
+    /** Les baux du conseil (`FixturesBauxCS`, #664) ; `null` : ceux du bailleur, et un sans bailleur. */
     bauxDuConseil: String? = null,
 ) {
     private val vigiks = lire(vigiksServis)
@@ -52,7 +51,7 @@ class ResidenceSimulee(
     var gestesDuBail: String? = FixturesHistorique.GESTES
     var bauxSupprimes: String? = "[]"
 
-    /** Les baux du locataire (contrat 4.5.0) ; `null` : la lecture échoue. */
+    /** Les baux du locataire ; `null` : la lecture échoue. */
     var locations: String? = FixturesHistorique.LOCATIONS
 
     /** Le PDF de « Ma fiche » (#696), ou le refus du serveur qui en borne le nombre. */
@@ -93,9 +92,8 @@ class ResidenceSimulee(
             "GET /plan/mes-niveaux" -> lue(mesNiveaux)
             "GET /ma-fiche" -> 200 to FixturesMaFiche.FICHE
             "GET /ma-fiche/pdf" -> pdfDeMaFiche
-            "GET /bailleur/mon-bail" -> 200 to monBail
             "GET /bailleur/mes-locations" -> lue(locations)
-            "GET /bailleur/tous-les-baux", "GET /bailleur/mes-baux" -> 200 to FixturesMonLot.BAUX
+            "GET /bailleur/mes-baux" -> 200 to FixturesMonLot.BAUX
             "GET /bailleur/baux-du-conseil" -> 200 to JsonArray(bauxConseil).toString()
             "GET /bailleur/acces-des-baux-du-conseil" -> badgesDesBaux(bauxConseil, badgesDuBail)
             "GET /bailleur/acces-des-baux" -> badgesDesBaux(lire(FixturesMonLot.BAUX), accesDuBailleur())

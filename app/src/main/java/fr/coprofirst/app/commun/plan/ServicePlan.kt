@@ -22,7 +22,6 @@ import fr.coprofirst.api.routes.LotsApi
 import fr.coprofirst.api.routes.PlanApi
 import fr.coprofirst.app.commun.texte.nulSiVide
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 
 /**
  * Le plan des lots, en LECTURE (#660) : le dessin se saisit au site (Paramétrage › Lots). Qui voit quoi est la règle du
@@ -44,12 +43,6 @@ interface ServicePlan {
 
     /** GET /lots/schema-coupe : tous les lots, étage par étage, dessinés ou non. */
     suspend fun coupe(): Coupe
-
-    companion object {
-        /** `null` : l'installation ne sert pas le plan ; l'app n'en montre alors rien. */
-        fun de(session: SessionOuverte): ServicePlan? =
-            if (session.installation.sert(VersionContrat.PLAN_DES_LOTS)) ServicePlanApi(session) else null
-    }
 }
 
 /** Les étages où ces lots sont dessinés, relevés parmi tous : ce que lit le conseil sur une fiche. */

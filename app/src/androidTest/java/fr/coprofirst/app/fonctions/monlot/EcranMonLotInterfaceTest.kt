@@ -30,7 +30,6 @@ import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.ServiceCompteApi
 import fr.coprofirst.app.navigation.moiOuRien
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -54,9 +53,7 @@ class EcranMonLotInterfaceTest {
 
     @Before
     fun ouvrir() {
-        // Le contrat qui nomme un lot par sa porte (4.4.0, #675), et sert donc « Confier » (3.18.0, coprofirst#3777) : les portes
-        // fermées sont jugées par les tests JVM.
-        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = VersionContrat.NOM_DU_LOT.toString()))
+        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
         val barre = BarreDuHaut()
         ecran.setContent {
             ThemeCoproFirst {

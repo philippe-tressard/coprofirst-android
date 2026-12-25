@@ -9,6 +9,7 @@ import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.commun.acces.PersonneExterieure
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.constats.ConstatServi
+import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.validations.AccueilArrivant
 import fr.coprofirst.app.commun.validations.EtatValidations
 import fr.coprofirst.app.commun.validations.ServiceValidationsApi
@@ -151,7 +152,17 @@ class ServiceEspaceCSTest {
         assertEquals(Triple(false, null, false), Triple(ancien.exceptionCs, ancien.commentaire, ancien.prestataire))
     }
 
-    /** #632 (coprofirst#3777, contrat 3.18.0) : la personne extérieure se lit ; un badge sans elle, ou d'une installation plus ancienne, n'en a pas. */
+    /** La dernière modification et son auteur se lisent, au conseil seul ; un auteur blanc n'en est pas un, un accès jamais modifié ne dit rien. */
+    @Test
+    fun laDerniereModificationEtSonAuteurSeLisent() = runTest {
+        val parc = badges.parc().associateBy { it.id }
+        fun modification(id: String) = parc.getValue(id).let { FormatsDuSite.dateCourte(it.modifieLe) to it.modifiePar }
+        assertEquals("18/12/2026" to "Céleste Inventé", modification("vigik-1"))
+        assertEquals("05/11/2026" to null, modification("vigik-4"))
+        assertNull(parc.getValue("vigik-2").modifieLe)
+    }
+
+    /** #632 (coprofirst#3777) : la personne extérieure se lit ; un badge sans elle, ou d'une installation plus ancienne, n'en a pas. */
     @Test
     fun laPersonneExterieureSeLit() = runTest {
         val parc = badges.parc().associateBy { it.id }
@@ -190,14 +201,14 @@ class ServiceEspaceCSTest {
 
     /**
      * 🔒 Le commentaire et l'exception du conseil ne se servent qu'au conseil : ni la vue du porteur
-     * (`AccesOut`) ni sa liste (`AccesPorteur`) ne les portent — la greffe (`CHAMPS`) ne les y met pas.
+     * (`AccesOut`) ni sa liste (`AccesPorteur`) ne les portent.
      */
     @Test
     fun lePorteurNeVoitNiLExceptionNiLeCommentaire() {
         listOf(AccesOut::class.java, AccesPorteur::class.java).forEach { schema ->
             val champs = schema.declaredFields.map { it.name }
             assertTrue("${schema.simpleName} se lit", "code" in champs)
-            assertTrue("${schema.simpleName} : $champs", champs.none { it == "exceptionCs" || it == "commentaire" })
+            assertTrue("${schema.simpleName} : $champs", champs.none { it == "exceptionCs" || it == "commentaire" || it == "modifieParNom" })
         }
     }
 
