@@ -303,6 +303,19 @@ class NotificationsPushTest {
         assertNull(coffre.lire("lecture-alerte.${detaillee.installation.url}"))
     }
 
+    /** Couper les notifications dans Android n'efface pas le jeton : la page de confidentialité le dit (coprofirst-site#329). */
+    @Test
+    fun couperLesNotificationsNEffacePasLeJeton() = runTest {
+        val p = push()
+        val abonnement = ouvrir(p, detaillee)
+        centre.autorisation = AutorisationPush.REFUSEE
+        p.residenceOuverte(detaillee)
+        assertEquals("aucun autre jeton ne se demande", 1, releve.requetes.count { it.startsWith("JETON") })
+        assertTrue(p.saitLireLAlerte(abonnement))
+        p.residenceFermee(detaillee)
+        assertFalse("la déconnexion l'efface toujours", p.saitLireLAlerte(abonnement))
+    }
+
     /** Quittée pendant une requête : le jeton rendu ne se garde pas, l'alerte lue ne se montre pas. */
     @Test
     fun uneResidenceQuitteeEntreTempsNeGardeNiNeMontreRien() = runTest {
