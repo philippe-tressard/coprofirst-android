@@ -40,6 +40,8 @@ import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.charte.Pictogrammes
 import fr.coprofirst.app.charte.TracesDuSite
 import fr.coprofirst.app.commun.Carte
+import fr.coprofirst.app.commun.PastilleMain
+import fr.coprofirst.app.commun.PastillePrestataires
 import fr.coprofirst.app.commun.PastilleSuites
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.desaturee
@@ -58,7 +60,8 @@ fun repereCarte(element: ElementDuFil) = "fil.${element.id}"
 /**
  * Un élément du fil, comme l'iOS (`CarteDuFil`) : sa gouttière (`VignetteDeNature`), la
  * rubrique, l'heure et la nature ; l'échéance d'une affaire datée sous ce classement
- * (`VignetteEcheance`), puis le nombre de ses suites (`PastilleSuites`) ; le titre, une ou deux lignes de texte ; qui la lit et son lieu. Ses
+ * (`VignetteEcheance`), puis le nombre de ses suites (`PastilleSuites`) et qui a la main (`PastilleMain`) ; le titre,
+ * une ou deux lignes de texte ; les prestataires qui l'ont en main, qui la lit et son lieu. Ses
  * pièces jointes, une vignette à droite (`VignettePieces`) — lue par la session, absente sans
  * elle (le squelette). Une urgence porte le liseré rouge à gauche (`ElementDuFil.lisere`). `ouvrir` : le toucher et le
  * chevron ; `null`, la carte ne s'ouvre pas (`DestinationDuFil`).
@@ -123,11 +126,13 @@ private fun TexteDeCarte(element: ElementDuFil, maintenant: Instant, modifier: M
     val couleurs = LocalCouleurs.current
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         EnTeteCarte(element)
-        // L'échéance, puis le nombre de suites (coprofirst#3853) : la gouttière du site, couchée en ligne.
-        if (element.echeance != null || element.meta.suites > 0) {
+        // L'échéance, le nombre de suites (coprofirst#3853), puis qui a la main (#714) : la gouttière du site, couchée en ligne.
+        val main = element.meta.main
+        if (element.echeance != null || element.meta.suites > 0 || !main?.mot.isNullOrBlank()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                 element.echeance?.let { VignetteEcheance(it, element.nature.couleur(couleurs), maintenant) }
                 PastilleSuites(element.meta.suites, element.nature.couleur(couleurs))
+                PastilleMain(main)
             }
         }
         Text(element.titre, style = MaterialTheme.typography.titleMedium, color = couleurs.text)
@@ -135,9 +140,10 @@ private fun TexteDeCarte(element: ElementDuFil, maintenant: Instant, modifier: M
         if (detail.isNotEmpty()) {
             Text(detail, style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        // Qui la lit, puis où (#129, #130) — rien hors affaire ni pour le défaut.
-        if (Lecture.aMontrer(element.meta.lecture) != null || element.meta.lieu != null) {
+        // Chez quel prestataire (#714), qui la lit, puis où (#129, #130) — rien hors affaire ni pour le défaut.
+        if (main?.noms != null || Lecture.aMontrer(element.meta.lecture) != null || element.meta.lieu != null) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                PastillePrestataires(main)
                 PastilleLecture(element.meta.lecture)
                 EtiquetteLieu(element.meta.lieu)
             }

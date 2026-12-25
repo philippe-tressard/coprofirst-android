@@ -5,6 +5,7 @@ package fr.coprofirst.app.fonctions.affaires
 
 import fr.coprofirst.api.modeles.ReferentielsAffaires as ReferentielsServis
 import fr.coprofirst.api.modeles.TicketRead
+import fr.coprofirst.app.commun.MainDuDossier
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.lecture.Lecture
 import fr.coprofirst.app.commun.lecture.LieuServi
@@ -59,6 +60,8 @@ data class Affaire(
      * Une installation qui ne le sert pas encore : 0, rien ne s'affiche (`PastilleSuites`).
      */
     val suites: Int = 0,
+    /** Qui a la main (`a_la_main`, #714) ; `null` d'une installation qui ne le sert pas : l'état, comme avant. */
+    val main: MainDuDossier? = null,
 ) {
     val estActualite: Boolean get() = categorie == TablesAffaires.CATEGORIE_ACTUALITE
 
@@ -76,6 +79,7 @@ data class Affaire(
             lieu = LieuServi.lieu(t.perimetreLibelle), colonne = t.colonneKanban,
             peutDeplacer = t.peutDeplacerAuKanban ?: false, peutArchiver = t.peutArchiver ?: false,
             lecture = t.lecture?.let(Lecture::depuis), suites = t.nombreSuites ?: 0,
+            main = MainDuDossier.servie(t.aLaMain, t.prestatairesEnMain, t.statut, t.suiviActualite, t.fusionnee ?: false),
         )
     }
 }

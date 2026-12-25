@@ -31,6 +31,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="affaires_urgente">Urgent</string>
     <string name="affaires_archivee_vocal">archivée</string>
     <string name="affaires_statut_vocal">Statut : %1$s</string>
+    <string name="affaires_fusionnee">Fusionné</string>
 
     <!-- Kanban -->
     <string name="kanban_erreur">Impossible d\'afficher le Kanban</string>

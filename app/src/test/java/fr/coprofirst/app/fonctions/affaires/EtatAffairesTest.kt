@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.affaires
 
+import fr.coprofirst.app.commun.MainDuDossier
 import fr.coprofirst.app.commun.CibleSignalement
 import fr.coprofirst.app.commun.masquages.AuteurAMasquer
 import fr.coprofirst.app.commun.masquages.Masquage
@@ -24,7 +25,7 @@ class EtatAffairesTest {
         override suspend fun lecture(saisie: SaisieLecture): Lecture = error("« Qui la lira » n'est pas du ressort de l'état de la liste")
         val deplacements = mutableListOf<Pair<Int, String>>()
         var affaires = listOf(
-            affaire(1, "ouvert", "cs"), affaire(2, "en_cours", "syndic"),
+            affaire(1, "ouvert", "cs").copy(main = MainDuDossier("CS", "ouvert")), affaire(2, "en_cours", "syndic"),
         )
 
         override suspend fun affaires() = affaires
@@ -38,7 +39,7 @@ class EtatAffairesTest {
         }
         override suspend fun archiver(id: Int): Affaire {
             if (refuser) throw ErreurService.Injoignable
-            return affaires.first { it.id == id }.copy(archivee = true, prestataires = emptyList())
+            return affaires.first { it.id == id }.copy(archivee = true, prestataires = emptyList(), main = CHEZ_EUX.copy(prestataires = ""))
         }
         override suspend fun affaire(id: Int) = throw ErreurService.Introuvable
         override suspend fun perimetres() = emptyList<Perimetre>()
@@ -68,6 +69,7 @@ class EtatAffairesTest {
         assertTrue(ok)
         assertEquals(listOf(1 to "en_cours"), service.deplacements)
         assertEquals("Chez le syndic", etat.affaires[0].statutLibelle)
+        assertNull("qui a la main se sert, il ne se devine pas (#714)", etat.affaires[0].main)
         assertEquals(listOf(1, 2), etat.cartes(ColonneKanban("syndic", "", "")).map { it.id })
     }
 
@@ -82,10 +84,11 @@ class EtatAffairesTest {
 
     @Test
     fun unArchivageGardeLesPrestatairesLus() = runTest {
-        val etat = EtatAffaires(Simule().apply { affaires = affaires.map { it.copy(prestataires = listOf("Ascenseurs du Parc")) } }).apply { charger() }
+        val etat = EtatAffaires(Simule().apply { affaires = affaires.map { it.copy(prestataires = listOf("Ascenseurs du Parc"), main = CHEZ_EUX) } }).apply { charger() }
         etat.archiver(etat.affaires[1])
         assertTrue(etat.affaires[1].archivee)
         assertEquals(listOf("Ascenseurs du Parc"), etat.affaires[1].prestataires)
+        assertEquals(CHEZ_EUX, etat.affaires[1].main)
     }
 
     @Test
@@ -116,6 +119,8 @@ class EtatAffairesTest {
     }
 
     private companion object {
+        val CHEZ_EUX = MainDuDossier("Prestataire", "chez_prestataire", "Ascenseurs du Parc")
+
         fun affaire(id: Int, statut: String, colonne: String) = Affaire(
             id = id, numero = "A-$id", titre = "Affaire $id", apercu = "", creeLe = Instant.EPOCH, statut = statut,
             statutLibelle = statut, categorie = "panne", categorieLibelle = "Panne", colonne = colonne, suiviKanban = true,

@@ -123,7 +123,7 @@ class EtatAffaires(private val service: ServiceAffaires) {
         try {
             // La réponse du geste peut se lire sans ses prestataires : on garde ceux qu'on lisait.
             val lue = service.archiver(affaire.id)
-            remplacer(affaire.id) { lue.copy(prestataires = lue.prestataires.ifEmpty { affaire.prestataires }) }
+            remplacer(affaire.id) { lue.copy(prestataires = lue.prestataires.ifEmpty { affaire.prestataires }, main = affaire.main) }
         } catch (e: ErreurService) {
             remplacer(affaire.id) { affaire }
             avis = e
@@ -133,11 +133,12 @@ class EtatAffaires(private val service: ServiceAffaires) {
     /**
      * Déplacer une carte au Kanban : une Suite d'état sans texte, qui n'avertit personne. La
      * carte rejoint aussitôt la colonne visée ; l'état est celui que les référentiels SERVIS
-     * rangent dans cette colonne. Rend vrai si le serveur l'a accepté.
+     * rangent dans cette colonne. Qui a la main se SERT (#714) : d'ici la prochaine lecture, la carte
+     * dit son état. Rend vrai si le serveur l'a accepté.
      */
     suspend fun deplacer(affaire: Affaire, statut: ReferentielsAffaires.Statut): Boolean {
         if (statut.code == affaire.statut) return false
-        remplacer(affaire.id) { it.copy(statut = statut.code, statutLibelle = statut.libelle, colonne = statut.colonne) }
+        remplacer(affaire.id) { it.copy(statut = statut.code, statutLibelle = statut.libelle, colonne = statut.colonne, main = null) }
         val ok = try {
             service.deplacer(affaire.id, statut.code)
             true
