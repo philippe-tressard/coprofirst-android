@@ -62,7 +62,8 @@ class AvertissementPushInterfaceTest {
      */
     @Test
     fun lAlerteLueRemplaceLaPhraseFixeSansResonner() {
-        val avis = AvertissementPush.composer(cible, "abonnement-de-test", silencieux = false, alerte)
+        val contexte = LangueAppliquee.envelopper(cible, LangueDeLInterface.FRANCAIS)
+        val avis = AvertissementPush.composer(contexte, "abonnement-de-test", silencieux = false, alerte)
         assertEquals("⚡ Coupure d'eau", avis.texte(NotificationCompat.EXTRA_TITLE))
         assertEquals("L'eau sera coupée ce matin.", avis.texte(NotificationCompat.EXTRA_TEXT))
         assertEquals("🔴 Urgent${Separateur.point}Actualité\nL'eau sera coupée ce matin.", avis.texte(NotificationCompat.EXTRA_BIG_TEXT))

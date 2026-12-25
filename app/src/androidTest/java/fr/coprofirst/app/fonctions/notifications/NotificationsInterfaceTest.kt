@@ -179,7 +179,8 @@ class NotificationsInterfaceTest {
     fun lesPastillesDUneAlerteSeLisentSousSonTitre() {
         ouvrir(BoiteSimulee(4).apply { liste = liste.map { if (it.id == 5) it.copy(urgente = true) else it } })
         ecran.attendreTag(ReperesNotifications.ligne(5))
-        fun textes(id: Int) = el(ReperesNotifications.ligne(id)).fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text }
+        // La carte fusionne ses textes : c'est ce que le lecteur d'écran dit d'un bloc.
+        fun textes(id: Int) = ecran.onNodeWithTag(ReperesNotifications.ligne(id)).fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text }
         assertEquals(listOf("Urgent", "Bâtiment A"), textes(5).filter { it == "Urgent" || it == "Bâtiment A" })
         assertEquals("urgente, sans pastille servie", 1, textes(4).count { it == "Urgent" })
         assertEquals("ni urgente, ni pastille", 0, textes(3).count { it == "Urgent" })
