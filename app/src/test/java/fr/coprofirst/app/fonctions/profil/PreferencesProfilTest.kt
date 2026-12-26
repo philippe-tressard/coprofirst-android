@@ -3,12 +3,15 @@
 
 package fr.coprofirst.app.fonctions.profil
 
+import fr.coprofirst.api.infrastructure.Serializer
+import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.app.commun.ConstantesDuServeur
 import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
+import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -19,6 +22,7 @@ import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -70,6 +74,23 @@ class PreferencesProfilTest {
     fun chaqueCaseAUnDefautEtChaqueDefautUneCase() {
         val cases = TablesProfil.canauxNotifications.flatMap { listOf(it.mon, it.autres) }.toSet()
         assertEquals(defauts.keys, cases)
+    }
+
+    /**
+     * #733 : le serveur dit si la case e-mail « Des autres bâtiments » a un effet. Une installation plus ancienne n'en dit
+     * rien, et le client lit alors `false` : seul son contrat empêche de taire la case à tort.
+     */
+    @Test
+    fun laCaseCourrielDesAutresBatimentsSuitLeServeurEtSeTaitDAucuneAncienne() {
+        assertTrue(LecturePreferences.AUTRES_PAR_COURRIEL in defauts.keys)
+        val sansLeChamp = Serializer.kotlinxSerializationJson.decodeFromString<UserRead>(FixturesProfil.MOI)
+        fun service(contrat: String?) = ServiceProfilApi(
+            SessionOuverte(Installation("https://residence.exemple.test", "Les Glycines", versionContrat = contrat), SessionsParHote(OkHttpClient())),
+        )
+        val aJour = service(VersionContrat.COURRIEL_AUTRES_BATIMENTS.toString())
+        assertEquals(true, aJour.autresParCourriel(sansLeChamp.copy(regleAutresBatimentsMail = true)))
+        assertEquals(false, aJour.autresParCourriel(sansLeChamp.copy(regleAutresBatimentsMail = false)))
+        for (ancien in listOf("4.20.0", null)) assertNull(ancien, service(ancien).autresParCourriel(sansLeChamp))
     }
 
     @Test

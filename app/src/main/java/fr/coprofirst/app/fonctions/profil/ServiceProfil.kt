@@ -15,6 +15,7 @@ import fr.coprofirst.api.routes.AuthApi
 import fr.coprofirst.app.commun.apercu.ServiceNoms
 import fr.coprofirst.app.commun.apercu.ServiceNomsApi
 import fr.coprofirst.app.session.SessionOuverte
+import fr.coprofirst.app.session.VersionContrat
 import fr.coprofirst.app.commun.texte.nulSiVide
 import kotlinx.serialization.json.Json
 
@@ -42,6 +43,12 @@ interface ServiceProfil : ServiceNoms {
 
     /** PATCH /auth/me : « Ce que j'affiche » — le JSON des préférences et la restriction aux bâtiments. */
     suspend fun enregistrerPreferences(json: String, restreindre: Boolean)
+
+    /**
+     * La case e-mail « Des autres bâtiments » a-t-elle un effet pour ce compte (#733) ? `null` : une installation plus
+     * ancienne n'en dit rien — le champ absent se lit `false`, seule la version du contrat les distingue.
+     */
+    fun autresParCourriel(compte: UserRead): Boolean?
 
     /** PATCH /auth/me/opt-out-telemetrie. */
     suspend fun refuserTelemetrie(refus: Boolean)
@@ -88,6 +95,9 @@ class ServiceProfilApi(private val session: SessionOuverte) : ServiceProfil, Ser
     override suspend fun enregistrerPreferences(json: String, restreindre: Boolean) {
         auth { patchAuthMe(MeUpdate(preferencesNotifications = json, restreindreAMesBatiments = restreindre)) }
     }
+
+    override fun autresParCourriel(compte: UserRead): Boolean? =
+        (compte.regleAutresBatimentsMail ?: false).takeIf { session.installation.sert(VersionContrat.COURRIEL_AUTRES_BATIMENTS) }
 
     override suspend fun modifierIdentite(saisie: SaisieIdentite, ancienne: String): Boolean {
         auth { patchAuthMe(saisie.versMeUpdate(ancienne)) }

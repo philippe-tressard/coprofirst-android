@@ -57,5 +57,8 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
 
         /** La session ouverte par le navigateur, contre le code qu'il rapporte (coprofirst#3905, #698) : servie depuis v4.45.0. */
         val CONNEXION_APP = VersionContrat(4, 20, 0)
+
+        /** Le compte où la case e-mail « Des autres bâtiments » a un effet, dit par le serveur (coprofirst#4133, #733) : depuis v4.46.2. */
+        val COURRIEL_AUTRES_BATIMENTS = VersionContrat(4, 21, 0)
     }
 }
