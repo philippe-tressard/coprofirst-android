@@ -4,6 +4,7 @@
 package fr.coprofirst.app.session
 
 import fr.coprofirst.api.infrastructure.ClientException
+import fr.coprofirst.api.modeles.CodeAEchanger
 import fr.coprofirst.api.modeles.LoginRequest
 import fr.coprofirst.api.modeles.PasskeyPresentee
 import fr.coprofirst.api.routes.AuthApi
@@ -18,8 +19,10 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
+import okhttp3.ConnectionPool
 import java.io.IOException
 import java.net.URI
+import java.util.concurrent.TimeUnit
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
@@ -71,6 +74,20 @@ class Connexion(
         val preuve = runCatching { Json.parseToJsonElement(reponse).jsonObject }.getOrElse { throw ErreurService.PasskeyImpossible }
         enFond { api.postAuthPasskeysConnexion(PasskeyPresentee(preuve)) }
         return true
+    }
+
+    /**
+     * Ouvrir la session contre le code que le navigateur a rapporté (#698, POST /auth/app/session) : la même que
+     * celle du mot de passe, en cookies de l'hôte. Il part UNE fois, sans nouvel essai, celui d'OkHttp compris
+     * (`EnvoiUnique`) — sur une connexion neuve : une ancienne, fermée par le serveur, perdrait le seul envoi.
+     * Si la réponse se perd, la personne recommence.
+     * @throws ErreurService toujours ce type ; un refus dit sa phrase servie.
+     */
+    suspend fun ouvrirParCode(installation: Installation, code: String, verificateur: String) {
+        val adresse = installation.adresse ?: throw ErreurService.Inattendue
+        val client = sessions.client(adresse).newBuilder()
+            .retryOnConnectionFailure(false).connectionPool(ConnectionPool(0, 1, TimeUnit.SECONDS)).addInterceptor(EnvoiUnique).build()
+        enFond { AuthApi(baseApi(adresse), client).postAuthAppSession(CodeAEchanger(code = code, codeVerifier = verificateur)) }
     }
 
     private fun auth(installation: Installation): AuthApi {

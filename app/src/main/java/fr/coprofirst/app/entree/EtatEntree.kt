@@ -51,7 +51,7 @@ data class EtatEntree(
     val connexionEnCours: Boolean = false,
     /** Pourquoi la dernière connexion n'a pas abouti. */
     val erreurConnexion: ErreurService? = null,
-    /** La confirmation de l'hôte, ouverte avant un premier mot de passe — `null` sinon. */
+    /** La confirmation de l'hôte, ouverte avant un premier mot de passe ou sa page (#698) — `null` sinon. */
     val confirmation: ConfirmationHote? = null,
     /** La résidence où une session est ouverte. */
     val ouverte: Installation? = null,
@@ -81,6 +81,8 @@ data class EtatEntree(
     val lien: LienEnAttente? = null,
     /** Une sortie dont le serveur n'a pas été joint (#177), dite sur la connexion jusqu'à la suivante. */
     val avisSortie: AvisSortie? = null,
+    /** La page à ouvrir dans le navigateur (#698) ; l'écran l'ouvre, puis la rend (`pageOuverte`). */
+    val pageAOuvrir: PageNavigateur? = null,
 ) {
     /**
      * La résidence s'ouvre — connexion, reprise, consultation hors ligne : chaque fois une
@@ -97,6 +99,14 @@ data class EtatEntree(
         ecran = EcranEntree.Connexion, pile = emptyList(), aideDemo = null,
         ouverte = null, ouverture = null, confirmation = null, venue = null,
         motDePasse = "", connexionEnCours = false, erreurConnexion = null, lien = enAttente,
+    )
+
+    /**
+     * Revenu du navigateur (#698) : la connexion de la résidence demandée, quel que soit l'écran que le système
+     * a rendu — l'app a pu être arrêtée pendant ce temps.
+     */
+    fun auRetourDuNavigateur(installation: Installation): EtatEntree = versUneAutreResidence(lien).copy(
+        reconnue = installation, saisie = installation.adresse?.enSaisie ?: saisie, erreur = null, enCours = false, parMotDePasse = true,
     )
 
     /** Déconnecté de `ouverte` : sa connexion, reconnue et pré-remplie (`email` : son identifiant retenu). */
@@ -132,8 +142,8 @@ data class EtatEntree(
         get() = reconnue != null && email.isNotBlank() && motDePasse.isNotEmpty() && !connexionEnCours
 
     /**
-     * La résidence reconnue sert la connexion par passkey (#638, `Installation.offreLesPasskeys`). Que
-     * l'APPAREIL la sache présenter se lit à part (`AuthentificateurAppareil.disponible`).
+     * La résidence reconnue sert la connexion par passkey (#638, `Installation.offreLesPasskeys`). Par où
+     * elle passe sur CET appareil se lit à part (`VoiePasskey`).
      */
     val passkeyServie: Boolean
         get() = reconnue?.offreLesPasskeys == true
@@ -151,6 +161,8 @@ enum class AvisSortie {
 /** L'écran de confirmation de l'hôte : l'hôte, puis la preuve qu'il sert. */
 data class ConfirmationHote(
     val installation: Installation,
+    /** Le geste qui reprend une fois l'hôte confirmé. */
+    val suite: SuiteConfirmation = SuiteConfirmation.MotDePasse,
     /** `null` tant que la vérification court. */
     val preuve: PreuveHote? = null,
     val secondAccord: Boolean = false,

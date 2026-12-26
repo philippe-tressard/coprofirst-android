@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.session
 
+import fr.coprofirst.api.modeles.CodeAEchanger
 import fr.coprofirst.api.modeles.LoginRequest
 import fr.coprofirst.api.routes.AdminApi
 import fr.coprofirst.api.routes.AuthApi
@@ -39,6 +40,7 @@ val LectureGardee = ListeDesLectures(
     session = listOf(
         AuthApi("", muet).postAuthRefreshRequestConfig(null).path,
         AuthApi("", muet).postAuthLoginRequestConfig(LoginRequest("", "")).path,
+        AuthApi("", muet).postAuthAppSessionRequestConfig(CodeAEchanger("", "")).path,
         AuthApi("", muet).postAuthLogoutRequestConfig(null).path,
     ),
     deconnexion = AuthApi("", muet).postAuthLogoutRequestConfig(null).path,

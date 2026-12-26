@@ -58,6 +58,7 @@ class Decouverte(
             suspendue = servie.suspendue,
             versionContrat = servie.versionContrat,
             versionLogicielle = servie.versionLogicielle,
+            adresseDeclaree = servie.adresseDeclaree,
         )
     }
 }

@@ -10,7 +10,9 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import mockwebserver3.SocketEffect
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -144,5 +146,39 @@ class ConnexionTest {
         error("connexion acceptée")
     } catch (erreur: ErreurService) {
         erreur
+    }
+
+    private suspend fun echecDuCode(): ErreurService = try {
+        connexion.ouvrirParCode(residence, "code-remis", "v".repeat(43))
+        error("connexion acceptée")
+    } catch (erreur: ErreurService) {
+        erreur
+    }
+
+    /** #698 : le code du navigateur et le secret de l'app ouvrent la session du mot de passe, en cookies de l'hôte. */
+    @Test
+    fun leCodeDuNavigateurOuvreLaSession() = runTest {
+        serveur.repondre(200, FixturesProfil.MOI, "Set-Cookie" to "access_token=jeton; Path=/; HttpOnly")
+        connexion.ouvrirParCode(residence, "code-remis", "v".repeat(43))
+        val envoi = serveur.takeRequest()
+        assertEquals("/api/auth/app/session", envoi.url.encodedPath)
+        assertEquals("""{"code":"code-remis","code_verifier":"${"v".repeat(43)}"}""", envoi.body?.utf8())
+        assertEquals("jeton", sessions.cookie(residence.adresse!!, "access_token"))
+        serveur.repondre(401, """{"detail":"Phrase servie de l'expiration."}""")
+        assertEquals(ErreurService.Refus("Phrase servie de l'expiration.", 401), echecDuCode())
+    }
+
+    /** #698 : présenté deux fois, le code fermerait la session neuve — rien ne le renvoie, OkHttp compris. */
+    @Test
+    fun leCodeNePartQuUneFois() = runTest {
+        serveur.enqueue(MockResponse.Builder().onResponseStart(SocketEffect.CloseSocket()).build())
+        assertSame(ErreurService.Injoignable, echecDuCode())
+        assertEquals("connexion coupée après l'envoi", 1, serveur.requestCount)
+        for ((statut, entete) in listOf(503 to ("Retry-After" to "0"), 408 to ("Connection" to "close"), 421 to ("X-Essai" to "1"))) {
+            val avant = serveur.requestCount
+            serveur.repondre(statut, "{}", entete)
+            echecDuCode()
+            assertEquals("HTTP $statut", avant + 1, serveur.requestCount)
+        }
     }
 }

@@ -61,6 +61,9 @@ sealed class ErreurService(@param:StringRes val phraseRes: Int) : Exception() {
      */
     data class Refus(val phraseServie: String, val statut: Int, val code: String? = null) : ErreurService(R.string.erreur_inattendue)
 
+    /** Le navigateur n'a pas rendu la connexion à l'app, ou trop tard (#698). */
+    data object NavigateurSansRetour : ErreurService(R.string.erreur_navigateur_sans_retour)
+
     /** Tout le reste : la résidence n'a pas pu répondre (le code reste dans le journal). */
     data object Inattendue : ErreurService(R.string.erreur_inattendue)
 

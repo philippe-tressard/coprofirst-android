@@ -44,11 +44,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="connexion_valider">Se connecter</string>
     <!-- La passkey (#638) : le libellé du site. -->
     <string name="connexion_passkey">Se connecter avec une passkey</string>
+    <!-- La passkey par le navigateur (#698), Android 13 et moins : ce qui la permettrait, quand elle ne s'offre pas. -->
+    <string name="passkey_residence_a_mettre_a_jour">Pour vous connecter ici avec une passkey, cette résidence doit être mise à jour. Prévenez son administrateur.</string>
+    <string name="passkey_sans_navigateur">Pour vous connecter ici avec une passkey, mettez à jour votre navigateur, ou choisissez Chrome par défaut.</string>
+    <string name="passkey_autre_adresse">Pour vous connecter avec une passkey, passez par l\'adresse de votre résidence : %1$s.</string>
+    <string name="passkey_autre_adresse_y_aller">Utiliser cette adresse</string>
     <string name="connexion_pas_de_compte">Pas encore de compte ?</string>
     <string name="connexion_demander_acces">Demander l\'accès</string>
 
     <string name="hote_titre">Vérifiez l\'adresse</string>
     <string name="hote_annonce">Votre mot de passe va être envoyé à :</string>
+    <string name="hote_annonce_navigateur">Votre navigateur va s\'ouvrir à cette adresse :</string>
     <string name="hote_nom_servi">Ce serveur se présente comme « %1$s ».</string>
     <string name="hote_conseil">Comparez-la lettre à lettre avec celle de votre fiche d\'arrivée : une adresse qui lui ressemble peut imiter votre résidence.</string>
     <string name="hote_verification">Vérification de l\'adresse…</string>
@@ -97,6 +103,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="erreur_identifiants_refuses">Adresse électronique ou mot de passe incorrect.</string>
     <string name="erreur_aucune_passkey">Aucune passkey de cette résidence sur cet appareil.</string>
     <string name="erreur_passkey_impossible">La passkey n’a pas pu être présentée sur cet appareil.</string>
+    <string name="erreur_navigateur_sans_retour">La connexion n\'a pas abouti dans le navigateur. Recommencez, ou utilisez votre mot de passe.</string>
     <string name="erreur_trop_d_essais">Trop d\'essais. Patientez quelques minutes avant de réessayer.</string>
     <string name="erreur_session_expiree">Votre session a expiré. Connectez-vous de nouveau.</string>
     <string name="erreur_introuvable">Cet élément n\'est plus disponible, ou vous n\'y avez pas accès.</string>

@@ -31,7 +31,7 @@ fun interface Authentificateur {
 /**
  * Credential Manager d'AndroidX, au service du SYSTÈME seul : Android 14 et plus
  * (`disponible`). En dessous, la passkey exigerait `credentials-play-services-auth`, que la
- * licence refuse (point 4) — le bouton ne s'y montre pas, et le site reste la voie.
+ * licence refuse (point 4) : la passkey y passe par le navigateur (#698, `VoiePasskey`).
  * Divergence déclarée (définitive) : l'iOS présente la passkey sur tous ses appareils ; ici,
  * Android 13 et moins ne le peut pas sans une bibliothèque de Google que la licence exclut.
  *

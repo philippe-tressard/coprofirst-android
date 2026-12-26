@@ -4,9 +4,13 @@
 package fr.coprofirst.app.entree
 
 import android.os.Build
+import android.os.SystemClock
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.coprofirst.app.commun.ChaineGardee
 import fr.coprofirst.app.commun.ReglagesPreferences
 import fr.coprofirst.app.commun.chaine
 import fr.coprofirst.app.commun.audience.AudienceDeLApp
@@ -63,6 +67,13 @@ val FabriqueParcoursEntree = viewModelFactory {
             apresSortie = { AudienceDeLApp.de(application).oublier(it.url) },
             // Les abonnés au cycle des résidences (#150) : la seule liste.
             abonnes = AbonnesSession(listOf(NotificationsPush.de(application), LiaisonsMontre.de(application), MarquesPages.de(application))),
+            demande = DemandeNavigateur(createSavedStateHandle().chaine("demande_navigateur"), SystemClock::elapsedRealtime),
         )
     }
+}
+
+/** Une valeur de l'état d'instance : le système la garde tant que l'app est dans les récentes, jamais dans un fichier de l'app. */
+internal fun SavedStateHandle.chaine(cle: String) = object : ChaineGardee {
+    override fun lire(): String? = get(cle)
+    override fun ecrire(valeur: String) = set(cle, valeur)
 }
