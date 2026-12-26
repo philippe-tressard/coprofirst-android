@@ -28,7 +28,10 @@ import fr.coprofirst.app.commun.chaine
 import fr.coprofirst.app.commun.clavier.LocalRaccourcisClavier
 import fr.coprofirst.app.commun.clavier.RaccourcisClavier
 import fr.coprofirst.app.commun.pieces.PiecesLocales
+import fr.coprofirst.app.entree.DemandeNavigateur
 import fr.coprofirst.app.entree.FabriqueParcoursEntree
+import fr.coprofirst.app.entree.LocalNavigateurDeConnexion
+import fr.coprofirst.app.entree.NavigateurDeLActivite
 import fr.coprofirst.app.entree.NavigationEntree
 import fr.coprofirst.app.entree.ParcoursEntree
 import fr.coprofirst.app.entree.vitrine.LocalVitrine
@@ -52,6 +55,9 @@ class ActiviteAccueil : ComponentActivity() {
 
     /** Le même parcours que celui de `NavigationEntree` : un par activité, gardé à la rotation. */
     private val parcours: ParcoursEntree by lazy { ViewModelProvider(this, FabriqueParcoursEntree)[ParcoursEntree::class.java] }
+
+    /** La page de la résidence dans le navigateur (#698) : créé avec l'activité, que le système a pu recréer pour rendre le retour. */
+    private val navigateur = NavigateurDeLActivite(this) { parcours.navigateur.rendu(it) }
 
     /** Les raccourcis du clavier matériel que l'écran affiché offre (#69). */
     private val raccourcis = RaccourcisClavier()
@@ -80,6 +86,7 @@ class ActiviteAccueil : ComponentActivity() {
                 LocalPosture provides posture,
                 LocalMarquesPages provides marques,
                 LocalRaccourcisClavier provides raccourcis,
+                LocalNavigateurDeConnexion provides navigateur,
             ) {
                 NavigationEntree(apparence, parcours)
             }
@@ -119,6 +126,9 @@ class ActiviteAccueil : ComponentActivity() {
             return
         }
         if (intent.action != Intent.ACTION_VIEW) return
-        intent.dataString?.let(parcours::suivreLien)
+        val lien = intent.dataString ?: return
+        // Le retour du navigateur porte un code (#698) : il ne reste pas dans l'intention.
+        if (DemandeNavigateur.estUnRetour(lien)) intent.data = null
+        parcours.suivreLien(lien)
     }
 }

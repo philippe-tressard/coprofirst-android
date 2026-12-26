@@ -40,10 +40,15 @@ La traduction anglaise de values/strings.xml (#470) : mêmes noms, même ordre.
     <string name="sortie_injoignables">Some residences did not respond: their sessions have been erased from this device.</string>
     <string name="connexion_valider">Sign in</string>
     <string name="connexion_passkey">Sign in with a passkey</string>
+    <string name="passkey_residence_a_mettre_a_jour">To sign in here with a passkey, this residence needs to be updated. Let its administrator know.</string>
+    <string name="passkey_sans_navigateur">To sign in here with a passkey, update your browser, or make Chrome your default browser.</string>
+    <string name="passkey_autre_adresse">To sign in with a passkey, use your residence’s own address: %1$s.</string>
+    <string name="passkey_autre_adresse_y_aller">Use this address</string>
     <string name="connexion_pas_de_compte">No account yet?</string>
     <string name="connexion_demander_acces">Request access</string>
     <string name="hote_titre">Check the address</string>
     <string name="hote_annonce">Your password is about to be sent to:</string>
+    <string name="hote_annonce_navigateur">Your browser will open at this address:</string>
     <string name="hote_nom_servi">This server presents itself as “%1$s”.</string>
     <string name="hote_conseil">Compare it letter by letter with the one on your welcome sheet: a look-alike address can imitate your residence.</string>
     <string name="hote_verification">Checking the address…</string>
@@ -89,6 +94,8 @@ La traduction anglaise de values/strings.xml (#470) : mêmes noms, même ordre.
     <string name="erreur_identifiants_refuses">Incorrect email address or password.</string>
     <string name="erreur_aucune_passkey">No passkey for this residence on this device.</string>
     <string name="erreur_passkey_impossible">The passkey could not be presented on this device.</string>
+    <string name="erreur_passkeys_non_declarees">This residence does not yet allow the app to use your passkeys. Let its administrator know, or use the website.</string>
+    <string name="erreur_navigateur_sans_retour">The sign-in did not go through in the browser. Start again, or use your password.</string>
     <string name="erreur_trop_d_essais">Too many attempts. Wait a few minutes before trying again.</string>
     <string name="erreur_session_expiree">Your session has expired. Sign in again.</string>
     <string name="erreur_introuvable">This item is no longer available, or you do not have access to it.</string>

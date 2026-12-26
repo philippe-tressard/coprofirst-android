@@ -31,7 +31,7 @@ RACINE = pathlib.Path(__file__).resolve().parent.parent
 MODULES = ("app", "montre", "partage", "partage-android")
 FENETRE = 70
 #: Le volume mesuré après #541, puis #530 et #531 ; il ne fait que descendre.
-PLAFOND = 538
+PLAFOND = 518
 MONTRES = 8
 
 MOTS = frozenset(

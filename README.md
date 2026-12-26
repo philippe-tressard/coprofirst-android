@@ -60,11 +60,18 @@ rédige reste dans sa langue.
   (jamais la démonstration), « Se connecter avec une passkey » la fait
   présenter par l'appareil (Credential Manager du système), sans adresse ni mot de passe, comme
   le site. Renoncer ne dit rien ; un appareil sans passkey de la résidence le dit. En dessous
-  d'Android 14, la passkey demanderait une bibliothèque de Google que la licence exclut : le
-  bouton ne s'y montre pas, et le site reste la voie. Elle ne marche sur une installation
-  qu'une fois que celle-ci déclare l'app (`get_login_creds` d'`assetlinks.json`) et accepte son
-  origine (coprofirst#3904). Une passkey s'ajoute et se retire sur le site : « Profil ›
+  d'Android 14, la passkey demanderait une bibliothèque de Google que la licence exclut : elle
+  passe par le navigateur, au point suivant. Elle ne marche sur une installation
+  qu'une fois que celle-ci déclare l'app (`get_login_creds` d'`assetlinks.json`), ce que l'écran dit
+  sinon (#698), et accepte son origine (coprofirst#3904). Une passkey s'ajoute et se retire sur le site : « Profil ›
   Sécurité › Passkeys » y mène, au navigateur (#707).
+- **La passkey par le navigateur** (#698, avant Android 14 ; coprofirst v4.45.0) : le même bouton
+  ouvre la page de la résidence dans un onglet du navigateur, après la confirmation d'une adresse
+  jamais vue. La page présente la passkey et rend à l'app un code à usage unique, qu'elle échange,
+  une seule fois, contre la session. Le retour passe par Auth Tab, sinon par un lien que le
+  système confie à l'app seule ; sans l'un ni l'autre, sur une résidence pas encore à jour, ou
+  ouverte par un autre nom que le sien, l'écran dit quoi faire. Le secret de la demande vit
+  cinq minutes dans l'état d'instance, jamais dans un fichier de l'app.
 - **Mot de passe temporaire** (#371) : le compte initial d'une installation neuve, que le
   serveur marque (`mot_de_passe_a_changer`), n'ouvre que « Choisir votre mot de passe » —
   le temporaire, puis le nouveau saisi deux fois — et « Se déconnecter », confirmé. Le mot

@@ -155,7 +155,7 @@ internal fun EcranMaResidence(
     }
     val ouvrir = OuvrirFiche(
         document = { ouverture?.document(it.id, it.fichier, it.titre) },
-        rapport = { ouverture?.fichier(RAPPORTS, it.id.toString(), it.fichier, "rapport-${it.id}", it.titre, ServiceResidenceApi.rapport(it.id)) },
+        rapport = { ouverture?.fichier(RAPPORTS, it.id.toString(), it.fichier, "rapport-${it.id}", it.titre, appel = ServiceResidenceApi.rapport(it.id)) },
         rapportEnCours = ouverture?.enCours?.removePrefix("$RAPPORTS-")?.toIntOrNull(),
         syndic = { destination = PageOuverte.Syndic },
     )

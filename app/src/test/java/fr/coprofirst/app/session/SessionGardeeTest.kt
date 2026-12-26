@@ -21,7 +21,7 @@ class SessionGardeeTest {
     private val serveur = MockWebServer().apply { start() }
     private val gardees = SessionsGardeesEnMemoire(ProtectionSession.CodeAppareil)
     private val sessions = SessionsParHote(OkHttpClient(), gardees)
-    private val connexion = Connexion(sessions, Dispatchers.Unconfined) { serveur.url("/api").toString() }
+    private val connexion = Connexion(sessions, Dispatchers.Unconfined, { serveur.url("/api").toString() })
     private val residence = Installation("https://residence.exemple.test", "Les Glycines")
     private val hote = "residence.exemple.test"
     private val deverrouillage = Deverrouillage { chiffre, _ -> chiffre }

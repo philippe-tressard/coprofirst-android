@@ -67,11 +67,16 @@ class ParcoursEntree(
     val reseau: Reseau = Reseau.Fige(),
     /** Ce qui suit l'ouverture et la fermeture d'une résidence : le push, la montre (#150). */
     private val abonnes: AbonnesSession = AbonnesSession.Aucun,
-    private val lirePreuve: suspend (AdresseInstallation) -> PreuveHote = { PreuveHote.lire(it) },
+    /** La demande confiée au navigateur (#698) ; l'app la garde dans l'état d'instance. */
+    demande: DemandeNavigateur = DemandeNavigateur(),
+    lirePreuve: suspend (AdresseInstallation) -> PreuveHote = { PreuveHote.lire(it) },
 ) : ViewModel(), ActionsEntree, GestesDeSortie {
     private val _etat = MutableStateFlow(EtatEntree())
     val etat: StateFlow<EtatEntree> = _etat.asStateFlow()
-    private val garde = GardeHote { connues.liste }
+    private val porte = PorteDeLHote(_etat, GardeHote { connues.liste }, viewModelScope, lirePreuve)
+    override val navigateur = EntreeParNavigateur(
+        _etat, viewModelScope, porte, demande, connexion, decouverte, { recevoir(it, OrigineAdresse.Lien) }, ::entrerApres,
+    )
     private var reconnaissance: Job? = null
     /** Une seule demande d'office au retour : revenu du mot de passe, l'utilisateur choisit. */
     private var repriseTentee = false
@@ -134,8 +139,10 @@ class ParcoursEntree(
         AdresseInstallation.normaliser(texte)?.let { recevoir(it, OrigineAdresse.Scan) }
     }
 
-    /** Un lien d'application (#7) : `Sollicitation.deLien`. */
-    fun suivreLien(lien: String) = Sollicitation.deLien(lien)?.let(::suivre)
+    /** Un lien d'application (#7) : `Sollicitation.deLien` — sauf le retour du navigateur (#698), qui ne désigne aucune résidence. */
+    fun suivreLien(lien: String) {
+        if (DemandeNavigateur.estUnRetour(lien)) navigateur.revenir(lien) else Sollicitation.deLien(lien)?.let(::suivre)
+    }
 
     /** Une notification push touchée (#280), `residence` retrouvée par son abonnement : `Sollicitation.deNotification`. */
     fun suivreNotification(residence: String, lien: String? = null) = Sollicitation.deNotification(residence, connues.liste, lien)?.let(::suivre)
@@ -318,17 +325,7 @@ class ParcoursEntree(
         val etat = _etat.value
         val installation = etat.reconnue ?: return
         val adresse = installation.adresse ?: return
-        if (!etat.connexionPossible) return
-        // L'origine d'une adresse venue d'un QR ou d'un lien vaut tant que le champ la porte.
-        val origine = etat.venue?.takeIf { it.adresse == adresse }?.origine ?: OrigineAdresse.Saisie
-        if (garde.exigeConfirmation(adresse, origine)) {
-            _etat.update { it.copy(confirmation = ConfirmationHote(installation)) }
-            viewModelScope.launch {
-                val preuve = lirePreuve(adresse)
-                _etat.update { e -> e.copy(confirmation = e.confirmation?.takeIf { it.installation == installation }?.copy(preuve = preuve)) }
-            }
-            return
-        }
+        if (!etat.connexionPossible || !porte.passer(installation, adresse, SuiteConfirmation.MotDePasse)) return
         entrerApres(installation) {
             connexion.connecter(installation, etat.email, etat.motDePasse)
             connues.retenirIdentifiant(etat.email, installation)
@@ -347,6 +344,8 @@ class ParcoursEntree(
 
     /** Une connexion (`connecter` rend `false` si la personne renonce), puis l'ouverture de la résidence. */
     private fun entrerApres(installation: Installation, connecter: suspend () -> Boolean) {
+        navigateur.oublier()
+        reconnaissance?.cancel()
         _etat.update { it.copy(connexionEnCours = true, erreurConnexion = null) }
         viewModelScope.launch {
             try {
@@ -382,19 +381,15 @@ class ParcoursEntree(
         return true
     }
 
-    override fun basculerSecondAccord() = _etat.update { e ->
-        e.copy(confirmation = e.confirmation?.let { it.copy(secondAccord = !it.secondAccord) })
+    override fun basculerSecondAccord() = porte.basculerSecondAccord()
+
+    override fun confirmerHote() = when (val suite = porte.confirmer()) {
+        SuiteConfirmation.MotDePasse -> seConnecter()
+        is SuiteConfirmation.Navigateur -> navigateur.seConnecter(suite.moyen)
+        null -> Unit
     }
 
-    override fun confirmerHote() {
-        val confirmation = _etat.value.confirmation ?: return
-        val adresse = confirmation.installation.adresse ?: return
-        if (!garde.confirmer(adresse, confirmation.preuve, confirmation.secondAccord)) return
-        _etat.update { it.copy(confirmation = null) }
-        seConnecter()
-    }
-
-    override fun renoncerHote() = _etat.update { it.copy(confirmation = null) }
+    override fun renoncerHote() = porte.renoncer()
 
     /** La session de la résidence ouverte, pour les écrans de ses menus — `null` hors session. */
     fun sessionOuverte(): SessionOuverte? = _etat.value.ouverte?.let(::session)

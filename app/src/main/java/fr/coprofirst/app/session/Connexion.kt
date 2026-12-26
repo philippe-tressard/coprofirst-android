@@ -4,6 +4,7 @@
 package fr.coprofirst.app.session
 
 import fr.coprofirst.api.infrastructure.ClientException
+import fr.coprofirst.api.modeles.CodeAEchanger
 import fr.coprofirst.api.modeles.LoginRequest
 import fr.coprofirst.api.modeles.PasskeyPresentee
 import fr.coprofirst.api.routes.AuthApi
@@ -18,8 +19,10 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
+import okhttp3.ConnectionPool
 import java.io.IOException
 import java.net.URI
+import java.util.concurrent.TimeUnit
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
@@ -31,6 +34,8 @@ class Connexion(
     private val sessions: SessionsParHote = SessionsParHote(),
     private val fond: CoroutineDispatcher = Dispatchers.IO,
     private val baseApi: (AdresseInstallation) -> String = { it.baseApi },
+    /** L'installation déclare-t-elle l'app pour ses passkeys ? `null` : inconnu. Lu après un échec seulement. */
+    private val passkeysDeclarees: suspend (AdresseInstallation) -> Boolean? = { PreuveHote.passkeysDeclarees(it) },
 ) {
     /**
      * @throws ErreurService toujours ce type : chaque échec a sa phrase. Un 403 vient APRÈS le
@@ -67,10 +72,37 @@ class Connexion(
         val defi = enFond { api.postAuthPasskeysConnexionDefi() }
         val domaine = (defi["rpId"] as? JsonPrimitive)?.takeIf { it.isString }?.content
         if (!domaine.equals(installation.adresse?.let { URI(it.url).host }, ignoreCase = true)) throw ErreurService.PasskeyImpossible
-        val reponse = authentificateur.presenter(JsonObject(defi.mapValues { it.value ?: JsonNull }).toString()) ?: return false
+        val reponse = presenter(installation, authentificateur, JsonObject(defi.mapValues { it.value ?: JsonNull }).toString()) ?: return false
         val preuve = runCatching { Json.parseToJsonElement(reponse).jsonObject }.getOrElse { throw ErreurService.PasskeyImpossible }
         enFond { api.postAuthPasskeysConnexion(PasskeyPresentee(preuve)) }
         return true
+    }
+
+    /**
+     * L'appareil présente la passkey. Il refuse celles d'une installation qui ne déclare pas l'app, sous des formes
+     * qui n'en disent rien — un échec, « aucune passkey », parfois un renoncement : la déclaration se relit
+     * alors, et l'écran dit ce qui manque (#698).
+     */
+    private suspend fun presenter(installation: Installation, authentificateur: Authentificateur, options: String): String? {
+        val issue = runCatching { authentificateur.presenter(options) }
+        val erreur = issue.exceptionOrNull()
+        if (erreur != null && erreur !is ErreurService || issue.getOrNull() != null) return issue.getOrThrow()
+        if (installation.adresse?.let { passkeysDeclarees(it) } == false) throw ErreurService.PasskeysNonDeclarees
+        return issue.getOrThrow()
+    }
+
+    /**
+     * Ouvrir la session contre le code que le navigateur a rapporté (#698, POST /auth/app/session) : la même que
+     * celle du mot de passe, en cookies de l'hôte. Il part UNE fois, sans nouvel essai, celui d'OkHttp compris
+     * (`EnvoiUnique`) — sur une connexion neuve : une ancienne, fermée par le serveur, perdrait le seul envoi.
+     * Si la réponse se perd, la personne recommence.
+     * @throws ErreurService toujours ce type ; un refus dit sa phrase servie.
+     */
+    suspend fun ouvrirParCode(installation: Installation, code: String, verificateur: String) {
+        val adresse = installation.adresse ?: throw ErreurService.Inattendue
+        val client = sessions.client(adresse).newBuilder()
+            .retryOnConnectionFailure(false).connectionPool(ConnectionPool(0, 1, TimeUnit.SECONDS)).addInterceptor(EnvoiUnique).build()
+        enFond { AuthApi(baseApi(adresse), client).postAuthAppSession(CodeAEchanger(code = code, codeVerifier = verificateur)) }
     }
 
     private fun auth(installation: Installation): AuthApi {

@@ -104,7 +104,7 @@ private fun Plein(
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (enCours) {
-                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = surPlein)
+                MarqueAttente(surPlein)
             } else if (icone != null) {
                 Icon(icone, contentDescription = null, modifier = Modifier.size(20.dp))
             }
@@ -113,13 +113,30 @@ private fun Plein(
     }
 }
 
+/** LA marque d'attente d'un bouton, la même pour l'assistant du règlement et pour un PDF qui se compose (#721). */
+@Composable
+private fun MarqueAttente(couleur: Color) = CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = couleur)
+
 /**
  * Le bouton secondaire (`.contour` de l'iOS), même gabarit que le principal ; `actif` l'éteint le
- * temps d'un envoi, comme le principal.
+ * temps d'un envoi, comme le principal. `enCours` : l'attente du principal, à la couleur de l'action.
  */
 @Composable
-fun BoutonContour(@StringRes libelle: Int, modifier: Modifier = Modifier, actif: Boolean = true, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, enabled = actif, modifier = modifier.fillMaxWidth().heightIn(min = HAUTEUR_BOUTON)) {
-        Text(stringResource(libelle))
+fun BoutonContour(
+    @StringRes libelle: Int,
+    modifier: Modifier = Modifier,
+    actif: Boolean = true,
+    enCours: Boolean = false,
+    onClick: () -> Unit,
+) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = actif && !enCours,
+        modifier = modifier.fillMaxWidth().heightIn(min = HAUTEUR_BOUTON),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (enCours) MarqueAttente(LocalCouleurs.current.primary)
+            Text(stringResource(libelle))
+        }
     }
 }

@@ -125,6 +125,8 @@ dependencies {
     // La passkey (#638) : Credential Manager d'AndroidX (Apache-2.0), le service du SYSTÈME seul (Android 14 et
     // plus) — sans `credentials-play-services-auth`, que la licence refuse (point 4).
     implementation(libs.androidx.credentials)
+    // La passkey par le navigateur (#698), avant Android 14 : Auth Tab et Custom Tabs d'AndroidX (Apache-2.0).
+    implementation(libs.androidx.browser)
     // La liaison à la montre Wear OS (#207) : le Data Layer, propriétaire, permis par la licence
     // (point 4, décision de Philippe du 16/11/2026, #213). Éteinte tant que LiaisonMontre.ACTIF l'est.
     implementation(libs.play.services.wearable)

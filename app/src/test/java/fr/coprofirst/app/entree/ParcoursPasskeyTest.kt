@@ -77,6 +77,28 @@ class ParcoursPasskeyTest : BancEntree() {
         assertNull(parcours.etat.value.erreurConnexion)
     }
 
+    /**
+     * #698 : une installation qui ne déclare pas l'app. L'appareil échoue sans dire pourquoi, sous trois formes,
+     * dont le silence : l'écran le dit. Déclarée, ou sans le savoir (réseau), chaque issue garde son sens.
+     */
+    @Test
+    fun uneInstallationQuiNeDeclarePasLAppLeDit() = test {
+        reconnue()
+        val issues = listOf(
+            Authentificateur { null } to null,
+            Authentificateur { throw ErreurService.AucunePasskey } to ErreurService.AucunePasskey,
+            Authentificateur { throw ErreurService.PasskeyImpossible } to ErreurService.PasskeyImpossible,
+        )
+        for ((muet, sinon) in issues) for (sait in listOf(false, true, null)) {
+            declaree = sait
+            serveur.enqueue(reponseJson(200, """{"challenge":"ZGVmaQ","rpId":"connue.exemple.test"}"""))
+            parcours.seConnecterParPasskey(muet)
+            advanceUntilIdle()
+            assertSame("$sinon, déclarée : $sait", if (sait == false) ErreurService.PasskeysNonDeclarees else sinon, parcours.etat.value.erreurConnexion)
+            assertFalse(parcours.etat.value.connexionEnCours)
+        }
+    }
+
     @Test
     fun unAppareilSansPasskeyLeDit() = test {
         reconnue()

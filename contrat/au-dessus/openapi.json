@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "4.18.0"
+  "version": "4.20.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -338,7 +338,7 @@
      "auth"
     ],
     "summary": "Change Password",
-    "description": "Change son mot de passe, et ferme les autres sessions du compte.\n\n🔴 Cette route n'avait **ni** limitation de débit — alors qu'elle éprouve un\nmot de passe en `verify_password` — **ni** révocation de session : la porte\njumelle (`reset_password`) révoquait, celle-ci non (#1027). La session de\nl'appelant survit ; toutes les autres tombent.",
+    "description": "Change son mot de passe, et ferme les autres sessions du compte.\n\n🔴 Cette route n'avait **ni** limitation de débit — alors qu'elle éprouve un\nmot de passe — **ni** révocation de session : la porte\njumelle (`reset_password`) révoquait, celle-ci non (#1027). La session de\nl'appelant survit ; toutes les autres tombent.",
     "operationId": "post_auth_change_password",
     "parameters": [
      {
@@ -835,6 +835,486 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/identites/fournisseurs": {
+   "get": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Lister Les Fournisseurs",
+    "description": "Les fournisseurs que cette installation sert — une liste vide : aucun bouton.",
+    "operationId": "get_auth_identites_fournisseurs",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/FournisseurServi"
+         },
+         "type": "array",
+         "title": "Response Get Auth Identites Fournisseurs"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/identites": {
+   "get": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Lister Mes Identites",
+    "description": "Les comptes Google et Apple liés au mien.",
+    "operationId": "get_auth_identites",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/IdentiteLue"
+         },
+         "title": "Response Get Auth Identites"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/identites/connexion/depart": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Partir Pour Entrer",
+    "description": "Où aller s'identifier — public, et ne dit rien de personne.",
+    "operationId": "post_auth_identites_connexion_depart",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DemandeDeDepart"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DepartServi"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/identites/connexion": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Entrer Par Un Fournisseur",
+    "description": "Ouvre la session du compte lié — la même que `POST /auth/login` —, ou une inscription\nquand aucun ne l'est. Un compte qui porte la même ADRESSE n'est jamais ouvert.",
+    "operationId": "post_auth_identites_connexion",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RetourIdentite"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EntreeExterne"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/identites/liaison/depart": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Partir Pour Lier",
+    "description": "Où aller pour lier son compte, contre le mot de passe : comme une passkey, un lien\nest un moyen durable d'entrer, et une session laissée ouverte n'y suffit pas.",
+    "operationId": "post_auth_identites_liaison_depart",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DemandeDeLiaison"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DepartServi"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/identites/liaison": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Lier Mon Compte",
+    "description": "Lie l'identité prouvée à mon compte, et me prévient par courriel.",
+    "operationId": "post_auth_identites_liaison",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RetourIdentite"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IdentiteLue"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/identites/{identite_id}": {
+   "delete": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Retirer Une Identite",
+    "description": "Retire un de mes liens, et ferme mes autres sessions. 409 : c'est mon seul moyen\nd'entrer.",
+    "operationId": "delete_auth_identites_identite_id",
+    "parameters": [
+     {
+      "name": "identite_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Identite Id"
+      }
+     },
+     {
+      "name": "refresh_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Refresh Token"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/app/defi": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Demander Un Defi Pour L App",
+    "description": "Le défi à signer, lié à la demande de l'app — sans adresse : il ne dit rien de personne.",
+    "operationId": "post_auth_app_defi",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DemandeDeLApp"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Post Auth App Defi"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/app/code": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Remettre Un Code A L App",
+    "description": "Le code que la page porte à l'app, contre une passkey. Ne pose aucun cookie.",
+    "operationId": "post_auth_app_code",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PasskeyPourLApp"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CodeRemis"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/app/session": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Ouvrir La Session De L App",
+    "description": "Ouvre la session de l'app contre le code — la même que `POST /auth/login`.",
+    "operationId": "post_auth_app_session",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CodeAEchanger"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserRead"
+        }
+       }
+      }
      },
      "422": {
       "description": "Validation Error",
@@ -37921,6 +38401,50 @@
     "type": "object",
     "title": "CleUpdate"
    },
+   "CodeAEchanger": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Code"
+     },
+     "code_verifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._~-]{43,128}$",
+      "title": "Code Verifier"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "code_verifier"
+    ],
+    "title": "CodeAEchanger"
+   },
+   "CodeRemis": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "emetteur": {
+      "type": "string",
+      "title": "Emetteur"
+     },
+     "retour": {
+      "type": "string",
+      "title": "Retour"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "emetteur",
+     "retour"
+    ],
+    "title": "CodeRemis"
+   },
    "ColonneDeLot": {
     "properties": {
      "lot_id": {
@@ -41840,6 +42364,53 @@
     ],
     "title": "DemandeDeDefi"
    },
+   "DemandeDeDepart": {
+    "properties": {
+     "fournisseur": {
+      "type": "string",
+      "maxLength": 20,
+      "title": "Fournisseur"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fournisseur"
+    ],
+    "title": "DemandeDeDepart"
+   },
+   "DemandeDeLApp": {
+    "properties": {
+     "code_challenge": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$",
+      "title": "Code Challenge"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code_challenge"
+    ],
+    "title": "DemandeDeLApp"
+   },
+   "DemandeDeLiaison": {
+    "properties": {
+     "fournisseur": {
+      "type": "string",
+      "maxLength": 20,
+      "title": "Fournisseur"
+     },
+     "mot_de_passe": {
+      "type": "string",
+      "title": "Mot De Passe"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fournisseur",
+     "mot_de_passe"
+    ],
+    "title": "DemandeDeLiaison"
+   },
    "DemandeDeSecours": {
     "properties": {
      "email": {
@@ -42577,6 +43148,24 @@
      "modele"
     ],
     "title": "DemandeTarif"
+   },
+   "DepartServi": {
+    "properties": {
+     "adresse": {
+      "type": "string",
+      "title": "Adresse"
+     },
+     "navigateur": {
+      "type": "string",
+      "title": "Navigateur"
+     }
+    },
+    "type": "object",
+    "required": [
+     "adresse",
+     "navigateur"
+    ],
+    "title": "DepartServi"
    },
    "Deplacement": {
     "properties": {
@@ -43502,6 +44091,46 @@
     ],
     "title": "EntreeCarnetLue",
     "description": "Un fait daté du carnet — `utils/carnet_entretien.EntreeCarnet.en_dict`."
+   },
+   "EntreeExterne": {
+    "properties": {
+     "fournisseur": {
+      "type": "string",
+      "title": "Fournisseur"
+     },
+     "utilisateur": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/UserRead"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "inscription": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Inscription"
+     },
+     "email": {
+      "type": "string",
+      "title": "Email",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "fournisseur"
+    ],
+    "title": "EntreeExterne",
+    "description": "La session est ouverte (`utilisateur`), ou aucun compte n'est lié (`inscription`)."
    },
    "EntreeLegende": {
     "properties": {
@@ -45490,6 +46119,24 @@
     "type": "object",
     "title": "FluxSante"
    },
+   "FournisseurServi": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "nom": {
+      "type": "string",
+      "title": "Nom"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "nom"
+    ],
+    "title": "FournisseurServi"
+   },
    "FusionEntree": {
     "properties": {
      "ids": {
@@ -46268,6 +46915,69 @@
      "version_logicielle"
     ],
     "title": "Identite"
+   },
+   "IdentiteLue": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "fournisseur": {
+      "type": "string",
+      "title": "Fournisseur"
+     },
+     "nom": {
+      "type": "string",
+      "title": "Nom"
+     },
+     "cree_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Cree Le"
+     },
+     "utilisee_le": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Utilisee Le"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "fournisseur",
+     "nom",
+     "cree_le"
+    ],
+    "title": "IdentiteLue",
+    "description": "Un lien du compte — jamais le sujet."
+   },
+   "IdentitePresentee": {
+    "properties": {
+     "jeton": {
+      "type": "string",
+      "maxLength": 100,
+      "title": "Jeton"
+     },
+     "navigateur": {
+      "type": "string",
+      "maxLength": 100,
+      "title": "Navigateur"
+     }
+    },
+    "type": "object",
+    "required": [
+     "jeton",
+     "navigateur"
+    ],
+    "title": "IdentitePresentee",
+    "description": "L'identité Google ou Apple prouvée juste avant (`auth/identites_externes`, #3775)."
    },
    "IndicateurDuree": {
     "properties": {
@@ -49886,7 +50596,6 @@
      "plateforme",
      "cree_le",
      "expire_le",
-     "vu_le",
      "jeton"
     ],
     "title": "MontreEmise",
@@ -49930,8 +50639,7 @@
      "id",
      "plateforme",
      "cree_le",
-     "expire_le",
-     "vu_le"
+     "expire_le"
     ],
     "title": "MontreLue",
     "description": "Une montre de la personne, sans son jeton."
@@ -51916,6 +52624,20 @@
     ],
     "title": "PasskeyLue",
     "description": "Ce que la personne voit de sa passkey — jamais sa clé ni son identifiant."
+   },
+   "PasskeyPourLApp": {
+    "properties": {
+     "reponse": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Reponse"
+     }
+    },
+    "type": "object",
+    "required": [
+     "reponse"
+    ],
+    "title": "PasskeyPourLApp"
    },
    "PasskeyPresentee": {
     "properties": {
@@ -56637,6 +57359,36 @@
     ],
     "title": "RetourArrivants"
    },
+   "RetourIdentite": {
+    "properties": {
+     "etat": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Etat"
+     },
+     "code": {
+      "type": "string",
+      "maxLength": 4096,
+      "minLength": 1,
+      "title": "Code"
+     },
+     "navigateur": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Navigateur"
+     }
+    },
+    "type": "object",
+    "required": [
+     "etat",
+     "code",
+     "navigateur"
+    ],
+    "title": "RetourIdentite",
+    "description": "Ce que le fournisseur a rendu, et le secret de l'onglet qui avait commencé."
+   },
    "RetourLot": {
     "properties": {
      "motif": {
@@ -61178,8 +61930,25 @@
       "title": "Fonction"
      },
      "password": {
-      "type": "string",
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
       "title": "Password"
+     },
+     "identite_externe": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/IdentitePresentee"
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "statut": {
       "$ref": "#/components/schemas/StatutUtilisateur",
@@ -61250,7 +62019,6 @@
      "nom",
      "prenom",
      "email",
-     "password",
      "consentement_rgpd"
     ],
     "title": "UserCreate"
@@ -61360,6 +62128,11 @@
      "passkey_a_enregistrer": {
       "type": "boolean",
       "title": "Passkey A Enregistrer",
+      "default": false
+     },
+     "sans_mot_de_passe": {
+      "type": "boolean",
+      "title": "Sans Mot De Passe",
       "default": false
      },
      "onboarding_complete": {
@@ -61733,6 +62506,11 @@
      "passkey_a_enregistrer": {
       "type": "boolean",
       "title": "Passkey A Enregistrer",
+      "default": false
+     },
+     "sans_mot_de_passe": {
+      "type": "boolean",
+      "title": "Sans Mot De Passe",
       "default": false
      },
      "onboarding_complete": {
