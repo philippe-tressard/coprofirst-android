@@ -50,6 +50,9 @@ abstract class BancEntree {
     protected val connues = InstallationsConnues(stockage)
     protected var preuve = PreuveHote.Declaree
 
+    /** L'installation déclare-t-elle l'app pour ses passkeys (`PreuveHote.passkeysDeclarees`) ? */
+    protected var declaree: Boolean? = true
+
     /** Ce que sert GET /auth/me ; `null` : 404. */
     @Volatile
     protected var compte: String? = null
@@ -62,13 +65,26 @@ abstract class BancEntree {
         construire()
     }
 
+    /** Les secondes de l'appareil, pour la demande confiée au navigateur (#698). */
+    protected var secondes = 1_000L
+
+    /** L'état d'instance : il survit à l'app que le système arrête, et reconstruite (`construire`). */
+    protected val etatDInstance = object : ChaineGardee {
+        var valeur: String? = null
+        override fun lire() = valeur
+        override fun ecrire(valeur: String) { this.valeur = valeur }
+    }
+
     protected fun construire(avantSortie: suspend () -> Unit = {}, apresSortie: (Installation) -> Unit = {}) {
         // Toute adresse mène au serveur local : seule la base de l'API change.
         val base = { _: Any -> serveur.url("/api").toString() }
         val decouverte = Decouverte(OkHttpClient(), Dispatchers.Unconfined, base)
         val sessions = SessionsParHote(OkHttpClient())
-        val connexion = Connexion(sessions, Dispatchers.Unconfined, base)
-        parcours = ParcoursEntree(decouverte, sessions, connexion, connues, baseApi = base, avantSortie = avantSortie, apresSortie = apresSortie) { preuve }
+        val connexion = Connexion(sessions, Dispatchers.Unconfined, base) { declaree }
+        val demande = DemandeNavigateur(etatDInstance) { secondes * 1_000 }
+        parcours = ParcoursEntree(
+            decouverte, sessions, connexion, connues, baseApi = base, avantSortie = avantSortie, apresSortie = apresSortie, demande = demande,
+        ) { preuve }
     }
 
     @After

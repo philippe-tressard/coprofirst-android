@@ -28,6 +28,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
+    <!-- Android 11 et plus : voir les navigateurs qui ouvrent un onglet dans l'app (#698). Aucune permission. -->
+    <queries>
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+    </queries>
+
     <!-- localeConfig (#470) : le réglage « Langue de l'app » d'Android 13, ignoré avant. targetApi
          33 ne tait que les attributs jusqu'à l'API 33 : un plus récent resterait signalé. -->
     <application
@@ -71,6 +78,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
                 <data android:path="/actualites" />
                 <data android:pathPrefix="/actualites/" />
                 <data android:path="/auth/connexion" />
+            </intent-filter>
+            <!-- Le retour de la connexion par le navigateur (#698) : son PROPRE filtre — dans un même filtre, hôtes et
+                 chemins se croisent. `coprofirst.fr` déclare cette app seule (assetlinks.json, constaté servi le
+                 26/12/2026) ; avant Android 12, un hôte déclaré qui ne se vérifie pas couperait aussi les liens ci-dessus. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="coprofirst.fr" />
+                <data android:path="/app/retour" />
             </intent-filter>
         </activity>
 

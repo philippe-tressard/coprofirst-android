@@ -41,7 +41,7 @@ import fr.coprofirst.app.commun.BoutonPlein
 import fr.coprofirst.app.session.PreuveHote
 
 /**
- * La confirmation de l'hôte, avant le premier mot de passe envoyé à un hôte jamais vu,
+ * La confirmation de l'hôte, avant le premier mot de passe envoyé à un hôte jamais vu, ou sa page (#698),
  * comme l'iOS (`ConfirmationHoteFeuille`) : l'hôte en entier, puis la preuve qu'il
  * sert. La règle vit dans `GardeHote` ; cette feuille la montre et transmet les accords.
  */
@@ -65,7 +65,10 @@ fun FeuilleConfirmationHote(confirmation: ConfirmationHote, parcours: ActionsEnt
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.semantics { heading() },
             )
-            Text(stringResource(R.string.hote_annonce), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(if (confirmation.suite is SuiteConfirmation.Navigateur) R.string.hote_annonce_navigateur else R.string.hote_annonce),
+                style = MaterialTheme.typography.bodyMedium,
+            )
             // L'hôte en chasse fixe (« l » et « 1 », « O » et « 0 » s'y distinguent), coupé
             // au caractère, JAMAIS par une césure : un trait d'union ajouté se lirait comme
             // un tiret de l'hôte.

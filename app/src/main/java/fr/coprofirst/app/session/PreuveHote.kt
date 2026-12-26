@@ -32,17 +32,21 @@ enum class PreuveHote {
          * L'app telle que les installations la déclarent, dans le fichier que chacune sert
          * (`/.well-known/apple-app-site-association`) : la preuve de l'iOS, gardée par l'Android
          * pour dire qu'un hôte est une installation — une seule lecture pour les deux apps.
-         * `assetlinks.json`, lui, ne sert qu'à Android, qui le lit seul pour vérifier les liens
-         * d'application (le manifeste, `autoVerify`).
+         * `assetlinks.json`, lui, ne sert qu'à Android : le système le lit seul, pour les liens d'application
+         * (le manifeste, `autoVerify`) et les passkeys ; l'app ne le relit qu'après un échec ([passkeysDeclarees]).
          */
         const val IDENTIFIANT_APP = "GUX8KASNTG.fr.coprofirst.app"
+
+        /** L'app et le droit que `assetlinks.json` lui donne sur les passkeys du domaine. */
+        private const val PAQUET_APP = "fr.coprofirst.app"
+        private const val DROIT_PASSKEYS = "delegate_permission/common.get_login_creds"
 
         /** La taille au-delà de laquelle le fichier n'est pas lu. */
         const val PLAFOND = 128 * 1024
 
         /**
          * Lit la preuve de l'installation — `Absente` sur toute erreur de transport.
-         * Ce fichier n'est PAS une route de l'API (ni dans le contrat, ni sous `/api`) :
+         * Un fichier d'association n'est PAS une route de l'API (ni dans le contrat, ni sous `/api`) :
          * il se lit ici, et ici seulement (dispense nommée de `verifier-depot.sh`), par
          * le client commun — sans cookie ni redirection.
          */
@@ -51,15 +55,40 @@ enum class PreuveHote {
             client: Call.Factory = ClientHttp.partage,
             fond: CoroutineDispatcher = Dispatchers.IO,
             racine: String = adresse.url,
-        ): PreuveHote = withContext(fond) {
-            val requete = Request.Builder().url("$racine/.well-known/apple-app-site-association").build()
-            runCatching {
-                client.newCall(requete).execute().use { reponse ->
-                    val corps = reponse.body.source().apply { request(PLAFOND + 1L) }.buffer
-                    if (corps.size > PLAFOND) return@use Absente
-                    juger(reponse.code, corps.readUtf8())
-                }
-            }.getOrDefault(Absente)
+        ): PreuveHote = fichier("apple-app-site-association", client, fond, racine)?.let { (statut, corps) -> juger(statut, corps) } ?: Absente
+
+        /**
+         * L'installation déclare-t-elle l'app pour ses passkeys (#698, `assetlinks.json`) ? Sans cela, l'appareil refuse de les
+         * présenter, sans dire pourquoi. `null` : le fichier n'a pas pu se lire (réseau), on n'en sait rien.
+         */
+        suspend fun passkeysDeclarees(
+            adresse: AdresseInstallation,
+            client: Call.Factory = ClientHttp.partage,
+            fond: CoroutineDispatcher = Dispatchers.IO,
+            racine: String = adresse.url,
+        ): Boolean? = fichier("assetlinks.json", client, fond, racine)?.let { (statut, corps) -> declarePasskeys(statut, corps) }
+
+        /** Le statut et le corps d'un fichier d'association ; `null` sur une erreur de transport. */
+        private suspend fun fichier(nom: String, client: Call.Factory, fond: CoroutineDispatcher, racine: String): Pair<Int, String>? =
+            withContext(fond) {
+                val requete = Request.Builder().url("$racine/.well-known/$nom").build()
+                runCatching {
+                    client.newCall(requete).execute().use { reponse ->
+                        val corps = reponse.body.source().apply { request(PLAFOND + 1L) }.buffer
+                        // Au-delà du plafond, rien ne se lit : un corps vide ne déclare rien.
+                        reponse.code to if (corps.size > PLAFOND) "" else corps.readUtf8()
+                    }
+                }.getOrNull()
+            }
+
+        /** Un 200, un JSON, dont une déclaration donne à l'app le droit `get_login_creds`. Sa signature, le système seul la juge. */
+        fun declarePasskeys(statut: Int, corps: String): Boolean {
+            if (statut != 200) return false
+            val declarations = runCatching { Json.parseToJsonElement(corps) as? JsonArray }.getOrNull().orEmpty()
+            return declarations.filterIsInstance<JsonObject>().any { declaration ->
+                val paquet = (declaration["target"] as? JsonObject)?.get("package_name") as? JsonPrimitive
+                paquet?.content == PAQUET_APP && DROIT_PASSKEYS in (declaration["relation"] as? JsonArray).orEmpty().chaines()
+            }
         }
 
         /**

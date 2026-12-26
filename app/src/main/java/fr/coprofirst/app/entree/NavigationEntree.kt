@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
@@ -69,6 +70,9 @@ interface ActionsEntree {
 
     /** « Se connecter avec une passkey » (#638) : l'appareil la présente par `authentificateur`. */
     fun seConnecterParPasskey(authentificateur: Authentificateur)
+
+    /** Le même geste, par la page de la résidence dans le navigateur (#698). */
+    val navigateur: ActionsNavigateur
     fun basculerSecondAccord()
     fun confirmerHote()
     fun renoncerHote()
@@ -94,6 +98,7 @@ interface ActionsEntree {
         override fun basculerVoirMotDePasse() = Unit
         override fun seConnecter() = Unit
         override fun seConnecterParPasskey(authentificateur: Authentificateur) = Unit
+        override val navigateur = ActionsNavigateur.Inertes
         override fun basculerSecondAccord() = Unit
         override fun confirmerHote() = Unit
         override fun renoncerHote() = Unit
@@ -129,6 +134,13 @@ fun NavigationEntree(
     DisposableEffect(parcours, deverrouillage) {
         parcours.deverrouillage = deverrouillage
         onDispose { if (parcours.deverrouillage === deverrouillage) parcours.deverrouillage = null }
+    }
+    // La page de la résidence dans le navigateur (#698) : ouverte une fois, par l'activité affichée.
+    val navigateur = LocalNavigateurDeConnexion.current
+    LaunchedEffect(etat.pageAOuvrir, navigateur) {
+        val page = etat.pageAOuvrir ?: return@LaunchedEffect
+        parcours.navigateur.pageOuverte()
+        navigateur?.ouvrir(page)
     }
     // Le passage en arrière-plan (le `visibilitychange` du site) : la file part.
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { mesure?.viderEnArrierePlan() }
