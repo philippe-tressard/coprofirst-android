@@ -60,5 +60,8 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
 
         /** Le compte où la case e-mail « Des autres bâtiments » a un effet, dit par le serveur (coprofirst#4133, #733) : depuis v4.46.2. */
         val COURRIEL_AUTRES_BATIMENTS = VersionContrat(4, 21, 0)
+
+        /** Un départ enregistré d'avance garde les accès jusqu'au jour dit, et s'annule (coprofirst#4132, #734) : depuis v4.47.0. */
+        val SORTIE_ANNULABLE = VersionContrat(4, 23, 0)
     }
 }

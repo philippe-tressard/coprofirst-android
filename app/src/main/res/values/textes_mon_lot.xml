@@ -110,6 +110,8 @@ OngletGestionLocative, InventaireBail), repris de l'iOS (TextesAcces).
     <string name="monlot_entree_le">Entrée :</string>
     <string name="monlot_sortie_prevue_le">Sortie prévue :</string>
     <string name="monlot_sortie_reelle_le">Sortie réelle :</string>
+    <string name="monlot_sortie_enregistree_le">Sortie enregistrée :</string>
+    <string name="monlot_jour_inclus">%1$s inclus</string>
     <!-- ⚠️ La règle du français d'Android : « 0 objet » (l'iOS écrit « 0 objets »). -->
     <plurals name="monlot_inventaire">
         <item quantity="one">Inventaire (%1$d objet)</item>
@@ -163,6 +165,10 @@ OngletGestionLocative, InventaireBail), repris de l'iOS (TextesAcces).
     <string name="monlot_arrivant_enregistre">Locataire enregistré.</string>
     <string name="monlot_bail_corrige">Bail corrigé.</string>
     <string name="monlot_bail_termine">Bail terminé.</string>
+    <string name="monlot_sortie_enregistree">Sortie enregistrée : accès gardés jusqu\'au %1$s inclus.</string>
+    <string name="monlot_sortie_a_venir_aide">Le locataire garde son lot et ses badges jusqu\'au %1$s inclus.</string>
+    <string name="monlot_annuler_sortie">Annuler la sortie</string>
+    <string name="monlot_sortie_annulee">Sortie annulée.</string>
     <string name="monlot_sans_bailleur">Sans bailleur inscrit</string>
     <string name="monlot_gestes_location_conseil">Les baux des copropriétaires bailleurs et l\'inventaire se gèrent sur le site de la résidence.</string>
     <string name="monlot_ma_fiche">Ma fiche</string>

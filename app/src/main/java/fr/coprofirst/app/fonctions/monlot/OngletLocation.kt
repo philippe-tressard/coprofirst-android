@@ -195,7 +195,13 @@ private fun UnBail(bail: Bail, lot: LotDuCompte?, plusieurs: Boolean, pose: SurC
         }
         LigneFiche(stringResource(R.string.monlot_entree_le), entreeLue(bail.dateEntree, bail.entreeConnue))
         LigneFiche(stringResource(R.string.monlot_sortie_prevue_le), FormatsDuSite.dateCourte(bail.dateSortiePrevue))
-        if (bail.dateSortieReelle != null) {
+        val enregistree = bail.sortieEnregistree
+        if (enregistree != null) {
+            LigneFiche(
+                stringResource(R.string.monlot_sortie_enregistree_le),
+                stringResource(R.string.monlot_jour_inclus, FormatsDuSite.dateCourte(enregistree.toString())),
+            )
+        } else if (bail.dateSortieReelle != null) {
             LigneFiche(stringResource(R.string.monlot_sortie_reelle_le), FormatsDuSite.dateCourte(bail.dateSortieReelle))
         }
         bail.notes?.takeIf { it.isNotEmpty() }?.let { TexteRiche(it, style = MaterialTheme.typography.bodyMedium) }

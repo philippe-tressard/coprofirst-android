@@ -3,7 +3,9 @@
 
 package fr.coprofirst.app.fonctions.monlot
 
+import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.plan.FixturesPlan
+import java.time.LocalDate
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -243,14 +245,25 @@ class ResidenceSimulee(
         "date_entree_connue" to JsonPrimitive(date != null && date !is JsonNull),
     )
 
-    /** PATCH corrige, POST …/terminer termine : la réponse est le bail, comme le serveur. */
+    /**
+     * PATCH corrige, POST …/terminer termine — une date à venir n'éteint rien avant ce jour (coprofirst#4132) —, POST
+     * …/annuler-sortie la reprend, sauf si un arrivant attend : la réponse est le bail, comme le serveur.
+     */
     private fun corrigerOuTerminer(id: Int, suite: String, corps: String): Pair<Int, String> {
         val i = bauxConseil.indexOfFirst { it.jsonObject["id"]?.jsonPrimitive?.int == id }
         if (i < 0) return 404 to """{"detail": "Bail introuvable"}"""
         if (id == correctionEnEchec) return 409 to """{"detail": "Bail en cours de modification"}"""
+        if (suite == "/annuler-sortie") {
+            val attendu = bauxConseil.indices.any { it != i && actif(bauxConseil[it]) && lot(bauxConseil[it]) == lot(bauxConseil[i]) }
+            if (attendu) return 409 to """{"detail": "Un autre locataire est déjà attendu sur ce lot"}"""
+            bauxConseil[i] = avec(bauxConseil[i], "statut" to JsonPrimitive("actif"), "date_sortie_reelle" to JsonNull)
+            return 200 to bauxConseil[i].toString()
+        }
         val modifs = Json.parseToJsonElement(corps).jsonObject
         bauxConseil[i] = if (suite == "/terminer") {
-            avec(bauxConseil[i], "statut" to JsonPrimitive("termine"), "date_sortie_reelle" to (modifs["date_sortie_reelle"] ?: JsonNull))
+            val sortie = modifs["date_sortie_reelle"] ?: JsonNull
+            val aVenir = sortie !is JsonNull && LocalDate.parse(sortie.jsonPrimitive.content) > LocalDate.now(FormatsDuSite.PARIS)
+            avec(bauxConseil[i], "statut" to JsonPrimitive(if (aVenir) "en_cours_sortie" else "termine"), "date_sortie_reelle" to sortie)
         } else {
             // Un `null` envoyé efface, un champ absent reste (`exclude_unset` du serveur).
             JsonObject(bauxConseil[i].jsonObject + modifs + if ("date_entree" in modifs) entreeServie(modifs["date_entree"]) else emptyMap())
@@ -312,7 +325,7 @@ class ResidenceSimulee(
     private companion object {
         val perdu = Regex("""/acces/(vigiks|telecommandes)/(\d+)/perdu""")
         val personneExterieure = Regex("""/acces/(vigik|telecommande)/(\d+)/personne-exterieure""")
-        val arrivant = Regex("""/bailleur/arrivants/(\d+)(/terminer)?""")
+        val arrivant = Regex("""/bailleur/arrivants/(\d+)(/terminer|/annuler-sortie)?""")
         val historiqueDuBail = Regex("""/bailleur/(baux|arrivants|mes-locations)/\d+/historique""")
         val supprimes = Regex("""/bailleur/(baux-supprimes|baux-supprimes-du-conseil|mes-locations-supprimees)""")
         val bienvenue = Regex("""/bailleur/arrivants/(\d+)/bienvenue""")

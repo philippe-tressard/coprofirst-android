@@ -78,6 +78,13 @@ object GroupesDeBaux {
 
     fun parLocataire(baux: List<Bail>): List<Groupe> =
         baux.groupBy { it.cleLocataire }.map { (cle, liste) -> Groupe(cle, liste) }
+
+    /**
+     * Le bail de qui EST sur ce lot (`bailEnPlace`, `front/src/lib/bail.ts`, #734) : un lot en a deux quand l'arrivant est
+     * enregistré avant le départ de l'ancien — celui dont la sortie est enregistrée est là, l'autre attend.
+     */
+    fun enPlace(enCours: List<Bail>, lot: Int): Bail? =
+        enCours.filter { it.lotId == lot }.let { duLot -> duLot.firstOrNull { it.sortieEnregistree != null } ?: duLot.firstOrNull() }
 }
 
 /** Un locataire, ses baux en cours et les objets qui lui sont confiés (« Vue par locataire »). */

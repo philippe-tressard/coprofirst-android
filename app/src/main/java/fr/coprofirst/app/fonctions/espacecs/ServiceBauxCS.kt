@@ -20,6 +20,7 @@ import fr.coprofirst.app.fonctions.monlot.ServiceAccesBail
 import fr.coprofirst.app.fonctions.monlot.ServiceAccesBailApi
 import fr.coprofirst.app.fonctions.monlot.lu
 import fr.coprofirst.app.session.SessionOuverte
+import fr.coprofirst.app.session.VersionContrat
 import java.time.LocalDate
 
 /**
@@ -56,8 +57,17 @@ interface ServiceBauxCS : ServiceAccesBail {
      */
     suspend fun publierBienvenue(bail: Int, auGroupe: Boolean): Boolean
 
-    /** POST /bailleur/arrivants/{id}/terminer : terminer un bail (sortie réelle : aujourd'hui côté serveur si absente). */
-    suspend fun terminerBail(bail: Int, sortie: LocalDate?)
+    /**
+     * POST /bailleur/arrivants/{id}/terminer : terminer un bail (sortie réelle : aujourd'hui côté serveur si absente) ; rend le
+     * bail, encore en cours si la sortie est à venir (#734).
+     */
+    suspend fun terminerBail(bail: Int, sortie: LocalDate?): Bail
+
+    /** L'installation garde les accès jusqu'à une sortie à venir, et sait l'annuler (`VersionContrat.SORTIE_ANNULABLE`). */
+    val sortiesDAvance: Boolean
+
+    /** POST /bailleur/arrivants/{id}/annuler-sortie : le locataire reste ; refusé si un autre est attendu sur le lot. */
+    suspend fun annulerSortie(bail: Int)
 }
 
 /** L'onglet « Baux » par le client généré, à travers LA porte de la résidence. */
@@ -109,8 +119,13 @@ class ServiceBauxCSApi(private val session: SessionOuverte) : ServiceBauxCS, Ser
     override suspend fun publierBienvenue(bail: Int, auGroupe: Boolean): Boolean =
         session.appeler { b, c -> BailleurApi(b, c).postBailleurArrivantsBailIdBienvenue(bail, BienvenueIn(partagerWhatsapp = auGroupe)).whatsapp }
 
-    override suspend fun terminerBail(bail: Int, sortie: LocalDate?) {
-        session.appeler { b, c -> BailleurApi(b, c).postBailleurArrivantsBailIdTerminer(bail, BailTerminer(sortie)) }
+    override suspend fun terminerBail(bail: Int, sortie: LocalDate?): Bail =
+        session.appeler { b, c -> BailleurApi(b, c).postBailleurArrivantsBailIdTerminer(bail, BailTerminer(sortie)).lu() }
+
+    override val sortiesDAvance: Boolean = session.installation.sert(VersionContrat.SORTIE_ANNULABLE)
+
+    override suspend fun annulerSortie(bail: Int) {
+        session.appeler { b, c -> BailleurApi(b, c).postBailleurArrivantsBailIdAnnulerSortie(bail) }
     }
 
     private companion object {

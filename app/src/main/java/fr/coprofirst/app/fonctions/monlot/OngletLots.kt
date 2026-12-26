@@ -152,7 +152,7 @@ private fun LotsDuBailleur(donnees: DonneesMonLot, service: ServiceRetours, nive
     val erreurRattaches = donnees.retours?.erreur
     val occupationLue = donnees.erreurBaux == null && erreurRattaches == null
     var aRetirer by remember { mutableStateOf<LocataireRattache?>(null) }
-    fun bailDu(lot: LotDuCompte) = bauxActifs.firstOrNull { it.lotId == lot.id }
+    fun bailDu(lot: LotDuCompte) = GroupesDeBaux.enPlace(bauxActifs, lot.id)
     fun rattachesA(lot: LotDuCompte) = donnees.retours?.rattaches.orEmpty().filter { it.lotId == lot.id }
     fun occupe(lot: LotDuCompte) = bailDu(lot) != null || rattachesA(lot).isNotEmpty()
     val vacants = if (occupationLue) lots.filterNot(::occupe) else emptyList()

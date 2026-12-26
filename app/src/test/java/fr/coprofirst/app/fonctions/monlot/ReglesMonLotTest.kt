@@ -142,6 +142,18 @@ class ReglesMonLotTest {
     }
 
     /** #664 : la clé servie fait la personne — sans compte, le même nom sur trois lots est UNE carte. */
+    /** #734 : l'arrivant enregistré avant le départ de l'ancien attend ; la carte du lot nomme qui est là, quel que soit l'ordre reçu. */
+    @Test
+    fun leLotNommeQuiEstLaPasLArrivantQuiAttend() {
+        val attendu = bail(9, 56)
+        val occupant = bail(7, 81).copy(statut = "en_cours_sortie", dateSortieReelle = "2099-03-31")
+        val lot = occupant.lotId
+        listOf(listOf(attendu, occupant), listOf(occupant, attendu)).forEach { assertEquals(7, GroupesDeBaux.enPlace(it, lot)?.id) }
+        assertEquals("sans sortie enregistrée, le premier servi", 9, GroupesDeBaux.enPlace(listOf(attendu), lot)?.id)
+        assertNull(GroupesDeBaux.enPlace(listOf(occupant), lot + 1))
+        assertNull("terminé, sa date est une sortie réelle", occupant.copy(statut = "termine").sortieEnregistree)
+    }
+
     @Test
     fun laPersonneServieReunitSesBaux() {
         val cle = "nom:camille exemple"
