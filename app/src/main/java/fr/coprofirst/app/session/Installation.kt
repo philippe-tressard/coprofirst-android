@@ -41,8 +41,16 @@ data class Installation(
      * en CHAÎNE, « 1 » ou « 0 » ; toute autre valeur, ou son absence : non suspendue.
      */
     val suspendue: Boolean = false,
+    /** L'adresse que le serveur donne pour la sienne (`site_url`) ; elle diffère quand on l'ouvre par un autre nom. */
+    val adresseDeclaree: String? = null,
 ) {
     val adresse: AdresseInstallation? get() = AdresseInstallation.relire(url)
+
+    /**
+     * Son adresse déclarée, si ce n'est pas celle-ci (#698) : ses passkeys ne valent que là. Une adresse
+     * absente ou qui n'en est pas une (un serveur de secours sert `https://localhost`) ne dit rien.
+     */
+    val adresseDeclareeAutre: AdresseInstallation? get() = adresseDeclaree?.let(AdresseInstallation::normaliser)?.takeIf { it != adresse }
     val contrat: VersionContrat? get() = VersionContrat.lire(versionContrat)
 
     /** Sert-elle ce contrat (une porte au-dessus du plancher) ? Un contrat illisible : non. */
@@ -98,6 +106,7 @@ data class Installation(
                 aUnLogo = !cles["site_logo"].isNullOrBlank(),
                 aUnLogoSombre = !cles["site_logo_sombre"].isNullOrBlank(),
                 suspendue = cles["installation_suspendue"]?.trim() == "1",
+                adresseDeclaree = cles["site_url"]?.takeIf { it.isNotBlank() },
             )
             val contrat = installation.contrat
             if (contrat != null && contrat < VersionContrat.PLANCHER) throw ErreurService.ResidenceAMettreAJour

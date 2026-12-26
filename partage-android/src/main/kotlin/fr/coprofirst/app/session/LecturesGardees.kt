@@ -191,7 +191,9 @@ class LecturesGardees(
         private val json = Json { ignoreUnknownKeys = true }
         private val serialiseurIndex = MapSerializer(String.serializer(), Long.serializer())
 
-        fun empreinte(texte: String): String =
-            MessageDigest.getInstance("SHA-256").digest(texte.toByteArray()).joinToString("") { "%02x".format(it) }
+        fun empreinte(texte: String): String = condense(texte).joinToString("") { "%02x".format(it) }
+
+        /** SHA-256, en octets. */
+        fun condense(texte: String): ByteArray = MessageDigest.getInstance("SHA-256").digest(texte.toByteArray())
     }
 }

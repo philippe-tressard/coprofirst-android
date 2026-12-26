@@ -47,5 +47,8 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
 
         /** Rendre un lot, retirer un locataire sans bail, commenter un bail (coprofirst#4055, #716) : servis depuis v4.43.0. */
         val LOTS_RENDUS = VersionContrat(4, 18, 0)
+
+        /** La session ouverte par le navigateur, contre le code qu'il rapporte (coprofirst#3905, #698) : servie depuis v4.45.0. */
+        val CONNEXION_APP = VersionContrat(4, 20, 0)
     }
 }

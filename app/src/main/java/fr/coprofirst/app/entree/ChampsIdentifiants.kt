@@ -19,6 +19,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
@@ -108,13 +110,7 @@ fun ChampsIdentifiants(etat: EtatEntree, parcours: ActionsEntree) {
             enCours = etat.connexionEnCours,
             onClick = parcours::seConnecter,
         )
-        // #638 : la passkey, là où la résidence la sert et où l'appareil sait la présenter (Android 14+).
-        if (etat.passkeyServie && AuthentificateurAppareil.disponible) {
-            val contexte = LocalContext.current
-            BoutonContour(R.string.connexion_passkey, Modifier.testTag(Reperes.PASSKEY), actif = !etat.connexionEnCours) {
-                parcours.seConnecterParPasskey(AuthentificateurAppareil(contexte))
-            }
-        }
+        ParPasskey(etat, parcours)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
@@ -131,3 +127,37 @@ fun ChampsIdentifiants(etat: EtatEntree, parcours: ActionsEntree) {
         }
     }
 }
+
+/**
+ * « Se connecter avec une passkey » (#638), par la voie de cet appareil (`VoiePasskey`) : lui-même, ou la page
+ * de la résidence dans le navigateur (#698). Quand le geste ne s'offre pas, l'écran dit ce qui le permettrait.
+ */
+@Composable
+internal fun ParPasskey(etat: EtatEntree, parcours: ActionsEntree, parLAppareil: Boolean = AuthentificateurAppareil.disponible) {
+    val contexte = LocalContext.current
+    val navigateur = LocalNavigateurDeConnexion.current
+    val moyen = remember(etat.reconnue, navigateur) { navigateur?.moyen }
+    val voie = VoiePasskey.pour(etat.reconnue, parLAppareil, moyen)
+    val bouton: @Composable (() -> Unit) -> Unit = { geste ->
+        BoutonContour(R.string.connexion_passkey, Modifier.testTag(Reperes.PASSKEY), actif = !etat.connexionEnCours, onClick = geste)
+    }
+    when (voie) {
+        VoiePasskey.Aucune -> Unit
+        VoiePasskey.Appareil -> bouton { parcours.seConnecterParPasskey(AuthentificateurAppareil(contexte)) }
+        is VoiePasskey.Navigateur -> bouton { parcours.navigateur.seConnecter(voie.moyen) }
+        VoiePasskey.ResidenceAMettreAJour -> {
+            // Ce qu'on sait d'elle peut dater d'avant sa mise à jour : relue une fois.
+            LaunchedEffect(etat.reconnue?.url) { parcours.navigateur.relireLaResidence() }
+            NotePasskey(stringResource(R.string.passkey_residence_a_mettre_a_jour))
+        }
+        VoiePasskey.SansNavigateur -> NotePasskey(stringResource(R.string.passkey_sans_navigateur))
+        is VoiePasskey.AutreAdresse -> Column {
+            NotePasskey(stringResource(R.string.passkey_autre_adresse, voie.adresse.enSaisie))
+            TextButton(onClick = { parcours.navigateur.allerA(voie.adresse) }) { Text(stringResource(R.string.passkey_autre_adresse_y_aller)) }
+        }
+    }
+}
+
+@Composable
+private fun NotePasskey(texte: String) =
+    Text(texte, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
