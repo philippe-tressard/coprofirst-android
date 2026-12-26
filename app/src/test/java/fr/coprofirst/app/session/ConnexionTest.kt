@@ -171,9 +171,12 @@ class ConnexionTest {
     /** #698 : présenté deux fois, le code fermerait la session neuve — rien ne le renvoie, OkHttp compris. */
     @Test
     fun leCodeNePartQuUneFois() = runTest {
+        // Une connexion déjà ouverte vers l'hôte : c'est sur elle qu'OkHttp renvoie seul.
+        serveur.repondre(200)
+        connexion.connecter(residence, "a@exemple.test", "secret")
         serveur.enqueue(MockResponse.Builder().onResponseStart(SocketEffect.CloseSocket()).build())
         assertSame(ErreurService.Injoignable, echecDuCode())
-        assertEquals("connexion coupée après l'envoi", 1, serveur.requestCount)
+        assertEquals("connexion coupée après l'envoi", 2, serveur.requestCount)
         for ((statut, entete) in listOf(503 to ("Retry-After" to "0"), 408 to ("Connection" to "close"), 421 to ("X-Essai" to "1"))) {
             val avant = serveur.requestCount
             serveur.repondre(statut, "{}", entete)

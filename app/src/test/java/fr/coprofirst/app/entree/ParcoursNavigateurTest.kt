@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.entree
 
+import androidx.lifecycle.SavedStateHandle
 import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.fonctions.profil.FixturesProfil
 import fr.coprofirst.app.session.ErreurService
@@ -196,6 +197,43 @@ class ParcoursNavigateurTest : BancEntree() {
         advanceUntilIdle()
         assertEquals(EcranEntree.Espace, resultat.ecran)
         assertEquals("https://$hote", connues.derniere?.url)
+    }
+
+    /** Le cas courant : la dernière résidence se reconnaît au lancement, le retour arrive pendant ce temps. */
+    @Test
+    fun leRetourPasseAvantLaReconnaissanceDuLancement() = test {
+        reconnue()
+        val page = ouvrirLaPage()
+        connues.retenir(Installation("https://autre.exemple.test", "Autre"))
+        construire()
+        serveur.enqueue(reponseJson(200, FixturesProfil.MOI))
+        parcours.navigateur.rendu(IssueNavigateur.Retour(retour(page["state"])))
+        advanceUntilIdle()
+        assertEquals(EcranEntree.Espace, resultat.ecran)
+        assertEquals("https://$hote", resultat.ouverte?.url)
+        assertEquals("https://$hote", resultat.reconnue?.url)
+    }
+
+    /** La méthode S256 de la RFC 7636, sur son propre exemple (annexe B) : ce que le serveur recalcule. */
+    @Test
+    fun leCondenseEstCeluiDeLaRFC() = assertEquals(
+        "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM", DemandeNavigateur.condense("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"),
+    )
+
+    /** Le secret n'a qu'un lieu : l'état d'instance. Ni la page, ni l'état de l'écran, ni ce qu'un journal écrirait ne le portent. */
+    @Test
+    fun leSecretNeSortPasDeLEtatDInstance() = test {
+        reconnue()
+        parcours.navigateur.seConnecter(MoyenNavigateur.Lien)
+        advanceUntilIdle()
+        val secret = Json.parseToJsonElement(etatDInstance.lire()!!).jsonObject.getValue("verificateur").jsonPrimitive.content
+        assertEquals(43, secret.length)
+        assertFalse(secret in resultat.toString())
+        assertFalse(secret in RetourNavigateur.Accepte(resultat.reconnue!!, "code-remis", secret).toString())
+        // Et ce lieu est celui que le système garde, pas un fichier de l'app.
+        val poignee = SavedStateHandle()
+        poignee.chaine("demande").ecrire(secret)
+        assertEquals(secret, poignee.get<String>("demande"))
     }
 
     /** La garde de l'hôte, avant d'ouvrir la page : un hôte jamais vu se confirme, et c'est ce geste-là qui reprend. */

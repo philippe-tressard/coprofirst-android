@@ -99,7 +99,8 @@ class DemandeNavigateur(
         /** 32 octets tirés, en base64url sans bourrage : 43 caractères, la forme que la page exige. */
         private fun tirer(): String = base64(ByteArray(32).also(alea::nextBytes))
 
-        private fun condense(verificateur: String) = base64(LecturesGardees.condense(verificateur))
+        /** Le condensé du secret, celui que le serveur recalcule (PKCE, méthode S256). */
+        internal fun condense(verificateur: String) = base64(LecturesGardees.condense(verificateur))
 
         private fun base64(octets: ByteArray): String = Base64.getUrlEncoder().withoutPadding().encodeToString(octets)
 
