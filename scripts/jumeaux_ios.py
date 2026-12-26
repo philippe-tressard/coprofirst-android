@@ -50,8 +50,9 @@ JUMEAUX: tuple[Fonctions | Lignes, ...] = (
     Fonctions("scripts/generer_limites_audience.py", "scripts/generateurs/audience.py", ("_nombre", "bornes")),
     # Les mots français que le serveur a retirés de son vocabulaire (« affaire », #596 ; iOS #667).
     Fonctions("scripts/test_francais_retires.py", "scripts/regles_glossaire.py", ("fautes_francaises",)),
-    # La copie embarquée de la vitrine sans le lien vers une release, qui la daterait (#622 ; iOS #359).
-    Fonctions("scripts/vitrine_servie.py", "scripts/generateurs/vitrine.py", ("sans_mention_de_version",)),
+    # La copie embarquée de la vitrine sans le lien vers une release, qui la daterait (#622 ; iOS #359),
+    # et sa mise en forme (#725).
+    Fonctions("scripts/vitrine_servie.py", "scripts/generateurs/vitrine.py", ("sans_mention_de_version", "une_section_par_ligne")),
     # La licence réassemblée depuis LICENSES/, puis le compteur des refus.
     Lignes("scripts/verifier-depot.sh", "scripts/verifier-depot.sh", "PERMISSION=", "echec() {", {
         "PERMISSION=LICENSES/LicenseRef-CoproFirst-Magasins.txt":

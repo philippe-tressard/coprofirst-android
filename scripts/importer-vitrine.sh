@@ -8,7 +8,7 @@
 # ressources de l'app (« En savoir plus », la démo). Les textes sont ceux du site, jamais réécrits
 # ici ; `ContenuVitrine.sources` nomme la copie de chaque langue. Une seule chose en est RETIRÉE,
 # comme l'iOS : le lien vers une release du pied, qui daterait la copie (`copie_embarquee` de
-# scripts/vitrine_servie.py, #622) ; le reste est à l'octet, dans la mise en forme du site.
+# scripts/vitrine_servie.py, #622) ; aucune autre valeur ne change, une section par ligne (#725).
 #   --verifier : n'écrit rien ; échoue si une copie diffère (la CI le rejoue).
 # Le commit ne monte que par décision : on change COMMIT (un commit de la branche
 # principale de coprofirst-site), on relance ce script, et PagesVitrineTest dit si chaque
@@ -16,10 +16,10 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 DEPOT=philippe-tressard/coprofirst-site
-# Le commit SERVI par coprofirst.fr le 19/12/2026 (pas la pointe de main du site, qui peut
-# attendre son déploiement) : version affichée 3.159.5 (coprofirst-site#292 ; #620),
-# identique à l'octet à https://coprofirst.fr/contenu.json et /en/contenu.json (#475, #600).
-COMMIT=71bdbc944a054923c439cf4e8d6acec68c849d2e
+# Le commit SERVI par coprofirst.fr le 26/12/2026 (pas la pointe de main du site, qui peut
+# attendre son déploiement) : version affichée 4.44.0 (#725), identique, sans la mention de
+# version, à https://coprofirst.fr/contenu.json et /en/contenu.json (#475, #600).
+COMMIT=a2917ea31f257216df031034a4ca4d79638840ec
 # distant:local, une paire par langue.
 COPIES=(
   "site/contenu.json:app/src/main/assets/vitrine/contenu.json"

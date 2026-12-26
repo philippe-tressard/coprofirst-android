@@ -81,16 +81,27 @@ def sans_mention_de_version(donnees: dict) -> dict:
     return {**donnees, "sections": sections}
 
 
+def une_section_par_ligne(donnees: dict) -> str:
+    """Le même JSON : l'en-tête sur une ligne, puis une section par ligne."""
+    tete = {cle: valeur for cle, valeur in donnees.items() if cle != "sections"}
+    compact = json.dumps(tete, ensure_ascii=False, separators=(",", ":"))
+    lignes = [json.dumps(s, ensure_ascii=False, separators=(",", ":")) for s in donnees["sections"]]
+    texte = compact[:-1] + ',"sections":[\n' + ",\n".join(lignes) + "\n]}"
+    if json.loads(texte) != donnees:
+        raise SystemExit("❌ vitrine : la réécriture du JSON en change le contenu")
+    return texte
+
+
 def copie_embarquee(brut: bytes | None) -> bytes | None:
-    """La copie à embarquer d'un `contenu.json` : le même, sans mention de version, dans la mise en
-    forme du site (indentation d'un espace, fin de ligne finale) ; `None` s'il est illisible."""
+    """La copie à embarquer d'un `contenu.json` : le même, sans mention de version, une
+    section par ligne comme l'iOS (#725 : un diff dit quelle section change) ; `None` s'il est illisible."""
     if brut is None:
         return None
     try:
         donnees = json.loads(brut.decode("utf-8"))
         if not isinstance(donnees, dict) or not isinstance(donnees.get("sections"), list):
             return None
-        return (json.dumps(sans_mention_de_version(donnees), ensure_ascii=False, indent=1) + "\n").encode("utf-8")
+        return (une_section_par_ligne(sans_mention_de_version(donnees)) + "\n").encode("utf-8")
     except (UnicodeDecodeError, ValueError, AttributeError, TypeError):
         return None
 
@@ -155,6 +166,7 @@ def autotest() -> None:
               "v/en/c.json": copie_embarquee(site["https://s/en/c.json"])}
     assert b"releases/tag" not in copies["v/c.json"] and b"github.com/x/coprofirst" in copies["v/c.json"], copies
     assert copie_embarquee(_contenu("Gérez", code)) == copies["v/c.json"], "seule la mention de version est retirée"
+    assert copies["v/c.json"].count(b"\n") == 3, "l'en-tête, une section par ligne, la fermeture"
     modele = ("data class ContenuDuSite(val format: Int, val sections: List<BlocDeContenu>) {\n}\n"
               "data class BlocDeContenu(\n val id: String,\n val titre: String? = null,\n"
               " val textes: List<String> = emptyList(),\n val elements: List<BlocDeContenu> = emptyList(),\n) {")
