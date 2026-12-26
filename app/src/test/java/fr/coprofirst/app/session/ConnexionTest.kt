@@ -25,7 +25,7 @@ import org.junit.Test
 class ConnexionTest {
     private val serveur = MockWebServer().apply { start() }
     private val sessions = SessionsParHote(OkHttpClient())
-    private val connexion = Connexion(sessions, Dispatchers.Unconfined) { serveur.url("/api").toString() }
+    private val connexion = Connexion(sessions, Dispatchers.Unconfined, { serveur.url("/api").toString() }) { null }
     private val residence = Installation("https://residence.exemple.test", "Les Glycines")
 
     @After

@@ -34,6 +34,8 @@ class Connexion(
     private val sessions: SessionsParHote = SessionsParHote(),
     private val fond: CoroutineDispatcher = Dispatchers.IO,
     private val baseApi: (AdresseInstallation) -> String = { it.baseApi },
+    /** L'installation déclare-t-elle l'app pour ses passkeys ? `null` : inconnu. Lu après un échec seulement. */
+    private val passkeysDeclarees: suspend (AdresseInstallation) -> Boolean? = { PreuveHote.passkeysDeclarees(it) },
 ) {
     /**
      * @throws ErreurService toujours ce type : chaque échec a sa phrase. Un 403 vient APRÈS le
@@ -70,10 +72,23 @@ class Connexion(
         val defi = enFond { api.postAuthPasskeysConnexionDefi() }
         val domaine = (defi["rpId"] as? JsonPrimitive)?.takeIf { it.isString }?.content
         if (!domaine.equals(installation.adresse?.let { URI(it.url).host }, ignoreCase = true)) throw ErreurService.PasskeyImpossible
-        val reponse = authentificateur.presenter(JsonObject(defi.mapValues { it.value ?: JsonNull }).toString()) ?: return false
+        val reponse = presenter(installation, authentificateur, JsonObject(defi.mapValues { it.value ?: JsonNull }).toString()) ?: return false
         val preuve = runCatching { Json.parseToJsonElement(reponse).jsonObject }.getOrElse { throw ErreurService.PasskeyImpossible }
         enFond { api.postAuthPasskeysConnexion(PasskeyPresentee(preuve)) }
         return true
+    }
+
+    /**
+     * L'appareil présente la passkey. Il refuse celles d'une installation qui ne déclare pas l'app, sous des formes
+     * qui n'en disent rien — un échec, « aucune passkey », parfois un renoncement : la déclaration se relit
+     * alors, et l'écran dit ce qui manque (#698).
+     */
+    private suspend fun presenter(installation: Installation, authentificateur: Authentificateur, options: String): String? {
+        val issue = runCatching { authentificateur.presenter(options) }
+        val erreur = issue.exceptionOrNull()
+        if (erreur != null && erreur !is ErreurService || issue.getOrNull() != null) return issue.getOrThrow()
+        if (installation.adresse?.let { passkeysDeclarees(it) } == false) throw ErreurService.PasskeysNonDeclarees
+        return issue.getOrThrow()
     }
 
     /**

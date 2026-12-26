@@ -43,6 +43,26 @@ class PreuveHoteTest {
         assertEquals(2, serveur.requestCount)
     }
 
+    /** #698 : le droit sur les passkeys, dans `assetlinks.json` — celui des liens seul ne suffit pas. */
+    @Test
+    fun lesPasskeysDeclarees() = runTest {
+        fun declaration(droit: String, paquet: String = "fr.coprofirst.app") =
+            """[{"relation":["delegate_permission/common.$droit"],"target":{"namespace":"android_app","package_name":"$paquet"}}]"""
+        val juste = declaration("get_login_creds")
+        assertEquals(true, PreuveHote.declarePasskeys(200, juste))
+        assertEquals(false, PreuveHote.declarePasskeys(200, declaration("handle_all_urls")))
+        assertEquals(false, PreuveHote.declarePasskeys(200, declaration("get_login_creds", "fr.exemple.autre")))
+        for ((statut, corps) in listOf(404 to juste, 200 to "<html>", 200 to "{}", 200 to "")) assertEquals(false, PreuveHote.declarePasskeys(statut, corps))
+        serveur.enqueue(MockResponse.Builder().code(200).body(juste).build())
+        assertEquals(true, passkeys())
+        assertEquals("/.well-known/assetlinks.json", serveur.takeRequest().url.encodedPath)
+        serveur.close()
+        assertEquals("sans réseau, on n'en sait rien", null, passkeys())
+    }
+
+    private suspend fun passkeys() =
+        PreuveHote.passkeysDeclarees(adresse, ClientHttp.partage, Dispatchers.Unconfined, serveur.url("/").toString().trimEnd('/'))
+
     @Test
     fun hoteInjoignableSansPreuve() = runTest {
         serveur.close()

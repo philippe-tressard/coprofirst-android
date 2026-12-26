@@ -64,6 +64,9 @@ sealed class ErreurService(@param:StringRes val phraseRes: Int) : Exception() {
     /** Le navigateur n'a pas rendu la connexion à l'app, ou trop tard (#698). */
     data object NavigateurSansRetour : ErreurService(R.string.erreur_navigateur_sans_retour)
 
+    /** L'installation ne déclare pas l'app : l'appareil n'y présente aucune passkey (#698). */
+    data object PasskeysNonDeclarees : ErreurService(R.string.erreur_passkeys_non_declarees)
+
     /** Tout le reste : la résidence n'a pas pu répondre (le code reste dans le journal). */
     data object Inattendue : ErreurService(R.string.erreur_inattendue)
 
