@@ -47,6 +47,7 @@ class LangueAppliqueeTest {
         assertEquals("Language", anglais.getString(R.string.profil_langue))
         assertEquals("1 attachment", anglais.resources.getQuantityString(R.plurals.pieces_documents, 1, 1))
         assertEquals("2 Apr 2026", FormatsDuSite.date(avril))
+        assertEquals("2 Apr 26", FormatsDuSite.dateCompacte(avril))
         assertEquals("Status to check on the site", ReplisServis.ETAT)
     }
 

@@ -26,6 +26,7 @@ import java.util.Locale
  * | Fonction | Site | Rendu |
  * |---|---|---|
  * | `date` | `fmtDate` | « 2 avr. 2026 » |
+ * | `dateCompacte` | `fmtDateCompacte` | « 2 avr. 26 » |
  * | `dateCourte` | `fmtDateShort` | « 02/04/2026 » |
  * | `dateLongue` | `fmtDateLong` | « 2 avril 2026 » |
  * | `dateHeure` | `fmtDatetime` | « 2 avr. 2026, 16:30 » |
@@ -53,6 +54,7 @@ object FormatsDuSite {
     private class Motifs(private val locale: Locale) {
         private fun motif(motif: String) = DateTimeFormatter.ofPattern(motif, locale).withZone(PARIS)
         val date = motif("d MMM yyyy")
+        val dateCompacte = motif("d MMM yy")
         val dateCourte = motif("dd/MM/yyyy")
         val dateLongue = motif("d MMMM yyyy")
         val heure = motif("HH:mm")
@@ -71,6 +73,8 @@ object FormatsDuSite {
     // Dates — un instant, ou une chaîne telle que l'API la sert (ISO).
     fun date(valeur: Instant?): String = valeur?.let(m.date::format) ?: TIRET
     fun date(iso: String?): String = date(lire(iso))
+    /** `date`, l'année sur deux chiffres : pour une colonne étroite, la date entière se donnant à côté (coprofirst#4088). */
+    fun dateCompacte(valeur: Instant?): String = valeur?.let(m.dateCompacte::format) ?: TIRET
     fun dateCourte(valeur: Instant?): String = valeur?.let(m.dateCourte::format) ?: TIRET
     fun dateCourte(iso: String?): String = dateCourte(lire(iso))
     fun dateLongue(valeur: Instant?): String = valeur?.let(m.dateLongue::format) ?: TIRET

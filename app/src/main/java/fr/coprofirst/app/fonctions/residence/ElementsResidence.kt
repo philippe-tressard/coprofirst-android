@@ -34,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -87,36 +88,45 @@ enum class Nature(val icone: ImageVector, @param:StringRes val abrege: Int) {
     }
 }
 
-/** `fmtDate` en trois morceaux — « 2 », « avr. », « 2026 » —, comme `partiesDate` du site. */
-fun partiesDate(date: Instant): List<String> = FormatsDuSite.date(date).split(Regex("\\s+"))
+/** La colonne en taille ordinaire : « 28 sept. 26 », la date la plus large, y tient (#719). */
+private val LARGEUR_GOUTTIERE = 64.dp
 
-/** La gouttière d'une carte : la date de l'acte en trois morceaux, puis la nature. Dite par sa date seule. */
+/** Elle suit la taille du texte jusque-là ; au-delà, elle prendrait la place du titre, et ses mots se réduisent. */
+private const val GROSSISSEMENT_GOUTTIERE = 1.3f
+
+/**
+ * La gouttière d'une carte : la date de l'acte sur UNE ligne, l'année sur deux chiffres (`Gouttiere.svelte`,
+ * coprofirst#4088), puis la nature. Au lecteur d'écran, elle se dit par sa date entière seule.
+ */
 @Composable
 fun Gouttiere(nature: Nature, date: Instant? = null, mention: String? = null) {
     val couleurs = LocalCouleurs.current
+    val largeur = LARGEUR_GOUTTIERE * LocalDensity.current.fontScale.coerceIn(1f, GROSSISSEMENT_GOUTTIERE)
     val dite = listOfNotNull(date?.let(FormatsDuSite::date), mention).joinToString(", ")
     Column(
-        Modifier.width(52.dp).clearAndSetSemantics { if (dite.isNotEmpty()) contentDescription = dite },
+        Modifier.width(largeur).clearAndSetSemantics { if (dite.isNotEmpty()) contentDescription = dite },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        val parties = date?.let(::partiesDate)
-        if (parties != null && parties.size == 3) {
-            Text(parties[0], style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = couleurs.textMuted)
-            Text(parties[1], style = MaterialTheme.typography.labelSmall, color = couleurs.textMuted)
-            Text(parties[2], style = MaterialTheme.typography.labelSmall, color = couleurs.textMuted, modifier = Modifier.padding(bottom = 4.dp))
-        }
+        if (date != null) SurUneLigne(FormatsDuSite.dateCompacte(date), Modifier.padding(bottom = 4.dp))
         Icon(nature.icone, contentDescription = null, tint = couleurs.textMuted, modifier = Modifier.size(18.dp))
-        // L'abrégé tient sur UNE ligne : en grand texte, il se réduit plutôt que de se couper au
-        // milieu du mot (« MEETI / NG », « CONTR / . », mesuré à 1,3 sur l'émulateur, #481).
-        val abrege = MaterialTheme.typography.labelSmall
-        Text(
-            stringResource(nature.abrege), style = abrege, fontWeight = FontWeight.SemiBold, color = couleurs.textMuted,
-            maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = abrege.fontSize),
-        )
+        SurUneLigne(stringResource(nature.abrege), poids = FontWeight.SemiBold)
         // Sous la nature, ce que le site y dit encore (« À venir » d'un contrat, #220).
         mention?.let { Text(it, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = couleurs.primary, textAlign = TextAlign.Center) }
     }
+}
+
+/**
+ * Un texte de la colonne, toujours sur UNE ligne : en grand texte, il se réduit plutôt que de se couper au
+ * milieu du mot (« MEETI / NG », « CONTR / . », mesuré à 1,3 sur l'émulateur, #481).
+ */
+@Composable
+private fun SurUneLigne(texte: String, modifier: Modifier = Modifier, poids: FontWeight? = null) {
+    val style = MaterialTheme.typography.labelSmall
+    Text(
+        texte, modifier, style = style, fontWeight = poids, color = LocalCouleurs.current.textMuted,
+        maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = style.fontSize),
+    )
 }
 
 /** Une carte de rubrique : la gouttière à gauche, le contenu à droite. */
