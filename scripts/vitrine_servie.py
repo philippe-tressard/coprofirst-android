@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
-"""La VITRINE SERVIE (#600) : chaque copie embarquée de la vitrine est comparée, à l'octet, à ce
+"""La VITRINE SERVIE (#600) : chaque copie embarquée de la vitrine est comparée, à l'octet près, à ce
 que coprofirst.fr SERT à l'adresse que l'app lit — jamais à la pointe de la branche principale
 du site, qui peut attendre son déploiement.
 
@@ -13,7 +13,7 @@ le remède : épingler `COMMIT` au commit servi, puis `bash scripts/importer-vit
 Une seule chose est RETIRÉE de la copie, comme l'iOS (`sans_mention_de_version`, coprofirst-ios#359 ;
 #622) : les liens vers une release de CoproFirst (« Version 3.159.5 · 19/12/2026 »), que le site
 monte à chaque version et qui dateraient le repli — l'app ne lit pas les `liens`. Le contenu servi
-est comparé sans eux : tout autre écart rougit ; un contenu servi illisible est INCONNU.
+est comparé sans eux, dans la même mise en forme : tout autre écart rougit ; un contenu servi illisible est INCONNU.
 
 Les paires (adresse, copie) se lisent dans `ContenuVitrine.sources`, la liste que l'app relit :
 rien n'est recopié ici. Une adresse illisible, ou aucune paire lue : INCONNU, jamais vert.
@@ -50,16 +50,27 @@ def sans_mention_de_version(donnees: dict) -> dict:
     return {**donnees, "sections": sections}
 
 
+def une_section_par_ligne(donnees: dict) -> str:
+    """Le même JSON : l'en-tête sur une ligne, puis une section par ligne."""
+    tete = {cle: valeur for cle, valeur in donnees.items() if cle != "sections"}
+    compact = json.dumps(tete, ensure_ascii=False, separators=(",", ":"))
+    lignes = [json.dumps(s, ensure_ascii=False, separators=(",", ":")) for s in donnees["sections"]]
+    texte = compact[:-1] + ',"sections":[\n' + ",\n".join(lignes) + "\n]}"
+    if json.loads(texte) != donnees:
+        raise SystemExit("❌ vitrine : la réécriture du JSON en change le contenu")
+    return texte
+
+
 def copie_embarquee(brut: bytes | None) -> bytes | None:
-    """La copie à embarquer d'un `contenu.json` : le même, sans mention de version, dans la mise en
-    forme du site (indentation d'un espace, fin de ligne finale) ; `None` s'il est illisible."""
+    """La copie à embarquer d'un `contenu.json` : le même, sans mention de version, une
+    section par ligne comme l'iOS (#725 : un diff dit quelle section change) ; `None` s'il est illisible."""
     if brut is None:
         return None
     try:
         donnees = json.loads(brut.decode("utf-8"))
         if not isinstance(donnees, dict) or not isinstance(donnees.get("sections"), list):
             return None
-        return (json.dumps(sans_mention_de_version(donnees), ensure_ascii=False, indent=1) + "\n").encode("utf-8")
+        return (une_section_par_ligne(sans_mention_de_version(donnees)) + "\n").encode("utf-8")
     except (UnicodeDecodeError, ValueError, AttributeError, TypeError):
         return None
 
@@ -117,6 +128,7 @@ def autotest() -> None:
               "v/en/c.json": copie_embarquee(site["https://s/en/c.json"])}
     assert b"releases/tag" not in copies["v/c.json"] and b"github.com/x/coprofirst" in copies["v/c.json"], copies
     assert copie_embarquee(_contenu("Gérez", code)) == copies["v/c.json"], "seule la mention de version est retirée"
+    assert copies["v/c.json"].count(b"\n") == 3, "l'en-tête, une section par ligne, la fermeture"
     assert ecarts(couples, site.get, copies.get) == ([], [])
     # Le site monte sa version : la copie reste celle qu'il sert (#622).
     monte = {**site, "https://s/c.json": _contenu("Gérez", code, v2)}
