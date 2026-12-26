@@ -21,6 +21,16 @@ class SollicitationTest {
         assertEquals(LienEnAttente(glycines.adresse!!, Destination.Notifications), sollicitation?.enAttente)
     }
 
+    /** #701 : la bannière qui connaît l'alerte ouvre ce dont elle parle ; un lien sans écran, la cloche. */
+    @Test
+    fun uneNotificationDetailleeOuvreCeDontElleParle() {
+        fun vise(lien: String?) = Sollicitation.deNotification(glycines.url, listOf(glycines), lien)?.enAttente?.destination
+        assertEquals(Destination.Element("affaire", "12"), vise("/tickets/12"))
+        assertEquals(Destination.Notifications, vise(null))
+        assertEquals(Destination.Notifications, vise("/ailleurs/12"))
+        assertEquals(Destination.Notifications, vise("https://autre.exemple.test/tickets/12"))
+    }
+
     @Test
     fun uneResidenceQueLAppareilNeConnaitPlusNOuvreRien() {
         assertNull(Sollicitation.deNotification(glycines.url, listOf(tilleuls)))

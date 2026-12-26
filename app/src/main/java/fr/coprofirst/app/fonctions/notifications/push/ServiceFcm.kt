@@ -16,7 +16,8 @@ import kotlinx.coroutines.launch
  * l'abonnement opaque seul (`data.a`, spec push §5 et §11) — ni texte, ni rien de la résidence
  * ou de l'alerte. `onMessageReceived` le reçoit au premier plan comme en arrière-plan ou app
  * fermée, décide (`NotificationsPush.arrivee`) et compose la bannière dans la langue appliquée
- * (`AvertissementPush`) ; le toucher ouvre l'app avec l'abonnement (`ActiviteAccueil`).
+ * (`AvertissementPush`) ; le toucher ouvre l'app avec l'abonnement (`ActiviteAccueil`). Le détail se
+ * lit ensuite, dans un travail à part (`LectureDeLAlerte`, #701) : jamais de réseau ici.
  * Rien ne se journalise.
  */
 class ServiceFcm : FirebaseMessagingService() {
@@ -42,7 +43,9 @@ class ServiceFcm : FirebaseMessagingService() {
         val arrivee = push.arrivee(abonnement, auPremierPlan())
         if (arrivee is ArriveePush.ResidenceOuverte) CompteurNonLues.partage.demanderRelecture(arrivee.residence)
         if (arrivee != ArriveePush.Ignoree) {
-            AvertissementPush.montrer(this, abonnement, silencieux = arrivee is ArriveePush.ResidenceOuverte)
+            val silencieux = arrivee is ArriveePush.ResidenceOuverte
+            AvertissementPush.montrer(this, abonnement, silencieux)
+            if (push.saitLireLAlerte(abonnement)) LectureDeLAlerte.demander(this, abonnement, silencieux)
         }
     }
 

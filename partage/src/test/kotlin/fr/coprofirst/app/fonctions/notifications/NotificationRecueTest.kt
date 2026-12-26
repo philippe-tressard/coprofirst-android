@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.notifications
 
+import fr.coprofirst.api.modeles.EtiquetteFil
 import fr.coprofirst.api.modeles.NotificationRead
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -27,6 +28,13 @@ class NotificationRecueTest {
                 Instant.parse("2026-11-16T13:32:00Z"), "/tickets/12"),
             alerte,
         )
+    }
+
+    @Test
+    fun `les pastilles servies se lisent, leur absence n'en fait aucune`() {
+        val pastilles = listOf(EtiquetteFil("Panne", EtiquetteFil.Teinte.BADGE_ORANGE))
+        assertEquals(listOf(PastilleServie("Panne", "badge-orange")), NotificationRecue.depuis(servie(null).copy(etiquettes = pastilles)).pastilles)
+        assertEquals(emptyList<PastilleServie>(), NotificationRecue.depuis(servie(null).copy(etiquettes = null)).pastilles)
     }
 
     @Test

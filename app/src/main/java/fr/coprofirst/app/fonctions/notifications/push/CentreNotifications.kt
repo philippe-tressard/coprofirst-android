@@ -38,6 +38,9 @@ interface CentreNotifications {
 
     /** Demande le jeton ; il arrive par `NotificationsPush.jetonRecu`. */
     fun inscrire()
+
+    /** Ôte l'avertissement affiché de cet abonnement, s'il y en a un. */
+    fun retirer(abonnement: String)
 }
 
 /**
@@ -61,6 +64,8 @@ class CentreAndroid(
     override fun inscrire() {
         fournisseur?.demander()
     }
+
+    override fun retirer(abonnement: String) = AvertissementPush.retirer(contexte, abonnement)
 
     private companion object {
         const val CLE_DEMANDE = "autorisation-demandee"

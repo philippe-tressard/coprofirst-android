@@ -158,7 +158,7 @@ rédige reste dans sa langue.
   bâtiments et des autres — une case jamais réglée prend le défaut du serveur et le dit.
 - **Notifications** : les alertes du compte, « Aujourd'hui » (les 24 dernières heures)
   puis « Plus anciennes », chacune avec l'icône de son type (dossier, document, sondage…),
-  dont le nom se lit au lecteur d'écran, son titre, « Urgent » et trois lignes de texte au plus.
+  dont le nom se lit au lecteur d'écran, son titre, ses pastilles (celles du dossier dont elle parle, contrat 4.17.0 ; « Urgent » seul avant) et trois lignes de texte au plus.
   Un toucher marque lu et ouvre ce dont elle parle (un dossier, un sondage, un onglet) ; sans écran
   à ouvrir, il déplie le texte, que l'appui long montre toujours en entier. « Tout marquer lu » en haut, le
   nombre de non lues sous le titre ; « Supprimer les lues » en tête de la liste ;
@@ -167,8 +167,10 @@ rédige reste dans sa langue.
   lu, vers la gauche supprime. Tirer la liste la relit. La cloche, en haut de chaque page
   de la résidence, ouvre la liste en feuille ; un point y dit qu'une alerte attend (le
   nombre, au lecteur d'écran). Les notifications sur le téléphone (#280) : l'offre « Être averti sur ce
-  téléphone » en tête de la cloche, puis l'alerte d'une actualité ⚡ urgente du conseil syndical sonne,
-  sans rien dire de son contenu ; la toucher ouvre la cloche de sa résidence. Allumées depuis le 20/12/2026
+  téléphone » en tête de la cloche, puis l'alerte d'une actualité ⚡ urgente du conseil syndical sonne.
+  L'app la lit ensuite auprès de la résidence (contrat 4.17.0, #701) et l'affiche, sans resonner : son titre, ses pastilles et le
+  début de son texte ; la toucher ouvre ce dont elle parle. Google n'en voit rien, et un écran verrouillé qui masque les contenus
+  n'en montre rien. Une résidence plus ancienne garde la phrase fixe, qui ouvre la cloche. Allumées depuis le 20/12/2026
   (`RelaisPush`), dans une app construite avec la configuration Firebase (pas la CI), et seulement auprès d'une
   résidence qui dit servir le plancher (`contrat/plancher.env`).
 - **FAQ** : les questions de la résidence par catégorie, une réponse dépliée à la fois ;

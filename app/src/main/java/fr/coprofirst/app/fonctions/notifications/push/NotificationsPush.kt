@@ -7,9 +7,13 @@ import android.content.Context
 import fr.coprofirst.app.commun.ReglagesAppareil
 import fr.coprofirst.app.commun.ReglagesPreferences
 import fr.coprofirst.app.session.AbonneSession
+import fr.coprofirst.app.session.AdresseInstallation
+import fr.coprofirst.app.session.CoffreDuCompte
+import fr.coprofirst.app.session.CoffreKeystore
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
+import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -43,8 +47,10 @@ data class EtatPush(val autorisation: AutorisationPush = AutorisationPush.INCONN
  * - l'appareil s'ENREGISTRE à chaque ouverture d'une résidence (POST /appareils, qui
  *   rafraîchit `vu_le`) ;
  * - il se RETIRE à la déconnexion (DELETE /appareils/{abonnement}), avant elle ;
- * - une notification touchée mène à la cloche de SA résidence, retrouvée par son seul
- *   abonnement (`residenceDe`) : le détail se lit par l'API, jamais dans la charge ;
+ * - une notification touchée mène à ce dont elle parle, ou à la cloche, dans SA résidence, retrouvée
+ *   par son seul abonnement (`residenceDe`) ;
+ * - le détail d'une alerte se lit par l'API, jamais dans la charge (#701) : le téléphone enregistré
+ *   demande un jeton de lecture, gardé au coffre, et le travail de `LectureDeLAlerte` s'en sert ;
  * - arrivée app au premier plan, sur la résidence à l'écran : la cloche se relit, sans bruit
  *   (`arrivee`) ; pour une autre, l'avertissement sonne (`AvertissementPush`).
  *
@@ -58,6 +64,8 @@ class NotificationsPush(
     private val service: ServiceAppareils,
     private val reglages: ReglagesAppareil,
     private val environnement: EnvironnementPush,
+    /** Où se garde le jeton de lecture de chaque résidence : chiffré, jamais aux réglages. */
+    private val coffre: CoffreDuCompte,
     val relaisActif: Boolean = RelaisPush.ACTIF,
     private val maintenant: () -> Instant = Instant::now,
 ) : AbonneSession {
@@ -135,7 +143,12 @@ class NotificationsPush(
         if (!relaisActif || !session.installation.sertLePlancher || residence in enregistrees) return
         enregistrees += residence
         try {
-            service.enregistrer(AppareilPush(jeton, environnement, abonnements.abonnement(residence)), session)
+            val abonnement = abonnements.abonnement(residence)
+            service.enregistrer(AppareilPush(jeton, environnement, abonnement), session)
+            if (!session.installation.sert(VersionContrat.ALERTE_DETAILLEE)) return
+            val lecture = service.jetonDeLecture(abonnement, session)
+            // La résidence quittée entre-temps : son jeton est tombé avec l'appareil, il ne se garde pas.
+            if (abonnements.existant(residence) == abonnement) coffre.ranger(lecture.valeur, PREFIXE_LECTURE + residence)
         } catch (_: ErreurService) {
             // La cloche reste le chemin de l'information (spec push N9) : on réessaiera à la
             // prochaine ouverture. Rien ne se journalise.
@@ -153,8 +166,11 @@ class NotificationsPush(
         enregistrees -= residence
         // Par la résidence, pas par l'objet : le parcours donne une session neuve à chaque geste.
         if (ouverte?.installation?.url == residence) ouverte = null
+        coffre.effacer(PREFIXE_LECTURE + residence)
         val abonnement = abonnements.existant(residence) ?: return
         abonnements.oublier(residence)
+        // Une bannière restée affichée dirait encore l'alerte d'un compte déconnecté.
+        centre.retirer(abonnement)
         try {
             service.retirer(abonnement, session)
         } catch (_: ErreurService) {
@@ -180,12 +196,36 @@ class NotificationsPush(
         return if (aLEcran) ArriveePush.ResidenceOuverte(residence) else ArriveePush.Avertir
     }
 
+    // Le détail d'une alerte (#701)
+
+    /** Cette résidence a-t-elle confié à l'appareil un jeton de lecture ? Sinon, la phrase fixe reste. */
+    fun saitLireLAlerte(abonnement: String): Boolean = residenceDe(abonnement)?.let(::jetonDeLecture) != null
+
+    /**
+     * La dernière alerte de la résidence de cet abonnement. Un jeton refusé s'oublie, s'il n'a pas été
+     * remplacé pendant la lecture ; une résidence quittée pendant la lecture ne montre rien.
+     */
+    suspend fun lireLAlerte(abonnement: String): LectureAlerte {
+        val residence = residenceDe(abonnement) ?: return LectureAlerte.Rien
+        val adresse = AdresseInstallation.relire(residence) ?: return LectureAlerte.Rien
+        val jeton = jetonDeLecture(residence) ?: return LectureAlerte.Rien
+        val lecture = service.derniereAlerte(adresse, jeton)
+        if (lecture == LectureAlerte.JetonRefuse && jetonDeLecture(residence) == jeton) coffre.effacer(PREFIXE_LECTURE + residence)
+        return if (residenceDe(abonnement) == residence) lecture else LectureAlerte.Rien
+    }
+
+    private fun jetonDeLecture(residence: String): JetonLecture? = coffre.lire(PREFIXE_LECTURE + residence)?.let(::JetonLecture)
+
     companion object {
         /** Après « Plus tard », l'offre se tait ce temps (l'iOS : 14 jours). */
         val REPORT: Duration = Duration.ofDays(14)
 
         /** La seule clé de la charge que lit l'app : l'abonnement (spec push §5). */
         const val CLE_ABONNEMENT = "a"
+
+        /** Ce que la bannière détaillée ajoute à l'intention du toucher : le `lien` servi de l'alerte. */
+        const val CLE_LIEN = "lien"
+        private const val PREFIXE_LECTURE = "lecture-alerte."
         private const val CLE_REPORT = "offre-reportee"
 
         private fun lireInstant(texte: String): Instant? = runCatching { Instant.parse(texte) }.getOrNull()
@@ -214,7 +254,7 @@ class NotificationsPush(
                 val fournisseur = if (RelaisPush.ACTIF) ConfigFirebase.fournisseur(app) else null
                 NotificationsPush(
                     CentreAndroid(app, reglages, fournisseur), ServiceAppareilsApi, reglages, EnvironnementPush.de(app),
-                    relaisActif = fournisseur != null,
+                    CoffreKeystore(app), relaisActif = fournisseur != null,
                 )
             }.also { instance = it }
         }

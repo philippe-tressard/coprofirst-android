@@ -6,6 +6,7 @@ package fr.coprofirst.app.fonctions.notifications
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -78,6 +79,8 @@ private class BoiteSimulee(nombre: Int = 150) : ServiceNotifications {
     }
 
     private companion object {
+        val PASTILLES = listOf(PastilleServie("Urgent", "badge-red"), PastilleServie("Bâtiment A", "badge-gray"))
+
         // Plus de trois lignes, et sans lien : la seule dont le toucher déplie le texte (#701).
         const val COUPURE = "<p>L'eau sera coupée de 8 h à 11 h dans les bâtiments A et B. Pensez à remplir une carafe la " +
             "veille, à fermer vos robinets avant de partir et à laisser couler l'eau quelques minutes à la reprise, le temps " +
@@ -87,7 +90,7 @@ private class BoiteSimulee(nombre: Int = 150) : ServiceNotifications {
             val maintenant = Instant.now()
             fun il(heures: Double) = maintenant.minusSeconds((heures * 3600).toLong())
             val recentes = listOf(
-                NotificationRecue(5, "ticket", "Votre dossier avance", "<p>Le dossier est passé chez le prestataire.</p>", false, false, il(1.5), "/tickets/41"),
+                NotificationRecue(5, "ticket", "Votre dossier avance", "<p>Le dossier est passé chez le prestataire.</p>", false, false, il(1.5), "/tickets/41", PASTILLES),
                 NotificationRecue(4, "publication", "Coupure d'eau jeudi matin", COUPURE, false, true, il(5.0)),
                 NotificationRecue(3, "sondage", "Nouveau sondage", "<p>Quel jour pour la fête des voisins ?</p>", true, false, il(30.0)),
                 NotificationRecue(2, "compte", "Compte validé", "<p>Le conseil syndical a validé votre compte.</p>", true, false, il(24.0 * 6)),
@@ -169,6 +172,18 @@ class NotificationsInterfaceTest {
         el(ReperesNotifications.ligne(4)).performTouchInput { longClick() }
         ecran.waitUntil(DELAI_MS) { hauteur(4) == fermee }
         assertEquals(emptyList<Destination>(), demandees)
+    }
+
+    /** #701 : les pastilles servies sous le titre ; « Urgent » s'ajoute quand aucune ne le dit, jamais deux fois. */
+    @Test
+    fun lesPastillesDUneAlerteSeLisentSousSonTitre() {
+        ouvrir(BoiteSimulee(4).apply { liste = liste.map { if (it.id == 5) it.copy(urgente = true) else it } })
+        ecran.attendreTag(ReperesNotifications.ligne(5))
+        // La carte fusionne ses textes : c'est ce que le lecteur d'écran dit d'un bloc.
+        fun textes(id: Int) = ecran.onNodeWithTag(ReperesNotifications.ligne(id)).fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text }
+        assertEquals(listOf("Urgent", "Bâtiment A"), textes(5).filter { it == "Urgent" || it == "Bâtiment A" })
+        assertEquals("urgente, sans pastille servie", 1, textes(4).count { it == "Urgent" })
+        assertEquals("ni urgente, ni pastille", 0, textes(3).count { it == "Urgent" })
     }
 
     private fun hauteur(id: Int) = el(ReperesNotifications.ligne(id)).getUnclippedBoundsInRoot().let { it.bottom - it.top }

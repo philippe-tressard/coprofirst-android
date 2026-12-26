@@ -26,6 +26,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
          invite d'avant Android 9 ; l'app ne l'appelle pas (sa biométrie : le BiometricPrompt du système,
          Android 11 et plus, `Biometrie.kt`). Retirée du manifeste fusionné : aucune permission inutile. -->
     <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove" />
+    <!-- RECEIVE_BOOT_COMPLETED et FOREGROUND_SERVICE : WorkManager (#701) les demande pour reprendre un travail
+         après un redémarrage et pour un service au premier plan ; la lecture d'une alerte n'a besoin ni de
+         l'un ni de l'autre (`LectureDeLAlerte`). Retirées du manifeste fusionné, pour la même raison. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
     <!-- Android 11 et plus : voir les navigateurs qui ouvrent un onglet dans l'app (#698). Aucune permission. -->
@@ -100,7 +105,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
              elle-même l'avertissement sur le canal « alertes » (`AvertissementPush`), en
              arrière-plan aussi ; le canal et l'icône par défaut ne servent qu'à un bloc
              `notification` qu'un relais enverrait encore. Le toucher ouvre `ActiviteAccueil`
-             avec le seul abonnement. -->
+             avec l'abonnement, et le lien de l'alerte quand l'app l'a lue auprès de la résidence (#701). -->
         <provider
             android:name="com.google.firebase.provider.FirebaseInitProvider"
             android:authorities="${applicationId}.firebaseinitprovider"

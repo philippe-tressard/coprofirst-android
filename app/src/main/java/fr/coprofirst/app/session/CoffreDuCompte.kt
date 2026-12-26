@@ -9,7 +9,7 @@ import androidx.core.content.edit
 
 /**
  * Ce que l'app retient d'un COMPTE, résidence par résidence — le courriel de la dernière
- * connexion réussie —, comme l'iOS (`CoffreDuCompte`) : jamais en clair sur l'appareil.
+ * connexion réussie, le jeton de lecture des alertes (#701) —, comme l'iOS (`CoffreDuCompte`) : jamais en clair sur l'appareil.
  */
 interface CoffreDuCompte {
     fun lire(cle: String): String?
