@@ -112,10 +112,13 @@ data class EtatSuppressionCompte(
 data class LecturePreferences(val valeurs: Map<String, Boolean>, val heritees: Set<String>) {
     fun avec(cle: String, valeur: Boolean) = copy(valeurs = valeurs + (cle to valeur))
 
-    /** Le JSON enregistré : toutes les clés, réglées désormais, dans l'ordre alphabétique. */
+    /** Le JSON enregistré : toutes les clés, réglées désormais, dans l'ordre alphabétique — une case tue y garde sa valeur. */
     val json: String get() = JsonObject(valeurs.toSortedMap().mapValues { JsonPrimitive(it.value) }).toString()
 
     companion object {
+        /** La case e-mail « Des autres bâtiments », la seule que l'écran puisse taire (#733). */
+        const val AUTRES_PAR_COURRIEL = "autres_batiments_mail"
+
         fun depuis(json: String?): LecturePreferences {
             val lues = runCatching { Json.parseToJsonElement(json.orEmpty()) as? JsonObject }.getOrNull().orEmpty()
             val reglees = ConstantesDuServeur.defautsPreferences.keys.mapNotNull { cle ->

@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.residence
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.ThemeCoproFirst
@@ -157,6 +159,31 @@ class ResidenceInterfaceTest {
         ecran.toucherTag(ReperesResidence.fondement("AG1"))
         ecran.attendreTag(ReperesResidence.extrait("AG1"))
         ecran.attendreTexte("Résolution 12")
+    }
+
+    /** #732 : la phrase servie se lit sous le champ, telle quelle ; un serveur qui ne la sert pas n'affiche rien. */
+    @Test
+    fun laPhraseServieSeLitSousLeChampDeLaQuestion() {
+        val phrase = "Phrase du serveur, dans la langue du compte."
+        val servie = mutableStateOf<String?>(phrase)
+        ecran.setContent {
+            ThemeCoproFirst {
+                key(servie.value) {
+                    EcranMaResidence(ResidenceSimulee(avertissement = servie.value), AnnuaireSimule(), DroitsOnglet(proprioOuCS = true, cs = false), null)
+                }
+            }
+        }
+        ecran.toucherTag("onglet.reglement")
+        ecran.attendreTexte(phrase)
+        // Les positions, pas les cadres : un cadre se rogne au bord de l'écran.
+        val champ = ecran.amenerTag(ReperesResidence.QUESTION).fetchSemanticsNode()
+        val dite = ecran.onNodeWithText(phrase).fetchSemanticsNode()
+        assertTrue("sous le champ", dite.positionInRoot.y >= champ.positionInRoot.y + champ.size.height)
+
+        ecran.runOnIdle { servie.value = null }
+        ecran.toucherTag("onglet.reglement")
+        ecran.amenerTag(ReperesResidence.QUESTION)
+        ecran.onNodeWithText(phrase).assertDoesNotExist()
     }
 
     @Test

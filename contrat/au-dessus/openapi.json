@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "4.20.0"
+  "version": "4.23.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -14210,7 +14210,7 @@
      "acces"
     ],
     "summary": "Lots A Choisir",
-    "description": "Les lots, pour choisir celui d'une ligne d'import — les DEUX écrans (#1194).\n\nChaque lot porte le nom de son copropriétaire tel que le **fichier des lots**\nl'écrit : c'est le seul nom qu'un lot sans compte possède, et c'est le cas\ncourant. `/copropriete/lots`, ouverte à tout résident, ne le donne pas — et\nne doit pas : ce nom ne regarde que le conseil syndical, qui voit déjà les\nfichiers du syndic.",
+    "description": "Les lots, pour choisir celui d'une ligne d'import — les DEUX écrans (#1194).\n\nChaque lot porte le nom de son copropriétaire tel que le **fichier des lots**\nl'écrit : c'est le seul nom qu'un lot sans compte possède, et c'est le cas\ncourant. Vendu depuis (#4128), le lot porte ses copropriétaires actuels.\n`/copropriete/lots`, ouverte à tout résident, ne le donne pas — et\nne doit pas : ce nom ne regarde que le conseil syndical, qui voit déjà les\nfichiers du syndic.",
     "operationId": "get_acces_admin_imports_lots",
     "parameters": [
      {
@@ -24091,6 +24091,65 @@
     }
    }
   },
+  "/bailleur/baux/{bail_id}/annuler-sortie": {
+   "post": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Annuler Sortie Du Bail",
+    "description": "Le locataire reste : la sortie enregistrée d'avance s'annule (#4132).",
+    "operationId": "post_bailleur_baux_bail_id_annuler_sortie",
+    "parameters": [
+     {
+      "name": "bail_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Bail Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BailOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/bailleur/locataires-suggeres": {
    "get": {
     "tags": [
@@ -24151,7 +24210,7 @@
      "bailleur"
     ],
     "summary": "Search Locataire",
-    "description": "Chercher un compte LOCATAIRE par adresse exacte ou nom/prénom, pour un bail.\n\n🔴 Ni l'annuaire de la résidence, ni ses adresses (#2153) : seuls les comptes\nlocataires sont cherchés, et leur adresse revient masquée. Jamais un compte\ntechnique (#1985) : il n'est le locataire de personne.",
+    "description": "Chercher un compte LOCATAIRE par adresse exacte ou nom/prénom, pour un bail.\n\n🔴 Ni l'annuaire de la résidence, ni ses adresses (#2153) : seuls les comptes\nlocataires sont cherchés, et leur adresse revient masquée. Jamais un compte\ntechnique (#1985) : il n'est le locataire de personne. Sous\n`LETTRES_MINIMUM_PARTIEL`, il faut le nom ou le prénom ENTIER ; les caractères\nsaisis sont pris à la lettre.",
     "operationId": "get_bailleur_search_locataire",
     "parameters": [
      {
@@ -24838,6 +24897,65 @@
       }
      }
     },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BailArrivantOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/arrivants/{bail_id}/annuler-sortie": {
+   "post": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Annuler Sortie D Arrivant",
+    "description": "Conseil / admin : annuler une sortie enregistrée d'avance (#4132).",
+    "operationId": "post_bailleur_arrivants_bail_id_annuler_sortie",
+    "parameters": [
+     {
+      "name": "bail_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Bail Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
     "responses": {
      "200": {
       "description": "Successful Response",
@@ -44866,12 +44984,17 @@
        }
       ],
       "title": "Noms Proteges"
+     },
+     "avertissement_question": {
+      "type": "string",
+      "title": "Avertissement Question"
      }
     },
     "type": "object",
     "required": [
      "disponible",
-     "texte_disponible"
+     "texte_disponible",
+     "avertissement_question"
     ],
     "title": "EtatReglement",
     "description": "Ce que l'onglet lit en arrivant."
@@ -62158,6 +62281,11 @@
       "type": "string",
       "title": "Preferences Notifications"
      },
+     "regle_autres_batiments_mail": {
+      "type": "boolean",
+      "title": "Regle Autres Batiments Mail",
+      "default": false
+     },
      "restreindre_a_mes_batiments": {
       "type": "boolean",
       "title": "Restreindre A Mes Batiments",
@@ -62535,6 +62663,11 @@
      "preferences_notifications": {
       "type": "string",
       "title": "Preferences Notifications"
+     },
+     "regle_autres_batiments_mail": {
+      "type": "boolean",
+      "title": "Regle Autres Batiments Mail",
+      "default": false
      },
      "restreindre_a_mes_batiments": {
       "type": "boolean",

@@ -37,7 +37,8 @@ data class MarquePage(
  * Gardé sur l'appareil SEULEMENT, par résidence (l'empreinte de son adresse, aucun nom en clair),
  * et seulement si l'appareil a une CHARNIÈRE : un téléphone ordinaire n'écrit rien et s'ouvre sur
  * le fil, comme avant. Effacé quand la résidence se ferme (déconnexion, « Oublier toutes les
- * résidences », session refusée) : un abonné au cycle de la session (`AbonneSession`, #150).
+ * résidences », session refusée), et quand la session gardée ne se rouvre plus (#731) : un abonné
+ * au cycle de la session (`AbonneSession`, #150).
  * Exclu de toute sauvegarde (`regles_*.xml` : aucune préférence ne quitte l'appareil).
  */
 class MarquesPages(private val stockage: ReglagesAppareil, private val pliable: Boolean) : AbonneSession {
@@ -56,6 +57,8 @@ class MarquesPages(private val stockage: ReglagesAppareil, private val pliable: 
     override suspend fun residenceOuverte(session: SessionOuverte) = Unit
 
     override suspend fun residenceFermee(session: SessionOuverte) = effacer(session.installation.url)
+
+    override suspend fun sessionPerdue(session: SessionOuverte) = effacer(session.installation.url)
 
     private fun cle(residence: String) = LecturesGardees.empreinte(residence)
 

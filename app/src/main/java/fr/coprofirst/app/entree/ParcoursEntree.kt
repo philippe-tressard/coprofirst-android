@@ -221,6 +221,7 @@ class ParcoursEntree(
                 _etat.update { it.copy(repriseEnCours = false) }
             } catch (_: ReprisePerdue) {
                 // Le serveur a refusé le jeton, ou la biométrie a changé : le mot de passe.
+                abonnes.perdue(session(installation))
                 apresSortie(installation)
                 versLeMotDePasse(installation)
                 _etat.update { it.copy(repriseEnCours = false, erreurConnexion = ErreurService.SessionExpiree) }

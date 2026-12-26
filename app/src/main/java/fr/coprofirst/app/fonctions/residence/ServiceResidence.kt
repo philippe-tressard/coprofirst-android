@@ -88,7 +88,7 @@ class ServiceResidenceApi(private val session: SessionOuverte) : ServiceResidenc
     override suspend fun reglement() = coroutineScope {
         val questions = async { session.appeler { b, c -> ReglementApi(b, c).getReglementQuestions().map { it.lue() } } }
         val etat = session.appeler { b, c -> ReglementApi(b, c).getReglement() }
-        EtatReglement(etat.disponible, etat.texteDisponible) to questions.await()
+        EtatReglement(etat.disponible, etat.texteDisponible, etat.avertissementQuestion?.takeIf { it.isNotBlank() }) to questions.await()
     }
 
     override suspend fun poser(question: String) =
