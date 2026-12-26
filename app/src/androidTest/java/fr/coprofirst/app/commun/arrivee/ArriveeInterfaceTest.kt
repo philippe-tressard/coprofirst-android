@@ -10,12 +10,15 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.api.modeles.StatutUtilisateur
@@ -41,6 +44,7 @@ import fr.coprofirst.app.fonctions.monlot.ReperesMonLot
 import fr.coprofirst.app.fonctions.monlot.ResidenceSimulee
 import fr.coprofirst.app.fonctions.profil.ReperesProfil
 import fr.coprofirst.app.fonctions.profil.SectionArrivee
+import fr.coprofirst.app.navigation.retourDuSysteme
 import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -182,7 +186,7 @@ class ArriveeInterfaceTest {
         ecran.attendreDisparitionTag(ReperesArrivee.RATTACHER)
     }
 
-    /** Un locataire : son bail s'ouvre sur l'onglet « Baux », compte, entrée et lot repris ; enregistré, il ne se rouvre pas. */
+    /** Un locataire : son bail s'ouvre sur l'onglet « Baux », compte, entrée et lot repris ; la feuille refermée, il se rouvre. Enregistré, il règle son bien. */
     @Test
     fun laFicheDUnLocatairePrepareSonBail() {
         residence.statutDeLaPersonne = "locataire"
@@ -192,9 +196,19 @@ class ArriveeInterfaceTest {
         ecran.attendreTag(ReperesEspaceCS.ARRIVANT_LOTS)
         ecran.attendreTexte("15/12/2026")
         assertEquals("un compte ne se ressaisit pas", 0, presents(ReperesEspaceCS.ARRIVANT_NOM))
+        ecran.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss), useUnmergedTree = true).performSemanticsAction(SemanticsActions.Dismiss)
+        ecran.attendreDisparitionTag(ReperesEspaceCS.ARRIVANT_LOTS)
+        ecran.retourDuSysteme()
+        ecran.toucherTag(ReperesFiches.preparerLeBail(15))
+        ecran.attendreTexte("15/12/2026")
         ecran.toucherTag(ReperesMonLot.ENREGISTRER)
         recue("POST /api/bailleur/arrivants", "{\"lot_ids\":[15],\"locataire_id\":31,\"date_entree\":\"2026-12-15\"}")
         ecran.attendreDisparitionTag(ReperesEspaceCS.ARRIVANT_LOTS)
         ecran.amenerTag(ReperesEspaceCS.NOUVEL_ARRIVANT)
+        // Le serveur a réglé le bien avec le bail : de retour, la fiche relue ne le propose plus.
+        residence.arrivees.poser(31, """{"renseignee": true, "traitee": true, "emmenage": true, "biens": []}""")
+        ecran.retourDuSysteme()
+        ecran.amener(hasText("Emménagement récent"))
+        ecran.attendreDisparitionTag(ReperesFiches.preparerLeBail(15))
     }
 }

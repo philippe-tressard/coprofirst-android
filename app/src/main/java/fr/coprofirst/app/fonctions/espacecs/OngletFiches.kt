@@ -123,8 +123,8 @@ object ReperesFiches {
     /** Un sondage voté, une idée, une petite annonce : le lien servi le nomme (`/sondages/4`). */
     fun participation(lien: String) = "fiche.participation.$lien"
 
-    /** Les gestes de « Arrivée ou achat » (#737) ; sans lot ni bien : toute la déclaration. */
-    fun preparerLeBail(lot: Int?) = "fiche.arrivee.bail.${lot ?: "sansLot"}"
-    fun vente(lot: Int) = "fiche.arrivee.vente.$lot"
-    fun traite(bien: Int?) = "fiche.arrivee.traite.${bien ?: "tout"}"
+    /** Les gestes de « Arrivée ou achat » (#737), ceux de l'iOS ; sans lot ni bien (0) : toute la déclaration. */
+    fun preparerLeBail(lot: Int?) = "arrivee.bail.${lot ?: 0}"
+    fun vente(lot: Int) = "arrivee.vente.$lot"
+    fun traite(bien: Int?) = "arrivee.traite.${bien ?: 0}"
 }
