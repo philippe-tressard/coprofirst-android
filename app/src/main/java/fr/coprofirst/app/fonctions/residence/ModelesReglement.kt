@@ -9,7 +9,12 @@ import fr.coprofirst.app.commun.texte.Separateur
 import java.time.Instant
 
 /** L'état de l'assistant du règlement (GET /reglement). */
-data class EtatReglement(val disponible: Boolean, val texteDisponible: Boolean)
+data class EtatReglement(
+    val disponible: Boolean,
+    val texteDisponible: Boolean,
+    /** Ce que devient la question, servi dans la langue du compte (#732) ; `null` d'un serveur d'avant. */
+    val avertissementQuestion: String? = null,
+)
 
 /** Une question posée à l'assistant, et son avis (`QuestionReglementRead`), comme l'iOS. */
 data class QuestionReglement(

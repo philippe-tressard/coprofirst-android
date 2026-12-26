@@ -13,7 +13,7 @@ import fr.coprofirst.app.session.ErreurService
  * résidence, des documents et des personnes qui n'existent pas. Le service réel, lui, est
  * éprouvé par les tests JVM contre les réponses JSON du serveur.
  */
-class ResidenceSimulee(private val acces: Boolean = true) : ServiceResidence {
+class ResidenceSimulee(private val acces: Boolean = true, private val avertissement: String? = null) : ServiceResidence {
     /** Les questions reçues par `poser`. */
     val posees = mutableListOf<String>()
 
@@ -22,7 +22,7 @@ class ResidenceSimulee(private val acces: Boolean = true) : ServiceResidence {
         ContenuCarnet(if (perimetre == "bat-a") CARNET.filter { it.equipement == "ascenseur" } else CARNET, EQUIPEMENTS)
     override suspend fun perimetres() = listOf(Perimetre("bat-a", "Bâtiment A"), Perimetre("bat-b", "Bâtiment B"))
     override suspend fun accesReglement() = acces
-    override suspend fun reglement() = EtatReglement(disponible = true, texteDisponible = true) to listOf(QUESTION, QUESTION_AVANT)
+    override suspend fun reglement() = EtatReglement(disponible = true, texteDisponible = true, avertissement) to listOf(QUESTION, QUESTION_AVANT)
 
     override suspend fun poser(question: String): QuestionReglement {
         posees += question

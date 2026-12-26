@@ -142,6 +142,8 @@ private fun FormulaireQuestion(etat: EtatReglement, cs: Boolean, service: Servic
             ),
             modifier = Modifier.fillMaxWidth().testTag(ReperesResidence.QUESTION),
         )
+        // La phrase du serveur, telle quelle (#732) : où part la question, avant de l'écrire.
+        etat.avertissementQuestion?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = couleurs.textMuted) }
         empechement?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = couleurs.textMuted) }
         envoi.erreur?.let { MessageErreur(it) }
         BoutonPlein(
