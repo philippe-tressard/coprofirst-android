@@ -33,6 +33,9 @@ import java.util.Collections
 class ServiceResidenceTest {
     /** Les routes en échec, pour éprouver la tolérance de la Fiche. */
     private val enEchec = mutableSetOf<String>()
+
+    /** La phrase servie sous le champ de la question : `null`, une installation d'avant le contrat 4.22.0. */
+    private var avertissement: String? = null
     private val recues: MutableList<String> = Collections.synchronizedList(mutableListOf())
     private val serveur = MockWebServer().apply {
         dispatcher = object : Dispatcher() {
@@ -73,7 +76,7 @@ class ServiceResidenceTest {
         "GET /equipements" -> 200 to """[{"id": 1, "code": "chaufferie", "libelle": "Chaufferie", "icone": "flame", "ordre": 1, "actif": true, "perimetres_libelle": ""}]"""
         "GET /perimetres" -> 200 to "[${perimetre("bat-a", "Bâtiment A", true)}, ${perimetre("ancien", "Ancien", false)}]"
         "GET /reglement/acces" -> 200 to """{"acces": false}"""
-        "GET /reglement" -> 200 to """{"disponible": true, "texte_disponible": false}"""
+        "GET /reglement" -> 200 to """{"disponible": true, "texte_disponible": false${avertissement?.let { """, "avertissement_question": "$it"""" }.orEmpty()}}"""
         "GET /reglement/questions" -> 200 to "[$QUESTION]"
         "POST /reglement/questions" -> 201 to QUESTION
         else -> 404 to """{"detail": "Not Found"}"""
@@ -144,6 +147,18 @@ class ServiceResidenceTest {
         val posee = service.poser("Puis-je fermer mon balcon ?")
         assertEquals(7, posee.id)
         assertTrue(recues.any { it == """POST /reglement/questions {"question":"Puis-je fermer mon balcon ?"}""" })
+    }
+
+    /** #732 : la phrase du serveur se lit telle quelle, dans la langue servie ; absente ou vide, rien. */
+    @Test
+    fun laPhraseSousLaQuestionEstCelleDuServeur() = runTest {
+        assertNull("une installation plus ancienne ne la sert pas", service.reglement().first.avertissementQuestion)
+        listOf("Votre question part à l'assistant.", "Your question is sent to the assistant.").forEach { servie ->
+            avertissement = servie
+            assertEquals(servie, service.reglement().first.avertissementQuestion)
+        }
+        avertissement = ""
+        assertNull(service.reglement().first.avertissementQuestion)
     }
 
     private companion object {
