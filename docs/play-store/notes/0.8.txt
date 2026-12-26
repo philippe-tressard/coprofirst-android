@@ -1,6 +1,7 @@
 Nouveautés :
-• Locataires : tous vos baux sur un écran, avec les badges confiés et l'historique.
-• Bailleurs : remettez un badge à votre locataire et reprenez-le ; l'historique de chaque bail.
-• Un lot se nomme par sa porte ou sa place.
-• Conseil syndical : les fiches des personnes et des lots, les baux par personne, le message de bienvenue.
-• Les messages de confirmation se lisent en thème sombre.
+• Notifications : l'alerte urgente montre son titre et son début, et s'ouvre d'un toucher.
+• Passkey : aussi avant Android 14, par le navigateur, si votre résidence est à jour.
+• Plan des lots : chaque étage à l'échelle, et où est votre lot.
+• Mes lots & accès : « Ma fiche » et son PDF ; rendre un lot ; commenter un bail.
+• Fil et Dossiers : qui a la main sur chaque dossier.
+• Un PDF en préparation se voit sur son bouton.
