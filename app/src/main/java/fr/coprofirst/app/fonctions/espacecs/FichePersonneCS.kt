@@ -31,11 +31,11 @@ import fr.coprofirst.app.navigation.RegistreDesMenus
 
 /**
  * La fiche d'une personne (`FichePersonne.svelte`), du plus stable (qui elle est, ses lots) à ce qui demande un geste
- * (« À vérifier »). Le serveur ne sert ni le sens d'un vote, ni une session, ni une préférence : la fiche n'en dit rien.
+ * (« À vérifier ») ; `arrivee`, ce qu'elle a déclaré de son arrivée ou de son achat (#737). Le serveur ne sert ni le sens d'un vote, ni une session, ni une préférence : la fiche n'en dit rien.
  */
-internal fun LazyListScope.fichePersonne(fiche: FichePersonne, liens: LiensDeFiche) {
+internal fun LazyListScope.fichePersonne(fiche: FichePersonne, liens: LiensDeFiche, arrivee: ArriveeSurFiche?) {
     val aVerifier = fiche.aVerifier.orEmpty()
-    corpsDeFiche(fiche.enFiche(), liens, aVerifier.size)
+    corpsDeFiche(fiche.enFiche(), liens, aVerifier.size) { arrivee?.let { sectionArrivee(it, fiche.compte.actif) } }
     finDeFiche(aVerifier, liens)
 }
 
@@ -50,7 +50,12 @@ internal fun LazyListScope.maFiche(fiche: MaFiche, liens: LiensDeFiche, exporter
 }
 
 /** Ce que les deux lectures ont en commun : l'en-tête et toutes les sections, écrites une fois. */
-private fun LazyListScope.corpsDeFiche(fiche: FicheDUnePersonne, liens: LiensDeFiche, aVerifier: Int = 0) {
+private fun LazyListScope.corpsDeFiche(
+    fiche: FicheDUnePersonne,
+    liens: LiensDeFiche,
+    aVerifier: Int = 0,
+    apresLesBaux: LazyListScope.() -> Unit = {},
+) {
     val compte = fiche.compte
     enteteDeFiche(compte.nomAffiche, null, aVerifier) {
         PastilleTeinte(Roles.statut(compte.statut).copy(libelle = Roles.statutAbrege(compte.statut)))
@@ -66,6 +71,7 @@ private fun LazyListScope.corpsDeFiche(fiche: FicheDUnePersonne, liens: LiensDeF
 
     sectionLots(fiche.lots, liens)
     sectionBaux(fiche.baux, liens)
+    apresLesBaux()
 
     titreDeSection("mandats", R.string.fiches_mandats_et_delegations, fiche.mandats.size + fiche.delegations.size)
     cartesDesMandats(fiche.mandats, liens)

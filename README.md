@@ -142,7 +142,8 @@ rédige reste dans sa langue.
   personnes masquées et « Ne plus masquer » ; les
   informations personnelles (le nom tel qu'il sera affiché se lit sous la saisie ; une
   nouvelle adresse demande le mot de passe et ne vaut qu'une fois confirmée) ; le mot de passe ; une demande de changement de profil ou de
-  bâtiment au conseil syndical ; vos droits RGPD (politique de confidentialité, refus,
+  bâtiment au conseil syndical ; votre arrivée ou votre achat (contrat 4.28.0, coprofirst#4130, #737) — des questions
+  facultatives selon le profil, relues, corrigées ou effacées ; vos droits RGPD (politique de confidentialité, refus,
   export et effacement des statistiques de navigation) ; **la demande de suppression du
   compte** — ce qui sera effacé est dit d'abord, le mot de passe la confirme,
   l'administration de la résidence la traite, et elle se retire tant qu'elle n'est pas
@@ -279,7 +280,8 @@ rédige reste dans sa langue.
 - **Espace CS** (conseil syndical) : les onglets que le serveur ouvre au compte.
   **Comptes & accès** — la file de travail du conseil : les comptes à valider, puis les
   demandes de badges et de télécommandes, chacune approuvée (un nouvel arrivant, les codes
-  remis) ou rejetée. **Badges & télécommandes** — qui détient quoi, en consultation : en
+  remis) ou rejetée ; ce que la personne a dit de son arrivée ou de son achat s'y lit et s'y complète, « J'emménage »
+  coche l'accueil, et les lots que le fichier du syndic met à sa société se rattachent d'une case (#737). **Badges & télécommandes** — qui détient quoi, en consultation : en
   tête, les écarts des badges à leurs lots et ceux des télécommandes à leurs accès fixes,
   repliés sur leur nombre de constats, dépliés d'un toucher, chacun avec les lots qu'il cite et
   les badges ou télécommandes sans lot ; puis la recherche par code, porteur ou lot, et le type. Un accès dit s'il est détenu par
@@ -303,7 +305,8 @@ rédige reste dans sa langue.
   recherche d'une personne ou d'un lot (coprofirst#3780, #661), à filtres
   cumulés, puis sa fiche complète en lecture : lots, baux, mandats, badges, dossiers, participation, ce qui reste à
   vérifier, et d'une fiche à l'autre par ses liens — copropriétaires d'un lot, porteurs d'un badge, auteur d'un dossier (coprofirst#3954,
-  #666) ; une personne sans compte a la sienne (coprofirst#3972, #674) ; l'export en PDF reste au site.
+  #666) ; son arrivée ou son achat déclaré, d'où le conseil prépare le bail, repris de ses réponses, ou ouvre la vente sur le
+  site, et note ce qui est traité (#737) ; une personne sans compte a la sienne (coprofirst#3972, #674) ; l'export en PDF reste au site.
   **Plan des lots** (coprofirst#3931, #660) — où est chaque lot : le plan de chaque
   étage dessiné, bâtiment par bâtiment, la résidence vue d'en haut, et la coupe, qui range tous les lots ; toucher un lot mène à sa
   fiche, qui montre son étage à son tour. Le dessin et le dépôt des photos restent au site. Les écrans de hall sont coupés

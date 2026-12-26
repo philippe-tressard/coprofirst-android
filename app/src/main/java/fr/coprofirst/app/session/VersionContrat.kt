@@ -63,5 +63,8 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
 
         /** Un départ enregistré d'avance garde les accès jusqu'au jour dit, et s'annule (coprofirst#4132, #734) : depuis v4.47.0. */
         val SORTIE_ANNULABLE = VersionContrat(4, 23, 0)
+
+        /** L'arrivée ou l'achat déclaré par une personne, lu et complété par le conseil (coprofirst#4130, #737) : depuis v4.52.0. */
+        val ARRIVEE_DECLAREE = VersionContrat(4, 28, 0)
     }
 }

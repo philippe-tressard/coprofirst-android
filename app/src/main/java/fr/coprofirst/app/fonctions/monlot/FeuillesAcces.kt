@@ -55,6 +55,7 @@ import fr.coprofirst.app.commun.BoutonPlein
 import fr.coprofirst.app.commun.BoutonPleinDestructif
 import fr.coprofirst.app.commun.FeuilleDeSaisie
 import fr.coprofirst.app.commun.Libelle
+import fr.coprofirst.app.commun.LigneDeChoix
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.Pastille
 import fr.coprofirst.app.commun.acces.PersonneExterieure
@@ -254,12 +255,3 @@ private fun ChoixType(type: TypeAcces, choisir: (TypeAcces) -> Unit) {
 @Composable
 internal fun Choix(libelle: String, retenu: Boolean, choisir: () -> Unit) =
     LigneDeChoix(libelle, Modifier.selectable(retenu, role = Role.RadioButton, onClick = choisir)) { RadioButton(selected = retenu, onClick = null) }
-
-/** Une ligne de choix, de la hauteur d'une cible : la case ou la pastille, puis son libellé ; `modifier` la rend sélectionnable. */
-@Composable
-internal fun LigneDeChoix(libelle: String, modifier: Modifier, controle: @Composable () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = Mise.cible).then(modifier), verticalAlignment = Alignment.CenterVertically) {
-        controle()
-        Text(libelle, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp))
-    }
-}

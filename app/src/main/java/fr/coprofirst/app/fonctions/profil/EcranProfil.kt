@@ -37,6 +37,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.modeles.UserRead
+import fr.coprofirst.app.commun.arrivee.ServiceMonArrivee
+import fr.coprofirst.app.commun.arrivee.monArrivee
 import fr.coprofirst.app.commun.masquages.ReperesMasquage
 import fr.coprofirst.app.commun.masquages.ServiceMasquages
 import fr.coprofirst.app.commun.masquages.ServiceMasquagesApi
@@ -71,8 +73,9 @@ fun EcranProfil(contexte: ContexteDeMenu) {
     val televisions = remember(contexte.session) {
         ServiceTelevisionsApi(contexte.session).takeIf { contexte.session.installation.sertLePlancher }
     }
+    val arrivee = remember(contexte.session) { monArrivee(contexte.session) }
     PageHorsLigne {
-        EcranProfil(service, contexte.session.installation, contexte.sortie, contexte.apparence, { contexte.relireDroits() }, masquages, televisions)
+        EcranProfil(service, contexte.session.installation, contexte.sortie, contexte.apparence, { contexte.relireDroits() }, masquages, televisions, arrivee)
     }
 }
 
@@ -81,7 +84,7 @@ private enum class Feuille { Identite, MotDePasse, DemandeModification, Preferen
 
 /**
  * Plus › Profil, comme l'iOS (`ProfilView`), dans l'ordre du site : la résidence et le
- * statut, les informations personnelles, la sécurité, la saisie d'une affaire, l'apparence,
+ * statut, l'arrivée ou l'achat (#737), les informations personnelles, la sécurité, la saisie d'une affaire, l'apparence,
  * « Ce que j'affiche », les droits RGPD, la demande de suppression du compte — puis tout en
  * bas les gestes de sortie.
  *
@@ -100,6 +103,8 @@ fun EcranProfil(
     masquages: ServiceMasquages? = null,
     /** Les TV du compte (#431) ; `null` : l'installation ne les sert pas, « Mes appareils » ne paraît pas. */
     televisions: ServiceTelevisions? = null,
+    /** Son arrivée ou son achat (#737) ; `null` : l'installation ne le sert pas, la section ne paraît pas. */
+    arrivee: ServiceMonArrivee? = null,
 ) {
     var feuille by rememberSaveable { mutableStateOf<Feuille?>(null) }
     var phrase by remember { mutableStateOf<Phrase?>(null) }
@@ -116,6 +121,7 @@ fun EcranProfil(
                     var compte by remember(lu) { mutableStateOf(lu) }
                     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
                         SectionResidence(installation, compte) { feuille = Feuille.DemandeModification }
+                        if (arrivee != null) SectionArrivee(arrivee, compte.statut) { phrase = Phrase.Texte(it) }
                         SectionIdentite(compte) { feuille = Feuille.Identite }
                         SectionSecurite(installation) { feuille = Feuille.MotDePasse }
                         SectionSaisieAffaire(compte, service, relireDroits) { compte = it }
@@ -251,6 +257,9 @@ internal fun SectionSecurite(installation: Installation, modifier: () -> Unit) {
 
 /** Les repères du Profil — les identifiants d'accessibilité de l'iOS, lus par le code et les tests (#536). */
 object ReperesProfil {
+    const val ARRIVEE_REPONDRE = "profil.arrivee.repondre"
+    const val ARRIVEE_EFFACER = "profil.arrivee.effacer"
+    const val ARRIVEE_EFFACER_CONFIRMER = "profil.arrivee.effacer.confirmer"
     const val DEMANDE_ENVOYER = "profil.demande.envoyer"
     const val MOT_DE_PASSE_MODIFIER = "profil.motDePasse.modifier"
     const val DROITS_REFUS = "profil.droits.refus"

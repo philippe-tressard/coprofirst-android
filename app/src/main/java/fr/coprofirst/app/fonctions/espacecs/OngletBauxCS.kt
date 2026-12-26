@@ -10,9 +10,11 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -56,7 +58,9 @@ import kotlinx.coroutines.coroutineScope
 @Composable
 fun OngletBauxCS(contexte: ContexteOnglet) {
     val service = remember(contexte.session) { ServiceBauxCSApi(contexte.session) }
-    OngletBauxCS(service, contexte.avis, contexte.actualisation)
+    // La fiche d'un locataire demande son bail (#737) : il s'ouvre une fois, ni un retour ni une rotation ne le rouvrent.
+    var aPreparer by rememberSaveable { mutableStateOf(contexte.cible) }
+    OngletBauxCS(service, contexte.avis, contexte.actualisation, aPreparer?.let(BailAPreparer::deCle)) { aPreparer = null }
 }
 
 /**
@@ -80,17 +84,32 @@ internal data class DonneesBauxCS(val baux: List<Bail>, val lots: List<LotDuComp
 }
 
 @Composable
-internal fun OngletBauxCS(service: ServiceBauxCS, avis: AvisDuGeste, actualisation: Int) {
+internal fun OngletBauxCS(
+    service: ServiceBauxCS,
+    avis: AvisDuGeste,
+    actualisation: Int,
+    aPreparer: BailAPreparer? = null,
+    prepare: () -> Unit = {},
+) {
     // Le geste ouvert : il porte un bail, que `rememberSaveable` ne garde pas.
     var geste by remember { mutableStateOf<GesteBail?>(null) }
     // La liste se relit APRÈS la fermeture de la feuille : relire dessous la retirerait de l'écran avant son envoi fini.
     var aRelire by remember { mutableStateOf(false) }
     val ressources = LocalResources.current
     val envoi = rememberEnvoi()
+    LaunchedEffect(aPreparer) {
+        if (aPreparer == null) return@LaunchedEffect
+        try {
+            geste = GesteBail.Arrivant(service.preparer(aPreparer))
+        } catch (e: ErreurService) {
+            avis.dire(e.phrase(ressources), TonAvis.Erreur)
+        }
+        prepare()
+    }
     Chargement(charger = { DonneesBauxCS.lire(service) }, cle = actualisation, squelette = { SqueletteFiche() }) { donnees, recharger ->
         val badges = gestesDesBadges(service, avis, envoi, recharger)
         Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
-            BoutonPlein(R.string.monlot_nouvel_arrivant, Modifier.testTag(ReperesEspaceCS.NOUVEL_ARRIVANT)) { geste = GesteBail.Arrivant }
+            BoutonPlein(R.string.monlot_nouvel_arrivant, Modifier.testTag(ReperesEspaceCS.NOUVEL_ARRIVANT)) { geste = GesteBail.Arrivant() }
             val annuler: (Bail) -> Unit = { bail ->
                 envoi.lancer(echec = { avis.dire(it.phrase(ressources), TonAvis.Erreur) }) {
                     service.annulerSortie(bail.id)
@@ -125,7 +144,7 @@ internal fun OngletBauxCS(service: ServiceBauxCS, avis: AvisDuGeste, actualisati
             }
             val apres: (Int) -> Unit = { texte -> avis.direApresFermeture(ressources.getString(texte)); aRelire = true }
             when (ouvert) {
-                GesteBail.Arrivant -> FeuilleArrivant(service, fermer) { apres(R.string.monlot_arrivant_enregistre) }
+                is GesteBail.Arrivant -> FeuilleArrivant(service, ouvert.depart, fermer) { apres(R.string.monlot_arrivant_enregistre) }
                 is GesteBail.Corriger -> FeuilleCorrigerBail(
                     ouvert.bail, autresBauxDeLaPersonne(donnees.baux, ouvert.bail), service, fermer, ecrit = { aRelire = true },
                 ) { apres(R.string.monlot_bail_corrige) }

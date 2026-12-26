@@ -5,8 +5,6 @@ package fr.coprofirst.app.fonctions.espacecs
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -21,13 +19,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.ChampDate
+import fr.coprofirst.app.commun.LigneACocher
+import fr.coprofirst.app.commun.LigneFiche
 import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.texte.Recherche
@@ -35,7 +34,6 @@ import fr.coprofirst.app.commun.texte.phraseEnGras
 import fr.coprofirst.app.fonctions.monlot.Bail
 import fr.coprofirst.app.fonctions.monlot.ChampPersonne
 import fr.coprofirst.app.fonctions.monlot.Feuille
-import fr.coprofirst.app.fonctions.monlot.LigneDeChoix
 import fr.coprofirst.app.fonctions.monlot.LotDuCompte
 import fr.coprofirst.app.fonctions.monlot.designation
 import fr.coprofirst.app.session.ErreurService
@@ -50,10 +48,11 @@ private const val LOTS_MONTRES = 40
 /**
  * « Nouveau locataire » (#636) : le conseil enregistre le locataire qui emménage sur un ou plusieurs lots
  * (l'appartement, sa cave, son parking — un bail par lot) ; le serveur termine le bail en cours de chaque lot.
+ * `depart` : ce que la fiche d'un locataire a déjà repris de sa déclaration (#737) — son lot s'y montre en tête.
  */
 @Composable
-fun FeuilleArrivant(service: ServiceBauxCS, fermer: () -> Unit, fait: () -> Unit) {
-    var saisie by remember { mutableStateOf(SaisieArrivant()) }
+fun FeuilleArrivant(service: ServiceBauxCS, depart: SaisieArrivant, fermer: () -> Unit, fait: () -> Unit) {
+    var saisie by remember { mutableStateOf(depart) }
     var lots by remember { mutableStateOf<List<LotDuCompte>?>(null) }
     var lotsEnErreur by remember { mutableStateOf<ErreurService?>(null) }
     var recherche by rememberSaveable { mutableStateOf("") }
@@ -76,10 +75,11 @@ fun FeuilleArrivant(service: ServiceBauxCS, fermer: () -> Unit, fait: () -> Unit
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag(ReperesEspaceCS.ARRIVANT_RECHERCHE),
         )
-        val visibles = lots.orEmpty().filter { Recherche.contientTousLesMots(listOf(it.designation()), recherche) || it.id in saisie.lotIds }
+        val visibles = lots.orEmpty().sortedByDescending { it.id in depart.lotIds }
+            .filter { Recherche.contientTousLesMots(listOf(it.designation()), recherche) || it.id in saisie.lotIds }
         Column(Modifier.testTag(ReperesEspaceCS.ARRIVANT_LOTS)) {
             visibles.take(LOTS_MONTRES).forEach { lot ->
-                CaseLot(lot.designation(), lot.id in saisie.lotIds) { saisie = saisie.avecLot(lot.id, it) }
+                LigneACocher(lot.designation(), lot.id in saisie.lotIds) { saisie = saisie.avecLot(lot.id, it) }
             }
         }
         when {
@@ -91,7 +91,9 @@ fun FeuilleArrivant(service: ServiceBauxCS, fermer: () -> Unit, fait: () -> Unit
                 color = LocalCouleurs.current.textMuted,
             )
         }
-        ChampsLocataire(saisie.locataire) { saisie = saisie.copy(locataire = it) }
+        // Un compte fait foi : son nom et ses coordonnées se lisent de lui.
+        saisie.compte?.let { LigneFiche(stringResource(R.string.fiches_locataire), it.nom) }
+            ?: ChampsLocataire(saisie.locataire) { saisie = saisie.copy(locataire = it) }
         ChampEntree(saisie.dateEntree) { saisie = saisie.copy(dateEntree = it) }
         ChampDate(stringResource(R.string.monlot_sortie_prevue), saisie.dateSortiePrevue, ReperesEspaceCS.ARRIVANT_SORTIE, minimum = saisie.dateEntree) {
             saisie = saisie.copy(dateSortiePrevue = it)
@@ -169,17 +171,10 @@ fun FeuilleBienvenue(bail: Bail, service: ServiceBauxCS, fermer: () -> Unit, fai
             style = MaterialTheme.typography.bodyLarge, color = couleurs.text,
         )
         Text(stringResource(R.string.bauxcs_bienvenue_annonce), style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted)
-        LigneDeChoix(
-            stringResource(R.string.bauxcs_partager_au_groupe),
-            Modifier.toggleable(auGroupe, role = Role.Checkbox) { auGroupe = it }.testTag(ReperesEspaceCS.BIENVENUE_AU_GROUPE),
-        ) { Checkbox(checked = auGroupe, onCheckedChange = null) }
+        LigneACocher(stringResource(R.string.bauxcs_partager_au_groupe), auGroupe, Modifier.testTag(ReperesEspaceCS.BIENVENUE_AU_GROUPE)) { auGroupe = it }
         Text(stringResource(R.string.bauxcs_partager_au_groupe_aide), style = MaterialTheme.typography.bodySmall, color = couleurs.textMuted)
     }
 }
-
-@Composable
-private fun CaseLot(libelle: String, retenu: Boolean, choisir: (Boolean) -> Unit) =
-    LigneDeChoix(libelle, Modifier.toggleable(retenu, role = Role.Checkbox, onValueChange = choisir)) { Checkbox(checked = retenu, onCheckedChange = null) }
 
 /** La date d'entrée, facultative : elle se laisse « non renseignée » et s'efface (coprofirst#3956, #667). */
 @Composable

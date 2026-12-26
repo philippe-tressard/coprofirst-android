@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
+import fr.coprofirst.app.commun.arrivee.ArriveesSimulees
 import fr.coprofirst.app.commun.perimetres.FixturesPerimetres
 import fr.coprofirst.app.commun.plan.FixturesPlan
 import kotlinx.serialization.json.Json
@@ -25,6 +26,12 @@ class ResidenceSimuleeCS {
 
     /** L'annuaire du conseil et du syndic, que les PUT réécrivent. */
     val annuaire = AnnuaireSimuleCS()
+
+    /** Ce que les personnes ont dit de leur arrivée ou de leur achat (#737). */
+    val arrivees = ArriveesSimulees()
+
+    /** Le statut de la personne 31, dont la fiche se lit (#737 : un locataire se voit proposer un bail). */
+    var statutDeLaPersonne = "copropriétaire_bailleur"
 
     /** Les requêtes reçues : « MÉTHODE /chemin corps ». */
     val recues = mutableListOf<String>()
@@ -52,6 +59,7 @@ class ResidenceSimuleeCS {
         commandeTraitee.matchEntire(route)?.let { m -> return traiterCommande(m.groupValues[1].toInt(), corps) }
         if (methode == "POST" && accueil.matches(route)) return 200 to FixturesEspaceCS.ACCUEIL
         annuaire.repondre(methode, route, corps)?.let { return it }
+        arrivees.repondre(methode, route, corps)?.let { return it }
         if (aucunEtageDessine && route == "/plan/niveaux") return 200 to "[]"
         FixturesPlan.repondre(methode, route)?.let { (code, plan) ->
             return code to if (planPlusRecent) plan.replace("\"sortie_parking\"", "\"signe_a_venir\"").replace("\"escalier\"", "\"teinte_a_venir\"") else plan
@@ -87,7 +95,7 @@ class ResidenceSimuleeCS {
                 chemin.contains("objet=lots") -> FixturesFiches.LOTS
                 else -> FixturesFiches.PERSONNES
             }
-            "GET /admin/fiches/personnes/31" -> 200 to FixturesFiches.PERSONNE
+            "GET /admin/fiches/personnes/31" -> 200 to FixturesFiches.PERSONNE.replaceFirst("copropriétaire_bailleur", statutDeLaPersonne)
             "GET /admin/fiches/sans-compte/bail-5" -> 200 to FixturesFiches.SANS_COMPTE
             "GET /admin/fiches/lots/12" -> 200 to FixturesFiches.LOT
             else -> 404 to """{"detail": "Not Found"}"""

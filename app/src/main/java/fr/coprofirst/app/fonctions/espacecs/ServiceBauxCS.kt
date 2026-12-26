@@ -9,7 +9,10 @@ import fr.coprofirst.api.modeles.BailTerminer
 import fr.coprofirst.api.modeles.BailUpdate
 import fr.coprofirst.api.modeles.BienvenueIn
 import fr.coprofirst.api.routes.BailleurApi
+import fr.coprofirst.api.routes.FichesConseilApi
 import fr.coprofirst.api.routes.LotsApi
+import fr.coprofirst.app.commun.arrivee.arriveesDuConseil
+import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.texte.nulSiVide
 import fr.coprofirst.app.fonctions.monlot.Bail
 import fr.coprofirst.app.fonctions.monlot.HistoriqueDesBaux
@@ -22,6 +25,8 @@ import fr.coprofirst.app.fonctions.monlot.lu
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.VersionContrat
 import java.time.LocalDate
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 
 /**
  * Ce que l'onglet « Baux » de l'Espace CS demande (coprofirst#3918, #656) : les baux de la RÉSIDENCE, et les
@@ -38,6 +43,9 @@ interface ServiceBauxCS : ServiceAccesBail {
 
     /** GET /lots/admin/tous : les lots de la résidence — nommer le lot d'un bail, choisir ceux d'un arrivant. */
     suspend fun tousLesLots(): List<LotDuCompte>
+
+    /** Le bail d'un locataire inscrit, repris de ce qu'il a déclaré (#737) : son compte, son entrée, son lot. */
+    suspend fun preparer(bail: BailAPreparer): SaisieArrivant
 
     /** POST /bailleur/arrivants : le locataire qui emménage ; le serveur termine le bail en cours du lot. */
     suspend fun enregistrerArrivant(saisie: SaisieArrivant)
@@ -82,12 +90,21 @@ class ServiceBauxCSApi(private val session: SessionOuverte) : ServiceBauxCS, Ser
         LotsApi(b, c).getLotsAdminTous().map { it.lu() }
     }
 
+    override suspend fun preparer(bail: BailAPreparer): SaisieArrivant = coroutineScope {
+        val dite = async { arriveesDuConseil(session)?.lire(bail.compte) }
+        val compte = session.appeler { b, c -> FichesConseilApi(b, c).getAdminFichesPersonnesCompteId(bail.compte).compte }
+        SaisieArrivant(
+            lotIds = setOfNotNull(bail.lot), dateEntree = dite.await()?.date,
+            compte = CompteLocataire(compte.id, FormatsDuSite.nomServi(compte.nomAffiche)),
+        )
+    }
+
     override suspend fun enregistrerArrivant(saisie: SaisieArrivant) {
         session.appeler { b, c ->
             BailleurApi(b, c).postBailleurArrivants(
                 saisie.locataire.pour { nom, prenom, courriel, telephone ->
                     ArrivantCreate(
-                        lotIds = saisie.lotIds.sorted(), locataireNom = nom, locatairePrenom = prenom, locataireEmail = courriel, locataireTelephone = telephone,
+                        lotIds = saisie.lotIds.sorted(), locataireId = saisie.compte?.id, locataireNom = nom, locatairePrenom = prenom, locataireEmail = courriel, locataireTelephone = telephone,
                         dateEntree = saisie.dateEntree, dateSortiePrevue = saisie.dateSortiePrevue, notes = saisie.notes.nulSiVide(),
                     )
                 },

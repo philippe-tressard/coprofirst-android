@@ -22,7 +22,7 @@ data class IdentiteLocataire(val prenom: String = "", val nom: String = "", val 
  * Ce que le conseil saisit pour « Nouveau locataire » (`ArrivantCreate`, #636) : le locataire qui
  * emménage sur un ou plusieurs lots (l'appartement, sa cave, son parking — un bail par lot). Le
  * nom est requis ; le serveur juge le reste et dit sa phrase. `dateEntree` : `null`, personne ne la connaît encore (coprofirst#3956,
- * #667).
+ * #667). `compte` : le locataire inscrit qui a déclaré son arrivée (#737) — sans nom à saisir.
  */
 data class SaisieArrivant(
     val lotIds: Set<Int> = emptySet(),
@@ -30,10 +30,29 @@ data class SaisieArrivant(
     val dateEntree: LocalDate? = null,
     val dateSortiePrevue: LocalDate? = null,
     val notes: String = "",
+    val compte: CompteLocataire? = null,
 ) {
-    val complete: Boolean get() = lotIds.isNotEmpty() && locataire.nom.isNotBlank()
+    val complete: Boolean get() = lotIds.isNotEmpty() && (compte != null || locataire.nom.isNotBlank())
 
     fun avecLot(id: Int, retenu: Boolean): SaisieArrivant = copy(lotIds = if (retenu) lotIds + id else lotIds - id)
+}
+
+/** Un locataire inscrit : son compte, et son nom tel que le serveur l'affiche. */
+data class CompteLocataire(val id: Int, val nom: String)
+
+/**
+ * Ce que la fiche d'un locataire demande à l'onglet « Baux » (`lienDuBail` du site, #737) : un bail à préparer pour ce
+ * compte, sur ce lot s'il est connu. Seuls les identifiants voyagent ; le reste se relit.
+ */
+data class BailAPreparer(val compte: Int, val lot: Int?) {
+    val cle: String get() = listOfNotNull(compte, lot).joinToString(".")
+
+    companion object {
+        fun deCle(cle: String): BailAPreparer? {
+            val ids = cle.split('.').map { it.toIntOrNull() ?: return null }
+            return BailAPreparer(ids[0], ids.getOrNull(1))
+        }
+    }
 }
 
 /**
@@ -80,7 +99,7 @@ fun aAccueillir(bail: Bail): Boolean = bail.enCours && !bail.bienvenuePubliee &&
 
 /** Ce que le conseil fait depuis Espace CS › Baux (#656) : un seul geste ouvert à la fois. */
 sealed interface GesteBail {
-    data object Arrivant : GesteBail
+    data class Arrivant(val depart: SaisieArrivant = SaisieArrivant()) : GesteBail
     data class Corriger(val bail: Bail) : GesteBail
     data class Acces(val bail: Bail) : GesteBail
     data class Bienvenue(val bail: Bail) : GesteBail
