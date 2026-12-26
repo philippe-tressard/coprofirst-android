@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
+import android.content.res.Resources
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -23,7 +24,11 @@ import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.BoutonPlein
 import fr.coprofirst.app.commun.Chargement
+import fr.coprofirst.app.commun.TonAvis
+import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
+import fr.coprofirst.app.commun.phrase
 import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.fonctions.monlot.BadgesDesBaux
 import fr.coprofirst.app.fonctions.monlot.BadgesDuBail
@@ -86,8 +91,15 @@ internal fun OngletBauxCS(service: ServiceBauxCS, avis: AvisDuGeste, actualisati
         val badges = gestesDesBadges(service, avis, envoi, recharger)
         Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
             BoutonPlein(R.string.monlot_nouvel_arrivant, Modifier.testTag(ReperesEspaceCS.NOUVEL_ARRIVANT)) { geste = GesteBail.Arrivant }
+            val annuler: (Bail) -> Unit = { bail ->
+                envoi.lancer(echec = { avis.dire(it.phrase(ressources), TonAvis.Erreur) }) {
+                    service.annulerSortie(bail.id)
+                    avis.dire(ressources.getString(R.string.monlot_sortie_annulee))
+                    recharger()
+                }
+            }
             val gestesDuBail: @Composable (Bail) -> Unit = { bail ->
-                GestesDuBail(bail, service, badges.affecter) { geste = it }
+                GestesDuBail(bail, service, badges.affecter, annuler.takeUnless { envoi.enCours }) { geste = it }
             }
             val accueil: @Composable (Bail) -> Unit = { bail ->
                 if (aAccueillir(bail)) {
@@ -125,24 +137,45 @@ internal fun OngletBauxCS(service: ServiceBauxCS, avis: AvisDuGeste, actualisati
                     avis.direApresFermeture(ressources.getString(texte), ton)
                     aRelire = true
                 }
-                is GesteBail.Terminer -> FeuilleTerminerBail(ouvert.bail, service, fermer) { apres(R.string.monlot_bail_termine) }
+                is GesteBail.Terminer -> FeuilleTerminerBail(ouvert.bail, service, fermer) { rendu ->
+                    avis.direApresFermeture(ressources.dite(rendu))
+                    aRelire = true
+                }
             }
         }
     }
 }
 
+/** Ce que « Terminer » a fait (#734) : une sortie à venir n'éteint rien avant la fin de ce jour, le bail court encore. */
+private fun Resources.dite(rendu: Bail): String = rendu.sortieEnregistree
+    ?.let { getString(R.string.monlot_sortie_enregistree, FormatsDuSite.dateCourte(it.toString())) }
+    ?: getString(R.string.monlot_bail_termine)
+
 /**
- * Les gestes sur un bail en cours : ses badges, puis corriger ou terminer — les routes du conseil servent aussi un bail avec
+ * Les gestes sur un bail en cours : ses badges, puis corriger, annuler une sortie à venir (#734) ou terminer — les routes du conseil servent aussi un bail avec
  * bailleur, mais celui-là reste à son bailleur.
  */
 @Composable
-private fun GestesDuBail(bail: Bail, service: ServiceBauxCS, affecter: ((Bail) -> Unit)?, ouvrir: (GesteBail) -> Unit) {
+private fun GestesDuBail(
+    bail: Bail,
+    service: ServiceBauxCS,
+    affecter: ((Bail) -> Unit)?,
+    annulerSortie: ((Bail) -> Unit)?,
+    ouvrir: (GesteBail) -> Unit,
+) {
     if (!bail.enCours) return
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         BoutonsDesBadges(bail, service, affecter) { ouvrir(GesteBail.Acces(it)) }
         if (!bail.sansBailleur) return@FlowRow
         TextButton(onClick = { ouvrir(GesteBail.Corriger(bail)) }, modifier = Modifier.testTag(ReperesEspaceCS.corriger(bail.id))) {
             Text(stringResource(R.string.monlot_corriger_bail))
+        }
+        if (service.sortiesDAvance && bail.sortieEnregistree?.let { it > aujourdhui() } == true) {
+            val geste = gesteEnLigne(annulerSortie != null)
+            TextButton(
+                onClick = { annulerSortie?.invoke(bail) }, enabled = geste.actif,
+                modifier = geste.modifier.testTag(ReperesEspaceCS.annulerSortie(bail.id)),
+            ) { Text(stringResource(R.string.monlot_annuler_sortie)) }
         }
         TextButton(onClick = { ouvrir(GesteBail.Terminer(bail)) }, modifier = Modifier.testTag(ReperesEspaceCS.terminer(bail.id))) {
             Text(stringResource(R.string.monlot_terminer_bail))

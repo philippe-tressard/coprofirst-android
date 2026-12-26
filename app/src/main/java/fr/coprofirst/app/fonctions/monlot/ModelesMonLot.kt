@@ -163,6 +163,13 @@ data class Bail(
         get() = statut == "actif" || statut == "en_cours_sortie" ||
             StatutBail.entries.none { it != StatutBail.UNKNOWN_DEFAULT_OPEN_API && it.value == statut }
     val termine: Boolean get() = statut == "termine"
+
+    /**
+     * La sortie ENREGISTRÉE d'un bail encore en cours (coprofirst#4132, #734) : le locataire est là jusqu'à ce jour, compris.
+     * Sur un bail terminé, la même date est une sortie réelle.
+     */
+    val sortieEnregistree: LocalDate? get() = if (enCours) dateSortieReelle?.let { runCatching { LocalDate.parse(it) }.getOrNull() } else null
+
     val nomLocataire: String get() = FormatsDuSite.nomServi(locataireNomServi)
 
     /** Le jour d'entrée, `null` si personne ne le connaît : jamais le jour de la saisie. */

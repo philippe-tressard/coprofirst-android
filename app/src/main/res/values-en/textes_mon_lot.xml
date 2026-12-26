@@ -100,6 +100,8 @@ La traduction anglaise de values/textes_mon_lot.xml (#470) : mêmes noms, même 
     <string name="monlot_entree_le">Move-in:</string>
     <string name="monlot_sortie_prevue_le">Planned move-out:</string>
     <string name="monlot_sortie_reelle_le">Actual move-out:</string>
+    <string name="monlot_sortie_enregistree_le">Recorded move-out:</string>
+    <string name="monlot_jour_inclus">%1$s included</string>
     <plurals name="monlot_inventaire">
         <item quantity="one">Inventory (%1$d handover item)</item>
         <item quantity="other">Inventory (%1$d handover items)</item>
@@ -150,6 +152,10 @@ La traduction anglaise de values/textes_mon_lot.xml (#470) : mêmes noms, même 
     <string name="monlot_arrivant_enregistre">Tenant recorded.</string>
     <string name="monlot_bail_corrige">Lease corrected.</string>
     <string name="monlot_bail_termine">Lease ended.</string>
+    <string name="monlot_sortie_enregistree">Move-out recorded: access kept up to and including %1$s.</string>
+    <string name="monlot_sortie_a_venir_aide">The tenant keeps the unit and its access fobs up to and including %1$s.</string>
+    <string name="monlot_annuler_sortie">Cancel the move-out</string>
+    <string name="monlot_sortie_annulee">Move-out cancelled.</string>
     <string name="monlot_sans_bailleur">No registered landlord</string>
     <string name="monlot_gestes_location_conseil">Landlord co-owners\' leases and the inventory are managed on the residence website.</string>
     <string name="monlot_ma_fiche">My record</string>

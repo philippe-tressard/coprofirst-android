@@ -13,6 +13,7 @@ import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
+import fr.coprofirst.app.session.VersionContrat
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -38,13 +39,13 @@ class ServiceBauxCSTest {
         start()
     }
 
-    private val session = SessionOuverte(
-        Installation("https://residence.test", "Les Glycines"),
+    private fun session(contrat: String? = null) = SessionOuverte(
+        Installation("https://residence.test", "Les Glycines", versionContrat = contrat),
         SessionsParHote(OkHttpClient()),
         Dispatchers.Unconfined,
     ) { _: AdresseInstallation -> serveur.url("/api").toString() }
 
-    private val service = ServiceBauxCSApi(session)
+    private val service = ServiceBauxCSApi(session())
 
     @After
     fun arreter() = serveur.close()
@@ -88,7 +89,8 @@ class ServiceBauxCSTest {
         assertEquals(listOf(15, 450), crees.map { it.lotId })
         assertTrue(crees.all { it.sansBailleur && it.enCours })
         service.corrigerBail(crees[0].id, CorrectionBail(IdentiteLocataire("Nina", "Essai", "", "01 99 00 00 99"), null, "Une note"))
-        service.terminerBail(crees[1].id, LocalDate.of(2026, 12, 31))
+        val rendu = service.terminerBail(crees[1].id, LocalDate.of(2026, 12, 22))
+        assertEquals("termine" to null, rendu.statut to rendu.sortieEnregistree)
         val gestes = residence.recues.filterNot { it.startsWith("GET") }
         assertEquals(
             "POST /api/bailleur/arrivants {\"lot_ids\":[15,450],\"locataire_nom\":\"Essai\",\"locataire_prenom\":\"Nina\"," +
@@ -100,17 +102,44 @@ class ServiceBauxCSTest {
                 "\"locataire_telephone\":\"01 99 00 00 99\",\"notes\":\"Une note\",\"locataire_email\":null,\"date_sortie_prevue\":null}",
             gestes[1],
         )
-        assertEquals("POST /api/bailleur/arrivants/${crees[1].id}/terminer {\"date_sortie_reelle\":\"2026-12-31\"}", gestes[2])
+        assertEquals("POST /api/bailleur/arrivants/${crees[1].id}/terminer {\"date_sortie_reelle\":\"2026-12-22\"}", gestes[2])
         val relus = service.baux().associateBy { it.id }
         assertEquals("termine", relus.getValue(crees[1].id).statut)
         assertEquals("Une note", relus.getValue(crees[0].id).notes)
     }
 
     /** La liste où le conseil décide des badges, par le service réel : la personne et le droit du conseil se lisent. */
-    private fun avecBadges(essai: suspend (ServiceBauxCS, ResidenceSimulee) -> Unit) = runTest {
-        val servie = ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX)
+    private fun avecBadges(baux: String = FixturesBauxCS.BAUX, essai: suspend (ServiceBauxCS, ResidenceSimulee) -> Unit) = runTest {
+        val servie = ResidenceSimulee(bauxDuConseil = baux)
         serveur.dispatcher = repartiteur(repondre = servie::repondre)
-        essai(ServiceBauxCSApi(session), servie)
+        essai(ServiceBauxCSApi(session()), servie)
+    }
+
+    /** #734 : une sortie à venir laisse le bail en cours ; le conseil l'annule, et le bail reprend tel quel. */
+    @Test
+    fun uneSortieAVenirNeTerminePasLeBailEtSAnnule() = avecBadges { _, servie ->
+        val service = ServiceBauxCSApi(session(VersionContrat.SORTIE_ANNULABLE.toString()))
+        assertTrue(service.sortiesDAvance)
+        val jour = LocalDate.of(2099, 3, 31)
+        val rendu = service.terminerBail(6, jour)
+        assertTrue(rendu.enCours)
+        assertEquals(jour, rendu.sortieEnregistree)
+        service.annulerSortie(6)
+        assertEquals("POST /api/bailleur/arrivants/6/annuler-sortie", servie.recues.last().trim())
+        assertEquals("actif" to null, service.baux().first { it.id == 6 }.let { it.statut to it.sortieEnregistree })
+    }
+
+    /** Un arrivant attendu sur le lot : le serveur refuse, par sa phrase ; une installation plus ancienne n'offre pas le geste. */
+    @Test
+    fun laSortieNeSAnnulePasSousUnArrivantNiSurUneInstallationAncienne() = avecBadges(
+        // Le bail 7 passe sur le lot du 6 : c'est l'arrivant qui attend.
+        FixturesBauxCS.AVEC_UNE_SORTIE.replace(""""id": 7, "lot_id": 450""", """"id": 7, "lot_id": 15"""),
+    ) { ancien, _ ->
+        assertFalse(ancien.sortiesDAvance)
+        val service = ServiceBauxCSApi(session(VersionContrat.SORTIE_ANNULABLE.toString()))
+        val refus = runCatching { service.annulerSortie(6) }.exceptionOrNull() as ErreurService.Refus
+        assertEquals("Un autre locataire est déjà attendu sur ce lot", refus.phraseServie)
+        assertEquals(LocalDate.of(2099, 3, 31), service.baux().first { it.id == 6 }.sortieEnregistree)
     }
 
     @Test
@@ -255,7 +284,7 @@ class ServiceBauxCSTest {
             val baux = FixturesBauxCS.BAUX.replace("\"bienvenue_publiee\": false,", "\"bienvenue_publiee\": false, $servi")
             ResidenceSimulee(bauxDuConseil = baux).let { servie ->
                 serveur.dispatcher = repartiteur(repondre = servie::repondre)
-                val bail = ServiceBauxCSApi(session).baux().single { it.id == 6 }
+                val bail = ServiceBauxCSApi(session()).baux().single { it.id == 6 }
                 assertEquals("servi : « $servi »", offert, aAccueillir(bail))
             }
         }

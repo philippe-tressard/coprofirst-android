@@ -42,7 +42,7 @@ import fr.coprofirst.app.session.ErreurService
 import java.time.LocalDate
 
 /** Le jour qu'il est à Paris : l'entrée et la sortie d'un bail se datent comme le site. */
-private fun aujourdhui(): LocalDate = LocalDate.now(FormatsDuSite.PARIS)
+internal fun aujourdhui(): LocalDate = LocalDate.now(FormatsDuSite.PARIS)
 
 /** Combien de lots la liste montre d'un coup : au-delà, la recherche les ramène. */
 private const val LOTS_MONTRES = 40
@@ -127,19 +127,27 @@ fun FeuilleCorrigerBail(bail: Bail, autres: List<Bail>, service: ServiceBauxCS, 
     }
 }
 
-/** « Terminer le bail » : la date de sortie réelle, aujourd'hui d'abord. */
+/**
+ * « Terminer le bail » : la date de sortie réelle, aujourd'hui d'abord ; à venir, la feuille dit ce que le locataire garde
+ * (#734). `fait` reçoit le bail rendu : lui seul dit s'il est terminé.
+ */
 @Composable
-fun FeuilleTerminerBail(bail: Bail, service: ServiceBauxCS, fermer: () -> Unit, fait: () -> Unit) {
+fun FeuilleTerminerBail(bail: Bail, service: ServiceBauxCS, fermer: () -> Unit, fait: (Bail) -> Unit) {
     var sortie by remember { mutableStateOf<LocalDate?>(aujourdhui()) }
     Feuille(R.string.monlot_terminer_bail, fermer, actif = sortie != null, envoyer = {
-        service.terminerBail(bail.id, sortie)
-        fait()
+        fait(service.terminerBail(bail.id, sortie))
     }) {
         Text(bail.nomLocataire, style = MaterialTheme.typography.titleMedium, color = LocalCouleurs.current.text)
         ChampDate(
             stringResource(R.string.monlot_sortie_reelle), sortie, ReperesEspaceCS.ARRIVANT_SORTIE,
             minimum = bail.entree,
         ) { sortie = it }
+        sortie?.takeIf { service.sortiesDAvance && it > aujourdhui() }?.let {
+            Text(
+                stringResource(R.string.monlot_sortie_a_venir_aide, FormatsDuSite.dateCourte(it.toString())),
+                style = MaterialTheme.typography.bodySmall, color = LocalCouleurs.current.textMuted,
+            )
+        }
     }
 }
 

@@ -118,6 +118,7 @@ object ReperesEspaceCS {
     const val ARRIVANT_SORTIE = "acces.arrivant.sortie"
     fun corriger(bail: Int) = "acces.location.corriger.$bail"
     fun terminer(bail: Int) = "acces.location.terminer.$bail"
+    fun annulerSortie(bail: Int) = "acces.location.annulerSortie.$bail"
 
     // Le message de bienvenue d'une personne, sur son premier bail (#670).
     fun bienvenue(bail: Int) = "acces.location.bienvenue.$bail"

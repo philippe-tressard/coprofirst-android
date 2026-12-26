@@ -294,7 +294,8 @@ rédige reste dans sa langue.
   dossiers** — ce que la relève a fait de chaque message reçu à l'adresse des dossiers, et
   pourquoi ; « Dossier #… » ouvre le dossier rejoint. **Baux** — tous les baux de la résidence,
   actifs et archives, une carte par personne (coprofirst#3936, #664), avec leur inventaire (coprofirst#3918, #656) ; « Nouveau locataire » (#636) — le locataire qui emménage sur un ou plusieurs
-  lots, dont le bail en cours se termine — puis corriger ou terminer un bail sans bailleur ;
+  lots, dont le bail en cours se termine — puis corriger ou terminer un bail sans bailleur, et
+  annuler une sortie enregistrée d'avance (contrat 4.23.0, #734) ;
   les badges du lot de chaque bail (coprofirst#3934, #664), que le conseil
   remet ou reprend tant qu'aucun copropriétaire n'y est inscrit, avec l'historique des remises ; l'historique de chaque bail, supprimé compris (#676) — sous chaque bail aussi, d'un
   toucher, et avec une date d'entrée facultative (coprofirst#3955, coprofirst#3956, #667) ; et, une

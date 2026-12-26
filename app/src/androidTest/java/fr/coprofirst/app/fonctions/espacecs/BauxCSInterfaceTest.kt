@@ -42,6 +42,7 @@ import fr.coprofirst.app.fonctions.monlot.FixturesBauxCS
 import fr.coprofirst.app.fonctions.monlot.FixturesHistorique
 import fr.coprofirst.app.fonctions.monlot.ReperesMonLot
 import fr.coprofirst.app.fonctions.monlot.ResidenceSimulee
+import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -63,10 +64,10 @@ class BauxCSInterfaceTest {
     private val serveur = ServeurDeTest()
 
     /** L'onglet ; `servie` tient ses réponses. */
-    private fun ouvrir(servie: ResidenceSimulee = ResidenceSimulee()) {
+    private fun ouvrir(servie: ResidenceSimulee = ResidenceSimulee(), contrat: VersionContrat = VersionContrat.PLANCHER) {
         residence = servie
         serveur.serveur.dispatcher = repartiteur(repondre = servie::repondre)
-        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
+        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat.toString()))
         ecran.setContent {
             ThemeCoproFirst {
                 // Le cadre de l'Espace CS, réduit à ce que l'onglet emploie : l'avis et le défilement.
@@ -126,6 +127,28 @@ class BauxCSInterfaceTest {
         ecran.toucherTag(ReperesMonLot.ENREGISTRER)
         ecran.attendreTexte("Bail terminé")
         ecran.waitUntil(DELAI_MS) { ecran.onAllNodes(hasTestTag(ReperesEspaceCS.terminer(6))).fetchSemanticsNodes().isEmpty() }
+    }
+
+    /** #734 : une sortie à venir se dit « enregistrée », s'annule d'un toucher, et le bail reprend. */
+    @Test
+    fun leConseilAnnuleUneSortieEnregistree() {
+        ouvrir(ResidenceSimulee(bauxDuConseil = FixturesBauxCS.AVEC_UNE_SORTIE), VersionContrat.SORTIE_ANNULABLE)
+        ecran.attendreTexte("31/03/2099 inclus")
+        ecran.attendreTexte("Sortie enregistrée :")
+        ecran.attendreDisparitionTag(ReperesEspaceCS.annulerSortie(7))
+        ecran.toucherTag(ReperesEspaceCS.annulerSortie(6))
+        ecran.attendreTexte("Sortie annulée")
+        ecran.attendreDisparitionTag(ReperesEspaceCS.annulerSortie(6))
+        assertEquals(1, residence.recues.count { it.startsWith("POST /api/bailleur/arrivants/6/annuler-sortie") })
+    }
+
+    /** Une installation plus ancienne ne sait pas annuler : la sortie se lit, le geste ne s'offre pas. */
+    @Test
+    fun uneInstallationAncienneNAnnulePasUneSortie() {
+        ouvrir(ResidenceSimulee(bauxDuConseil = FixturesBauxCS.AVEC_UNE_SORTIE))
+        ecran.attendreTexte("31/03/2099 inclus")
+        ecran.attendreTag(ReperesEspaceCS.terminer(6))
+        ecran.attendreDisparitionTag(ReperesEspaceCS.annulerSortie(6))
     }
 
     @Test

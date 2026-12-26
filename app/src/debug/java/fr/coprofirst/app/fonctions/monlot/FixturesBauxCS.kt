@@ -9,6 +9,9 @@ package fr.coprofirst.app.fonctions.monlot
  * si sa personne a déjà son message de bienvenue, et une entrée que personne ne connaît (8). Tout est inventé.
  */
 object FixturesBauxCS {
+    /** Les mêmes baux, le 6 quitté d'avance (coprofirst#4132, #734) : il court encore, sa sortie enregistrée au 31/03/2099. */
+    val AVEC_UNE_SORTIE: String get() = BAUX.replaceFirst(""""date_sortie_reelle": null, "statut": "actif"""", """"date_sortie_reelle": "2099-03-31", "statut": "en_cours_sortie"""")
+
     /**
      * GET /bailleur/baux-du-conseil → `[BailArrivantOut]` : une personne sur deux lots (6 et 7, saisie identique), son
      * homonyme (8 : même nom, un autre courriel), et un locataire inscrit chez un bailleur (9), dont le conseil lit les badges.

@@ -235,6 +235,7 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `postBailleurArrivants` | `Nom` `E-mail` `Téléphone` `Contenu utilisateur` |
 | `patchBailleurArrivantsBailId` | `Nom` `E-mail` `Téléphone` `Contenu utilisateur` |
 | `postBailleurArrivantsBailIdTerminer` | — |
+| `postBailleurArrivantsBailIdAnnulerSortie` | — |
 | `postBailleurArrivantsBailIdRemettreAcces` | — |
 | `postBailleurArrivantsBailIdRendreAcces` | — |
 | `postBailleurArrivantsBailIdBienvenue` | — |
