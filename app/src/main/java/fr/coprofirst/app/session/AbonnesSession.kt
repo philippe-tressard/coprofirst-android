@@ -20,6 +20,13 @@ interface AbonneSession {
      * une session refusée, l'appel au serveur échoue — l'abonné oublie sa part quand même.
      */
     suspend fun residenceFermee(session: SessionOuverte)
+
+    /**
+     * La session GARDÉE ne se rouvre plus : jeton refusé par le serveur, biométrie changée (#731).
+     * La résidence n'était pas ouverte : le push et la montre gardent leur liaison, comme l'iOS ;
+     * seul ce qu'un écran avait retenu d'elle s'efface.
+     */
+    suspend fun sessionPerdue(session: SessionOuverte) = Unit
 }
 
 /**
@@ -31,6 +38,8 @@ class AbonnesSession(private val abonnes: List<AbonneSession>) {
     suspend fun ouverte(session: SessionOuverte) = prevenir { residenceOuverte(session) }
 
     suspend fun fermee(session: SessionOuverte) = prevenir { residenceFermee(session) }
+
+    suspend fun perdue(session: SessionOuverte) = prevenir { sessionPerdue(session) }
 
     private suspend fun prevenir(geste: suspend AbonneSession.() -> Unit) {
         for (abonne in abonnes) {

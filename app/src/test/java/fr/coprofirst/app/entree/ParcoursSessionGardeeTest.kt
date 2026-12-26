@@ -5,7 +5,12 @@ package fr.coprofirst.app.entree
 
 import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.commun.ChaineGardee
+import fr.coprofirst.app.commun.ReglagesEnMemoire
 import fr.coprofirst.app.commun.repondre
+import fr.coprofirst.app.navigation.MarquePage
+import fr.coprofirst.app.navigation.MarquesPages
+import fr.coprofirst.app.session.AbonneSession
+import fr.coprofirst.app.session.AbonnesSession
 import fr.coprofirst.app.session.CoffreEnMemoire
 import fr.coprofirst.app.session.Connexion
 import fr.coprofirst.app.session.Decouverte
@@ -15,6 +20,7 @@ import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.InstallationsConnues
 import fr.coprofirst.app.session.PreuveHote
 import fr.coprofirst.app.session.ProtectionSession
+import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsGardeesEnMemoire
 import fr.coprofirst.app.session.SessionsParHote
 import fr.coprofirst.app.session.VersionContrat
@@ -71,12 +77,21 @@ class ParcoursSessionGardeeTest {
     /** Les résidences dont la session s'est close (#162). */
     private val closes = mutableListOf<Installation>()
 
+    /** Le marque-page d'un pliable (#242), et ce que les autres abonnés entendent (#731). */
+    private val marques = MarquesPages(ReglagesEnMemoire(), pliable = true)
+    private val fermees = mutableListOf<String>()
+    private val liaison = object : AbonneSession {
+        override suspend fun residenceOuverte(session: SessionOuverte) = Unit
+        override suspend fun residenceFermee(session: SessionOuverte) { fermees += session.installation.url }
+    }
+
     private fun lancer(): ParcoursEntree {
         val base = { _: Any -> serveur.url("/api").toString() }
         val sessions = SessionsParHote(OkHttpClient(), gardees)
         return ParcoursEntree(
             Decouverte(OkHttpClient(), Dispatchers.Unconfined, base), sessions,
             Connexion(sessions, Dispatchers.Unconfined, base), connues, baseApi = base, apresSortie = { closes += it },
+            abonnes = AbonnesSession(listOf(liaison, marques)),
         ) { PreuveHote.Declaree }.also { it.deverrouillage = Deverrouillage { chiffre, _ -> chiffre } }
     }
 
@@ -184,6 +199,45 @@ class ParcoursSessionGardeeTest {
         assertEquals(EcranEntree.Accueil, parcours.etat.value.ecran)
     }
 
+    /**
+     * #731, comme l'iOS (`oublierCeQuiEstGarde`) : la session gardée refusée, la page retenue de
+     * CETTE résidence s'efface. Le push et la montre ne sont pas déliés : la résidence n'a pas été fermée.
+     */
+    @Test
+    fun unJetonRefuseEffaceLaPageRetenueSansDelierLeReste() = test {
+        val autre = "https://autre.exemple.test"
+        connues.retenir(residence)
+        gardees.garder(hote, "r1")
+        for (url in listOf(residence.url, autre)) marques.ecrire(url, PAGE)
+        val parcours = lancer()
+        serveur.repondre(401)
+        parcours.ouvrirSessionGardee()
+        advanceUntilIdle()
+        assertEquals(EcranEntree.Connexion, parcours.etat.value.ecran)
+        assertNull(marques.lire(residence.url))
+        assertEquals(PAGE, marques.lire(autre))
+        assertEquals(emptyList<String>(), fermees)
+    }
+
+    /** #731 : une annulation ou une panne ne perd rien — la page retenue attend la prochaine ouverture. */
+    @Test
+    fun uneRepriseAnnuleeOuEnPanneGardeLaPageRetenue() = test {
+        connues.retenir(residence)
+        gardees.garder(hote, "r1")
+        marques.ecrire(residence.url, PAGE)
+        val parcours = lancer()
+        gardees.refuser = true
+        parcours.ouvrirSessionGardee()
+        advanceUntilIdle()
+        assertEquals(PAGE, marques.lire(residence.url))
+        gardees.refuser = false
+        serveur.repondre(503)
+        parcours.ouvrirSessionGardee()
+        advanceUntilIdle()
+        assertEquals(EcranEntree.Retour, parcours.etat.value.ecran)
+        assertEquals(PAGE, marques.lire(residence.url))
+    }
+
     @Test
     fun uneBiometrieAnnuleeLaisseLEcranDeRetourSansRienDire() = test {
         connues.retenir(residence)
@@ -256,5 +310,9 @@ class ParcoursSessionGardeeTest {
         assertEquals(EtatEntree(), parcours.etat.value)
         assertFalse(gardees.contient(hote))
         assertNull(connues.identifiant(residence))
+    }
+
+    private companion object {
+        val PAGE = MarquePage("PLUS", pageDePlus = "profil")
     }
 }
