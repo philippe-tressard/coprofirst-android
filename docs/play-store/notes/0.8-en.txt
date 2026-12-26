@@ -1,0 +1,7 @@
+What's new:
+• Notifications: an urgent alert shows its title and opening lines, and opens with a tap.
+• Passkeys: now before Android 14 too, through the browser, if your residence is up to date.
+• Unit map: every floor to scale, and where your unit is.
+• My units & access: “My record” and its PDF; return a unit; comment on a lease.
+• Feed and Cases: who is handling each case.
+• A PDF being prepared shows on its button.

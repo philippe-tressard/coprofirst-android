@@ -110,3 +110,5 @@ nombre de la version, celui des commits, ne se connaît qu'après le commit qui 
 les notes (#272). Le contrôle avant soumission (`scripts/controle_avant_soumission.py`,
 #4) refuse une version sans notes. Une nouvelle base (décision de sortie) appelle de
 nouvelles notes. La première : `notes/0.8.txt`.
+La fiche existe aussi en anglais : le même texte se tient dans `notes/<base>-en.txt`, à saisir pour en-GB et
+en-US dans la même version (500 caractères au plus, que le contrôle ne compte pas encore).
