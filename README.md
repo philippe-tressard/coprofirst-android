@@ -280,7 +280,7 @@ rédige reste dans sa langue.
   **Comptes & accès** — la file de travail du conseil : les comptes à valider, puis les
   demandes de badges et de télécommandes, chacune approuvée (un nouvel arrivant, les codes
   remis) ou rejetée ; ce que la personne a dit de son arrivée ou de son achat s'y lit et s'y complète, « J'emménage »
-  coche l'accueil, et les lots que le fichier du syndic met à sa société se rattachent d'une case (#737). **Badges & télécommandes** — qui détient quoi, en consultation : en
+  coche l'accueil, et les lots que le fichier du syndic met à sa société se rattachent d'une case (#737) ; « Départs », sous la file, ouvre la page du site (#740). **Badges & télécommandes** — qui détient quoi, en consultation : en
   tête, les écarts des badges à leurs lots et ceux des télécommandes à leurs accès fixes,
   repliés sur leur nombre de constats, dépliés d'un toucher, chacun avec les lots qu'il cite et
   les badges ou télécommandes sans lot ; puis la recherche par code, porteur ou lot, et le type. Un accès dit s'il est détenu par
