@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.apropos
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import fr.coprofirst.app.ThemeCoproFirst
@@ -23,6 +25,7 @@ import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.entree.ServeurDeTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -59,14 +62,28 @@ class PagesLegalesInterfaceTest {
         chemin.endsWith("/mentions_legales?langue=fr") ->
             """{"cle": "mentions_legales", "langue": "fr", "langue_interface": "fr", "html": "<p>L'éditeur.</p>"}"""
         chemin.endsWith("?langue=en") ->
-            """{"cle": "politique_confidentialite", "langue": "fr", "langue_interface": "en", "html": "<p>Vos données.</p>", "avis": "Only available in French."}"""
-        else -> """{"cle": "politique_confidentialite", "langue": "fr", "langue_interface": "fr", "html": "<p>Vos données.</p>"}"""
+            """{"cle": "politique_confidentialite", "langue": "fr", "langue_interface": "en", "avis": "Only available in French.",
+               "html": "<p>Vos données : <a href=\"https://autorite.exemple.test/\">la CNIL</a>.</p>"}"""
+        else -> """{"cle": "politique_confidentialite", "langue": "fr", "langue_interface": "fr",
+               "html": "<p>Vos données : <a href=\"https://autorite.exemple.test/\">la CNIL</a>.</p>"}"""
     }
 
     private fun nombre(repere: String) = ecran.onAllNodes(hasTestTag(repere)).fetchSemanticsNodes().size
 
-    private fun langueDeclaree(texte: String): List<String> =
-        ecran.onNode(hasText(texte)).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Text).orEmpty().flatMap { it.langues() }
+    private fun rendu(texte: String): List<AnnotatedString> =
+        ecran.onNode(hasText(texte)).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Text).orEmpty()
+
+    private fun langueDeclaree(texte: String): List<String> = rendu(texte).flatMap { it.langues() }
+
+    /** Déclarer la langue d'un texte garde ses liens : leur adresse, leur place, leur couleur. */
+    private fun leLienTient() {
+        val texte = rendu(DONNEES).single()
+        val lien = texte.getLinkAnnotations(0, texte.length).single()
+        val adresse = lien.item as LinkAnnotation.Url
+        assertEquals("https://autorite.exemple.test/", adresse.url)
+        assertEquals("la CNIL", texte.text.substring(lien.start, lien.end))
+        assertTrue("le lien garde sa couleur", adresse.styles?.style?.color?.isSpecified == true)
+    }
 
     private fun AnnotatedString.langues() = spanStyles.mapNotNull { it.item.localeList }.flatMap { l -> l.map { it.language } }
 
@@ -86,17 +103,23 @@ class PagesLegalesInterfaceTest {
     @Test
     fun unTexteResteEnFrancaisLeDitEnAnglais() {
         ouvrir("en", FichesAPropos.CONFIDENTIALITE)
-        ecran.attendreTexte("Vos données.")
+        ecran.attendreTexte(DONNEES)
         ecran.attendreTexte("Only available in French.")
-        assertEquals(listOf("fr"), langueDeclaree("Vos données."))
+        assertEquals(listOf("fr"), langueDeclaree(DONNEES))
+        leLienTient()
         assertEquals("aucun lien sans traduction", 0, nombre(ReperesPageLegale.QUI_FAIT_FOI))
     }
 
     @Test
     fun enFrancaisLaPageEstCelleDAvant() {
         ouvrir("fr", FichesAPropos.CONFIDENTIALITE)
-        ecran.attendreTexte("Vos données.")
+        ecran.attendreTexte(DONNEES)
+        leLienTient()
         assertEquals(0, nombre(ReperesPageLegale.AVIS))
         assertEquals(0, nombre(ReperesPageLegale.QUI_FAIT_FOI))
+    }
+
+    private companion object {
+        const val DONNEES = "Vos données : la CNIL."
     }
 }

@@ -8,6 +8,7 @@ import fr.coprofirst.app.commun.LangueDeLInterface
 import fr.coprofirst.app.commun.repartiteur
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.ErreurService
+import fr.coprofirst.app.session.HorsLigneException
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
@@ -54,7 +55,7 @@ class AProposTest {
     }
 
     /** Les lectures partent ensemble : chaque réponse se sert selon sa route. */
-    private fun service(legal: (String) -> Pair<Int, String>): ServiceAProposApi {
+    private fun service(client: OkHttpClient = OkHttpClient(), legal: (String) -> Pair<Int, String>): ServiceAProposApi {
         serveur.dispatcher = repartiteur(requete = true) { _, chemin, _ ->
             demandes += chemin
             if ("/config/legal" in chemin) legal(chemin) else 200 to """{"site_nom": "Les Glycines", "pied_de_page_annee_debut": "2024"}"""
@@ -62,7 +63,7 @@ class AProposTest {
         return ServiceAProposApi(
             SessionOuverte(
                 Installation("https://residence.exemple.test", "Les Glycines"),
-                SessionsParHote(OkHttpClient()),
+                SessionsParHote(client),
                 Dispatchers.Unconfined,
             ) { _: AdresseInstallation -> serveur.url("/api").toString() },
         )
@@ -105,6 +106,17 @@ class AProposTest {
             }
             assertEquals(AProposResidence(2024, null, TexteLegal("<p>Éditeur</p>", "fr"), null), service.aPropos())
         }
+    }
+
+    /** Hors ligne, l'appareil n'a gardé que l'ancienne lecture : elle se montre, comme avant #752. */
+    @Test
+    fun horsLigneLaLectureGardeeDAvantSeMontre() = runTest {
+        val coupe = OkHttpClient.Builder().addInterceptor { chaine ->
+            if ("/config/legal/" in chaine.request().url.encodedPath) throw HorsLigneException()
+            chaine.proceed(chaine.request())
+        }.build()
+        val service = service(coupe) { 200 to """{"mentions_legales": "<p>Éditeur</p>"}""" }
+        assertEquals(TexteLegal("<p>Éditeur</p>", "fr"), service.texteLegal(TexteLegal.MENTIONS, "en"))
     }
 
     /** Une panne n'est pas une route absente : elle se dit, et l'ancienne route n'est pas demandée. */
