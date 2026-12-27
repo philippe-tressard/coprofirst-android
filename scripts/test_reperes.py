@@ -46,6 +46,8 @@ REPERE_SEUL = re.compile(r'^(?:internal )?const val (REPERE_\w+) = "([^"$]+)"', 
 EXCEPTIONS: dict[tuple[str, str], str] = {
     ("CommunauteInterfaceTest.kt", "avis"): "l'identifiant de la rubrique « avis » de la Communauté, pas le repère "
                                              "de l'avis éphémère (REPERE_AVIS)",
+    ("AProposTest.kt", "avis"): "la clé `avis` de la réponse servie GET /config/legal/{cle} (#752)",
+    ("PagesLegalesInterfaceTest.kt", "avis"): "la clé `avis` de la réponse servie GET /config/legal/{cle} (#752)",
 }
 
 

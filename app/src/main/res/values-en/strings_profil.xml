@@ -96,9 +96,11 @@ La traduction anglaise de values/strings_profil.xml (#470) : mêmes noms, même 
     <string name="profil_resume_statut">change of type to “%1$s”</string>
     <string name="profil_resume_batiment">move to %1$s</string>
     <string name="profil_droits">Your rights (GDPR)</string>
-    <string name="profil_droits_texte">In accordance with the GDPR, you can exercise your rights of access, rectification, portability and erasure by contacting the data controller at the address given in the privacy policy.</string>
+    <string name="profil_droits_texte">Under the GDPR, you can exercise your rights of access, rectification, erasure, restriction and objection, and your right to the portability of the data processed with your consent, by writing to the data controller at the address given in the privacy policy. You can withdraw your consent to the publication of a review at any time from the Feedback tab. In the event of a dispute, you can lodge a complaint with the CNIL (the French data protection authority).</string>
+    <string name="profil_droits_traduction">This courtesy translation is provided for information only: the French version is the authoritative one.</string>
     <string name="profil_politique">Privacy policy</string>
     <string name="profil_refuser_statistiques">Refuse the collection of browsing statistics</string>
+    <string name="profil_statistiques_note">The pages and tabs you open are linked to your account: the site\'s administration sees which screens are used, who uses the site and which accounts no longer visit. Errors, display times and forms opened or sent are counted without being linked to your account. These statistics contain no sensitive personal data and are never shared with third parties. Refusing stops all collection while you are signed in; to erase what is already linked to your account, use the button below.</string>
     <string name="profil_statistiques_desactivees">Statistics collection turned off.</string>
     <string name="profil_statistiques_reactivees">Statistics collection turned back on.</string>
     <string name="profil_exporter">Export my browsing data</string>
