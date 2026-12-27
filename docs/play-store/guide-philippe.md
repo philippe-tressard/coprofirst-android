@@ -68,6 +68,8 @@ elle fait rougir la CI de toutes les PR de coprofirst. Le script la refuse donc.
 (`python3 -I scripts/controle_avant_soumission.py`) doit être vert, hors deux lignes attendues avant
 la déclaration et la construction : « Déclaration dans coprofirst » et « Manifeste fusionné ».
 Corriger après la déclaration changerait le commit, donc l'annonce.
+S'il dit des tests « épargnés à la fusion » (#755), la PR les a jugés, pas ce commit exact : lancer le
+`gh run rerun …` qu'il imprime, ou prendre le commit que la nuit a jugé.
 
 **2. Déclarer la version** (une session, dans coprofirst). Cette commande imprime le texte à coller,
 commit, plancher et greffes compris, puis refuse tant que la version n'est pas déclarée :

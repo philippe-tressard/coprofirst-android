@@ -31,6 +31,14 @@ fi
 [ -n "${VERROU_POSTE_TENU:-}" ] \
   || exec bash scripts/sous-verrou.sh "Gradle Android (pipeline.sh)" -- bash scripts/pipeline.sh "$@"
 
+# Java et le SDK du poste (README), quand le shell ne les nomme pas : un hook n'hérite d'aucun profil.
+[ -n "${JAVA_HOME:-}" ] || JAVA_HOME=$(/usr/libexec/java_home -v 21 2>/dev/null) \
+  || JAVA_HOME="$(brew --prefix openjdk@21 2>/dev/null)/libexec/openjdk.jdk/Contents/Home"
+[ -n "${ANDROID_HOME:-}" ] || ANDROID_HOME="$(brew --prefix 2>/dev/null)/share/android-commandlinetools"
+[ -f "$JAVA_HOME/bin/java" ] || { echo "❓ INCONNU : JDK 21 introuvable (JAVA_HOME ; README)" >&2; exit 2; }
+[ -f local.properties ] || [ -d "$ANDROID_HOME/platforms" ] || { echo "❓ INCONNU : SDK Android introuvable (ANDROID_HOME ; README)" >&2; exit 2; }
+export JAVA_HOME ANDROID_HOME
+
 # Deux workers au poste partagé, sur le démon commun (gradle.properties) — jamais --no-daemon.
 if [ $# -gt 0 ]; then
   exec ./gradlew -q --max-workers=2 "$@"

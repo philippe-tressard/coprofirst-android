@@ -41,6 +41,8 @@ import bilan_tests_interface as rapports  # noqa: E402
 
 REJOUABLES, SEUIL, JOURS = 2, 3, 14
 CONSIGNES = pathlib.Path("build/instables")
+#: Ce que les tests rendent à la CI (l'aperçu de la tuile) : Gradle vide ce dossier à chaque passage.
+SORTIES = "connected_android_test_additional_output"
 CLASSES = "-Pandroid.testInstrumentationRunnerArguments.class="
 #: Un nom qui se redonne tel quel à l'exécuteur : pas de test paramétré (`t[0]`).
 NOM = re.compile(r"[\w$]+(?:\.[\w$]+)+")
@@ -92,6 +94,15 @@ def consigner(tests: list[str], premier: pathlib.Path, env: dict) -> None:
             resume.write("### Tests instables, passés au rejeu\n" + "".join(f"- `{t}`\n" for t in tests) + "\n")
 
 
+def rendre_les_sorties(gardees: pathlib.Path, sorties: pathlib.Path) -> None:
+    """Ce que le premier passage avait rendu, et que le rejeu d'un seul test n'a pas réécrit."""
+    for fichier in gardees.rglob("*"):
+        cible = sorties / fichier.relative_to(gardees)
+        if fichier.is_file() and not cible.exists():
+            cible.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(fichier, cible)
+
+
 def rejouer(commande: list[str], dossier: pathlib.Path, depuis: float, jouer: Callable[[list[str]], int],
             env: dict, lire: Callable[[str], dict] | None = None) -> bool:
     """Vrai si les tests tombés de `dossier` passent, rejoués seuls. Le premier rapport se range à côté."""
@@ -104,8 +115,13 @@ def rejouer(commande: list[str], dossier: pathlib.Path, depuis: float, jouer: Ca
     premier = dossier.parent.parent / rapports.PREMIER_PASSAGE
     shutil.rmtree(premier, ignore_errors=True)
     shutil.move(dossier, premier)
+    sorties, gardees = (premier.parent / d for d in (SORTIES, SORTIES + "_premier"))
+    shutil.rmtree(gardees, ignore_errors=True)
+    if sorties.is_dir():
+        shutil.copytree(sorties, gardees)
     debut = time.time() - 2
     code = jouer(commande_du_rejeu(commande, tests))
+    rendre_les_sorties(gardees, sorties)
     verdict, motifs = rapports.juger(dossier, debut)
     lus, _ = rapports.rapports(dossier, debut)
     joues = {f"{c.get('classname')}.{c.get('name')}" for r in lus.values() for c in r.iter("testcase") if c.find("skipped") is None}
@@ -165,6 +181,15 @@ def autotest() -> bool:
             passe = rejouer(commande, dossier, 0, jouer, env, lire)
             return passe, jouees, [li.split("=", 1)[1] for li in noms() if not li.endswith("=")]
 
+    with tempfile.TemporaryDirectory() as d:
+        avant, apres = pathlib.Path(d) / "avant", pathlib.Path(d) / "apres"
+        for fichier, texte in ((avant / "x/tuile.png", "un"), (avant / "x/t.png", "un"), (apres / "x/t.png", "deux")):
+            fichier.parent.mkdir(parents=True, exist_ok=True)
+            fichier.write_text(texte, encoding="utf-8")
+        rendre_les_sorties(avant, apres)
+        rendre_les_sorties(pathlib.Path(d) / "absent", apres)
+        cas("les sorties du premier passage restent, sauf celles du rejeu",
+            {f.name: f.read_text(encoding="utf-8") for f in (apres / "x").iterdir()}, {"tuile.png": "un", "t.png": "deux"})
     rejouee = [["./gradlew", ":app:connectedDebugAndroidTest", CLASSES + "a.T#t"]]
     un = {"a.T.t": False, "a.T.u": True}
     cas("un test tombé, passé au rejeu", essai(un, {"a.T.t": True}), (True, rejouee, ["instable-a.T.t"]))

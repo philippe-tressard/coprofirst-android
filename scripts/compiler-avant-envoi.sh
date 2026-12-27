@@ -42,7 +42,12 @@ RESTE=$(git status --porcelain --untracked-files=all) || refuser "état de la co
 $RESTE"
 
 echo "── compilation de toutes les cibles, tests compris, avant l'envoi (#755)" >&2
-bash scripts/pipeline.sh "${TACHES[@]}" >&2 || refuser "une cible ne compile pas (ci-dessus)"
+bash scripts/pipeline.sh "${TACHES[@]}" >&2
+case $? in
+  0) ;;
+  2) refuser "la compilation n'a pas pu se jouer (INCONNU, ci-dessus)" ;;
+  *) refuser "une cible ne compile pas (ci-dessus)" ;;
+esac
 mkdir -p "$COMMUN/arbres-compiles" && : > "$COMMUN/arbres-compiles/$ARBRE"
 find "$COMMUN/arbres-compiles" -type f -mtime +30 -delete
 echo "✅ toutes les cibles compilent, tests compris" >&2
