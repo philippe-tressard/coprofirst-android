@@ -315,6 +315,10 @@ python3 -I scripts/verifier_ci.py \
 python3 -I scripts/arreter_emulateur.py --autotest >/dev/null \
   || echec "arreter_emulateur.py : autotest en échec (python3 -I scripts/arreter_emulateur.py --autotest)"
 
+# Le rejeu du seul test tombé, et le registre qui le compte (#755).
+python3 -I scripts/rejeu_instable.py --autotest >/dev/null \
+  || echec "rejeu_instable.py : autotest en échec (python3 -I scripts/rejeu_instable.py --autotest)"
+
 # L'étiquette CONSTANTES (#497) n'ajoute rien qu'au plancher : le juge que l'importeur joue se prouve.
 python3 -I scripts/constantes_ajoutees.py --autotest >/dev/null \
   || echec "constantes_ajoutees.py : autotest en échec (python3 -I scripts/constantes_ajoutees.py --autotest)"

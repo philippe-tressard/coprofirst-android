@@ -89,6 +89,10 @@ def verdict_ci(executions: list[dict], requis: list[str]) -> tuple[int, list[str
         if derniere.get("status") != "completed":
             code = max(code, INCONNU)
             lignes.append(f"« {nom} » n'est pas terminé ({derniere.get('status')})")
+        elif derniere.get("conclusion") == "skipped":  # sa PR l'a jugé, ce commit exact non (deja_juge.py, #755)
+            code = max(code, INCONNU)
+            passage = re.search(r"/runs/(\d+)", derniere.get("details_url") or "")
+            lignes.append(f"« {nom} » épargné à la fusion : `gh run rerun {passage.group(1) if passage else '<passage de main>'}` rejoue tout sur ce commit")
         elif derniere.get("conclusion") != "success":
             code = max(code, ROUGE)
             lignes.append(f"« {nom} » : {derniere.get('conclusion')}")
@@ -216,6 +220,9 @@ def autotest() -> bool:
     ok &= verdict_ci([vert, {**vert, "conclusion": "failure", "started_at": "2"}], ["Dépôt"])[0] == ROUGE
     ok &= verdict_ci([{**vert, "conclusion": "failure", "started_at": "0"}, vert], ["Dépôt"])[0] == OK
     ok &= verdict_ci([vert], ["Dépôt", "Interface"])[0] == INCONNU
+    saute = {**vert, "conclusion": "skipped", "details_url": "https://github.com/x/y/actions/runs/42/job/7"}
+    ok &= verdict_ci([saute], ["Dépôt"]) == (INCONNU, ["« Dépôt » épargné à la fusion : `gh run rerun 42` rejoue tout sur ce commit"])
+    ok &= verdict_ci([saute, {**vert, "started_at": "2"}], ["Dépôt"])[0] == OK  # rejoué depuis, ou la nuit
     ok &= verdict_ci([{**vert, "status": "in_progress", "conclusion": None}], ["Dépôt"])[0] == INCONNU
     ok &= verdict_ci([], [])[0] == INCONNU
     with tempfile.TemporaryDirectory() as d:

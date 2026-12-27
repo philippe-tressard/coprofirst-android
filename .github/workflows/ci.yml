@@ -15,8 +15,13 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Chaque nuit, tout joue sur main (3 h 23 à Paris, l'hiver) : une fusion épargne ce que sa PR a déjà
+  # jugé vert sur le même arbre (scripts/deja_juge.py, #755). `gh run rerun <n>` rejoue tout aussi.
+  schedule:
+    - cron: "23 2 * * *"
 permissions:
   contents: read
+  actions: read # l'arbre déjà jugé et le registre des tests instables (#755)
   issues: write # pour l'alerte seule (scripts/signaler_ci.py), dont le pas ne joue jamais sur une PR
 # L'architecture des émulateurs ; chaque job d'émulateur nomme son image (IMAGE_API,
 # IMAGE_CIBLE), lue À LA FOIS par l'émulateur et par la préparation commune, qui la tient
@@ -24,7 +29,8 @@ permissions:
 env:
   IMAGE_ARCH: x86_64
 # Une PR : sa nouvelle poussée annule l'exécution précédente (seule la dernière tête
-# compte). main : CHAQUE commit est jugé, sans annulation — c'est le filet, car la
+# compte). main : CHAQUE commit est jugé, sans annulation (un arbre que sa PR a jugé vert ne rejoue pas ses
+# émulateurs, #755) — c'est le filet, car la
 # protection exige les checks sans exiger d'être à jour (strict désactivé le 15/11 ; aucune
 # file de fusion, #328) et un main rouge passe avant tout autre lot (standards/09 §8 bis).
 # Un groupe par commit : GitHub ne garde qu'UNE exécution en attente par groupe, un groupe
@@ -33,6 +39,38 @@ concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  arbre:
+    name: Arbre déjà jugé ?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      epargnes: ${{ steps.juge.outputs.epargnes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: copie
+      - name: Ce que la PR a déjà jugé vert sur cet arbre (#755)
+        id: juge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/deja_juge.py
+          echo "https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$RUNNER_TEMP/arbre-juge.txt"
+      - name: Marque de l'arbre que cette PR juge
+        id: marque
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: arbre-juge-${{ steps.juge.outputs.arbre }}
+          path: ${{ runner.temp }}/arbre-juge.txt
+          retention-days: 14
+          if-no-files-found: error
+          overwrite: true # une exécution relancée
+      - name: Alerte (un rouge de main ouvre ou complète un ticket, #345)
+        if: ${{ (failure() || cancelled()) && github.event_name != 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ETAPES: ${{ toJSON(steps) }}
+        run: python3 -I scripts/signaler_ci.py --signaler --etat "${{ job.status }}"
   depot:
     name: Dépôt (500 lignes, encodage, modes, LICENSE, REUSE, contrat)
     runs-on: ubuntu-latest
@@ -93,6 +131,8 @@ jobs:
         run: python3 -I scripts/signaler_ci.py --signaler --etat "${{ job.status }}"
   interface:
     name: Interface (émulateur)
+    needs: arbre
+    if: ${{ !cancelled() && !contains(fromJSON(needs.arbre.outputs.epargnes || '[]'), 'interface') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -111,12 +151,18 @@ jobs:
       - name: Tests d'interface (parcours réel contre un serveur local en HTTPS)
         id: tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          GH_TOKEN: ${{ github.token }} # le registre des tests instables ; Gradle n'en hérite pas (#755)
         with:
           api-level: ${{ env.IMAGE_API }}
           target: ${{ env.IMAGE_CIBLE }}
           arch: ${{ env.IMAGE_ARCH }}
           disable-animations: true
           script: python3 -I scripts/arreter_emulateur.py -- ./gradlew --no-daemon --max-workers=4 :app:connectedDebugAndroidTest
+      - name: Test instable, passé au rejeu (#755)
+        id: instables
+        if: always()
+        uses: ./.github/actions/consigner-instables
       - name: Rapport des tests d'interface (sur échec)
         id: rapport
         # Le journal ne nomme pas le test en cause : le rapport le dit (#65).
@@ -127,6 +173,7 @@ jobs:
           path: |
             app/build/reports/androidTests/
             app/build/outputs/androidTest-results/
+            app/build/outputs/androidTest-premier-passage/
           retention-days: 7
           if-no-files-found: ignore
       - name: Bilan des tests d'interface dans le résumé (échecs, les plus lents)
@@ -149,6 +196,8 @@ jobs:
     # (coprofirst-ios#220) : l'entrée, le fil, le profil. Job à part, pour que le check requis
     # « Interface (émulateur) » garde son nom (#69).
     name: Interface tablette (échantillon)
+    needs: arbre
+    if: ${{ !cancelled() && !contains(fromJSON(needs.arbre.outputs.epargnes || '[]'), 'interface-tablette') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -167,6 +216,8 @@ jobs:
       - name: Tests d'interface (parcours réel contre un serveur local en HTTPS)
         id: tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          GH_TOKEN: ${{ github.token }} # le registre des tests instables ; Gradle n'en hérite pas (#755)
         with:
           api-level: ${{ env.IMAGE_API }}
           target: ${{ env.IMAGE_CIBLE }}
@@ -174,6 +225,10 @@ jobs:
           profile: pixel_tablet
           disable-animations: true
           script: python3 -I scripts/arreter_emulateur.py -- ./gradlew --no-daemon --max-workers=4 :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=fr.coprofirst.app.entree.ParcoursEntreeInterfaceTest,fr.coprofirst.app.fonctions.fil.FilInterfaceTest,fr.coprofirst.app.fonctions.profil.ProfilInterfaceTest"
+      - name: Test instable, passé au rejeu (#755)
+        id: instables
+        if: always()
+        uses: ./.github/actions/consigner-instables
       - name: Rapport des tests d'interface (sur échec)
         id: rapport
         # Le journal ne nomme pas le test en cause : le rapport le dit (#65).
@@ -184,6 +239,7 @@ jobs:
           path: |
             app/build/reports/androidTests/
             app/build/outputs/androidTest-results/
+            app/build/outputs/androidTest-premier-passage/
           retention-days: 7
           if-no-files-found: ignore
       - name: Bilan des tests d'interface dans le résumé (échecs, les plus lents)
@@ -205,6 +261,8 @@ jobs:
     # La montre Wear OS (#207) sur SON émulateur (écran rond) : la cloche, « Déjà lues », le
     # détail, les états vides. Job à part : les checks requis du téléphone gardent leur nom.
     name: Interface montre (Wear OS)
+    needs: arbre
+    if: ${{ !cancelled() && !contains(fromJSON(needs.arbre.outputs.epargnes || '[]'), 'interface-montre') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -223,6 +281,8 @@ jobs:
       - name: Tests d'interface de la montre
         id: tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          GH_TOKEN: ${{ github.token }} # le registre des tests instables ; Gradle n'en hérite pas (#755)
         with:
           api-level: ${{ env.IMAGE_API }}
           target: ${{ env.IMAGE_CIBLE }}
@@ -230,6 +290,10 @@ jobs:
           profile: wearos_large_round
           disable-animations: true
           script: python3 -I scripts/arreter_emulateur.py -- ./gradlew --no-daemon --max-workers=4 :montre:connectedDebugAndroidTest
+      - name: Test instable, passé au rejeu (#755)
+        id: instables
+        if: always()
+        uses: ./.github/actions/consigner-instables
       - name: Aperçu de la tuile (rendu par le test, à versionner tel quel)
         id: tuile
         if: success()
@@ -248,6 +312,7 @@ jobs:
           path: |
             montre/build/reports/androidTests/
             montre/build/outputs/androidTest-results/
+            montre/build/outputs/androidTest-premier-passage/
           retention-days: 7
           if-no-files-found: ignore
       - name: Alerte (un rouge de main ouvre ou complète un ticket, #345)

@@ -39,6 +39,7 @@ ne protège que les jobs qui l'appellent, et que l'image qu'on lui nomme. Ce jug
   l'émulateur sans délai, un arrêt qui pend tenait le job jusqu'à son `timeout-minutes` ;
   ou dont le script ne nomme aucune tâche `:<module>:connected…AndroidTest` (`TACHE_TESTS`) :
   `ARRET` en juge les rapports (#477), une instrumentation tombée rendait Gradle vert ;
+- un job épargné à la fusion autrement que par `deja_juge.py` (#755), ou sans passage de nuit ;
 - un cache de build ouvert (`--build-cache`, `org.gradle.caching=true`) dans un workflow, l'action
   commune ou `gradle.properties` : il reste FERMÉ, décision de #537 (`CACHE_FERME`).
 
@@ -54,6 +55,7 @@ import tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_ci  # noqa: E402  (le job « Build » joué et réduit, #562)
+import deja_juge  # noqa: E402  (ce qu'une fusion ne rejoue pas, #755)
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 ACTION = ".github/actions/preparer-android/action.yml"
@@ -437,11 +439,12 @@ def autotest() -> bool:
 
 def main() -> int:
     if sys.argv[1:] == ["--autotest"]:
-        bon = autotest() & build_ci.autotest()
+        bon = autotest() & build_ci.autotest() & deja_juge.autotest()
         print("✅ autotest de la préparation de la CI" if bon else "❌ autotest de la préparation de la CI en échec")
         return 0 if bon else 1
     try:
-        fautes = juger(RACINE) + build_ci.juger(RACINE)
+        ci = (RACINE / CI).read_text(encoding="utf-8")
+        fautes = juger(RACINE) + build_ci.juger(RACINE) + deja_juge.fautes_ci(ci, jobs(ci))
     except OSError as e:
         print(f"❓ préparation de la CI INCONNUE ({e})")
         return 2

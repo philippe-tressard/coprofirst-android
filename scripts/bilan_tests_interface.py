@@ -43,6 +43,9 @@ def delai_commun_ms(gestes: pathlib.Path = GESTES) -> int | None:
 
 # Le cas que l'exécuteur Android écrit quand l'instrumentation tombe (« Process crashed »).
 RUN_TOMBE = "testRunFailed"
+# Où `rejeu_instable.py` range les rapports du premier passage avant d'y rejouer un test (#755), à côté
+# du dossier des rapports : ni le juge ni la cause d'un rouge ne les relisent.
+PREMIER_PASSAGE = "androidTest-premier-passage"
 OK, REFUS, INCONNU = 0, 1, 2
 
 
@@ -94,8 +97,11 @@ def juger(dossier: pathlib.Path, depuis: float | None = None) -> tuple[int, list
 
 def bilan(dossier: pathlib.Path, delai_ms: int | None = None) -> str:
     lus, _ = rapports(dossier)
+    avant, _ = rapports(dossier.parent / PREMIER_PASSAGE)
     echecs, durees = [], {}
-    for racine in lus.values():
+    rejoues = {f"{c.get('classname')}.{c.get('name')}" for r in lus.values() for c in r.iter("testcase")
+               if en_echec(c) is None} if avant else set()
+    for racine in [*avant.values(), *lus.values()]:
         for cas in racine.iter("testcase"):
             nom = f"{cas.get('classname')}.{cas.get('name')}"
             try:
@@ -105,7 +111,8 @@ def bilan(dossier: pathlib.Path, delai_ms: int | None = None) -> str:
             defaut = en_echec(cas)
             if defaut is not None:
                 message = (defaut.get("message") or defaut.text or "").strip().splitlines()
-                echecs.append(f"- `{cas.get('classname')}.{cas.get('name')}` — {message[0][:600] if message else '(sans message)'}")
+                suite = " — **passé, rejoué seul**" if nom in rejoues else ""
+                echecs.append(f"- `{nom}` — {message[0][:600] if message else '(sans message)'}{suite}")
     lignes = ["### Tests d'interface en échec"]
     if not lus:
         lignes.append("❓ INCONNU : aucun rapport lu (le job a échoué avant les tests ?)")

@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+# SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+#
+# Le registre des tests instables (#755) : un artefact `instable-<Classe>.<méthode>` par test tombé
+# puis passé au rejeu, gardé 14 jours — la fenêtre que `scripts/rejeu_instable.py` compte (`JOURS`),
+# où il est écrit pourquoi. Chaque job d'émulateur de ci.yml l'appelle ; scripts/verifier_ci.py le tient.
+name: Consigner les tests instables
+description: Dépose un artefact par test d'interface tombé puis passé, rejoué seul.
+runs:
+  using: composite
+  steps:
+    - id: noms
+      shell: bash
+      run: python3 -I scripts/rejeu_instable.py --noms >> "$GITHUB_OUTPUT"
+    - if: steps.noms.outputs.un != ''
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ steps.noms.outputs.un }}
+        path: build/instables/${{ steps.noms.outputs.un }}
+        retention-days: 14
+        if-no-files-found: error
+        overwrite: true # le téléphone et la tablette, la même fois : une chute
+    - if: steps.noms.outputs.deux != ''
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ steps.noms.outputs.deux }}
+        path: build/instables/${{ steps.noms.outputs.deux }}
+        retention-days: 14
+        if-no-files-found: error
+        overwrite: true
