@@ -142,7 +142,7 @@ rédige reste dans sa langue.
   informations personnelles (le nom tel qu'il sera affiché se lit sous la saisie ; une
   nouvelle adresse demande le mot de passe et ne vaut qu'une fois confirmée) ; le mot de passe ; une demande de changement de profil ou de
   bâtiment au conseil syndical ; votre arrivée ou votre achat (coprofirst#4130, #737) — des questions
-  facultatives selon le profil, relues, corrigées ou effacées ; vos droits RGPD (politique de confidentialité, refus,
+  facultatives selon le profil, relues, corrigées ou effacées ; vos droits RGPD (le texte du site, politique de confidentialité, refus,
   export et effacement des statistiques de navigation) ; **la demande de suppression du
   compte** — ce qui sera effacé est dit d'abord, le mot de passe la confirme,
   l'administration de la résidence la traite, et elle se retire tant qu'elle n'est pas
@@ -331,7 +331,7 @@ rédige reste dans sa langue.
   résidence ouverte. Ni modèle ni identifiant d'appareil, rien chez l'éditeur.
 - **À propos** (Plus) : la résidence et la mention de son pied de page (©, texte libre,
   version de l'app) ; ses mentions légales et sa politique de confidentialité, lues dans
-  l'app (« Logiciel libre » sous les mentions) ; le site de CoproFirst, le code du serveur
+  l'app (« Logiciel libre » sous les mentions), dans la langue de l'interface si elle est traduite, sinon en français ; le site de CoproFirst, le code du serveur
   et celui de l'app (AGPL §13) ; chaque composant tiers embarqué, par le téléphone ou par la
   montre, et sa licence entière — la liste est confrontée au build de chacune des deux à ce
   qu'elle embarque vraiment, et la montre emporte les mêmes textes dans chaque copie, sans

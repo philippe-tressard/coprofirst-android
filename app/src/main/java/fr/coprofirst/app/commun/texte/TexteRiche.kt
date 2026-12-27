@@ -35,7 +35,7 @@ private val COLONNE = 26.sp
  * `Text` ne sait pas faire. Police (`style`) et couleur (`couleur`) viennent de l'appelant ;
  * les liens prennent `primary` de la charte et s'ouvrent par le gestionnaire d'adresses du
  * système (`LinkAnnotation.Url`). Un texte vide ne montre rien : `TexteDuSite.blocs(html)`
- * dit s'il l'est.
+ * dit s'il l'est. `langue` : celle du texte, quand elle n'est pas celle de l'interface (`enLangue`).
  */
 @Composable
 fun TexteRiche(
@@ -43,9 +43,12 @@ fun TexteRiche(
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.bodyLarge,
     couleur: Color = LocalCouleurs.current.text,
+    langue: String? = null,
 ) {
     val lien = LocalCouleurs.current.primary
-    val blocs = remember(html, lien) { TexteDuSite.blocs(html, TextLinkStyles(SpanStyle(color = lien))) }
+    val blocs = remember(html, lien, langue) {
+        TexteDuSite.blocs(html, TextLinkStyles(SpanStyle(color = lien))).map { it.copy(texte = it.texte.enLangue(langue)) }
+    }
     val colonne = with(LocalDensity.current) { COLONNE.toDp() }
     Column(modifier) {
         blocs.forEachIndexed { rang, bloc ->

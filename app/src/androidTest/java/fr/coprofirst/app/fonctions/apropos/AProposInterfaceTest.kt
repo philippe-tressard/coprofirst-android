@@ -31,7 +31,8 @@ import org.junit.runner.RunWith
 /**
  * Plus › À propos (#27), comme l'iOS : la mention servie, les deux textes légaux de la
  * résidence lus dans l'app (« Logiciel libre » sous les mentions), le code de l'app offert
- * (AGPL §13), chaque composant tiers et sa licence entière.
+ * (AGPL §13), chaque composant tiers et sa licence entière. La résidence simulée ne sert pas la page par langue : c'est
+ * une installation plus ancienne, lue par le repli (#752) ; la page par langue est à `PagesLegalesInterfaceTest`.
  */
 @RunWith(AndroidJUnit4::class)
 class AProposInterfaceTest {
