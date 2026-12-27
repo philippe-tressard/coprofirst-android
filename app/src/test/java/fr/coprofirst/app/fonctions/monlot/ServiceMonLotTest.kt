@@ -273,6 +273,25 @@ class ServiceMonLotTest {
     }
 
     /**
+     * #748 (coprofirst#4181, contrat 4.29.0) : la fiche masquée garde son libellé servi et ne se corrige pas ; lisible, ou
+     * servie sans le champ par une installation plus ancienne, elle se corrige.
+     */
+    @Test
+    fun uneFicheMasqueeNeSeCorrigePas() = runTest {
+        suspend fun servie(vigiks: String) = serveurDe(ResidenceSimulee(vigiksServis = vigiks))
+            .use { ServiceMonLotApi(session(it)).mesAcces(TypeAcces.Vigik) }.first { it.id == 11 }
+        val masquee = servie(FixturesPersonneMasquee.vigiks(FixturesPersonneMasquee.MASQUEE))
+        assertEquals("Confié avant la vente", masquee.personneExterieure?.fonction)
+        assertEquals("nom connu du conseil syndical", masquee.personneExterieure?.nom)
+        assertNull(masquee.personneExterieure?.aCorriger)
+        assertTrue("il se confie à un autre", masquee.confiable)
+        val lucie = PersonneExterieure("Infirmière", "Lucie EXEMPLE", "06 39 98 00 01")
+        assertEquals(lucie, servie(FixturesPersonneMasquee.vigiks(FixturesPersonneMasquee.LISIBLE)).personneExterieure?.aCorriger)
+        assertFalse("le champ n'est pas servi", FixturesMonLot.MES_VIGIKS.contains("masquee"))
+        assertEquals(lucie, servie(FixturesMonLot.MES_VIGIKS).personneExterieure?.aCorriger)
+    }
+
+    /**
      * coprofirst#3849 (coprofirst#3850) : la note du conseil pour l'occupant se lit sans ses blancs, une note
      * blanche n'en est pas une ; la date de modification et le lot se lisent ; non servis,
      * ils restent vides. Le commentaire du conseil, s'il était servi, n'entre jamais dans le modèle.

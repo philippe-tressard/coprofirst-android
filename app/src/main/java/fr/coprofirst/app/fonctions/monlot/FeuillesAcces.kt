@@ -148,18 +148,18 @@ private val FONCTIONS_SUGGEREES = listOf(
 /**
  * « Confier » ou « Modifier la personne » (`ConfierBadge.svelte`, coprofirst#3777) : la fonction et
  * le nom, requis — « Enregistrer » reste éteint sans eux, comme le site ; un téléphone et un
- * courriel s'il le faut, aux longueurs du serveur. Corriger part de la fiche servie.
+ * courriel s'il le faut, aux longueurs du serveur. Corriger part de la fiche servie ; une fiche masquée ne se corrige pas :
+ * la saisie est vierge, et la nouvelle personne la remplace (#748).
  */
 @Composable
 fun FeuilleConfier(acces: AccesDetenu, service: ServiceMonLot, fermer: () -> Unit, fait: () -> Unit) {
-    val servie = acces.personneExterieure
+    val servie = acces.personneExterieure?.aCorriger
     var fonction by rememberSaveable { mutableStateOf(servie?.fonction.orEmpty()) }
     var nom by rememberSaveable { mutableStateOf(servie?.nom.orEmpty()) }
     var telephone by rememberSaveable { mutableStateOf(servie?.telephone.orEmpty()) }
     var courriel by rememberSaveable { mutableStateOf(servie?.courriel.orEmpty()) }
     val personne = PersonneExterieure(fonction, nom, telephone, courriel)
-    val titre = if (servie == null) R.string.monlot_confier else R.string.monlot_modifier_personne
-    Feuille(titre, fermer, actif = !personne.incomplete, envoyer = {
+    Feuille(acces.gesteConfier, fermer, actif = !personne.incomplete, envoyer = {
         service.confier(acces, personne)
         fait()
     }) {
@@ -176,6 +176,10 @@ fun FeuilleConfier(acces: AccesDetenu, service: ServiceMonLot, fermer: () -> Uni
         Text(stringResource(R.string.monlot_personne_aide), style = MaterialTheme.typography.bodySmall, color = LocalCouleurs.current.textMuted)
     }
 }
+
+/** Le nom du geste, sur la liste et en titre de sa feuille : « Modifier la personne » s'il y a une fiche à corriger, sinon « Confier ». */
+internal val AccesDetenu.gesteConfier: Int
+    get() = if (personneExterieure?.aCorriger == null) R.string.monlot_confier else R.string.monlot_modifier_personne
 
 /** Un champ de la personne extérieure, sur une ligne. */
 @Composable

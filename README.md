@@ -184,7 +184,7 @@ rédige reste dans sa langue.
   « Signaler perdu », « Nouvel accès » (pour un de ses lots) et « Déclarer un accès » ; la
   personne extérieure qui a un badge en main (infirmière, proche, artisan : sa fonction, son nom,
   son téléphone et son courriel touchables), et, au copropriétaire du lot, « Confier », « Modifier
-  la personne » et « Reprendre » (#632) ; sous chaque badge, son lot, la date de
+  la personne » et « Reprendre » (#632) ; confié avant une vente, « Confier » à un autre si la fiche ne lui est pas ouverte (#748) ; sous chaque badge, son lot, la date de
   sa dernière modification, « Chez le locataire » s'il lui est remis (jamais au locataire
   lui-même) et la note du conseil syndical pour l'occupant — le commentaire du conseil reste au
   conseil (coprofirst#3849, coprofirst#3850) ;
