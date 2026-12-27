@@ -27,6 +27,8 @@ l'action envoie ensuite son propre `adb emu kill`, il n'y a plus d'émulateur : 
 « device not found », l'action le journalise et rend la main. `scripts/verifier_ci.py` refuse
 un émulateur dont le script ne passe pas par ici.
 
+Sans rapport, l'annotation cite l'erreur que Gradle a donnée (`erreur_gradle.py`, #751).
+
 Il ne tue qu'en CI (`GITHUB_ACTIONS=true`) : au poste partagé, un émulateur d'une autre
 session porte les mêmes noms. Hors CI, seuls des motifs nommés (`--motifs`) se tuent — l'essai.
 
@@ -57,6 +59,7 @@ import time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # `python3 -I` ne l'y met pas
 import bilan_tests_interface as rapports  # noqa: E402
+import erreur_gradle  # noqa: E402
 
 MOTIFS = ("qemu-system", "netsimd", "crashpad_handler", "emulator/emulator ")
 SERIE = "emulator-5554"  # le port par défaut de l'action (`emulator-port`)
@@ -66,8 +69,9 @@ TACHE = re.compile(r"^:([\w-]+):connected\w*AndroidTest$")
 RAPPORTS = "{module}/build/outputs/androidTest-results/connected"
 
 
-def juger_tests(commande: list[str], depuis: float) -> int:
-    """Le verdict des rapports écrits par la commande (#477) : OK, REFUS ou INCONNU."""
+def juger_tests(commande: list[str], depuis: float, erreur: str | None = None) -> int:
+    """Le verdict des rapports écrits par la commande (#477) : OK, REFUS ou INCONNU.
+    `erreur` : ce que Gradle a dit en tombant, seule cause connue quand aucun rapport n'existe (#751)."""
     modules = [m.group(1) for m in map(TACHE.match, commande) if m]
     if not modules:
         print("::error::tests d'interface INCONNUS : aucune tâche :<module>:connected…AndroidTest dans la commande (#477)")
@@ -82,6 +86,8 @@ def juger_tests(commande: list[str], depuis: float) -> int:
             print(f"tests d'interface de {module} : {motifs[0]}")
         else:
             etat = "REFUSÉS" if verdict == rapports.REFUS else "INCONNUS"
+            if verdict == rapports.INCONNU and erreur:
+                motifs = [f"{m} — Gradle s'est arrêté avant : {erreur}" for m in motifs]
             print("\n".join(f"::error::tests d'interface de {module} {etat} : {m}" for m in motifs))
         pire = rapports.REFUS if rapports.REFUS in (pire, verdict) else max(pire, verdict)
     return pire
@@ -156,11 +162,11 @@ def principal(argv: list[str]) -> int:
             return 2
     debut_commande = time.time() - 2  # la granularité de l'horodatage des fichiers
     try:
-        code = subprocess.call(commande)
+        code, erreur = erreur_gradle.jouer(commande)
     except OSError as e:
         print(f"commande introuvable : {e}")
-        code = 127
-    verdict = juger_tests(commande, debut_commande)  # rouge ou vert : le diagnostic au journal
+        code, erreur = 127, None
+    verdict = juger_tests(commande, debut_commande, erreur)  # rouge ou vert : le diagnostic au journal
     code = code or verdict
     if motifs is None and os.environ.get("GITHUB_ACTIONS") != "true":
         print("arrêt de l'émulateur non joué hors CI : un émulateur du poste peut être celui d'une autre session")
@@ -247,6 +253,16 @@ def autotest() -> int:
             with contextlib.redirect_stdout(io.StringIO()):
                 obtenu = principal(["--motifs", f"{base}-x", "--delai", "0", "--", *ecriture, *commande])
             cas(nom, obtenu, attendu)
+        # #751 : Gradle tombé avant les tests — le job reste rouge, l'annotation en dit la cause.
+        for vieux in dossier.glob("*.xml"):
+            vieux.unlink()
+        journal = io.StringIO()
+        with contextlib.redirect_stdout(journal):
+            obtenu = principal(["--motifs", f"{base}-x", "--delai", "0", "--", sys.executable, "-c",
+                                "print('* What went wrong:\\nPanne.\\n> Refus 429\\n\\n* Try:'); raise SystemExit(1)", tache])
+        cas("Gradle tombé avant les tests : son code", obtenu, 1)
+        cas("Gradle tombé avant les tests : sa cause annotée", [li.split("avant : ")[-1] for li in journal.getvalue().splitlines()
+                                                               if li.startswith("::error::tests")], ["Panne. — Refus 429"])
     print("✅ arreter_emulateur : autotest" if not rates else f"❌ arreter_emulateur : {len(rates)} cas en échec")
     return 0 if not rates else 1
 
