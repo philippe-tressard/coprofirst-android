@@ -29,8 +29,8 @@ import java.time.Instant
 
 /**
  * #714 (coprofirst#4056) : la carte repliée d'un dossier dit qui a la main, et nomme le prestataire quand
- * le dossier est chez lui — dans Dossiers comme au Fil. Une installation qui ne sert pas la main garde
- * l'état d'aujourd'hui. Tout est inventé.
+ * le dossier est chez lui — dans Dossiers comme au Fil. La carte qu'on vient de déplacer dit son
+ * état, d'ici la prochaine lecture. Tout est inventé.
  */
 @RunWith(AndroidJUnit4::class)
 class MainDuDossierInterfaceTest {
@@ -56,7 +56,7 @@ class MainDuDossierInterfaceTest {
     }
 
     @Test
-    fun uneInstallationQuiNeLaSertPasGardeLEtat() {
+    fun uneCarteDeplaceeDitSonEtatDIciLaProchaineLecture() {
         dossiers(null)
         dossier(0).assert(hasText(ETAT)).assert(hasContentDescription(ETAT, substring = true)).assert(!hasText("Syndic"))
     }
@@ -72,9 +72,9 @@ class MainDuDossierInterfaceTest {
     fun laCarteDuFilLeDitAussi() {
         val elements = listOf(element(1, MainDuDossier("Prestataire", "chez_prestataire", "Ascenseurs du Parc")), element(2, null))
         ecran.setContent { ThemeCoproFirst { Column { elements.forEach { CarteDuFil(it, session = null) } } } }
-        val (servie, ancienne) = elements.map { ecran.onNodeWithTag(repereCarte(it)) }
+        val (servie, muette) = elements.map { ecran.onNodeWithTag(repereCarte(it)) }
         servie.assert(hasContentDescription("Statut : Prestataire, Ascenseurs du Parc", substring = true))
-        ancienne.assert(hasContentDescription(TITRE, substring = true)).assert(!hasContentDescription("Statut", substring = true))
+        muette.assert(hasContentDescription(TITRE, substring = true)).assert(!hasContentDescription("Statut", substring = true))
     }
 
     private companion object {

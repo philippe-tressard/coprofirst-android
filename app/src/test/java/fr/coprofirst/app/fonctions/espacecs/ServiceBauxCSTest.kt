@@ -39,8 +39,8 @@ class ServiceBauxCSTest {
         start()
     }
 
-    private fun session(contrat: String? = null) = SessionOuverte(
-        Installation("https://residence.test", "Les Glycines", versionContrat = contrat),
+    private fun session() = SessionOuverte(
+        Installation("https://residence.test", "Les Glycines"),
         SessionsParHote(OkHttpClient()),
         Dispatchers.Unconfined,
     ) { _: AdresseInstallation -> serveur.url("/api").toString() }
@@ -124,9 +124,7 @@ class ServiceBauxCSTest {
 
     /** #734 : une sortie à venir laisse le bail en cours ; le conseil l'annule, et le bail reprend tel quel. */
     @Test
-    fun uneSortieAVenirNeTerminePasLeBailEtSAnnule() = avecBadges { _, servie ->
-        val service = ServiceBauxCSApi(session(VersionContrat.SORTIE_ANNULABLE.toString()))
-        assertTrue(service.sortiesDAvance)
+    fun uneSortieAVenirNeTerminePasLeBailEtSAnnule() = avecBadges { service, servie ->
         val jour = LocalDate.of(2099, 3, 31)
         val rendu = service.terminerBail(6, jour)
         assertTrue(rendu.enCours)
@@ -136,14 +134,12 @@ class ServiceBauxCSTest {
         assertEquals("actif" to null, service.baux().first { it.id == 6 }.let { it.statut to it.sortieEnregistree })
     }
 
-    /** Un arrivant attendu sur le lot : le serveur refuse, par sa phrase ; une installation plus ancienne n'offre pas le geste. */
+    /** Un arrivant attendu sur le lot : le serveur refuse, par sa phrase. */
     @Test
-    fun laSortieNeSAnnulePasSousUnArrivantNiSurUneInstallationAncienne() = avecBadges(
+    fun laSortieNeSAnnulePasSousUnArrivant() = avecBadges(
         // Le bail 7 passe sur le lot du 6 : c'est l'arrivant qui attend.
         FixturesBauxCS.AVEC_UNE_SORTIE.replace(""""id": 7, "lot_id": 450""", """"id": 7, "lot_id": 15"""),
-    ) { ancien, _ ->
-        assertFalse(ancien.sortiesDAvance)
-        val service = ServiceBauxCSApi(session(VersionContrat.SORTIE_ANNULABLE.toString()))
+    ) { service, _ ->
         val refus = runCatching { service.annulerSortie(6) }.exceptionOrNull() as ErreurService.Refus
         assertEquals("Un autre locataire est déjà attendu sur ce lot", refus.phraseServie)
         assertEquals(LocalDate.of(2099, 3, 31), service.baux().first { it.id == 6 }.sortieEnregistree)

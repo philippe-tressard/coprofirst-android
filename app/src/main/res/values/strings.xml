@@ -45,7 +45,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <!-- La passkey (#638) : le libellé du site. -->
     <string name="connexion_passkey">Se connecter avec une passkey</string>
     <!-- La passkey par le navigateur (#698), Android 13 et moins : ce qui la permettrait, quand elle ne s'offre pas. -->
-    <string name="passkey_residence_a_mettre_a_jour">Pour vous connecter ici avec une passkey, cette résidence doit être mise à jour. Prévenez son administrateur.</string>
     <string name="passkey_sans_navigateur">Pour vous connecter ici avec une passkey, mettez à jour votre navigateur, ou choisissez Chrome par défaut.</string>
     <string name="passkey_autre_adresse">Pour vous connecter avec une passkey, passez par l\'adresse de votre résidence : %1$s.</string>
     <string name="passkey_autre_adresse_y_aller">Utiliser cette adresse</string>

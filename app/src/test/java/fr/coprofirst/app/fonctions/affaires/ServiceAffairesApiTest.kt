@@ -86,16 +86,16 @@ class ServiceAffairesApiTest {
         assertEquals(listOf(0, 0, 1, 12), service.affaires().map { it.suites })
     }
 
-    /** Qui a la main se lit tel que servi (#714) ; une installation sous le contrat 4.17.0 ne le sert pas : `null`, la liste se lit. */
+    /** Qui a la main se lit tel que servi (#714) ; vide, le dossier n'est chez personne. */
     @Test
     fun quiALaMainSeLitTelQueServi() = runTest {
-        val tickets = listOf(ticket(3), ticket(4, suites = """, "a_la_main": "Syndic", "prestataires_en_main": """""),
-            ticket(5, suites = """, "a_la_main": "Prestataire", "prestataires_en_main": "Ascenseurs du Parc", "fusionnee": true"""),
-            ticket(6, categorie = "actualite", suites = """, "a_la_main": "Résolu", "suivi_actualite": "résolu""""))
+        val tickets = listOf(ticket(3, main = ""), ticket(4, main = "Syndic", suites = """, "prestataires_en_main": """""),
+            ticket(5, main = "Prestataire", suites = """, "prestataires_en_main": "Ascenseurs du Parc", "fusionnee": true"""),
+            ticket(6, categorie = "actualite", main = "Résolu", suites = """, "suivi_actualite": "résolu""""))
         routes("GET /api/tickets" to (200 to tickets.joinToString(prefix = "[", postfix = "]")))
         assertEquals(
             listOf(
-                null, MainDuDossier("Syndic", "ouvert"), MainDuDossier("Prestataire", "ouvert", "Ascenseurs du Parc", fusionnee = true),
+                MainDuDossier("", "ouvert"), MainDuDossier("Syndic", "ouvert"), MainDuDossier("Prestataire", "ouvert", "Ascenseurs du Parc", fusionnee = true),
                 MainDuDossier("Résolu", "résolu"),
             ),
             service.affaires().map { it.main },
@@ -432,13 +432,14 @@ class ServiceAffairesApiTest {
             prestataires: String = """[{"id": 8, "nom": "Ascenseurs du Parc"}]""",
             statutLibelle: String = "Ouvert",
             categorieLibelle: String = "Panne",
+            main: String = "CS",
             suites: String = "",
         ) = """{"id": $id, "numero": "A-000$id", "titre": "Fuite $id", "description": "<p>Une fuite</p>", "categorie": "$categorie",
             "statut": "ouvert", "priorite": "normale", "cree_le": "2026-11-02T09:00:00Z", "urgente": false,
             "categorie_libelle": "$categorieLibelle", "statut_libelle": "$statutLibelle", "suivi_actualite_libelle": "", "close": $close,
             "colonne_kanban": $colonne, "frequence_libelle": "", "nouveau": false, "nom_proprietaire": "",
             "perimetre_libelle": "Bât. A", "archivee": $archivee, "suivi_kanban": true, "prestataires": $prestataires,
-            "peut_archiver": true, "peut_deplacer_au_kanban": true$suites}"""
+            "peut_archiver": true, "peut_deplacer_au_kanban": true, "a_la_main": "$main"$suites}"""
 
         const val PROPOSITION = """{"categorie": "question", "libelle": "Question", "lecture": {"cle": "tous", "icones": ["users"],
             "court": "Tous", "long": "Tous les résidents", "titre": "Tous les résidents", "profils": [], "perimetre_reserve": false,

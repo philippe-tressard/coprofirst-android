@@ -12,9 +12,7 @@ import fr.coprofirst.app.R
  * `PastillesAffaire.svelte`) : un mot court (« CS », « Syndic », « Prestataire », ou l'état final) dans la
  * gouttière de la carte, et le nom des prestataires sur la dernière ligne, à la place de l'état.
  *
- * Le mot et les noms sont SERVIS (`a_la_main`, `prestataires_en_main`, contrat 4.17.0), jamais composés
- * ici. Une installation plus ancienne ne sert pas le mot : pas de `MainDuDossier` (`servie` rend `null`),
- * la carte garde l'état d'aujourd'hui.
+ * Le mot et les noms sont SERVIS (`a_la_main`, `prestataires_en_main`), jamais composés ici.
  */
 data class MainDuDossier(
     /** Le mot servi ; vide pour une actualité sans suivi, qui n'est chez personne : rien n'est rendu. */
@@ -34,8 +32,8 @@ data class MainDuDossier(
          * `suivi` : l'état d'une actualité suivie (`suivi_actualite`), que le serveur ne pose sur aucun
          * autre dossier ; il prime sur `statut`, qui reste alors « publié » (`etatAffiche` du site).
          */
-        fun servie(mot: String?, prestataires: String?, statut: String, suivi: String?, fusionnee: Boolean): MainDuDossier? =
-            mot?.let { MainDuDossier(it, suivi ?: statut, prestataires.orEmpty(), fusionnee) }
+        fun servie(mot: String, prestataires: String?, statut: String, suivi: String?, fusionnee: Boolean) =
+            MainDuDossier(mot, suivi ?: statut, prestataires.orEmpty(), fusionnee)
     }
 }
 

@@ -113,12 +113,11 @@ internal fun FeuilleRetirer(rattache: LocataireRattache, service: ServiceRetours
     ) { commentaire, _ -> service.retirer(rattache, commentaire) }
 
 /**
- * « 💬 Ajouter un commentaire », sous l'historique de tout bail, terminé compris ; absent d'une installation qui ne le sert
- * pas. `ajoute` : l'historique s'ouvre et le montre.
+ * « 💬 Ajouter un commentaire », sous l'historique de tout bail, terminé compris.
+ * `ajoute` : l'historique s'ouvre et le montre.
  */
 @Composable
 internal fun CommenterLeBail(bail: Int, historique: HistoriqueDesBaux, avis: AvisDuGeste, ajoute: () -> Unit) {
-    if (!historique.sertLesCommentaires) return
     var ouvert by rememberSaveable { mutableStateOf(false) }
     BoutonDeGeste(stringResource(R.string.monlot_ajouter_un_commentaire), ReperesMonLot.commenter(bail)) { ouvert = true }
     if (ouvert) {
@@ -129,7 +128,7 @@ internal fun CommenterLeBail(bail: Int, historique: HistoriqueDesBaux, avis: Avi
     }
 }
 
-/** « Rendre ce lot », ou le refus servi à sa place ; rien d'une installation qui ne le sert pas. */
+/** « Rendre ce lot », ou le refus servi à sa place. */
 @Composable
 internal fun RendreCeLot(lot: LotDuCompte, retours: RetoursLus?, ouvrir: (LotDuCompte) -> Unit) {
     if (retours == null) return

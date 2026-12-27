@@ -45,7 +45,6 @@ import fr.coprofirst.app.fonctions.monlot.ResidenceSimulee
 import fr.coprofirst.app.fonctions.profil.ReperesProfil
 import fr.coprofirst.app.fonctions.profil.SectionArrivee
 import fr.coprofirst.app.navigation.retourDuSysteme
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -75,11 +74,10 @@ class ArriveeInterfaceTest {
         }
     }
 
-    private fun session(contrat: VersionContrat = VersionContrat.ARRIVEE_DECLAREE) =
-        serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat.toString()))
+    private fun session() = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
 
-    private fun espaceCS(contrat: VersionContrat = VersionContrat.ARRIVEE_DECLAREE) {
-        val contexte = contexteEspaceCS(session(contrat))
+    private fun espaceCS() {
+        val contexte = contexteEspaceCS(session())
         ecran.setContent { CompositionLocalProvider(LocalUriHandler provides navigateur) { ThemeCoproFirst { EcranEspaceCS(contexte) } } }
     }
 
@@ -95,7 +93,7 @@ class ArriveeInterfaceTest {
     /** Aucune question n'est obligatoire : celles qu'une réponse rend utiles paraissent, et ce qui est laissé vide ne bloque rien. */
     @Test
     fun laPersonneRepondCorrigePuisEfface() {
-        val service = requireNotNull(monArrivee(session()))
+        val service = ServiceMonArriveeApi(session())
         val dites = mutableListOf<Int>()
         ecran.setContent {
             ThemeCoproFirst { Column(Modifier.verticalScroll(rememberScrollState())) { SectionArrivee(service, StatutUtilisateur.COPROPRIÉTAIRE_RÉSIDENT) { dites += it } } }
@@ -149,16 +147,6 @@ class ArriveeInterfaceTest {
         ecran.attendreTag(ReperesArrivee.ILLISIBLE)
         ecran.toucherTag(ReperesValidations.VALIDATION_ENREGISTRER)
         ecran.attendreDisparitionTag(ReperesValidations.compte(501))
-    }
-
-    /** Une installation plus ancienne : la validation d'avant, sans section ni requête. */
-    @Test
-    fun uneInstallationPlusAncienneNeMontreRien() {
-        espaceCS(VersionContrat.PLANCHER)
-        ecran.toucherTag("${ReperesValidations.compte(501)}.approuver")
-        ecran.amener(hasTestTag(ReperesValidations.NOUVEL_ARRIVANT)).assertIsOff()
-        assertEquals(0, presents(ReperesArrivee.COMPLETER))
-        assertTrue(residence.recues.none { "/arrivee" in it })
     }
 
     private fun fiche() {

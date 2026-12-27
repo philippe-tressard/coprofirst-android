@@ -32,8 +32,8 @@ data class NotificationRecue(
      */
     val lien: String? = null,
     /**
-     * Les pastilles du dossier dont elle parle, celles du Fil (contrat 4.17.0, coprofirst#4053) ; vide
-     * pour une alerte sans dossier, et sur une installation plus ancienne.
+     * Les pastilles du dossier dont elle parle, celles du Fil (coprofirst#4053) ; vide
+     * pour une alerte sans dossier.
      */
     val pastilles: List<PastilleServie> = emptyList(),
 ) {

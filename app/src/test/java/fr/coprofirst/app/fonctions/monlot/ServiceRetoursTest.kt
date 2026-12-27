@@ -14,7 +14,6 @@ import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockWebServer
@@ -27,7 +26,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Rendre un lot, retirer un locataire, commenter un bail (coprofirst#4055, #716) : les routes, les corps, et la porte. */
+/** Rendre un lot, retirer un locataire, commenter un bail (coprofirst#4055, #716) : les routes et les corps. */
 class ServiceRetoursTest {
     private var residence = RetoursSimules.locataire()
     private val serveur = MockWebServer().apply {
@@ -38,8 +37,8 @@ class ServiceRetoursTest {
     @After
     fun arreter() = serveur.close()
 
-    private fun session(contrat: String = VersionContrat.LOTS_RENDUS.toString()) = SessionOuverte(
-        Installation("https://residence.test", "Les Glycines", versionContrat = contrat), SessionsParHote(OkHttpClient()), Dispatchers.Unconfined,
+    private fun session() = SessionOuverte(
+        Installation("https://residence.test", "Les Glycines", versionContrat = VERSION_CONTRAT_PLANCHER), SessionsParHote(OkHttpClient()), Dispatchers.Unconfined,
     ) { _: AdresseInstallation -> serveur.url("/api").toString() }
 
     private suspend fun lire(session: SessionOuverte) =
@@ -109,16 +108,5 @@ class ServiceRetoursTest {
             listOf("baux/3/commentaires", "arrivants/3/commentaires", "mes-locations/3/commentaires"),
             ecrites().map { it.substringAfter("/bailleur/").substringBefore(" ") },
         )
-    }
-
-    /** Une installation au plancher : aucune des routes neuves ne part. */
-    @Test
-    fun sousLaPorteRienNePart() = runTest {
-        val ancienne = session(VERSION_CONTRAT_PLANCHER)
-        assertNull(lire(ancienne).retours)
-        val historique = HistoriqueDesBaux(ancienne, LecteurDeBaux.Locataire)
-        assertFalse(historique.sertLesCommentaires)
-        assertTrue(historique.lotsRendus().isEmpty())
-        assertTrue(residence.recues.none { it.contains("rendre") || it.contains("rendus") || it.contains("sans-bail") })
     }
 }

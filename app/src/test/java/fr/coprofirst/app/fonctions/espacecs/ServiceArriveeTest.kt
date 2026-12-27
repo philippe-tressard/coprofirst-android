@@ -12,14 +12,13 @@ import fr.coprofirst.app.commun.arrivee.ArriveeDuCompte
 import fr.coprofirst.app.commun.arrivee.ArriveesSimulees
 import fr.coprofirst.app.commun.arrivee.QuestionsDArrivee
 import fr.coprofirst.app.commun.arrivee.SaisieArrivee
-import fr.coprofirst.app.commun.arrivee.arriveesDuConseil
-import fr.coprofirst.app.commun.arrivee.monArrivee
+import fr.coprofirst.app.commun.arrivee.ServiceArriveesApi
+import fr.coprofirst.app.commun.arrivee.ServiceMonArriveeApi
 import fr.coprofirst.app.commun.validations.AccueilArrivant
 import fr.coprofirst.app.commun.validations.EtatValidations
 import fr.coprofirst.app.commun.validations.ServiceValidationsApi
 import fr.coprofirst.app.commun.validations.file
 import fr.coprofirst.app.session.ErreurService
-import fr.coprofirst.app.session.VersionContrat
 import java.time.LocalDate
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -32,13 +31,13 @@ import org.junit.Test
 
 /**
  * L'arrivée ou l'achat déclaré (#737) contre la résidence simulée, par le client GÉNÉRÉ : ce que la personne envoie et
- * efface, ce que le conseil complète, traite et rattache — et rien du tout sous une installation plus ancienne.
+ * efface, ce que le conseil complète, traite et rattache.
  */
 class ServiceArriveeTest {
-    private val banc = ServeurCS(VersionContrat.ARRIVEE_DECLAREE.toString())
+    private val banc = ServeurCS()
     private val residence = banc.residence
     private val proprietaire = QuestionsDArrivee.de("copropriétaire_résident")
-    private val service = requireNotNull(arriveesDuConseil(banc.session))
+    private val service = ServiceArriveesApi(banc.session)
 
     private fun gestes() = residence.recues.filterNot { it.startsWith("GET") }
 
@@ -46,19 +45,8 @@ class ServiceArriveeTest {
     fun arreter() = banc.close()
 
     @Test
-    fun uneInstallationPlusAncienneNeDemandeRien() = runTest {
-        ServeurCS(VersionContrat.PLANCHER.toString()).use { ancienne ->
-            assertNull(monArrivee(ancienne.session))
-            assertNull(arriveesDuConseil(ancienne.session))
-            val bail = ServiceBauxCSApi(ancienne.session).preparer(BailAPreparer(31, 12))
-            assertEquals(setOf(12) to null, bail.lotIds to bail.dateEntree)
-            assertTrue(ancienne.residence.recues.none { it.contains("arrivee") })
-        }
-    }
-
-    @Test
     fun laPersonneRepondPuisEfface() = runTest {
-        val mienne = requireNotNull(monArrivee(banc.session))
+        val mienne = ServiceMonArriveeApi(banc.session)
         assertFalse(mienne.lire().renseignee)
         val rendue = mienne.enregistrer(SaisieArrivee(emmenage = true, achat = false).envoyee(proprietaire, avecSociete = false))
         assertEquals(listOf(true, true, false), listOf(rendue.renseignee, rendue.emmenage, rendue.achat))

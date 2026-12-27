@@ -254,7 +254,8 @@ class ParcoursEntree(
         viewModelScope.launch {
             try {
                 connexion.reprendreEnLigne(ouverte)
-                _etat.update { if (it.ouverte == ouverte) it.copy(consultation = null) else it }
+                val servie = aJour(ouverte)
+                _etat.update { if (it.ouverte == ouverte) it.copy(ouverte = servie, consultation = null) else it }
             } catch (_: ReprisePerdue) {
                 if (_etat.value.ouverte == ouverte) quitterLaSessionRefusee(ouverte)
             } catch (_: ErreurService) {
@@ -344,13 +345,14 @@ class ParcoursEntree(
     }
 
     /** Une connexion (`connecter` rend `false` si la personne renonce), puis l'ouverture de la résidence. */
-    private fun entrerApres(installation: Installation, connecter: suspend () -> Boolean) {
+    private fun entrerApres(reconnue: Installation, connecter: suspend () -> Boolean) {
         navigateur.oublier()
         reconnaissance?.cancel()
         _etat.update { it.copy(connexionEnCours = true, erreurConnexion = null) }
         viewModelScope.launch {
             try {
                 if (!connecter()) return@launch _etat.update { it.copy(connexionEnCours = false) }
+                val installation = aJour(reconnue)
                 connues.retenir(installation)
                 val fraiche = connexion.lireLeCompte(installation) // AVANT d'ouvrir, comme l'iOS (#391)
                 val proposer = proposerLaGarde(installation)
@@ -366,6 +368,9 @@ class ParcoursEntree(
             }
         }
     }
+
+    /** Au contrat d'aujourd'hui : celui gardé d'avant cette version de l'app fermerait ce que le plancher offre (#724). */
+    private suspend fun aJour(installation: Installation) = if (installation.sousLePlancher) decouverte.relire(installation) else installation
 
     /**
      * Après une connexion : la session déjà gardée ici (jeton périmé,

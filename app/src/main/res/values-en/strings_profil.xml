@@ -37,12 +37,10 @@ La traduction anglaise de values/strings_profil.xml (#470) : mêmes noms, même 
     <string name="profil_preferences">What I see</string>
     <string name="profil_preferences_restreindre">Only show content from my block(s)</string>
     <string name="profil_preferences_restreindre_note">Unticked, you see the news of the whole co-owned building, except news marked confidential; ticked, you only see news from your block.</string>
-    <string name="profil_preferences_mon">From my block(s)</string>
-    <string name="profil_preferences_mon_et_documents">From my block(s), and all published documents</string>
+    <string name="profil_preferences_mon">From my block(s), and all published documents</string>
     <string name="profil_preferences_autres">From the other blocks</string>
     <string name="profil_preferences_par_defaut">default setting</string>
-    <string name="profil_preferences_toujours">Anything concerning your account — approval, role, request handled — always reaches you.</string>
-    <string name="profil_preferences_toujours_et_badges">Anything about your account — approval, role — always reaches you. The answer to an access fob request always arrives in the app; its email follows the first box under “Email notifications”.</string>
+    <string name="profil_preferences_toujours">Anything about your account — approval, role — always reaches you. The answer to an access fob request always arrives in the app; its email follows the first box under “Email notifications”.</string>
     <string name="profil_preferences_heritees">Settings marked “default” have never been changed: save to make them your choice.</string>
     <string name="profil_preferences_enregistrees">Preferences saved</string>
     <string name="profil_saisie">Case entry</string>

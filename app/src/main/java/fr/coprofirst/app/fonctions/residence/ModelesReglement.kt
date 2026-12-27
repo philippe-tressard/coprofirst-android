@@ -12,7 +12,7 @@ import java.time.Instant
 data class EtatReglement(
     val disponible: Boolean,
     val texteDisponible: Boolean,
-    /** Ce que devient la question, servi dans la langue du compte (#732) ; `null` d'un serveur d'avant. */
+    /** Ce que devient la question, servi dans la langue du compte (#732) ; `null` quand il n'en dit rien. */
     val avertissementQuestion: String? = null,
 )
 

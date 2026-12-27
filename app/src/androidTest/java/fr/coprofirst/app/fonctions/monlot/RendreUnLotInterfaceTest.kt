@@ -18,7 +18,6 @@ import fr.coprofirst.app.commun.repartiteur
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.entree.ServeurDeTest
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -28,7 +27,7 @@ import org.junit.runner.RunWith
 
 /**
  * Rendre un lot, retirer un locataire sans bail, commenter un bail (coprofirst#4055, #716), contre la résidence simulée et
- * par le vrai client ; une installation plus ancienne garde l'écran d'avant.
+ * par le vrai client.
  */
 @RunWith(AndroidJUnit4::class)
 class RendreUnLotInterfaceTest {
@@ -40,7 +39,7 @@ class RendreUnLotInterfaceTest {
     @After
     fun fermer() = serveur.close()
 
-    private fun ouvrir() = ecran.ouvrirMesLots(serveur, VersionContrat.LOTS_RENDUS.toString())
+    private fun ouvrir() = ecran.ouvrirMesLots(serveur)
 
     private fun ecrites() = residence.recues.filter { it.startsWith("POST") }
 

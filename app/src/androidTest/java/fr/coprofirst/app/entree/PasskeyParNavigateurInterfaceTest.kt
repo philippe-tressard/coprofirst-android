@@ -18,7 +18,6 @@ import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.Installation
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -35,7 +34,7 @@ class PasskeyParNavigateurInterfaceTest {
     @get:Rule
     val ecran = createComposeRule()
 
-    private val aJour = residenceSimulee(contrat = VersionContrat.CONNEXION_APP.toString())
+    private val aJour = residenceSimulee()
     private val gestes = mutableListOf<Any>()
     private val parcours = object : ActionsEntree by ActionsEntree.Inertes {
         override val navigateur = object : ActionsNavigateur {
@@ -64,11 +63,11 @@ class PasskeyParNavigateurInterfaceTest {
         ecran.runOnIdle { assertEquals(listOf<Any>(MoyenNavigateur.Lien), gestes) }
     }
 
+    /** Connue d'avant cette version de l'app : son contrat gardé tairait la passkey, il se relit (#724). */
     @Test
-    fun uneResidenceAncienneLeDitEtSeRelit() {
-        montrer(residenceSimulee(), MoyenNavigateur.Onglet)
+    fun uneResidenceAuContratGardeTropAncienSeRelit() {
+        montrer(residenceSimulee(contrat = "1.0.0"), MoyenNavigateur.Onglet)
         ecran.onNodeWithTag(Reperes.PASSKEY).assertDoesNotExist()
-        ecran.onNodeWithText("cette résidence doit être mise à jour", substring = true).assertExists()
         ecran.runOnIdle { assertEquals(listOf<Any>("relire"), gestes) }
     }
 

@@ -141,15 +141,12 @@ internal fun ParPasskey(etat: EtatEntree, parcours: ActionsEntree, parLAppareil:
     val bouton: @Composable (() -> Unit) -> Unit = { geste ->
         BoutonContour(R.string.connexion_passkey, Modifier.testTag(Reperes.PASSKEY), actif = !etat.connexionEnCours, onClick = geste)
     }
+    // Le contrat gardé de la dernière ouverture tairait la passkey : relu une fois, comme l'iOS (#724).
+    if (etat.reconnue?.sousLePlancher == true) LaunchedEffect(etat.reconnue.url) { parcours.navigateur.relireLaResidence() }
     when (voie) {
         VoiePasskey.Aucune -> Unit
         VoiePasskey.Appareil -> bouton { parcours.seConnecterParPasskey(AuthentificateurAppareil(contexte)) }
         is VoiePasskey.Navigateur -> bouton { parcours.navigateur.seConnecter(voie.moyen) }
-        VoiePasskey.ResidenceAMettreAJour -> {
-            // Ce qu'on sait d'elle peut dater d'avant sa mise à jour : relue une fois.
-            LaunchedEffect(etat.reconnue?.url) { parcours.navigateur.relireLaResidence() }
-            NotePasskey(stringResource(R.string.passkey_residence_a_mettre_a_jour))
-        }
         VoiePasskey.SansNavigateur -> NotePasskey(stringResource(R.string.passkey_sans_navigateur))
         is VoiePasskey.AutreAdresse -> Column {
             NotePasskey(stringResource(R.string.passkey_autre_adresse, voie.adresse.enSaisie))

@@ -8,7 +8,6 @@ import fr.coprofirst.app.session.Connexion
 import fr.coprofirst.app.session.Decouverte
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -19,7 +18,7 @@ interface ActionsNavigateur {
     /** « Se connecter avec une passkey », par la page de la résidence. */
     fun seConnecter(moyen: MoyenNavigateur)
 
-    /** La résidence reconnue, relue : ce qu'on en sait peut dater d'une session d'avant sa mise à jour. */
+    /** La résidence reconnue, relue : ce qu'on en sait peut dater d'avant cette version de l'app (`Installation.sousLePlancher`). */
     fun relireLaResidence()
 
     /** Aller à l'adresse que la résidence déclare : elle se découvre, puis se confirme. */
@@ -57,7 +56,7 @@ class EntreeParNavigateur internal constructor(
     override fun seConnecter(moyen: MoyenNavigateur) {
         val installation = etat.value.takeIf { it.passkeyServie && !it.connexionEnCours }?.reconnue ?: return
         val adresse = installation.adresse ?: return
-        if (!installation.sert(VersionContrat.CONNEXION_APP) || installation.adresseDeclareeAutre != null) return
+        if (installation.adresseDeclareeAutre != null) return
         if (!porte.passer(installation, adresse, SuiteConfirmation.Navigateur(moyen))) return
         etat.update { it.copy(pageAOuvrir = demande.ouvrir(installation, moyen), erreurConnexion = null) }
     }

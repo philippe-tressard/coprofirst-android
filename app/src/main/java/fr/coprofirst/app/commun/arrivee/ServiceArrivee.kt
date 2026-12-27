@@ -12,7 +12,6 @@ import fr.coprofirst.api.modeles.SocieteConfirmee
 import fr.coprofirst.api.routes.AdminApi
 import fr.coprofirst.api.routes.AuthApi
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 
 /** Ce que la personne dit de son arrivée ou de son achat, au Profil (#737). */
 interface ServiceMonArrivee {
@@ -38,21 +37,13 @@ interface ServiceArrivees {
     suspend fun confirmerSociete(compte: Int, lignes: Collection<Int>): ArriveeDeclaree
 }
 
-/** `null` : l'installation ne sert pas l'arrivée déclarée — rien ne se demande, rien ne s'affiche. */
-fun monArrivee(session: SessionOuverte): ServiceMonArrivee? = ServiceMonArriveeApi(session).takeIf { session.sertLArrivee }
-
-/** La même porte, pour le conseil. */
-fun arriveesDuConseil(session: SessionOuverte): ServiceArrivees? = ServiceArriveesApi(session).takeIf { session.sertLArrivee }
-
-private val SessionOuverte.sertLArrivee: Boolean get() = installation.sert(VersionContrat.ARRIVEE_DECLAREE)
-
-private class ServiceMonArriveeApi(private val session: SessionOuverte) : ServiceMonArrivee {
+class ServiceMonArriveeApi(private val session: SessionOuverte) : ServiceMonArrivee {
     override suspend fun lire() = session.appeler { b, c -> AuthApi(b, c).getAuthMonArrivee().lue() }
 
     override suspend fun enregistrer(saisie: ArriveeSaisie) = session.appeler { b, c -> AuthApi(b, c).putAuthMonArrivee(saisie).lue() }
 }
 
-private class ServiceArriveesApi(private val session: SessionOuverte) : ServiceArrivees {
+class ServiceArriveesApi(private val session: SessionOuverte) : ServiceArrivees {
     override suspend fun lire(compte: Int) = session.appeler { b, c -> AdminApi(b, c).getAdminUtilisateursUtilisateurIdArrivee(compte).lue() }
 
     override suspend fun completer(compte: Int, saisie: ArriveeSaisie, version: String) = session.appeler { b, c ->

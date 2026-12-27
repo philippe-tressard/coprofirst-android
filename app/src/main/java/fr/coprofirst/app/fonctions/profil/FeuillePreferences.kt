@@ -45,7 +45,7 @@ import fr.coprofirst.app.commun.rememberEnvoi
  * et dit le résultat sous ses cases, comme l'iOS.
  *
  * La case e-mail « Des autres bâtiments » ne se montre qu'au compte où elle a un effet (#733, coprofirst#4133) : le serveur
- * le dit ; tue, sa valeur repart intacte. Une installation qui n'en dit rien garde ses quatre cases et leurs mots.
+ * le dit (`regle_autres_batiments_mail`) ; tue, sa valeur repart intacte.
  *
  * ⚠️ Divergence déclarée (celle de `FeuilleProfil`) : l'iOS pousse la vue dans sa pile, avec
  * son bouton plein en bas ; ici elle s'ouvre en feuille, « Enregistrer » en haut à droite.
@@ -58,9 +58,7 @@ fun FeuillePreferences(compte: UserRead, service: ServiceProfil, fermer: () -> U
     var restreindre by remember { mutableStateOf(compte.restreindreAMesBatiments ?: false) }
     val envoi = rememberEnvoi()
     var resultat by remember { mutableStateOf<Phrase?>(null) }
-    val autresParCourriel = service.autresParCourriel(compte)
-    val montree = { cle: String -> cle != LecturePreferences.AUTRES_PAR_COURRIEL || autresParCourriel != false }
-    val mon = if (autresParCourriel == null) R.string.profil_preferences_mon else R.string.profil_preferences_mon_et_documents
+    val montree = { cle: String -> cle != LecturePreferences.AUTRES_PAR_COURRIEL || compte.regleAutresBatimentsMail == true }
     FeuilleProfil(
         titre = stringResource(R.string.profil_preferences),
         fermer = fermer,
@@ -87,7 +85,7 @@ fun FeuillePreferences(compte: UserRead, service: ServiceProfil, fermer: () -> U
         }
         TablesProfil.canauxNotifications.forEach { canal ->
             Section(canal.titre) {
-                listOf(canal.mon to mon, canal.autres to R.string.profil_preferences_autres).filter { montree(it.first) }.forEach { (cle, libelle) ->
+                listOf(canal.mon to R.string.profil_preferences_mon, canal.autres to R.string.profil_preferences_autres).filter { montree(it.first) }.forEach { (cle, libelle) ->
                     Interrupteur(
                         stringResource(libelle),
                         lecture.valeurs[cle] ?: false,
@@ -98,7 +96,7 @@ fun FeuillePreferences(compte: UserRead, service: ServiceProfil, fermer: () -> U
             }
         }
         Column(Modifier.padding(horizontal = Mise.marge + 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Note(stringResource(if (autresParCourriel == null) R.string.profil_preferences_toujours else R.string.profil_preferences_toujours_et_badges))
+            Note(stringResource(R.string.profil_preferences_toujours))
             AnimatedVisibility(lecture.heritees.any(montree)) { Note(stringResource(R.string.profil_preferences_heritees)) }
             resultat?.let { phrase ->
                 Note(phrase.texte(), couleur = if (phrase is Phrase.Erreur) couleurs.danger else couleurs.successTexte)

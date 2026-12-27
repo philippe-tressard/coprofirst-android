@@ -161,7 +161,7 @@ class ResidenceInterfaceTest {
         ecran.attendreTexte("Résolution 12")
     }
 
-    /** #732 : la phrase servie se lit sous le champ, telle quelle ; un serveur qui ne la sert pas n'affiche rien. */
+    /** #732 : la phrase servie se lit sous le champ, telle quelle ; vide, rien ne s'affiche. */
     @Test
     fun laPhraseServieSeLitSousLeChampDeLaQuestion() {
         val phrase = "Phrase du serveur, dans la langue du compte."

@@ -98,15 +98,15 @@ internal fun AccepterCommande(fermer: () -> Unit, accepter: (String) -> Unit) {
 /**
  * Approuver un compte (`ValidationCompte.svelte`), comme l'iOS (`ValidationCompteFeuille`) :
  * la case « Nouvel Arrivant », qui ouvre deux champs et déclenche l'accueil ; puis
- * « Approuver ». `arrivees` : ce que la personne a dit de son arrivée ou de son achat s'y lit et s'y complète (#737) ;
- * `null`, la résidence ne le sert pas. Sur un succès, la feuille se ferme et `fait` reçoit l'annonce du serveur ;
+ * « Approuver ». `arrivees` : ce que la personne a dit de son arrivée ou de son achat s'y lit et s'y complète (#737).
+ * Sur un succès, la feuille se ferme et `fait` reçoit l'annonce du serveur ;
  * sur un refus, elle reste ouverte et dit la phrase du serveur.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FeuilleValidationCompte(
     compte: CompteEnAttente,
-    arrivees: ServiceArrivees?,
+    arrivees: ServiceArrivees,
     valider: suspend (AccueilArrivant?, rattacher: (suspend () -> PhraseAvis)?) -> PhraseAvis?,
     fermer: () -> Unit,
     fait: (PhraseAvis?) -> Unit,

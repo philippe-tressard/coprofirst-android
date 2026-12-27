@@ -24,7 +24,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.api.infrastructure.Serializer
 import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.app.ThemeCoproFirst
@@ -39,7 +38,6 @@ import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -110,15 +108,15 @@ class SecuriteEtReglagesInterfaceTest {
         }
     }
 
-    private fun preferences(contrat: String, effet: Boolean?): MutableList<String> {
+    private fun preferences(effet: Boolean): MutableList<String> {
         val envoyees = mutableListOf<String>()
-        val ouvert = ServiceProfilApi(SessionOuverte(residenceSimulee(contrat = contrat), SessionsParHote()))
+        val ouvert = ServiceProfilApi(SessionOuverte(residenceSimulee(), SessionsParHote()))
         val simule = object : ServiceProfil by ouvert {
             override suspend fun enregistrerPreferences(json: String, restreindre: Boolean) {
                 envoyees += json
             }
         }
-        val lu = effet?.let { compte.copy(regleAutresBatimentsMail = it) } ?: compte
+        val lu = compte.copy(regleAutresBatimentsMail = effet)
         ecran.setContent { ThemeCoproFirst { FeuillePreferences(lu, simule, fermer = {}) {} } }
         ecran.attendreTag(ReperesPreferences.cle("mon_batiment_mail"))
         return envoyees
@@ -131,7 +129,7 @@ class SecuriteEtReglagesInterfaceTest {
     /** #733 : tue, la case garde sa valeur à l'enregistrement ; la cloche garde ses deux cases. */
     @Test
     fun laCaseCourrielSansEffetSeTaitEtGardeSaValeur() {
-        val envoyees = preferences(AVEC_LA_REGLE, effet = false)
+        val envoyees = preferences(effet = false)
         assertEquals(0, cases("autres_batiments_mail"))
         assertEquals(1, cases("autres_batiments_app"))
         assertEquals(2, lignes("De mon ou mes bâtiments, et tous les documents publiés"))
@@ -143,17 +141,9 @@ class SecuriteEtReglagesInterfaceTest {
 
     @Test
     fun laCaseCourrielSeMontreAuCompteOuElleAgit() {
-        preferences(AVEC_LA_REGLE, effet = true)
+        preferences(effet = true)
         assertEquals(1, cases("autres_batiments_mail"))
         assertEquals(2, lignes("De mon ou mes bâtiments, et tous les documents publiés"))
-    }
-
-    /** Une installation plus ancienne ne sert pas le champ : l'écran reste celui d'avant. */
-    @Test
-    fun uneInstallationPlusAncienneGardeSesQuatreCases() {
-        preferences(VERSION_CONTRAT_PLANCHER, effet = null)
-        assertEquals(1, cases("autres_batiments_mail"))
-        assertEquals(2, lignes("De mon ou mes bâtiments"))
     }
 
     /** Le compte de référence, et un service que personne n'appelle : aucun choix n'est touché. */
@@ -177,6 +167,5 @@ class SecuriteEtReglagesInterfaceTest {
     private companion object {
         val LARGEUR_MINIMALE = 320.dp
         const val PLUS_GRAND_TEXTE = 2f
-        val AVEC_LA_REGLE = VersionContrat.COURRIEL_AUTRES_BATIMENTS.toString()
     }
 }

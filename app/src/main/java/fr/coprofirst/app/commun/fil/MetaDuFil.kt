@@ -75,12 +75,12 @@ data class MetaDuFil(
                 urgente = affaire?.vrai("urgente") == true,
                 discret = affaire?.vrai("discret") == true,
                 suites = affaire?.entier("nombre_suites") ?: 0,
-                main = affaire?.let(::mainDe),
+                main = affaire?.texte("a_la_main")?.let { mainDe(it, affaire) },
             )
         }
 
-        private fun mainDe(affaire: JsonObject) = MainDuDossier.servie(
-            affaire.texte("a_la_main"), affaire.texte("prestataires_en_main"), affaire.texte("statut").orEmpty(),
+        private fun mainDe(mot: String, affaire: JsonObject) = MainDuDossier.servie(
+            mot, affaire.texte("prestataires_en_main"), affaire.texte("statut").orEmpty(),
             affaire.texte("suivi_actualite"), affaire.vrai("fusionnee") == true,
         )
     }

@@ -4,12 +4,12 @@
 package fr.coprofirst.app.entree
 
 import androidx.lifecycle.SavedStateHandle
+import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.fonctions.profil.FixturesProfil
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.PreuveHote
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -39,9 +39,9 @@ class ParcoursNavigateurTest : BancEntree() {
     private val resultat get() = parcours.etat.value
 
     /** La résidence reconnue, à ce contrat ; déjà ouverte une fois sur l'appareil, sauf `neuve`. */
-    private fun TestScope.reconnue(contrat: VersionContrat = VersionContrat.CONNEXION_APP, neuve: Boolean = false, declaree: String = "https://$hote") {
+    private fun TestScope.reconnue(neuve: Boolean = false, declaree: String = "https://$hote") {
         if (!neuve) connues.retenir(Installation("https://$hote", "Les Glycines"))
-        serveur.enqueue(reponseJson(200, """{"site_nom": "Les Glycines", "version_contrat": "$contrat", "site_url": "$declaree"}"""))
+        serveur.enqueue(reponseJson(200, """{"site_nom": "Les Glycines", "version_contrat": "$VERSION_CONTRAT_PLANCHER", "site_url": "$declaree"}"""))
         parcours.entrer()
         parcours.saisir(hote)
         advanceUntilIdle()
@@ -253,16 +253,8 @@ class ParcoursNavigateurTest : BancEntree() {
     }
 
     @Test
-    fun unContratTropAncienOuUnSecondNomNOuvreAucunePage() = test {
-        reconnue(contrat = VersionContrat.PLANCHER)
-        parcours.navigateur.seConnecter(MoyenNavigateur.Onglet)
-        advanceUntilIdle()
-        assertNull(resultat.pageAOuvrir)
-        // Mise à jour depuis : relue, la porte s'ouvre.
-        serveur.enqueue(reponseJson(200, """{"site_nom": "Les Glycines", "version_contrat": "${VersionContrat.CONNEXION_APP}", "site_url": "https://autre.exemple.test"}"""))
-        parcours.navigateur.relireLaResidence()
-        advanceUntilIdle()
-        assertTrue(resultat.reconnue!!.sert(VersionContrat.CONNEXION_APP))
+    fun unSecondNomNOuvreAucunePage() = test {
+        reconnue(declaree = "https://autre.exemple.test")
         parcours.navigateur.seConnecter(MoyenNavigateur.Onglet)
         advanceUntilIdle()
         assertNull("ouverte par un second nom", resultat.pageAOuvrir)

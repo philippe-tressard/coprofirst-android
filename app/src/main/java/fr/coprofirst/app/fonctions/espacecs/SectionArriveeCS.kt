@@ -25,7 +25,7 @@ import fr.coprofirst.app.commun.arrivee.BienDeclare
 import fr.coprofirst.app.commun.arrivee.LotsDeLaSociete
 import fr.coprofirst.app.commun.arrivee.ReperesArrivee
 import fr.coprofirst.app.commun.arrivee.ReponsesDuCompte
-import fr.coprofirst.app.commun.arrivee.arriveesDuConseil
+import fr.coprofirst.app.commun.arrivee.ServiceArriveesApi
 import fr.coprofirst.app.commun.arrivee.rememberArriveeDuCompte
 import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
@@ -46,11 +46,11 @@ internal class ArriveeSurFiche(
     val vente: (lot: Int) -> String?,
 )
 
-/** `null` : ce n'est pas la fiche d'un compte, il n'a pas de question, ou la résidence ne sert pas l'arrivée déclarée. */
+/** `null` : ce n'est pas la fiche d'un compte, ou il n'a pas de question. */
 @Composable
 internal fun rememberArriveeSurFiche(contexte: ContexteOnglet, lue: FicheLue?): ArriveeSurFiche? {
     val compte = (lue as? FicheLue.Personne)?.donnees?.compte ?: return null
-    val service = remember(contexte.session) { arriveesDuConseil(contexte.session) }
+    val service = remember(contexte.session) { ServiceArriveesApi(contexte.session) }
     val reponses = rememberArriveeDuCompte(service, compte.id, compte.statut, contexte.actualisation) ?: return null
     val envoi = rememberEnvoi()
     val ressources = LocalResources.current
