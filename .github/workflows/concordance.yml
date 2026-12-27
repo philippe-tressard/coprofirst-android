@@ -106,7 +106,12 @@ jobs:
         run: |
           codes="plancher=$PLANCHER montee=$MONTEE jumeaux=$JUMEAUX vitrine=$VITRINE"
           echo "$codes"
-          echo "cause=$codes" >> "$GITHUB_OUTPUT" # quatre verdicts, autant de causes pour l'alerte (scripts/causes_ci.py)
+          # Ce que l'alerte lit de ce pas (scripts/causes_ci.py) : quatre verdicts, autant de causes ; un INCONNU
+          # est une panne, la même où qu'elle frappe, un écart (1) ne se tait pas derrière elle.
+          echo "cause=$codes" >> "$GITHUB_OUTPUT"
+          for code in "$PLANCHER" "$MONTEE" "$JUMEAUX" "$VITRINE"; do
+            case "$code" in 0 | 3) ;; 1) echo "ecart=oui" >> "$GITHUB_OUTPUT" ;; *) echo "panne=oui" >> "$GITHUB_OUTPUT" ;; esac
+          done
           # Un écart au plancher SEUL a déjà son ticket (le pas précédent) : l'alerte ne le double pas.
           # Des jumeaux qui divergent, une vitrine en retard n'en ont pas : l'alerte le porte (#534, #600).
           if [ "$PLANCHER" = 1 ] && { [ "$MONTEE" = 0 ] || [ "$MONTEE" = 3 ]; } && [ "$JUMEAUX" = 0 ] && [ "$VITRINE" = 0 ]; then

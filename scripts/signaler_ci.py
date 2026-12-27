@@ -122,11 +122,10 @@ def deja_dit(gh, depot: str, numero: int, causes: list[str], maintenant: datetim
     illisible ne prouve aucun signalement : le rouge s'écrit."""
     try:
         ticket = json.loads(gh(["issue", "view", str(numero), "-R", depot, "--json", "author,body,createdAt,comments"]))
-        dites = causes_ci.deja_dites(ticket, maintenant, timedelta(hours=DELAI_HEURES))
+        return bool(causes) and causes_ci.deja_dites(ticket, causes, maintenant, timedelta(hours=DELAI_HEURES)) == causes
     except (AttributeError, KeyError, TypeError, ValueError, subprocess.SubprocessError) as e:
         print(f"::warning::signaler_ci : histoire du ticket #{numero} illisible ({e}), le rouge s'écrit")
         return False
-    return bool(causes) and set(causes) <= dites
 
 
 def tenir(gh, depot: str, titre: str, corps: str, *, mode: str, etiquettes: tuple[str, ...] = (),
@@ -202,10 +201,10 @@ def corps_rouge(env: dict, etat: str, causes: list[str], illisible: str = "") ->
     return (f"Le job « {env.get('GITHUB_JOB', '?')} » du workflow « {env.get('GITHUB_WORKFLOW', '?')} » est {quoi} "
             f"({env.get('GITHUB_EVENT_NAME', '?')} sur {env.get('GITHUB_REF', '?')}, commit "
             f"{env.get('GITHUB_SHA', '?')[:7]}) : {passage(env)}\n\n"
-            + ("".join(f"- {c}\n" for c in causes) or f"Cause illisible ({illisible}) : signalé sans délai.\n") + "\n"
+            + "Cause :\n" + ("".join(f"- `{c}`\n" for c in causes) or f"- illisible ({illisible}) : signalé sans délai\n") + "\n"
             "Signalé par `scripts/signaler_ci.py --signaler`, le dernier pas de chaque job. Un rouge suivant "
             f"du même workflow s'ajoute ici ; la même cause se tait {DELAI_HEURES} h après son dernier signalement. "
-            "Fermer à la main, avec le passage revenu au vert qui le prouve.\n\n" + causes_ci.marque(causes))
+            "Fermer à la main, avec le passage revenu au vert qui le prouve.\n\n" + "\n".join(map(causes_ci.marque, causes)))
 
 
 def signaler(env: dict, etat: str, gh, maintenant: datetime, racine: pathlib.Path = RACINE) -> int:

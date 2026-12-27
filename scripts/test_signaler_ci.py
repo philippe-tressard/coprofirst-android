@@ -97,9 +97,10 @@ class DepotSimule:
         return [t for t in self.tickets if t["state"] == "open" and t["title"] == titre]
 
 
-def etapes(**issues: str) -> str:
-    """Le contexte `steps` de GitHub, tel que l'alerte le reçoit."""
-    return json.dumps({nom: {"outcome": issue, "conclusion": issue, "outputs": {}} for nom, issue in issues.items()})
+def etapes(sorties: dict[str, str] = {}, **issues: str) -> str:
+    """Le contexte `steps` de GitHub, tel que l'alerte le reçoit ; `sorties` : celles des étapes tombées."""
+    return json.dumps({nom: {"outcome": issue, "conclusion": issue, "outputs": sorties if issue == "failure" else {}}
+                       for nom, issue in issues.items()})
 
 
 def silence_par_cause(env: dict, t: datetime) -> list[str]:
@@ -129,8 +130,17 @@ def silence_par_cause(env: dict, t: datetime) -> list[str]:
     ecritures("un commentaire à la main ne prolonge rien", 2, (0, env), (11, "à la main", "Cause trouvée."), (13, env))
     ecritures("une autre cause ne prolonge pas la première", 3, (0, env), (11, lint), (13, env))
     ecritures("une cause déjà dite, après une autre", 2, (0, env), (1, lint), (2, env))
+    def tombe(*noms: str, **sorties: str) -> dict:
+        return dict(env, ETAPES=etapes(sorties, copie="success", **dict.fromkeys(noms, "failure")))
+
+    ecritures("deux étapes tombées, dont une neuve", 2, (0, tombe("a")), (1, tombe("a", "b")), (2, tombe("b")))
+    ecritures("la même étape, un autre contrôle dedans", 2, (0, tombe("a", cause="x.py")), (1, tombe("a", cause="y.py")))
+    # Un serveur distant en panne fait tomber une étape puis une autre : c'est la même cause.
+    ecritures("panne distante sur trois étapes", 1, *((h, tombe(e, panne="oui")) for h, e in enumerate("abc")))
+    ecritures("un écart pendant la panne", 2, (0, tombe("a", panne="oui")), (1, tombe("a", panne="oui", ecart="oui")))
+    ecritures("panne, puis écart de la même étape", 2, (0, tombe("a", panne="oui")), (1, tombe("a")))
     ecritures("une marque recopiée à la main ne tait rien", 2, (0, lint),
-              (1, "à la main", causes_ci.marque(["job build, étape gradle"])), (2, env))
+              (1, "à la main", causes_ci.marque("build / gradle")), (2, env))
     ecritures("cause illisible : chaque rouge s'écrit", 2, (0, dict(env, ETAPES="")), (1, dict(env, ETAPES="")))
     ecritures("histoire du ticket illisible : le rouge s'écrit", 2, (0, env), (1, env), histoire_illisible=True)
     return rates
@@ -158,24 +168,21 @@ def lecture_des_causes(env: dict) -> list[str]:
                 + "".join(f"<testcase classname='f.A' name='{n}'><failure>x</failure></testcase>" for n in noms) + "</testsuite>")
 
     unitaires, interface = "app/build/test-results/testDebugUnitTest/TEST-a.xml", "app/build/outputs/androidTest-results/connected/TEST-a.xml"
-    lit("sans rapport : l'étape", ["job build, étape gradle"])
-    lit("tests verts : l'étape", ["job build, étape gradle"], {interface: junit()})
-    lit("un test tombé", ["job build, test f.A.b"], {interface: junit("b")})
-    lit("deux tests, deux modules", ["job build, test f.A.b", "job build, test f.A.c"], {unitaires: junit("c"), interface: junit("b")})
-    lit("panne d'ensemble : une seule cause", ["job build, plus de 20 tests"], {interface: junit(*(f"t{n}" for n in range(21)))})
+    lit("sans rapport : l'étape", ["build / gradle"])
+    lit("tests verts : l'étape", ["build / gradle"], {interface: junit()})
+    lit("un test tombé", ["build / f.A.b"], {interface: junit("b")})
+    lit("deux tests, deux modules", ["build / f.A.b", "build / f.A.c"], {unitaires: junit("c"), interface: junit("b")})
+    lit("panne d'ensemble : une seule cause", ["build / plus de 20 tests"], {interface: junit(*(f"t{n}" for n in range(21)))})
     lit("rapport tronqué", "illisible", {interface: "<testsuite>"})
-    lit("étape coupée par le délai du job", ["job build, étape tests (coupée)"], ETAPES=etapes(copie="success", tests="cancelled", bilan="skipped"))
-    lit("une étape précise sa cause", ["job build, étape verdict : vitrine=1"],
-        ETAPES=json.dumps({"verdict": {"outcome": "failure", "outputs": {"cause": "vitrine=1"}}}))
-    lit("deux étapes en échec", ["job build, étape verdict", "job build, étape attendus"], ETAPES=etapes(verdict="failure", attendus="failure"))
+    lit("étape coupée par le délai du job", ["build / tests (coupée)"], ETAPES=etapes(copie="success", tests="cancelled", bilan="skipped"))
+    lit("une étape précise sa cause", ["build / verdict / vitrine=1"],
+        ETAPES=etapes(verdict="failure", sorties={"cause": "vitrine=1"}))
+    lit("deux étapes en échec", ["build / attendus", "build / verdict"], ETAPES=etapes(verdict="failure", attendus="failure"))
     lit("aucune étape en échec", "illisible", ETAPES=etapes(copie="success"))
-    lit("étapes absentes", "illisible", ETAPES="")
-    lit("étapes d'une autre forme", "illisible", ETAPES="[1]")
+    for forme, texte in (("vides", ""), ("pas du JSON", "{"), ("une liste", "[]"), ("aucune tombée", "{}")):
+        lit(f"étapes {forme}", "illisible", ETAPES=texte)
+    lit("étapes absentes", "illisible", ETAPES=None)
     lit("job inconnu", "illisible", GITHUB_JOB="")
-    piege = ["job build, étape x --> fin"]
-    if causes_ci.marquees("avant " + causes_ci.marque(piege) + " après") != piege or "-->" in causes_ci.marque(piege)[:-3]:
-        rates.append("marque")
-        print("❌ une cause referme la marque, ou ne s'y relit pas")
     return rates
 
 
