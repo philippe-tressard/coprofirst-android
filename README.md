@@ -157,8 +157,8 @@ rédige reste dans sa langue.
   Complète, sur le compte ; « Ce que j'affiche » : n'afficher que les contenus de mon ou
   mes bâtiments, et les notifications par e-mail et dans l'application, de mon ou mes
   bâtiments et des autres — une case jamais réglée prend le défaut du serveur et le dit.
-- **Notifications** : les alertes du compte, « Aujourd'hui » (les 24 dernières heures)
-  puis « Plus anciennes », chacune avec l'icône de son type (dossier, document, sondage…),
+- **Notifications** : les alertes du compte, « Aujourd'hui », « Hier »
+  puis « Plus anciennes » (le jour de Paris, comme le fil), chacune avec l'icône de son type (dossier, document, sondage…),
   dont le nom se lit au lecteur d'écran, son titre, ses pastilles (celles du dossier dont elle parle, contrat 4.17.0 ; « Urgent » seul avant) et trois lignes de texte au plus.
   Un toucher marque lu et ouvre ce dont elle parle (un dossier, un sondage, un onglet) ; sans écran
   à ouvrir, il déplie le texte, que l'appui long montre toujours en entier. « Tout marquer lu » en haut, le

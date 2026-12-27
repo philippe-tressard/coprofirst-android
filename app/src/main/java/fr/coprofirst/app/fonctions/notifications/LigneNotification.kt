@@ -51,6 +51,7 @@ import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.charte.TracesDuSite
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.PastilleTeinte
+import fr.coprofirst.app.commun.fil.Chronologie
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.texte.TexteDuSite
 import fr.coprofirst.app.commun.texte.TexteRiche
@@ -76,6 +77,7 @@ class GestesLigne(
 @Composable
 fun LigneNotification(
     notification: NotificationRecue,
+    maintenant: Instant,
     gestes: GestesLigne?,
     ouvre: Boolean,
     depliee: Boolean,
@@ -85,7 +87,7 @@ fun LigneNotification(
     val marquer = stringResource(R.string.notifications_marquer_lu)
     val supprimer = stringResource(R.string.notifications_supprimer)
     if (gestes == null) {
-        CarteNotification(notification, choisie, toucher = choisir)
+        CarteNotification(notification, maintenant, choisie, toucher = choisir)
         return
     }
     val etat = rememberSwipeToDismissBoxState()
@@ -111,7 +113,7 @@ fun LigneNotification(
             )
         },
     ) {
-        CarteNotification(notification, null, ouvre, depliee, gestes.deplier, gestes.toucher)
+        CarteNotification(notification, maintenant, null, ouvre, depliee, gestes.deplier, gestes.toucher)
     }
 }
 
@@ -149,6 +151,7 @@ private class FondGeste(val couleur: Color, val icone: ImageVector, @param:Strin
 @Composable
 fun CarteNotification(
     notification: NotificationRecue,
+    maintenant: Instant,
     choisie: Boolean?,
     ouvre: Boolean = false,
     depliee: Boolean = false,
@@ -201,7 +204,7 @@ fun CarteNotification(
                         modifier = Modifier.weight(1f),
                     )
                     Text(
-                        dateDeLigne(notification.creeLe),
+                        dateDeLigne(notification.creeLe, maintenant),
                         style = MaterialTheme.typography.labelSmall,
                         color = couleurs.textMuted,
                     )
@@ -252,7 +255,6 @@ private fun TexteDeLAlerte(corps: String, entier: Boolean) {
 /** Les lignes de texte d'une alerte fermée, comme l'iOS. */
 private const val LIGNES_DU_TEXTE = 3
 
-/** Dans les 24 heures, l'heure seule ; au-delà, la date courte — comme le site. */
-fun dateDeLigne(creeLe: Instant, maintenant: Instant = Instant.now()): String =
-    if (creeLe.isAfter(maintenant.minus(EtatNotifications.VINGT_QUATRE_HEURES))) FormatsDuSite.heure(creeLe)
-    else FormatsDuSite.dateCourte(creeLe)
+/** Aujourd'hui et hier, l'heure seule : la section dit le jour ; avant, la date courte — comme le site. */
+fun dateDeLigne(creeLe: Instant, maintenant: Instant): String =
+    if (veilleDe(creeLe, maintenant) == Chronologie.Veille.Avant) FormatsDuSite.dateCourte(creeLe) else FormatsDuSite.heure(creeLe)

@@ -7,7 +7,6 @@ Les textes de l'écran des notifications, écrits une fois — ceux du site
 (`notifications/+page.svelte`) et de l'iOS (`TextesNotifications`).
 -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
-    <string name="notifications_aujourdhui">Aujourd\'hui</string>
     <string name="notifications_anciennes">Plus anciennes</string>
     <string name="notifications_tout_marquer_lu">Tout marquer lu</string>
     <string name="notifications_marquer_lu">Marquer lu</string>

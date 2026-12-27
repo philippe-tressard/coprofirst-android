@@ -6,9 +6,10 @@ package fr.coprofirst.app.fonctions.notifications
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.coprofirst.api.NOTIFICATIONS_SELECTION_PAR_REQUETE
+import fr.coprofirst.app.commun.fil.Chronologie
+import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.relireEnVue
 import fr.coprofirst.app.session.ErreurService
-import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,18 +38,21 @@ data class EtatNotifications(
     val lues: Int get() = liste.size - nonLues
 
     /**
-     * Les deux sections du site : « Aujourd'hui », ce sont les 24 DERNIÈRES HEURES
-     * (`notifications/+page.svelte`, fenêtre glissante), pas le jour du calendrier.
+     * « Aujourd'hui », « Hier », « Plus anciennes », dans cet ordre et sans section vide : le jour
+     * du calendrier de Paris, comme le fil, jamais 24 heures glissantes (#739, coprofirst#4173).
      */
-    fun sections(maintenant: Instant = Instant.now()): Pair<List<NotificationRecue>, List<NotificationRecue>> {
-        val seuil = maintenant.minus(VINGT_QUATRE_HEURES)
-        return liste.partition { !it.creeLe.isBefore(seuil) }
-    }
-
-    companion object {
-        val VINGT_QUATRE_HEURES: Duration = Duration.ofHours(24)
+    fun sections(maintenant: Instant): List<Pair<Chronologie.Veille, List<NotificationRecue>>> {
+        val parJour = liste.groupBy { veilleDe(it.creeLe, maintenant) }
+        return Chronologie.Veille.entries.mapNotNull { veille -> parJour[veille]?.let { veille to it } }
     }
 }
+
+/**
+ * Une alerte reçue aujourd'hui, hier ou avant. Une horloge d'appareil en retard sur le serveur, à
+ * minuit, la daterait de demain : elle vient d'arriver, c'est aujourd'hui.
+ */
+fun veilleDe(creeLe: Instant, maintenant: Instant): Chronologie.Veille =
+    Chronologie.quand(FormatsDuSite.jourIso(minOf(creeLe, maintenant)), maintenant)
 
 /**
  * Une sélection partie en plusieurs requêtes, dont l'une a échoué APRÈS que le serveur en

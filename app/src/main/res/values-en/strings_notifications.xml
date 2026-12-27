@@ -6,7 +6,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
 La traduction anglaise de values/strings_notifications.xml (#470) : mêmes noms, même ordre.
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="notifications_aujourdhui">Today</string>
     <string name="notifications_anciennes">Older</string>
     <string name="notifications_tout_marquer_lu">Mark all as read</string>
     <string name="notifications_marquer_lu">Mark as read</string>

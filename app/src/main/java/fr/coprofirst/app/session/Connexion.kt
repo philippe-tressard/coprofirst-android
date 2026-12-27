@@ -41,8 +41,7 @@ class Connexion(
      * @throws ErreurService toujours ce type : chaque échec a sa phrase. Un 403 vient APRÈS le
      * mot de passe reconnu (compte en attente, adresse à vérifier, passkey exigée de
      * l'administrateur, coprofirst#3775) : sa phrase servie se dit telle quelle, jamais
-     * « identifiants refusés » (#638) — elle ne se compare à rien (#500).
-     * Divergence déclarée (d'étape, coprofirst-ios#725) : l'iOS dit encore « identifiants refusés » sur un 403.
+     * « identifiants refusés » (#638), comme l'iOS — elle ne se compare à rien (#500).
      */
     suspend fun connecter(installation: Installation, email: String, motDePasse: String) {
         val api = auth(installation)

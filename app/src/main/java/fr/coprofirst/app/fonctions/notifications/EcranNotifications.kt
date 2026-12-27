@@ -31,6 +31,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -44,6 +46,7 @@ import fr.coprofirst.app.commun.Chargement
 import fr.coprofirst.app.commun.EtatVide
 import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.MessageErreur
+import fr.coprofirst.app.commun.fil.Chronologie
 import fr.coprofirst.app.fonctions.notifications.push.NotificationsPush
 import fr.coprofirst.app.fonctions.notifications.push.OffrePush
 import fr.coprofirst.app.navigation.BarreDuHaut
@@ -112,6 +115,9 @@ private fun ListeNotifications(
     ouvrir: (Destination) -> Boolean,
 ) {
     val etat by parcours.etat.collectAsStateWithLifecycle()
+    // Relu à chaque lecture et au retour dans l'app : un écran laissé ouvert passe minuit.
+    var maintenant by remember(etat) { mutableStateOf(Instant.now()) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { maintenant = Instant.now() }
     var enEdition by rememberSaveable { mutableStateOf(false) }
     var selection by remember { mutableStateOf(emptySet<Int>()) }
     // Les alertes dont le texte est montré en entier.
@@ -188,12 +194,12 @@ private fun ListeNotifications(
                             )
                         }
                     }
-                    val (aujourdhui, anciennes) = etat.sections()
                     val ligne: @Composable (NotificationRecue) -> Unit = { n ->
                         val destination = LienDuSite.deLAlerte(n.lien)
                         val deplier = { depliees = if (n.id in depliees) depliees - n.id else depliees + n.id }
                         LigneNotification(
                             notification = n,
+                            maintenant = maintenant,
                             gestes = if (enEdition) null else GestesLigne(
                                 marquerLue = if (n.lue) null else ({ parcours.lancer { marquerLue(n) } }),
                                 supprimer = { aConfirmer = SuppressionDemandee.Une(n) },
@@ -212,8 +218,7 @@ private fun ListeNotifications(
                             },
                         )
                     }
-                    section(R.string.notifications_aujourdhui, aujourdhui, ligne)
-                    section(R.string.notifications_anciennes, anciennes, ligne)
+                    etat.sections(maintenant).forEach { (veille, alertes) -> section(titreDe(veille), alertes, ligne) }
                 }
             }
             AnimatedVisibility(visible = enEdition) {
@@ -231,8 +236,14 @@ private fun ListeNotifications(
     }
 }
 
+/** Les titres du site ; « Aujourd'hui » et « Hier » sont ceux du fil. */
+private fun titreDe(veille: Chronologie.Veille): Int = when (veille) {
+    Chronologie.Veille.Aujourdhui -> R.string.fil_aujourdhui
+    Chronologie.Veille.Hier -> R.string.fil_hier
+    Chronologie.Veille.Avant -> R.string.notifications_anciennes
+}
+
 private fun LazyListScope.section(titre: Int, liste: List<NotificationRecue>, ligne: @Composable (NotificationRecue) -> Unit) {
-    if (liste.isEmpty()) return
     item(key = "section-$titre") {
         Libelle(stringResource(titre))
     }
@@ -250,6 +261,6 @@ private fun SqueletteNotifications() {
         Modifier.fillMaxSize().padding(horizontal = Mise.marge, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(Mise.ecart),
     ) {
-        repeat(4) { CarteNotification(squelette, choisie = null, toucher = null) }
+        repeat(4) { CarteNotification(squelette, squelette.creeLe, choisie = null, toucher = null) }
     }
 }
