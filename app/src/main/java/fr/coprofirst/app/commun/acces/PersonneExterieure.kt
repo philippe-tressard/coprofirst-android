@@ -32,7 +32,15 @@ data class PersonneExterieure(
     val nom: String,
     val telephone: String? = null,
     val courriel: String? = null,
+    /**
+     * Le lecteur ne lit pas cette fiche, d'avant la vente du lot (`masquee`, contrat 4.29.0, coprofirst#4181) : la fonction
+     * et le nom servis sont un libellé, à afficher tel quel et à ne jamais reprendre dans une saisie.
+     */
+    val masquee: Boolean = false,
 ) {
+    /** La fiche que le lecteur peut corriger (`saisieDePersonne` du site) ; `null` : masquée, il ne peut que confier à un autre. */
+    val aCorriger: PersonneExterieure? get() = takeUnless { masquee }
+
     /** Il manque la fonction ou le nom : les deux seuls champs requis (`personneIncomplete` du site). */
     val incomplete: Boolean get() = fonction.isBlank() || nom.isBlank()
 
@@ -56,6 +64,7 @@ data class PersonneExterieure(
 /** La personne servie ; un téléphone ou un courriel blanc n'est pas une coordonnée. */
 fun PersonneExterieureOut.lue() = PersonneExterieure(
     fonction, nom, telephone?.takeIf { it.isNotBlank() }, courriel?.takeIf { it.isNotBlank() },
+    masquee = masquee == true,
 )
 
 /**

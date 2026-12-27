@@ -203,7 +203,7 @@ private fun LigneAcces(acces: AccesDetenu, montrerRemise: Boolean, gestes: Geste
         if (acces.confiable) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 GesteTexte(
-                    if (acces.personneExterieure == null) R.string.monlot_confier else R.string.monlot_modifier_personne,
+                    acces.gesteConfier,
                     ReperesMonLot.confier(acces.id),
                     gestes.confier,
                 )
