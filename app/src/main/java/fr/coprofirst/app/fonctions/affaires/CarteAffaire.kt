@@ -91,7 +91,7 @@ internal fun CarteTouchable(
 /**
  * Une affaire dans la liste ou aux Archives, comme l'iOS (`CarteAffaire`) : date, urgence,
  * épinglée, nombre de suites (`PastilleSuites`), qui a la main (`PastilleMain`), numéro, titre, aperçu sur trois
- * lignes, prestataires qui l'ont en main (l'état, d'une installation qui ne sert pas la main), qui la lit et lieu.
+ * lignes, prestataires qui l'ont en main (l'état, d'une carte qu'on vient de déplacer), qui la lit et lieu.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

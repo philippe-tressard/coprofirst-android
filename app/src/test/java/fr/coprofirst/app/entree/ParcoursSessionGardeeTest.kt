@@ -162,6 +162,38 @@ class ParcoursSessionGardeeTest {
         assertEquals("gardée d'un lancement à l'autre", servie, InstallationsConnues(stockage, CoffreEnMemoire()).derniere)
     }
 
+    /**
+     * #724 : « Utiliser le mot de passe » part de la résidence gardée, au contrat d'avant cette version de l'app. Sans
+     * relecture, la passkey disparaîtrait de la connexion, et la session ouverte par le mot de passe fermerait ce que le
+     * plancher offre (la modération, le push, les TV).
+     */
+    @Test
+    fun unContratGardeTropAncienSeRelitALaConnexion() = test {
+        connues.retenir(residence.copy(versionContrat = ancienne))
+        gardees.garder(hote, "r1")
+        val aJour = """{"site_nom": "Connue", "version_contrat": "$VERSION_CONTRAT_PLANCHER"}"""
+        val parcours = lancer()
+        parcours.utiliserMotDePasse()
+        assertFalse(parcours.etat.value.passkeyServie)
+        serveur.repondre(200, aJour)
+        parcours.navigateur.relireLaResidence()
+        advanceUntilIdle()
+        assertTrue("la passkey s'offre", parcours.etat.value.passkeyServie)
+        // La relecture manquée (sans réseau, par exemple) : la connexion la refait.
+        val sansRelecture = lancer()
+        sansRelecture.utiliserMotDePasse()
+        sansRelecture.saisirEmail("a@exemple.test")
+        sansRelecture.saisirMotDePasse("secret")
+        serveur.repondre(200, "{}", "Set-Cookie" to "refresh_token=r2; Path=/; HttpOnly")
+        serveur.repondre(200, aJour)
+        serveur.repondre(404) // GET /auth/me, lu sitôt connecté (#391)
+        sansRelecture.seConnecter()
+        advanceUntilIdle()
+        assertEquals(EcranEntree.Espace, sansRelecture.etat.value.ecran)
+        assertTrue("la session s'ouvre au contrat servi", sansRelecture.etat.value.ouverte!!.sertLePlancher)
+        assertEquals("gardé d'un lancement à l'autre", VERSION_CONTRAT_PLANCHER, connues.derniere?.versionContrat)
+    }
+
     /** #451 : une relecture en échec (ici, le serveur en 503) garde ce qui est connu. */
     @Test
     fun uneRelectureEnEchecGardeCeQuiEstConnu() = test {

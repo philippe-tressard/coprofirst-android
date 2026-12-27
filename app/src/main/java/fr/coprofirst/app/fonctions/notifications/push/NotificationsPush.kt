@@ -13,7 +13,6 @@ import fr.coprofirst.app.session.CoffreKeystore
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -145,7 +144,6 @@ class NotificationsPush(
         try {
             val abonnement = abonnements.abonnement(residence)
             service.enregistrer(AppareilPush(jeton, environnement, abonnement), session)
-            if (!session.installation.sert(VersionContrat.ALERTE_DETAILLEE)) return
             val lecture = service.jetonDeLecture(abonnement, session)
             // La résidence quittée entre-temps : son jeton est tombé avec l'appareil, il ne se garde pas.
             if (abonnements.existant(residence) == abonnement) coffre.ranger(lecture.valeur, PREFIXE_LECTURE + residence)

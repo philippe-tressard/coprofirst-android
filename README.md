@@ -69,7 +69,7 @@ rédige reste dans sa langue.
   ouvre la page de la résidence dans un onglet du navigateur, après la confirmation d'une adresse
   jamais vue. La page présente la passkey et rend à l'app un code à usage unique, qu'elle échange,
   une seule fois, contre la session. Le retour passe par Auth Tab, sinon par un lien que le
-  système confie à l'app seule ; sans l'un ni l'autre, sur une résidence pas encore à jour, ou
+  système confie à l'app seule ; sans l'un ni l'autre, ou sur une résidence
   ouverte par un autre nom que le sien, l'écran dit quoi faire. Le secret de la demande vit
   cinq minutes dans l'état d'instance, jamais dans un fichier de l'app.
 - **Mot de passe temporaire** (#371) : le compte initial d'une installation neuve, que le
@@ -84,8 +84,7 @@ rédige reste dans sa langue.
 - **Passkey à enregistrer** (#638, coprofirst v4.17.0) : l'administrateur inscrit après la
   v4.17.0, sans passkey encore (`passkey_a_enregistrer`), n'ouvre que « Enregistrer votre
   passkey » et « Se déconnecter ». « Ouvrir le site » mène à la page où il l'enregistre ; de
-  retour dans l'app, le compte se relit et la résidence s'ouvre. Une installation plus
-  ancienne ne sert pas le drapeau : rien ne se ferme.
+  retour dans l'app, le compte se relit et la résidence s'ouvre.
 - **Session gardée** (Android 11 et plus) : après la première connexion, « Ouvrir avec
   votre empreinte ? » propose de garder la session sur l'appareil ; la feuille dit ce qui
   la protège vraiment (biométrie, verrouillage de l'appareil, ou rien). Au lancement
@@ -142,7 +141,7 @@ rédige reste dans sa langue.
   personnes masquées et « Ne plus masquer » ; les
   informations personnelles (le nom tel qu'il sera affiché se lit sous la saisie ; une
   nouvelle adresse demande le mot de passe et ne vaut qu'une fois confirmée) ; le mot de passe ; une demande de changement de profil ou de
-  bâtiment au conseil syndical ; votre arrivée ou votre achat (contrat 4.28.0, coprofirst#4130, #737) — des questions
+  bâtiment au conseil syndical ; votre arrivée ou votre achat (coprofirst#4130, #737) — des questions
   facultatives selon le profil, relues, corrigées ou effacées ; vos droits RGPD (politique de confidentialité, refus,
   export et effacement des statistiques de navigation) ; **la demande de suppression du
   compte** — ce qui sera effacé est dit d'abord, le mot de passe la confirme,
@@ -159,7 +158,7 @@ rédige reste dans sa langue.
   bâtiments et des autres — une case jamais réglée prend le défaut du serveur et le dit.
 - **Notifications** : les alertes du compte, « Aujourd'hui », « Hier »
   puis « Plus anciennes » (le jour de Paris, comme le fil), chacune avec l'icône de son type (dossier, document, sondage…),
-  dont le nom se lit au lecteur d'écran, son titre, ses pastilles (celles du dossier dont elle parle, contrat 4.17.0 ; « Urgent » seul avant) et trois lignes de texte au plus.
+  dont le nom se lit au lecteur d'écran, son titre, ses pastilles (celles du dossier dont elle parle) et trois lignes de texte au plus.
   Un toucher marque lu et ouvre ce dont elle parle (un dossier, un sondage, un onglet) ; sans écran
   à ouvrir, il déplie le texte, que l'appui long montre toujours en entier. « Tout marquer lu » en haut, le
   nombre de non lues sous le titre ; « Supprimer les lues » en tête de la liste ;
@@ -169,9 +168,9 @@ rédige reste dans sa langue.
   de la résidence, ouvre la liste en feuille ; un point y dit qu'une alerte attend (le
   nombre, au lecteur d'écran). Les notifications sur le téléphone (#280) : l'offre « Être averti sur ce
   téléphone » en tête de la cloche, puis l'alerte d'une actualité ⚡ urgente du conseil syndical sonne.
-  L'app la lit ensuite auprès de la résidence (contrat 4.17.0, #701) et l'affiche, sans resonner : son titre, ses pastilles et le
+  L'app la lit ensuite auprès de la résidence (#701) et l'affiche, sans resonner : son titre, ses pastilles et le
   début de son texte ; la toucher ouvre ce dont elle parle. Google n'en voit rien, et un écran verrouillé qui masque les contenus
-  n'en montre rien. Une résidence plus ancienne garde la phrase fixe, qui ouvre la cloche. Allumées depuis le 20/12/2026
+  n'en montre rien. Si la lecture n'aboutit pas, la phrase fixe reste, qui ouvre la cloche. Allumées depuis le 20/12/2026
   (`RelaisPush`), dans une app construite avec la configuration Firebase (pas la CI), et seulement auprès d'une
   résidence qui dit servir le plancher (`contrat/plancher.env`).
 - **FAQ** : les questions de la résidence par catégorie, une réponse dépliée à la fois ;
@@ -193,9 +192,9 @@ rédige reste dans sa langue.
   « Tout récupérer » ; la gestion locative (baux actifs, archives, inventaire ; les badges de chaque bail, #667, que
   le bailleur remet à son locataire et reprend, un par un, au choix ou d'un « Auto », #681 ; et son historique, bail supprimé compris, #676), au bailleur pour SES lots — un membre du conseil qui loue le sien compris ; ceux de la résidence sont en Espace CS › Baux (#656), sans lien d'ici (coprofirst#4032, #697).
   Le locataire lit de même tous ses baux, une carte par propriétaire, terminés et supprimés compris (#676).
-  Quand la résidence le sert (contrat 4.18.0, coprofirst#4055, #716) : il rend à son propriétaire un lot, avec un motif et un
+  Il rend à son propriétaire un lot, avec un motif et un
   commentaire, ou lit pourquoi il ne le peut pas ; le bailleur voit et retire un locataire rattaché sans bail ; les deux et le
-  conseil commentent tout bail — un mot daté, qui ne se modifie pas — et relisent les lots rendus ou retirés sans bail.
+  conseil commentent tout bail — un mot daté, qui ne se modifie pas — et relisent les lots rendus ou retirés sans bail (coprofirst#4055, #716).
   Des baux que l'app n'a pas pu lire se disent : aucun lot n'est alors dit vacant ni occupé (#712).
   « Ma fiche » (coprofirst#4026, #696) : tout ce que la résidence sait de soi sur une
   page — coordonnées, lots, baux, badges, dossiers, participation, compte —, d'un autre son seul nom, et son PDF, qui s'ouvre dans
@@ -297,7 +296,7 @@ rédige reste dans sa langue.
   pourquoi ; « Dossier #… » ouvre le dossier rejoint. **Baux** — tous les baux de la résidence,
   actifs et archives, une carte par personne (coprofirst#3936, #664), avec leur inventaire (coprofirst#3918, #656) ; « Nouveau locataire » (#636) — le locataire qui emménage sur un ou plusieurs
   lots, dont le bail en cours se termine — puis corriger ou terminer un bail sans bailleur, et
-  annuler une sortie enregistrée d'avance (contrat 4.23.0, #734) ;
+  annuler une sortie enregistrée d'avance (#734) ;
   les badges du lot de chaque bail (coprofirst#3934, #664), que le conseil
   remet ou reprend tant qu'aucun copropriétaire n'y est inscrit, avec l'historique des remises ; l'historique de chaque bail, supprimé compris (#676) — sous chaque bail aussi, d'un
   toucher, et avec une date d'entrée facultative (coprofirst#3955, coprofirst#3956, #667) ; et, une

@@ -10,7 +10,6 @@ import fr.coprofirst.api.modeles.LotSansBailOut
 import fr.coprofirst.api.routes.BailleurApi
 import fr.coprofirst.app.commun.texte.nulSiVide
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 import java.time.Instant
 
 /**
@@ -62,12 +61,9 @@ class HistoriqueDesBaux(private val session: SessionOuverte, private val lecteur
     suspend fun supprimes(): List<BailSupprime> =
         session.appeler { b, c -> lecteur.supprimes(BailleurApi(b, c)).map { it.lu() } }
 
-    /** Commenter un bail et lire les lots rendus (coprofirst#4055, #716) : une installation plus ancienne ne les sert pas. */
-    val sertLesCommentaires: Boolean = session.installation.sert(VersionContrat.LOTS_RENDUS)
-
-    /** Les lots loués sans bail, rendus ou retirés : sans bail, ils n'ont pas de carte où le lire. Aucun quand rien ne les sert. */
+    /** Les lots loués sans bail, rendus ou retirés (coprofirst#4055, #716) : sans bail, ils n'ont pas de carte où le lire. */
     suspend fun lotsRendus(): List<LotRendu> =
-        if (sertLesCommentaires) session.appeler { b, c -> lecteur.rendus(BailleurApi(b, c)).map { it.lu() } } else emptyList()
+        session.appeler { b, c -> lecteur.rendus(BailleurApi(b, c)).map { it.lu() } }
 
     /** POST …/{id}/commentaires : un mot daté, lu des deux parties et du conseil, qui ne se modifie pas. */
     suspend fun commenter(bail: Int, commentaire: String) =

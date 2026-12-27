@@ -30,7 +30,8 @@ import org.junit.runner.RunWith
 class BauxIllisiblesInterfaceTest {
     @get:Rule
     val ecran = createComposeRule()
-    private val residence = ResidenceSimulee(moi = FixturesMonLot.moiBailleur)
+    // Seuls les baux disent ici qui occupe un lot : aucun locataire sans bail.
+    private val residence = ResidenceSimulee(moi = FixturesMonLot.moiBailleur).apply { retours.sansBail = "[]" }
     private val bauxRendus = CountDownLatch(1)
     private val bauxDemandes = CountDownLatch(1)
     private val lotsServis = CountDownLatch(1)

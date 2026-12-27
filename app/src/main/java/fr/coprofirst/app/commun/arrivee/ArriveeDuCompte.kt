@@ -97,11 +97,11 @@ class ArriveeDuCompte(
     }
 }
 
-/** `null` : la résidence ne sert pas l'arrivée déclarée (`service`), ou ce profil n'a pas de question. */
+/** `null` : ce profil n'a pas de question. */
 @Composable
-fun rememberArriveeDuCompte(service: ServiceArrivees?, compte: Int, statut: String, cle: Any? = Unit): ArriveeDuCompte? {
+fun rememberArriveeDuCompte(service: ServiceArrivees, compte: Int, statut: String, cle: Any? = Unit): ArriveeDuCompte? {
     val questions = remember(statut) { QuestionsDArrivee.de(statut) }
-    if (service == null || questions.aucune) return null
+    if (questions.aucune) return null
     val chargeur = rememberChargement({ service.lire(compte) }, compte to cle)
     return remember(chargeur) { ArriveeDuCompte(service, compte, questions, chargeur) }
 }

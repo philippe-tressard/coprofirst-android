@@ -71,6 +71,12 @@ data class Installation(
      */
     val sertLePlancher: Boolean get() = sert(VersionContrat.PLANCHER)
 
+    /**
+     * Ce contrat est sous le plancher : `depuisConfig` le refuse, il ne vient donc que de la dernière ouverture, d'avant
+     * cette version de l'app (#724). GET /config se relit (`Decouverte.relire`) avant d'en conclure quoi que ce soit.
+     */
+    val sousLePlancher: Boolean get() = contrat?.let { it < VersionContrat.PLANCHER } ?: false
+
     /** Offre-t-elle les passkeys (#638, #707) ? Jamais la démonstration, où le serveur ne les offre pas. */
     val offreLesPasskeys: Boolean get() = sertLePlancher && adresse != AdresseInstallation.DEMO
 
@@ -108,8 +114,7 @@ data class Installation(
                 suspendue = cles["installation_suspendue"]?.trim() == "1",
                 adresseDeclaree = cles["site_url"]?.takeIf { it.isNotBlank() },
             )
-            val contrat = installation.contrat
-            if (contrat != null && contrat < VersionContrat.PLANCHER) throw ErreurService.ResidenceAMettreAJour
+            if (installation.sousLePlancher) throw ErreurService.ResidenceAMettreAJour
             return installation
         }
     }

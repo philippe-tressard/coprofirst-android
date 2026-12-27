@@ -3,23 +3,22 @@
 
 package fr.coprofirst.app.entree
 
+import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.Installation
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /** #698 : par où passe la passkey, et quand elle ne s'offre pas. */
 class VoiePasskeyTest {
-    private val aJour = Installation("https://residence.exemple.test", "Les Glycines", versionContrat = VersionContrat.CONNEXION_APP.toString())
-    private val ancienne = aJour.copy(versionContrat = VersionContrat.PLANCHER.toString())
+    private val aJour = Installation("https://residence.exemple.test", "Les Glycines", versionContrat = VERSION_CONTRAT_PLANCHER)
 
     private fun voie(installation: Installation?, parLAppareil: Boolean = false, moyen: MoyenNavigateur? = MoyenNavigateur.Onglet) =
         VoiePasskey.pour(installation, parLAppareil, moyen)
 
     @Test
     fun lAppareilQuiSaitLaPresenterNePasseJamaisParLeNavigateur() {
-        for (installation in listOf(aJour, ancienne, aJour.copy(adresseDeclaree = "https://autre.exemple.test"))) {
+        for (installation in listOf(aJour, aJour.copy(adresseDeclaree = "https://autre.exemple.test"))) {
             assertEquals(VoiePasskey.Appareil, voie(installation, parLAppareil = true))
         }
     }
@@ -28,7 +27,6 @@ class VoiePasskeyTest {
     fun leNavigateurSertLesAutresAppareils() {
         for (moyen in MoyenNavigateur.entries) assertEquals(VoiePasskey.Navigateur(moyen), voie(aJour, moyen = moyen))
         assertEquals("ni Auth Tab ni lien vérifié", VoiePasskey.SansNavigateur, voie(aJour, moyen = null))
-        assertEquals("contrat trop ancien", VoiePasskey.ResidenceAMettreAJour, voie(ancienne))
     }
 
     @Test

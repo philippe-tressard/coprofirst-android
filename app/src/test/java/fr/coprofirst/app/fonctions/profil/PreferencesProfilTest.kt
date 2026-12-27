@@ -76,23 +76,6 @@ class PreferencesProfilTest {
         assertEquals(defauts.keys, cases)
     }
 
-    /**
-     * #733 : le serveur dit si la case e-mail « Des autres bâtiments » a un effet. Une installation plus ancienne n'en dit
-     * rien, et le client lit alors `false` : seul son contrat empêche de taire la case à tort.
-     */
-    @Test
-    fun laCaseCourrielDesAutresBatimentsSuitLeServeurEtSeTaitDAucuneAncienne() {
-        assertTrue(LecturePreferences.AUTRES_PAR_COURRIEL in defauts.keys)
-        val sansLeChamp = Serializer.kotlinxSerializationJson.decodeFromString<UserRead>(FixturesProfil.MOI)
-        fun service(contrat: String?) = ServiceProfilApi(
-            SessionOuverte(Installation("https://residence.exemple.test", "Les Glycines", versionContrat = contrat), SessionsParHote(OkHttpClient())),
-        )
-        val aJour = service(VersionContrat.COURRIEL_AUTRES_BATIMENTS.toString())
-        assertEquals(true, aJour.autresParCourriel(sansLeChamp.copy(regleAutresBatimentsMail = true)))
-        assertEquals(false, aJour.autresParCourriel(sansLeChamp.copy(regleAutresBatimentsMail = false)))
-        for (ancien in listOf("4.20.0", null)) assertNull(ancien, service(ancien).autresParCourriel(sansLeChamp))
-    }
-
     @Test
     fun lEnregistrementPartSeulSurLeCompte() = runTest {
         val serveur = MockWebServer().apply { start() }

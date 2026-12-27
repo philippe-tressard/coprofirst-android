@@ -144,7 +144,7 @@ fun FeuilleTerminerBail(bail: Bail, service: ServiceBauxCS, fermer: () -> Unit, 
             stringResource(R.string.monlot_sortie_reelle), sortie, ReperesEspaceCS.ARRIVANT_SORTIE,
             minimum = bail.entree,
         ) { sortie = it }
-        sortie?.takeIf { service.sortiesDAvance && it > aujourdhui() }?.let {
+        sortie?.takeIf { it > aujourdhui() }?.let {
             Text(
                 stringResource(R.string.monlot_sortie_a_venir_aide, FormatsDuSite.dateCourte(it.toString())),
                 style = MaterialTheme.typography.bodySmall, color = LocalCouleurs.current.textMuted,

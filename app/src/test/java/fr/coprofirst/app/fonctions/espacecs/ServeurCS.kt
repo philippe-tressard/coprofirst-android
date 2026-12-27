@@ -14,16 +14,16 @@ import okhttp3.OkHttpClient
 
 /**
  * La résidence simulée de l'Espace CS servie sur un serveur local, et la session de l'app
- * qui lui parle par son vrai client — le banc des tests JVM des services. `contrat` : la version servie, pour une porte.
+ * qui lui parle par son vrai client — le banc des tests JVM des services.
  */
-class ServeurCS(contrat: String? = null) : AutoCloseable {
+class ServeurCS : AutoCloseable {
     val residence = ResidenceSimuleeCS()
     private val serveur = MockWebServer().apply {
         dispatcher = repartiteur(requete = true, repondre = residence::repondre)
         start()
     }
     val session = SessionOuverte(
-        Installation("https://residence.test", "Les Glycines", versionContrat = contrat),
+        Installation("https://residence.test", "Les Glycines"),
         SessionsParHote(OkHttpClient()),
         Dispatchers.Unconfined,
     ) { _: AdresseInstallation -> serveur.url("/api").toString() }

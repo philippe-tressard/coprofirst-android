@@ -145,10 +145,20 @@ class InstallationTest {
         assertTrue("le plancher ne sert plus « Ma fiche » : lui remettre une porte et la greffe", plancher >= VersionContrat(4, 14, 0))
     }
 
-    /** #701 : la bannière détaillée et les pastilles de la cloche, tant que le plancher ne les atteint pas. */
+    /**
+     * #724 : de l'alerte détaillée (contrat 4.17.0) à l'arrivée déclarée (4.28.0), tout ce qui était greffé est AU PLANCHER
+     * v4.52.1 — les portes et les écrans d'une installation plus ancienne sont retirés.
+     */
     @Test
-    fun laPorteDeLAlerteDetailleeEstAuDessusDuPlancher() {
-        assertTrue("le plancher sert l'alerte détaillée : retirer sa porte et sa greffe", VersionContrat.ALERTE_DETAILLEE > VersionContrat.PLANCHER)
+    fun deLAlerteDetailleeALArriveeToutEstAuPlancher() {
+        assertTrue("le plancher ne sert plus l'arrivée déclarée : lui remettre une porte et la greffe", plancher >= VersionContrat(4, 28, 0))
+    }
+
+    /** #724 : un contrat gardé sous le plancher se relit ; non dit ou illisible, il ne dit rien de tel. */
+    @Test
+    fun unContratGardeSousLePlancherEstARelire() {
+        assertTrue(servi("1.0.0").sousLePlancher)
+        for (contrat in listOf(VERSION_CONTRAT_PLANCHER, "99.0.0", "2.10", null)) assertFalse("$contrat", servi(contrat).sousLePlancher)
     }
 
     /** #485 : la version logicielle servie se lit ; une porte logicielle s'ouvre à celle qui l'atteint. */

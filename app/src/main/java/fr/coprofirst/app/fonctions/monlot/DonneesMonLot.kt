@@ -28,7 +28,7 @@ data class DonneesMonLot(
     val erreurBaux: ErreurService? = null,
     /** Les badges sous chacun de ses baux en cours (coprofirst#3955, #667) ; sans bail en cours, rien à lire. */
     val badges: BadgesDesBaux = BadgesDesBaux.Lus(emptyMap()),
-    /** Les lots à rendre, ou qui loue sans bail (#716) ; `null` : l'installation ne le sert pas, ou ce compte n'en a pas. */
+    /** Les lots à rendre, ou qui loue sans bail (#716) ; `null` : ce compte n'est ni locataire ni bailleur. */
     val retours: RetoursLus? = null,
 ) {
     val bauxActifs: List<Bail> get() = baux.filter { it.enCours }

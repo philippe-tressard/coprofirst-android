@@ -55,6 +55,7 @@ class NotificationsPushTest {
     /** Ce qui est parti : « POST hôte abonnement » ou « DELETE hôte abonnement ». */
     private class Releve(var echoue: Boolean = false) : ServiceAppareils {
         val requetes = mutableListOf<String>()
+        val enregistrements get() = requetes.filter { it.startsWith("POST") }
         val appareils = mutableListOf<AppareilPush>()
 
         override suspend fun enregistrer(appareil: AppareilPush, session: SessionOuverte) {
@@ -211,15 +212,15 @@ class NotificationsPushTest {
         p.jetonRecu(JetonPush("abc"))
         p.jetonRecu(JetonPush("abc"))
         p.residenceOuverte(glycines)
-        assertEquals(1, releve.requetes.size)
+        assertEquals(1, releve.enregistrements.size)
         val abonnement = p.abonnements.existant(glycines.installation.url)!!
-        assertEquals("POST https://glycines.exemple.test $abonnement", releve.requetes.single())
+        assertEquals("POST https://glycines.exemple.test $abonnement", releve.enregistrements.single())
         assertEquals(AppareilPush(JetonPush("abc"), EnvironnementPush.PRODUCTION, abonnement), releve.appareils.single())
         p.residenceOuverte(tilleuls)
         assertNotEquals(abonnement, p.abonnements.existant(tilleuls.installation.url))
         // Un jeton neuf s'enregistre de nouveau.
         p.jetonRecu(JetonPush("def"))
-        assertEquals(3, releve.requetes.size)
+        assertEquals(3, releve.enregistrements.size)
     }
 
     @Test
@@ -234,7 +235,7 @@ class NotificationsPushTest {
         p.residenceOuverte(glycines)
         releve.echoue = false
         p.residenceOuverte(glycines)
-        assertEquals(2, releve.requetes.size)
+        assertEquals(2, releve.enregistrements.size)
     }
 
     @Test
@@ -268,7 +269,6 @@ class NotificationsPushTest {
     // #701 : le jeton de lecture, et le détail d'une alerte
 
     private val alerte = LectureAlerte.Lue(AlerteLue("⚡ Coupure d'eau", emptyList(), "Ce matin.", "/tickets/12"))
-    private val detaillee = session("detaillee.exemple.test", VersionContrat.ALERTE_DETAILLEE.toString())
 
     private suspend fun ouvrir(p: NotificationsPush, session: SessionOuverte): String {
         p.jetonRecu(JetonPush("abc"))
@@ -277,42 +277,41 @@ class NotificationsPushTest {
     }
 
     @Test
-    fun leJetonDeLectureNeSeDemandeQuALaVersionQuiLeSert() = runTest {
+    fun leJetonDeLectureLitLaDerniereAlerte() = runTest {
         val p = push()
-        val ancien = ouvrir(p, glycines)
-        assertFalse(p.saitLireLAlerte(ancien))
-        assertEquals(LectureAlerte.Rien, p.lireLAlerte(ancien))
+        assertFalse(p.saitLireLAlerte("inconnu"))
+        assertEquals(LectureAlerte.Rien, p.lireLAlerte("inconnu"))
         assertTrue("sans jeton, rien ne se lit", releve.lues.isEmpty())
-        val abonnement = ouvrir(p, detaillee)
-        assertEquals("JETON https://detaillee.exemple.test $abonnement", releve.requetes.last())
+        val abonnement = ouvrir(p, glycines)
+        assertEquals("JETON https://glycines.exemple.test $abonnement", releve.requetes.last())
         assertEquals(1, releve.requetes.count { it.startsWith("JETON") })
         assertTrue(p.saitLireLAlerte(abonnement))
         releve.lecture = alerte
         assertEquals(alerte, p.lireLAlerte(abonnement))
-        assertEquals(listOf("https://detaillee.exemple.test lecture-1"), releve.lues)
+        assertEquals(listOf("https://glycines.exemple.test lecture-1"), releve.lues)
         assertTrue("jamais aux réglages, en clair", reglages.valeurs.values.none { "lecture-1" in it })
     }
 
     @Test
     fun laDeconnexionOublieLeJetonEtOteLaBanniere() = runTest {
         val p = push()
-        val abonnement = ouvrir(p, detaillee)
-        p.residenceFermee(detaillee)
+        val abonnement = ouvrir(p, glycines)
+        p.residenceFermee(glycines)
         assertEquals(listOf(abonnement), centre.retires)
         assertFalse(p.saitLireLAlerte(abonnement))
-        assertNull(coffre.lire("lecture-alerte.${detaillee.installation.url}"))
+        assertNull(coffre.lire("lecture-alerte.${glycines.installation.url}"))
     }
 
     /** Couper les notifications dans Android n'efface pas le jeton : la page de confidentialité le dit (coprofirst-site#329). */
     @Test
     fun couperLesNotificationsNEffacePasLeJeton() = runTest {
         val p = push()
-        val abonnement = ouvrir(p, detaillee)
+        val abonnement = ouvrir(p, glycines)
         centre.autorisation = AutorisationPush.REFUSEE
-        p.residenceOuverte(detaillee)
+        p.residenceOuverte(glycines)
         assertEquals("aucun autre jeton ne se demande", 1, releve.requetes.count { it.startsWith("JETON") })
         assertTrue(p.saitLireLAlerte(abonnement))
-        p.residenceFermee(detaillee)
+        p.residenceFermee(glycines)
         assertFalse("la déconnexion l'efface toujours", p.saitLireLAlerte(abonnement))
     }
 
@@ -320,14 +319,14 @@ class NotificationsPushTest {
     @Test
     fun uneResidenceQuitteeEntreTempsNeGardeNiNeMontreRien() = runTest {
         val p = push()
-        releve.pendant = { p.residenceFermee(detaillee) }
+        releve.pendant = { p.residenceFermee(glycines) }
         p.jetonRecu(JetonPush("abc"))
-        p.residenceOuverte(detaillee)
-        assertNull(coffre.lire("lecture-alerte.${detaillee.installation.url}"))
+        p.residenceOuverte(glycines)
+        assertNull(coffre.lire("lecture-alerte.${glycines.installation.url}"))
         releve.pendant = {}
-        val abonnement = ouvrir(p, detaillee)
+        val abonnement = ouvrir(p, glycines)
         releve.lecture = alerte
-        releve.pendant = { p.residenceFermee(detaillee) }
+        releve.pendant = { p.residenceFermee(glycines) }
         assertEquals(LectureAlerte.Rien, p.lireLAlerte(abonnement))
     }
 
@@ -335,9 +334,9 @@ class NotificationsPushTest {
     @Test
     fun unJetonRefuseSOublieSaufRemplace() = runTest {
         val p = push()
-        val abonnement = ouvrir(p, detaillee)
+        val abonnement = ouvrir(p, glycines)
         releve.lecture = LectureAlerte.JetonRefuse
-        releve.pendant = { coffre.ranger("neuf", "lecture-alerte.${detaillee.installation.url}") }
+        releve.pendant = { coffre.ranger("neuf", "lecture-alerte.${glycines.installation.url}") }
         p.lireLAlerte(abonnement)
         assertTrue(p.saitLireLAlerte(abonnement))
         releve.pendant = {}

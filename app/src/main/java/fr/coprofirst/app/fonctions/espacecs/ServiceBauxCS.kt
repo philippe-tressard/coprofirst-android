@@ -11,7 +11,7 @@ import fr.coprofirst.api.modeles.BienvenueIn
 import fr.coprofirst.api.routes.BailleurApi
 import fr.coprofirst.api.routes.FichesConseilApi
 import fr.coprofirst.api.routes.LotsApi
-import fr.coprofirst.app.commun.arrivee.arriveesDuConseil
+import fr.coprofirst.app.commun.arrivee.ServiceArriveesApi
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.texte.nulSiVide
 import fr.coprofirst.app.fonctions.monlot.Bail
@@ -23,7 +23,6 @@ import fr.coprofirst.app.fonctions.monlot.ServiceAccesBail
 import fr.coprofirst.app.fonctions.monlot.ServiceAccesBailApi
 import fr.coprofirst.app.fonctions.monlot.lu
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 import java.time.LocalDate
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -71,9 +70,6 @@ interface ServiceBauxCS : ServiceAccesBail {
      */
     suspend fun terminerBail(bail: Int, sortie: LocalDate?): Bail
 
-    /** L'installation garde les accès jusqu'à une sortie à venir, et sait l'annuler (`VersionContrat.SORTIE_ANNULABLE`). */
-    val sortiesDAvance: Boolean
-
     /** POST /bailleur/arrivants/{id}/annuler-sortie : le locataire reste ; refusé si un autre est attendu sur le lot. */
     suspend fun annulerSortie(bail: Int)
 }
@@ -91,10 +87,10 @@ class ServiceBauxCSApi(private val session: SessionOuverte) : ServiceBauxCS, Ser
     }
 
     override suspend fun preparer(bail: BailAPreparer): SaisieArrivant = coroutineScope {
-        val dite = async { arriveesDuConseil(session)?.lire(bail.compte) }
+        val dite = async { ServiceArriveesApi(session).lire(bail.compte) }
         val compte = session.appeler { b, c -> FichesConseilApi(b, c).getAdminFichesPersonnesCompteId(bail.compte).compte }
         SaisieArrivant(
-            lotIds = setOfNotNull(bail.lot), dateEntree = dite.await()?.date,
+            lotIds = setOfNotNull(bail.lot), dateEntree = dite.await().date,
             compte = CompteLocataire(compte.id, FormatsDuSite.nomServi(compte.nomAffiche)),
         )
     }
@@ -138,8 +134,6 @@ class ServiceBauxCSApi(private val session: SessionOuverte) : ServiceBauxCS, Ser
 
     override suspend fun terminerBail(bail: Int, sortie: LocalDate?): Bail =
         session.appeler { b, c -> BailleurApi(b, c).postBailleurArrivantsBailIdTerminer(bail, BailTerminer(sortie)).lu() }
-
-    override val sortiesDAvance: Boolean = session.installation.sert(VersionContrat.SORTIE_ANNULABLE)
 
     override suspend fun annulerSortie(bail: Int) {
         session.appeler { b, c -> BailleurApi(b, c).postBailleurArrivantsBailIdAnnulerSortie(bail) }

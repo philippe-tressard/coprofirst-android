@@ -60,7 +60,7 @@ data class Affaire(
      * Une installation qui ne le sert pas encore : 0, rien ne s'affiche (`PastilleSuites`).
      */
     val suites: Int = 0,
-    /** Qui a la main (`a_la_main`, #714) ; `null` d'une installation qui ne le sert pas : l'état, comme avant. */
+    /** Qui a la main (`a_la_main`, #714) ; `null` d'une carte qu'on vient de déplacer : son état, d'ici la prochaine lecture. */
     val main: MainDuDossier? = null,
 ) {
     val estActualite: Boolean get() = categorie == TablesAffaires.CATEGORIE_ACTUALITE

@@ -5,7 +5,6 @@ package fr.coprofirst.app.entree
 
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.Installation
-import fr.coprofirst.app.session.VersionContrat
 
 /** Comment le navigateur rend la main à l'app (#698), toujours à elle seule. */
 enum class MoyenNavigateur {
@@ -21,7 +20,7 @@ enum class MoyenNavigateur {
  *
  * L'appareil d'abord, dès qu'il sait la présenter (Android 14 et plus) : une installation déclare
  * l'app dans son `assetlinks.json` (`get_login_creds`), quel que soit son domaine. Le navigateur sert
- * les appareils plus anciens (#698), sur une installation qui rend le code (`VersionContrat.CONNEXION_APP`).
+ * les appareils plus anciens (#698).
  *
  * Divergence déclarée (définitive) : l'iOS ne présente lui-même une passkey que sur les domaines inscrits
  * dans l'app, et passe par le navigateur ailleurs ; Android n'inscrit aucun domaine pour les passkeys.
@@ -35,9 +34,6 @@ sealed interface VoiePasskey {
 
     /** Le navigateur la présente, sur la page de la résidence. */
     data class Navigateur(val moyen: MoyenNavigateur) : VoiePasskey
-
-    /** L'installation ne sait pas encore rendre la main à l'app. */
-    data object ResidenceAMettreAJour : VoiePasskey
 
     /** Aucun navigateur d'ici ne rendrait la main à l'app seule : le geste ne s'offre pas. */
     data object SansNavigateur : VoiePasskey
@@ -53,7 +49,6 @@ sealed interface VoiePasskey {
         fun pour(installation: Installation?, parLAppareil: Boolean, moyen: MoyenNavigateur?): VoiePasskey = when {
             installation == null || !installation.offreLesPasskeys -> Aucune
             parLAppareil -> Appareil
-            !installation.sert(VersionContrat.CONNEXION_APP) -> ResidenceAMettreAJour
             moyen == null -> SansNavigateur
             else -> installation.adresseDeclareeAutre?.let(::AutreAdresse) ?: Navigateur(moyen)
         }

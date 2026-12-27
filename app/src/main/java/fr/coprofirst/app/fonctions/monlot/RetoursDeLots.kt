@@ -10,7 +10,6 @@ import fr.coprofirst.api.routes.BailleurApi
 import fr.coprofirst.app.commun.texte.nulSiVide
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 
 /** Un lot que ce compte loue (`LotARendre`) : le serveur dit s'il le rend, et sinon pourquoi. Aucune règle n'est refaite ici. */
 data class LotLoue(val lotId: Int, val peutRendre: Boolean, val refus: String?)
@@ -19,7 +18,7 @@ data class LotLoue(val lotId: Int, val peutRendre: Boolean, val refus: String?)
 data class LocataireRattache(val lotId: Int, val locataireId: Int, val nom: String)
 
 /**
- * Les locations telles que l'installation les sert depuis le contrat 4.18.0 (coprofirst#4055, #716) : au locataire, ce
+ * Les locations telles que l'installation les sert (coprofirst#4055, #716) : au locataire, ce
  * qu'il peut rendre ; au bailleur, qui loue sans bail. `erreur` : la lecture a échoué, l'écran n'en conclut rien.
  */
 data class RetoursLus(
@@ -35,9 +34,8 @@ data class RetoursLus(
 
 /** Rendre un lot, retirer un locataire sans bail (coprofirst#4055, #716), par le client généré. */
 class ServiceRetours(private val session: SessionOuverte) {
-    /** `null` : une installation plus ancienne ne les sert pas, et l'écran reste celui d'avant ; ou ce compte ne loue rien. */
+    /** `null` : ce compte n'est ni locataire ni bailleur. */
     suspend fun lire(droits: DroitsMonLot): RetoursLus? {
-        if (!session.installation.sert(VersionContrat.LOTS_RENDUS)) return null
         return try {
             when {
                 droits.locataire -> RetoursLus(

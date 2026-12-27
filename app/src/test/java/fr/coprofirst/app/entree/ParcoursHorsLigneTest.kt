@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.entree
 
+import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.api.routes.FluxApi
 import fr.coprofirst.app.commun.ChaineGardee
 import fr.coprofirst.app.commun.repondre
@@ -19,6 +20,7 @@ import fr.coprofirst.app.session.LecturesGardees
 import fr.coprofirst.app.session.PreuveHote
 import fr.coprofirst.app.session.SessionsGardeesEnMemoire
 import fr.coprofirst.app.session.SessionsParHote
+import fr.coprofirst.app.session.VersionContrat
 import java.time.Duration
 import java.time.Instant
 import javax.crypto.spec.SecretKeySpec
@@ -136,6 +138,22 @@ class ParcoursHorsLigneTest {
         val requete = serveur.takeRequest()
         assertEquals("/api/auth/refresh", requete.url.encodedPath)
         assertEquals("refresh_token=r1", requete.headers["Cookie"])
+    }
+
+    /** #724 : ouverte hors ligne au contrat d'avant cette version de l'app, la résidence prend au retour du réseau celui qu'elle sert. */
+    @Test
+    fun auRetourDuReseauUnContratGardeTropAncienSeRelit() = test {
+        connues.retenir(residence.copy(versionContrat = VersionContrat(VersionContrat.PLANCHER.majeure - 1, 0, 0).toString()))
+        val parcours = lancer()
+        parcours.ouvrirSessionGardee()
+        advanceUntilIdle()
+        base = serveur.url("/api").toString()
+        serveur.repondre(200) // POST /auth/refresh
+        serveur.repondre(200, """{"site_nom": "Connue", "version_contrat": "$VERSION_CONTRAT_PLANCHER"}""")
+        parcours.reprendreEnLigne()
+        advanceUntilIdle()
+        assertNull(parcours.etat.value.consultation)
+        assertTrue(parcours.etat.value.ouverte!!.sertLePlancher)
     }
 
     @Test

@@ -38,7 +38,7 @@ import fr.coprofirst.app.commun.RangeeDeChiffres
 import fr.coprofirst.app.commun.Roles
 import fr.coprofirst.app.commun.acces.LibellesAcces
 import fr.coprofirst.app.commun.arrivee.ServiceArrivees
-import fr.coprofirst.app.commun.arrivee.arriveesDuConseil
+import fr.coprofirst.app.commun.arrivee.ServiceArriveesApi
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
 import fr.coprofirst.app.commun.texte.Separateur
@@ -59,13 +59,13 @@ import kotlinx.coroutines.launch
 @Composable
 fun OngletComptesCS(contexte: ContexteOnglet) {
     val service = remember(contexte.session) { ServiceValidationsApi(contexte.session) }
-    val arrivees = remember(contexte.session) { arriveesDuConseil(contexte.session) }
+    val arrivees = remember(contexte.session) { ServiceArriveesApi(contexte.session) }
     OngletComptesCS(service, arrivees, contexte.avis, contexte.actualisation)
 }
 
 /** La même file, sur un service donné. */
 @Composable
-fun OngletComptesCS(service: ServiceValidations, arrivees: ServiceArrivees?, avis: AvisDuGeste, actualisation: Int) {
+fun OngletComptesCS(service: ServiceValidations, arrivees: ServiceArrivees, avis: AvisDuGeste, actualisation: Int) {
     Chargement(charger = { service.file() }, cle = actualisation, squelette = { SqueletteFile() }) { file, _ ->
         val etat = remember(file) { EtatValidations(service, file) }
         FileValidations(etat, avis, arrivees)
@@ -81,7 +81,7 @@ private sealed interface Demande {
 }
 
 @Composable
-private fun FileValidations(etat: EtatValidations, avis: AvisDuGeste, arrivees: ServiceArrivees?) {
+private fun FileValidations(etat: EtatValidations, avis: AvisDuGeste, arrivees: ServiceArrivees) {
     val portee = rememberCoroutineScope()
     val ressources = LocalResources.current
     var demande by remember { mutableStateOf<Demande?>(null) }

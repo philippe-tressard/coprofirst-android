@@ -38,7 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.app.commun.arrivee.ServiceMonArrivee
-import fr.coprofirst.app.commun.arrivee.monArrivee
+import fr.coprofirst.app.commun.arrivee.ServiceMonArriveeApi
 import fr.coprofirst.app.commun.masquages.ReperesMasquage
 import fr.coprofirst.app.commun.masquages.ServiceMasquages
 import fr.coprofirst.app.commun.masquages.ServiceMasquagesApi
@@ -73,7 +73,7 @@ fun EcranProfil(contexte: ContexteDeMenu) {
     val televisions = remember(contexte.session) {
         ServiceTelevisionsApi(contexte.session).takeIf { contexte.session.installation.sertLePlancher }
     }
-    val arrivee = remember(contexte.session) { monArrivee(contexte.session) }
+    val arrivee = remember(contexte.session) { ServiceMonArriveeApi(contexte.session) }
     PageHorsLigne {
         EcranProfil(service, contexte.session.installation, contexte.sortie, contexte.apparence, { contexte.relireDroits() }, masquages, televisions, arrivee)
     }
@@ -103,7 +103,7 @@ fun EcranProfil(
     masquages: ServiceMasquages? = null,
     /** Les TV du compte (#431) ; `null` : l'installation ne les sert pas, « Mes appareils » ne paraît pas. */
     televisions: ServiceTelevisions? = null,
-    /** Son arrivée ou son achat (#737) ; `null` : l'installation ne le sert pas, la section ne paraît pas. */
+    /** Son arrivée ou son achat (#737) ; `null` : la section ne paraît pas. */
     arrivee: ServiceMonArrivee? = null,
 ) {
     var feuille by rememberSaveable { mutableStateOf<Feuille?>(null) }

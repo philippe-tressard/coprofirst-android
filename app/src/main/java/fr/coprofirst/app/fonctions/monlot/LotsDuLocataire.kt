@@ -23,7 +23,7 @@ import fr.coprofirst.app.commun.plan.PlanDuLot
 /**
  * Vue locataire (`LotsLocataire.svelte`) : ses baux, une carte par propriétaire (coprofirst#3974, #676), puis ses lots — ceux qu'il
  * loue et qu'aucun de ses baux ne montre, ceux qu'il possède. Il lit, commente, et rend un lot si le serveur le permet
- * (coprofirst#4055, #716) ; une installation qui ne le sert pas garde l'écran d'avant : un bail en cours tait tous les lots loués.
+ * (coprofirst#4055, #716).
  */
 @Composable
 internal fun LotsDuLocataire(donnees: DonneesMonLot, service: ServiceMonLot, niveaux: EtagesDeMesLots, avis: AvisDuGeste, recharger: () -> Unit) {
@@ -44,7 +44,7 @@ internal fun LotsDuLocataire(donnees: DonneesMonLot, service: ServiceMonLot, niv
     }
     retours?.erreur?.let { LectureImpossible(R.string.monlot_erreur_retours, it) }
     LotsRendus(historique, donnees)
-    val autres = if (retours == null && enCours.isNotEmpty()) emptyList() else loues.filter { lot -> enCours.none { it.bail.lotId == lot.id } }
+    val autres = loues.filter { lot -> enCours.none { it.bail.lotId == lot.id } }
     if (autres.isNotEmpty()) {
         Intertitre(stringResource(if (enCours.isEmpty()) R.string.monlot_lots_loues else R.string.monlot_autres_lots_loues, autres.size))
         autres.forEach { lot ->

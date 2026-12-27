@@ -189,7 +189,7 @@ private fun GestesDuBail(
         TextButton(onClick = { ouvrir(GesteBail.Corriger(bail)) }, modifier = Modifier.testTag(ReperesEspaceCS.corriger(bail.id))) {
             Text(stringResource(R.string.monlot_corriger_bail))
         }
-        if (service.sortiesDAvance && bail.sortieEnregistree?.let { it > aujourdhui() } == true) {
+        if (bail.sortieEnregistree?.let { it > aujourdhui() } == true) {
             val geste = gesteEnLigne(annulerSortie != null)
             TextButton(
                 onClick = { annulerSortie?.invoke(bail) }, enabled = geste.actif,

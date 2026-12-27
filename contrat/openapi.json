@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "4.14.0"
+  "version": "4.28.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -338,7 +338,7 @@
      "auth"
     ],
     "summary": "Change Password",
-    "description": "Change son mot de passe, et ferme les autres sessions du compte.\n\n🔴 Cette route n'avait **ni** limitation de débit — alors qu'elle éprouve un\nmot de passe en `verify_password` — **ni** révocation de session : la porte\njumelle (`reset_password`) révoquait, celle-ci non (#1027). La session de\nl'appelant survit ; toutes les autres tombent.",
+    "description": "Change son mot de passe, et ferme les autres sessions du compte.\n\n🔴 Cette route n'avait **ni** limitation de débit — alors qu'elle éprouve un\nmot de passe — **ni** révocation de session : la porte\njumelle (`reset_password`) révoquait, celle-ci non (#1027). La session de\nl'appelant survit ; toutes les autres tombent.",
     "operationId": "post_auth_change_password",
     "parameters": [
      {
@@ -849,6 +849,486 @@
     }
    }
   },
+  "/auth/identites/fournisseurs": {
+   "get": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Lister Les Fournisseurs",
+    "description": "Les fournisseurs que cette installation sert — une liste vide : aucun bouton.",
+    "operationId": "get_auth_identites_fournisseurs",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/FournisseurServi"
+         },
+         "type": "array",
+         "title": "Response Get Auth Identites Fournisseurs"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/identites": {
+   "get": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Lister Mes Identites",
+    "description": "Les comptes Google et Apple liés au mien.",
+    "operationId": "get_auth_identites",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/IdentiteLue"
+         },
+         "title": "Response Get Auth Identites"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/identites/connexion/depart": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Partir Pour Entrer",
+    "description": "Où aller s'identifier — public, et ne dit rien de personne.",
+    "operationId": "post_auth_identites_connexion_depart",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DemandeDeDepart"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DepartServi"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/identites/connexion": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Entrer Par Un Fournisseur",
+    "description": "Ouvre la session du compte lié — la même que `POST /auth/login` —, ou une inscription\nquand aucun ne l'est. Un compte qui porte la même ADRESSE n'est jamais ouvert.",
+    "operationId": "post_auth_identites_connexion",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RetourIdentite"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EntreeExterne"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/identites/liaison/depart": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Partir Pour Lier",
+    "description": "Où aller pour lier son compte, contre le mot de passe : comme une passkey, un lien\nest un moyen durable d'entrer, et une session laissée ouverte n'y suffit pas.",
+    "operationId": "post_auth_identites_liaison_depart",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DemandeDeLiaison"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DepartServi"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/identites/liaison": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Lier Mon Compte",
+    "description": "Lie l'identité prouvée à mon compte, et me prévient par courriel.",
+    "operationId": "post_auth_identites_liaison",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RetourIdentite"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IdentiteLue"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/identites/{identite_id}": {
+   "delete": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Retirer Une Identite",
+    "description": "Retire un de mes liens, et ferme mes autres sessions. 409 : c'est mon seul moyen\nd'entrer.",
+    "operationId": "delete_auth_identites_identite_id",
+    "parameters": [
+     {
+      "name": "identite_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Identite Id"
+      }
+     },
+     {
+      "name": "refresh_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Refresh Token"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/app/defi": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Demander Un Defi Pour L App",
+    "description": "Le défi à signer, lié à la demande de l'app — sans adresse : il ne dit rien de personne.",
+    "operationId": "post_auth_app_defi",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DemandeDeLApp"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Post Auth App Defi"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/app/code": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Remettre Un Code A L App",
+    "description": "Le code que la page porte à l'app, contre une passkey. Ne pose aucun cookie.",
+    "operationId": "post_auth_app_code",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PasskeyPourLApp"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CodeRemis"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/app/session": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Ouvrir La Session De L App",
+    "description": "Ouvre la session de l'app contre le code — la même que `POST /auth/login`.",
+    "operationId": "post_auth_app_session",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CodeAEchanger"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/auth/me": {
    "get": {
     "tags": [
@@ -1052,6 +1532,113 @@
           "$ref": "#/components/schemas/DemandeModifRead"
          },
          "title": "Response Get Auth Me Demandes Modification"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/mon-arrivee": {
+   "get": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Mon Arrivee",
+    "operationId": "get_auth_mon_arrivee",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ArriveeLue"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Enregistrer Mon Arrivee",
+    "description": "Remplace mes réponses. Rien n'est transféré : le conseil syndical vérifie.",
+    "operationId": "put_auth_mon_arrivee",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ArriveeSaisie"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ArriveeLue"
         }
        }
       }
@@ -1793,6 +2380,57 @@
     }
    }
   },
+  "/lots/admin/imports/export.xlsx": {
+   "get": {
+    "tags": [
+     "lots"
+    ],
+    "summary": "Exporter Les Lots",
+    "description": "Les lots et leurs copropriétaires d'aujourd'hui, au format de l'import (#4030).",
+    "operationId": "get_lots_admin_imports_export_xlsx",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Le fichier, avec son type",
+      "content": {
+       "application/octet-stream": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/lots/admin/imports/stats": {
    "get": {
     "tags": [
@@ -2253,6 +2891,57 @@
       "content": {
        "application/json": {
         "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/lots/admin/etat-descriptif/export.xlsx": {
+   "get": {
+    "tags": [
+     "lots"
+    ],
+    "summary": "Exporter Etat Descriptif",
+    "description": "L'état descriptif tel que l'application le connaît, au format de l'import (#4030).",
+    "operationId": "get_lots_admin_etat_descriptif_export_xlsx",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Le fichier, avec son type",
+      "content": {
+       "application/octet-stream": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
        }
       }
      },
@@ -9018,6 +9707,186 @@
     }
    }
   },
+  "/admin/maintenance/racine": {
+   "post": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Ranger Racine",
+    "description": "Compte les doubles restés à la racine ; les retire si `appliquer` est demandé.\n\nUne fois par nœud (`utils/rangement_racine`, « Deux nœuds »).",
+    "operationId": "post_admin_maintenance_racine",
+    "parameters": [
+     {
+      "name": "appliquer",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Appliquer"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CompteRacine"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/maintenance/images": {
+   "post": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Nettoyer Images",
+    "description": "Lance, en arrière-plan, le jugement des métadonnées des images ; les retire si `appliquer`.\n\nLe résultat se lit par `GET` sur ce chemin. Une fois par nœud actif\n(`utils/nettoyage_images`, « L'autre nœud »).",
+    "operationId": "post_admin_maintenance_images",
+    "parameters": [
+     {
+      "name": "appliquer",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Appliquer"
+      }
+     },
+     {
+      "name": "dossiers",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "default": [],
+       "title": "Dossiers"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EtatImages"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Etat Des Images",
+    "operationId": "get_admin_maintenance_images",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EtatImages"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/admin/telemetry/agreger": {
    "post": {
     "tags": [
@@ -10378,6 +11247,102 @@
     }
    }
   },
+  "/admin/maintenance/compte-racine": {
+   "post": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Maintenance Compte Racine",
+    "description": "Les copies à la racine, COMPTÉES pour le rapport hebdomadaire (#4142).\n\nAucun paramètre : la clé partagée ne sait rien effacer.",
+    "operationId": "post_admin_maintenance_compte_racine",
+    "parameters": [
+     {
+      "name": "x-maintenance-key",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Maintenance-Key"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/maintenance/compte-images": {
+   "post": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Maintenance Compte Images",
+    "description": "Les images que le retrait des métadonnées toucherait au plus, COMPTÉES (#4159).\n\nAucun paramètre : la clé partagée ne sait rien appliquer.",
+    "operationId": "post_admin_maintenance_compte_images",
+    "parameters": [
+     {
+      "name": "x-maintenance-key",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Maintenance-Key"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/admin/emails/echecs-recents": {
    "get": {
     "tags": [
@@ -11594,6 +12559,650 @@
     }
    }
   },
+  "/admin/ventes/lots/{lot_id}": {
+   "get": {
+    "tags": [
+     "admin",
+     "ventes"
+    ],
+    "summary": "Lots De La Meme Vente",
+    "description": "Ce lot et les autres lots de ses copropriétaires : ceux qu'on peut vendre avec lui.",
+    "operationId": "get_admin_ventes_lots_lot_id",
+    "parameters": [
+     {
+      "name": "lot_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Lot Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/LotAVendre"
+         },
+         "title": "Response Get Admin Ventes Lots Lot Id"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/ventes/apercu": {
+   "post": {
+    "tags": [
+     "admin",
+     "ventes"
+    ],
+    "summary": "Apercu De La Vente",
+    "description": "Tout ce que la vente changerait. N'écrit rien.",
+    "operationId": "post_admin_ventes_apercu",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VenteSaisie"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ApercuVente"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/ventes": {
+   "post": {
+    "tags": [
+     "admin",
+     "ventes"
+    ],
+    "summary": "Enregistrer Une Vente",
+    "description": "La vente, telle que le récapitulatif l'a montrée : 409 si le lot a changé depuis.",
+    "operationId": "post_admin_ventes",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VenteEnregistrement"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VenteEnregistree"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/ventes/{vente_id}/acheteurs/{partie_id}": {
+   "post": {
+    "tags": [
+     "admin",
+     "ventes"
+    ],
+    "summary": "Confirmer Un Acheteur",
+    "description": "Ce compte est l'acheteur noté par son nom : il reçoit ses lots, et le nom s'efface.",
+    "operationId": "post_admin_ventes_vente_id_acheteurs_partie_id",
+    "parameters": [
+     {
+      "name": "vente_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Vente Id"
+      }
+     },
+     {
+      "name": "partie_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Partie Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConfirmationAcheteur"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "admin",
+     "ventes"
+    ],
+    "summary": "Corriger Un Acheteur",
+    "description": "Le nom d'un acheteur sans compte, corrigé ou effacé à sa demande.",
+    "operationId": "patch_admin_ventes_vente_id_acheteurs_partie_id",
+    "parameters": [
+     {
+      "name": "vente_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Vente Id"
+      }
+     },
+     {
+      "name": "partie_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Partie Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NomAcheteur"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/ventes/{vente_id}/annuler": {
+   "post": {
+    "tags": [
+     "admin",
+     "ventes"
+    ],
+    "summary": "Annuler Une Vente",
+    "description": "Rend aux personnes et au lot ce que la vente avait changé, si rien n'a bougé depuis.",
+    "operationId": "post_admin_ventes_vente_id_annuler",
+    "parameters": [
+     {
+      "name": "vente_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Vente Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/utilisateurs/{utilisateur_id}/arrivee": {
+   "get": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Lire Arrivee",
+    "operationId": "get_admin_utilisateurs_utilisateur_id_arrivee",
+    "parameters": [
+     {
+      "name": "utilisateur_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Utilisateur Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ArriveeDuConseil"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Completer Arrivee",
+    "description": "Le conseil complète ou corrige ce que la personne a répondu.",
+    "operationId": "put_admin_utilisateurs_utilisateur_id_arrivee",
+    "parameters": [
+     {
+      "name": "utilisateur_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Utilisateur Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ArriveeCompletee"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ArriveeDuConseil"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/utilisateurs/{utilisateur_id}/arrivee/traiter": {
+   "post": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Traiter Arrivee",
+    "description": "Un bien est réglé ; le dernier efface la date, les biens et l'achat à plusieurs.",
+    "operationId": "post_admin_utilisateurs_utilisateur_id_arrivee_traiter",
+    "parameters": [
+     {
+      "name": "utilisateur_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Utilisateur Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BienTraite"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ArriveeDuConseil"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/utilisateurs/{utilisateur_id}/societe/confirmer": {
+   "post": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Confirmer Societe",
+    "description": "Ces lignes du fichier, au nom de la société déclarée, sont bien les lots de ce compte.",
+    "operationId": "post_admin_utilisateurs_utilisateur_id_societe_confirmer",
+    "parameters": [
+     {
+      "name": "utilisateur_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Utilisateur Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SocieteConfirmee"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ArriveeDuConseil"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/notifications": {
    "get": {
     "tags": [
@@ -12009,6 +13618,120 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/appareils/{abonnement}/jeton-lecture": {
+   "post": {
+    "tags": [
+     "appareils"
+    ],
+    "summary": "Emettre Jeton Lecture",
+    "description": "Émet le jeton par lequel CE téléphone lira la dernière alerte, application fermée.\nIl remplace le précédent, qui cesse aussitôt de servir.",
+    "operationId": "post_appareils_abonnement_jeton_lecture",
+    "parameters": [
+     {
+      "name": "abonnement",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Abonnement"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JetonLectureEmis"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/appareils/avertissement": {
+   "get": {
+    "tags": [
+     "appareils"
+    ],
+    "summary": "Lire Avertissement",
+    "description": "La dernière alerte ⚡ du compte, pour la bannière du téléphone. 404 s'il n'y en a pas\nde récente, ou si la personne ne lit plus l'actualité dont elle parle.",
+    "operationId": "get_appareils_avertissement",
+    "security": [
+     {
+      "JetonAppareil": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AvertissementLu"
+        }
+       }
+      }
      },
      "422": {
       "description": "Validation Error",
@@ -13273,6 +14996,66 @@
     }
    }
   },
+  "/acces/admin/imports-export/{type_cle}": {
+   "get": {
+    "tags": [
+     "acces"
+    ],
+    "summary": "Exporter Au Format D Import",
+    "description": "Les badges d'un type tels qu'ils sont aujourd'hui, dans les colonnes de l'import.",
+    "operationId": "get_acces_admin_imports_export_type_cle",
+    "parameters": [
+     {
+      "name": "type_cle",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Type Cle"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Le fichier, avec son type",
+      "content": {
+       "application/octet-stream": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/acces/admin/imports-vigik/upload": {
    "post": {
     "tags": [
@@ -13454,7 +15237,7 @@
      "acces"
     ],
     "summary": "Lots A Choisir",
-    "description": "Les lots, pour choisir celui d'une ligne d'import — les DEUX écrans (#1194).\n\nChaque lot porte le nom de son copropriétaire tel que le **fichier des lots**\nl'écrit : c'est le seul nom qu'un lot sans compte possède, et c'est le cas\ncourant. `/copropriete/lots`, ouverte à tout résident, ne le donne pas — et\nne doit pas : ce nom ne regarde que le conseil syndical, qui voit déjà les\nfichiers du syndic.",
+    "description": "Les lots, pour choisir celui d'une ligne d'import — les DEUX écrans (#1194).\n\nChaque lot porte le nom de son copropriétaire tel que le **fichier des lots**\nl'écrit : c'est le seul nom qu'un lot sans compte possède, et c'est le cas\ncourant. Vendu depuis (#4128), le lot porte ses copropriétaires actuels.\n`/copropriete/lots`, ouverte à tout résident, ne le donne pas — et\nne doit pas : ce nom ne regarde que le conseil syndical, qui voit déjà les\nfichiers du syndic.",
     "operationId": "get_acces_admin_imports_lots",
     "parameters": [
      {
@@ -21759,7 +23542,7 @@
      "bailleur"
     ],
     "summary": "Historique Des Acces",
-    "description": "Qui a remis ou repris les badges de ce bail, et quand — le conseil compris (#3934).",
+    "description": "Qui a remis ou repris les badges de ce bail, et quand — le conseil compris (#3934).\nL'acheteur d'un lot loué n'y lit rien d'avant sa vente (#4129).",
     "operationId": "get_bailleur_baux_bail_id_acces_historique",
     "parameters": [
      {
@@ -21988,7 +23771,7 @@
      "bailleur"
     ],
     "summary": "Historique Du Bailleur",
-    "description": "Bailleur : tout ce qui s'est fait sur ce bail, le conseil compris.",
+    "description": "Bailleur : tout ce qui s'est fait sur ce bail, le conseil compris — depuis la vente du\nlot s'il l'a acheté occupé (#4129).",
     "operationId": "get_bailleur_baux_bail_id_historique",
     "parameters": [
      {
@@ -22316,6 +24099,595 @@
           "$ref": "#/components/schemas/BailSupprimeOut"
          },
          "title": "Response Get Bailleur Mes Locations Supprimees"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/mes-lots-a-rendre": {
+   "get": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Mes Lots A Rendre",
+    "description": "Locataire : chaque lot qu'il loue, avec ou sans bail, et s'il peut le rendre.",
+    "operationId": "get_bailleur_mes_lots_a_rendre",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/LotARendre"
+         },
+         "title": "Response Get Bailleur Mes Lots A Rendre"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/mes-lots-loues/{lot_id}/rendre": {
+   "post": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Rendre Un Lot",
+    "description": "Locataire : le lot revient à son bailleur, tout de suite, et il en est averti.",
+    "operationId": "post_bailleur_mes_lots_loues_lot_id_rendre",
+    "parameters": [
+     {
+      "name": "lot_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Lot Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RetourLot"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/locataires-sans-bail": {
+   "get": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Mes Locataires Sans Bail",
+    "description": "Bailleur : les comptes rattachés à ses lots comme locataires, sans bail.",
+    "operationId": "get_bailleur_locataires_sans_bail",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/LocataireSansBail"
+         },
+         "title": "Response Get Bailleur Locataires Sans Bail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/lots/{lot_id}/locataires/{locataire_id}/retirer": {
+   "post": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Retirer Un Locataire",
+    "description": "Bailleur : ce locataire, rattaché sans bail, n'a plus ce lot.",
+    "operationId": "post_bailleur_lots_lot_id_locataires_locataire_id_retirer",
+    "parameters": [
+     {
+      "name": "lot_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Lot Id"
+      }
+     },
+     {
+      "name": "locataire_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Locataire Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RetraitLot"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/baux/{bail_id}/commentaires": {
+   "post": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Commenter En Bailleur",
+    "description": "Bailleur : un commentaire daté, lu du locataire et du conseil.",
+    "operationId": "post_bailleur_baux_bail_id_commentaires",
+    "parameters": [
+     {
+      "name": "bail_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Bail Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CommentaireBail"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/arrivants/{bail_id}/commentaires": {
+   "post": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Commenter En Conseil",
+    "description": "Conseil / admin : un commentaire daté sur ce bail, qu'il ait un bailleur ou non.",
+    "operationId": "post_bailleur_arrivants_bail_id_commentaires",
+    "parameters": [
+     {
+      "name": "bail_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Bail Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CommentaireBail"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/mes-locations/{bail_id}/commentaires": {
+   "post": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Commenter En Locataire",
+    "description": "Locataire : un commentaire daté sur SON bail, lu du bailleur et du conseil.",
+    "operationId": "post_bailleur_mes_locations_bail_id_commentaires",
+    "parameters": [
+     {
+      "name": "bail_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Bail Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CommentaireBail"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/lots-rendus": {
+   "get": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Lots Rendus Au Bailleur",
+    "description": "Bailleur : les retours et retraits de ses lots loués sans bail.",
+    "operationId": "get_bailleur_lots_rendus",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/LotSansBailOut"
+         },
+         "title": "Response Get Bailleur Lots Rendus"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/lots-rendus-du-conseil": {
+   "get": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Lots Rendus Du Conseil",
+    "description": "Conseil / admin : les retours et retraits de tous les lots loués sans bail.",
+    "operationId": "get_bailleur_lots_rendus_du_conseil",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/LotSansBailOut"
+         },
+         "title": "Response Get Bailleur Lots Rendus Du Conseil"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bailleur/mes-lots-rendus": {
+   "get": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Mes Lots Rendus",
+    "description": "Locataire : les lots loués sans bail qu'il a rendus, ou qu'on lui a retirés.",
+    "operationId": "get_bailleur_mes_lots_rendus",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/LotSansBailOut"
+         },
+         "title": "Response Get Bailleur Mes Lots Rendus"
         }
        }
       }
@@ -22746,6 +25118,65 @@
     }
    }
   },
+  "/bailleur/baux/{bail_id}/annuler-sortie": {
+   "post": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Annuler Sortie Du Bail",
+    "description": "Le locataire reste : la sortie enregistrée d'avance s'annule (#4132).",
+    "operationId": "post_bailleur_baux_bail_id_annuler_sortie",
+    "parameters": [
+     {
+      "name": "bail_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Bail Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BailOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/bailleur/locataires-suggeres": {
    "get": {
     "tags": [
@@ -22806,7 +25237,7 @@
      "bailleur"
     ],
     "summary": "Search Locataire",
-    "description": "Chercher un compte LOCATAIRE par adresse exacte ou nom/prénom, pour un bail.\n\n🔴 Ni l'annuaire de la résidence, ni ses adresses (#2153) : seuls les comptes\nlocataires sont cherchés, et leur adresse revient masquée. Jamais un compte\ntechnique (#1985) : il n'est le locataire de personne.",
+    "description": "Chercher un compte LOCATAIRE par adresse exacte ou nom/prénom, pour un bail.\n\n🔴 Ni l'annuaire de la résidence, ni ses adresses (#2153) : seuls les comptes\nlocataires sont cherchés, et leur adresse revient masquée. Jamais un compte\ntechnique (#1985) : il n'est le locataire de personne. Sous\n`LETTRES_MINIMUM_PARTIEL`, il faut le nom ou le prénom ENTIER ; les caractères\nsaisis sont pris à la lettre.",
     "operationId": "get_bailleur_search_locataire",
     "parameters": [
      {
@@ -23517,6 +25948,65 @@
     }
    }
   },
+  "/bailleur/arrivants/{bail_id}/annuler-sortie": {
+   "post": {
+    "tags": [
+     "bailleur"
+    ],
+    "summary": "Annuler Sortie D Arrivant",
+    "description": "Conseil / admin : annuler une sortie enregistrée d'avance (#4132).",
+    "operationId": "post_bailleur_arrivants_bail_id_annuler_sortie",
+    "parameters": [
+     {
+      "name": "bail_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Bail Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BailArrivantOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/copropriete": {
    "get": {
     "tags": [
@@ -23947,7 +26437,8 @@
        "schema": {
         "type": "object",
         "additionalProperties": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "title": "Data"
        }
@@ -30353,12 +32844,48 @@
     ],
     "title": "AbordeeRead"
    },
+   "AccesADire": {
+    "properties": {
+     "lien_id": {
+      "type": "integer",
+      "title": "Lien Id"
+     },
+     "nom": {
+      "type": "string",
+      "title": "Nom"
+     },
+     "lot": {
+      "type": "string",
+      "title": "Lot"
+     },
+     "fin": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fin"
+     }
+    },
+    "type": "object",
+    "required": [
+     "lien_id",
+     "nom",
+     "lot"
+    ],
+    "title": "AccesADire",
+    "description": "Le site ne sait pas pour qui ce compte gère ou aide : le conseil le dit."
+   },
    "AccesAdminBody": {
     "properties": {
      "code": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -30429,7 +32956,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -30452,7 +32980,8 @@
      "ticket_numero": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -31318,7 +33847,8 @@
      "batiment": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -31329,7 +33859,8 @@
      "ancien_resident": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -31341,6 +33872,18 @@
       "type": "boolean",
       "title": "Ancien Resident Inconnu",
       "default": false
+     },
+     "nom_interphone": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nom Interphone"
      }
     },
     "type": "object",
@@ -31391,12 +33934,24 @@
     "title": "AccueilArrivantResultat",
     "description": "Ce que l'accueil d'un arrivant a déclenché — typé le 05/11/2026 (#2522)."
    },
-   "AdminUserUpdate": {
+   "AcheteurSaisi": {
     "properties": {
+     "compte_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Compte Id"
+     },
      "nom": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 120
        },
        {
         "type": "null"
@@ -31407,7 +33962,74 @@
      "prenom": {
       "anyOf": [
        {
+        "type": "string",
+        "maxLength": 120
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prenom"
+     }
+    },
+    "type": "object",
+    "title": "AcheteurSaisi",
+    "description": "Un compte choisi, ou un nom. Une société n'a pas de prénom."
+   },
+   "AcheteurSansCompte": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "nom": {
+      "type": "string",
+      "title": "Nom"
+     },
+     "nom_note": {
+      "type": "string",
+      "title": "Nom Note"
+     },
+     "prenom_note": {
+      "anyOf": [
+       {
         "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prenom Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "nom",
+     "nom_note"
+    ],
+    "title": "AcheteurSansCompte",
+    "description": "Noté par son nom : le conseil peut dire quel compte est le sien, ou corriger ce nom.\n`nom` s'affiche ; les deux autres sont tels que saisis."
+   },
+   "AdminUserUpdate": {
+    "properties": {
+     "nom": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nom"
+     },
+     "prenom": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -31418,7 +34040,8 @@
      "email": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -31429,7 +34052,8 @@
      "telephone": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -31440,7 +34064,8 @@
      "societe": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -31494,7 +34119,8 @@
      "nom_proprietaire": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -31505,7 +34131,8 @@
      "mot_de_passe_actuel": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -32114,6 +34741,7 @@
      },
      "categorie": {
       "type": "string",
+      "maxLength": 500,
       "title": "Categorie"
      },
      "description": {
@@ -32474,22 +35102,26 @@
      },
      "titre": {
       "type": "string",
+      "maxLength": 500,
       "title": "Titre"
      },
      "description": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Description"
      },
      "perimetre_cible": {
       "items": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
       },
       "type": "array",
       "title": "Perimetre Cible"
      },
      "public_cible": {
       "items": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
       },
       "type": "array",
       "title": "Public Cible",
@@ -32555,27 +35187,32 @@
      },
      "titre": {
       "type": "string",
+      "maxLength": 500,
       "title": "Titre"
      },
      "message": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Message"
      },
      "perimetre_cible": {
       "items": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
       },
       "type": "array",
       "title": "Perimetre Cible"
      },
      "format_demande": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Format Demande",
       "default": "auto"
      },
      "images": {
       "items": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
       },
       "type": "array",
       "title": "Images",
@@ -33020,7 +35657,8 @@
      "titre": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -33032,7 +35670,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -33046,7 +35685,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -33059,7 +35699,8 @@
      "description": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -33394,7 +36035,8 @@
      },
      "public_cible": {
       "items": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
       },
       "type": "array",
       "maxItems": 64,
@@ -33402,7 +36044,8 @@
      },
      "perimetre_cible": {
       "items": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
       },
       "type": "array",
       "maxItems": 64,
@@ -33417,6 +36060,102 @@
     "type": "object",
     "title": "ApercuLectureEntree",
     "description": "Ce que la saisie dit de ses lecteurs."
+   },
+   "ApercuVente": {
+    "properties": {
+     "blocages": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Blocages",
+      "default": []
+     },
+     "avertissements": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Avertissements",
+      "default": []
+     },
+     "vendeurs": {
+      "items": {
+       "$ref": "#/components/schemas/VendeurApercu"
+      },
+      "type": "array",
+      "title": "Vendeurs",
+      "default": []
+     },
+     "demander_bailleur": {
+      "type": "boolean",
+      "title": "Demander Bailleur",
+      "default": false
+     },
+     "badges_ailleurs": {
+      "items": {
+       "$ref": "#/components/schemas/BadgeAilleurs"
+      },
+      "type": "array",
+      "title": "Badges Ailleurs",
+      "default": []
+     },
+     "acces_a_dire": {
+      "items": {
+       "$ref": "#/components/schemas/AccesADire"
+      },
+      "type": "array",
+      "title": "Acces A Dire",
+      "default": []
+     },
+     "changements": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Changements",
+      "default": []
+     },
+     "inchange": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Inchange",
+      "default": []
+     },
+     "a_reprendre": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "A Reprendre",
+      "default": []
+     },
+     "prevenus": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Prevenus",
+      "default": []
+     },
+     "pret": {
+      "type": "boolean",
+      "title": "Pret"
+     },
+     "empreinte": {
+      "type": "string",
+      "title": "Empreinte"
+     }
+    },
+    "type": "object",
+    "required": [
+     "pret",
+     "empreinte"
+    ],
+    "title": "ApercuVente",
+    "description": "Ce que la vente va faire. `pret` : tout est répondu et rien ne l'empêche."
    },
    "AppairageConfirme": {
     "properties": {
@@ -33468,6 +36207,7 @@
      },
      "abonnement": {
       "type": "string",
+      "maxLength": 100000,
       "pattern": "^[A-Za-z0-9_-]{16,64}$",
       "title": "Abonnement"
      }
@@ -33614,7 +36354,8 @@
      "locataire_nom": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -33625,7 +36366,8 @@
      "locataire_prenom": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -33636,7 +36378,8 @@
      "locataire_email": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -33647,7 +36390,8 @@
      "locataire_telephone": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -33693,7 +36437,8 @@
      "notes": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -33765,6 +36510,441 @@
     ],
     "title": "Arrivee"
    },
+   "ArriveeCompletee": {
+    "properties": {
+     "emmenage": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Emmenage"
+     },
+     "achat": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Achat"
+     },
+     "date_arrivee": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Arrivee"
+     },
+     "ancien_coproprietaire": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ancien Coproprietaire"
+     },
+     "achat_a_plusieurs": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Achat A Plusieurs"
+     },
+     "nom_interphone": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nom Interphone"
+     },
+     "biens": {
+      "items": {
+       "$ref": "#/components/schemas/BienSaisi"
+      },
+      "type": "array",
+      "maxItems": 10,
+      "title": "Biens"
+     },
+     "societe": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Societe"
+     },
+     "version": {
+      "type": "string",
+      "maxLength": 64,
+      "title": "Version",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "title": "ArriveeCompletee",
+    "description": "Ce que le conseil enregistre — sur les réponses qu'il a LUES."
+   },
+   "ArriveeDuConseil": {
+    "properties": {
+     "renseignee": {
+      "type": "boolean",
+      "title": "Renseignee",
+      "default": false
+     },
+     "traitee": {
+      "type": "boolean",
+      "title": "Traitee",
+      "default": false
+     },
+     "emmenage": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Emmenage"
+     },
+     "achat": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Achat"
+     },
+     "date_arrivee": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Arrivee"
+     },
+     "ancien_coproprietaire": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ancien Coproprietaire"
+     },
+     "ancien_inutile": {
+      "type": "boolean",
+      "title": "Ancien Inutile",
+      "default": false
+     },
+     "achat_a_plusieurs": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Achat A Plusieurs"
+     },
+     "nom_interphone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nom Interphone"
+     },
+     "interphone_inutile": {
+      "type": "boolean",
+      "title": "Interphone Inutile",
+      "default": false
+     },
+     "societe": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Societe"
+     },
+     "biens": {
+      "items": {
+       "$ref": "#/components/schemas/BienATraiter"
+      },
+      "type": "array",
+      "title": "Biens",
+      "default": []
+     },
+     "version": {
+      "type": "string",
+      "title": "Version",
+      "default": ""
+     },
+     "lignes_de_la_societe": {
+      "items": {
+       "$ref": "#/components/schemas/LigneDeSociete"
+      },
+      "type": "array",
+      "title": "Lignes De La Societe",
+      "default": []
+     }
+    },
+    "type": "object",
+    "title": "ArriveeDuConseil"
+   },
+   "ArriveeLue": {
+    "properties": {
+     "renseignee": {
+      "type": "boolean",
+      "title": "Renseignee",
+      "default": false
+     },
+     "traitee": {
+      "type": "boolean",
+      "title": "Traitee",
+      "default": false
+     },
+     "emmenage": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Emmenage"
+     },
+     "achat": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Achat"
+     },
+     "date_arrivee": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Arrivee"
+     },
+     "ancien_coproprietaire": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ancien Coproprietaire"
+     },
+     "ancien_inutile": {
+      "type": "boolean",
+      "title": "Ancien Inutile",
+      "default": false
+     },
+     "achat_a_plusieurs": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Achat A Plusieurs"
+     },
+     "nom_interphone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nom Interphone"
+     },
+     "interphone_inutile": {
+      "type": "boolean",
+      "title": "Interphone Inutile",
+      "default": false
+     },
+     "societe": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Societe"
+     },
+     "biens": {
+      "items": {
+       "$ref": "#/components/schemas/BienLu"
+      },
+      "type": "array",
+      "title": "Biens",
+      "default": []
+     }
+    },
+    "type": "object",
+    "title": "ArriveeLue",
+    "description": "Ce que la personne lit de ses propres réponses."
+   },
+   "ArriveeSaisie": {
+    "properties": {
+     "emmenage": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Emmenage"
+     },
+     "achat": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Achat"
+     },
+     "date_arrivee": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Arrivee"
+     },
+     "ancien_coproprietaire": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ancien Coproprietaire"
+     },
+     "achat_a_plusieurs": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Achat A Plusieurs"
+     },
+     "nom_interphone": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nom Interphone"
+     },
+     "biens": {
+      "items": {
+       "$ref": "#/components/schemas/BienSaisi"
+      },
+      "type": "array",
+      "maxItems": 10,
+      "title": "Biens"
+     },
+     "societe": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Societe"
+     }
+    },
+    "type": "object",
+    "title": "ArriveeSaisie"
+   },
    "AtelierNiveau": {
     "properties": {
      "niveau": {
@@ -33834,6 +37014,54 @@
     "title": "AutoMatchRelance",
     "description": "`POST /admin/utilisateurs/{id}/auto-match` : l'appariement rejoué, et sa phrase."
    },
+   "AvertissementLu": {
+    "properties": {
+     "notification_id": {
+      "type": "integer",
+      "title": "Notification Id"
+     },
+     "titre": {
+      "type": "string",
+      "title": "Titre"
+     },
+     "etiquettes": {
+      "items": {
+       "$ref": "#/components/schemas/EtiquetteFil"
+      },
+      "type": "array",
+      "title": "Etiquettes"
+     },
+     "extrait": {
+      "type": "string",
+      "title": "Extrait"
+     },
+     "urgente": {
+      "type": "boolean",
+      "title": "Urgente"
+     },
+     "lien": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lien"
+     }
+    },
+    "type": "object",
+    "required": [
+     "notification_id",
+     "titre",
+     "etiquettes",
+     "extrait",
+     "urgente"
+    ],
+    "title": "AvertissementLu",
+    "description": "La dernière alerte ⚡ du compte, telle qu'une bannière la montre."
+   },
    "AvisCreate": {
     "properties": {
      "note": {
@@ -33842,16 +37070,19 @@
      },
      "titre": {
       "type": "string",
+      "maxLength": 500,
       "title": "Titre"
      },
      "description": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Description"
      },
      "remarque": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -34065,7 +37296,8 @@
      "titre": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -34076,7 +37308,8 @@
      "description": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -34087,7 +37320,8 @@
      "remarque": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -34110,6 +37344,50 @@
     "type": "object",
     "title": "AvisUpdate",
     "description": "Corriger son avis — tout `Optional`, PATCH partiel."
+   },
+   "BadgeAilleurs": {
+    "properties": {
+     "type_acces": {
+      "type": "string",
+      "enum": [
+       "vigik",
+       "telecommande"
+      ],
+      "title": "Type Acces"
+     },
+     "objet_id": {
+      "type": "integer",
+      "title": "Objet Id"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle"
+     },
+     "vendeur": {
+      "type": "string",
+      "title": "Vendeur"
+     },
+     "rendu": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rendu"
+     }
+    },
+    "type": "object",
+    "required": [
+     "type_acces",
+     "objet_id",
+     "libelle",
+     "vendeur"
+    ],
+    "title": "BadgeAilleurs",
+    "description": "À lui, mais pas d'un lot vendu : le conseil dit s'il l'a rendu."
    },
    "BadgeDeclare": {
     "properties": {
@@ -34425,7 +37703,8 @@
      "locataire_nom": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -34436,7 +37715,8 @@
      "locataire_prenom": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -34447,7 +37727,8 @@
      "locataire_email": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -34458,7 +37739,8 @@
      "locataire_telephone": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -34493,7 +37775,8 @@
      "notes": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -35308,7 +38591,8 @@
      "locataire_nom": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -35319,7 +38603,8 @@
      "locataire_prenom": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -35330,7 +38615,8 @@
      "locataire_email": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -35341,7 +38627,8 @@
      "locataire_telephone": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -35376,7 +38663,8 @@
      "notes": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -35618,10 +38906,12 @@
     "properties": {
      "tache": {
       "type": "string",
+      "maxLength": 500,
       "title": "Tache"
      },
      "noeud": {
       "type": "string",
+      "maxLength": 500,
       "title": "Noeud"
      },
      "details": {
@@ -35639,7 +38929,8 @@
      "erreur": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -35665,6 +38956,124 @@
      "noeud"
     ],
     "title": "BattementTache"
+   },
+   "BienATraiter": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "nature": {
+      "type": "string",
+      "title": "Nature"
+     },
+     "numero": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Numero"
+     },
+     "traite": {
+      "type": "boolean",
+      "title": "Traite"
+     },
+     "lots": {
+      "items": {
+       "$ref": "#/components/schemas/LotSuggere"
+      },
+      "type": "array",
+      "title": "Lots",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "nature",
+     "traite"
+    ],
+    "title": "BienATraiter"
+   },
+   "BienLu": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "nature": {
+      "type": "string",
+      "title": "Nature"
+     },
+     "numero": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Numero"
+     },
+     "traite": {
+      "type": "boolean",
+      "title": "Traite"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "nature",
+     "traite"
+    ],
+    "title": "BienLu"
+   },
+   "BienSaisi": {
+    "properties": {
+     "nature": {
+      "$ref": "#/components/schemas/NatureBien"
+     },
+     "numero": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 20
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Numero"
+     }
+    },
+    "type": "object",
+    "required": [
+     "nature"
+    ],
+    "title": "BienSaisi"
+   },
+   "BienTraite": {
+    "properties": {
+     "bien_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bien Id"
+     }
+    },
+    "type": "object",
+    "title": "BienTraite",
+    "description": "`bien_id` vide : toute la déclaration, biens restants compris."
    },
    "BienvenueIn": {
     "properties": {
@@ -35793,12 +39202,14 @@
     "properties": {
      "titre": {
       "type": "string",
+      "maxLength": 500,
       "title": "Titre"
      },
      "date_rapport": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -35824,10 +39235,12 @@
     "properties": {
      "titre": {
       "type": "string",
+      "maxLength": 500,
       "title": "Titre"
      },
      "description": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Description",
       "default": ""
      },
@@ -35910,6 +39323,7 @@
      },
      "perimetre": {
       "type": "string",
+      "maxLength": 500,
       "title": "Perimetre",
       "default": "résidence"
      },
@@ -35949,7 +39363,8 @@
      "date_ag": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -35960,7 +39375,8 @@
      "date_document": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -35971,7 +39387,8 @@
      "batiments_ids_json": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -35982,7 +39399,8 @@
      "perimetre_cible": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -36109,11 +39527,13 @@
      },
      "titre": {
       "type": "string",
+      "maxLength": 500,
       "title": "Titre",
       "default": ""
      },
      "message": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Message",
       "default": ""
      },
@@ -36121,7 +39541,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -36133,12 +39554,14 @@
      },
      "format_demande": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Format Demande",
       "default": "auto"
      },
      "images": {
       "items": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
       },
       "type": "array",
       "title": "Images",
@@ -36184,21 +39607,25 @@
      },
      "commentaire": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Commentaire",
       "default": ""
      },
      "titre": {
       "type": "string",
+      "maxLength": 500,
       "title": "Titre",
       "default": ""
      },
      "description": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Description",
       "default": ""
      },
      "categorie": {
       "type": "string",
+      "maxLength": 500,
       "title": "Categorie",
       "default": ""
      },
@@ -36206,7 +39633,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -36218,7 +39646,8 @@
      },
      "photos_urls": {
       "items": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
       },
       "type": "array",
       "title": "Photos Urls",
@@ -36226,7 +39655,8 @@
      },
      "fichiers_urls": {
       "items": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
       },
       "type": "array",
       "title": "Fichiers Urls",
@@ -36261,7 +39691,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -36730,10 +40161,12 @@
     "properties": {
      "mot_de_passe_actuel": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Mot De Passe Actuel"
      },
      "nouveau_mot_de_passe": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Nouveau Mot De Passe"
      }
     },
@@ -36820,6 +40253,7 @@
     "properties": {
      "palette": {
       "type": "string",
+      "maxLength": 500,
       "title": "Palette"
      }
     },
@@ -36833,7 +40267,8 @@
     "properties": {
      "parcelles": {
       "items": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
       },
       "type": "array",
       "maxItems": 5,
@@ -36996,7 +40431,8 @@
      "libelle_syndic": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -37007,6 +40443,51 @@
     },
     "type": "object",
     "title": "CleUpdate"
+   },
+   "CodeAEchanger": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Code"
+     },
+     "code_verifier": {
+      "type": "string",
+      "maxLength": 100000,
+      "pattern": "^[A-Za-z0-9._~-]{43,128}$",
+      "title": "Code Verifier"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "code_verifier"
+    ],
+    "title": "CodeAEchanger"
+   },
+   "CodeRemis": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "emetteur": {
+      "type": "string",
+      "title": "Emetteur"
+     },
+     "retour": {
+      "type": "string",
+      "title": "Retour"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "emetteur",
+     "retour"
+    ],
+    "title": "CodeRemis"
    },
    "ColonneDeLot": {
     "properties": {
@@ -37058,6 +40539,7 @@
      },
      "type": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Type"
      },
      "quantite": {
@@ -37068,7 +40550,8 @@
      "motif": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -37264,12 +40747,14 @@
     "properties": {
      "action": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Action"
      },
      "motif_refus": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -37279,7 +40764,8 @@
      },
      "codes": {
       "items": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
       },
       "type": "array",
       "title": "Codes",
@@ -37340,10 +40826,26 @@
     "title": "CommandeTraitee",
     "description": "Ce que rend le traitement d'une commande : son nouvel état."
    },
+   "CommentaireBail": {
+    "properties": {
+     "commentaire": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Commentaire"
+     }
+    },
+    "type": "object",
+    "required": [
+     "commentaire"
+    ],
+    "title": "CommentaireBail"
+   },
    "CommentaireBody": {
     "properties": {
      "contenu": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Contenu"
      }
     },
@@ -37413,7 +40915,8 @@
      "ag_date": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -37424,7 +40927,8 @@
      "whatsapp_url": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -37492,12 +40996,14 @@
     "properties": {
      "action": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Action"
      },
      "motif": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -37787,6 +41293,58 @@
     "title": "CompteFiche",
     "description": "Le compte d'une personne — une liste ÉCRITE de champs (cf. l'en-tête du module)."
    },
+   "CompteRacine": {
+    "properties": {
+     "mode": {
+      "type": "string",
+      "title": "Mode"
+     },
+     "fichiers": {
+      "type": "integer",
+      "title": "Fichiers"
+     },
+     "retirables": {
+      "type": "integer",
+      "title": "Retirables"
+     },
+     "retires": {
+      "type": "integer",
+      "title": "Retires"
+     },
+     "sans_jumeau": {
+      "type": "integer",
+      "title": "Sans Jumeau"
+     },
+     "cites": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Cites"
+     },
+     "en_echec": {
+      "type": "integer",
+      "title": "En Echec"
+     },
+     "valeurs_illisibles": {
+      "type": "integer",
+      "title": "Valeurs Illisibles"
+     }
+    },
+    "type": "object",
+    "required": [
+     "mode",
+     "fichiers",
+     "retirables",
+     "retires",
+     "sans_jumeau",
+     "cites",
+     "en_echec",
+     "valeurs_illisibles"
+    ],
+    "title": "CompteRacine",
+    "description": "Des nombres et des noms de colonnes — jamais un nom de fichier."
+   },
    "CompteRenduRead": {
     "properties": {
      "point": {
@@ -37873,10 +41431,12 @@
     "properties": {
      "type_compteur": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Type Compteur"
      },
      "label": {
       "type": "string",
+      "maxLength": 500,
       "title": "Label"
      },
      "prestataire_id": {
@@ -37952,7 +41512,8 @@
      "label": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -38130,6 +41691,19 @@
      "perimetre"
     ],
     "title": "Confirmation"
+   },
+   "ConfirmationAcheteur": {
+    "properties": {
+     "compte_id": {
+      "type": "integer",
+      "title": "Compte Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "compte_id"
+    ],
+    "title": "ConfirmationAcheteur"
    },
    "ConseilEnregistre": {
     "properties": {
@@ -38922,7 +42496,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -38938,17 +42513,20 @@
      },
      "type_equipement": {
       "type": "string",
+      "maxLength": 500,
       "title": "Type Equipement",
       "default": "autre"
      },
      "libelle": {
       "type": "string",
+      "maxLength": 500,
       "title": "Libelle"
      },
      "numero_contrat": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -38975,7 +42553,8 @@
      "duree_initiale_unite": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -38986,7 +42565,8 @@
      "frequence_type": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -39020,7 +42600,8 @@
      "notes": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -39497,7 +43078,11 @@
     "properties": {
      "copies": {
       "additionalProperties": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
+      },
+      "propertyNames": {
+       "maxLength": 100000
       },
       "type": "object",
       "title": "Copies"
@@ -39508,6 +43093,29 @@
      "copies"
     ],
     "title": "CopiesArchivesAffaires"
+   },
+   "Coproprietaire": {
+    "properties": {
+     "compte_id": {
+      "type": "integer",
+      "title": "Compte Id"
+     },
+     "nom": {
+      "type": "string",
+      "title": "Nom"
+     },
+     "pour_autrui": {
+      "type": "boolean",
+      "title": "Pour Autrui",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "compte_id",
+     "nom"
+    ],
+    "title": "Coproprietaire"
    },
    "CoproprieteRapport": {
     "properties": {
@@ -39915,7 +43523,8 @@
      "nom": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -39926,7 +43535,8 @@
      "adresse": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -39981,7 +43591,8 @@
      "numero_immatriculation": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -40037,7 +43648,8 @@
      "lettre_rcp": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -40249,7 +43861,8 @@
      "etat_cible": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -40421,10 +44034,12 @@
     "properties": {
      "type": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Type"
      },
      "code": {
       "type": "string",
+      "maxLength": 500,
       "title": "Code"
      }
     },
@@ -40617,13 +44232,15 @@
      },
      "motif": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Motif",
       "default": ""
      },
      "date_fin": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -40903,6 +44520,7 @@
     "properties": {
      "mot_de_passe": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Mot De Passe"
      }
     },
@@ -40912,14 +44530,65 @@
     ],
     "title": "DemandeDeDefi"
    },
+   "DemandeDeDepart": {
+    "properties": {
+     "fournisseur": {
+      "type": "string",
+      "maxLength": 20,
+      "title": "Fournisseur"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fournisseur"
+    ],
+    "title": "DemandeDeDepart"
+   },
+   "DemandeDeLApp": {
+    "properties": {
+     "code_challenge": {
+      "type": "string",
+      "maxLength": 100000,
+      "pattern": "^[A-Za-z0-9_-]{43}$",
+      "title": "Code Challenge"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code_challenge"
+    ],
+    "title": "DemandeDeLApp"
+   },
+   "DemandeDeLiaison": {
+    "properties": {
+     "fournisseur": {
+      "type": "string",
+      "maxLength": 20,
+      "title": "Fournisseur"
+     },
+     "mot_de_passe": {
+      "type": "string",
+      "maxLength": 100000,
+      "title": "Mot De Passe"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fournisseur",
+     "mot_de_passe"
+    ],
+    "title": "DemandeDeLiaison"
+   },
    "DemandeDeSecours": {
     "properties": {
      "email": {
       "type": "string",
+      "maxLength": 500,
       "title": "Email"
      },
      "mot_de_passe": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Mot De Passe"
      }
     },
@@ -40967,7 +44636,8 @@
      "titre": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -40978,7 +44648,8 @@
      "description": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -40988,7 +44659,11 @@
      },
      "contexte": {
       "additionalProperties": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
+      },
+      "propertyNames": {
+       "maxLength": 100000
       },
       "type": "object",
       "title": "Contexte",
@@ -40997,7 +44672,8 @@
      "precision": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -41061,6 +44737,7 @@
      },
      "courriel": {
       "type": "string",
+      "maxLength": 100000,
       "format": "email",
       "title": "Courriel"
      },
@@ -41100,7 +44777,8 @@
      "statut_souhaite": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -41122,7 +44800,8 @@
      "motif": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -41245,12 +44924,14 @@
     "properties": {
      "action": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Action"
      },
      "motif_refus": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -41432,7 +45113,8 @@
     "properties": {
      "services": {
       "items": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
       },
       "type": "array",
       "title": "Services"
@@ -41470,6 +45152,7 @@
     "properties": {
      "mot_de_passe": {
       "type": "string",
+      "maxLength": 100000,
       "minLength": 1,
       "title": "Mot De Passe"
      },
@@ -41650,6 +45333,24 @@
     ],
     "title": "DemandeTarif"
    },
+   "DepartServi": {
+    "properties": {
+     "adresse": {
+      "type": "string",
+      "title": "Adresse"
+     },
+     "navigateur": {
+      "type": "string",
+      "title": "Navigateur"
+     }
+    },
+    "type": "object",
+    "required": [
+     "adresse",
+     "navigateur"
+    ],
+    "title": "DepartServi"
+   },
    "Deplacement": {
     "properties": {
      "ticket_id": {
@@ -41733,6 +45434,33 @@
     },
     "type": "object",
     "title": "DerogationEntree"
+   },
+   "Devenir": {
+    "type": "string",
+    "enum": [
+     "parti",
+     "locataire",
+     "garde"
+    ],
+    "title": "Devenir",
+    "description": "Ce que devient un vendeur."
+   },
+   "DevenirVendeur": {
+    "properties": {
+     "compte_id": {
+      "type": "integer",
+      "title": "Compte Id"
+     },
+     "devenir": {
+      "$ref": "#/components/schemas/Devenir"
+     }
+    },
+    "type": "object",
+    "required": [
+     "compte_id",
+     "devenir"
+    ],
+    "title": "DevenirVendeur"
    },
    "DiagnosticAEcheance": {
     "properties": {
@@ -42146,7 +45874,8 @@
      "titre": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -42157,7 +45886,8 @@
      "description": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -42169,7 +45899,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -42193,7 +45924,8 @@
      "date_ag": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -42204,7 +45936,8 @@
      "date_document": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -42575,6 +46308,46 @@
     "title": "EntreeCarnetLue",
     "description": "Un fait daté du carnet — `utils/carnet_entretien.EntreeCarnet.en_dict`."
    },
+   "EntreeExterne": {
+    "properties": {
+     "fournisseur": {
+      "type": "string",
+      "title": "Fournisseur"
+     },
+     "utilisateur": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/UserRead"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "inscription": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Inscription"
+     },
+     "email": {
+      "type": "string",
+      "title": "Email",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "fournisseur"
+    ],
+    "title": "EntreeExterne",
+    "description": "La session est ouverte (`utilisateur`), ou aucun compte n'est lié (`inscription`)."
+   },
    "EntreeLegende": {
     "properties": {
      "teinte": {
@@ -42694,7 +46467,8 @@
      "code": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -42704,12 +46478,14 @@
      },
      "libelle": {
       "type": "string",
+      "maxLength": 500,
       "title": "Libelle"
      },
      "abreviation": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -42719,13 +46495,15 @@
      },
      "icone": {
       "type": "string",
+      "maxLength": 500,
       "title": "Icone",
       "default": "wrench"
      },
      "description": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -42745,7 +46523,8 @@
      },
      "perimetres": {
       "items": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
       },
       "type": "array",
       "title": "Perimetres",
@@ -42848,7 +46627,8 @@
      "libelle": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -42859,7 +46639,8 @@
      "abreviation": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -42870,7 +46651,8 @@
      "icone": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -42881,7 +46663,8 @@
      "description": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -42915,7 +46698,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -43142,6 +46926,61 @@
     "title": "EtatDescriptifLu",
     "description": "L'écran de l'atelier : le fichier en attente, ses contrôles, la correspondance."
    },
+   "EtatImages": {
+    "properties": {
+     "statut": {
+      "type": "string",
+      "title": "Statut"
+     },
+     "mode": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mode"
+     },
+     "dossiers": {
+      "additionalProperties": {
+       "additionalProperties": {
+        "type": "integer"
+       },
+       "type": "object"
+      },
+      "type": "object",
+      "title": "Dossiers"
+     },
+     "total": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Total"
+     },
+     "dossiers_illisibles": {
+      "type": "integer",
+      "title": "Dossiers Illisibles"
+     },
+     "partiel": {
+      "type": "boolean",
+      "title": "Partiel"
+     }
+    },
+    "type": "object",
+    "required": [
+     "statut",
+     "mode",
+     "dossiers",
+     "total",
+     "dossiers_illisibles",
+     "partiel"
+    ],
+    "title": "EtatImages",
+    "description": "Où en est le nettoyage des images : des nombres par dossier, jamais un nom de fichier."
+   },
    "EtatInstallation": {
     "properties": {
      "role": {
@@ -43309,12 +47148,17 @@
        }
       ],
       "title": "Noms Proteges"
+     },
+     "avertissement_question": {
+      "type": "string",
+      "title": "Avertissement Question"
      }
     },
     "type": "object",
     "required": [
      "disponible",
-     "texte_disponible"
+     "texte_disponible",
+     "avertissement_question"
     ],
     "title": "EtatReglement",
     "description": "Ce que l'onglet lit en arrivant."
@@ -43632,10 +47476,12 @@
     "properties": {
      "old_name": {
       "type": "string",
+      "maxLength": 500,
       "title": "Old Name"
      },
      "new_name": {
       "type": "string",
+      "maxLength": 500,
       "title": "New Name"
      }
     },
@@ -43650,14 +47496,17 @@
     "properties": {
      "categorie": {
       "type": "string",
+      "maxLength": 500,
       "title": "Categorie"
      },
      "question": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Question"
      },
      "reponse": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Reponse"
      },
      "ordre": {
@@ -43736,7 +47585,8 @@
      "categorie": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -43747,7 +47597,8 @@
      "question": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -43758,7 +47609,8 @@
      "reponse": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -44047,6 +47899,14 @@
       },
       "type": "array",
       "title": "Documents",
+      "default": []
+     },
+     "ventes": {
+      "items": {
+       "$ref": "#/components/schemas/VenteFiche"
+      },
+      "type": "array",
+      "title": "Ventes",
       "default": []
      },
      "a_verifier": {
@@ -44562,6 +48422,24 @@
     "type": "object",
     "title": "FluxSante"
    },
+   "FournisseurServi": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "nom": {
+      "type": "string",
+      "title": "Nom"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "nom"
+    ],
+    "title": "FournisseurServi"
+   },
    "FusionEntree": {
     "properties": {
      "ids": {
@@ -44672,6 +48550,17 @@
      "texte": {
       "type": "string",
       "title": "Texte"
+     },
+     "commentaire": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Commentaire"
      },
      "precisions": {
       "items": {
@@ -45046,17 +48935,20 @@
      },
      "titre": {
       "type": "string",
+      "maxLength": 500,
       "title": "Titre"
      },
      "description": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Description"
      },
      "perimetre_cible": {
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -45070,7 +48962,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -45231,7 +49124,8 @@
      "titre": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -45242,7 +49136,8 @@
      "description": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -45329,6 +49224,69 @@
      "version_logicielle"
     ],
     "title": "Identite"
+   },
+   "IdentiteLue": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "fournisseur": {
+      "type": "string",
+      "title": "Fournisseur"
+     },
+     "nom": {
+      "type": "string",
+      "title": "Nom"
+     },
+     "cree_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Cree Le"
+     },
+     "utilisee_le": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Utilisee Le"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "fournisseur",
+     "nom",
+     "cree_le"
+    ],
+    "title": "IdentiteLue",
+    "description": "Un lien du compte — jamais le sujet."
+   },
+   "IdentitePresentee": {
+    "properties": {
+     "jeton": {
+      "type": "string",
+      "maxLength": 100,
+      "title": "Jeton"
+     },
+     "navigateur": {
+      "type": "string",
+      "maxLength": 100,
+      "title": "Navigateur"
+     }
+    },
+    "type": "object",
+    "required": [
+     "jeton",
+     "navigateur"
+    ],
+    "title": "IdentitePresentee",
+    "description": "L'identité Google ou Apple prouvée juste avant (`auth/identites_externes`, #3775)."
    },
    "IndicateurDuree": {
     "properties": {
@@ -45644,6 +49602,26 @@
     "title": "JetonEcran",
     "description": "Le jeton de la TV, rendu UNE fois ; à présenter en `Authorization: Bearer`."
    },
+   "JetonLectureEmis": {
+    "properties": {
+     "jeton": {
+      "type": "string",
+      "title": "Jeton"
+     },
+     "expire_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Expire Le"
+     }
+    },
+    "type": "object",
+    "required": [
+     "jeton",
+     "expire_le"
+    ],
+    "title": "JetonLectureEmis",
+    "description": "Le jeton de lecture d'un téléphone, en clair — rendu UNE fois."
+   },
    "JournalCourriels": {
     "properties": {
      "limite": {
@@ -45807,7 +49785,8 @@
     "properties": {
      "codes": {
       "items": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
       },
       "type": "array",
       "maxItems": 64,
@@ -45822,6 +49801,7 @@
     "properties": {
      "jeton": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Jeton"
      }
     },
@@ -46091,6 +50071,30 @@
     "title": "LigneDeCle",
     "description": "Une clé de charges : sa définition, et ma part lot par lot."
    },
+   "LigneDeSociete": {
+    "properties": {
+     "import_id": {
+      "type": "integer",
+      "title": "Import Id"
+     },
+     "nom_du_fichier": {
+      "type": "string",
+      "title": "Nom Du Fichier"
+     },
+     "nom_du_lot": {
+      "type": "string",
+      "title": "Nom Du Lot"
+     }
+    },
+    "type": "object",
+    "required": [
+     "import_id",
+     "nom_du_fichier",
+     "nom_du_lot"
+    ],
+    "title": "LigneDeSociete",
+    "description": "Une ligne du fichier des lots au nom de la société déclarée : proposée, jamais appliquée."
+   },
    "LigneLue": {
     "properties": {
      "rang": {
@@ -46324,6 +50328,34 @@
     ],
     "title": "LocataireInfo",
     "description": "Un compte locataire proposé au bailleur — son adresse MASQUÉE (#2153).\n\nL'adresse entière servait d'annuaire : tout copropriétaire balayait `q=aa`,\n`q=ab`… et repartait avec le nom et l'adresse de chaque compte. Masquée, elle\nsuffit à distinguer deux homonymes ; le bailleur qui la connaît la saisit."
+   },
+   "LocataireSansBail": {
+    "properties": {
+     "lot_id": {
+      "type": "integer",
+      "title": "Lot Id"
+     },
+     "lot_nom": {
+      "type": "string",
+      "title": "Lot Nom"
+     },
+     "locataire_id": {
+      "type": "integer",
+      "title": "Locataire Id"
+     },
+     "locataire_nom_affiche": {
+      "type": "string",
+      "title": "Locataire Nom Affiche"
+     }
+    },
+    "type": "object",
+    "required": [
+     "lot_id",
+     "lot_nom",
+     "locataire_id",
+     "locataire_nom_affiche"
+    ],
+    "title": "LocataireSansBail"
    },
    "LocationOut": {
     "properties": {
@@ -46559,10 +50591,12 @@
     "properties": {
      "email": {
       "type": "string",
+      "maxLength": 500,
       "title": "Email"
      },
      "password": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Password"
      }
     },
@@ -46610,6 +50644,74 @@
      "place"
     ],
     "title": "LotAPlacer"
+   },
+   "LotARendre": {
+    "properties": {
+     "lot_id": {
+      "type": "integer",
+      "title": "Lot Id"
+     },
+     "bail_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bail Id"
+     },
+     "peut_rendre": {
+      "type": "boolean",
+      "title": "Peut Rendre"
+     },
+     "refus": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Refus"
+     }
+    },
+    "type": "object",
+    "required": [
+     "lot_id",
+     "peut_rendre"
+    ],
+    "title": "LotARendre",
+    "description": "Un lot que ce compte loue, et s'il peut le rendre."
+   },
+   "LotAVendre": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "nom_du_lot": {
+      "type": "string",
+      "title": "Nom Du Lot"
+     },
+     "coproprietaires": {
+      "items": {
+       "$ref": "#/components/schemas/Coproprietaire"
+      },
+      "type": "array",
+      "title": "Coproprietaires",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "nom_du_lot"
+    ],
+    "title": "LotAVendre",
+    "description": "Un lot que la même vente peut emporter : ceux des copropriétaires de ce lot."
    },
    "LotAudience": {
     "properties": {
@@ -47097,6 +51199,7 @@
      },
      "nom_du_lot": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Nom Du Lot"
      }
     },
@@ -47585,6 +51688,73 @@
     "title": "LotRead",
     "description": "Un lot — et sa désignation du règlement (#2212), héritée de `Designation`."
    },
+   "LotSansBailOut": {
+    "properties": {
+     "cle": {
+      "type": "string",
+      "title": "Cle"
+     },
+     "lot_id": {
+      "type": "integer",
+      "title": "Lot Id"
+     },
+     "lot_nom": {
+      "type": "string",
+      "title": "Lot Nom"
+     },
+     "locataire": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locataire"
+     },
+     "le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Le"
+     },
+     "historique": {
+      "items": {
+       "$ref": "#/components/schemas/GesteBailOut"
+      },
+      "type": "array",
+      "title": "Historique"
+     }
+    },
+    "type": "object",
+    "required": [
+     "cle",
+     "lot_id",
+     "lot_nom",
+     "le",
+     "historique"
+    ],
+    "title": "LotSansBailOut",
+    "description": "Ce qui s'est fait sur un lot loué sans bail, pour un locataire."
+   },
+   "LotSuggere": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "nom_du_lot": {
+      "type": "string",
+      "title": "Nom Du Lot"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "nom_du_lot"
+    ],
+    "title": "LotSuggere"
+   },
    "MaFiche": {
     "properties": {
      "compte": {
@@ -47826,7 +51996,8 @@
      "prenom": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -47837,7 +52008,8 @@
      "nom": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -47848,7 +52020,8 @@
      "email": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -47859,7 +52032,8 @@
      "mot_de_passe_actuel": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -47870,7 +52044,8 @@
      "telephone": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -47881,7 +52056,8 @@
      "societe": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -47892,7 +52068,8 @@
      "fonction": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -47914,7 +52091,8 @@
      "last_seen_actualites": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -47925,7 +52103,8 @@
      "preferences_notifications": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -47958,7 +52137,8 @@
      "saisie_affaire": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -47969,7 +52149,8 @@
      "langue": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -47980,7 +52161,8 @@
      "demarche_arrivant": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -48007,14 +52189,17 @@
      },
      "genre": {
       "type": "string",
+      "maxLength": 500,
       "title": "Genre"
      },
      "prenom": {
       "type": "string",
+      "maxLength": 500,
       "title": "Prenom"
      },
      "nom": {
       "type": "string",
+      "maxLength": 500,
       "title": "Nom"
      },
      "batiment_id": {
@@ -48427,20 +52612,24 @@
      },
      "genre": {
       "type": "string",
+      "maxLength": 500,
       "title": "Genre"
      },
      "prenom": {
       "type": "string",
+      "maxLength": 500,
       "title": "Prenom"
      },
      "nom": {
       "type": "string",
+      "maxLength": 500,
       "title": "Nom"
      },
      "fonction": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -48451,7 +52640,8 @@
      "email": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -48462,7 +52652,8 @@
      "telephone": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -48620,6 +52811,7 @@
      },
      "contenu": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Contenu"
      },
      "interne": {
@@ -48629,7 +52821,8 @@
      },
      "fichiers_urls": {
       "items": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
       },
       "type": "array",
       "title": "Fichiers Urls",
@@ -48638,7 +52831,8 @@
      "email_externe": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -48697,13 +52891,15 @@
     "properties": {
      "contenu": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Contenu"
      },
      "fichiers_urls": {
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -48809,7 +53005,6 @@
      "plateforme",
      "cree_le",
      "expire_le",
-     "vu_le",
      "jeton"
     ],
     "title": "MontreEmise",
@@ -48853,11 +53048,19 @@
      "id",
      "plateforme",
      "cree_le",
-     "expire_le",
-     "vu_le"
+     "expire_le"
     ],
     "title": "MontreLue",
     "description": "Une montre de la personne, sans son jeton."
+   },
+   "MotifRetour": {
+    "type": "string",
+    "enum": [
+     "jamais_remis",
+     "rendu"
+    ],
+    "title": "MotifRetour",
+    "description": "Pourquoi le locataire rend un lot (#4055)."
    },
    "MoyenRead": {
     "properties": {
@@ -48881,6 +53084,15 @@
      "avec_lieu"
     ],
     "title": "MoyenRead"
+   },
+   "NatureBien": {
+    "type": "string",
+    "enum": [
+     "logement",
+     "cave",
+     "parking"
+    ],
+    "title": "NatureBien"
    },
    "NatureChoix": {
     "properties": {
@@ -49484,6 +53696,37 @@
     ],
     "title": "NiveauSousSol"
    },
+   "NomAcheteur": {
+    "properties": {
+     "nom": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nom"
+     },
+     "prenom": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prenom"
+     }
+    },
+    "type": "object",
+    "title": "NomAcheteur",
+    "description": "`nom` vide : le nom s'efface."
+   },
    "NomCourant": {
     "properties": {
      "nom_courant": {
@@ -49600,7 +53843,8 @@
      "commentaire": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -49790,7 +54034,8 @@
      "commentaire": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -49859,6 +54104,14 @@
       "type": "string",
       "format": "date-time",
       "title": "Cree Le"
+     },
+     "etiquettes": {
+      "items": {
+       "$ref": "#/components/schemas/EtiquetteFil"
+      },
+      "type": "array",
+      "title": "Etiquettes",
+      "default": []
      }
     },
     "type": "object",
@@ -49895,6 +54148,7 @@
      },
      "libelle": {
       "type": "string",
+      "maxLength": 500,
       "title": "Libelle"
      },
      "quantite": {
@@ -49905,7 +54159,8 @@
      "reference": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -49928,7 +54183,8 @@
      "notes": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -50132,7 +54388,8 @@
      "libelle": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -50154,7 +54411,8 @@
      "reference": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -50177,7 +54435,8 @@
      "notes": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -50273,6 +54532,7 @@
      },
      "libelle": {
       "type": "string",
+      "maxLength": 500,
       "title": "Libelle"
      }
     },
@@ -50288,6 +54548,7 @@
     "properties": {
      "libelle": {
       "type": "string",
+      "maxLength": 500,
       "title": "Libelle"
      },
      "ordre": {
@@ -50643,6 +54904,7 @@
     "properties": {
      "objet": {
       "type": "string",
+      "maxLength": 500,
       "title": "Objet"
      },
      "id": {
@@ -50651,6 +54913,7 @@
      },
      "email": {
       "type": "string",
+      "maxLength": 100000,
       "format": "email",
       "title": "Email"
      }
@@ -50775,6 +55038,9 @@
      },
      "reponse": {
       "additionalProperties": true,
+      "propertyNames": {
+       "maxLength": 100000
+      },
       "type": "object",
       "title": "Reponse"
      }
@@ -50823,10 +55089,30 @@
     "title": "PasskeyLue",
     "description": "Ce que la personne voit de sa passkey — jamais sa clé ni son identifiant."
    },
+   "PasskeyPourLApp": {
+    "properties": {
+     "reponse": {
+      "additionalProperties": true,
+      "propertyNames": {
+       "maxLength": 100000
+      },
+      "type": "object",
+      "title": "Reponse"
+     }
+    },
+    "type": "object",
+    "required": [
+     "reponse"
+    ],
+    "title": "PasskeyPourLApp"
+   },
    "PasskeyPresentee": {
     "properties": {
      "reponse": {
       "additionalProperties": true,
+      "propertyNames": {
+       "maxLength": 100000
+      },
       "type": "object",
       "title": "Reponse"
      }
@@ -50841,10 +55127,12 @@
     "properties": {
      "token": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Token"
      },
      "nouveau_mot_de_passe": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Nouveau Mot De Passe"
      }
     },
@@ -50859,6 +55147,7 @@
     "properties": {
      "email": {
       "type": "string",
+      "maxLength": 500,
       "title": "Email"
      }
     },
@@ -50898,7 +55187,8 @@
      "notes_admin": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -50970,7 +55260,8 @@
      "notes_admin": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -50981,7 +55272,8 @@
      "nom_proprietaire": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -50992,7 +55284,8 @@
      "nom_locataire": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -51009,7 +55302,8 @@
     "properties": {
      "parents": {
       "items": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
       },
       "type": "array",
       "title": "Parents"
@@ -51026,16 +55320,19 @@
     "properties": {
      "code": {
       "type": "string",
+      "maxLength": 500,
       "title": "Code"
      },
      "libelle": {
       "type": "string",
+      "maxLength": 500,
       "title": "Libelle"
      },
      "parent": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -51046,7 +55343,8 @@
      "libelle_court": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -51056,13 +55354,15 @@
      },
      "description": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Description",
       "default": ""
      },
      "icone": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -51118,6 +55418,7 @@
     "properties": {
      "sens": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Sens"
      }
     },
@@ -51160,14 +55461,17 @@
     "properties": {
      "code": {
       "type": "string",
+      "maxLength": 500,
       "title": "Code"
      },
      "libelle": {
       "type": "string",
+      "maxLength": 500,
       "title": "Libelle"
      },
      "description": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Description",
       "default": ""
      },
@@ -51185,7 +55489,8 @@
      "nouveau_batiment": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -51406,7 +55711,8 @@
      "libelle": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -51417,7 +55723,8 @@
      "parent": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -51428,7 +55735,8 @@
      "libelle_court": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -51439,7 +55747,8 @@
      "description": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -51450,7 +55759,8 @@
      "icone": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -51539,7 +55849,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -51943,7 +56254,8 @@
      "moyen": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -51978,6 +56290,7 @@
      },
      "mode": {
       "type": "string",
+      "maxLength": 500,
       "title": "Mode"
      }
     },
@@ -52177,7 +56490,8 @@
      "moyen": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -52242,6 +56556,7 @@
      },
      "nom_du_lot": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Nom Du Lot"
      }
     },
@@ -52429,6 +56744,7 @@
     "properties": {
      "nature": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Nature"
      },
      "membre_id": {
@@ -52661,7 +56977,8 @@
      "telephone": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -52672,7 +56989,8 @@
      "prenom": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -52683,7 +57001,8 @@
      "nom": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -52694,7 +57013,8 @@
      "fonction": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -52705,7 +57025,8 @@
      "email": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -52722,7 +57043,8 @@
      "telephone": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -52733,7 +57055,8 @@
      "prenom": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -52744,7 +57067,8 @@
      "nom": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -52755,7 +57079,8 @@
      "fonction": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -52766,7 +57091,8 @@
      "email": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -52776,6 +57102,7 @@
      },
      "nom_affiche": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Nom Affiche",
       "description": "« Jean-Baptiste FORT » (`utils/noms.nom_affiche`) — `''`, jamais `None`.",
       "readOnly": true
@@ -52797,10 +57124,12 @@
      },
      "nom": {
       "type": "string",
+      "maxLength": 500,
       "title": "Nom"
      },
      "specialite": {
       "type": "string",
+      "maxLength": 500,
       "title": "Specialite"
      },
      "type_prestataire": {
@@ -52810,7 +57139,8 @@
      "telephone": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -52821,7 +57151,8 @@
      "email": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -52846,7 +57177,8 @@
      "adresse": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -52857,7 +57189,8 @@
      "description": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -53069,7 +57402,8 @@
      "nom": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -53080,7 +57414,8 @@
      "specialite": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -53101,7 +57436,8 @@
      "telephone": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -53112,7 +57448,8 @@
      "email": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -53137,7 +57474,8 @@
      "adresse": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -53148,7 +57486,8 @@
      "description": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -53731,6 +58070,7 @@
     "properties": {
      "statut": {
       "type": "string",
+      "maxLength": 500,
       "title": "Statut",
       "default": "succes"
      },
@@ -53764,7 +58104,8 @@
      "erreur": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -53774,6 +58115,7 @@
      },
      "declenchee_par": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Declenchee Par",
       "default": "cron"
      },
@@ -53803,13 +58145,15 @@
      },
      "tache": {
       "type": "string",
+      "maxLength": 500,
       "title": "Tache",
       "default": "maintenance"
      },
      "noeud": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -53819,6 +58163,7 @@
      },
      "portee": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Portee",
       "default": "applicative"
      },
@@ -53916,7 +58261,8 @@
      "titre": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -53927,7 +58273,8 @@
      "date_rapport": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -53938,7 +58285,8 @@
      "synthese": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -54193,10 +58541,12 @@
     "properties": {
      "titre": {
       "type": "string",
+      "maxLength": 500,
       "title": "Titre"
      },
      "contenu": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Contenu",
       "default": ""
      }
@@ -54276,7 +58626,8 @@
      "titre": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -54287,7 +58638,8 @@
      "contenu": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -54330,6 +58682,7 @@
     "properties": {
      "type_compteur": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Type Compteur"
      },
      "date_releve": {
@@ -54351,7 +58704,8 @@
      "note": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -54529,7 +58883,8 @@
      "note": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -54656,6 +59011,7 @@
     "properties": {
      "email": {
       "type": "string",
+      "maxLength": 500,
       "title": "Email"
      }
     },
@@ -54665,10 +59021,30 @@
     ],
     "title": "RenvoiVerificationRequest"
    },
+   "ReponseAcces": {
+    "properties": {
+     "lien_id": {
+      "type": "integer",
+      "title": "Lien Id"
+     },
+     "fin": {
+      "type": "boolean",
+      "title": "Fin"
+     }
+    },
+    "type": "object",
+    "required": [
+     "lien_id",
+     "fin"
+    ],
+    "title": "ReponseAcces",
+    "description": "Pour qui gère ou aide ce compte sur le lot ? Pour le vendeur : son accès prend fin."
+   },
    "ReponseAvis": {
     "properties": {
      "reponse": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Reponse"
      }
     },
@@ -54678,6 +59054,34 @@
     ],
     "title": "ReponseAvis",
     "description": "La réponse du gestionnaire ; vide, elle se retire."
+   },
+   "ReponseBadge": {
+    "properties": {
+     "type_acces": {
+      "type": "string",
+      "enum": [
+       "vigik",
+       "telecommande"
+      ],
+      "title": "Type Acces"
+     },
+     "objet_id": {
+      "type": "integer",
+      "title": "Objet Id"
+     },
+     "rendu": {
+      "type": "boolean",
+      "title": "Rendu"
+     }
+    },
+    "type": "object",
+    "required": [
+     "type_acces",
+     "objet_id",
+     "rendu"
+    ],
+    "title": "ReponseBadge",
+    "description": "Un badge que le vendeur a en main et qui n'est pas celui des lots vendus."
    },
    "ReponseCommunauteCreeeRead": {
     "properties": {
@@ -54834,6 +59238,7 @@
     "properties": {
      "contenu": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Contenu"
      }
     },
@@ -55437,7 +59842,8 @@
      },
      "ajouter": {
       "items": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
       },
       "type": "array",
       "maxItems": 10,
@@ -55445,7 +59851,8 @@
      },
      "retirer": {
       "items": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
       },
       "type": "array",
       "maxItems": 10,
@@ -55543,6 +59950,60 @@
     ],
     "title": "RetourArrivants"
    },
+   "RetourIdentite": {
+    "properties": {
+     "etat": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Etat"
+     },
+     "code": {
+      "type": "string",
+      "maxLength": 4096,
+      "minLength": 1,
+      "title": "Code"
+     },
+     "navigateur": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Navigateur"
+     }
+    },
+    "type": "object",
+    "required": [
+     "etat",
+     "code",
+     "navigateur"
+    ],
+    "title": "RetourIdentite",
+    "description": "Ce que le fournisseur a rendu, et le secret de l'onglet qui avait commencé."
+   },
+   "RetourLot": {
+    "properties": {
+     "motif": {
+      "$ref": "#/components/schemas/MotifRetour"
+     },
+     "commentaire": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Commentaire"
+     }
+    },
+    "type": "object",
+    "required": [
+     "motif"
+    ],
+    "title": "RetourLot"
+   },
    "RetourObjet": {
     "properties": {
      "rendu_le": {
@@ -55566,10 +60027,29 @@
     "type": "object",
     "title": "RetourObjet"
    },
+   "RetraitLot": {
+    "properties": {
+     "commentaire": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Commentaire"
+     }
+    },
+    "type": "object",
+    "title": "RetraitLot"
+   },
    "RoleAction": {
     "properties": {
      "role": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Role"
      }
     },
@@ -55926,6 +60406,7 @@
     "properties": {
      "cible_type": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Cible Type"
      },
      "cible_id": {
@@ -55934,6 +60415,7 @@
      },
      "motif": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Motif"
      }
     },
@@ -55949,6 +60431,7 @@
     "properties": {
      "statut": {
       "type": "string",
+      "maxLength": 500,
       "title": "Statut"
      }
     },
@@ -55962,6 +60445,7 @@
     "properties": {
      "raison": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Raison",
       "default": ""
      }
@@ -56087,6 +60571,7 @@
     "properties": {
      "email": {
       "type": "string",
+      "maxLength": 100000,
       "format": "email",
       "title": "Email"
      }
@@ -56097,6 +60582,24 @@
     ],
     "title": "SmtpTestPayload"
    },
+   "SocieteConfirmee": {
+    "properties": {
+     "import_ids": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Import Ids"
+     }
+    },
+    "type": "object",
+    "required": [
+     "import_ids"
+    ],
+    "title": "SocieteConfirmee"
+   },
    "SondageCreate": {
     "properties": {
      "assiste_ia": {
@@ -56106,12 +60609,14 @@
      },
      "question": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Question"
      },
      "description": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -56147,7 +60652,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -56161,7 +60667,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -56482,7 +60989,8 @@
      "question": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -56493,7 +61001,8 @@
      "description": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -56712,6 +61221,7 @@
     "properties": {
      "statut": {
       "type": "string",
+      "maxLength": 500,
       "title": "Statut"
      }
     },
@@ -56877,18 +61387,21 @@
     "properties": {
      "nom_syndic": {
       "type": "string",
+      "maxLength": 500,
       "title": "Nom Syndic",
       "default": ""
      },
      "adresse": {
       "type": "string",
+      "maxLength": 500,
       "title": "Adresse",
       "default": ""
      },
      "site_web": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -57517,6 +62030,25 @@
     ],
     "title": "TermeServi"
    },
+   "TexteARemettre": {
+    "properties": {
+     "fr": {
+      "type": "string",
+      "title": "Fr"
+     },
+     "en": {
+      "type": "string",
+      "title": "En"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fr",
+     "en"
+    ],
+    "title": "TexteARemettre",
+    "description": "L'information due à un acheteur que le site ne peut pas joindre, dans les deux langues."
+   },
    "TexteLegalServi": {
     "properties": {
      "cle": {
@@ -57599,7 +62131,8 @@
      "frequence_type": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -57621,7 +62154,8 @@
      "equipement": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -57662,7 +62196,8 @@
      "saisi_pour_nom": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -57673,7 +62208,8 @@
      "saisi_pour_email": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -57721,10 +62257,12 @@
      },
      "titre": {
       "type": "string",
+      "maxLength": 500,
       "title": "Titre"
      },
      "description": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Description"
      },
      "categorie": {
@@ -57793,7 +62331,8 @@
      "suivi_actualite": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -57804,7 +62343,8 @@
      "statut": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -57838,7 +62378,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -57852,7 +62393,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -57890,7 +62432,8 @@
      "email_externe": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -57900,7 +62443,8 @@
      },
      "photos_urls": {
       "items": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
       },
       "type": "array",
       "title": "Photos Urls",
@@ -57908,7 +62452,8 @@
      },
      "fichiers_urls": {
       "items": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
       },
       "type": "array",
       "title": "Fichiers Urls",
@@ -57950,7 +62495,8 @@
      "frequence_type": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -57972,7 +62518,8 @@
      "equipement": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -58069,7 +62616,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -58097,12 +62645,14 @@
      },
      "type": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Type"
      },
      "contenu": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -58199,7 +62749,8 @@
      },
      "fichiers_urls": {
       "items": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
       },
       "type": "array",
       "title": "Fichiers Urls",
@@ -58208,7 +62759,8 @@
      "email_externe": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -58220,7 +62772,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -58455,7 +63008,8 @@
      "frequence_type": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -58477,7 +63031,8 @@
      "equipement": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -58574,7 +63129,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -58609,7 +63165,8 @@
      "contenu": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -58620,7 +63177,8 @@
      "type": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -58642,7 +63200,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -58656,7 +63215,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -58675,6 +63235,11 @@
      "perimetre_libelle": {
       "type": "string",
       "title": "Perimetre Libelle",
+      "default": ""
+     },
+     "prestataires_en_main": {
+      "type": "string",
+      "title": "Prestataires En Main",
       "default": ""
      },
      "lecture": {
@@ -59225,6 +63790,12 @@
       "description": "« Chez le syndic » — la valeur brute si elle est inconnue, jamais vide.",
       "readOnly": true
      },
+     "a_la_main": {
+      "type": "string",
+      "title": "A La Main",
+      "description": "Qui a la main, en un mot (« Syndic »), ou l'état final (`utils/qui_a_la_main`).",
+      "readOnly": true
+     },
      "suivi_actualite_libelle": {
       "type": "string",
       "title": "Suivi Actualite Libelle",
@@ -59282,6 +63853,7 @@
      "urgente",
      "categorie_libelle",
      "statut_libelle",
+     "a_la_main",
      "suivi_actualite_libelle",
      "close",
      "colonne_kanban",
@@ -59318,7 +63890,8 @@
      "frequence_type": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -59340,7 +63913,8 @@
      "equipement": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -59387,7 +63961,8 @@
      "saisi_pour_nom": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -59398,7 +63973,8 @@
      "saisi_pour_email": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -59485,7 +64061,8 @@
      "priorite": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -59496,7 +64073,8 @@
      "titre": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -59507,7 +64085,8 @@
      "description": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -59518,7 +64097,8 @@
      "categorie": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -59530,7 +64110,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -59544,7 +64125,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -59689,7 +64271,8 @@
      "suivi_actualite": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -59712,7 +64295,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -59726,7 +64310,8 @@
       "anyOf": [
        {
         "items": {
-         "type": "string"
+         "type": "string",
+         "maxLength": 100000
         },
         "type": "array"
        },
@@ -59986,20 +64571,24 @@
     "properties": {
      "nom": {
       "type": "string",
+      "maxLength": 500,
       "title": "Nom"
      },
      "prenom": {
       "type": "string",
+      "maxLength": 500,
       "title": "Prenom"
      },
      "email": {
       "type": "string",
+      "maxLength": 500,
       "title": "Email"
      },
      "telephone": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -60010,7 +64599,8 @@
      "societe": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -60021,7 +64611,8 @@
      "fonction": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -60030,8 +64621,26 @@
       "title": "Fonction"
      },
      "password": {
-      "type": "string",
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100000
+       },
+       {
+        "type": "null"
+       }
+      ],
       "title": "Password"
+     },
+     "identite_externe": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/IdentitePresentee"
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "statut": {
       "$ref": "#/components/schemas/StatutUtilisateur",
@@ -60066,7 +64675,8 @@
      "nom_proprietaire": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -60077,7 +64687,8 @@
      "nom_aide": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -60088,13 +64699,24 @@
      "prenom_aide": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
        }
       ],
       "title": "Prenom Aide"
+     },
+     "arrivee": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ArriveeSaisie"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "type": "object",
@@ -60102,7 +64724,6 @@
      "nom",
      "prenom",
      "email",
-     "password",
      "consentement_rgpd"
     ],
     "title": "UserCreate"
@@ -60115,8 +64736,20 @@
      },
      "type_lien": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Type Lien",
       "default": "propriétaire"
+     },
+     "rattacher": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rattacher"
      }
     },
     "type": "object",
@@ -60214,6 +64847,11 @@
       "title": "Passkey A Enregistrer",
       "default": false
      },
+     "sans_mot_de_passe": {
+      "type": "boolean",
+      "title": "Sans Mot De Passe",
+      "default": false
+     },
      "onboarding_complete": {
       "type": "boolean",
       "title": "Onboarding Complete"
@@ -60236,6 +64874,11 @@
      "preferences_notifications": {
       "type": "string",
       "title": "Preferences Notifications"
+     },
+     "regle_autres_batiments_mail": {
+      "type": "boolean",
+      "title": "Regle Autres Batiments Mail",
+      "default": false
      },
      "restreindre_a_mes_batiments": {
       "type": "boolean",
@@ -60587,6 +65230,11 @@
       "title": "Passkey A Enregistrer",
       "default": false
      },
+     "sans_mot_de_passe": {
+      "type": "boolean",
+      "title": "Sans Mot De Passe",
+      "default": false
+     },
      "onboarding_complete": {
       "type": "boolean",
       "title": "Onboarding Complete"
@@ -60609,6 +65257,11 @@
      "preferences_notifications": {
       "type": "string",
       "title": "Preferences Notifications"
+     },
+     "regle_autres_batiments_mail": {
+      "type": "boolean",
+      "title": "Regle Autres Batiments Mail",
+      "default": false
      },
      "restreindre_a_mes_batiments": {
       "type": "boolean",
@@ -61090,6 +65743,310 @@
     ],
     "title": "ValidationTranscription"
    },
+   "VendeurApercu": {
+    "properties": {
+     "compte_id": {
+      "type": "integer",
+      "title": "Compte Id"
+     },
+     "nom": {
+      "type": "string",
+      "title": "Nom"
+     },
+     "autres_lots": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Autres Lots",
+      "default": []
+     },
+     "sans_lot": {
+      "type": "boolean",
+      "title": "Sans Lot"
+     },
+     "devenir": {
+      "$ref": "#/components/schemas/Devenir"
+     }
+    },
+    "type": "object",
+    "required": [
+     "compte_id",
+     "nom",
+     "sans_lot",
+     "devenir"
+    ],
+    "title": "VendeurApercu"
+   },
+   "VenteEnregistree": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id"
+    ],
+    "title": "VenteEnregistree"
+   },
+   "VenteEnregistrement": {
+    "properties": {
+     "lot_ids": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Lot Ids"
+     },
+     "date_vente": {
+      "type": "string",
+      "format": "date",
+      "title": "Date Vente"
+     },
+     "vendeur_ids": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Vendeur Ids",
+      "default": []
+     },
+     "acheteurs": {
+      "items": {
+       "$ref": "#/components/schemas/AcheteurSaisi"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Acheteurs"
+     },
+     "bailleur": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bailleur"
+     },
+     "devenirs": {
+      "items": {
+       "$ref": "#/components/schemas/DevenirVendeur"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Devenirs",
+      "default": []
+     },
+     "badges": {
+      "items": {
+       "$ref": "#/components/schemas/ReponseBadge"
+      },
+      "type": "array",
+      "maxItems": 100,
+      "title": "Badges",
+      "default": []
+     },
+     "acces": {
+      "items": {
+       "$ref": "#/components/schemas/ReponseAcces"
+      },
+      "type": "array",
+      "maxItems": 100,
+      "title": "Acces",
+      "default": []
+     },
+     "empreinte": {
+      "type": "string",
+      "maxLength": 64,
+      "title": "Empreinte"
+     }
+    },
+    "type": "object",
+    "required": [
+     "lot_ids",
+     "date_vente",
+     "acheteurs",
+     "empreinte"
+    ],
+    "title": "VenteEnregistrement"
+   },
+   "VenteFiche": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "date_vente": {
+      "type": "string",
+      "format": "date",
+      "title": "Date Vente"
+     },
+     "lots": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Lots",
+      "default": []
+     },
+     "vendeurs": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Vendeurs",
+      "default": []
+     },
+     "acheteurs": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Acheteurs",
+      "default": []
+     },
+     "a_reprendre": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "A Reprendre",
+      "default": []
+     },
+     "annulable": {
+      "type": "boolean",
+      "title": "Annulable",
+      "default": false
+     },
+     "motif": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Motif"
+     },
+     "sans_compte": {
+      "items": {
+       "$ref": "#/components/schemas/AcheteurSansCompte"
+      },
+      "type": "array",
+      "title": "Sans Compte",
+      "default": []
+     },
+     "a_remettre": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TexteARemettre"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "date_vente"
+    ],
+    "title": "VenteFiche",
+    "description": "Une vente sur la fiche d'un lot."
+   },
+   "VenteSaisie": {
+    "properties": {
+     "lot_ids": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Lot Ids"
+     },
+     "date_vente": {
+      "type": "string",
+      "format": "date",
+      "title": "Date Vente"
+     },
+     "vendeur_ids": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Vendeur Ids",
+      "default": []
+     },
+     "acheteurs": {
+      "items": {
+       "$ref": "#/components/schemas/AcheteurSaisi"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Acheteurs"
+     },
+     "bailleur": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bailleur"
+     },
+     "devenirs": {
+      "items": {
+       "$ref": "#/components/schemas/DevenirVendeur"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Devenirs",
+      "default": []
+     },
+     "badges": {
+      "items": {
+       "$ref": "#/components/schemas/ReponseBadge"
+      },
+      "type": "array",
+      "maxItems": 100,
+      "title": "Badges",
+      "default": []
+     },
+     "acces": {
+      "items": {
+       "$ref": "#/components/schemas/ReponseAcces"
+      },
+      "type": "array",
+      "maxItems": 100,
+      "title": "Acces",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "lot_ids",
+     "date_vente",
+     "acheteurs"
+    ],
+    "title": "VenteSaisie"
+   },
    "VerificationRestauration": {
     "properties": {
      "restaurable": {
@@ -61194,12 +66151,14 @@
     "properties": {
      "titre": {
       "type": "string",
+      "maxLength": 500,
       "title": "Titre"
      },
      "description": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -61214,7 +66173,8 @@
      },
      "perimetre_cible": {
       "items": {
-       "type": "string"
+       "type": "string",
+       "maxLength": 100000
       },
       "type": "array",
       "title": "Perimetre Cible",
@@ -61259,7 +66219,8 @@
      "frequence_type": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -61377,7 +66338,8 @@
      "commentaire": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -61388,7 +66350,8 @@
      "reponse_libre": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -61620,7 +66583,8 @@
      "label": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 500
        },
        {
         "type": "null"
@@ -61631,7 +66595,8 @@
      "message": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -61642,7 +66607,8 @@
      "cron_rule": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 100000
        },
        {
         "type": "null"
@@ -61669,6 +66635,7 @@
     "properties": {
      "message": {
       "type": "string",
+      "maxLength": 100000,
       "title": "Message"
      }
     },

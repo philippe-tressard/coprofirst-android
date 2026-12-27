@@ -174,12 +174,11 @@ textes : `strings_validations.xml` (identifiants `espacecs_*` gardés).
 ## Arrivée ou achat déclaré — `fr.coprofirst.app.commun.arrivee`
 
 Ce qu'une personne dit de son arrivée ou de son achat (coprofirst#4130, #737) : des questions facultatives, selon son profil. Le
-Profil, la validation d'un compte et la fiche d'une personne les partagent. Sous `VersionContrat.ARRIVEE_DECLAREE`, rien ne se
-demande ni ne s'affiche. Ses textes : `strings_arrivee.xml` ; ses repères : `ReperesArrivee`, ceux de l'iOS.
+Profil, la validation d'un compte et la fiche d'une personne les partagent. Ses textes : `strings_arrivee.xml` ; ses repères : `ReperesArrivee`, ceux de l'iOS.
 
 | API | Pendant iOS | Usage |
 |---|---|---|
-| `monArrivee(session)`, `arriveesDuConseil(session)` | — | Le service de la personne (`ServiceMonArrivee`) et celui du conseil (`ServiceArrivees`) ; `null` : l'installation ne les sert pas. |
+| `ServiceMonArriveeApi(session)`, `ServiceArriveesApi(session)` | — | Le service de la personne (`ServiceMonArrivee`) et celui du conseil (`ServiceArrivees`). |
 | `QuestionsDArrivee.de(statut)` | — | Ce qu'on demande à ce profil ; `aucune` : pas de section. |
 | `FeuilleArrivee(questions, lue, parLeConseil, fermer, envoyer)` | `FeuilleArrivee` | Les questions ; aucune n'est obligatoire ni répondue d'avance. |
 | `LignesDArrivee(lue, questions, pourLeConseil)` | — | Les réponses relues ; le conseil lit aussi « non précisé ». |
