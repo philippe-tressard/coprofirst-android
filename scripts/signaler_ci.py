@@ -207,7 +207,8 @@ def corps_rouge(env: dict, etat: str, causes: list[str], illisible: str = "") ->
             "Fermer à la main, avec le passage revenu au vert qui le prouve.\n\n" + "\n".join(map(causes_ci.marque, causes)))
 
 
-def signaler(env: dict, etat: str, gh, maintenant: datetime, racine: pathlib.Path = RACINE) -> int:
+def signaler(env: dict, etat: str, gh, maintenant: datetime, racine: pathlib.Path) -> int:
+    """`racine` : où chercher les rapports de tests. Sans défaut : un essai lirait ceux du dépôt."""
     depot, workflow = env.get("GITHUB_REPOSITORY", ""), env.get("GITHUB_WORKFLOW", "")
     if not depot or not workflow:
         print("::error::signaler_ci : GITHUB_REPOSITORY ou GITHUB_WORKFLOW absent — rien n'a été signalé")
@@ -262,7 +263,7 @@ def concordance(env: dict, plancher: str, montee: str, rapport_plancher: pathlib
 
 def main(argv: list[str]) -> int:
     if len(argv) == 3 and argv[:2] == ["--signaler", "--etat"]:
-        return signaler(dict(os.environ), argv[2], gh_reel, datetime.now(timezone.utc))
+        return signaler(dict(os.environ), argv[2], gh_reel, datetime.now(timezone.utc), RACINE)
     if len(argv) == 5 and argv[0] == "--concordance":
         return concordance(dict(os.environ), argv[1], argv[2], pathlib.Path(argv[3]), pathlib.Path(argv[4]), gh_reel)
     print("usage : signaler_ci.py --signaler --etat ÉTAT | --concordance PLANCHER MONTEE RAPPORT_PLANCHER "
