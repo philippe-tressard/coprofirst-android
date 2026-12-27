@@ -23,6 +23,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.api.modeles.IndicateursTelemetrie
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.Apparence
@@ -41,6 +42,7 @@ import fr.coprofirst.app.commun.onglets.ReperesOnglets
 import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucher
 import fr.coprofirst.app.commun.toucherTag
+import fr.coprofirst.app.fonctions.espacecs.ReperesEspaceCS
 import fr.coprofirst.app.fonctions.profil.AccesSimules
 import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.ContexteDeMenu
@@ -49,6 +51,7 @@ import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.PagesParDefaut
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
+import fr.coprofirst.app.session.VersionContrat
 import java.time.Instant
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.CompletableDeferred
@@ -74,10 +77,15 @@ class AdminInterfaceTest {
     private val administrateur = DroitsOnglet.depuis(listOf("propriétaire", "admin"), null, "copropriétaire_résident", estModerateur = true, accesMenu = AccesSimules.ADMINISTRATEUR)
     private val operateur = DroitsOnglet.depuis(listOf("operateur"), null, "admin_technique", estModerateur = false, accesMenu = AccesSimules.TECHNIQUE)
 
-    private fun ouvrir(droits: DroitsOnglet, porte: (Destination) -> Boolean = { false }, site: (String) -> Unit = {}) {
+    private fun ouvrir(
+        droits: DroitsOnglet,
+        contrat: String = VERSION_CONTRAT_PLANCHER,
+        porte: (Destination) -> Boolean = { false },
+        site: (String) -> Unit = {},
+    ) {
         val contexte = ContexteDeMenu(
             page = PagesParDefaut.toutes.first { it.id == OngletsAdmin.PAGE },
-            session = SessionOuverte(residenceSimulee("https://residence.exemple.test", "Les Glycines"), SessionsParHote()),
+            session = SessionOuverte(residenceSimulee("https://residence.exemple.test", "Les Glycines", contrat = contrat), SessionsParHote()),
             droits = droits,
             sortie = object : GestesDeSortie {
                 override fun deconnecter() = Unit
@@ -126,7 +134,7 @@ class AdminInterfaceTest {
         val demandees = mutableListOf<Destination>()
         val pages = mutableListOf<String>()
         var dansLApp = true
-        ouvrir(administrateur, { demandees += it; dansLApp }, pages::add)
+        ouvrir(administrateur, porte = { demandees += it; dansLApp }, site = pages::add)
         ecran.toucherTag(ReperesOnglets.onglet(OngletsSurLeSite.ID))
         ecran.toucherTag(ReperesOnglets.chemin("audit_lots"))
         ecran.runOnIdle {
@@ -262,10 +270,11 @@ class AdminInterfaceTest {
 
     @Test
     fun lesDemandesDeProfilSeTraitent() {
-        ouvrir(administrateur)
+        ouvrir(administrateur, contrat = VersionContrat.DEPARTS.toString())
         ecran.onNodeWithTag(ReperesOnglets.onglet("a_traiter")).assertIsSelected()
         ecran.waitUntil(DELAI_MS) { service.lectures.contains("demandes") }
         ecran.onNodeWithTag(ReperesAdmin.demande(41)).performScrollTo().assertIsDisplayed()
+        assertFalse("« Départs » reste à l'Espace CS (#740)", existe(ReperesEspaceCS.DEPARTS_SITE))
         ecran.onNodeWithTag("${ReperesAdmin.demande(41)}.approuver").toucher()
         ecran.waitUntil(DELAI_MS) { ecran.onAllNodesWithTag(ReperesAdmin.demande(41)).fetchSemanticsNodes().isEmpty() }
         ecran.onNodeWithTag("${ReperesAdmin.demande(42)}.rejeter").toucher()

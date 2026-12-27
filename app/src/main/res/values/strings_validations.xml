@@ -21,6 +21,11 @@ ceux du site (ValidationCompte, #lib/comptes.ts, #lib/commandes-acces.ts), repri
     <string name="espacecs_aucun_compte">Aucun compte en attente.</string>
     <string name="espacecs_titre_commandes">Demandes d\'accès (badges / télécommandes)</string>
     <string name="espacecs_aucune_commande">Aucune demande en attente.</string>
+    <!-- « Départs », sous la file de l'Espace CS (#740) -->
+    <string name="espacecs_departs">Départs</string>
+    <string name="espacecs_departs_explication">Après une fin de bail ou une vente enregistrée, une personne que plus rien ne rattache à la copropriété est prévenue, puis son compte se ferme.</string>
+    <string name="espacecs_departs_sur_le_site">Voir ces comptes, en garder un ouvert ou le fermer plus tôt se fait sur le site.</string>
+
     <string name="espacecs_aide">Aidé : %1$s</string>
     <string name="espacecs_nouvel_arrivant">Nouvel Arrivant</string>
     <string name="espacecs_nouvel_arrivant_aide">À cocher uniquement pour un nouveau résident qui emménage dans la copropriété. Déclenche automatiquement : message de bienvenue, envoi des consignes de copropriété, demande d\'étiquette de boîte aux lettres auprès du syndic, et demande d\'ajout sur l\'interphone auprès du Conseil Syndical.</string>

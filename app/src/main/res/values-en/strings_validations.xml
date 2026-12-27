@@ -15,6 +15,9 @@ La traduction anglaise de values/strings_validations.xml (#470) : mêmes noms, m
     <string name="espacecs_aucun_compte">No pending account.</string>
     <string name="espacecs_titre_commandes">Access requests (access fobs / remotes)</string>
     <string name="espacecs_aucune_commande">No pending request.</string>
+    <string name="espacecs_departs">Departures</string>
+    <string name="espacecs_departs_explication">Once the end of a lease or a sale is recorded, a person whom nothing links to the co-owned building any longer is told, and their account then closes.</string>
+    <string name="espacecs_departs_sur_le_site">Viewing these accounts, keeping one open or closing it sooner is done on the site.</string>
     <string name="espacecs_aide">Person helped: %1$s</string>
     <string name="espacecs_nouvel_arrivant">Newcomer</string>
     <string name="espacecs_nouvel_arrivant_aide">Tick only for a new resident moving into the co-owned building. Automatically triggers: a welcome message, sending the co-owned building\'s guidelines, a letterbox label request to the managing agent, and a request to the co-owners\' council to be added to the intercom.</string>

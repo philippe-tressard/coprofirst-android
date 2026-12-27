@@ -3,7 +3,10 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.onglets.CadreAOnglets
@@ -28,7 +31,12 @@ fun EcranEspaceCS(contexte: ContexteDeMenu) = CadreAOnglets(contexte, PageEspace
 val PageEspaceCS = PageAOnglets(
     "espace-cs",
     mapOf<String, @Composable (ContexteOnglet) -> Unit>(
-        "validations" to { onglet -> OngletComptesCS(onglet) },
+        "validations" to { onglet ->
+            Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                OngletComptesCS(onglet)
+                DepartsAuSite(onglet.session.installation)
+            }
+        },
 
         "badges" to { onglet -> OngletBadges(onglet) },
 
@@ -52,6 +60,9 @@ val PageEspaceCS = PageAOnglets(
 
 /** Les repères des tests d'interface : les identifiants d'accessibilité de l'iOS (ceux de la file : `ReperesValidations`). */
 object ReperesEspaceCS {
+    /** « Départs », le lien vers la page du site (#740). */
+    const val DEPARTS_SITE = "cs.departs.site"
+
     const val BADGES_RECHERCHE = "cs.badges.recherche"
     const val BADGES_COMPTE = "cs.badges.compte"
     /** L'encart des écarts d'un type d'accès (`EcartsDuParc` de l'iOS) : `cs.badges.ecarts.vigik`, `….telecommande`. */

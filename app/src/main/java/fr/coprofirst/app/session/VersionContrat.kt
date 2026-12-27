@@ -36,7 +36,7 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * le porteur d'un badge sans compte (3.10.0, #593), depuis v3.155.0 (#471) ; le constat des
          * télécommandes (3.14.0, coprofirst#3702), depuis v3.158.1 (#603) ; du reclassement
          * d'un dossier (3.17.0) au plan des lots (4.12.0) et à « Ma fiche » (4.14.0), depuis v4.38.0 (#639) ;
-         * de l'alerte détaillée (4.17.0) à l'arrivée déclarée (4.28.0), depuis v4.52.1 (#724) : aucune porte ne reste.
+         * de l'alerte détaillée (4.17.0) à l'arrivée déclarée (4.28.0), depuis v4.52.1 (#724).
          * Une nouveauté que le contrat ne date pas
          * (un fichier du site) a sa porte LOGICIELLE (`Installation.sertLeLogiciel`, #485), qui se lit
          * comme celles-ci : trois nombres ; elle ne meurt PAS quand `PLANCHER` l'atteint (il se mesure sur le
@@ -45,5 +45,11 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * aucune porte logicielle ne reste.
          */
         val PLANCHER: VersionContrat = requireNotNull(lire(VERSION_CONTRAT_PLANCHER))
+
+        /**
+         * Le compte d'une personne partie se ferme, et le conseil voit les départs sur le site (coprofirst#4132, #740) :
+         * servi depuis v4.56.0. L'app n'y appelle aucune route : la porte ne garde que l'entrée qui ouvre la page.
+         */
+        val DEPARTS = VersionContrat(4, 30, 0)
     }
 }
