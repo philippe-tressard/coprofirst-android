@@ -23,10 +23,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.api.NOTIFICATIONS_SELECTION_PAR_REQUETE
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.REPERE_AVIS
+import fr.coprofirst.app.commun.amener
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
+import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.toucher
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.fonctions.notifications.push.ReperesPush
@@ -41,6 +43,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.Instant
+import java.time.LocalDate
 
 /**
  * Une boîte simulée, comme l'API simulée de l'iOS : des alertes inventées (aucune
@@ -142,6 +145,14 @@ class NotificationsInterfaceTest {
         ecran.attendreTag(ReperesNotifications.type(3), useUnmergedTree = true)
         el(ReperesNotifications.type(3)).assertContentDescriptionEquals(TypesNotification.de("sondage").libelle)
         el(ReperesNotifications.type(5)).assertContentDescriptionEquals(TypesNotification.parDefaut.libelle)
+    }
+
+    /** #739 : trois sections, au jour de Paris. */
+    @Test
+    fun lesSectionsDisentLeJour() {
+        val hier = LocalDate.now(FormatsDuSite.PARIS).minusDays(1).atTime(12, 0).atZone(FormatsDuSite.PARIS).toInstant()
+        ouvrir(BoiteSimulee(4).apply { liste = liste.map { if (it.id == 5) it.copy(creeLe = Instant.now()) else if (it.id == 4) it.copy(creeLe = hier) else it } })
+        listOf("Aujourd'hui", "Hier", "Plus anciennes").forEach { ecran.amener(hasText(it, ignoreCase = true)) }
     }
 
     /** #701 : un toucher marque lue et ouvre ce dont parle l'alerte ; un chevron le dit. */

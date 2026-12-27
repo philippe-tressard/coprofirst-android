@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.notifications
 
 import fr.coprofirst.api.NOTIFICATIONS_SELECTION_PAR_REQUETE
+import fr.coprofirst.app.commun.fil.Chronologie.Veille
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.session.ErreurService
 import kotlinx.coroutines.test.runTest
@@ -14,6 +15,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import java.time.Instant
+import java.time.LocalDateTime
 
 /**
  * Un serveur en mémoire, qui borne la sélection comme le contrat (422 au-delà) : il garde
@@ -65,6 +67,8 @@ private class ServeurFactice(
 
 private val MAINTENANT: Instant = Instant.ofEpochSecond(1_800_000_000)
 
+private fun aParis(heure: String): Instant = LocalDateTime.parse(heure).atZone(FormatsDuSite.PARIS).toInstant()
+
 private fun alerte(id: Int, ilYA: Double, lue: Boolean = false) = NotificationRecue(
     id = id, type = "t", titre = "Alerte $id", corps = "", lue = lue, urgente = false,
     creeLe = MAINTENANT.minusSeconds((ilYA * 3600).toLong()),
@@ -79,20 +83,45 @@ class ParcoursNotificationsTest {
     @Test
     fun laBorneEstCelleDuContrat() = assertEquals("maxItems de SuppressionNotifications.ids", 500, limite)
 
+    /** Les sections d'alertes datées à l'heure de Paris, lues à `lu` : (section, identifiants). */
+    private fun sections(lu: String, vararg recues: String) =
+        EtatNotifications(recues.mapIndexed { rang, le -> alerte(rang + 1, 0.0).copy(creeLe = aParis(le)) })
+            .sections(aParis(lu)).map { (veille, alertes) -> veille to alertes.map { it.id } }
+
+    /** #739 : 23:50, lu vingt minutes plus tard, c'était hier. */
     @Test
-    fun aujourdhuiCeSontLesVingtQuatreDernieresHeures() {
-        val etat = EtatNotifications(listOf(alerte(1, 1.0), alerte(2, 23.9), alerte(3, 24.1)))
-        val (aujourdhui, anciennes) = etat.sections(MAINTENANT)
-        assertEquals("fenêtre glissante, comme le site", listOf(1, 2), aujourdhui.map { it.id })
-        assertEquals(listOf(3), anciennes.map { it.id })
+    fun lesSectionsSuiventLeJourDeParis() {
+        assertEquals(
+            listOf(Veille.Aujourdhui to listOf(1), Veille.Hier to listOf(2, 3), Veille.Avant to listOf(4, 5)),
+            sections("2026-12-27T00:10", "2026-12-27T00:01", "2026-12-26T23:50", "2026-12-26T00:00", "2026-12-25T23:59", "2025-12-27T00:05"),
+        )
+    }
+
+    /** Un jour de changement d'heure compte 25 heures, ou 23 : le calendrier tranche, pas la durée. */
+    @Test
+    fun leChangementDHeureNeDeplaceAucuneAlerte() {
+        assertEquals("25 octobre, 25 h", listOf(Veille.Aujourdhui to listOf(1)), sections("2026-10-25T23:30", "2026-10-25T00:10"))
+        assertEquals("29 mars, 23 h", listOf(Veille.Avant to listOf(1)), sections("2026-03-30T00:10", "2026-03-28T23:50"))
     }
 
     @Test
-    fun laDateDUneLigneEstLHeureDansLes24Heures() {
-        val recente = MAINTENANT.minusSeconds(3600)
-        val ancienne = MAINTENANT.minusSeconds(30 * 3600)
-        assertEquals(FormatsDuSite.heure(recente), dateDeLigne(recente, MAINTENANT))
-        assertEquals(FormatsDuSite.dateCourte(ancienne), dateDeLigne(ancienne, MAINTENANT))
+    fun uneSectionVideNEstPasLa() {
+        assertEquals(emptyList<Any>(), sections("2026-12-27T00:10"))
+        assertEquals(listOf(Veille.Hier to listOf(1)), sections("2026-12-27T00:10", "2026-12-26T23:50"))
+    }
+
+    /** L'appareil retarde d'une minute sur le serveur, à minuit : l'alerte vient d'arriver. */
+    @Test
+    fun uneAlerteEnAvanceSurLHorlogeEstDAujourdhui() =
+        assertEquals(listOf(Veille.Aujourdhui to listOf(1)), sections("2026-12-26T23:59", "2026-12-27T00:00"))
+
+    @Test
+    fun laLigneDitLHeureAujourdhuiEtHierPuisLaDate() {
+        val maintenant = aParis("2026-12-27T00:10")
+        listOf("2026-12-27T00:01", "2026-12-26T00:00").map(::aParis)
+            .forEach { assertEquals(FormatsDuSite.heure(it), dateDeLigne(it, maintenant)) }
+        val avant = aParis("2026-12-25T23:59")
+        assertEquals(FormatsDuSite.dateCourte(avant), dateDeLigne(avant, maintenant))
     }
 
     @Test
