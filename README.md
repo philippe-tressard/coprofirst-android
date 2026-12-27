@@ -457,7 +457,8 @@ ouverte.
 
 Un rouge de `main` ou d'un passage planifié, dans n'importe quel workflow, ouvre ou complète
 un ticket « CI rouge : <workflow> » — le dernier pas de chaque job ; une PR, jamais
-(`scripts/signaler_ci.py`, tenu par `scripts/verifier_ci.py`).
+(`scripts/signaler_ci.py`, tenu par `scripts/verifier_ci.py`). La même cause (job et test, ou
+étape) se tait 12 h après son dernier signalement ; une autre s'écrit tout de suite.
 
 L'analyse CodeQL (`.github/workflows/codeql.yml`, #368) couvre le Kotlin, Actions et Python,
 à chaque PR, sur `main` et chaque semaine. Le Kotlin se compile sous l'extracteur, avec la

@@ -48,10 +48,12 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: copie
       - name: Autotests (un écart posé exprès est vu, un cas zéro passe ; les tickets sur un dépôt simulé)
+        id: autotests
         run: |
           python3 -I scripts/concordance.py --autotest
-          python3 -I scripts/signaler_ci.py --autotest > /dev/null
+          python3 -I scripts/test_signaler_ci.py > /dev/null
       - name: Écart au plancher
         id: plancher
         env:
@@ -68,6 +70,7 @@ jobs:
           python3 -I scripts/concordance.py --montee --rapport "$RUNNER_TEMP/montee.md"
           echo "code=$?" >> "$GITHUB_OUTPUT"
       - name: Branches sans PR ouverte (une information, jamais un rouge ; illisible, INCONNU au résumé, #340)
+        id: branches
         run: python3 -I scripts/concordance.py --branches --rapport "$RUNNER_TEMP/branches.md" || true
       - name: Jumeaux de l'iOS (une divergence non déclarée rougit ; l'iOS illisible, INCONNU, #534)
         id: jumeaux
@@ -82,10 +85,12 @@ jobs:
           python3 -I scripts/concordance.py --vitrine --rapport "$RUNNER_TEMP/vitrine.md"
           echo "code=$?" >> "$GITHUB_OUTPUT"
       - name: Résumé
+        id: resume
         run: |
           cat "$RUNNER_TEMP/plancher.md" "$RUNNER_TEMP/montee.md" "$RUNNER_TEMP/branches.md" \
             "$RUNNER_TEMP/jumeaux.md" "$RUNNER_TEMP/vitrine.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Tickets (écart au plancher ; montée possible, « a-monter »)
+        id: tickets
         if: ${{ !inputs.simuler_ecart }}
         env:
           PLANCHER: ${{ steps.plancher.outputs.code }}
@@ -99,7 +104,14 @@ jobs:
           JUMEAUX: ${{ steps.jumeaux.outputs.code }}
           VITRINE: ${{ steps.vitrine.outputs.code }}
         run: |
-          echo "plancher=$PLANCHER montee=$MONTEE jumeaux=$JUMEAUX vitrine=$VITRINE"
+          codes="plancher=$PLANCHER montee=$MONTEE jumeaux=$JUMEAUX vitrine=$VITRINE"
+          echo "$codes"
+          # Ce que l'alerte lit de ce pas (scripts/causes_ci.py) : quatre verdicts, autant de causes ; un INCONNU
+          # est une panne, la même où qu'elle frappe, un écart (1) ne se tait pas derrière elle.
+          echo "cause=$codes" >> "$GITHUB_OUTPUT"
+          for code in "$PLANCHER" "$MONTEE" "$JUMEAUX" "$VITRINE"; do
+            case "$code" in 0 | 3) ;; 1) echo "ecart=oui" >> "$GITHUB_OUTPUT" ;; *) echo "panne=oui" >> "$GITHUB_OUTPUT" ;; esac
+          done
           # Un écart au plancher SEUL a déjà son ticket (le pas précédent) : l'alerte ne le double pas.
           # Des jumeaux qui divergent, une vitrine en retard n'en ont pas : l'alerte le porte (#534, #600).
           if [ "$PLANCHER" = 1 ] && { [ "$MONTEE" = 0 ] || [ "$MONTEE" = 3 ]; } && [ "$JUMEAUX" = 0 ] && [ "$VITRINE" = 0 ]; then
@@ -115,4 +127,5 @@ jobs:
         if: ${{ (failure() || cancelled()) && github.event_name != 'pull_request' && !inputs.simuler_ecart && !(steps.verdict.outputs.tenu == 'oui' && steps.attendus.outcome == 'success') }}
         env:
           GH_TOKEN: ${{ github.token }}
+          ETAPES: ${{ toJSON(steps) }}
         run: python3 -I scripts/signaler_ci.py --signaler --etat "${{ job.status }}"

@@ -310,10 +310,8 @@ python3 -I scripts/verifier_ci.py --autotest >/dev/null \
 python3 -I scripts/verifier_ci.py \
   || echec "un job de la CI se prépare hors de l'action commune, ou finit sans alerte (python3 -I scripts/verifier_ci.py)"
 
-# L'alerte et les tickets de la concordance (#345, #344), sur un dépôt simulé ; l'arrêt borné
-# de l'émulateur (#315), sur un arrêt qui pend simulé — un motif unique, jamais l'émulateur du poste.
-python3 -I scripts/signaler_ci.py --autotest >/dev/null \
-  || echec "signaler_ci.py : autotest en échec (python3 -I scripts/signaler_ci.py --autotest)"
+# L'arrêt borné de l'émulateur (#315), sur un arrêt qui pend simulé — un motif unique, jamais
+# l'émulateur du poste.
 python3 -I scripts/arreter_emulateur.py --autotest >/dev/null \
   || echec "arreter_emulateur.py : autotest en échec (python3 -I scripts/arreter_emulateur.py --autotest)"
 
