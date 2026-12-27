@@ -12,9 +12,9 @@ import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.Intertitre
-import fr.coprofirst.app.commun.onglets.OngletsDuSite
 import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
 import fr.coprofirst.app.commun.onglets.RenvoiAuSite
+import fr.coprofirst.app.navigation.OngletsDuSite
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.VersionContrat
 
