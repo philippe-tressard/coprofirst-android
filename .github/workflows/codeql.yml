@@ -46,26 +46,33 @@ jobs:
             mode: manual
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: copie
         with:
           # Tout l'historique et les étiquettes : la version se déduit de git (build racine).
           fetch-depth: ${{ matrix.mode == 'manual' && '0' || '1' }}
       - uses: ./.github/actions/preparer-android
+        id: preparation
         if: matrix.mode == 'manual'
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        id: init
         with:
           languages: ${{ matrix.langage }}
           build-mode: ${{ matrix.mode }}
       - name: Compilation Kotlin, tracée par l'extracteur (téléphone, montre et leurs modules)
+        id: compilation
         if: matrix.mode == 'manual'
         run: >-
           ./gradlew --no-daemon --max-workers=4 --no-build-cache --no-configuration-cache
           -Pkotlin.compiler.execution.strategy=in-process
           :app:compileDebugKotlin :montre:compileDebugKotlin
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        id: analyse
         with:
           category: /language:${{ matrix.langage }}
       - name: Alerte (un rouge de main ou du passage planifié ouvre ou complète un ticket, #345)
         if: ${{ (failure() || cancelled()) && github.event_name != 'pull_request' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          ETAPES: ${{ toJSON(steps) }}
+          VARIANTE: ${{ matrix.langage }}
         run: python3 -I scripts/signaler_ci.py --signaler --etat "${{ job.status }}"

@@ -33,7 +33,8 @@ ne protège que les jobs qui l'appellent, et que l'image qu'on lui nomme. Ce jug
   workflow finit par `python3 -I scripts/signaler_ci.py --signaler`, sous la garde
   `GARDE_ALERTE` (un échec ou une annulation, jamais une PR — une condition de plus peut
   suivre, après `&&`), avec son `GH_TOKEN` ; le workflow déclare `issues: write`. Sans ce
-  contrôle, le prochain job naîtrait muet ;
+  contrôle, le prochain job naîtrait muet. L'alerte nomme sa cause (`scripts/causes_ci.py`) : elle
+  reçoit `ETAPES`, chaque autre pas a un `id` (GitHub tait les autres), une matrice dit sa `VARIANTE` ;
 - un émulateur dont le script ne passe pas par `ARRET` (#315) : l'action attend la fin de
   l'émulateur sans délai, un arrêt qui pend tenait le job jusqu'à son `timeout-minutes` ;
   ou dont le script ne nomme aucune tâche `:<module>:connected…AndroidTest` (`TACHE_TESTS`) :
@@ -126,6 +127,11 @@ def faute_alerte(nom: str, bloc: str) -> str | None:
         return f"job « {nom} » : l'alerte n'a pas la garde « if: ${{{{ {GARDE_ALERTE} }}}} »"
     if not re.search(r"^\s+GH_TOKEN: \$\{\{ github\.token \}\}\s*$", dernier, re.M):
         return f"job « {nom} » : l'alerte sans GH_TOKEN"
+    if "          ETAPES: ${{ toJSON(steps) }}\n" not in dernier or ("    strategy:\n" in bloc and "          VARIANTE: " not in dernier):
+        return f"job « {nom} » : l'alerte ne reçoit pas de quoi nommer sa cause (ETAPES, et VARIANTE pour une matrice)"
+    sans_id = [p.splitlines()[0] for p in pas[:-1] if not re.search(r"^        id: [\w-]+$", p, re.M)]
+    if sans_id:
+        return f"job « {nom} » : pas sans « id », son échec serait une cause illisible : {', '.join(sans_id)}"
     return None
 
 
@@ -273,6 +279,7 @@ ALERTE_BONNE = """      - name: Alerte
         if: ${{ (failure() || cancelled()) && github.event_name != 'pull_request' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          ETAPES: ${{ toJSON(steps) }}
         run: python3 -I scripts/signaler_ci.py --signaler --etat "${{ job.status }}"
 """
 BON = """name: CI
@@ -286,23 +293,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Garde-fous du dépôt
+        id: depot
         run: bash scripts/verifier-depot.sh
       - name: REUSE
+        id: reuse
         run: |
           reuse lint
 """ + ALERTE_BONNE + """  build:
     steps:
       - uses: ./.github/actions/preparer-android
+        id: preparation
       - run: ./gradlew :app:assembleDebug
+        id: gradle
 """ + ALERTE_BONNE + """  interface:
     env:
       IMAGE_API: 35
       IMAGE_CIBLE: google_apis
     steps:
       - uses: ./.github/actions/preparer-android
+        id: preparation
         with:
           emulateur: oui
       - uses: reactivecircus/android-emulator-runner@a # v2
+        id: tests
         with:
           api-level: ${{ env.IMAGE_API }}
           target: ${{ env.IMAGE_CIBLE }}
@@ -318,17 +331,17 @@ bash scripts/reuse-au-poste.sh
 def autotest() -> bool:
     fautifs = {
         "setup-gradle écrit": BON.replace("      - run: ./gradlew :app:assembleDebug",
-                                          "      - uses: gradle/actions/setup-gradle@x\n      - run: ./gradlew :app:assembleDebug"),
-        "sdkmanager écrit": BON.replace("      - uses: reactivecircus/", "      - run: sdkmanager --install emulator\n      - uses: reactivecircus/"),
-        "Gradle sans l'action": BON.replace("  build:\n    steps:\n      - uses: ./.github/actions/preparer-android\n",
+                                          "      - uses: gradle/actions/setup-gradle@x\n        id: x\n      - run: ./gradlew :app:assembleDebug"),
+        "sdkmanager écrit": BON.replace("      - uses: reactivecircus/", "      - run: sdkmanager --install emulator\n        id: x\n      - uses: reactivecircus/"),
+        "Gradle sans l'action": BON.replace("  build:\n    steps:\n      - uses: ./.github/actions/preparer-android\n        id: preparation\n",
                                             "  build:\n    steps:\n"),
         "sans emulateur: oui": BON.replace("          emulateur: oui\n", "          emulateur: non\n"),
         "image écrite": BON.replace("api-level: ${{ env.IMAGE_API }}", "api-level: 35"),
         "cible absente": BON.replace("      IMAGE_CIBLE: google_apis\n", ""),
         "arch absente": BON.replace("env:\n  IMAGE_ARCH: x86_64\n", ""),
         "file de fusion": BON.replace("name: CI\n", "name: CI\non:\n  merge_group:\n"),
-        "pas du Dépôt non rejoué": BON.replace("      - name: REUSE\n", "      - name: Contrat\n        run: bash scripts/importer-contrat.sh --verifier\n      - name: REUSE\n"),
-        "exception sans pas": BON.replace("      - name: REUSE\n        run: |\n          reuse lint\n", ""),
+        "pas du Dépôt non rejoué": BON.replace("      - name: REUSE\n", "      - name: Contrat\n        id: contrat\n        run: bash scripts/importer-contrat.sh --verifier\n      - name: REUSE\n"),
+        "exception sans pas": BON.replace("      - name: REUSE\n        id: reuse\n        run: |\n          reuse lint\n", ""),
         # #345 : un job ajouté sans l'alerte, une alerte qui n'est plus le dernier pas, sans sa
         # garde (elle jouerait sur une PR), sans jeton, et un workflow sans « issues: write ».
         "job sans alerte": BON + "  ajoute:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo\n",
@@ -337,6 +350,11 @@ def autotest() -> bool:
             " && github.event_name != 'pull_request'", "") + "  build:"),
         "alerte sans jeton": BON.replace(ALERTE_BONNE + "  build:", ALERTE_BONNE.replace(
             "          GH_TOKEN: ${{ github.token }}\n", "          X: y\n") + "  build:"),
+        # coprofirst-ios#841 : ce qui nomme la cause du rouge.
+        "alerte sans les étapes": BON.replace(ALERTE_BONNE + "  build:", ALERTE_BONNE.replace(
+            "          ETAPES: ${{ toJSON(steps) }}\n", "") + "  build:"),
+        "pas sans id": BON.replace("        id: gradle\n", ""),
+        "matrice sans variante": BON.replace("  build:\n    steps:", "  build:\n    strategy:\n      matrix: {}\n    steps:"),
         "sans issues: write": BON.replace("  issues: write # pour l'alerte\n", ""),
         # #315 : un émulateur dont le script ne passe pas par l'arrêt borné.
         "émulateur sans arrêt borné": BON.replace("script: python3 -I scripts/arreter_emulateur.py -- ./gradlew",
