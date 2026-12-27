@@ -76,9 +76,9 @@ fun SectionDroits(
     }
 
     Section(stringResource(R.string.profil_droits)) {
-        // Texte juridique, au mot près du site (`DroitsRgpd.svelte`) : en français dans les deux langues, déclaré comme
-        // tel, tant qu'aucune traduction n'est acceptée (coprofirst#4203).
-        Note(stringResource(R.string.profil_droits_texte), langue = LangueDeLInterface.FRANCAIS)
+        // Texte juridique, au mot près du site (`DroitsRgpd.svelte`) ; sa traduction (coprofirst#4203) dit qu'elle ne fait pas foi.
+        Note(stringResource(R.string.profil_droits_texte))
+        if (LangueDeLInterface.langue != LangueDeLInterface.FRANCAIS) Note(stringResource(R.string.profil_droits_traduction))
         LigneAction(stringResource(R.string.profil_politique), ReperesProfil.DROITS_POLITIQUE) {
             liens.openUri(installation.url.trimEnd('/') + "/" + CHEMIN_POLITIQUE)
         }

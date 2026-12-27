@@ -120,8 +120,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
 
     <!-- Vos droits (RGPD) -->
     <string name="profil_droits">Vos droits (RGPD)</string>
-    <!-- Texte juridique : en français dans les deux langues, sans traduction acceptée (#752, coprofirst#4203). -->
-    <string name="profil_droits_texte" translatable="false">Conformément au RGPD, vous pouvez exercer vos droits d\'accès, de rectification, d\'effacement, de limitation et d\'opposition, et votre droit à la portabilité des données traitées avec votre consentement, en écrivant au responsable du traitement à l\'adresse indiquée dans la politique de confidentialité. Votre accord pour publier un avis se retire à tout moment depuis l\'onglet Avis. En cas de litige, vous pouvez saisir la CNIL.</string>
+    <!-- Texte juridique : une traduction s'accepte au mot près avant de paraître (#752, coprofirst#4203). -->
+    <string name="profil_droits_texte">Conformément au RGPD, vous pouvez exercer vos droits d\'accès, de rectification, d\'effacement, de limitation et d\'opposition, et votre droit à la portabilité des données traitées avec votre consentement, en écrivant au responsable du traitement à l\'adresse indiquée dans la politique de confidentialité. Votre accord pour publier un avis se retire à tout moment depuis l\'onglet Avis. En cas de litige, vous pouvez saisir la CNIL.</string>
+    <string name="profil_droits_traduction">Cette traduction de courtoisie est donnée pour information : la version française fait foi.</string>
     <string name="profil_politique">Politique de confidentialité</string>
     <string name="profil_refuser_statistiques">Refuser la collecte de statistiques de navigation</string>
     <string name="profil_statistiques_note">Les pages et les onglets que vous ouvrez sont rattachés à votre compte : l\'administration du site voit quels écrans servent, qui utilise le site et quels comptes ne viennent plus. Les erreurs, les durées d\'affichage et les formulaires ouverts ou envoyés sont comptés sans lien avec votre compte. Ces statistiques ne contiennent aucune donnée personnelle sensible et ne sont jamais partagées avec des tiers. Votre refus arrête toute la collecte tant que vous êtes connecté ; pour effacer ce qui est déjà rattaché à votre compte, utilisez le bouton ci-dessous.</string>

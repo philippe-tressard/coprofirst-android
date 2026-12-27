@@ -19,6 +19,7 @@ import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.LangueAppliquee
 import fr.coprofirst.app.commun.LangueDeLInterface
+import fr.coprofirst.app.commun.attendreDisparition
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.session.SessionOuverte
@@ -52,27 +53,24 @@ class DroitsInterfaceTest {
         }
     }
 
-    /** Le texte juridique, entier, en français dans les deux langues, et déclaré français au lecteur d'écran. */
-    private fun leTexteDesDroits() {
-        ecran.attendreTexte(DROITS)
-        val texte = ecran.onNode(hasText(DROITS)).fetchSemanticsNode().config[SemanticsProperties.Text].single()
-        assertEquals(DROITS, texte.text)
-        assertEquals(listOf("fr"), texte.spanStyles.mapNotNull { it.item.localeList }.flatMap { l -> l.map { it.language } })
+    private fun ditEnEntier(texte: String) {
+        ecran.attendreTexte(texte)
+        assertEquals(texte, ecran.onNode(hasText(texte)).fetchSemanticsNode().config[SemanticsProperties.Text].single().text)
     }
 
     @Test
     fun enFrancais() {
         ouvrir(LangueDeLInterface.FRANCAIS)
-        leTexteDesDroits()
-        ecran.attendreTexte(NOTE)
+        listOf(DROITS, NOTE).forEach(::ditEnEntier)
+        ecran.attendreDisparition(hasText("Cette traduction de courtoisie est donnée pour information : la version française fait foi."))
     }
 
+    /** La traduction acceptée (coprofirst#4203), suivie de l'avis qu'elle ne fait pas foi. */
     @Test
-    fun enAnglaisLesDroitsRestentEnFrancais() {
+    fun enAnglais() {
         ouvrir(LangueDeLInterface.ANGLAIS)
-        ecran.attendreTexte("Your rights (GDPR)")
-        leTexteDesDroits()
-        ecran.attendreTexte(NOTE_EN)
+        listOf(DROITS_EN, TRADUCTION, NOTE_EN).forEach(::ditEnEntier)
+        ecran.attendreDisparition(hasText(DROITS))
     }
 
     private companion object {
@@ -81,6 +79,14 @@ class DroitsInterfaceTest {
             "d'opposition, et votre droit à la portabilité des données traitées avec votre consentement, en écrivant au " +
             "responsable du traitement à l'adresse indiquée dans la politique de confidentialité. Votre accord pour publier un " +
             "avis se retire à tout moment depuis l'onglet Avis. En cas de litige, vous pouvez saisir la CNIL."
+        const val DROITS_EN =
+            "Under the GDPR, you can exercise your rights of access, rectification, erasure, restriction and objection, and your " +
+            "right to the portability of the data processed with your consent, by writing to the data controller at the address " +
+            "given in the privacy policy. You can withdraw your consent to the publication of a review at any time from the " +
+            "Feedback tab. In the event of a dispute, you can lodge a complaint with the CNIL (the French data protection " +
+            "authority)."
+        const val TRADUCTION =
+            "This courtesy translation is provided for information only: the French version is the authoritative one."
         const val NOTE =
             "Les pages et les onglets que vous ouvrez sont rattachés à votre compte : l'administration du site voit quels écrans " +
             "servent, qui utilise le site et quels comptes ne viennent plus. Les erreurs, les durées d'affichage et les " +
