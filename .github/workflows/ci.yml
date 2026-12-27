@@ -39,21 +39,27 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: copie
       - name: Garde-fous du dépôt
+        id: depot
         run: bash scripts/verifier-depot.sh
       - name: Contrat identique à la release du plancher
+        id: contrat
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/importer-contrat.sh --verifier
       - name: Logo et sa licence identiques à coprofirst
+        id: logo
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/importer-logo.sh --verifier
       - name: Contenu de la vitrine identique à coprofirst-site
+        id: vitrine
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/importer-vitrine.sh --verifier
       - name: REUSE
+        id: reuse
         run: |
           python3 -m venv "$RUNNER_TEMP/reuse"
           "$RUNNER_TEMP/reuse/bin/pip" install --quiet --disable-pip-version-check -r scripts/requirements.txt
@@ -62,6 +68,7 @@ jobs:
         if: ${{ (failure() || cancelled()) && github.event_name != 'pull_request' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          ETAPES: ${{ toJSON(steps) }}
         run: python3 -I scripts/signaler_ci.py --signaler --etat "${{ job.status }}"
   build:
     name: Build, lint et tests
@@ -69,16 +76,20 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: copie
         with:
           # Tout l'historique et les étiquettes : la version se déduit de git (build racine).
           fetch-depth: 0
       - uses: ./.github/actions/preparer-android
+        id: preparation
       - name: Build (debug et release non signée), lint strict, tests — téléphone et montre (#207)
+        id: gradle
         run: ./gradlew --no-daemon --max-workers=4 :app:assembleDebug :app:assembleRelease :app:lintDebug :app:testDebugUnitTest :client-api:test :partage:test :partage-android:lintDebug :partage-android:testDebugUnitTest :montre:assembleDebug :montre:assembleRelease :montre:lintDebug :montre:testDebugUnitTest ${{ github.event_name == 'pull_request' && '-x :app:lintVitalRelease -x :montre:lintVitalRelease' || '' }}
       - name: Alerte (un rouge de main ouvre ou complète un ticket, #345)
         if: ${{ (failure() || cancelled()) && github.event_name != 'pull_request' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          ETAPES: ${{ toJSON(steps) }}
         run: python3 -I scripts/signaler_ci.py --signaler --etat "${{ job.status }}"
   interface:
     name: Interface (émulateur)
@@ -89,13 +100,16 @@ jobs:
       IMAGE_CIBLE: google_apis
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: copie
         with:
           # Tout l'historique et les étiquettes : la version se déduit de git (build racine).
           fetch-depth: 0
       - uses: ./.github/actions/preparer-android
+        id: preparation
         with:
           emulateur: oui
       - name: Tests d'interface (parcours réel contre un serveur local en HTTPS)
+        id: tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ env.IMAGE_API }}
@@ -104,6 +118,7 @@ jobs:
           disable-animations: true
           script: python3 -I scripts/arreter_emulateur.py -- ./gradlew --no-daemon --max-workers=4 :app:connectedDebugAndroidTest
       - name: Rapport des tests d'interface (sur échec)
+        id: rapport
         # Le journal ne nomme pas le test en cause : le rapport le dit (#65).
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -115,6 +130,7 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
       - name: Bilan des tests d'interface dans le résumé (échecs, les plus lents)
+        id: bilan
         # Vert comme rouge : les tests les plus lents, en regard du délai commun d'attente
         # (DELAI_GESTE_MS), mesurent si ce délai tient sur l'émulateur de la CI (#119).
         if: success() || failure()
@@ -125,6 +141,7 @@ jobs:
         if: ${{ (failure() || cancelled()) && github.event_name != 'pull_request' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          ETAPES: ${{ toJSON(steps) }}
         run: python3 -I scripts/signaler_ci.py --signaler --etat "${{ job.status }}"
 
   interface-tablette:
@@ -139,13 +156,16 @@ jobs:
       IMAGE_CIBLE: google_apis
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: copie
         with:
           # Tout l'historique et les étiquettes : la version se déduit de git (build racine).
           fetch-depth: 0
       - uses: ./.github/actions/preparer-android
+        id: preparation
         with:
           emulateur: oui
       - name: Tests d'interface (parcours réel contre un serveur local en HTTPS)
+        id: tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ env.IMAGE_API }}
@@ -155,6 +175,7 @@ jobs:
           disable-animations: true
           script: python3 -I scripts/arreter_emulateur.py -- ./gradlew --no-daemon --max-workers=4 :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=fr.coprofirst.app.entree.ParcoursEntreeInterfaceTest,fr.coprofirst.app.fonctions.fil.FilInterfaceTest,fr.coprofirst.app.fonctions.profil.ProfilInterfaceTest"
       - name: Rapport des tests d'interface (sur échec)
+        id: rapport
         # Le journal ne nomme pas le test en cause : le rapport le dit (#65).
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -166,6 +187,7 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
       - name: Bilan des tests d'interface dans le résumé (échecs, les plus lents)
+        id: bilan
         # Vert comme rouge : les tests les plus lents, en regard du délai commun d'attente
         # (DELAI_GESTE_MS), mesurent si ce délai tient sur l'émulateur de la CI (#119).
         if: success() || failure()
@@ -176,6 +198,7 @@ jobs:
         if: ${{ (failure() || cancelled()) && github.event_name != 'pull_request' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          ETAPES: ${{ toJSON(steps) }}
         run: python3 -I scripts/signaler_ci.py --signaler --etat "${{ job.status }}"
 
   interface-montre:
@@ -189,13 +212,16 @@ jobs:
       IMAGE_CIBLE: android-wear
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: copie
         with:
           # Tout l'historique et les étiquettes : la version se déduit de git (build racine).
           fetch-depth: 0
       - uses: ./.github/actions/preparer-android
+        id: preparation
         with:
           emulateur: oui
       - name: Tests d'interface de la montre
+        id: tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ env.IMAGE_API }}
@@ -205,6 +231,7 @@ jobs:
           disable-animations: true
           script: python3 -I scripts/arreter_emulateur.py -- ./gradlew --no-daemon --max-workers=4 :montre:connectedDebugAndroidTest
       - name: Aperçu de la tuile (rendu par le test, à versionner tel quel)
+        id: tuile
         if: success()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -213,6 +240,7 @@ jobs:
           retention-days: 7
           if-no-files-found: error
       - name: Rapport des tests d'interface de la montre (sur échec)
+        id: rapport
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -226,4 +254,5 @@ jobs:
         if: ${{ (failure() || cancelled()) && github.event_name != 'pull_request' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          ETAPES: ${{ toJSON(steps) }}
         run: python3 -I scripts/signaler_ci.py --signaler --etat "${{ job.status }}"

@@ -5,15 +5,16 @@
 
 Une seule écriture des tickets, `tenir` : ouvrir un ticket, ou compléter celui qui est ouvert
 sous le MÊME titre (et la même étiquette, quand elle est nommée) — jamais deux tickets pour un
-même sujet. Trois usages :
+même sujet. Deux usages, éprouvés par `scripts/test_signaler_ci.py` :
 
 - `--signaler --etat ÉTAT` (#345) — le DERNIER pas de chaque job de chaque workflow, sous la
   garde `(failure() || cancelled()) && github.event_name != 'pull_request'`
   (`scripts/verifier_ci.py` refuse un job qui ne l'a pas). Un rouge, ou une annulation (un job
   coupé par son délai finit CANCELLED, #315), d'un push sur `main`, d'un passage planifié ou
-  d'un lancement à la main sur `main` ouvre « CI rouge : <workflow> », ou le complète — au plus
-  un commentaire toutes les `DELAI_HEURES` (`standards/07` §3) : les jobs d'un même passage
-  rougissent ensemble. Une PR ou une autre branche : rien, le rouge se voit sur la PR. Le
+  d'un lancement à la main sur `main` ouvre « CI rouge : <workflow> », ou le complète. Une MÊME
+  cause (job et test, ou étape : `scripts/causes_ci.py`) se tait `DELAI_HEURES` après son dernier
+  signalement ; une autre cause, ou une cause illisible, s'écrit tout de suite (`standards/07` §3,
+  coprofirst-ios#841). Une PR ou une autre branche : rien, le rouge se voit sur la PR. Le
   ticket se ferme à la main, avec le passage revenu au vert qui le prouve.
 - `--concordance PLANCHER MONTEE RAPPORT_PLANCHER RAPPORT_MONTEE` — les tickets de la
   concordance quotidienne, d'après les codes de `scripts/concordance.py` (0 rien, 1 écart,
@@ -22,11 +23,9 @@ même sujet. Trois usages :
   remplace le corps — une information tenue à jour, jamais un rouge ; il se ferme à la main
   quand le plancher monte. Sortie 1 si la montée n'a ni produit ni trouvé son ticket. Un
   INCONNU ne touche à aucun ticket : il rougit le job, et l'alerte de `--signaler` le porte.
-- `--autotest` — les décisions, et les gestes sur un dépôt simulé : création, complément,
-  délai, course de deux jobs, étiquette absente, panne de `gh`, cas zéro.
 
 Deux jobs qui rougissent à la même seconde peuvent créer chacun le ticket : après une
-création, la liste est relue et les doublons se ferment sur le plus ancien.
+création, la liste est relue, les doublons se ferment sur le plus ancien, et chacun y dit son rouge.
 
 Réécrit d'après le comportement de `scripts/signaler-echec-ci.py` de coprofirst-site (licence
 AGPL-3.0-or-later, sans la permission des magasins) : rien n'en est recopié.
@@ -39,9 +38,13 @@ import os
 import pathlib
 import subprocess
 import sys
-import tempfile
+from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # `python3 -I` ne l'y met pas
+import causes_ci  # noqa: E402
+
+RACINE = pathlib.Path(__file__).resolve().parent.parent
 DELAI_HEURES = 12
 LIMITE = 500  # une liste pleine est INCONNUE : un ticket au-delà échapperait au dédoublonnage
 ETIQUETTES_ROUGE = ("bug", "priorité haute")
@@ -77,19 +80,11 @@ def les_siens(ouverts: list[dict], titre: str, etiquette: str | None = None) -> 
                   key=lambda t: t["number"])
 
 
-def geste(siens: list[dict], mode: str, maintenant: datetime, delai_heures: int | None = None) -> tuple[str, int | None]:
-    """("creer", None) | ("commenter" ou "remplacer", n) | ("rien", n).
+def geste(siens: list[dict], mode: str) -> tuple[str, int | None]:
+    """("creer", None) | ("commenter" ou "remplacer", n).
 
-    mode : « commenter » (un rouge s'ajoute au fil) ou « remplacer » (le corps est l'état du jour).
-    delai_heures : un ticket touché depuis moins longtemps n'est pas recommenté."""
-    if not siens:
-        return "creer", None
-    numero = siens[0]["number"]
-    if delai_heures is not None:
-        vu = datetime.fromisoformat(siens[0].get("updatedAt", "1970-01-01T00:00:00Z").replace("Z", "+00:00"))
-        if maintenant - vu < timedelta(hours=delai_heures):
-            return "rien", numero
-    return mode, numero
+    mode : « commenter » (un rouge s'ajoute au fil) ou « remplacer » (le corps est l'état du jour)."""
+    return (mode, siens[0]["number"]) if siens else ("creer", None)
 
 
 def decider_concordance(plancher: str, montee: str) -> tuple[str, str]:
@@ -108,7 +103,7 @@ def gh_reel(args: list[str]) -> str:
 
 def lister(gh, depot: str, etiquette: str | None = None) -> list[dict]:
     args = ["issue", "list", "-R", depot, "--state", "open", "--limit", str(LIMITE),
-            "--json", "number,title,updatedAt,labels"]
+            "--json", "number,title,labels"]
     tickets = json.loads(gh(args + (["--label", etiquette] if etiquette else [])))
     if not isinstance(tickets, list) or len(tickets) >= LIMITE:
         raise Illisible(f"liste des tickets ouverts illisible ou pleine ({LIMITE}) : le dédoublonnage ne se prouverait pas")
@@ -122,12 +117,23 @@ def numero_de(url: str) -> int:
         raise Illisible(f"numéro du ticket créé illisible : {url!r}") from e
 
 
-def tenir(gh, depot: str, titre: str, corps: str, *, mode: str, maintenant: datetime,
-          etiquettes: tuple[str, ...] = (), filtre: str | None = None, delai_heures: int | None = None) -> int:
-    """LA fonction qui ouvre ou complète un ticket. Rend son numéro."""
-    action, numero = geste(les_siens(lister(gh, depot, filtre), titre, filtre), mode, maintenant, delai_heures)
-    if action == "rien":
-        print(f"ticket #{numero} déjà complété il y a moins de {delai_heures} h : rien de plus")
+def deja_dit(gh, depot: str, numero: int, causes: list[str], maintenant: datetime) -> bool:
+    """TOUTES ces causes ont été signalées sur ce ticket depuis moins de `DELAI_HEURES`. Une histoire
+    illisible ne prouve aucun signalement : le rouge s'écrit."""
+    try:
+        ticket = json.loads(gh(["issue", "view", str(numero), "-R", depot, "--json", "author,body,createdAt,comments"]))
+        return bool(causes) and causes_ci.deja_dites(ticket, causes, maintenant, timedelta(hours=DELAI_HEURES)) == causes
+    except (AttributeError, KeyError, TypeError, ValueError, subprocess.SubprocessError) as e:
+        print(f"::warning::signaler_ci : histoire du ticket #{numero} illisible ({e}), le rouge s'écrit")
+        return False
+
+
+def tenir(gh, depot: str, titre: str, corps: str, *, mode: str, etiquettes: tuple[str, ...] = (),
+          filtre: str | None = None, tait: Callable[[int], bool] = lambda _: False) -> int:
+    """LA fonction qui ouvre ou complète un ticket. Rend son numéro. `tait(numéro)` : ce ticket le dit déjà."""
+    action, numero = geste(les_siens(lister(gh, depot, filtre), titre, filtre), mode)
+    if numero is not None and tait(numero):
+        print(f"ticket #{numero} : même cause signalée il y a moins de {DELAI_HEURES} h, rien de plus")
         return numero
     if action == "commenter":
         gh(["issue", "comment", str(numero), "-R", depot, "--body", corps])
@@ -148,8 +154,11 @@ def tenir(gh, depot: str, titre: str, corps: str, *, mode: str, maintenant: date
     for doublon in siens[1:]:
         gh(["issue", "close", str(doublon["number"]), "-R", depot, "--reason", "not planned",
             "--comment", f"Doublon de #{siens[0]['number']} (deux jobs ont rougi ensemble)."])
-    print(f"ticket #{siens[0]['number'] if siens else numero} ouvert")
-    return siens[0]["number"] if siens else numero
+    garde = siens[0]["number"] if siens else numero
+    if garde != numero and mode == "commenter":
+        gh(["issue", "comment", str(garde), "-R", depot, "--body", corps])  # le rouge du doublon fermé
+    print(f"ticket #{garde} ouvert")
+    return garde
 
 
 def seul_ouvert(gh, depot: str, numero: int, titre: str, etiquette: str) -> bool:
@@ -186,18 +195,19 @@ def passage(env: dict) -> str:
             f"/actions/runs/{env.get('GITHUB_RUN_ID', '?')}")
 
 
-def corps_rouge(env: dict, etat: str) -> str:
-    """L'exécution courante, et elle seule (`standards/04` §8)."""
+def corps_rouge(env: dict, etat: str, causes: list[str], illisible: str = "") -> str:
+    """L'exécution courante, et elle seule (`standards/04` §8) ; ses causes, en clair puis en marque."""
     quoi = "annulé — un délai de job dépassé, ou une annulation à la main" if etat == "cancelled" else "en échec"
     return (f"Le job « {env.get('GITHUB_JOB', '?')} » du workflow « {env.get('GITHUB_WORKFLOW', '?')} » est {quoi} "
             f"({env.get('GITHUB_EVENT_NAME', '?')} sur {env.get('GITHUB_REF', '?')}, commit "
             f"{env.get('GITHUB_SHA', '?')[:7]}) : {passage(env)}\n\n"
+            + "Cause :\n" + ("".join(f"- `{c}`\n" for c in causes) or f"- illisible ({illisible}) : signalé sans délai\n") + "\n"
             "Signalé par `scripts/signaler_ci.py --signaler`, le dernier pas de chaque job. Un rouge suivant "
-            f"du même workflow s'ajoute ici (au plus un commentaire toutes les {DELAI_HEURES} h) ; fermer à "
-            "la main, avec le passage revenu au vert qui le prouve.")
+            f"du même workflow s'ajoute ici ; la même cause se tait {DELAI_HEURES} h après son dernier signalement. "
+            "Fermer à la main, avec le passage revenu au vert qui le prouve.\n\n" + "\n".join(map(causes_ci.marque, causes)))
 
 
-def signaler(env: dict, etat: str, gh, maintenant: datetime) -> int:
+def signaler(env: dict, etat: str, gh, maintenant: datetime, racine: pathlib.Path = RACINE) -> int:
     depot, workflow = env.get("GITHUB_REPOSITORY", ""), env.get("GITHUB_WORKFLOW", "")
     if not depot or not workflow:
         print("::error::signaler_ci : GITHUB_REPOSITORY ou GITHUB_WORKFLOW absent — rien n'a été signalé")
@@ -206,9 +216,15 @@ def signaler(env: dict, etat: str, gh, maintenant: datetime) -> int:
     if not oui:
         print(f"signaler_ci : {raison}")
         return 0
+    causes, illisible = [], ""
     try:
-        tenir(gh, depot, titre_rouge(workflow), corps_rouge(env, etat), mode="commenter", maintenant=maintenant,
-              etiquettes=ETIQUETTES_ROUGE, delai_heures=DELAI_HEURES)
+        causes = causes_ci.causes(env, racine)
+    except (OSError, causes_ci.CauseIllisible) as e:
+        illisible = str(e)
+    print(f"signaler_ci : {' ; '.join(causes) or 'cause illisible, ' + illisible}")
+    try:
+        tenir(gh, depot, titre_rouge(workflow), corps_rouge(env, etat, causes, illisible), mode="commenter",
+              etiquettes=ETIQUETTES_ROUGE, tait=lambda numero: deja_dit(gh, depot, numero, causes, maintenant))
         return 0
     except (OSError, ValueError, Illisible, subprocess.SubprocessError) as e:
         print(f"::error::signaler_ci : le ticket n'a pas pu être ouvert ni complété ({e})")
@@ -216,7 +232,7 @@ def signaler(env: dict, etat: str, gh, maintenant: datetime) -> int:
 
 
 def concordance(env: dict, plancher: str, montee: str, rapport_plancher: pathlib.Path,
-                rapport_montee: pathlib.Path, gh, maintenant: datetime) -> int:
+                rapport_montee: pathlib.Path, gh) -> int:
     depot = env.get("GITHUB_REPOSITORY", "")
     if not depot:
         print("::error::signaler_ci : GITHUB_REPOSITORY absent")
@@ -226,13 +242,13 @@ def concordance(env: dict, plancher: str, montee: str, rapport_plancher: pathlib
     try:
         if ecart == "tenir":
             corps = rapport_plancher.read_text(encoding="utf-8") + f"\nExécution : {passage(env)}\n"
-            tenir(gh, depot, TITRE_PLANCHER, corps, mode="commenter", maintenant=maintenant)
+            tenir(gh, depot, TITRE_PLANCHER, corps, mode="commenter")
         elif ecart == "fermer":
             fermer(gh, depot, TITRE_PLANCHER, f"Retour au vert : {passage(env)}")
         if a_monter == "tenir":
             assurer_etiquette(gh, depot, *A_MONTER)
             corps = rapport_montee.read_text(encoding="utf-8") + f"\nMis à jour par {passage(env)}\n"
-            numero = tenir(gh, depot, TITRE_A_MONTER, corps, mode="remplacer", maintenant=maintenant,
+            numero = tenir(gh, depot, TITRE_A_MONTER, corps, mode="remplacer",
                            etiquettes=(A_MONTER[0],), filtre=A_MONTER[0])
             # Le garde-fou de #344 : une montée possible a UN ticket, relu après coup.
             if not seul_ouvert(gh, depot, numero, TITRE_A_MONTER, A_MONTER[0]):
@@ -244,178 +260,13 @@ def concordance(env: dict, plancher: str, montee: str, rapport_plancher: pathlib
         return 1
 
 
-# ── Autotest : les décisions, puis les gestes sur un dépôt simulé ─────────────────
-
-
-class DepotSimule:
-    """Un dépôt GitHub en mémoire, joué par `gh` : tickets, étiquettes, et les pannes à éprouver."""
-
-    def __init__(self, tickets=(), etiquettes=("bug", "priorité haute"), cache_au_premier=False, panne=False,
-                 creation_perdue=False, liste_en_retard=False):
-        self.tickets = [dict(t, commentaires=list(t.get("commentaires", []))) for t in tickets]
-        self.etiquettes = set(etiquettes)
-        self.cache_au_premier = cache_au_premier  # course : la 1re liste ne voit pas le ticket d'un autre job
-        self.panne, self.creation_perdue, self.gestes = panne, creation_perdue, []
-        # La liste de GitHub en retard sur l'écriture (26/11/2026, #396) : un ticket créé pendant le
-        # passage n'y paraît pas encore ; lu par son numéro, il existe.
-        self.liste_en_retard, self.crees = liste_en_retard, set()
-
-    def __call__(self, args: list[str]) -> str:
-        self.gestes.append(args[:2])
-        if self.panne:
-            raise subprocess.CalledProcessError(1, "gh")
-
-        def option(nom):
-            return args[args.index(nom) + 1] if nom in args else None
-
-        if args[:2] == ["issue", "list"]:
-            vus = [t for t in self.tickets if t["state"] == "open"
-                   and (option("--label") is None or option("--label") in [e["name"] for e in t["labels"]])]
-            if self.cache_au_premier:
-                self.cache_au_premier, vus = False, []
-            if self.liste_en_retard:
-                vus = [t for t in vus if t["number"] not in self.crees]
-            return json.dumps(vus)
-        if args[:2] == ["issue", "create"]:
-            noms = [args[i + 1] for i, a in enumerate(args) if a == "--label"]
-            if any(n not in self.etiquettes for n in noms):
-                raise subprocess.CalledProcessError(1, "gh")
-            numero = max([t["number"] for t in self.tickets], default=0) + 1
-            self.crees.add(numero)
-            if not self.creation_perdue:
-                self.tickets.append({"number": numero, "title": option("--title"), "state": "open",
-                                     "body": option("--body"), "updatedAt": "2026-11-24T12:00:00Z",
-                                     "labels": [{"name": n} for n in noms], "commentaires": []})
-            return f"https://github.com/o/d/issues/{numero}\n"
-        if args[:2] == ["label", "list"]:
-            return json.dumps([{"name": n} for n in sorted(self.etiquettes)])
-        if args[:2] == ["label", "create"]:
-            self.etiquettes.add(args[2])
-            return ""
-        ticket = next((t for t in self.tickets if str(t["number"]) == args[2]), None)
-        if ticket is None:
-            raise subprocess.CalledProcessError(1, "gh")  # « Could not resolve to an issue »
-        if args[:2] == ["issue", "view"]:
-            return json.dumps({"number": ticket["number"], "title": ticket["title"],
-                               "state": ticket["state"].upper(), "labels": ticket["labels"]})
-        if args[:2] == ["issue", "comment"]:
-            ticket["commentaires"].append(option("--body"))
-        elif args[:2] == ["issue", "edit"]:
-            ticket["body"] = option("--body")
-        elif args[:2] == ["issue", "close"]:
-            ticket["state"] = "closed"
-        return ""
-
-    def ouverts(self, titre: str) -> list[dict]:
-        return [t for t in self.tickets if t["state"] == "open" and t["title"] == titre]
-
-
-def autotest() -> int:
-    rates = []
-
-    def cas(nom, obtenu, attendu):
-        if obtenu != attendu:
-            rates.append(nom)
-            print(f"❌ {nom} : {obtenu!r} (attendu {attendu!r})")
-
-    t = datetime(2026, 11, 24, 12, tzinfo=timezone.utc)  # l'horloge est figée (standards/04 §11)
-    ancien = {"number": 7, "title": titre_rouge("CI"), "state": "open", "updatedAt": "2026-11-23T06:00:00Z",
-              "labels": []}
-    recent = dict(ancien, updatedAt="2026-11-24T11:30:00Z")
-    # Quand signaler : jamais une PR ni une autre branche.
-    cas("push sur main", doit_signaler("push", "refs/heads/main")[0], True)
-    cas("passage planifié", doit_signaler("schedule", "refs/heads/main")[0], True)
-    cas("lancé à la main sur main", doit_signaler("workflow_dispatch", "refs/heads/main")[0], True)
-    cas("PR", doit_signaler("pull_request", "refs/pull/3/merge")[0], False)
-    cas("lancé à la main sur une branche", doit_signaler("workflow_dispatch", "refs/heads/x")[0], False)
-    cas("push sur une branche", doit_signaler("push", "refs/heads/claude/x")[0], False)
-    # Le geste : créer, compléter, attendre le délai ; le titre exact et l'étiquette reconnaissent.
-    cas("aucun ticket (cas zéro)", geste([], "commenter", t, 12), ("creer", None))
-    cas("ticket d'hier", geste([ancien], "commenter", t, 12), ("commenter", 7))
-    cas("ticket touché il y a 30 min", geste([recent], "commenter", t, 12), ("rien", 7))
-    cas("remplacer sans délai", geste([recent], "remplacer", t), ("remplacer", 7))
-    cas("étiqueté a-monter par erreur, autre titre",
-        les_siens([dict(ancien, labels=[{"name": "a-monter"}])], TITRE_A_MONTER, "a-monter"), [])
-    cas("bon titre, sans l'étiquette", les_siens([dict(ancien, title=TITRE_A_MONTER)], TITRE_A_MONTER, "a-monter"), [])
-    cas("concordance : écart", decider_concordance("1", "0"), ("tenir", "rien"))
-    cas("concordance : vert et montée", decider_concordance("0", "3"), ("fermer", "tenir"))
-    cas("concordance : INCONNU ne touche à rien", decider_concordance("2", "2"), ("rien", "rien"))
-    cas("concordance : un pas sans code est INCONNU", decider_concordance("", ""), ("rien", "rien"))
-
-    env = {"GITHUB_REPOSITORY": "o/d", "GITHUB_WORKFLOW": "CI", "GITHUB_EVENT_NAME": "push", "GITHUB_JOB": "build",
-           "GITHUB_REF": "refs/heads/main", "GITHUB_RUN_ID": "42", "GITHUB_SHA": "abcdef0123"}
-    # --signaler, sur un dépôt simulé.
-    d = DepotSimule()
-    cas("rouge de main : un ticket ouvert", (signaler(env, "failure", d, t), len(d.ouverts(titre_rouge("CI")))), (0, 1))
-    cas("son corps cite le passage", "/o/d/actions/runs/42" in d.ouverts(titre_rouge("CI"))[0]["body"], True)
-    cas("annulation : dite comme telle", "annulé" in corps_rouge(env, "cancelled"), True)
-    d = DepotSimule([ancien])
-    signaler(env, "failure", d, t)
-    cas("ticket ouvert hier : complété, pas doublé",
-        (len(d.ouverts(titre_rouge("CI"))), len(d.tickets[0]["commentaires"])), (1, 1))
-    d = DepotSimule([recent])
-    signaler(env, "failure", d, t)
-    cas("délai : aucun commentaire de plus", d.tickets[0]["commentaires"], [])
-    d = DepotSimule()
-    cas("PR : aucun geste sur le dépôt", (signaler(dict(env, GITHUB_EVENT_NAME="pull_request",
-                                                        GITHUB_REF="refs/pull/3/merge"), "failure", d, t), d.gestes), (0, []))
-    d = DepotSimule([ancien], cache_au_premier=True)
-    signaler(env, "failure", d, t)
-    cas("course de deux jobs : un seul ticket reste ouvert", [x["number"] for x in d.ouverts(titre_rouge("CI"))], [7])
-    d = DepotSimule(etiquettes=())
-    cas("étiquettes absentes : le ticket part sans elles",
-        (signaler(env, "failure", d, t), len(d.ouverts(titre_rouge("CI")))), (0, 1))
-    cas("gh en panne : sortie 1, jamais un faux succès", signaler(env, "failure", DepotSimule(panne=True), t), 1)
-    cas("dépôt inconnu : sortie 1", signaler({}, "failure", DepotSimule(), t), 1)
-    plein = DepotSimule([dict(ancien, number=n, title=f"t{n}") for n in range(1, LIMITE + 1)])
-    cas("liste pleine : INCONNU, sortie 1", signaler(env, "failure", plein, t), 1)
-
-    # --concordance : l'écart, le vert, la montée (#344).
-    with tempfile.TemporaryDirectory() as dossier:
-        rp, rm = pathlib.Path(dossier, "plancher.md"), pathlib.Path(dossier, "montee.md")
-        rp.write_text("## Écart au plancher\n", encoding="utf-8")
-        rm.write_text("## Montée possible\nRelease v9.9.9\n", encoding="utf-8")
-        d = DepotSimule(etiquettes=())
-        cas("montée : ouverte une fois, étiquette créée",
-            (concordance(env, "0", "3", rp, rm, d, t), len(d.ouverts(TITRE_A_MONTER)), "a-monter" in d.etiquettes),
-            (0, 1, True))
-        rm.write_text("## Montée possible\nRelease v9.9.10\n", encoding="utf-8")
-        concordance(env, "0", "3", rp, rm, d, t)
-        a_monter = d.ouverts(TITRE_A_MONTER)
-        cas("montée suivante : le même ticket, corps tenu à jour",
-            (len(a_monter), "v9.9.10" in a_monter[0]["body"], a_monter[0]["commentaires"]), (1, True, []))
-        cas("écart : ouvert", (concordance(env, "1", "0", rp, rm, d, t), len(d.ouverts(TITRE_PLANCHER))), (0, 1))
-        concordance(env, "1", "0", rp, rm, d, t)
-        cas("écart suivant : complété", [len(x["commentaires"]) for x in d.ouverts(TITRE_PLANCHER)], [1])
-        cas("INCONNU : rien ne se ferme", (concordance(env, "2", "0", rp, rm, d, t), len(d.ouverts(TITRE_PLANCHER))), (0, 1))
-        cas("vert : l'écart se ferme, a-monter reste",
-            (concordance(env, "0", "0", rp, rm, d, t), len(d.ouverts(TITRE_PLANCHER)), len(d.ouverts(TITRE_A_MONTER))),
-            (0, 0, 1))
-        d = DepotSimule(etiquettes=("a-monter",), liste_en_retard=True)
-        cas("montée, liste en retard sur la création : le ticket se prouve par son numéro (#396)",
-            (concordance(env, "0", "3", rp, rm, d, t), len(d.ouverts(TITRE_A_MONTER))), (0, 1))
-        d = DepotSimule([dict(ancien, number=3, title=TITRE_A_MONTER, labels=[{"name": "a-monter"}]),
-                         dict(ancien, number=4, title=TITRE_A_MONTER, labels=[{"name": "a-monter"}])],
-                        etiquettes=("a-monter",))
-        cas("montée, deux tickets a-monter ouverts : sortie 1 (garde-fou)", concordance(env, "0", "3", rp, rm, d, t), 1)
-        cas("montée sans ticket produit : sortie 1 (garde-fou)",
-            concordance(env, "0", "3", rp, rm, DepotSimule(creation_perdue=True), t), 1)
-        cas("montée, gh en panne : sortie 1", concordance(env, "0", "3", rp, rm, DepotSimule(panne=True), t), 1)
-    print("✅ signaler_ci : autotest" if not rates else f"❌ signaler_ci : {len(rates)} cas en échec")
-    return 0 if not rates else 1
-
-
 def main(argv: list[str]) -> int:
-    maintenant = datetime.now(timezone.utc)
-    if argv == ["--autotest"]:
-        return autotest()
     if len(argv) == 3 and argv[:2] == ["--signaler", "--etat"]:
-        return signaler(dict(os.environ), argv[2], gh_reel, maintenant)
+        return signaler(dict(os.environ), argv[2], gh_reel, datetime.now(timezone.utc))
     if len(argv) == 5 and argv[0] == "--concordance":
-        return concordance(dict(os.environ), argv[1], argv[2], pathlib.Path(argv[3]), pathlib.Path(argv[4]),
-                           gh_reel, maintenant)
+        return concordance(dict(os.environ), argv[1], argv[2], pathlib.Path(argv[3]), pathlib.Path(argv[4]), gh_reel)
     print("usage : signaler_ci.py --signaler --etat ÉTAT | --concordance PLANCHER MONTEE RAPPORT_PLANCHER "
-          "RAPPORT_MONTEE | --autotest", file=sys.stderr)
+          "RAPPORT_MONTEE", file=sys.stderr)
     return 2
 
 
