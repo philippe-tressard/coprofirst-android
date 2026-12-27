@@ -29,7 +29,7 @@ if [ $# -eq 0 ] && [ -z "${PIPELINE_DEPOT_JUGE:-}" ]; then
   export PIPELINE_DEPOT_JUGE=1
 fi
 [ -n "${VERROU_POSTE_TENU:-}" ] \
-  || exec bash scripts/sous-verrou.sh "Gradle Android (pipeline.sh)" -- bash scripts/pipeline.sh "$@"
+  || exec bash scripts/sous-verrou.sh "${VERROU_LIBELLE:-Gradle Android (pipeline.sh)}" -- bash scripts/pipeline.sh "$@"
 
 # Java et le SDK du poste (README), quand le shell ne les nomme pas : un hook n'hérite d'aucun profil.
 [ -n "${JAVA_HOME:-}" ] || JAVA_HOME=$(/usr/libexec/java_home -v 21 2>/dev/null) \

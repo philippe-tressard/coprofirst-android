@@ -15,6 +15,8 @@
 #
 # Passer outre, tracé : ENVOI_SANS_COMPILER="<raison>" git push …
 set -uo pipefail
+# Git nomme son dépôt à ses crochets : un outil du build qui appelle git lirait celui-ci.
+unset $(git rev-parse --local-env-vars)
 SHA=${1:?commit attendu}
 TACHES=(:client-api:testClasses :partage:testClasses :partage-android:compileDebugUnitTestKotlin
         :app:compileDebugUnitTestKotlin :app:compileDebugAndroidTestKotlin
@@ -42,7 +44,8 @@ RESTE=$(git status --porcelain --untracked-files=all) || refuser "état de la co
 $RESTE"
 
 echo "── compilation de toutes les cibles, tests compris, avant l'envoi (#755)" >&2
-bash scripts/pipeline.sh "${TACHES[@]}" >&2
+# Une tâche courte : elle passe devant les suites complètes qui attendent (verrou_poste.py, LIBELLES_COURTS).
+VERROU_LIBELLE="compilation avant envoi (CoproFirst-Android)" bash scripts/pipeline.sh "${TACHES[@]}" >&2
 case $? in
   0) ;;
   2) refuser "la compilation n'a pas pu se jouer (INCONNU, ci-dessus)" ;;

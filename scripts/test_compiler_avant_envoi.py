@@ -94,6 +94,11 @@ class AvantEnvoi(unittest.TestCase):
         self.assertEqual(self.envoi("refs/tags/v1")[:2], (True, 0))
         self.assertEqual(self.envoi("main:copie")[:2], (True, 0), "déjà sur origin/main")
         self.assertEqual(self.envoi(":lot")[:2], (True, 0), "un retrait de branche")
+        shutil.copytree(self.depot / ".githooks", self.tmp / "crochets")
+        self.git("config", "core.hooksPath", str(self.tmp / "crochets"))
+        (self.depot / "scripts" / "compiler-avant-envoi.sh").unlink()
+        self.commit("app/A.kt", "trois")
+        self.assertEqual(self.envoi()[:2], (True, 0), "une branche d'avant la règle, sous les crochets du clone")
 
     def test_chaque_module_compile_ses_tests(self) -> None:
         modules = set(re.findall(r'"(:[\w-]+)"', (RACINE / "settings.gradle.kts").read_text(encoding="utf-8")))
