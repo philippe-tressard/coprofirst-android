@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
 """Les tickets de la CI (`scripts/signaler_ci.py`), sur un dépôt simulé : création, complément,
-silence par cause (coprofirst-ios#841), course de deux jobs, étiquette absente, panne de `gh`, cas zéro."""
+silence par cause (coprofirst-ios#841), rapports de l'essai et jamais du dépôt (#745), course de deux jobs, étiquette absente, panne de `gh`, cas zéro."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import pathlib
 import subprocess
 import sys
 import tempfile
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # `python3 -I` ne l'y met pas
@@ -103,6 +104,29 @@ def etapes(sorties: dict[str, str] = {}, **issues: str) -> str:
                        for nom, issue in issues.items()})
 
 
+@contextmanager
+def dossier_de(rapports: dict[str, str]):
+    """Un dossier à l'essai, avec ces rapports de tests et eux seuls : ceux du dépôt disent le dernier passage du poste."""
+    with tempfile.TemporaryDirectory() as dossier:
+        for chemin, xml in rapports.items():
+            fichier = pathlib.Path(dossier, chemin)
+            fichier.parent.mkdir(parents=True)
+            fichier.write_text(xml, encoding="utf-8")
+        yield pathlib.Path(dossier)
+
+
+def junit(*noms: str) -> str:
+    """Un rapport : un test vert, et ceux-ci tombés."""
+    return ("<testsuite><testcase classname='f.A' name='vert'/>"
+            + "".join(f"<testcase classname='f.A' name='{n}'><failure>x</failure></testcase>" for n in noms) + "</testsuite>")
+
+
+def rouge(env: dict, etat: str, gh, t: datetime, rapports: dict[str, str] = {}) -> int:
+    """`signaler`, sur les rapports de l'essai : aucun par défaut."""
+    with dossier_de(rapports) as racine:
+        return signaler(env, etat, gh, t, racine)
+
+
 def silence_par_cause(env: dict, t: datetime) -> list[str]:
     """coprofirst-ios#841 : 12 h de silence pour une MÊME cause, depuis son dernier signalement."""
     rates = []
@@ -115,7 +139,7 @@ def silence_par_cause(env: dict, t: datetime) -> list[str]:
             if quoi == "à la main":
                 d.ecrire(d.tickets[0], texte[0], "une-personne")
             else:
-                signaler(quoi, "failure", d, d.horloge)
+                rouge(quoi, "failure", d, d.horloge)
         vues = len(d.tickets) + sum(c["author"]["login"] == "github-actions" for x in d.tickets for c in x["commentaires"])
         if vues != attendu:
             rates.append(nom)
@@ -150,22 +174,14 @@ def lecture_des_causes(env: dict) -> list[str]:
     rates = []
 
     def lit(nom: str, attendu, rapports: dict[str, str] = {}, **autre) -> None:
-        with tempfile.TemporaryDirectory() as dossier:
-            for chemin, xml in rapports.items():
-                fichier = pathlib.Path(dossier, chemin)
-                fichier.parent.mkdir(parents=True)
-                fichier.write_text(xml, encoding="utf-8")
+        with dossier_de(rapports) as racine:
             try:
-                obtenu = causes_ci.causes({**env, **autre}, pathlib.Path(dossier))
+                obtenu = causes_ci.causes({**env, **autre}, racine)
             except causes_ci.CauseIllisible:
                 obtenu = "illisible"
         if obtenu != attendu:
             rates.append(nom)
             print(f"❌ {nom} : {obtenu!r} (attendu {attendu!r})")
-
-    def junit(*noms: str) -> str:
-        return ("<testsuite><testcase classname='f.A' name='vert'/>"
-                + "".join(f"<testcase classname='f.A' name='{n}'><failure>x</failure></testcase>" for n in noms) + "</testsuite>")
 
     unitaires, interface = "app/build/test-results/testDebugUnitTest/TEST-a.xml", "app/build/outputs/androidTest-results/connected/TEST-a.xml"
     lit("sans rapport : l'étape", ["build / gradle"])
@@ -221,28 +237,32 @@ def autotest() -> int:
            "ETAPES": etapes(copie="success", gradle="failure", bilan="skipped")}
     # --signaler, sur un dépôt simulé.
     d = DepotSimule()
-    cas("rouge de main : un ticket ouvert", (signaler(env, "failure", d, t), len(d.ouverts(titre_rouge("CI")))), (0, 1))
+    cas("rouge de main : un ticket ouvert", (rouge(env, "failure", d, t), len(d.ouverts(titre_rouge("CI")))), (0, 1))
     cas("son corps cite le passage", "/o/d/actions/runs/42" in d.ouverts(titre_rouge("CI"))[0]["body"], True)
     cas("annulation : dite comme telle", "annulé" in corps_rouge(env, "cancelled", []), True)
+    d = DepotSimule()
+    rouge(env, "failure", d, t, {"app/build/test-results/testDebugUnitTest/TEST-a.xml": junit("b")})
+    cas("le ticket nomme le test tombé des rapports donnés, et lui seul",
+        [ligne for ligne in d.tickets[0]["body"].splitlines() if ligne.startswith("- ")], ["- `build / f.A.b`"])
     d = DepotSimule([ancien])
-    signaler(env, "failure", d, t)
+    rouge(env, "failure", d, t)
     cas("ticket ouvert hier : complété, pas doublé",
         (len(d.ouverts(titre_rouge("CI"))), len(d.tickets[0]["commentaires"])), (1, 1))
     rates += silence_par_cause(env, t) + lecture_des_causes(env)
     d = DepotSimule()
-    cas("PR : aucun geste sur le dépôt", (signaler(dict(env, GITHUB_EVENT_NAME="pull_request",
-                                                        GITHUB_REF="refs/pull/3/merge"), "failure", d, t), d.gestes), (0, []))
+    cas("PR : aucun geste sur le dépôt", (rouge(dict(env, GITHUB_EVENT_NAME="pull_request",
+                                                     GITHUB_REF="refs/pull/3/merge"), "failure", d, t), d.gestes), (0, []))
     d = DepotSimule([ancien], cache_au_premier=True)
-    signaler(env, "failure", d, t)
+    rouge(env, "failure", d, t)
     cas("course de deux jobs : un seul ticket reste ouvert, et le rouge du doublon s'y dit",
         ([x["number"] for x in d.ouverts(titre_rouge("CI"))], len(d.tickets[0]["commentaires"])), ([7], 1))
     d = DepotSimule(etiquettes=())
     cas("étiquettes absentes : le ticket part sans elles",
-        (signaler(env, "failure", d, t), len(d.ouverts(titre_rouge("CI")))), (0, 1))
-    cas("gh en panne : sortie 1, jamais un faux succès", signaler(env, "failure", DepotSimule(panne=True), t), 1)
-    cas("dépôt inconnu : sortie 1", signaler({}, "failure", DepotSimule(), t), 1)
+        (rouge(env, "failure", d, t), len(d.ouverts(titre_rouge("CI")))), (0, 1))
+    cas("gh en panne : sortie 1, jamais un faux succès", rouge(env, "failure", DepotSimule(panne=True), t), 1)
+    cas("dépôt inconnu : sortie 1", rouge({}, "failure", DepotSimule(), t), 1)
     plein = DepotSimule([dict(ancien, number=n, title=f"t{n}") for n in range(1, LIMITE + 1)])
-    cas("liste pleine : INCONNU, sortie 1", signaler(env, "failure", plein, t), 1)
+    cas("liste pleine : INCONNU, sortie 1", rouge(env, "failure", plein, t), 1)
 
     # --concordance : l'écart, le vert, la montée (#344).
     with tempfile.TemporaryDirectory() as dossier:
