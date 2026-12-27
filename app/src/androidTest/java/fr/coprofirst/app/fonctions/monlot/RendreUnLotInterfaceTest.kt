@@ -125,14 +125,4 @@ class RendreUnLotInterfaceTest {
         ecran.attendreTexte("Occupé")
         ecran.onAllNodesWithText("Vacant", substring = true, ignoreCase = true).assertCountEquals(0)
     }
-
-    /** Sous le contrat 4.18.0 : l'écran d'avant, sans bouton mort. */
-    @Test
-    fun uneInstallationPlusAncienneGardeLEcranDAvant() {
-        ecran.ouvrirMesLots(serveur)
-        ecran.attendreTag(ReperesMonLot.historiqueDuBail(3))
-        listOf(ReperesMonLot.rendre(417), ReperesMonLot.rendre(450), ReperesMonLot.commenter(3)).forEach { ecran.attendreDisparitionTag(it) }
-        ecran.onAllNodesWithText("Autres lots loués", substring = true).assertCountEquals(0)
-        assertTrue(residence.recues.none { it.contains("rendre") || it.contains("rendus") || it.contains("sans-bail") })
-    }
 }

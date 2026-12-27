@@ -5,6 +5,9 @@ package fr.coprofirst.app.entree
 
 import android.content.Intent
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -13,6 +16,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import fr.coprofirst.app.ActiviteAccueil
 import fr.coprofirst.app.ThemeCoproFirst
+import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
@@ -36,10 +40,14 @@ class PasskeyParNavigateurInterfaceTest {
 
     private val aJour = residenceSimulee()
     private val gestes = mutableListOf<Any>()
+    private var reconnue by mutableStateOf(aJour)
     private val parcours = object : ActionsEntree by ActionsEntree.Inertes {
         override val navigateur = object : ActionsNavigateur {
             override fun seConnecter(moyen: MoyenNavigateur) { gestes += moyen }
-            override fun relireLaResidence() { gestes += "relire" }
+            override fun relireLaResidence() {
+                gestes += "relire"
+                reconnue = aJour
+            }
             override fun allerA(adresse: AdresseInstallation) { gestes += adresse }
         }
     }
@@ -49,9 +57,10 @@ class PasskeyParNavigateurInterfaceTest {
             override val moyen = offert
             override fun ouvrir(page: PageNavigateur) = Unit
         }
+        reconnue = installation
         ecran.setContent {
             CompositionLocalProvider(LocalNavigateurDeConnexion provides faux) {
-                ThemeCoproFirst { ParPasskey(EtatEntree(reconnue = installation), parcours, parLAppareil = false) }
+                ThemeCoproFirst { ParPasskey(EtatEntree(reconnue = reconnue), parcours, parLAppareil = false) }
             }
         }
     }
@@ -67,7 +76,7 @@ class PasskeyParNavigateurInterfaceTest {
     @Test
     fun uneResidenceAuContratGardeTropAncienSeRelit() {
         montrer(residenceSimulee(contrat = "1.0.0"), MoyenNavigateur.Onglet)
-        ecran.onNodeWithTag(Reperes.PASSKEY).assertDoesNotExist()
+        ecran.attendreTag(Reperes.PASSKEY)
         ecran.runOnIdle { assertEquals(listOf<Any>("relire"), gestes) }
     }
 
