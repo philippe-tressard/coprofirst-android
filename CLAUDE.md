@@ -77,7 +77,7 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-andro
   fusionne mes PR moi-même (champ `fusion` du registre), CI verte, puis compte rendu.
   Protection de `main` (elle se lit par `gh api repos/philippe-tressard/coprofirst-android/branches/main/protection`) :
   les checks requis, sans exiger d'être à jour ; aucune file de fusion — le filet est la CI de
-  chaque commit de `main` (`standards/09` §8 bis, `scripts/verifier_ci.py`). Les administrateurs
+  chaque commit de `main`, et de chaque nuit (`standards/09` §8 bis, `scripts/verifier_ci.py`). Les administrateurs
   soumis aux checks comme les autres dépôts du projet : geste de Philippe, #328.
   Les commits portent l'adresse *noreply* de GitHub, réglée dans la configuration
   **locale** du clone.
@@ -174,3 +174,9 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-andro
   pas foi (#477) — `scripts/verifier_ci.py` refuse un job sans l'un ou l'autre, et un cache de build ouvert : fermé
   sur la mesure de #537 (`CACHE_FERME`). Ce que « Build » joue est une décision mesurée, `scripts/build_ci.py` (#562) :
   R8 à chaque PR, le lint vital à chaque push sur main (hors PR), le lint des sources de test coupé.
+- **Ni rejeu inutile, ni attente d'une faute déjà visible au poste** (#755, décision de Philippe du 27/12/2026) :
+  une fusion ne rejoue pas les tests d'émulateur que sa PR a jugés verts sur le même arbre, et la nuit joue tout
+  (`scripts/deja_juge.py`) ; avant de soumettre, `gh run rerun <passage de main>` rejoue tout sur le commit exact. Un ou
+  deux tests d'interface tombés se rejouent seuls, une fois, toujours consignés (artefact `instable-<test>`), et bloquent
+  à leur troisième chute en 14 jours (`scripts/rejeu_instable.py`) : ils se réparent, ils ne se relancent pas. Aucune
+  branche ne part sans que toutes ses cibles compilent, tests compris (pre-push, `scripts/compiler-avant-envoi.sh`).

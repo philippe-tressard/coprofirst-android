@@ -32,6 +32,18 @@ class Bilan(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             self.assertIn("INCONNU", b.bilan(pathlib.Path(d), 10_000))
 
+    def test_un_test_passe_au_rejeu_se_dit_et_les_lents_du_premier_passage_restent(self):
+        premier = '<testsuite><testcase classname="a.T" name="t" time="40"><failure>délai</failure></testcase>' \
+                  '<testcase classname="a.T" name="lent" time="90"/></testsuite>'
+        with tempfile.TemporaryDirectory() as d:
+            for nom, contenu in (("androidTest-results", '<testsuite><testcase classname="a.T" name="t" time="4"/></testsuite>'),
+                                 (b.PREMIER_PASSAGE, premier)):
+                (pathlib.Path(d) / nom).mkdir()
+                (pathlib.Path(d) / nom / "TEST-x.xml").write_text(contenu, encoding="utf-8")
+            texte = b.bilan(pathlib.Path(d) / "androidTest-results")
+        self.assertIn("- `a.T.t` — délai — **passé, rejoué seul**", texte)
+        self.assertIn("| `a.T.lent` | 90.0 s |", texte)
+
     def test_le_delai_se_lit_dans_le_geste(self):
         self.assertIsNotNone(b.delai_commun_ms())
 

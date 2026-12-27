@@ -27,6 +27,9 @@ l'action envoie ensuite son propre `adb emu kill`, il n'y a plus d'émulateur : 
 « device not found », l'action le journalise et rend la main. `scripts/verifier_ci.py` refuse
 un émulateur dont le script ne passe pas par ici.
 
+Un ou deux tests tombés se rejouent d'abord seuls, une fois, sur l'émulateur encore démarré
+(`rejeu_instable.py`, #755) : passés, ils sont consignés et le job est vert.
+
 Sans rapport, l'annotation cite l'erreur que Gradle a donnée (`erreur_gradle.py`, #751).
 
 Il ne tue qu'en CI (`GITHUB_ACTIONS=true`) : au poste partagé, un émulateur d'une autre
@@ -60,6 +63,7 @@ import time
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # `python3 -I` ne l'y met pas
 import bilan_tests_interface as rapports  # noqa: E402
 import erreur_gradle  # noqa: E402
+import rejeu_instable  # noqa: E402
 
 MOTIFS = ("qemu-system", "netsimd", "crashpad_handler", "emulator/emulator ")
 SERIE = "emulator-5554"  # le port par défaut de l'action (`emulator-port`)
@@ -91,6 +95,19 @@ def juger_tests(commande: list[str], depuis: float, erreur: str | None = None) -
             print("\n".join(f"::error::tests d'interface de {module} {etat} : {m}" for m in motifs))
         pire = rapports.REFUS if rapports.REFUS in (pire, verdict) else max(pire, verdict)
     return pire
+
+
+def rejeu_passe(commande: list[str], depuis: float, jeton: str) -> bool:
+    """Les tests tombés passent, rejoués seuls (#755) : une commande d'UN module, comme chaque job de la CI."""
+    modules = [m.group(1) for m in map(TACHE.match, commande) if m]
+    if len(modules) != 1:
+        return False
+    try:
+        return rejeu_instable.rejouer(commande, pathlib.Path(RAPPORTS.format(module=modules[0])), depuis,
+                                      lambda c: erreur_gradle.jouer(c)[0], {**os.environ, "GH_TOKEN": jeton})
+    except OSError as e:  # l'arrêt de l'émulateur se joue quoi qu'il arrive
+        print(f"rejeu du test tombé INCONNU ({e}) : le rouge reste")
+        return False
 
 
 def vivants(motifs) -> dict[int, str]:
@@ -160,6 +177,7 @@ def principal(argv: list[str]) -> int:
         else:
             print(f"option inconnue : {nom}", file=sys.stderr)
             return 2
+    jeton = os.environ.pop("GH_TOKEN", "")  # le registre des tests instables se lit ici : Gradle n'en hérite pas
     debut_commande = time.time() - 2  # la granularité de l'horodatage des fichiers
     try:
         code, erreur = erreur_gradle.jouer(commande)
@@ -167,6 +185,8 @@ def principal(argv: list[str]) -> int:
         print(f"commande introuvable : {e}")
         code, erreur = 127, None
     verdict = juger_tests(commande, debut_commande, erreur)  # rouge ou vert : le diagnostic au journal
+    if verdict == rapports.REFUS and rejeu_passe(commande, debut_commande, jeton):
+        code = verdict = 0
     code = code or verdict
     if motifs is None and os.environ.get("GITHUB_ACTIONS") != "true":
         print("arrêt de l'émulateur non joué hors CI : un émulateur du poste peut être celui d'une autre session")
@@ -253,6 +273,17 @@ def autotest() -> int:
             with contextlib.redirect_stdout(io.StringIO()):
                 obtenu = principal(["--motifs", f"{base}-x", "--delai", "0", "--", *ecriture, *commande])
             cas(nom, obtenu, attendu)
+        # #755 : un test tombé, rejoué seul — son verdict devient celui du job ; Gradle ne reçoit jamais le jeton.
+        seul = vert.replace("<testcase", '<testcase classname="a.T" name="u"><failure>x</failure></testcase><testcase', 1)
+        recu, essaye = [], rejeu_instable.rejouer
+        for nom, passe, attendu in (("rejoué et passé : 0", True, 0), ("rejoué et tombé : 1", False, 1)):
+            rejeu_instable.rejouer = lambda *a, passe=passe: recu.append(a[4]["GH_TOKEN"]) or passe
+            os.environ["GH_TOKEN"] = "essai"
+            ecriture = [sys.executable, "-c", ecrire + "; import os; sys.exit(9 if 'GH_TOKEN' in os.environ else 1)", str(dossier), seul]
+            with contextlib.redirect_stdout(io.StringIO()):
+                cas(nom, principal(["--motifs", f"{base}-x", "--delai", "0", "--", *ecriture, tache]), attendu)
+        rejeu_instable.rejouer = essaye
+        cas("le jeton ne va qu'au rejeu", (recu, "GH_TOKEN" in os.environ), (["essai"] * 2, False))
         # #751 : Gradle tombé avant les tests — le job reste rouge, l'annotation en dit la cause.
         for vieux in dossier.glob("*.xml"):
             vieux.unlink()
