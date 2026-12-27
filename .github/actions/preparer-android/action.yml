@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
 #
 # La préparation commune des jobs Android de la CI, écrite UNE fois (#232) : Java,
-# Gradle et le cache de ses dépendances (setup-gradle ; le cache de build reste fermé,
-# #537), la plateforme de compileSdk — et, pour un job d'émulateur,
+# Gradle et le cache de ses dépendances (setup-gradle, et leurs descriptions à part, #751 ;
+# le cache de build reste fermé, #537), la plateforme de compileSdk — et, pour un job d'émulateur,
 # l'accélération KVM et l'image système, restaurée du cache ou téléchargée avec un
 # réessai borné (scripts/installer-sdk.sh). Chaque job Gradle de ci.yml l'appelle ;
 # scripts/verifier_ci.py le tient.
@@ -28,6 +28,19 @@ runs:
         distribution: temurin
         java-version: "21"
     - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+    # Le nettoyage de setup-gradle retire de son cache ces petits fichiers, que la vérification des
+    # empreintes relit : un passage sur deux les redemandait à Maven Central (#751). Ce pas vient APRÈS
+    # setup-gradle : la fin de job se joue à l'envers, il enregistre donc avant le nettoyage. Sa clé ne
+    # change qu'avec les dépendances, jamais avec le commit (scripts/test_cache_descriptions.py).
+    - name: Descriptions des dépendances (.pom, .module) — leur propre cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.gradle/caches/modules-2/files-2.1/**/*.pom
+          ~/.gradle/caches/modules-2/files-2.1/**/*.module
+        key: gradle-descriptions-v1-${{ github.job }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/verification-metadata.xml', 'gradle/wrapper/gradle-wrapper.properties') }}
+        restore-keys: |
+          gradle-descriptions-v1-${{ github.job }}-
     - name: Plateforme Android de compileSdk (celle de build.gradle.kts, verifier_ci.py)
       shell: bash
       run: bash scripts/installer-sdk.sh "platforms;android-37.2"
