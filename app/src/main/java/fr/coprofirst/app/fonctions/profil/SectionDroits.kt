@@ -30,6 +30,7 @@ import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.ConfirmationDeGeste
+import fr.coprofirst.app.commun.LangueDeLInterface
 import fr.coprofirst.app.commun.Note
 import fr.coprofirst.app.commun.Section
 import fr.coprofirst.app.commun.gesteEnLigne
@@ -75,7 +76,9 @@ fun SectionDroits(
     }
 
     Section(stringResource(R.string.profil_droits)) {
-        Note(stringResource(R.string.profil_droits_texte))
+        // Texte juridique, au mot près du site (`DroitsRgpd.svelte`) : en français dans les deux langues, déclaré comme
+        // tel, tant qu'aucune traduction n'est acceptée (coprofirst#4203).
+        Note(stringResource(R.string.profil_droits_texte), langue = LangueDeLInterface.FRANCAIS)
         LigneAction(stringResource(R.string.profil_politique), ReperesProfil.DROITS_POLITIQUE) {
             liens.openUri(installation.url.trimEnd('/') + "/" + CHEMIN_POLITIQUE)
         }
@@ -99,6 +102,7 @@ fun SectionDroits(
             Text(libelleRefus, color = couleurs.text, modifier = Modifier.weight(1f))
             Switch(checked = refus, onCheckedChange = null, enabled = enLigne.actif)
         }
+        Note(stringResource(R.string.profil_statistiques_note))
         val pret = export
         if (pret != null) {
             LigneAction(stringResource(R.string.profil_partager_export), ReperesProfil.DROITS_PARTAGER) {

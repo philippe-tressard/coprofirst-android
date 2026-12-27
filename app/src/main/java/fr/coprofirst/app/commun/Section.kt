@@ -18,9 +18,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.charte.Mise
+import fr.coprofirst.app.commun.texte.enLangue
 
 /**
  * Une section groupée, comme une `Section` de l'iOS (#138) : son libellé (un intitulé pour le
@@ -45,10 +47,10 @@ fun Section(
     }
 }
 
-/** Une phrase discrète, sous une section ou dans une carte. */
+/** Une phrase discrète, sous une section ou dans une carte ; `langue` : la sienne, si ce n'est pas celle de l'interface. */
 @Composable
-fun Note(texte: String, modifier: Modifier = Modifier, couleur: Color = LocalCouleurs.current.textMuted) =
-    Text(texte, style = MaterialTheme.typography.bodySmall, color = couleur, modifier = modifier)
+fun Note(texte: String, modifier: Modifier = Modifier, couleur: Color = LocalCouleurs.current.textMuted, langue: String? = null) =
+    Text(AnnotatedString(texte).enLangue(langue), style = MaterialTheme.typography.bodySmall, color = couleur, modifier = modifier)
 
 /** Une valeur et son libellé, sur une ligne (`LabeledContent` de l'iOS). */
 @Composable
