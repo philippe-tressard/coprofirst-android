@@ -116,7 +116,9 @@ class ResidenceSimulee(
 
     /** Le serveur : un bail par lot, sans bailleur ; le bail en cours du lot se termine. Le nom est exigé. */
     private fun enregistrerArrivant(corps: String): Pair<Int, String> {
-        val saisie = Json.parseToJsonElement(corps).jsonObject
+        val envoyee = Json.parseToJsonElement(corps).jsonObject
+        // Un compte (#737) porte son nom : le serveur le lit de lui.
+        val saisie = if ("locataire_id" in envoyee) JsonObject(envoyee + ("locataire_nom" to JsonPrimitive("EXEMPLE"))) else envoyee
         if (saisie["locataire_nom"]?.jsonPrimitive?.contentOrNull.isNullOrBlank()) {
             return 422 to """{"detail": "Le nom du locataire est requis"}"""
         }

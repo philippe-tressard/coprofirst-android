@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+L'arrivée ou l'achat déclaré (commun/arrivee, #737) : les questions, les réponses relues, ce que le conseil en fait — les textes du
+site (coprofirst#4130, `en/arrivee.ts`).
+-->
+<resources>
+    <!-- Les questions -->
+    <string name="arrivee_titre">Votre arrivée ou votre achat</string>
+    <string name="arrivee_venez_vous_d_emmenager">Venez-vous d’emménager ?</string>
+    <string name="arrivee_a_t_elle_emmenage">A-t-elle emménagé récemment ?</string>
+    <string name="arrivee_avez_vous_achete">Avez-vous acheté récemment ?</string>
+    <string name="arrivee_a_t_elle_achete">A-t-elle acheté récemment ?</string>
+    <string name="arrivee_date_achat">Date de l’achat</string>
+    <string name="arrivee_debut_bail">Début du bail</string>
+    <string name="arrivee_biens">Biens concernés</string>
+    <string name="arrivee_logement">Logement</string>
+    <string name="arrivee_cave">Cave</string>
+    <string name="arrivee_parking">Parking</string>
+    <string name="arrivee_numero">Numéro, si vous le connaissez</string>
+    <string name="arrivee_numero_indication">Ex. 12, ou 12, 13 s’il y en a deux</string>
+    <string name="arrivee_ancien">Ancien copropriétaire</string>
+    <string name="arrivee_ancien_aide">Laissez vide si vous ne savez pas.</string>
+    <string name="arrivee_est_ce_a_plusieurs">Est-ce un achat à plusieurs ?</string>
+    <string name="arrivee_en_societe">Le bien appartient-il à une société (SCI…) ?</string>
+    <string name="arrivee_nom_societe">Nom de la société</string>
+    <string name="arrivee_interphone">Nom pour l’interphone et la boîte aux lettres</string>
+    <string name="arrivee_interphone_aide">Seulement s’il diffère du nom du compte.</string>
+
+    <!-- Les réponses relues -->
+    <string name="arrivee_emmenagement_recent">Emménagement récent</string>
+    <string name="arrivee_achat_recent">Achat récent</string>
+    <string name="arrivee_achat_a_plusieurs">Achat à plusieurs</string>
+    <string name="arrivee_societe_proprietaire">Société propriétaire</string>
+    <string name="arrivee_nom_interphone">Nom pour l’interphone</string>
+    <string name="arrivee_non_precise">non précisé</string>
+    <string name="arrivee_enregistrees">Réponses enregistrées</string>
+    <string name="arrivee_effacer">Effacer mes réponses</string>
+    <string name="arrivee_effacer_message">Le conseil syndical ne les lira plus. Vous pourrez répondre à nouveau.</string>
+    <string name="arrivee_effacees">Réponses effacées</string>
+    <string name="arrivee_traitee">Le conseil syndical a traité vos réponses.</string>
+    <string name="arrivee_invitation">Vous venez d’emménager ou d’acheter ? Dites-le au conseil syndical : il mettra vos lots et vos accès à jour plus facilement. Tout est facultatif.</string>
+
+    <!-- Le conseil -->
+    <string name="arrivee_fiche">Arrivée ou achat</string>
+    <string name="arrivee_completer">Compléter</string>
+    <string name="arrivee_illisible">Les réponses sur l’arrivée n’ont pas pu être lues.</string>
+    <string name="arrivee_enregistrer_vente">Enregistrer la vente : %1$s</string>
+    <string name="arrivee_preparer_bail">Préparer le bail</string>
+    <string name="arrivee_preparer_bail_lot">Préparer le bail : %1$s</string>
+    <string name="arrivee_lot_a_retrouver">Lot à retrouver : la vente s’enregistre sur sa fiche.</string>
+    <string name="arrivee_compte_ferme">Compte fermé ou en attente : rien à enregistrer.</string>
+    <string name="arrivee_traite">Traité</string>
+    <string name="arrivee_note_traite">Noté comme traité</string>
+    <string name="arrivee_societe_question">Le fichier du syndic met ces lots au nom de cette société. Cochez ceux qui sont à cette personne :</string>
+    <string name="arrivee_rattacher">Rattacher ces lots</string>
+    <string name="arrivee_societe_rattachee">Lots de la société rattachés à ce compte.</string>
+    <string name="arrivee_societe_non_rattachee">Les lots de la société ne sont pas rattachés : %1$s</string>
+</resources>

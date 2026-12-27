@@ -37,6 +37,8 @@ import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.RangeeDeChiffres
 import fr.coprofirst.app.commun.Roles
 import fr.coprofirst.app.commun.acces.LibellesAcces
+import fr.coprofirst.app.commun.arrivee.ServiceArrivees
+import fr.coprofirst.app.commun.arrivee.arriveesDuConseil
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
 import fr.coprofirst.app.commun.texte.Separateur
@@ -57,15 +59,16 @@ import kotlinx.coroutines.launch
 @Composable
 fun OngletComptesCS(contexte: ContexteOnglet) {
     val service = remember(contexte.session) { ServiceValidationsApi(contexte.session) }
-    OngletComptesCS(service, contexte.avis, contexte.actualisation)
+    val arrivees = remember(contexte.session) { arriveesDuConseil(contexte.session) }
+    OngletComptesCS(service, arrivees, contexte.avis, contexte.actualisation)
 }
 
 /** La même file, sur un service donné. */
 @Composable
-fun OngletComptesCS(service: ServiceValidations, avis: AvisDuGeste, actualisation: Int) {
+fun OngletComptesCS(service: ServiceValidations, arrivees: ServiceArrivees?, avis: AvisDuGeste, actualisation: Int) {
     Chargement(charger = { service.file() }, cle = actualisation, squelette = { SqueletteFile() }) { file, _ ->
         val etat = remember(file) { EtatValidations(service, file) }
-        FileValidations(etat, avis)
+        FileValidations(etat, avis, arrivees)
     }
 }
 
@@ -78,7 +81,7 @@ private sealed interface Demande {
 }
 
 @Composable
-private fun FileValidations(etat: EtatValidations, avis: AvisDuGeste) {
+private fun FileValidations(etat: EtatValidations, avis: AvisDuGeste, arrivees: ServiceArrivees?) {
     val portee = rememberCoroutineScope()
     val ressources = LocalResources.current
     var demande by remember { mutableStateOf<Demande?>(null) }
@@ -119,7 +122,8 @@ private fun FileValidations(etat: EtatValidations, avis: AvisDuGeste) {
     when (val d = demande) {
         is Demande.Approuver -> FeuilleValidationCompte(
             d.compte,
-            valider = { accueil -> etat.valider(d.compte, accueil, ressources.getString(R.string.espacecs_accueil_envoye)) },
+            arrivees,
+            valider = { accueil, rattacher -> etat.valider(d.compte, accueil, ressources.getString(R.string.espacecs_accueil_envoye), rattacher) },
             fermer = {
                 demande = null
                 avis.feuilleFermee()

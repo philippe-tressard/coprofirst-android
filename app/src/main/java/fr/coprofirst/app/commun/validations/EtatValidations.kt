@@ -23,6 +23,11 @@ suspend fun ServiceValidations.file(): FileDeTravail = coroutineScope {
     FileDeTravail(comptes.await(), commandes.await())
 }
 
+/** Plusieurs annonces en une phrase : le premier ton qui n'est pas un succès l'emporte. */
+private fun List<PhraseAvis>.reunies(): PhraseAvis? = takeIf { it.isNotEmpty() }?.let { annonces ->
+    PhraseAvis(annonces.joinToString(" ") { it.texte }, annonces.firstOrNull { it.ton != TonAvis.Succes }?.ton ?: TonAvis.Succes)
+}
+
 /**
  * La file de « Comptes & accès » et les quatre gestes du conseil, comme l'iOS
  * (`EtatComptesCS`). Un geste réussi retire l'élément de la file, comme le site ; un refus
@@ -38,14 +43,23 @@ class EtatValidations(private val service: ServiceValidations, file: FileDeTrava
     /**
      * Valider, puis — case « Nouvel Arrivant » cochée — lancer l'accueil. Rend l'annonce du
      * SERVEUR avec son ton : un avertissement (« ⚠️ Aucun lot trouvé dans l'import ») reste
-     * un avertissement. `accueilEnvoye` : la phrase ajoutée quand l'accueil est parti.
+     * un avertissement. `accueilEnvoye` : la phrase ajoutée quand l'accueil est parti. `rattacher` : les lots de la société
+     * que le conseil a cochés (#737), après la validation et avant l'accueil ; il dit lui-même son échec, qui n'arrête rien.
      */
-    suspend fun valider(compte: CompteEnAttente, accueil: AccueilArrivant?, accueilEnvoye: String): PhraseAvis? = geste(compte.id) {
+    suspend fun valider(
+        compte: CompteEnAttente,
+        accueil: AccueilArrivant?,
+        accueilEnvoye: String,
+        rattacher: (suspend () -> PhraseAvis)? = null,
+    ): PhraseAvis? = geste(compte.id) {
         val annonce = service.traiterCompte(compte.id, valider = true)
         comptes = comptes.filterNot { it.id == compte.id }
-        if (accueil == null) return@geste annonce
-        service.accueillir(compte.id, accueil)
-        PhraseAvis(listOfNotNull(annonce?.texte, accueilEnvoye).joinToString(" "), annonce?.ton ?: TonAvis.Succes)
+        val rattachement = rattacher?.invoke()
+        val accueilli = accueil?.let {
+            service.accueillir(compte.id, it)
+            PhraseAvis(accueilEnvoye)
+        }
+        listOfNotNull(annonce, rattachement, accueilli).reunies()
     }
 
     suspend fun rejeter(compte: CompteEnAttente) = geste(compte.id) {

@@ -23,12 +23,14 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -45,6 +47,11 @@ import fr.coprofirst.app.commun.BoutonsFeuille
 import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.FeuilleDeSaisie
 import fr.coprofirst.app.commun.PhraseAvis
+import fr.coprofirst.app.commun.TitreDeBloc
+import fr.coprofirst.app.commun.arrivee.LotsDeLaSociete
+import fr.coprofirst.app.commun.arrivee.ReponsesDuCompte
+import fr.coprofirst.app.commun.arrivee.ServiceArrivees
+import fr.coprofirst.app.commun.arrivee.rememberArriveeDuCompte
 import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.commun.rememberEtatDeFeuille
 
@@ -91,14 +98,16 @@ internal fun AccepterCommande(fermer: () -> Unit, accepter: (String) -> Unit) {
 /**
  * Approuver un compte (`ValidationCompte.svelte`), comme l'iOS (`ValidationCompteFeuille`) :
  * la case « Nouvel Arrivant », qui ouvre deux champs et déclenche l'accueil ; puis
- * « Approuver ». Sur un succès, la feuille se ferme et `fait` reçoit l'annonce du serveur ;
+ * « Approuver ». `arrivees` : ce que la personne a dit de son arrivée ou de son achat s'y lit et s'y complète (#737) ;
+ * `null`, la résidence ne le sert pas. Sur un succès, la feuille se ferme et `fait` reçoit l'annonce du serveur ;
  * sur un refus, elle reste ouverte et dit la phrase du serveur.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FeuilleValidationCompte(
     compte: CompteEnAttente,
-    valider: suspend (AccueilArrivant?) -> PhraseAvis?,
+    arrivees: ServiceArrivees?,
+    valider: suspend (AccueilArrivant?, rattacher: (suspend () -> PhraseAvis)?) -> PhraseAvis?,
     fermer: () -> Unit,
     fait: (PhraseAvis?) -> Unit,
 ) {
@@ -106,17 +115,36 @@ internal fun FeuilleValidationCompte(
     var nouvelArrivant by rememberSaveable { mutableStateOf(false) }
     var batiment by rememberSaveable { mutableStateOf("") }
     var ancien by rememberSaveable { mutableStateOf("") }
+    val ressources = LocalResources.current
+    val arrivee = rememberArriveeDuCompte(arrivees, compte.id, compte.statut)
+    // « J'emménage » coche la case quand la réponse arrive ou change, « non » la décoche : le conseil garde le dernier mot.
+    var emmenage by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(arrivee?.lue) {
+        val dite = arrivee?.lue ?: return@LaunchedEffect
+        if (dite.emmenage != emmenage) {
+            emmenage = dite.emmenage
+            nouvelArrivant = dite.emmenage == true
+        }
+    }
     val envoi = rememberEnvoi()
     val etat = rememberEtatDeFeuille(envoi.enCours)
     val envoyer: () -> Unit = {
         envoi.lancer {
-            val annonce = valider(if (nouvelArrivant) AccueilArrivant(batiment, ancien) else null)
+            val annonce = valider(
+                if (nouvelArrivant) AccueilArrivant(batiment, ancien) else null,
+                arrivee?.takeIf { it.retenus.isNotEmpty() }?.let { { it.rattacherOuDire(ressources) } },
+            )
             fait(annonce)
             etat.hide()
             fermer()
         }
     }
     FeuilleDeSaisie(envoi, etat, compte.nomAffiche, fermer) {
+        if (arrivee != null) {
+            TitreDeBloc(stringResource(R.string.arrivee_fiche))
+            ReponsesDuCompte(arrivee)
+            LotsDeLaSociete(arrivee)
+        }
         Row(
             Modifier
                 .fillMaxWidth()

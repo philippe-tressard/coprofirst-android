@@ -56,6 +56,9 @@ internal const val ONGLET_PLAN_DES_LOTS = "plan-lots"
 /** L'onglet « Fiches », qu'un lot du plan ouvre sur sa fiche. */
 internal const val ONGLET_FICHES = "fiches"
 
+/** L'onglet que la fiche d'un locataire ouvre sur son bail à préparer (#737). */
+internal const val ONGLET_BAUX = "baux"
+
 /** Ce que l'onglet lit d'abord : les étages dessinés, et tous les lots. */
 private class LotsEtEtages(val niveaux: List<NiveauOffert>, val coupe: Coupe) {
     val etages = EtagesOfferts(niveaux)

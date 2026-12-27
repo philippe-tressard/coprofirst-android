@@ -78,13 +78,15 @@ private fun UneFiche(contexte: ContexteOnglet, service: ServiceFiches, visee: Fi
         adresse = contexte.session.installation.url,
         plans = plans,
     )
-    // Revenir du plan des lots retrouve la fiche là où on l'a quittée, une fois ses plans relus.
-    val prete = chargeur.etat is EtatChargement.Pret && plans.chargeur.etat != EtatChargement.EnCours
+    val arrivee = rememberArriveeSurFiche(contexte, (chargeur.etat as? EtatChargement.Pret)?.valeur)
+    // Revenir du plan des lots retrouve la fiche là où on l'a quittée, une fois ses plans et ses réponses relus.
+    val prete = chargeur.etat is EtatChargement.Pret && plans.chargeur.etat != EtatChargement.EnCours &&
+        arrivee?.reponses?.chargeur?.etat != EtatChargement.EnCours
     ListeDOnglet(contexte, etat = rememberListeRetrouvee(prete)) {
         blocDOnglet("retour") { RetourALaRecherche(revenir) }
         chargementDOnglet(chargeur, squelette = { SqueletteFiche() }) { lue ->
             when (lue) {
-                is FicheLue.Personne -> fichePersonne(lue.donnees, liens)
+                is FicheLue.Personne -> fichePersonne(lue.donnees, liens, arrivee)
                 is FicheLue.Lot -> ficheLot(lue.donnees, liens)
                 is FicheLue.SansCompte -> ficheSansCompte(lue.donnees, liens)
             }
@@ -120,4 +122,9 @@ object ReperesFiches {
 
     /** Un sondage voté, une idée, une petite annonce : le lien servi le nomme (`/sondages/4`). */
     fun participation(lien: String) = "fiche.participation.$lien"
+
+    /** Les gestes de « Arrivée ou achat » (#737), ceux de l'iOS ; sans lot ni bien (0) : toute la déclaration. */
+    fun preparerLeBail(lot: Int?) = "arrivee.bail.${lot ?: 0}"
+    fun vente(lot: Int) = "arrivee.vente.$lot"
+    fun traite(bien: Int?) = "arrivee.traite.${bien ?: 0}"
 }

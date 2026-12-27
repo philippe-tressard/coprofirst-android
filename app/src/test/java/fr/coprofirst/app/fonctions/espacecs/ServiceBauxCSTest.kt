@@ -76,6 +76,13 @@ class ServiceBauxCSTest {
         assertTrue(sansLots.lots.isEmpty())
     }
 
+    /** #737 : le bail d'un locataire inscrit part avec son compte, sans identité recopiée. */
+    @Test
+    fun leBailDUnCompteNEnvoieQueLui() = runTest {
+        service.enregistrerArrivant(SaisieArrivant(lotIds = setOf(15), dateEntree = LocalDate.of(2026, 12, 15), compte = CompteLocataire(31, "Sacha EXEMPLE")))
+        assertEquals("POST /api/bailleur/arrivants {\"lot_ids\":[15],\"locataire_id\":31,\"date_entree\":\"2026-12-15\"}", residence.recues.last())
+    }
+
     @Test
     fun enregistrerCorrigerPuisTerminerUnArrivant() = runTest {
         assertEquals(listOf(15, 417, 450), service.tousLesLots().map { it.id })

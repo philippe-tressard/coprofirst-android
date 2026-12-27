@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+L'arrivée ou l'achat déclaré (commun/arrivee, #737) : les questions, les réponses relues, ce que le conseil en fait — les textes du
+site (coprofirst#4130, `en/arrivee.ts`).
+-->
+<resources>
+    <!-- Les questions -->
+    <string name="arrivee_titre">Your arrival or your purchase</string>
+    <string name="arrivee_venez_vous_d_emmenager">Have you just moved in?</string>
+    <string name="arrivee_a_t_elle_emmenage">Have they moved in recently?</string>
+    <string name="arrivee_avez_vous_achete">Have you bought recently?</string>
+    <string name="arrivee_a_t_elle_achete">Have they bought recently?</string>
+    <string name="arrivee_date_achat">Date of purchase</string>
+    <string name="arrivee_debut_bail">Start of the lease</string>
+    <string name="arrivee_biens">Units concerned</string>
+    <string name="arrivee_logement">Dwelling</string>
+    <string name="arrivee_cave">Cellar</string>
+    <string name="arrivee_parking">Car park</string>
+    <string name="arrivee_numero">Number, if you know it</string>
+    <string name="arrivee_numero_indication">E.g. 12, or 12, 13 if there are two</string>
+    <string name="arrivee_ancien">Previous co-owner</string>
+    <string name="arrivee_ancien_aide">Leave blank if you do not know.</string>
+    <string name="arrivee_est_ce_a_plusieurs">Is it a joint purchase?</string>
+    <string name="arrivee_en_societe">Does the unit belong to a company (SCI, etc.)?</string>
+    <string name="arrivee_nom_societe">Company name</string>
+    <string name="arrivee_interphone">Name for the intercom and the letterbox</string>
+    <string name="arrivee_interphone_aide">Only if it differs from the name on the account.</string>
+
+    <!-- Les réponses relues -->
+    <string name="arrivee_emmenagement_recent">Recent move-in</string>
+    <string name="arrivee_achat_recent">Recent purchase</string>
+    <string name="arrivee_achat_a_plusieurs">Joint purchase</string>
+    <string name="arrivee_societe_proprietaire">Owning company</string>
+    <string name="arrivee_nom_interphone">Name for the intercom</string>
+    <string name="arrivee_non_precise">not stated</string>
+    <string name="arrivee_enregistrees">Answers saved</string>
+    <string name="arrivee_effacer">Delete my answers</string>
+    <string name="arrivee_effacer_message">The co-owners\' council will no longer see them. You can answer again.</string>
+    <string name="arrivee_effacees">Answers deleted</string>
+    <string name="arrivee_traitee">The co-owners\' council has dealt with your answers.</string>
+    <string name="arrivee_invitation">Have you just moved in or bought? Tell the co-owners\' council: they will update your units and your access more easily. Everything is optional.</string>
+
+    <!-- Le conseil -->
+    <string name="arrivee_fiche">Arrival or purchase</string>
+    <string name="arrivee_completer">Complete</string>
+    <string name="arrivee_illisible">The answers about the arrival could not be read.</string>
+    <string name="arrivee_enregistrer_vente">Record the sale: %1$s</string>
+    <string name="arrivee_preparer_bail">Prepare the lease</string>
+    <string name="arrivee_preparer_bail_lot">Prepare the lease: %1$s</string>
+    <string name="arrivee_lot_a_retrouver">Unit to be found: the sale is recorded on its page.</string>
+    <string name="arrivee_compte_ferme">Account closed or pending: nothing to record.</string>
+    <string name="arrivee_traite">Dealt with</string>
+    <string name="arrivee_note_traite">Marked as dealt with</string>
+    <string name="arrivee_societe_question">The managing agent\'s file lists these units under this company. Tick those that belong to this person:</string>
+    <string name="arrivee_rattacher">Link these units</string>
+    <string name="arrivee_societe_rattachee">The company\'s units are linked to this account.</string>
+    <string name="arrivee_societe_non_rattachee">The company\'s units are not linked: %1$s</string>
+</resources>

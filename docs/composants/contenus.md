@@ -164,12 +164,27 @@ textes : `strings_validations.xml` (identifiants `espacecs_*` gardés).
 | API | Pendant iOS | Usage |
 |---|---|---|
 | `OngletComptesCS(contexte: ContexteOnglet)` | `OngletComptesCS` | La file, prête à poser dans une page à onglets : deux compteurs, les comptes, puis les demandes ; chaque ligne s'approuve ou se rejette. Signature STABLE : elle ne dépend que du contexte de l'onglet. |
-| `OngletComptesCS(service, avis, actualisation)` | — | La même file sur un service donné (un test, un aperçu). |
+| `OngletComptesCS(service, arrivees, avis, actualisation)` | — | La même file sur un service donné (un test, un aperçu) ; `arrivees` : les réponses sur l'arrivée, lues à la validation (#737), `null` sans elles. |
 | `ServiceValidations`, `ServiceValidationsApi(session)` | `ServiceComptesCS` | `comptesEnAttente()`, `commandesEnAttente()`, `traiterCompte(id, valider)` (rend l'annonce du serveur, avec son ton), `accueillir(id, accueil)`, `traiterCommande(id, codes?)` (`null` : refuser) ; `file()` : les deux lectures ensemble (`FileDeTravail`). |
 | `CompteEnAttente`, `CommandeEnAttente`, `AccueilArrivant`, `codesSaisis(saisie)` | `CompteEnAttente`… | Le modèle (noms servis, jamais composés ici) ; la saisie des codes découpée comme le site (virgules, points-virgules, espaces). |
 | `EtatValidations(service, file)` | `EtatComptesCS` | La file et ses quatre gestes (`valider`, `rejeter`, `traiter`) ; `enCours` : l'élément dont le geste attend. Un refus garde la file. |
 | `CarteDeFile(repere, enCours, approuver, rejeter) { contenu }` | `CarteDeFile` | La carte d'une ligne d'une file (comptes, commandes, demandes de profil du Paramétrage) : son contenu, puis « Approuver » et « Rejeter » ; repères `<repere>`, `<repere>.approuver`, `<repere>.rejeter`. ⚠️ Divergence déclarée : l'iOS teinte « Approuver » d'un aplat vert ; l'aplat s'écrit une fois (`BoutonPlein`) — ici, deux contours teintés. |
 | `ReperesValidations` | identifiants d'accessibilité | Les repères de la file (`cs.compteur.comptes`, `cs.compte.<id>`, `cs.commande.<id>`, `cs.rejet.confirmer`…), ceux de l'iOS. |
+
+## Arrivée ou achat déclaré — `fr.coprofirst.app.commun.arrivee`
+
+Ce qu'une personne dit de son arrivée ou de son achat (coprofirst#4130, #737) : des questions facultatives, selon son profil. Le
+Profil, la validation d'un compte et la fiche d'une personne les partagent. Sous `VersionContrat.ARRIVEE_DECLAREE`, rien ne se
+demande ni ne s'affiche. Ses textes : `strings_arrivee.xml` ; ses repères : `ReperesArrivee`, ceux de l'iOS.
+
+| API | Pendant iOS | Usage |
+|---|---|---|
+| `monArrivee(session)`, `arriveesDuConseil(session)` | — | Le service de la personne (`ServiceMonArrivee`) et celui du conseil (`ServiceArrivees`) ; `null` : l'installation ne les sert pas. |
+| `QuestionsDArrivee.de(statut)` | — | Ce qu'on demande à ce profil ; `aucune` : pas de section. |
+| `FeuilleArrivee(questions, lue, parLeConseil, fermer, envoyer)` | `FeuilleArrivee` | Les questions ; aucune n'est obligatoire ni répondue d'avance. |
+| `LignesDArrivee(lue, questions, pourLeConseil)` | — | Les réponses relues ; le conseil lit aussi « non précisé ». |
+| `rememberArriveeDuCompte(service, compte, statut, cle?)`, `ArriveeDuCompte` | — | L'état, au-dessus de l'écran qui le montre ; `null` : rien à montrer. |
+| `ReponsesDuCompte(arrivee, modifiable?, enregistre?)`, `LotsDeLaSociete(arrivee)` | — | Les réponses et « Compléter » ; les lots au nom de la société, jamais cochés d'avance. |
 
 ## Plan des lots — `fr.coprofirst.app.commun.plan`
 
