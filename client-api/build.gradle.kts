@@ -6,6 +6,7 @@
 // généré n'est versionné ; une route absente est un ticket dans coprofirst.
 
 import greffe.corpsGreffe
+import greffe.ecarter
 import greffe.memeSchema
 import greffe.memeSchemaHorsGreffes
 
@@ -31,6 +32,7 @@ val genere = layout.buildDirectory.dir("generated/openapi")
 // Un champ de CHAMPS requis au-dessus du plancher s'y déclare de même (#664).
 // CORPS (#758) : une route du plancher dont le corps prend au-dessus un schéma neuf, celui du plancher plus des champs
 // facultatifs (`corpsGreffe`).
+// ECARTEES (#747) : les routes dépréciées du plancher que l'app n'appelle pas, laissées hors du client (`ecarter`).
 val greffe = layout.buildDirectory.file("generated/greffe/openapi.json")
 val greffer by tasks.registering {
     val plancher = rootProject.file("contrat/openapi.json")
@@ -49,6 +51,8 @@ val greffer by tasks.registering {
         val lecteur = groovy.json.JsonSlurper()
         @Suppress("UNCHECKED_CAST")
         val contrat = lecteur.parse(plancher) as MutableMap<String, Any?>
+        @Suppress("UNCHECKED_CAST")
+        ecarter(cles["ECARTEES"].orEmpty().split(' ').filter { it.isNotBlank() }, contrat["paths"] as MutableMap<String, Any?>)
         if (chemins.isEmpty() && champs.isEmpty() && corps.isEmpty()) {
             require(!auDessus.exists()) { "contrat/au-dessus/ sans GREFFES, CHAMPS ni CORPS : la greffe est morte, retirer le dossier" }
         } else {

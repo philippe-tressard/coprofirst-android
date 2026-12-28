@@ -3,7 +3,7 @@
 SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
 -->
-<!-- La question de la mesure d'audience (#757), au mot près du site (AccordMesure.svelte, TelemetrieRGPD.svelte, v4.60.1). -->
+<!-- La question de la mesure d'audience (#757), au mot près du site (AccordMesure.svelte, TelemetrieRGPD.svelte, v4.63.0). -->
 <resources>
     <string name="mesure_titre">Mesure d’audience</string>
     <string name="mesure_question">Acceptez-vous que les pages que vous ouvrez soient rattachées à votre compte ? L\'administration du site voit alors qui utilise le site et quels comptes ne viennent plus. Ces données restent sur le site et ne sont jamais partagées avec des tiers.</string>

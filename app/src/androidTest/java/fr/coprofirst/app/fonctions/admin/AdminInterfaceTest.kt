@@ -23,7 +23,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.api.modeles.IndicateursTelemetrie
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.Apparence
@@ -51,7 +50,6 @@ import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.PagesParDefaut
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
-import fr.coprofirst.app.session.VersionContrat
 import java.time.Instant
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.CompletableDeferred
@@ -79,13 +77,12 @@ class AdminInterfaceTest {
 
     private fun ouvrir(
         droits: DroitsOnglet,
-        contrat: String = VERSION_CONTRAT_PLANCHER,
         porte: (Destination) -> Boolean = { false },
         site: (String) -> Unit = {},
     ) {
         val contexte = ContexteDeMenu(
             page = PagesParDefaut.toutes.first { it.id == OngletsAdmin.PAGE },
-            session = SessionOuverte(residenceSimulee("https://residence.exemple.test", "Les Glycines", contrat = contrat), SessionsParHote()),
+            session = SessionOuverte(residenceSimulee("https://residence.exemple.test", "Les Glycines"), SessionsParHote()),
             droits = droits,
             sortie = object : GestesDeSortie {
                 override fun deconnecter() = Unit
@@ -270,7 +267,7 @@ class AdminInterfaceTest {
 
     @Test
     fun lesDemandesDeProfilSeTraitent() {
-        ouvrir(administrateur, contrat = VersionContrat.DEPARTS.toString())
+        ouvrir(administrateur)
         ecran.onNodeWithTag(ReperesOnglets.onglet("a_traiter")).assertIsSelected()
         ecran.waitUntil(DELAI_MS) { service.lectures.contains("demandes") }
         ecran.onNodeWithTag(ReperesAdmin.demande(41)).performScrollTo().assertIsDisplayed()

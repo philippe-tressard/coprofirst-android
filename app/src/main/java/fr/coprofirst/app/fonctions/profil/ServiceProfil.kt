@@ -9,7 +9,6 @@ import fr.coprofirst.api.modeles.DemandeModifCreate
 import fr.coprofirst.api.modeles.DemandeModifRead
 import fr.coprofirst.api.modeles.DemandeSuppressionCreate
 import fr.coprofirst.api.modeles.MeUpdate
-import fr.coprofirst.api.modeles.OptOutTelemetrieBody
 import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.api.routes.AuthApi
 import fr.coprofirst.app.commun.apercu.ServiceNoms
@@ -43,8 +42,6 @@ interface ServiceProfil : ServiceNoms {
     /** PATCH /auth/me : « Ce que j'affiche » — le JSON des préférences et la restriction aux bâtiments. */
     suspend fun enregistrerPreferences(json: String, restreindre: Boolean)
 
-    /** PATCH /auth/me/opt-out-telemetrie. */
-    suspend fun refuserTelemetrie(refus: Boolean)
 
     /** GET /auth/me/telemetrie : le JSON servi, mis en forme pour être partagé. */
     suspend fun exporterTelemetrie(): String
@@ -96,8 +93,6 @@ class ServiceProfilApi(private val session: SessionOuverte) : ServiceProfil, Ser
 
     override suspend fun changerMotDePasse(actuel: String, nouveau: String) =
         auth { postAuthChangePassword(ChangePasswordBody(motDePasseActuel = actuel, nouveauMotDePasse = nouveau)) }
-
-    override suspend fun refuserTelemetrie(refus: Boolean) = auth { patchAuthMeOptOutTelemetrie(OptOutTelemetrieBody(refus)) }
 
     override suspend fun exporterTelemetrie(): String = JSON_LISIBLE.encodeToString(auth { getAuthMeTelemetrie() })
 

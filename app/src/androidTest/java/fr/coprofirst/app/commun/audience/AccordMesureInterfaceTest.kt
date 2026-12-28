@@ -24,7 +24,6 @@ import fr.coprofirst.app.entree.ReperesGarde
 import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.entree.entrerDansLaResidence
 import fr.coprofirst.app.fonctions.profil.FixturesProfil
-import fr.coprofirst.app.fonctions.profil.ReperesProfil
 import fr.coprofirst.app.navigation.ouvrirLaPageDePlus
 import fr.coprofirst.app.session.SessionsGardees
 import fr.coprofirst.app.session.SessionsGardeesEnMemoire
@@ -47,8 +46,7 @@ import org.junit.runner.RunWith
 
 /**
  * La question de la mesure d'audience (#757), contre un serveur qui se souvient de la réponse : posée à l'ouverture sans rien
- * de choisi, fermée sans répondre, répondue dans la fenêtre puis changée au Profil ; et rien de tout cela sur une
- * installation plus ancienne, qui garde son refus.
+ * de choisi, fermée sans répondre, répondue dans la fenêtre puis changée au Profil.
  */
 @RunWith(AndroidJUnit4::class)
 class AccordMesureInterfaceTest {
@@ -72,7 +70,7 @@ class AccordMesureInterfaceTest {
 
     private lateinit var parcours: ParcoursEntree
 
-    private fun ouvrir(contrat: String = VersionContrat.ACCORD_MESURE.toString(), gardees: SessionsGardees = SessionsGardees.Indisponibles) {
+    private fun ouvrir(contrat: String = VERSION_CONTRAT_PLANCHER, gardees: SessionsGardees = SessionsGardees.Indisponibles) {
         serveur.serveur.dispatcher = repartiteur { methode, chemin, corps ->
             when {
                 chemin.endsWith("/config") -> 200 to """{"site_nom": "Les Glycines", "version_contrat": "$contrat"}"""
@@ -117,7 +115,6 @@ class AccordMesureInterfaceTest {
         ecran.ouvrirLaPageDePlus("profil")
         ecran.attendreTexte("Camille EXEMPLE")
         ecran.amenerTag(ReperesMesure.OUI).assertIsSelected()
-        assertFalse("la question remplace le refus d'avant", existe(ReperesProfil.DROITS_REFUS))
         ecran.toucherTag(ReperesMesure.NON)
         ecran.attendreTexte("Votre refus est enregistré, et vos données de navigation sont effacées.")
         ecran.amenerTag(ReperesMesure.NON).assertIsSelected()
@@ -184,16 +181,6 @@ class AccordMesureInterfaceTest {
         ecran.attendreDisparition(hasText(QUESTION))
         ecran.attendreTexte("Dossier")
         assertTrue(reponses.toString(), reponses.isEmpty())
-    }
-
-    @Test
-    fun uneInstallationPlusAncienneGardeSonRefusEtNeDemandeRien() {
-        champs = "\"opt_out_telemetrie\": false"
-        ouvrir(VERSION_CONTRAT_PLANCHER)
-        ecran.ouvrirLaPageDePlus("profil")
-        ecran.attendreTexte("Camille EXEMPLE")
-        ecran.amenerTag(ReperesProfil.DROITS_REFUS)
-        assertFalse(existe(ReperesMesure.OUI))
     }
 
     private fun existe(repere: String) = ecran.onAllNodes(hasTestTag(repere)).fetchSemanticsNodes().isNotEmpty()

@@ -99,16 +99,21 @@ class PagesVitrineTest {
         assertTrue(pages.demo.avertissement.isNotBlank())
     }
 
-    /** Un contenu auquel manque un id requis ne donne pas de pages, jamais un écran à moitié vide. */
+    /** Un contenu auquel manque un id requis ne donne pas de pages, jamais un écran à moitié vide ; un id de plus ne gêne pas (#762). */
     @Test
     fun unIdRequisManquantNeDonnePasDePages() {
         val racine = Json.parseToJsonElement(embarque).jsonObject
-        val sections = racine["sections"]!!.jsonArray.map { section ->
-            val objet = section.jsonObject
-            if (objet["id"]!!.jsonPrimitive.content != ContenuVitrine.DEMO) return@map objet
-            JsonObject(objet + ("elements" to JsonArray(objet["elements"]!!.jsonArray.drop(1))))
+        fun id(objet: JsonObject) = objet["id"]!!.jsonPrimitive.content
+        fun sans(retire: String): PagesVitrine? {
+            val sections = racine["sections"]!!.jsonArray.map { section ->
+                val objet = section.jsonObject
+                if (id(objet) != ContenuVitrine.DEMO) return@map objet
+                JsonObject(objet + ("elements" to JsonArray(objet["elements"]!!.jsonArray.filter { id(it.jsonObject) != retire })))
+            }
+            return PagesVitrine.lire(JsonObject(racine + ("sections" to JsonArray(sections))).toString(), LangueDeLInterface.FRANCAIS)
         }
-        assertNull(PagesVitrine.lire(JsonObject(racine + ("sections" to JsonArray(sections))).toString(), LangueDeLInterface.FRANCAIS))
+        ContenuVitrine.roles.forEach { assertNull(it.id, sans(it.id)) }
+        assertNotNull("une carte que l'app ne montre pas ne lui manque pas", sans("administrateur"))
     }
 
     @Test

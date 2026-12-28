@@ -45,7 +45,7 @@ object ReperesMesure {
 
 /**
  * La question de la mesure d'audience, telle que la résidence la pose (#757) : la réponse donnée (`null` : pas encore lue)
- * et le geste qui l'enregistre. `null` là où l'installation ne la pose pas — le Profil garde alors son refus.
+ * et le geste qui l'enregistre.
  */
 class QuestionMesure(val reponse: ReponseMesure?, val repondre: suspend (accepte: Boolean) -> Unit)
 
@@ -106,11 +106,11 @@ private fun Reponse(libelle: Int, repere: String, donnee: Boolean, actif: Boolea
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FenetreMesure(question: QuestionMesure?, posee: Boolean, installation: Installation, avis: AvisDuGeste, fermer: () -> Unit) {
+fun FenetreMesure(question: QuestionMesure, posee: Boolean, installation: Installation, avis: AvisDuGeste, fermer: () -> Unit) {
     val envoi = rememberEnvoi()
     val ressources = LocalResources.current
     val site = LocalUriHandler.current
-    if (question == null || !posee) return
+    if (!posee) return
     FeuilleDeSaisie(
         envoi, rememberEtatDeFeuille(envoi.enCours), stringResource(R.string.mesure_titre), fermer,
         actionTitre = {

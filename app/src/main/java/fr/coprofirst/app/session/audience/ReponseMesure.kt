@@ -25,8 +25,7 @@ enum class ReponseMesure {
 
         /**
          * D'après GET /auth/me ; `null` : le compte ne le dit pas. Sans réponse, le serveur sert aussi « refus » — pour les
-         * apps d'avant la question : `telemetrie_a_demander` se lit donc en premier. Absent d'une installation plus
-         * ancienne (contrat < 4.32.0), il laisse le refus du Profil seul.
+         * apps d'avant la question : `telemetrie_a_demander` se lit donc en premier.
          */
         fun lue(moi: UserRead): ReponseMesure? =
             if (moi.telemetrieADemander == true) AUCUNE else moi.optOutTelemetrie?.let { refus -> de(accepte = !refus) }

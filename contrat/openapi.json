@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "4.28.0"
+  "version": "4.32.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -1751,7 +1751,7 @@
      "auth"
     ],
     "summary": "Toggle Opt Out Telemetrie",
-    "description": "Activer/désactiver la collecte de télémétrie (RGPD art. 21 — droit d'opposition).",
+    "description": "Donner ou refuser son accord à la mesure rattachée au compte (RGPD art. 6-1-a et 7-3).\n\nLa réponse à la question de la connexion et la case du profil : un seul geste. Un refus\nefface ce qui était rattaché au compte (#4226).",
     "operationId": "patch_auth_me_opt_out_telemetrie",
     "parameters": [
      {
@@ -2061,7 +2061,7 @@
      "lots"
     ],
     "summary": "Maj Etage De Mon Lot",
-    "description": "L'étage d'UN de MES lots, modifiable depuis le profil (#835).\n\n## Ce que cet endpoint écrit, et ce qu'il n'écrit pas\n\n`Lot.etage` seul. Le lot porte le reste du patrimoine — numéro, superficie,\ntantièmes, bâtiment — et rien de tout cela ne s'ouvre ici : la liste blanche\nest le schéma lui-même, à un champ.\n\n## Pourquoi l'association ACTIVE, et pas le repli par rôle\n\n`get_lot` laisse un admin ou un conseiller lire n'importe quel lot. Ce repli\nn'a pas sa place sur une **écriture** : ils ont déjà l'écran du patrimoine,\navec ses contrôles, et un conseiller qui modifierait depuis son profil un lot\nqui n'est pas le sien écrirait une donnée partagée par un chemin prévu pour\nla sienne. L'endpoint exige donc un `UserLot` actif — pour tout le monde.\n\n## ⚠️ Ce que ce choix accepte, dit une fois\n\n`Lot.etage` est une donnée de **patrimoine** : elle sert aux imports, aux\nfiches et aux affiches. Deux écrans l'écrivent désormais, avec deux niveaux\nde contrôle — celui-ci et l'administration. Arbitré par Philippe le\n09/09/2026, après que l'alternative (lecture seule + signalement) a été\nposée : c'est l'occupant qui sait à quel étage il vit, et le faire passer par\nun ticket pour corriger un chiffre était la friction de trop.",
+    "description": "L'étage d'UN de MES lots, modifiable depuis le profil (#835).\n\n## Ce que cet endpoint écrit, et ce qu'il n'écrit pas\n\n`Lot.etage` seul. Le lot porte le reste du patrimoine — numéro, superficie,\ntantièmes, bâtiment — et rien de tout cela ne s'ouvre ici : la liste blanche\nest le schéma lui-même, à un champ.\n\n## Pourquoi l'association ACTIVE, et pas le repli par rôle\n\nLe rôle n'a pas sa place ici : le conseil et l'administration corrigent\nl'étage de n'importe quel lot par `PATCH /lots/admin/{lot_id}/etage`\n(`routers/lots_admin.py`, Admin › Copropriété › Lots, #4217), et un conseiller\nqui modifierait depuis son profil un lot qui n'est pas le sien écrirait une\ndonnée partagée par un chemin prévu pour la sienne. L'endpoint exige donc un\n`UserLot` actif — pour tout le monde.\n\n## ⚠️ Ce que ce choix accepte, dit une fois\n\n`Lot.etage` est une donnée de **patrimoine** : elle sert aux imports, aux\nfiches et aux affiches. Deux écrans l'écrivent, avec deux droits et une seule\nrègle de bornes (`utils/etages.etage_admis`) — celui-ci et l'administration. Arbitré par Philippe le\n09/09/2026, après que l'alternative (lecture seule + signalement) a été\nposée : c'est l'occupant qui sait à quel étage il vit, et le faire passer par\nun ticket pour corriger un chiffre était la friction de trop.",
     "operationId": "patch_lots_lot_id_etage",
     "parameters": [
      {
@@ -3413,6 +3413,75 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/PorteEnregistree"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/lots/admin/{lot_id}/etage": {
+   "patch": {
+    "tags": [
+     "lots"
+    ],
+    "summary": "Corriger L Etage",
+    "description": "L'étage d'un lot, corrigé à la main (#4217) — et rien d'autre.\n\nLe pendant, pour tout lot, de `PATCH /lots/{lot_id}/etage`, que son occupant prend\ndepuis le profil : mêmes bornes, `utils/etages.etage_admis`. ⚠️ Un import de l'état\ndescriptif le réécrit quand son fichier donne un niveau (`etat_descriptif_application`),\net le garde sinon : l'écran le dit.",
+    "operationId": "patch_lots_admin_lot_id_etage",
+    "parameters": [
+     {
+      "name": "lot_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Lot Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EtageCorrige"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EtageEnregistre"
         }
        }
       }
@@ -11205,7 +11274,7 @@
      "admin"
     ],
     "summary": "Maintenance Purges",
-    "description": "Les purges hebdomadaires, exécutées DANS ce process (#1232).\n\n`maintenance.sh` les demande ici chaque dimanche, et reçoit les comptes pour\nson rapport. Ne rend que des nombres et des messages d'erreur techniques —\naucune donnée de copropriétaire, la portée de ce canal.",
+    "description": "Les purges hebdomadaires, exécutées DANS ce process (#1232).\n\n`maintenance.sh` les demande ici chaque dimanche, et reçoit les comptes pour\nson rapport ; la tâche quotidienne (`purges_quotidiennes`) n'y passe pas. Ne rend que des nombres et des messages d'erreur techniques —\naucune donnée de copropriétaire, la portée de ce canal.",
     "operationId": "post_admin_maintenance_purges",
     "parameters": [
      {
@@ -13186,6 +13255,264 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/ArriveeDuConseil"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/departs": {
+   "get": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Lister Departs",
+    "description": "Les comptes que rien ne rattache plus à la copropriété, et ceux fermés après un départ.",
+    "operationId": "get_admin_departs",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/DepartLu"
+         },
+         "title": "Response Get Admin Departs"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/departs/{compte_id}/garde": {
+   "put": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Garder Ouvert",
+    "operationId": "put_admin_departs_compte_id_garde",
+    "parameters": [
+     {
+      "name": "compte_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Compte Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DecisionDepart"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/DepartLu"
+         },
+         "title": "Response Put Admin Departs Compte Id Garde"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Ne Plus Garder Ouvert",
+    "operationId": "delete_admin_departs_compte_id_garde",
+    "parameters": [
+     {
+      "name": "compte_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Compte Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/DepartLu"
+         },
+         "title": "Response Delete Admin Departs Compte Id Garde"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/departs/{compte_id}/fermer": {
+   "post": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Fermer Maintenant",
+    "operationId": "post_admin_departs_compte_id_fermer",
+    "parameters": [
+     {
+      "name": "compte_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Compte Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DecisionDepart"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/DepartLu"
+         },
+         "title": "Response Post Admin Departs Compte Id Fermer"
         }
        }
       }
@@ -28743,7 +29070,7 @@
      "telemetry"
     ],
     "summary": "Collect",
-    "description": "Endpoint de collecte appelé par `sendBeacon` — rattaché au compte s'il y en a un.",
+    "description": "Endpoint de collecte appelé par `sendBeacon` — rattaché au compte qui l'a accepté.",
     "operationId": "post_telemetry_collect",
     "security": [
      {
@@ -43986,6 +44313,22 @@
     ],
     "title": "CrRead"
    },
+   "DecisionDepart": {
+    "properties": {
+     "motif": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Motif"
+     }
+    },
+    "type": "object",
+    "required": [
+     "motif"
+    ],
+    "title": "DecisionDepart",
+    "description": "La personne peut demander pourquoi : le conseil l'écrit."
+   },
    "DecisionLue": {
     "properties": {
      "geste": {
@@ -45332,6 +45675,108 @@
      "modele"
     ],
     "title": "DemandeTarif"
+   },
+   "DepartLu": {
+    "properties": {
+     "compte_id": {
+      "type": "integer",
+      "title": "Compte Id"
+     },
+     "nom_affiche": {
+      "type": "string",
+      "title": "Nom Affiche"
+     },
+     "etat": {
+      "type": "string",
+      "enum": [
+       "a_prevenir",
+       "prevenu",
+       "non_prevenu",
+       "garde",
+       "ferme",
+       "sans_depart"
+      ],
+      "title": "Etat"
+     },
+     "depart_le": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Depart Le"
+     },
+     "prevenu_le": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prevenu Le"
+     },
+     "ferme_prevu_le": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ferme Prevu Le"
+     },
+     "ferme_le": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ferme Le"
+     },
+     "motif": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Motif"
+     },
+     "decide_par": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decide Par"
+     }
+    },
+    "type": "object",
+    "required": [
+     "compte_id",
+     "nom_affiche",
+     "etat"
+    ],
+    "title": "DepartLu",
+    "description": "Un compte ouvert que rien ne rattache, ou un compte fermé après un départ."
    },
    "DepartServi": {
     "properties": {
@@ -46748,6 +47193,55 @@
      "derniere_le"
     ],
     "title": "ErreurDuTableau"
+   },
+   "EtageCorrige": {
+    "properties": {
+     "etage": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Etage"
+     }
+    },
+    "type": "object",
+    "required": [
+     "etage"
+    ],
+    "title": "EtageCorrige"
+   },
+   "EtageEnregistre": {
+    "properties": {
+     "etage": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Etage"
+     },
+     "etage_libelle": {
+      "type": "string",
+      "title": "Etage Libelle"
+     },
+     "etage_libelle_complet": {
+      "type": "string",
+      "title": "Etage Libelle Complet"
+     }
+    },
+    "type": "object",
+    "required": [
+     "etage_libelle",
+     "etage_libelle_complet"
+    ],
+    "title": "EtageEnregistre"
    },
    "EtageLotUpdate": {
     "properties": {
@@ -55984,6 +56478,11 @@
        }
       ],
       "title": "Courriel"
+     },
+     "masquee": {
+      "type": "boolean",
+      "title": "Masquee",
+      "default": false
      }
     },
     "type": "object",
@@ -65008,6 +65507,11 @@
      "opt_out_telemetrie": {
       "type": "boolean",
       "title": "Opt Out Telemetrie",
+      "default": true
+     },
+     "telemetrie_a_demander": {
+      "type": "boolean",
+      "title": "Telemetrie A Demander",
       "default": false
      },
      "communaute_interdit": {
@@ -65391,6 +65895,11 @@
      "opt_out_telemetrie": {
       "type": "boolean",
       "title": "Opt Out Telemetrie",
+      "default": true
+     },
+     "telemetrie_a_demander": {
+      "type": "boolean",
+      "title": "Telemetrie A Demander",
       "default": false
      },
      "communaute_interdit": {
