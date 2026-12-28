@@ -173,9 +173,7 @@ private fun LigneUtilisateur(compte: UtilisateurAdmin, ouvrir: () -> Unit) {
                         )
                     }
                 }
-                compte.ancienNom?.let {
-                    Text(stringResource(R.string.admin_utilisateurs_ancien_nom, it), style = MaterialTheme.typography.bodySmall, color = couleurs.textMuted)
-                }
+                AncienNom(compte)
                 Text(compte.email, style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted, maxLines = 1)
                 PastillesCompte(compte)
                 if (compte.statut == UtilisateurAdmin.STATUT_LOCATAIRE) {
@@ -232,5 +230,16 @@ private fun Squelette() {
                 }
             }
         }
+    }
+}
+
+/** « A changé de nom, avant : … » (#758), dans la liste et en tête de fiche, comme l'iOS ; rien sans `ancien_nom` servi. */
+@Composable
+internal fun AncienNom(compte: UtilisateurAdmin) {
+    compte.ancienNom?.let {
+        Text(
+            stringResource(R.string.admin_utilisateurs_ancien_nom, it),
+            style = MaterialTheme.typography.bodySmall, color = LocalCouleurs.current.textMuted,
+        )
     }
 }

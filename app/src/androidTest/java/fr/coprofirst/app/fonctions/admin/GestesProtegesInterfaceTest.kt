@@ -131,6 +131,9 @@ class GestesProtegesInterfaceTest {
         ouvrirLaFiche()
         ecran.attendreTexte("A changé de nom, avant : Camille FICTIF")
         ecran.toucherTag(ReperesAdmin.utilisateur(11))
+        ecran.attendreQue("l'ancien nom, dans la liste et en tête de fiche") {
+            ecran.onAllNodes(hasText("A changé de nom, avant : Camille FICTIF", substring = true)).fetchSemanticsNodes().size == 2
+        }
         ecran.toucherTag(ReperesAdmin.FICHE_CONFIRMER_NOM)
         ecran.toucherTag(ReperesAdmin.FICHE_CONFIRMER)
         ecran.attendreDisparitionTag(ReperesAdmin.FICHE_FERMER)

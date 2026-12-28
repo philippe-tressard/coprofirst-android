@@ -108,6 +108,7 @@ fun FicheUtilisateur(id: Int, etat: EtatUtilisateurs, contexte: ContexteOnglet, 
 private fun Identite(compte: UtilisateurAdmin) {
     val couleurs = LocalCouleurs.current
     Section(stringResource(R.string.admin_fiche_compte)) {
+        AncienNom(compte)
         PastillesCompte(compte)
         Ligne(stringResource(R.string.admin_fiche_email), compte.email)
         Ligne(stringResource(R.string.admin_fiche_type), Roles.statut(compte.statut).libelle)
