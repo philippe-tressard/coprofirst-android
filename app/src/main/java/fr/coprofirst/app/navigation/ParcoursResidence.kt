@@ -72,6 +72,8 @@ data class EtatResidence(
     val questionFermee: Boolean = false,
     /** L'identifiant du compte ici (`id` de GET /auth/me) : « votre compte » d'une fiche (#538) ; `null` tant qu'il n'est pas lu. */
     val idDuCompte: Int? = null,
+    /** Le compte lu l'a été en consultation hors ligne : la question attend une lecture fraîche, sa réponse a pu être donnée ailleurs (#757). */
+    val compteGarde: Boolean = false,
     /** Le statut et les rôles du compte ici (GET /auth/me), pour « Vous êtes ici » (#180) ; `null` tant qu'ils ne sont pas lus. */
     val roles: RolesConnus? = null,
     /** La saisie d'une affaire du compte (`saisie_affaire_effective`, #178) ; `null` tant qu'elle n'est pas lue. */
@@ -97,8 +99,6 @@ data class EtatResidence(
      */
     val langueDuCompte: String? = null,
     val langueLue: Boolean = false,
-    /** Le compte lu l'a été en consultation hors ligne : la question attend une lecture fraîche, sa réponse a pu être donnée ailleurs (#757). */
-    val compteGarde: Boolean = false,
 ) {
     /** Le compte refuse-t-il la mesure d'audience ? `null` tant qu'il n'est pas lu. */
     val refusMesure: Boolean? get() = reponseMesure?.refusee
