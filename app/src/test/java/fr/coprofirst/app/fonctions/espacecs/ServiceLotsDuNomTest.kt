@@ -15,9 +15,7 @@ import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Les lots que le nom ne suffit pas à attribuer (#771), par le client GÉNÉRÉ : ce que le conseil lit, et ce qui part au serveur. */
@@ -79,10 +77,13 @@ class ServiceLotsDuNomTest {
         assertEquals(true, lots.lus?.homonyme)
         lots.retenir(73, true)
         residence.lotsDuNom.remplacante = LotsDuNomSimules.FAMILLE
-        val avant = chargeur.essai
         val refus = runCatching { lots.rattacher() }.exceptionOrNull()
         assertEquals(LotsDuNomSimules.REFUS, (refus as? ErreurService.Refus)?.phraseServie)
-        assertTrue("la liste ne se relit pas", chargeur.essai > avant)
-        assertFalse("le contenu reste jusqu'à la réponse", chargeur.etat is EtatChargement.EnCours)
+        assertEquals("la liste ne se relit pas", listOf(72, 71), lots.lus?.lots?.map { it.ligne })
+
+        // La relecture échoue : le refus se dit, et la liste d'avant reste.
+        residence.lotsDuNom.lectureEnEchec = 500
+        assertEquals(LotsDuNomSimules.REFUS, (runCatching { lots.rattacher() }.exceptionOrNull() as? ErreurService.Refus)?.phraseServie)
+        assertEquals(listOf(72, 71), lots.lus?.lots?.map { it.ligne })
     }
 }

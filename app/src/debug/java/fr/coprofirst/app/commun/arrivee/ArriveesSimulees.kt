@@ -23,8 +23,8 @@ class ArriveesSimulees {
     private val declarees = mutableMapOf<String, JsonObject>()
     private var version = 1
 
-    /** La confirmation des lots de la société est refusée. */
-    var societeRefusee = false
+    /** Les lots qui ont remplacé ceux qu'on confirme pour la société : une confirmation est refusée, et ce sont eux qui se lisent ensuite. */
+    var lotsRemplacants: String? = null
 
     /** Le statut à rendre aux lectures (`null` : les réponses). */
     var lectureEnEchec: Int? = null
@@ -49,7 +49,7 @@ class ArriveesSimulees {
                 }
             }
             "POST arrivee/traiter" -> traiter(compte, lire(corps)["bien_id"])
-            "POST societe/confirmer" -> if (societeRefusee) 409 to """{"detail": "$REFUS_SOCIETE"}""" else confirmer(compte, lire(corps))
+            "POST societe/confirmer" -> lotsRemplacants?.let { remplacerLesLots(compte, it) } ?: confirmer(compte, lire(corps))
             else -> 404 to """{"detail": "Not Found"}"""
         }
     }
@@ -86,6 +86,12 @@ class ArriveesSimulees {
         return servie(cle)
     }
 
+    private fun remplacerLesLots(cle: String, lots: String): Pair<Int, String> {
+        garder(cle, JsonObject(declaree(cle) + ("lignes_de_la_societe" to Json.parseToJsonElement(lots))))
+        lotsRemplacants = null
+        return 409 to """{"detail": "$REFUS_SOCIETE"}"""
+    }
+
     private fun confirmer(cle: String, saisie: JsonObject): Pair<Int, String> {
         val retenues = saisie["import_ids"]?.jsonArray.orEmpty().map { it.jsonPrimitive.int }
         val lignes = declaree(cle)["lignes_de_la_societe"]?.jsonArray.orEmpty().filter { it.jsonObject["import_id"]?.jsonPrimitive?.int !in retenues }
@@ -97,7 +103,7 @@ class ArriveesSimulees {
         private const val MIENNE = "/auth/mon-arrivee"
         private val duConseil = Regex("""/admin/utilisateurs/(\d+)/(arrivee|arrivee/traiter|societe/confirmer)""")
         const val REFUS_VERSION = "La personne a répondu entre-temps : relisez ses réponses."
-        const val REFUS_SOCIETE = "Ces lots ne sont plus au nom de cette société."
+        const val REFUS_SOCIETE = "Ces lots ne sont plus proposés pour cette société : relisez-les"
 
         /** GET /admin/utilisateurs/{id}/arrivee → `ArriveeDuConseil`. Un achat au nom d'une société : une cave dont le numéro désigne un lot, un parking sans numéro. */
         const val ACHAT = """{"renseignee": true, "traitee": false, "emmenage": true, "achat": true, "date_arrivee": "2026-12-01",

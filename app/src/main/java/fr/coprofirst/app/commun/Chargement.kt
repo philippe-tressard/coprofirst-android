@@ -87,6 +87,21 @@ class Chargeur<T> internal constructor() {
     }
 }
 
+/**
+ * Un geste sur ce que ce chargeur montre : un refus du serveur dit que cela a changé (« relisez-les ») — on relit sur place,
+ * puis le refus se dit. Une panne, elle, ne dit rien de la liste : rien ne se relit. Si la relecture échoue, l'écran reste.
+ */
+internal suspend fun <V, T> Chargeur<V>.relireSiRefuse(lire: suspend () -> V, geste: suspend () -> T): T = try {
+    geste()
+} catch (refus: ErreurService.Refus) {
+    try {
+        etat = EtatChargement.Pret(lire())
+    } catch (_: ErreurService) {
+        // Le refus se dit ; ce qui était montré reste.
+    }
+    throw refus
+}
+
 /** Charge à la composition, puis à chaque `cle` nouvelle et à chaque relance. */
 @Composable
 fun <T> rememberChargement(charger: suspend () -> T, cle: Any? = Unit): Chargeur<T> {

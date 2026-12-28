@@ -32,6 +32,7 @@ import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.phrase
+import fr.coprofirst.app.commun.relireSiRefuse
 import fr.coprofirst.app.commun.rememberChargement
 import fr.coprofirst.app.session.ErreurService
 
@@ -65,16 +66,12 @@ class ArriveeDuCompte(
      * Compléter sur les réponses LUES à l'ouverture de la feuille (`version`) : si la personne a répondu depuis, le
      * serveur refuse, et la feuille rouverte montre les nouvelles.
      */
-    suspend fun completer(saisie: ArriveeSaisie, version: String) = try {
-        poser(service.completer(compte, saisie, version))
-    } catch (refus: ErreurService.Refus) {
-        relire()
-        throw refus
-    }
+    suspend fun completer(saisie: ArriveeSaisie, version: String) = relireSiRefuse { service.completer(compte, saisie, version) }
 
     suspend fun traiter(bien: Int?) = poser(service.traiter(compte, bien))
 
-    suspend fun rattacher() = poser(service.confirmerSociete(compte, retenus))
+    /** Les lots de la société ont pu changer depuis la lecture : refusés, ils se relisent, et ceux qui restent gardent leur case. */
+    suspend fun rattacher() = relireSiRefuse { service.confirmerSociete(compte, retenus) }
 
     /** Rattacher, une fois faite la validation du compte : elle est acquise, un échec se dit sans la défaire. */
     suspend fun rattacherOuDire(ressources: Resources): PhraseAvis = try {
@@ -84,11 +81,8 @@ class ArriveeDuCompte(
         PhraseAvis(ressources.getString(R.string.arrivee_societe_non_rattachee, e.phrase(ressources)), TonAvis.Avertissement)
     }
 
-    private suspend fun relire() = try {
-        poser(service.lire(compte))
-    } catch (_: ErreurService) {
-        // Le refus se dit ; les réponses d'avant restent à l'écran.
-    }
+    private suspend fun relireSiRefuse(geste: suspend () -> ArriveeDeclaree) =
+        chargeur.relireSiRefuse({ service.lire(compte) }) { poser(geste()) }
 
     private fun poser(neuve: ArriveeDeclaree) {
         chargeur.etat = EtatChargement.Pret(neuve)
