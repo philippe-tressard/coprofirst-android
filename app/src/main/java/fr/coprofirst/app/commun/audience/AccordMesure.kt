@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -87,7 +88,7 @@ fun FenetreMesure(question: QuestionMesure?, posee: Boolean, installation: Insta
     val avis = remember { AvisDuGeste() }
     val ressources = LocalResources.current
     val site = LocalUriHandler.current
-    AvisEphemere(avis, Modifier.fillMaxSize().navigationBarsPadding()) {}
+    AvisEphemere(avis, Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = BARRE)) {}
     if (question == null || !posee) return
     FeuilleDeSaisie(
         envoi, rememberEtatDeFeuille(envoi.enCours), stringResource(R.string.mesure_titre), fermer,
@@ -104,3 +105,6 @@ fun FenetreMesure(question: QuestionMesure?, posee: Boolean, installation: Insta
         TextButton(onClick = { site.openUri(CheminDuSite.politique(installation)) }) { Text(stringResource(R.string.mesure_politique)) }
     }
 }
+
+/** La barre du bas (`NavigationBar`) : l'avis se pose au-dessus d'elle, comme ceux des écrans. */
+private val BARRE = 80.dp
