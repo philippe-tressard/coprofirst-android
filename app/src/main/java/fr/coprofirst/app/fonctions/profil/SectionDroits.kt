@@ -81,13 +81,13 @@ fun SectionDroits(
             style = MaterialTheme.typography.titleMedium, color = couleurs.text,
         )
         // Pas encore lue par la résidence : le compte que le Profil vient de lire la dit.
-        TexteEtReponses(question.reponse ?: ReponseMesure.lue(compte), actif = !accord.enCours, Modifier.padding(vertical = Mise.ecart)) { accepte ->
+        TexteEtReponses(question.reponse ?: ReponseMesure.lue(compte, installation), question.anonyme, actif = !accord.enCours, Modifier.padding(vertical = Mise.ecart)) { accepte ->
             accord.lancer(echec = { phrase = Phrase.Erreur(it) }) {
                 question.repondre(accepte)
-                phrase = Phrase.Texte(phraseEnregistree(accepte))
+                phrase = Phrase.Texte(phraseEnregistree(accepte, question.anonyme))
             }
         }
-        Note(stringResource(R.string.mesure_note))
+        Note(stringResource(if (question.anonyme) R.string.mesure_note_anonyme else R.string.mesure_note))
         val pret = export
         if (pret != null) {
             LigneAction(stringResource(R.string.profil_partager_export), ReperesProfil.DROITS_PARTAGER) {

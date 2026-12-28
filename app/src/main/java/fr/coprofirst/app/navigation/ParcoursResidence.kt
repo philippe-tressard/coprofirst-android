@@ -29,11 +29,17 @@ import java.util.UUID
 interface ServiceCompte {
     suspend fun moi(): UserRead
 
-    /** PATCH /auth/me/opt-out-telemetrie : la réponse à la question de la mesure d'audience (#757), dans les deux sens. */
-    suspend fun repondreMesure(accepte: Boolean)
+    /**
+     * PATCH /auth/me/opt-out-telemetrie : la réponse à la question de la mesure d'audience (#757), dans les deux sens. `anonyme` :
+     * elle a été donnée au texte qui annonce le comptage sans le nom (#769) ; sinon le champ ne part pas, et un « Non » ne compte rien.
+     */
+    suspend fun repondreMesure(accepte: Boolean, anonyme: Boolean)
 
     /** POST /auth/question-mesure/fermer : la question fermée sans réponse, que le serveur ne repose plus (coprofirst#4255). */
     suspend fun fermerLaQuestion()
+
+    /** POST /auth/question-mesure/plus-tard (greffée) : ni réponse ni refus, le serveur la repose à la connexion suivante (#769). */
+    suspend fun reporterLaQuestion()
 
     /** GET /auth/passkeys et GET /auth/identites : ce qui ouvre le compte sans mot de passe (#758). Les deux ou rien : le serveur refuse une réponse partielle. */
     suspend fun moyensDEntree(): List<MoyenDEntree>
@@ -48,12 +54,17 @@ interface ServiceCompte {
 class ServiceCompteApi(private val session: SessionOuverte) : ServiceCompte {
     override suspend fun moi(): UserRead = session.appeler { base, client -> AuthApi(base, client).getAuthMe() }
 
-    override suspend fun repondreMesure(accepte: Boolean) {
-        session.appeler { base, client -> AuthApi(base, client).patchAuthMeOptOutTelemetrie(OptOutTelemetrieBody(!accepte)) }
+    override suspend fun repondreMesure(accepte: Boolean, anonyme: Boolean) {
+        val reponse = OptOutTelemetrieBody(!accepte, anonyme = true.takeIf { anonyme })
+        session.appeler { base, client -> AuthApi(base, client).patchAuthMeOptOutTelemetrie(reponse) }
     }
 
     override suspend fun fermerLaQuestion() {
         session.appeler { base, client -> AuthApi(base, client).postAuthQuestionMesureFermer() }
+    }
+
+    override suspend fun reporterLaQuestion() {
+        session.appeler { base, client -> AuthApi(base, client).postAuthQuestionMesurePlusTard() }
     }
 
     override suspend fun moyensDEntree(): List<MoyenDEntree> = session.appeler { base, client ->
@@ -95,9 +106,11 @@ data class EtatResidence(
     val reponseMesure: ReponseMesure? = null,
     /**
      * La question doit-elle se poser à cette ouverture (coprofirst#4255) ? Jugé au premier compte lu frais, comme le site à
-     * son ouverture : une relecture en cours d'usage peut la retirer, jamais la faire surgir. `null` tant que rien n'est lu.
+     * son ouverture : une relecture en cours d'usage, ou la réponse, peut la retirer, jamais la faire surgir. `null` tant que rien n'est lu.
      */
     val questionServie: Boolean? = null,
+    /** Elle revient à qui avait répondu, parce que ce que « Non » veut dire a changé (#769) : la fenêtre le dit. */
+    val questionReposee: Boolean = false,
     /** La question fermée ou remise, à cette ouverture ; rien n'en est gardé sur l'appareil. */
     val questionFermee: Boolean = false,
     /** L'identifiant du compte ici (`id` de GET /auth/me) : « votre compte » d'une fiche (#538) ; `null` tant qu'il n'est pas lu. */
@@ -140,7 +153,7 @@ data class EtatResidence(
     val refusMesure: Boolean? get() = reponseMesure?.refusee
 
     /** La question de la mesure s'affiche-t-elle à cette ouverture ? */
-    val questionAPoser: Boolean get() = reponseMesure == ReponseMesure.AUCUNE && questionServie == true && !questionFermee && !compteGarde
+    val questionAPoser: Boolean get() = questionServie == true && !questionFermee && !compteGarde
 
     companion object {
         const val PLUS = "plus"
@@ -204,7 +217,7 @@ class ParcoursResidence(
         _etat.update {
             it.copy(
                 droits = DroitsOnglet.depuis(moi), idDuCompte = moi.id, roles = roles,
-                reponseMesure = ReponseMesure.lue(moi), compteGarde = garde,
+                reponseMesure = ReponseMesure.lue(moi, session.installation), compteGarde = garde, questionReposee = moi.telemetrieQuestionReposee == true,
                 questionServie = if (garde) it.questionServie else it.questionServie != false && doitSePoser(moi),
                 saisieAffaire = moi.saisieAffaireEffective, logement = moi.libelleLogement?.takeIf { l -> l.isNotBlank() },
                 motDePasseAChanger = moi.motDePasseAChanger == true,
@@ -217,21 +230,22 @@ class ParcoursResidence(
     }
 
     /**
-     * La réponse à la question de la mesure d'audience (#757). Elle se note dès que le serveur l'a prise, sans attendre la
+     * La réponse à la question de la mesure d'audience (#757) ; `anonyme` : le texte affiché annonçait le comptage sans le nom (#769). Elle se note dès que le serveur l'a prise, sans attendre la
      * relecture du compte, qui peut manquer : un « Non » vaut aussitôt. Partie, elle va au bout même si l'écran se quitte :
      * le serveur tiendrait sinon un « Non » que l'app ignore.
      */
-    suspend fun repondreMesure(accepte: Boolean, mesure: MesureAudience?) {
+    suspend fun repondreMesure(accepte: Boolean, anonyme: Boolean, mesure: MesureAudience?) {
         val enregistrer = suspend {
-            compte.repondreMesure(accepte)
-            _etat.update { it.copy(reponseMesure = ReponseMesure.de(accepte)) }
+            compte.repondreMesure(accepte, anonyme)
+            _etat.update { it.copy(reponseMesure = ReponseMesure.de(accepte, anonyme), questionServie = false) }
         }
         withContext(NonCancellable) { if (mesure != null) mesure.repondre(enregistrer) else enregistrer() }
         relireDroits()
     }
 
     /** Le serveur le dit depuis la 4.63.0 ; avant, la question se pose tant que le compte n'y a pas répondu (#757). */
-    private fun doitSePoser(moi: UserRead): Boolean = if (serveurRetientLaQuestion) moi.telemetrieQuestionAPoser == true else moi.telemetrieADemander == true
+    private fun doitSePoser(moi: UserRead): Boolean =
+        moi.telemetrieQuestionReposee == true || moi.telemetrieADemander == true && (!serveurRetientLaQuestion || moi.telemetrieQuestionAPoser == true)
 
     private val serveurRetientLaQuestion get() = session.installation.sert(VersionContrat.QUESTION_MESURE)
 
@@ -240,12 +254,17 @@ class ParcoursResidence(
      * accepté. Un échec ne se dit pas : elle reviendrait simplement une autre fois. Avant la 4.63.0, elle revient à
      * l'ouverture suivante.
      */
-    fun fermerLaQuestion() {
+    fun fermerLaQuestion() = quitterLaQuestion { compte.fermerLaQuestion() }
+
+    /** « Plus tard » (#769) : elle revient à la connexion suivante, et rien ne change d'ici là. */
+    fun reporterLaQuestion() = quitterLaQuestion { compte.reporterLaQuestion() }
+
+    private fun quitterLaQuestion(dire: suspend () -> Unit) {
         remettreLaQuestion()
         if (!serveurRetientLaQuestion) return
         viewModelScope.launch {
             try {
-                withContext(NonCancellable) { compte.fermerLaQuestion() }
+                withContext(NonCancellable) { dire() }
             } catch (_: ErreurService) {
                 // Tu, voir plus haut.
             }

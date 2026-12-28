@@ -142,7 +142,7 @@ sauf `ID appareil`, partagé avec Google pour l'acheminement des notifications e
 | `Autres infos` | Informations personnelles › Autres informations | mot de passe, preuve d'une passkey (signée par l'appareil, sans la clé, #638 ; ou le code à usage unique que le navigateur rapporte, #698), société, fonction (celle d'une personne extérieure à qui un badge est confié, #632), statut et bâtiment demandés, réglages du compte, rôles donnés par un administrateur, réponses facultatives sur une arrivée ou un achat (date, biens, achat à plusieurs, #737) | obligatoire | Fonctionnement de l'app, Gestion du compte, Analyses |
 | `Messages` | Messages › Autres messages dans l'application | les messages d'une affaire | facultatif | Fonctionnement de l'app, Analyses |
 | `Contenu utilisateur` | Activité dans les applications › Autre contenu généré par l'utilisateur | affaires, annonces, idées, avis, votes, commentaires, questions, demandes de badge | facultatif | Fonctionnement de l'app, Analyses |
-| `Interactions` | Activité dans les applications › Interactions avec l'application | les écrans vus, sous le chemin de la page équivalente du site, le canal « android » et la classe de l'appareil (téléphone, tablette, TV, montre, voiture, ordinateur ; ni modèle, ni version du système, ni identifiant, #77) : la mesure d'audience de la résidence, **jamais** si le compte l'a refusée au Profil | facultatif | Analyses |
+| `Interactions` | Activité dans les applications › Interactions avec l'application | les écrans vus, sous le chemin de la page équivalente du site, le canal « android » et la classe de l'appareil (téléphone, tablette, TV, montre, voiture, ordinateur ; ni modèle, ni version du système, ni identifiant, #77) : la mesure d'audience de la résidence, rattachée au compte s'il répond « Oui, avec mon nom » ; comptée par jour sans lui s'il répond « Non, anonyme » (#769) ; **jamais** s'il a refusé avant ce texte, ou sur une installation plus ancienne que la 4.38.0 du contrat | facultatif | Analyses |
 | `ID appareil` | Identifiants de l'appareil ou autres | le jeton d'appareil des notifications (FCM), l'identifiant d'installation Firebase et l'abonnement (#280), seulement après « Activer », relais allumé (`RelaisPush.ACTIF`) ; le jeton de la montre Wear OS reliée et son identifiant (#207), seulement si une montre porte l'app (liaison allumée, `LiaisonMontre.ACTIF`) ; **partagés avec Google** (Firebase Cloud Messaging, Data Layer de Wear OS), pour l'acheminement seulement, sans contenu | facultatif | Fonctionnement de l'app |
 
 **Non cochées** : localisation, informations financières, santé, photos et vidéos,
@@ -180,6 +180,7 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `deleteAuthDemandeSuppression` | — |
 | `patchAuthMeOptOutTelemetrie` | `Autres infos` |
 | `postAuthQuestionMesureFermer` | — |
+| `postAuthQuestionMesurePlusTard` | — |
 | `deleteAuthMeTelemetrie` | — |
 | `postTelemetryCollect` | `Interactions` |
 | `postAppareils` | `ID appareil` |
@@ -289,7 +290,7 @@ Les libellés peuvent avoir changé.
 | Finalités | la colonne du §3 |
 | Méthode de création de compte | **Nom d'utilisateur et mot de passe** : le compte se crée sur le site de la résidence, que le bouton « Demander l'accès » de l'écran de connexion ouvre (`/auth/inscription`) ; l'app ne crée aucun compte |
 | URL de suppression du compte et des données | `https://coprofirst.fr/supprimer-compte.html` (coprofirst-site#109) ; elle remplace `confidentialite.html#t-droits`, saisie le 17/11/2026 faute de mieux |
-| Suppression d'une partie des données sans supprimer le compte | **Oui** : ses annonces, ses réponses, ses commentaires, ses notations de prestataires, et sa mesure d'audience (Profil › Vos droits (RGPD) : « Mesure d’audience », réponse « Non, je refuse », et « Effacer mes données de navigation ») |
+| Suppression d'une partie des données sans supprimer le compte | **Oui** : ses annonces, ses réponses, ses commentaires, ses notations de prestataires, et sa mesure d'audience (Profil › Vos droits (RGPD) : « Mesure d’audience », réponse « Non, anonyme » — « Non, je refuse » sur une installation plus ancienne —, et « Effacer mes données de navigation ») |
 
 Puis Contenu de l'app › **Règles de confidentialité** :
 `https://coprofirst.fr/confidentialite.html`.

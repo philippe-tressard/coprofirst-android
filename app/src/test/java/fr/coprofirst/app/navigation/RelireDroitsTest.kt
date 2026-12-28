@@ -48,14 +48,22 @@ class RelireDroitsTest {
         override suspend fun nonLues() = 0
         val reponses = mutableListOf<Boolean>()
         var refuseLaReponse = false
-        override suspend fun repondreMesure(accepte: Boolean) {
+        val anonymes = mutableListOf<Boolean>()
+        override suspend fun repondreMesure(accepte: Boolean, anonyme: Boolean) {
             if (refuseLaReponse) throw ErreurService.Injoignable
             reponses += accepte
+            anonymes += anonyme
         }
         var fermetures = 0
         var refuseLaFermeture = false
         override suspend fun fermerLaQuestion() {
             fermetures++
+            if (refuseLaFermeture) throw ErreurService.Injoignable
+        }
+
+        var reports = 0
+        override suspend fun reporterLaQuestion() {
+            reports++
             if (refuseLaFermeture) throw ErreurService.Injoignable
         }
 
@@ -180,7 +188,7 @@ class RelireDroitsTest {
         val parcours = parcours(serveur)
         assertEquals("pas encore répondu n'est pas un refus", false, parcours.etat.value.refusMesure)
         assertTrue(parcours.etat.value.questionAPoser)
-        parcours.repondreMesure(accepte = false, mesure = null)
+        parcours.repondreMesure(accepte = false, anonyme = false, mesure = null)
         assertEquals(listOf(false), serveur.reponses)
         assertEquals("la relecture a été tentée", 2, serveur.lectures)
         assertEquals(true, parcours.etat.value.refusMesure)
@@ -228,6 +236,34 @@ class RelireDroitsTest {
         assertEquals("la route n'existe pas encore", 0, ancien.fermetures)
     }
 
+    /** #769 : qui avait répondu — oui ou non — se voit reposer la question ; sa réponse la retire, même si le compte ne se relit pas. */
+    @Test
+    fun laQuestionSeReposeAQuiAvaitRepondu() = runTest {
+        for (refus in listOf(false, true)) {
+            val avant = moi("""["résident"]""", refus = refus).copy(telemetrieADemander = false, telemetrieMuette = refus, telemetrieQuestionReposee = true)
+            val serveur = Compte(avant, null)
+            val parcours = parcours(serveur, contrat = "4.38.0")
+            assertTrue(parcours.etat.value.questionAPoser)
+            assertTrue(parcours.etat.value.questionReposee)
+            assertEquals("un « Non » à l'ancien texte ne mesure rien ; un « Oui » continue", refus, parcours.etat.value.refusMesure)
+            parcours.repondreMesure(accepte = false, anonyme = true, mesure = null)
+            assertEquals(listOf(true), serveur.anonymes)
+            assertEquals("« Non, anonyme » : les pages partent", false, parcours.etat.value.refusMesure)
+            assertFalse(parcours.etat.value.questionAPoser)
+        }
+    }
+
+    /** #769 : « Plus tard » n'est ni une réponse ni une fermeture, et un échec ne se dit pas. */
+    @Test
+    fun plusTardRemetLaQuestion() = runTest {
+        val serveur = Compte(questionServie(true)).apply { refuseLaFermeture = true }
+        val parcours = parcours(serveur, contrat = "4.38.0")
+        parcours.reporterLaQuestion()
+        assertFalse(parcours.etat.value.questionAPoser)
+        assertEquals(1 to 0, serveur.reports to serveur.fermetures)
+        assertTrue(serveur.reponses.isEmpty())
+    }
+
     /** #757, avant la 4.63.0 : fermer n'est pas répondre — rien ne part, et la question revient à une autre ouverture. */
     @Test
     fun fermerLaQuestionNEstPasRepondre() = runTest {
@@ -264,7 +300,7 @@ class RelireDroitsTest {
     @Test
     fun uneReponseNonEnregistreeLaisseLaQuestion() = runTest {
         val parcours = parcours(Compte(sansReponse).apply { refuseLaReponse = true })
-        val echec = runCatching { parcours.repondreMesure(accepte = true, mesure = null) }.exceptionOrNull()
+        val echec = runCatching { parcours.repondreMesure(accepte = true, anonyme = false, mesure = null) }.exceptionOrNull()
         assertTrue("$echec", echec is ErreurService.Injoignable)
         assertTrue(parcours.etat.value.questionAPoser)
     }
