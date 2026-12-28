@@ -29,6 +29,8 @@ internal class AffairesSimulees : ServiceAffaires {
             "Lue par les copropriétaires, dans toute la copropriété.", "Pas les locataires.", false,
         )
     }
+    /** Depuis quand le dossier ouvert est « À confirmer » (#779). */
+    var aConfirmerLe: Instant? = null
     val deplacements = mutableListOf<Pair<Int, String>>()
     val archivees = mutableListOf<Int>()
     private val maintenant = Instant.now()
@@ -63,6 +65,7 @@ internal class AffairesSimulees : ServiceAffaires {
         listOf(
             ReferentielsAffaires.Statut("ouvert", "Ouvert", false, "cs", true),
             ReferentielsAffaires.Statut("en_cours", "Chez le syndic", false, "syndic", true),
+            ReferentielsAffaires.Statut("a_confirmer", "À confirmer", false, "cs", true),
             ReferentielsAffaires.Statut("résolu", "Résolu", true, "termine", true),
             ReferentielsAffaires.Statut("publie", "Publiée", false, null, false),
         ),
@@ -185,6 +188,7 @@ internal class AffairesSimulees : ServiceAffaires {
             agendaPropose = a.id in agendaProposes,
             reclassement = synchronized(propositions) { propositions[a.id] },
             standBy = a.standBy,
+            aConfirmerLe = aConfirmerLe,
         )
     }
 

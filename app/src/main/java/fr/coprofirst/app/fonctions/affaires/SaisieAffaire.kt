@@ -109,6 +109,8 @@ data class SaisieSuite(
     val contenu: String = "",
     /** La coche « En stand-by » (#778) ; `null` : elle ne s'offre pas, et la Suite n'en dit rien. */
     val pause: PauseDeSuite? = null,
+    /** La date de fin d'un dossier « À confirmer » (#779) ; `null` pour tout autre. */
+    val fin: FinDeDossier? = null,
 ) {
     val changeEtat: Boolean get() = statut != statutActuel
     val texte: String get() = contenu.trim()
@@ -120,7 +122,7 @@ data class SaisieSuite(
 
     companion object {
         /**
-         * Les états proposés : le cycle SERVI (`proposable`), dans ce que l'app sait envoyer (#778) ; une
+         * Les états proposés : le cycle SERVI (`Statut.proposable`), dans ce que l'app sait envoyer (#778) ; une
          * actualité n'en a pas ici, son suivi reste au site.
          */
         fun etats(affaire: DetailAffaire): List<ReferentielsAffaires.Statut> =

@@ -41,6 +41,9 @@ class ReglesAffairesTest {
         // Le groupe « En cours » réunit en_ag et en_cours ; « fermé » n'est pas proposable.
         assertEquals(listOf("en_cours", "résolu"), options.map { it.code })
         assertEquals("En cours", options.first().libelle)
+        // « À confirmer » est encore en cours (#779) : le groupe du site le réunit aux autres.
+        val aConfirmer = ReferentielsAffaires.Statut("a_confirmer", "À confirmer", false, "cs", true)
+        assertEquals(listOf("en_cours"), OptionDeSuivi.presentes(listOf(affaire(1, "a_confirmer")), servis + aConfirmer).map { it.code })
     }
 
     @Test

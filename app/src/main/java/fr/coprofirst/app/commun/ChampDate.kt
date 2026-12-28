@@ -28,7 +28,8 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 /**
- * Une date : son libellé, puis le jour (`vide` sans date) qui s'ouvre dans le calendrier. `minimum` : le premier jour permis.
+ * Une date : son libellé, puis le jour (`vide` sans date) qui s'ouvre dans le calendrier. `minimum`
+ * et `maximum` : le premier et le dernier jour permis.
  * `effacer`, à une date facultative : « Effacer » la retire, tant qu'il y en a une.
  */
 @Composable
@@ -37,6 +38,7 @@ fun ChampDate(
     date: LocalDate?,
     repere: String,
     minimum: LocalDate? = null,
+    maximum: LocalDate? = null,
     vide: Int = R.string.date_aucune,
     effacer: (() -> Unit)? = null,
     choisir: (LocalDate) -> Unit,
@@ -51,7 +53,7 @@ fun ChampDate(
             TextButton(onClick = effacer, modifier = Modifier.testTag("$repere.effacer")) { Text(stringResource(R.string.effacer)) }
         }
     }
-    if (calendrier) CalendrierDeSaisie(date, minimum, choisir) { calendrier = false }
+    if (calendrier) CalendrierDeSaisie(date, minimum, maximum, choisir) { calendrier = false }
 }
 
 /**
@@ -60,13 +62,13 @@ fun ChampDate(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CalendrierDeSaisie(date: LocalDate?, minimum: LocalDate?, choisir: (LocalDate) -> Unit, fermer: () -> Unit) {
+fun CalendrierDeSaisie(date: LocalDate?, minimum: LocalDate?, maximum: LocalDate?, choisir: (LocalDate) -> Unit, fermer: () -> Unit) {
     fun millis(jour: LocalDate) = jour.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-    val plancher = minimum?.let(::millis)
+    val permis = (minimum?.let(::millis) ?: Long.MIN_VALUE)..(maximum?.let(::millis) ?: Long.MAX_VALUE)
     val etat = rememberDatePickerState(
         initialSelectedDateMillis = millis(date ?: minimum ?: LocalDate.now(FormatsDuSite.PARIS)),
         selectableDates = object : SelectableDates {
-            override fun isSelectableDate(utcTimeMillis: Long) = plancher == null || utcTimeMillis >= plancher
+            override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis in permis
         },
     )
     DatePickerDialog(

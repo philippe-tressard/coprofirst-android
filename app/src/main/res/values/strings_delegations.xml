@@ -22,7 +22,6 @@ Les textes des « Délégations aidant », écrits une fois — ceux de la page 
     <string name="delegations_aucun_resident">Aucun résident ne correspond.</string>
     <string name="delegations_motif">Motif</string>
     <string name="delegations_motif_exemple">Ex : Assistance personne âgée</string>
-    <string name="delegations_date_fin">Date de fin</string>
     <string name="delegations_avec_date_fin">Fixer une date de fin</string>
     <string name="delegations_sans_date">Sans date, la délégation reste valable sans limite.</string>
     <string name="delegations_avertissement">L\'aidant devra accepter la délégation. Il pourra consulter à la place de la personne aidée ce qui lui est adressé, sans agir en son nom. L\'accès aidant ne constitue pas une procuration d\'AG.</string>

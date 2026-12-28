@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.affaires
 
 import fr.coprofirst.api.modeles.ReferentielsAffaires as ReferentielsServis
+import fr.coprofirst.api.modeles.StatutServi
 import fr.coprofirst.api.modeles.StatutTicket
 import fr.coprofirst.api.modeles.TicketRead
 import fr.coprofirst.app.commun.MainDuDossier
@@ -103,7 +104,9 @@ data class ReferentielsAffaires(
     val statuts: List<Statut>,
     val categories: List<Categorie>,
 ) {
-    /** Un état : sa colonne (`null` hors tableau), s'il clôt, s'il s'offre dans une Suite. */
+    /**
+     * Un état : sa colonne (`null` hors tableau), s'il clôt, s'il s'offre dans une Suite (`proposes`).
+     */
     data class Statut(val code: String, val libelle: String, val clos: Boolean, val colonne: String?, val proposable: Boolean) {
         val envoyable: Boolean get() = envoyable(code)
     }
@@ -152,9 +155,18 @@ data class ReferentielsAffaires(
          */
         fun envoyable(code: String): Boolean = StatutTicket.decode(code) != null
 
+        /**
+         * S'offre ce que `a_proposer` dit (#779) : `proposable` y tait les états que les apps d'avant ne savaient pas envoyer.
+         * Une installation plus ancienne ne le sert pas, et il se lit alors FAUX partout : c'est `proposable` qui dit.
+         */
+        private fun proposes(servis: List<StatutServi>): List<Statut> {
+            val dit = servis.any { it.aProposer == true }
+            return servis.map { Statut(it.code, it.libelle, it.clos, it.colonneKanban, if (dit) it.aProposer == true else it.proposable) }
+        }
+
         fun depuis(r: ReferentielsServis) = ReferentielsAffaires(
             colonnes = r.colonnesKanban.map { ColonneKanban(it.code, it.libelle, it.libelleCourt) },
-            statuts = r.statuts.map { Statut(it.code, it.libelle, it.clos, it.colonneKanban, it.proposable) },
+            statuts = proposes(r.statuts),
             categories = r.categories.map {
                 Categorie(it.code, it.libelle, it.emoji, it.description, it.carnet, it.reservee, it.permise, it.enTete, it.sectionsEssentielles)
             },
