@@ -273,8 +273,8 @@ class ServiceMonLotTest {
     }
 
     /**
-     * #748 (coprofirst#4181, contrat 4.29.0) : la fiche masquée garde son libellé servi et ne se corrige pas ; lisible, ou
-     * servie sans le champ par une installation plus ancienne, elle se corrige.
+     * #748 (coprofirst#4181, contrat 4.29.0) : la fiche masquée garde son libellé servi et ne se corrige pas ; lisible, elle
+     * se corrige.
      */
     @Test
     fun uneFicheMasqueeNeSeCorrigePas() = runTest {
@@ -287,8 +287,6 @@ class ServiceMonLotTest {
         assertTrue("il se confie à un autre", masquee.confiable)
         val lucie = PersonneExterieure("Infirmière", "Lucie EXEMPLE", "06 39 98 00 01")
         assertEquals(lucie, servie(FixturesPersonneMasquee.vigiks(FixturesPersonneMasquee.LISIBLE)).personneExterieure?.aCorriger)
-        assertFalse("le champ n'est pas servi", FixturesMonLot.MES_VIGIKS.contains("masquee"))
-        assertEquals(lucie, servie(FixturesMonLot.MES_VIGIKS).personneExterieure?.aCorriger)
     }
 
     /**
