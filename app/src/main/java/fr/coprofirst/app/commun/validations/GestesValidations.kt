@@ -137,7 +137,7 @@ internal fun FeuilleValidationCompte(
     val envoyer: () -> Unit = {
         envoi.lancer {
             val accueil = if (nouvelArrivant) AccueilArrivant(batiment, ancien) else null
-            val rattacher = arrivee?.takeIf { it.retenus.isNotEmpty() }?.let { { it.rattacherOuDire(ressources) } }
+            val rattacher: (suspend () -> PhraseAvis)? = arrivee?.takeIf { it.retenus.isNotEmpty() }?.let { { it.rattacherOuDire(ressources) } }
             val annonce = if (nom == null) valider(accueil, null, rattacher) else nom.relireSiRefuse { valider(accueil, nom.retenus, rattacher) }
             fait(annonce)
             etat.hide()
