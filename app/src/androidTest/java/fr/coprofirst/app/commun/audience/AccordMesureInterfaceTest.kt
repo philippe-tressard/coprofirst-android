@@ -101,6 +101,7 @@ class AccordMesureInterfaceTest {
         // À quoi sert un Oui, puis les droits de la personne, sous les deux réponses (coprofirst#4255).
         ecran.attendreTexte("Votre accord aide à voir ce qui sert vraiment")
         ecran.attendreTexte("Conformément au RGPD, vous pouvez exercer vos droits")
+        ecran.amenerTag(ReperesMesure.POLITIQUE)
         assertTrue("une page vue avant la réponse attend dans la file", mesure.file.isNotEmpty())
         ecran.toucherTag(ReperesMesure.OUI)
         ecran.attendreTexte("Votre accord est enregistré.")

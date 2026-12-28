@@ -5,6 +5,7 @@ package fr.coprofirst.app.commun
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -36,7 +37,8 @@ import fr.coprofirst.app.charte.Typo
  * (`BottomSheetDefaults.windowInsets`, `safeDrawing` haut et bas, Material 3 1.5), qui les
  * consomme ; aucun `imePadding` ni `navigationBarsPadding` ici. Fermer (toucher hors de la
  * feuille, le retour) n'agit pas pendant un envoi (#504) ; `fermer` peut retenir la fermeture
- * (une saisie à abandonner). `actionTitre` : un geste posé à droite du titre.
+ * (une saisie à abandonner). `actionTitre` : un geste posé à droite du titre. `piedFixe` : ce qui reste visible au bas de la
+ * feuille pendant que le reste défile (les réponses d'une question longue sur un petit écran, coprofirst#4255).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,12 +49,13 @@ fun FeuilleDeSaisie(
     fermer: () -> Unit,
     modifier: Modifier = Modifier,
     actionTitre: (@Composable () -> Unit)? = null,
+    piedFixe: (@Composable () -> Unit)? = null,
     contenu: @Composable ColumnScope.() -> Unit,
 ) {
     val couleurs = LocalCouleurs.current
     ModalBottomSheet(onDismissRequest = { if (!envoi.enCours) fermer() }, sheetState = etat, containerColor = couleurs.bg) {
         Column(
-            modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Mise.marge).padding(bottom = 16.dp),
+            modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Mise.marge).padding(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(Mise.ecart),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -62,5 +65,6 @@ fun FeuilleDeSaisie(
             AnimatedVisibility(visible = envoi.erreur != null) { envoi.erreur?.let { MessageErreur(it) } }
             contenu()
         }
+        piedFixe?.let { Box(Modifier.fillMaxWidth().padding(horizontal = Mise.marge).padding(bottom = 16.dp)) { it() } }
     }
 }
