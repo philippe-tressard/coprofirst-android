@@ -51,6 +51,7 @@ import fr.coprofirst.app.fonctions.annuaire.ServiceAnnuaireApi
 import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.navigation.Destination
 import fr.coprofirst.app.navigation.DroitsOnglet
+import fr.coprofirst.app.navigation.OngletVise
 import fr.coprofirst.app.navigation.OngletDuSite
 import fr.coprofirst.app.navigation.OngletsDuSite
 import fr.coprofirst.app.navigation.ouverts
@@ -127,10 +128,10 @@ internal fun EcranMaResidence(
     droits: DroitsOnglet,
     session: SessionOuverte?,
     porte: (Destination) -> Boolean = { false },
-    ongletVise: String? = null,
+    ongletVise: OngletVise? = null,
 ) {
     // La porte peut viser un onglet (`Destination.Page.onglet`) : une alerte du Règlement y mène (#701).
-    var onglet by rememberSaveable(ongletVise) { mutableStateOf(ongletVise ?: OngletsResidence.FICHE) }
+    var onglet by rememberSaveable(ongletVise) { mutableStateOf(ongletVise?.onglet ?: OngletsResidence.FICHE) }
     var accesReglement by remember { mutableStateOf<Boolean?>(null) }
     var relecture by rememberSaveable { mutableIntStateOf(0) }
     var destination by remember { mutableStateOf<PageOuverte?>(null) }

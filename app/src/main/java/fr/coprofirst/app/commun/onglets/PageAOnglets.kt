@@ -11,6 +11,7 @@ import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.Destination
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.OngletDuSite
+import fr.coprofirst.app.navigation.OngletVise
 import fr.coprofirst.app.navigation.OngletsDuSite
 import fr.coprofirst.app.navigation.PageDeNavigation
 import fr.coprofirst.app.navigation.PagesOuvertes
@@ -52,6 +53,8 @@ data class ContexteOnglet(
     val cible: String? = null,
     /** Ouvre un autre onglet de la page sur `cible` ; le « retour » du système ramène à celui-ci, tel qu'on l'a laissé (#660). */
     val visiter: (onglet: String, cible: String) -> Unit = { _, _ -> },
+    /** Ce que la porte vise dans CET onglet, tant qu'on n'en a pas choisi un autre : son sous-onglet (#770). */
+    val vise: OngletVise? = null,
 )
 
 /**

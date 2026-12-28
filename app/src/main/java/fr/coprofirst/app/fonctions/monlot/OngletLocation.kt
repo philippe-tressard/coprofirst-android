@@ -44,6 +44,7 @@ import fr.coprofirst.app.commun.annuaire.Coordonnees
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.commun.texte.TexteRiche
+import fr.coprofirst.app.navigation.OngletVise
 
 /**
  * L'onglet « Gestion locative » (`OngletGestionLocative.svelte`) : les baux du BAILLEUR, ceux de ses lots — le conseil
@@ -52,7 +53,7 @@ import fr.coprofirst.app.commun.texte.TexteRiche
  * bail, corriger un locataire, l'inventaire — se fait sur le site, et l'écran le dit.
  */
 @Composable
-fun OngletLocation(donnees: DonneesMonLot, service: ServiceMonLot, avis: AvisDuGeste, recharger: () -> Unit) {
+fun OngletLocation(donnees: DonneesMonLot, service: ServiceMonLot, avis: AvisDuGeste, recharger: () -> Unit, vise: OngletVise? = null) {
     val confies = service.badgesDuBailleur
     val ressources = LocalResources.current
     val gestes = gestesDesBadges(confies, avis, recharger = recharger)
@@ -65,7 +66,7 @@ fun OngletLocation(donnees: DonneesMonLot, service: ServiceMonLot, avis: AvisDuG
     if (donnees.erreurBaux != null) {
         LectureImpossible(R.string.monlot_erreur_baux, donnees.erreurBaux)
     } else {
-        ListeDeBaux(donnees.baux, donnees.lots, service.historiqueDuBailleur, avis, boutons) { bail ->
+        ListeDeBaux(donnees.baux, donnees.lots, service.historiqueDuBailleur, avis, boutons, vise = vise) { bail ->
             BadgesDuBail(bail, donnees.badges, gestes.surUnBadge.takeIf { confies.decide(bail) })
         }
     }
@@ -91,6 +92,7 @@ fun OngletLocation(donnees: DonneesMonLot, service: ServiceMonLot, avis: AvisDuG
  * qui en a, `badges` ceux de son lot, `accueil` sous l'en-tête de la personne ceux qui la visent, elle ; `lots` nomme le lot d'un
  * bail (ceux du compte, ou ceux de la résidence pour le conseil) ; `historique`, ce qui s'est fait sur chacun, et aux Archives
  * les baux supprimés (#676) et les lots rendus sans bail (#716) ; `avis` dit le commentaire ajouté à un bail.
+ * `vise` : l'alerte d'un lot rendu ouvre la liste sur ses Archives, où le motif se lit (#770).
  */
 @Composable
 fun ListeDeBaux(
@@ -100,9 +102,10 @@ fun ListeDeBaux(
     avis: AvisDuGeste,
     gestes: (@Composable (Bail) -> Unit)? = null,
     accueil: (@Composable (Bail) -> Unit)? = null,
+    vise: OngletVise? = null,
     badges: @Composable (Bail) -> Unit = {},
 ) {
-    var archives by rememberSaveable { mutableStateOf(false) }
+    var archives by rememberSaveable(vise) { mutableStateOf(vise?.sous == SOUS_ONGLET_ARCHIVES) }
     val actifs = baux.filter { it.enCours }
     val termines = baux.filter { it.termine }
     val groupes = GroupesDeBaux.parLocataire(if (archives) termines else actifs)
@@ -135,6 +138,9 @@ fun ListeDeBaux(
         LotsRendus(historique, baux)
     }
 }
+
+/** Le sous-onglet « Archives » des baux, tel que le site le nomme (`OngletsDuSite.sousOnglets`). */
+private const val SOUS_ONGLET_ARCHIVES = "archives"
 
 /** La phrase qui suit la liste : où se font les gestes qu'elle n'offre pas. */
 @Composable

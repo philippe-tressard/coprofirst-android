@@ -35,6 +35,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -178,7 +179,8 @@ private fun ResidenceOuverte(
     val onglet = etat.onglet.takeIf { it == EtatResidence.PLUS || barre.any { p -> p.id == it } } ?: accueil ?: EtatResidence.PLUS
     var pageDePlus by rememberSaveable { mutableStateOf<String?>(null) }
     // L'onglet de la page ouverte que la porte vise (#657) : oublié dès qu'on la quitte.
-    var ongletVise by rememberSaveable { mutableStateOf<String?>(null) }
+    var ongletVise by rememberSaveable { mutableStateOf<OngletVise?>(null) }
+    var demandesDOnglet by rememberSaveable { mutableIntStateOf(0) }
     // La fiche ouverte par la porte : sa nature et son identifiant (`Destination.Element`).
     var ficheNature by rememberSaveable { mutableStateOf<String?>(null) }
     var ficheId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -232,6 +234,10 @@ private fun ResidenceOuverte(
         ongletVise = null
         fermerFiche()
     }
+    fun viser(vise: OngletVise?) {
+        demandesDOnglet += 1
+        ongletVise = vise?.copy(demande = demandesDOnglet)
+    }
     val ouvrir: (Destination) -> Boolean = { destination ->
         val aiguillage = Aiguillage.aiguiller(destination, barre.map { it.id }, plus.map { it.id }, RegistreDesMenus.fiches.keys, notifications != null)
         // La cloche est une feuille : tout autre écran demandé la referme d'abord (l'iOS).
@@ -239,12 +245,12 @@ private fun ResidenceOuverte(
         when (aiguillage) {
             is Aiguillage.Onglet -> {
                 aller(aiguillage.id)
-                ongletVise = aiguillage.vise
+                viser(aiguillage.vise)
             }
             is Aiguillage.PageDePlus -> {
                 aller(EtatResidence.PLUS)
                 pageDePlus = aiguillage.id
-                ongletVise = aiguillage.vise
+                viser(aiguillage.vise)
             }
             is Aiguillage.Fiche -> {
                 ficheDUneListe = colonne.occupee
