@@ -116,6 +116,18 @@ Console (§4, **Constater la publication**) ; aucun script de ce dépôt ne le l
 **4. Déposer l'AAB** dans la Play Console : le geste de Philippe (§4). Une version déclarée puis
 abandonnée se retire de coprofirst (entrée, contrat figé, annonce) avant l'échéance.
 
+**Si Google refuse la version en examen** : le correctif part de son **étiquette** (`v0.8.400` pour la
+0.8.400), jamais de `main`, qui porte déjà la suite — la soumettre à la place enverrait des nouveautés que
+personne n'a acceptées. Marche écrite le 28/12/2026, jamais jouée :
+
+1. Pousser une branche de sortie posée sur l'étiquette : `git switch -c sortie/0.8.400 v0.8.400`.
+2. Le correctif sur sa propre branche, partie de là, et sa PR **vers `sortie/0.8.400`** : la CI juge alors le
+   code exact qui partira. Vers `main`, elle jugerait le correctif mêlé à la suite.
+3. Reprendre ce même commit dans `main` par une **fusion ordinaire** (`gh pr merge --merge`, pas `--squash`) :
+   `construire-release.sh` et le contrôle refusent un commit absent d'`origin/main`, et `main` garde le correctif.
+4. Déclarer puis construire ce commit (points 2 et 3 ci-dessus, `git switch --detach <commit>`). Son numéro suit
+   celui de l'étiquette (0.8.401 pour un commit de plus) et reste sous celui de `main`.
+
 ## 3. D'abord pour soi : le test interne (facultatif, sans attente)
 
 Tests › **Test interne** : jusqu'à 100 testeurs, aucun examen de Google, en ligne en
