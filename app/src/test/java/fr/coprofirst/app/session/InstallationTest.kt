@@ -170,6 +170,12 @@ class InstallationTest {
         assertTrue("le plancher sert la question posée par le serveur : retirer sa porte", VersionContrat.QUESTION_MESURE > plancher)
     }
 
+    /** #772 : la porte de l'effacement immédiat ne vit qu'au-dessus du plancher. */
+    @Test
+    fun laPorteDeLaSuppressionImmediateEstAuDessusDuPlancher() {
+        assertTrue("le plancher efface aussitôt : retirer sa porte et l'écran de la demande", VersionContrat.SUPPRESSION_IMMEDIATE > plancher)
+    }
+
     /** #724 : un contrat gardé sous le plancher se relit ; non dit ou illisible, il ne dit rien de tel. */
     @Test
     fun unContratGardeSousLePlancherEstARelire() {

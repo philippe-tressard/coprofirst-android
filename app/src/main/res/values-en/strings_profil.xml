@@ -123,5 +123,12 @@ La traduction anglaise de values/strings_profil.xml (#470) : mêmes noms, même 
     <string name="profil_mot_de_passe_confirmer">Your password, to confirm</string>
     <string name="profil_motif_facultatif">Reason (optional)</string>
     <string name="profil_demande_suppression_envoyee">Deletion request sent. An acknowledgement of receipt is on its way to you.</string>
+    <string name="profil_suppression_immediate">Deletion takes effect immediately and cannot be undone.</string>
+    <string name="profil_raison_facultative">Reason (optional)</string>
+    <string name="profil_raison_non_precisee">Not specified</string>
+    <string name="profil_commentaire_facultatif">Comment (optional)</string>
+    <string name="profil_suppression_transmis">The reason and comment are passed on to the website administrator, without your name.</string>
+    <string name="profil_supprimer_definitivement">Permanently delete my account</string>
+    <string name="profil_suppression_demonstration">Demo: the account is kept.</string>
     <string name="profil_demande_retiree">Deletion request withdrawn: your account is kept.</string>
 </resources>

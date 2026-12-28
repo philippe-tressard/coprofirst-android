@@ -152,5 +152,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="profil_mot_de_passe_confirmer">Votre mot de passe, pour confirmer</string>
     <string name="profil_motif_facultatif">Motif (facultatif)</string>
     <string name="profil_demande_suppression_envoyee">Demande de suppression envoyée. Un accusé de réception vous est adressé.</string>
+    <string name="profil_suppression_immediate">La suppression est prise en compte immédiatement, sans retour arrière.</string>
+    <string name="profil_raison_facultative">Raison (facultatif)</string>
+    <string name="profil_raison_non_precisee">Non précisée</string>
+    <string name="profil_commentaire_facultatif">Commentaire (facultatif)</string>
+    <string name="profil_suppression_transmis">La raison et le commentaire sont transmis au gestionnaire du site, sans votre nom.</string>
+    <string name="profil_supprimer_definitivement">Supprimer définitivement mon compte</string>
+    <string name="profil_suppression_demonstration">Démonstration : le compte est conservé.</string>
     <string name="profil_demande_retiree">Demande de suppression retirée : votre compte est conservé.</string>
 </resources>

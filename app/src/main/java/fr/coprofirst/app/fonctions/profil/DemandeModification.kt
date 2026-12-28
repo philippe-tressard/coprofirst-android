@@ -191,7 +191,7 @@ private fun resume(demande: DemandeModifRead): String {
 /** Un choix dans une liste déroulante (le `Picker` de l'iOS). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun <T> Choix(libelle: String, choix: List<Pair<T, String>>, choisi: T, repere: String, choisir: (T) -> Unit) {
+internal fun <T> Choix(libelle: String, choix: List<Pair<T, String>>, choisi: T, repere: String, choisir: (T) -> Unit) {
     var ouvert by remember { mutableStateOf(false) }
     ExposedDropdownMenuBox(
         expanded = ouvert,

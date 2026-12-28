@@ -177,6 +177,7 @@ private fun AvisDeSortie(avis: AvisSortie) {
                 when (avis) {
                     AvisSortie.SessionInjoignable -> R.string.sortie_injoignable
                     AvisSortie.ResidencesInjoignables -> R.string.sortie_injoignables
+                    AvisSortie.CompteSupprime -> R.string.sortie_compte_supprime
                 },
             ),
             style = MaterialTheme.typography.bodyMedium,

@@ -94,6 +94,16 @@ data class EtatEntree(
     /** Vers cet écran, celui-ci gardé pour le retour. */
     fun vers(suivant: EcranEntree): EtatEntree = copy(ecran = suivant, pile = pile + ecran)
 
+    /**
+     * La connexion, adresse et courriel pré-remplis. `empiler` : le retour ramène à l'écran
+     * de retour (la session y reste gardée) ; sinon la connexion est la racine.
+     */
+    fun versLeMotDePasse(installation: Installation, retenu: String?, empiler: Boolean): EtatEntree =
+        (if (empiler) vers(EcranEntree.Connexion) else copy(ecran = EcranEntree.Connexion, pile = emptyList())).copy(
+            parMotDePasse = true, reconnue = installation, saisie = installation.adresse?.enSaisie ?: saisie, erreurReprise = null,
+            email = retenu ?: email,
+        )
+
     /** Vers la connexion d'une autre résidence (un lien, une notification) : l'ouverte est quittée sans être fermée. */
     fun versUneAutreResidence(enAttente: LienEnAttente?): EtatEntree = copy(
         ecran = EcranEntree.Connexion, pile = emptyList(), aideDemo = null,
@@ -156,6 +166,9 @@ enum class AvisSortie {
 
     /** « Oublier toutes les résidences » : certaines n'ont pas répondu. */
     ResidencesInjoignables,
+
+    /** « Supprimer définitivement mon compte » : c'est fait (#772). */
+    CompteSupprime,
 }
 
 /** L'écran de confirmation de l'hôte : l'hôte, puis la preuve qu'il sert. */

@@ -103,10 +103,11 @@ fun FeuilleProfil(
     fermer: () -> Unit,
     repereTitre: String? = null,
     geste: GesteDeFeuille? = null,
+    /** Un envoi court : la feuille ne se quitte pas. */
+    enCours: Boolean = geste?.enCours == true,
     contenu: @Composable ColumnScope.() -> Unit,
 ) {
     val couleurs = LocalCouleurs.current
-    val enCours = geste?.enCours == true
     Dialog(
         onDismissRequest = { if (!enCours) fermer() },
         properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),

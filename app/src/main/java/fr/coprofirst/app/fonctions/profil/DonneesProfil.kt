@@ -3,9 +3,11 @@
 
 package fr.coprofirst.app.fonctions.profil
 
+import fr.coprofirst.api.modeles.ChoixRaison
 import fr.coprofirst.api.modeles.DemandeSuppressionRead
 import fr.coprofirst.api.modeles.EtatDemandeSuppression
 import fr.coprofirst.api.modeles.MeUpdate
+import fr.coprofirst.api.modeles.RaisonSuppression
 import fr.coprofirst.api.modeles.StatutDemandeSuppression
 import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.app.commun.ConstantesDuServeur
@@ -83,23 +85,52 @@ data class DemandeSuppressionCompte(val creeLe: Instant, val delaiJours: Int?, v
 /**
  * GET /auth/demande-suppression, comme l'iOS (`EtatSuppressionCompte`) : ma demande
  * OUVERTE (une demande traitée ou retirée n'en est plus une), le délai annoncé et ce qui
- * sera effacé — SERVIS : l'app ne les écrit nulle part.
+ * sera effacé — SERVIS : l'app ne les écrit nulle part. `immediat` (#772) : l'installation efface
+ * aussitôt, à qui l'annonce ; tout l'écran en dépend — ses textes, les raisons proposées, ce qui part.
  */
 data class EtatSuppressionCompte(
     val demande: DemandeSuppressionCompte?,
     val delaiJours: Int?,
     val consequences: List<String>,
+    val immediat: Boolean = false,
+    /** Les raisons servies, dans la langue de l'interface ; un code que l'app ne connaît pas (#424) ne se renverrait pas. */
+    val raisons: List<ChoixRaison> = emptyList(),
 ) {
     companion object {
-        fun depuis(lu: EtatDemandeSuppression) = EtatSuppressionCompte(
+        fun depuis(lu: EtatDemandeSuppression, immediat: Boolean = false) = EtatSuppressionCompte(
             demande = lu.demande?.takeIf { it.statut == StatutDemandeSuppression.OUVERTE || it.statut == StatutDemandeSuppression.UNKNOWN_DEFAULT_OPEN_API }
                 ?.let(::demande),
             delaiJours = lu.delaiAnnonceJours,
             consequences = lu.consequences,
+            immediat = immediat,
+            raisons = lu.raisons.orEmpty().filter { it.code != RaisonSuppression.UNKNOWN_DEFAULT_OPEN_API },
         )
 
         private fun demande(lu: DemandeSuppressionRead) =
             DemandeSuppressionCompte(lu.creeLe.toInstant(), lu.delaiAnnonceJours, lu.statut == StatutDemandeSuppression.UNKNOWN_DEFAULT_OPEN_API)
+    }
+}
+
+/** Ce qui part à la suppression ; `raison` et `motif` sont facultatifs, `immediat` : le texte lu disait « sans retour arrière ». */
+data class SaisieSuppression(val motDePasse: String, val motif: String, val raison: RaisonSuppression?, val immediat: Boolean)
+
+/** Ce que le serveur en a fait. */
+enum class IssueSuppression {
+    /** Le compte n'existe plus : la session se ferme. */
+    Efface,
+
+    /** La démonstration accepte le geste et garde ses comptes. */
+    Conserve,
+
+    /** L'administration traitera la demande. */
+    Demandee;
+
+    companion object {
+        fun de(lu: DemandeSuppressionRead): IssueSuppression = when {
+            lu.compteEfface == true -> Efface
+            lu.statut == StatutDemandeSuppression.TRAITEE -> Conserve
+            else -> Demandee
+        }
     }
 }
 

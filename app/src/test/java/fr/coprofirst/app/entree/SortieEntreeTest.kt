@@ -97,4 +97,36 @@ class SortieEntreeTest : BancEntree() {
         assertEquals(EcranEntree.Espace, parcours.etat.value.ecran)
         assertNull("une connexion réussie efface l'avis", parcours.etat.value.avisSortie)
     }
+
+    /**
+     * #772 : le compte effacé, l'app revient à la connexion de la résidence et le dit ; rien ne part de plus, le courriel et les
+     * rôles s'oublient, la résidence reste connue. Un refus tardif d'une requête en vol ne le remplace pas.
+     */
+    @Test
+    fun leCompteSupprimeRevientALaConnexionEtLeDit() = test {
+        val fermees = mutableListOf<String>()
+        construire(apresSortie = { fermees += it.nom })
+        pret("connue.exemple.test")
+        ok()
+        parcours.seConnecter()
+        advanceUntilIdle()
+        val ouverte = parcours.etat.value.ouverte!!
+        parcours.noterRoles(ouverte, "locataire", emptyList())
+        val envoyees = serveur.requestCount
+        parcours.compteSupprime()
+        sessions.signalerRefus(ouverte.adresse!!)
+        advanceUntilIdle()
+        val etat = parcours.etat.value
+        assertEquals(EcranEntree.Connexion, etat.ecran)
+        assertEquals(AvisSortie.CompteSupprime, etat.avisSortie)
+        assertNull("la session n'a pas expiré : le compte est supprimé", etat.erreurConnexion)
+        assertNull(etat.ouverte)
+        assertEquals("connue.exemple.test", etat.saisie)
+        assertEquals("", etat.email)
+        assertNull(connues.identifiant(ouverte))
+        assertNull(connues.roles(ouverte))
+        assertEquals(listOf(ouverte.url), connues.liste.map { it.url })
+        assertEquals(listOf(ouverte.nom), fermees)
+        assertEquals("aucune requête de plus", envoyees, serveur.requestCount)
+    }
 }

@@ -57,6 +57,7 @@ abstract class BancEntree {
     @Volatile
     protected var compte: String? = null
     protected lateinit var parcours: ParcoursEntree
+    protected lateinit var sessions: SessionsParHote
 
     @Before
     fun preparer() {
@@ -79,7 +80,7 @@ abstract class BancEntree {
         // Toute adresse mène au serveur local : seule la base de l'API change.
         val base = { _: Any -> serveur.url("/api").toString() }
         val decouverte = Decouverte(OkHttpClient(), Dispatchers.Unconfined, base)
-        val sessions = SessionsParHote(OkHttpClient())
+        sessions = SessionsParHote(OkHttpClient())
         val connexion = Connexion(sessions, Dispatchers.Unconfined, base) { declaree }
         val demande = DemandeNavigateur(etatDInstance) { secondes * 1_000 }
         parcours = ParcoursEntree(

@@ -21,6 +21,9 @@ interface GestesDeSortie {
     /** Se déconnecter de la résidence ouverte ; l'app revient à l'écran de connexion. */
     fun deconnecter()
 
+    /** Le compte vient d'être effacé sur le serveur (#772), sa session avec lui : l'app revient à la connexion et le dit. */
+    fun compteSupprime() = Unit
+
     /** Fermer chaque session, oublier les résidences retenues : l'app revient à son accueil, comme neuve. */
     fun oublierTout()
 

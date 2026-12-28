@@ -41,6 +41,27 @@ object FixturesProfil {
     /** GET /auth/demande-suppression, la demande en cours → `EtatDemandeSuppression`. */
     const val ETAT_AVEC_DEMANDE = """{"delai_annonce_jours": 30, "consequences": [], "demande": $DEMANDE}"""
 
+    /** GET /auth/demande-suppression?effacement_immediat=true, contrat 4.39.0 (#772) → `EtatDemandeSuppression`. */
+    const val ETAT_IMMEDIAT = """{
+      "delai_annonce_jours": 30,
+      "consequences": [
+        "La suppression est prise en compte immédiatement, sans retour arrière.",
+        "Les badges d'accès restent attachés à leur lot : seul le lien à votre nom est retiré."
+      ],
+      "raisons": [
+        {"code": "vente", "libelle": "Vente"}, {"code": "depart_locataire", "libelle": "Départ du locataire"},
+        {"code": "autre", "libelle": "Autre"}
+      ]
+    }"""
+
+    /** POST /auth/demande-suppression, le compte effacé → `DemandeSuppressionRead`. */
+    const val COMPTE_EFFACE =
+        """{"id": 1, "statut": "traitee", "cree_le": "2026-12-28T09:00:00Z", "traitee_le": "2026-12-28T09:00:00Z", "compte_efface": true}"""
+
+    /** Le même geste en démonstration, qui garde le compte → `DemandeSuppressionRead`. */
+    const val COMPTE_CONSERVE =
+        """{"id": 1, "statut": "traitee", "cree_le": "2026-12-28T09:00:00Z", "traitee_le": "2026-12-28T09:00:00Z", "compte_efface": false}"""
+
     /** Le refus du serveur pour un mot de passe faux (400) → erreur. */
     const val MOT_DE_PASSE_INCORRECT = """{"detail": "Mot de passe incorrect."}"""
 }
