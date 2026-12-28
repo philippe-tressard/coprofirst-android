@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.affaires
 
 import fr.coprofirst.api.modeles.ReferentielsAffaires as ReferentielsServis
+import fr.coprofirst.api.modeles.StatutTicket
 import fr.coprofirst.api.modeles.TicketRead
 import fr.coprofirst.app.commun.MainDuDossier
 import fr.coprofirst.app.commun.formats.FormatsDuSite
@@ -100,7 +101,9 @@ data class ReferentielsAffaires(
     val categories: List<Categorie>,
 ) {
     /** Un état : sa colonne (`null` hors tableau), s'il clôt, s'il s'offre dans une Suite. */
-    data class Statut(val code: String, val libelle: String, val clos: Boolean, val colonne: String?, val proposable: Boolean)
+    data class Statut(val code: String, val libelle: String, val clos: Boolean, val colonne: String?, val proposable: Boolean) {
+        val envoyable: Boolean get() = envoyable(code)
+    }
 
     /** Une catégorie, avec ce que CE compte peut poser (`permise`). */
     data class Categorie(
@@ -115,8 +118,8 @@ data class ReferentielsAffaires(
         val sectionsEssentielles: List<String> = emptyList(),
     )
 
-    /** L'état qu'une colonne pose quand on y glisse une carte : le premier servi qui y mène. */
-    fun statutPourColonne(colonne: String): Statut? = statuts.firstOrNull { it.colonne == colonne }
+    /** L'état qu'une colonne pose quand on y glisse une carte : le premier servi qui y mène, et que l'app sait envoyer. */
+    fun statutPourColonne(colonne: String): Statut? = statuts.firstOrNull { it.colonne == colonne && it.envoyable }
 
     fun categorie(code: String): Categorie? = categories.firstOrNull { it.code == code }
 
@@ -139,6 +142,12 @@ data class ReferentielsAffaires(
     companion object {
         /** Avant toute lecture : rien de servi, donc rien d'offert. */
         val VIDES = ReferentielsAffaires(emptyList(), emptyList(), emptyList())
+
+        /**
+         * L'app sait-elle ENVOYER cet état ? Une installation plus récente en sert que son contrat ne connaît pas (#778) :
+         * il s'affiche tel que servi, mais ne se propose nulle part — le choisir n'enverrait rien.
+         */
+        fun envoyable(code: String): Boolean = StatutTicket.decode(code) != null
 
         fun depuis(r: ReferentielsServis) = ReferentielsAffaires(
             colonnes = r.colonnesKanban.map { ColonneKanban(it.code, it.libelle, it.libelleCourt) },

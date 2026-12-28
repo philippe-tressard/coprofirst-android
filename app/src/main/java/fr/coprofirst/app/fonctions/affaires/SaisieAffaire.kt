@@ -112,9 +112,12 @@ data class SaisieSuite(val statutActuel: String, val statut: String = statutActu
     val type: String get() = if (changeEtat) "etat" else "commentaire"
 
     companion object {
-        /** Les états proposés : le cycle SERVI (`proposable`) ; une actualité n'en a pas ici, son suivi reste au site. */
+        /**
+         * Les états proposés : le cycle SERVI (`proposable`), dans ce que l'app sait envoyer (#778) ; une
+         * actualité n'en a pas ici, son suivi reste au site.
+         */
         fun etats(affaire: DetailAffaire): List<ReferentielsAffaires.Statut> =
-            if (affaire.estActualite) emptyList() else affaire.referentiels.statuts.filter { it.proposable }
+            if (affaire.estActualite) emptyList() else affaire.referentiels.statuts.filter { it.proposable && it.envoyable }
     }
 }
 
@@ -226,9 +229,9 @@ fun SaisieSuite.prete(suite: SuiteAffaire, affaire: DetailAffaire): Boolean =
  * (`IssueCorrection`).
  */
 data class IssueCorrection(val phrase: String, val etatPropose: String?, val etatProposeLibelle: String?) {
-    /** L'état à proposer : celui servi, si le compte peut changer l'état ; jamais celui où l'affaire est déjà. */
+    /** L'état à proposer : celui servi, si l'app sait l'envoyer (#778) et si le compte peut changer l'état ; jamais celui où l'affaire est déjà. */
     fun proposition(affaire: DetailAffaire): SaisieSuite? {
-        val etat = etatPropose ?: return null
+        val etat = etatPropose?.takeIf(ReferentielsAffaires::envoyable) ?: return null
         if (!affaire.droits.changerEtat) return null
         return SaisieSuite(affaire.statut, etat).takeIf { it.changeEtat }
     }
