@@ -24,6 +24,9 @@ import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.BoutonContour
 import fr.coprofirst.app.commun.FeuilleDeSaisie
+import fr.coprofirst.app.commun.LangueDeLInterface
+import fr.coprofirst.app.commun.Note
+import fr.coprofirst.app.commun.Section
 import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.commun.rememberEtatDeFeuille
@@ -44,6 +47,16 @@ object ReperesMesure {
  */
 class QuestionMesure(val reponse: ReponseMesure?, val repondre: suspend (accepte: Boolean) -> Unit)
 
+/**
+ * « Vos droits (RGPD) », écrit une fois (`TexteDroitsRgpd.svelte`) : au Profil, et sous la question de l'ouverture. Texte
+ * juridique, au mot près du site ; sa traduction (coprofirst#4203) dit qu'elle ne fait pas foi.
+ */
+@Composable
+fun TexteDesDroits() {
+    Note(stringResource(R.string.profil_droits_texte))
+    if (LangueDeLInterface.langue != LangueDeLInterface.FRANCAIS) Note(stringResource(R.string.profil_droits_traduction))
+}
+
 /** La phrase du site, la réponse enregistrée (`AccordMesure.svelte`). */
 fun phraseEnregistree(accepte: Boolean): Int = if (accepte) R.string.mesure_accord_enregistre else R.string.mesure_refus_enregistre
 
@@ -59,6 +72,8 @@ fun TexteEtReponses(donnee: ReponseMesure?, actif: Boolean, modifier: Modifier =
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.mesure_question), color = couleurs.text)
         Text(stringResource(R.string.mesure_suites), color = couleurs.text)
+        // À quoi sert un Oui, sans presser (coprofirst#4255) : les deux réponses gardent leur poids.
+        Text(stringResource(R.string.mesure_raison), color = couleurs.text)
         Column(Modifier.semantics { contentDescription = groupe }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Reponse(R.string.mesure_oui, ReperesMesure.OUI, donnee == ReponseMesure.OUI, actif) { repondre(true) }
             Reponse(R.string.mesure_non, ReperesMesure.NON, donnee == ReponseMesure.NON, actif) { repondre(false) }
@@ -95,6 +110,10 @@ fun FenetreMesure(question: QuestionMesure?, posee: Boolean, installation: Insta
                 avis.dire(ressources.getString(phraseEnregistree(accepte)))
             }
         }
-        TextButton(onClick = { site.openUri(CheminDuSite.politique(installation)) }) { Text(stringResource(R.string.mesure_politique)) }
+        // Après les deux réponses, comme le site : ce que la personne peut exiger, là où elle décide.
+        Section(stringResource(R.string.profil_droits)) {
+            TexteDesDroits()
+            TextButton(onClick = { site.openUri(CheminDuSite.politique(installation)) }) { Text(stringResource(R.string.profil_politique)) }
+        }
     }
 }

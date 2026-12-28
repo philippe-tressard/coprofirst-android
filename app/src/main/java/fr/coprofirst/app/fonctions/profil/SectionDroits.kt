@@ -34,10 +34,10 @@ import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.ConfirmationDeGeste
-import fr.coprofirst.app.commun.LangueDeLInterface
 import fr.coprofirst.app.commun.Note
 import fr.coprofirst.app.commun.Section
 import fr.coprofirst.app.commun.audience.QuestionMesure
+import fr.coprofirst.app.commun.audience.TexteDesDroits
 import fr.coprofirst.app.commun.audience.TexteEtReponses
 import fr.coprofirst.app.commun.audience.phraseEnregistree
 import fr.coprofirst.app.commun.gesteEnLigne
@@ -89,9 +89,7 @@ fun SectionDroits(
     }
 
     Section(stringResource(R.string.profil_droits)) {
-        // Texte juridique, au mot près du site (`DroitsRgpd.svelte`) ; sa traduction (coprofirst#4203) dit qu'elle ne fait pas foi.
-        Note(stringResource(R.string.profil_droits_texte))
-        if (LangueDeLInterface.langue != LangueDeLInterface.FRANCAIS) Note(stringResource(R.string.profil_droits_traduction))
+        TexteDesDroits()
         LigneAction(stringResource(R.string.profil_politique), ReperesProfil.DROITS_POLITIQUE) {
             liens.openUri(CheminDuSite.politique(installation))
         }
