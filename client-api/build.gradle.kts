@@ -95,7 +95,10 @@ val greffer by tasks.registering {
                     put("properties", hautes.filterKeys { it !in noms })
                     if (requisHauts.any { it in noms }) put("required", requisHauts.filter { it !in noms })
                 }
-                require(sansAnnotations(sansGreffes) == sansAnnotations(bas)) {
+                // La valeur par défaut d'un champ du plancher non plus (#757 : `UserRead.opt_out_telemetrie`, faux puis vrai en
+                // v4.60.0) : le serveur sert toujours le champ, et le plancher garde la sienne.
+                fun sansDefauts(schema: Map<*, *>) = schema + ("properties" to (schema["properties"] as Map<*, *>).mapValues { (_, p) -> (p as Map<*, *>) - "default" })
+                require(sansAnnotations(sansDefauts(sansGreffes)) == sansAnnotations(sansDefauts(bas))) {
                     "schéma $nom changé au-dessus du plancher hors de CHAMPS : la greffe ne réécrit pas le plancher"
                 }
                 noms.forEach { proprietes[it] = hautes[it] }

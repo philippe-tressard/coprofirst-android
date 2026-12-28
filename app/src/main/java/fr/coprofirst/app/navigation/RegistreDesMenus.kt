@@ -8,6 +8,7 @@ import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.Apparence
 import fr.coprofirst.app.commun.GestesDeSortie
+import fr.coprofirst.app.commun.audience.QuestionMesure
 import fr.coprofirst.app.session.SessionOuverte
 
 /**
@@ -41,6 +42,8 @@ data class ContexteDeMenu(
     val idDuCompte: Int? = null,
     /** L'onglet sur lequel la porte ouvre la page (`Destination.Page.onglet`, #657) ; `null` : le premier. */
     val ongletVise: String? = null,
+    /** La question de la mesure d'audience (#757), pour le Profil ; `null` : l'installation ne la pose pas. */
+    val questionMesure: QuestionMesure? = null,
 )
 
 /** L'écran d'une page de menu. */

@@ -54,10 +54,13 @@ import fr.coprofirst.app.commun.Apparence
 import fr.coprofirst.app.commun.BandeauInstallationSuspendue
 import fr.coprofirst.app.commun.GestesDeSortie
 import fr.coprofirst.app.commun.LangueDeLInterface.selon
+import fr.coprofirst.app.commun.LocalHorsLigne
 import fr.coprofirst.app.commun.LocalSaisieAffaire
 import fr.coprofirst.app.commun.audience.CheminsDeLApp
+import fr.coprofirst.app.commun.audience.FenetreMesure
 import fr.coprofirst.app.commun.audience.LocalMesureAudience
 import fr.coprofirst.app.commun.audience.PageVue
+import fr.coprofirst.app.commun.audience.QuestionMesure
 import fr.coprofirst.app.commun.miseenpage.ColonneDeFiche
 import fr.coprofirst.app.commun.miseenpage.LocalColonneDeFiche
 import fr.coprofirst.app.commun.miseenpage.LocalFicheParDessus
@@ -67,8 +70,11 @@ import fr.coprofirst.app.commun.miseenpage.PageEtColonneDeFiche
 import fr.coprofirst.app.commun.miseenpage.ficheLocale
 import fr.coprofirst.app.entree.PorteMotDePasseTemporaire
 import fr.coprofirst.app.entree.PortePasskeyAEnregistrer
+import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
+import fr.coprofirst.app.session.VersionContrat
 import fr.coprofirst.app.session.audience.CheminDuSite
+import fr.coprofirst.app.session.audience.ReponseMesure
 import fr.coprofirst.app.session.audience.ResidenceMesuree
 
 /**
@@ -92,7 +98,7 @@ fun EcranResidence(
     /** Son ouverture (#407) : une résidence neuve à chacune, et le compte s'il est déjà lu (#391) ; `null` : un écran seul, en test. */
     ouverture: OuvertureResidence? = null,
     /** Ce qui vient par-dessus la résidence, jamais par-dessus la porte d'un mot de passe temporaire : « Garder la session ? » (#391). */
-    parDessus: @Composable () -> Unit = {},
+    parDessus: (@Composable () -> Unit)? = null,
     lienSuivi: () -> Unit = {},
 ) {
     val parcours: ParcoursResidence = viewModel(
@@ -119,11 +125,23 @@ fun EcranResidence(
             Porte.MOT_DE_PASSE -> PorteMotDePasseTemporaire(session, sortie, relire)
             Porte.PASSKEY -> PortePasskeyAEnregistrer(session, sortie, relire)
             Porte.AUCUNE -> {
-                ResidenceOuverte(session, sortie, apparence, lien, lienSuivi, parcours, etat)
-                parDessus()
+                val question = questionMesure(session.installation, parcours, etat)
+                ResidenceOuverte(session, sortie, apparence, lien, lienSuivi, parcours, etat, question)
+                // Une feuille à la fois : la question de la mesure (#757) attend « Garder la session ? », et le réseau.
+                val libre = parDessus == null && LocalHorsLigne.current.consultation == null
+                FenetreMesure(question, libre && etat.questionAPoser, session.installation, parcours::fermerLaQuestion)
+                parDessus?.invoke()
             }
         }
     }
+}
+
+/** La question de la mesure d'audience, là où l'installation la pose (#757) ; `null` : une installation plus ancienne. */
+@Composable
+private fun questionMesure(installation: Installation, parcours: ParcoursResidence, etat: EtatResidence): QuestionMesure? {
+    val mesure = LocalMesureAudience.current
+    if (etat.reponseMesure != ReponseMesure.AUCUNE && !installation.sert(VersionContrat.ACCORD_MESURE)) return null
+    return QuestionMesure(etat.reponseMesure) { accepte -> parcours.repondreMesure(accepte, mesure) }
 }
 
 /** Ce qui tient la résidence fermée, d'après GET /auth/me. */
@@ -142,6 +160,7 @@ private fun ResidenceOuverte(
     lienSuivi: () -> Unit,
     parcours: ParcoursResidence,
     etat: EtatResidence,
+    question: QuestionMesure?,
 ) {
     val pages = parcours.pagesOuvertes(etat.droits)
     val barre = pages.take(ParcoursResidence.VISIBLES)
@@ -232,6 +251,7 @@ private fun ResidenceOuverte(
     // Ce qu'un écran de menu reçoit : la page, sa barre, et le compte tel que la résidence l'a lu (#538).
     fun contexteDe(page: PageDeNavigation, barreDeLEcran: BarreDuHaut) = ContexteDeMenu(
         page, session, etat.droits, sortie, apparence, barreDeLEcran, ouvrir, parcours::relireDroits, etat.logement, etat.idDuCompte,
+        questionMesure = question,
     )
     // Le marque-page d'un pliable (#242) : rouvrir où l'on avait refermé ; un lien, posé après, l'emporte.
     val ici = MarquePage(onglet, pageDePlus, ficheNature, ficheId, jourDuCarnet.value, colonne.occupee && ficheId != null, pageDuCarnet.value)

@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.app.commun.arrivee.ServiceMonArrivee
 import fr.coprofirst.app.commun.arrivee.ServiceMonArriveeApi
+import fr.coprofirst.app.commun.audience.QuestionMesure
 import fr.coprofirst.app.commun.masquages.ReperesMasquage
 import fr.coprofirst.app.commun.masquages.ServiceMasquages
 import fr.coprofirst.app.commun.masquages.ServiceMasquagesApi
@@ -75,7 +76,7 @@ fun EcranProfil(contexte: ContexteDeMenu) {
     }
     val arrivee = remember(contexte.session) { ServiceMonArriveeApi(contexte.session) }
     PageHorsLigne {
-        EcranProfil(service, contexte.session.installation, contexte.sortie, contexte.apparence, { contexte.relireDroits() }, masquages, televisions, arrivee)
+        EcranProfil(service, contexte.session.installation, contexte.sortie, contexte.apparence, { contexte.relireDroits() }, masquages, televisions, arrivee, contexte.questionMesure)
     }
 }
 
@@ -105,6 +106,8 @@ fun EcranProfil(
     televisions: ServiceTelevisions? = null,
     /** Son arrivée ou son achat (#737) ; `null` : la section ne paraît pas. */
     arrivee: ServiceMonArrivee? = null,
+    /** La question de la mesure d'audience (#757) ; `null` : l'installation ne la pose pas, le refus d'avant. */
+    question: QuestionMesure? = null,
 ) {
     var feuille by rememberSaveable { mutableStateOf<Feuille?>(null) }
     var phrase by remember { mutableStateOf<Phrase?>(null) }
@@ -140,7 +143,7 @@ fun EcranProfil(
                                 LigneAction(stringResource(R.string.televisions_titre), ReperesTelevisions.PROFIL) { feuille = Feuille.Televisions }
                             }
                         }
-                        SectionDroits(compte, installation, service, relireDroits) { compte = it }
+                        SectionDroits(compte, installation, service, relireDroits, question) { compte = it }
                         SectionSuppressionCompte(service)
                     }
                     when (feuille) {

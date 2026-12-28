@@ -8,6 +8,7 @@ import fr.coprofirst.api.modeles.MontreEmise
 import fr.coprofirst.api.routes.AuthApi
 import fr.coprofirst.api.routes.MontresApi
 import fr.coprofirst.app.session.SessionOuverte
+import fr.coprofirst.app.session.audience.ReponseMesure
 import java.time.Instant
 
 /** Un jeton de montre émis ou renouvelé (`MontreEmise`) : le brut n'est rendu qu'à ce moment. */
@@ -31,7 +32,7 @@ interface ServiceMontres {
     /** DELETE /montres/{id} : la montre ne lit plus rien. */
     suspend fun retirer(id: Int, session: SessionOuverte)
 
-    /** GET /auth/me : le compte a-t-il refusé la mesure d'audience (`opt_out_telemetrie`, #434) ? `null` : il ne le dit pas. */
+    /** GET /auth/me : le compte a-t-il refusé la mesure d'audience (#434) ? Pas encore répondu n'est pas un refus (`ReponseMesure`, #757) ; `null` : il ne le dit pas. */
     suspend fun refusMesure(session: SessionOuverte): Boolean?
 }
 
@@ -50,6 +51,6 @@ object ServiceMontresApi : ServiceMontres {
     }
 
     override suspend fun refusMesure(session: SessionOuverte) = session.appeler { base, client ->
-        AuthApi(base, client).getAuthMe().optOutTelemetrie
+        ReponseMesure.lue(AuthApi(base, client).getAuthMe())?.refusee
     }
 }

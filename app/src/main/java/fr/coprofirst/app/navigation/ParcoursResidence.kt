@@ -5,12 +5,15 @@ package fr.coprofirst.app.navigation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import fr.coprofirst.api.modeles.OptOutTelemetrieBody
 import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.api.routes.AuthApi
 import fr.coprofirst.api.routes.NotificationsApi
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.RolesConnus
 import fr.coprofirst.app.session.SessionOuverte
+import fr.coprofirst.app.session.audience.MesureAudience
+import fr.coprofirst.app.session.audience.ReponseMesure
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,12 +25,19 @@ import java.util.UUID
 interface ServiceCompte {
     suspend fun moi(): UserRead
 
+    /** PATCH /auth/me/opt-out-telemetrie : la réponse à la question de la mesure d'audience (#757), dans les deux sens. */
+    suspend fun repondreMesure(accepte: Boolean)
+
     /** Compté sur GET /notifications : aucune route ne sert ce nombre seul (l'iOS de même). */
     suspend fun nonLues(): Int
 }
 
 class ServiceCompteApi(private val session: SessionOuverte) : ServiceCompte {
     override suspend fun moi(): UserRead = session.appeler { base, client -> AuthApi(base, client).getAuthMe() }
+
+    override suspend fun repondreMesure(accepte: Boolean) {
+        session.appeler { base, client -> AuthApi(base, client).patchAuthMeOptOutTelemetrie(OptOutTelemetrieBody(!accepte)) }
+    }
 
     override suspend fun nonLues(): Int =
         session.appeler { base, client -> NotificationsApi(base, client).getNotifications().count { !it.lue } }
@@ -54,8 +64,10 @@ data class EtatResidence(
     val onglet: String,
     /** Les droits du compte ; avant la lecture du profil, aucun outil réservé. */
     val droits: DroitsOnglet = DroitsOnglet(),
-    /** Le refus de la mesure d'audience (`opt_out_telemetrie`) ; `null` tant qu'il n'est pas lu. */
-    val refusMesure: Boolean? = null,
+    /** Ce que le compte a répondu à la mesure d'audience ; `null` tant que ce n'est pas lu. */
+    val reponseMesure: ReponseMesure? = null,
+    /** La question fermée sans réponse (#757) : elle revient à l'ouverture suivante, comme au site ; rien n'en est gardé. */
+    val questionFermee: Boolean = false,
     /** L'identifiant du compte ici (`id` de GET /auth/me) : « votre compte » d'une fiche (#538) ; `null` tant qu'il n'est pas lu. */
     val idDuCompte: Int? = null,
     /** Le statut et les rôles du compte ici (GET /auth/me), pour « Vous êtes ici » (#180) ; `null` tant qu'ils ne sont pas lus. */
@@ -84,6 +96,12 @@ data class EtatResidence(
     val langueDuCompte: String? = null,
     val langueLue: Boolean = false,
 ) {
+    /** Le compte refuse-t-il la mesure d'audience ? `null` tant qu'il n'est pas lu. */
+    val refusMesure: Boolean? get() = reponseMesure?.refusee
+
+    /** La question de la mesure s'affiche-t-elle à cette ouverture ? */
+    val questionAPoser: Boolean get() = reponseMesure == ReponseMesure.AUCUNE && !questionFermee
+
     companion object {
         const val PLUS = "plus"
     }
@@ -131,7 +149,7 @@ class ParcoursResidence(
         val roles = RolesConnus(moi.statut.value, (moi.roles.orEmpty() + moi.role.value).distinct())
         _etat.update {
             it.copy(
-                droits = DroitsOnglet.depuis(moi), idDuCompte = moi.id, refusMesure = moi.optOutTelemetrie, roles = roles,
+                droits = DroitsOnglet.depuis(moi), idDuCompte = moi.id, reponseMesure = ReponseMesure.lue(moi), roles = roles,
                 saisieAffaire = moi.saisieAffaireEffective, logement = moi.libelleLogement?.takeIf { l -> l.isNotBlank() },
                 motDePasseAChanger = moi.motDePasseAChanger == true,
                 passkeyAEnregistrer = moi.passkeyAEnregistrer == true,
@@ -139,6 +157,21 @@ class ParcoursResidence(
             )
         }
     }
+
+    /**
+     * La réponse à la question de la mesure d'audience (#757). Elle se note dès que le serveur l'a prise, sans attendre la
+     * relecture du compte, qui peut manquer : un « Non » vaut aussitôt.
+     */
+    suspend fun repondreMesure(accepte: Boolean, mesure: MesureAudience?) {
+        val enregistrer = suspend {
+            compte.repondreMesure(accepte)
+            _etat.update { it.copy(reponseMesure = ReponseMesure.de(accepte)) }
+        }
+        if (mesure != null) mesure.repondre(enregistrer) else enregistrer()
+        relireDroits()
+    }
+
+    fun fermerLaQuestion() = _etat.update { it.copy(questionFermee = true) }
 
     /** Les pages de la barre, pour ces droits : les 4 premières, puis « Plus » pour les autres. */
     fun pagesOuvertes(droits: DroitsOnglet): List<PageDeNavigation> = PagesOuvertes.filtrer(pages, droits)
