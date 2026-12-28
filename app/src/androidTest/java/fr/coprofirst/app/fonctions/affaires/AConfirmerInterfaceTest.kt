@@ -79,6 +79,8 @@ class AConfirmerInterfaceTest {
         val service = ouvrirLaSuite("a_confirmer")
         ecran.toucherTag(ReperesFeuilles.suiteEtat("résolu"))
         ecran.toucherTag(ReperesFeuilles.SUITE_FIN)
+        // Ouvert le 2 novembre : la veille ne se choisit pas.
+        jour(" 1 novembre 2026").assertIsNotEnabled()
         ecran.toucherTexte("24 novembre 2026", substring = true)
         ecran.toucherTexte("OK")
         ecran.attendreTexte("24/11/2026", useUnmergedTree = true)

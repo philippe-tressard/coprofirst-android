@@ -10,7 +10,8 @@ package greffe
  * Une description n'est pas un type : le client n'en fait qu'un commentaire (#593 : celle de
  * `AccesAdminOut.perimetre_libelle` raccourcie en v3.153.4). Elle s'écarte du jugement. `readOnly` de même
  * (#664 : `BailOut.locataire_nom_affiche` l'a perdu en v4.25.0) : le champ se lit pareil dans une réponse. L'ordre
- * des champs requis n'en est pas un non plus (#676 : `ObjetOut` les sert dans un autre ordre, contrat 4.5.0) : un ENSEMBLE.
+ * des champs requis n'en est pas un non plus (#676 : `ObjetOut` les sert dans un autre ordre, contrat 4.5.0) : un ENSEMBLE. Les valeurs d'une énumération
+ * aussi (#779) : la neuve se sert au milieu, la greffe la pose à la suite.
  */
 fun memeSchema(bas: Any?, haute: Any?): Boolean = sansAnnotations(bas) == sansAnnotations(haute)
 
@@ -33,10 +34,12 @@ internal fun proprietes(schema: Map<*, *>): Map<*, *> = schema["properties"] as 
 private fun sansDefauts(schema: Map<*, *>): Map<*, *> =
     schema + ("properties" to proprietes(schema).mapValues { (_, propriete) -> (propriete as Map<*, *>) - "default" })
 
+private val ENSEMBLES = setOf("required", "enum")
+
 private fun sansAnnotations(noeud: Any?): Any? = when (noeud) {
     // Une PROPRIÉTÉ nommée « description » est un objet, et se juge : seul le texte s'écarte.
     is Map<*, *> -> noeud.filter { (cle, valeur) -> !(cle == "description" && valeur is String) && !(cle == "readOnly" && valeur is Boolean) }
-        .mapValues { (cle, valeur) -> if (cle == "required" && valeur is List<*>) valeur.toSet() else sansAnnotations(valeur) }
+        .mapValues { (cle, valeur) -> if (cle in ENSEMBLES && valeur is List<*>) valeur.toSet() else sansAnnotations(valeur) }
     is List<*> -> noeud.map { sansAnnotations(it) }
     else -> noeud
 }

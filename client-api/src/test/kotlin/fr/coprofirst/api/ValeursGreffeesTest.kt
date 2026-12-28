@@ -4,9 +4,11 @@
 package fr.coprofirst.api
 
 import fr.coprofirst.api.modeles.StatutTicket
+import greffe.memeSchema
 import greffe.valeursGreffees
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** `VALEURS` (#779) : la greffe n'ajoute à une énumération du plancher que les valeurs nommées — rien d'autre. */
@@ -19,6 +21,7 @@ class ValeursGreffeesTest {
     @Test
     fun uneValeurNommeeSAjouteALaSuite() {
         assertEquals("où qu'elle soit servie", listOf("ouvert", "clos", "neuf"), greffer(etat("ouvert", "neuf", "clos"))["enum"])
+        assertTrue("citée par une autre greffe, elle se juge la même", memeSchema(greffer(etat("ouvert", "neuf", "clos")), etat("ouvert", "neuf", "clos")))
     }
 
     @Test
