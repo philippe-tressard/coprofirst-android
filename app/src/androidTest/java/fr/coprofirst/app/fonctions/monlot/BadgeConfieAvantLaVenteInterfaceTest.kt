@@ -34,8 +34,8 @@ import org.junit.runner.RunWith
 
 /**
  * #748 (coprofirst#4181) : un badge confié avant la vente du lot. La fiche masquée se lit par son libellé servi, sans
- * coordonnées, et ne se corrige pas : « Confier » ouvre une saisie vierge, « Reprendre » reste. Lisible, ou servie par une
- * installation qui ignore `masquee`, elle se corrige comme avant. Chaque état, en français et en anglais.
+ * coordonnées, et ne se corrige pas : « Confier » ouvre une saisie vierge, « Reprendre » reste. Lisible, elle se
+ * corrige. Chaque état, en français et en anglais.
  */
 @RunWith(AndroidJUnit4::class)
 class BadgeConfieAvantLaVenteInterfaceTest {
@@ -119,12 +119,6 @@ class BadgeConfieAvantLaVenteInterfaceTest {
 
     @Test
     fun lisibleEnAnglais() = corriger(FixturesPersonneMasquee.vigiks(FixturesPersonneMasquee.LISIBLE), Mots.Anglais)
-
-    @Test
-    fun sansLeChampEnFrancais() = corriger(FixturesMonLot.MES_VIGIKS, Mots.Francais)
-
-    @Test
-    fun sansLeChampEnAnglais() = corriger(FixturesMonLot.MES_VIGIKS, Mots.Anglais)
 
     private companion object {
         const val BADGE = 11

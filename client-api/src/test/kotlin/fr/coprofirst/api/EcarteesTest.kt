@@ -21,6 +21,7 @@ class EcarteesTest {
         for ((quoi, contrat) in mapOf("vivante" to routes, "à moitié dépréciée" to melee)) {
             assertThrows(quoi, IllegalArgumentException::class.java) { ecarter(contrat.keys.toList(), contrat) }
         }
+        assertThrows("dépréciée et oubliée", IllegalArgumentException::class.java) { ecarter(emptyList(), mutableMapOf("/ecrans" to mapOf("get" to depreciee))) }
         assertThrows("absente du plancher", IllegalArgumentException::class.java) { ecarter(listOf("/partie"), routes) }
     }
 }
