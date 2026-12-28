@@ -53,5 +53,11 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * `telemetrie_question_a_poser` absent se lit faux, et ne le dit pas.
          */
         val QUESTION_MESURE = VersionContrat(4, 37, 0)
+
+        /**
+         * « Non » compte sans le nom, la question se repose à qui avait répondu, et « Plus tard » la remet (coprofirst#4287, #769).
+         * Avant, un « Non » arrête toute mesure : le texte et la réponse restent ceux d'alors.
+         */
+        val MESURE_ANONYME = VersionContrat(4, 38, 0)
     }
 }

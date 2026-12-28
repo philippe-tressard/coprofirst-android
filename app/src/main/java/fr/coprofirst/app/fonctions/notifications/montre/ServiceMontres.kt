@@ -32,7 +32,7 @@ interface ServiceMontres {
     /** DELETE /montres/{id} : la montre ne lit plus rien. */
     suspend fun retirer(id: Int, session: SessionOuverte)
 
-    /** GET /auth/me : le compte a-t-il refusé la mesure d'audience (#434) ? Pas encore répondu n'est pas un refus (`ReponseMesure`, #757) ; `null` : il ne le dit pas. */
+    /** GET /auth/me : le compte a-t-il coupé la mesure d'audience (#434) ? « Non, anonyme » ne la coupe pas (#769). Pas encore répondu n'est pas un refus (`ReponseMesure`, #757) ; `null` : il ne le dit pas. */
     suspend fun refusMesure(session: SessionOuverte): Boolean?
 }
 
@@ -51,6 +51,6 @@ object ServiceMontresApi : ServiceMontres {
     }
 
     override suspend fun refusMesure(session: SessionOuverte) = session.appeler { base, client ->
-        ReponseMesure.lue(AuthApi(base, client).getAuthMe())?.refusee
+        ReponseMesure.lue(AuthApi(base, client).getAuthMe(), session.installation)?.refusee
     }
 }

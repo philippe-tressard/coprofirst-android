@@ -43,13 +43,13 @@ class DroitsInterfaceTest {
         LangueDeLInterface.langue = LangueDeLInterface.FRANCAIS
     }
 
-    private fun ouvrir(langue: String) {
+    private fun ouvrir(langue: String, anonyme: Boolean = true) {
         val compte = Serializer.kotlinxSerializationJson.decodeFromString<UserRead>(FixturesProfil.MOI)
         val service = ServiceProfilApi(SessionOuverte(residenceSimulee(), SessionsParHote()))
         val parlant = LangueAppliquee.envelopper(InstrumentationRegistry.getInstrumentation().targetContext, langue)
         ecran.setContent {
             CompositionLocalProvider(LocalContext provides parlant) {
-                ThemeCoproFirst { Column(Modifier.verticalScroll(rememberScrollState())) { SectionDroits(compte, residenceSimulee(), service, QuestionMesure(null) { }) } }
+                ThemeCoproFirst { Column(Modifier.verticalScroll(rememberScrollState())) { SectionDroits(compte, residenceSimulee(), service, QuestionMesure(null, anonyme) { }) } }
             }
         }
     }
@@ -64,6 +64,13 @@ class DroitsInterfaceTest {
         ouvrir(LangueDeLInterface.FRANCAIS)
         listOf(DROITS, NOTE).forEach(::ditEnEntier)
         ecran.attendreDisparition(hasText("Cette traduction de courtoisie est donnée pour information : la version française fait foi."))
+    }
+
+    /** Une installation qui ne sait pas compter sans le nom garde son texte (#769). */
+    @Test
+    fun uneInstallationPlusAncienneGardeSonTexte() {
+        ouvrir(LangueDeLInterface.FRANCAIS, anonyme = false)
+        ditEnEntier(NOTE_AVANT)
     }
 
     /** La traduction acceptée (coprofirst#4203), suivie de l'avis qu'elle ne fait pas foi. */
@@ -90,9 +97,11 @@ class DroitsInterfaceTest {
             "This courtesy translation is provided for information only: the French version is the authoritative one."
         const val NOTE =
             "Les erreurs, les durées d'affichage et les formulaires ouverts ou envoyés sont comptés sans lien avec votre " +
+            "compte."
+        const val NOTE_AVANT =
+            "Les erreurs, les durées d'affichage et les formulaires ouverts ou envoyés sont comptés sans lien avec votre " +
             "compte, sauf si vous refusez : plus rien n'est alors envoyé tant que vous êtes connecté."
         const val NOTE_EN =
-            "Errors, display times and forms opened or sent are counted without being linked to your account, unless you " +
-            "refuse: nothing is then sent while you are signed in."
+            "Errors, display times and forms opened or sent are counted without being linked to your account."
     }
 }

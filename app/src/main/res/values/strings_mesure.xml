@@ -16,4 +16,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="mesure_fermer">Fermer</string>
     <string name="mesure_accord_enregistre">Votre accord est enregistré.</string>
     <string name="mesure_refus_enregistre">Votre refus est enregistré, et vos données de navigation sont effacées.</string>
+
+    <!-- « Non » compte sans le nom (#769), depuis coprofirst#4287 ; les textes du dessus restent ceux d'une installation plus ancienne. -->
+    <string name="mesure_reposee">La mesure d’audience change : avec « Non », vos visites sont désormais comptées de façon anonyme. Merci de répondre à nouveau.</string>
+    <string name="mesure_suites_anonyme">Si vous répondez « Non », vos visites sont seulement comptées, sans votre nom, et ce qui était rattaché à votre compte est effacé. Vous pouvez changer d’avis dans votre profil.</string>
+    <string name="mesure_note_anonyme">Les erreurs, les durées d\'affichage et les formulaires ouverts ou envoyés sont comptés sans lien avec votre compte.</string>
+    <string name="mesure_oui_nom">Oui, avec mon nom</string>
+    <string name="mesure_non_anonyme">Non, anonyme</string>
+    <string name="mesure_anonyme_enregistre">C’est noté : vos visites sont comptées sans votre nom, et vos données de navigation sont effacées.</string>
 </resources>
