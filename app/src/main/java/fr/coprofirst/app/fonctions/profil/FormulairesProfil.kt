@@ -27,14 +27,13 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.BoutonPlein
+import fr.coprofirst.app.commun.ChampSecret
 import fr.coprofirst.app.commun.ConstantesDuServeur
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.Note
@@ -50,7 +49,6 @@ fun ChampProfil(
     modifier: Modifier = Modifier,
     exemple: String? = null,
     clavier: KeyboardType = KeyboardType.Text,
-    secret: Boolean = false,
     lignes: Int = 1,
     onChange: (String) -> Unit,
 ) {
@@ -61,15 +59,19 @@ fun ChampProfil(
         placeholder = exemple?.let { { Text(it) } },
         singleLine = lignes == 1,
         minLines = lignes,
-        visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = KeyboardOptions(
-            keyboardType = if (secret) KeyboardType.Password else clavier,
-            capitalization = if (clavier == KeyboardType.Text && !secret) KeyboardCapitalization.Sentences else KeyboardCapitalization.None,
-            autoCorrectEnabled = clavier == KeyboardType.Text && !secret,
+            keyboardType = clavier,
+            capitalization = if (clavier == KeyboardType.Text) KeyboardCapitalization.Sentences else KeyboardCapitalization.None,
+            autoCorrectEnabled = clavier == KeyboardType.Text,
         ),
         modifier = modifier.fillMaxWidth().padding(horizontal = Mise.marge).testTag(repere),
     )
 }
+
+/** Un mot de passe d'un formulaire du Profil : `ChampSecret`, à la marge de ses champs. */
+@Composable
+internal fun SecretProfil(valeur: String, libelle: String, repere: String, onChange: (String) -> Unit) =
+    ChampSecret(valeur, libelle, repere, Modifier.padding(horizontal = Mise.marge), onChange = onChange)
 
 /**
  * « Informations personnelles », comme l'iOS (`FormulaireIdentite`) : prénom, nom,
@@ -112,7 +114,7 @@ fun FormulaireIdentite(compte: UserRead, service: ServiceProfil, fermer: () -> U
             }
             AnimatedVisibility(nouvelle) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ChampProfil(saisie.motDePasseActuel, stringResource(R.string.profil_mot_de_passe_actuel), ReperesProfil.IDENTITE_MOT_DE_PASSE, secret = true) {
+                    SecretProfil(saisie.motDePasseActuel, stringResource(R.string.profil_mot_de_passe_actuel), ReperesProfil.IDENTITE_MOT_DE_PASSE) {
                         saisie = saisie.copy(motDePasseActuel = it)
                     }
                     Note(stringResource(R.string.profil_changement_adresse), Modifier.padding(horizontal = Mise.marge + 4.dp))
@@ -175,12 +177,12 @@ fun ChampsMotDePasse(service: ServiceProfil, temporaire: Boolean, reussi: suspen
         Triple(R.string.profil_mot_de_passe_actuel, R.string.profil_mot_de_passe_aide, R.string.profil_modifier_mot_de_passe)
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ChampProfil(actuel, stringResource(libelleActuel), ReperesProfil.MOT_DE_PASSE_ACTUEL, secret = true) { actuel = it }
+        SecretProfil(actuel, stringResource(libelleActuel), ReperesProfil.MOT_DE_PASSE_ACTUEL) { actuel = it }
         Note(stringResource(aide), Modifier.padding(horizontal = Mise.marge + 4.dp))
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ChampProfil(nouveau, stringResource(R.string.profil_nouveau_mot_de_passe), ReperesProfil.MOT_DE_PASSE_NOUVEAU, secret = true) { nouveau = it }
-        ChampProfil(confirmation, stringResource(R.string.profil_confirmation), ReperesProfil.MOT_DE_PASSE_CONFIRMATION, secret = true) { confirmation = it }
+        SecretProfil(nouveau, stringResource(R.string.profil_nouveau_mot_de_passe), ReperesProfil.MOT_DE_PASSE_NOUVEAU) { nouveau = it }
+        SecretProfil(confirmation, stringResource(R.string.profil_confirmation), ReperesProfil.MOT_DE_PASSE_CONFIRMATION) { confirmation = it }
         val marge = Modifier.padding(horizontal = Mise.marge + 4.dp)
         when {
             confirmation.isNotEmpty() && confirmation != nouveau ->

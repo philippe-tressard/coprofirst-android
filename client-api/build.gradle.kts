@@ -5,6 +5,7 @@
 // jointe de la release de coprofirst au plancher (contrat/plancher.env). Rien de
 // généré n'est versionné ; une route absente est un ticket dans coprofirst.
 
+import greffe.corpsGreffe
 import greffe.memeSchema
 import greffe.memeSchemaHorsGreffes
 
@@ -28,6 +29,8 @@ val genere = layout.buildDirectory.dir("generated/openapi")
 // FACULTATIFS (#661) : un champ REQUIS d'un schéma greffé, né après la porte de sa route — l'installation
 // que cette porte ouvre ne le sert pas, et toute la réponse échouerait au décodage. Le client le lit facultatif.
 // Un champ de CHAMPS requis au-dessus du plancher s'y déclare de même (#664).
+// CORPS (#758) : une route du plancher dont le corps prend au-dessus un schéma neuf, celui du plancher plus des champs
+// facultatifs (`corpsGreffe`).
 val greffe = layout.buildDirectory.file("generated/greffe/openapi.json")
 val greffer by tasks.registering {
     val plancher = rootProject.file("contrat/openapi.json")
@@ -42,13 +45,14 @@ val greffer by tasks.registering {
         val chemins = cles["GREFFES"].orEmpty().split(' ').filter { it.isNotBlank() }
         val champs = cles["CHAMPS"].orEmpty().split(' ').filter { it.isNotBlank() }
         val facultatifs = cles["FACULTATIFS"].orEmpty().split(' ').filter { it.isNotBlank() }
+        val corps = cles["CORPS"].orEmpty().split(' ').filter { it.isNotBlank() }
         val lecteur = groovy.json.JsonSlurper()
         @Suppress("UNCHECKED_CAST")
         val contrat = lecteur.parse(plancher) as MutableMap<String, Any?>
-        if (chemins.isEmpty() && champs.isEmpty()) {
-            require(!auDessus.exists()) { "contrat/au-dessus/ sans GREFFES ni CHAMPS : la greffe est morte, retirer le dossier" }
+        if (chemins.isEmpty() && champs.isEmpty() && corps.isEmpty()) {
+            require(!auDessus.exists()) { "contrat/au-dessus/ sans GREFFES, CHAMPS ni CORPS : la greffe est morte, retirer le dossier" }
         } else {
-            require(auDessus.exists()) { "GREFFES ou CHAMPS sans contrat/au-dessus/openapi.json : bash scripts/importer-contrat.sh" }
+            require(auDessus.exists()) { "GREFFES, CHAMPS ou CORPS sans contrat/au-dessus/openapi.json : bash scripts/importer-contrat.sh" }
             @Suppress("UNCHECKED_CAST")
             val haut = lecteur.parse(auDessus) as Map<String, Any?>
             @Suppress("UNCHECKED_CAST")
@@ -95,8 +99,17 @@ val greffer by tasks.registering {
                 routes[chemin] = route
                 aGreffer += cites(route)
             }
+            corps.forEach { chemin ->
+                @Suppress("UNCHECKED_CAST")
+                val route = routes[chemin] as? MutableMap<String, Any?>
+                val change = corpsGreffe(chemin, route, (haut["paths"] as Map<*, *>)[chemin] as? Map<*, *>, schemas, schemasHaut)
+                route!![change.methode] = (route[change.methode] as Map<*, *>) + ("requestBody" to change.corps)
+                aGreffer += change.schema
+            }
             while (aGreffer.isNotEmpty()) {
                 val nom = aGreffer.removeFirst()
+                // Un schéma de CHAMPS est jugé plus haut, hors de ses champs greffés et des défauts (`UserRead`, que `revue` rend, #758).
+                if (nom in greffesParSchema) continue
                 val haute = schemasHaut[nom] ?: error("schéma $nom absent de contrat/au-dessus/openapi.json")
                 if (nom in schemas) {
                     require(memeSchema(schemas[nom], haute)) { "schéma $nom changé au-dessus du plancher : la greffe ne réécrit pas le plancher" }

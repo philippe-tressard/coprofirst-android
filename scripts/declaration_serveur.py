@@ -99,7 +99,8 @@ def a_declarer(version: str, commit: str, env: dict[str, str]) -> str:
               "et son contrat figé au plancher."]
     if env.get("AU_DESSUS"):
         lignes += [f"     Greffe {env['AU_DESSUS']}, figée par `check_versions_en_circulation.py --figer-greffes` :",
-                   f"     routes : {env.get('GREFFES') or 'aucune'}", f"     champs : {env.get('CHAMPS') or 'aucun'}"]
+                   f"     routes : {env.get('GREFFES') or 'aucune'}", f"     champs : {env.get('CHAMPS') or 'aucun'}",
+                   f"     corps : {env.get('CORPS') or 'aucun'}"]
     return "\n".join([*lignes, f"  2. `ANNONCEES` ({ANNONCES}) : "
                       f'Annonce("{APP}", "v{version}", "{commit}", "<jour, AAAA-MM-JJ>")',
                       "  Puis étiqueter CE commit, sous 14 jours ; un autre commit : corriger d'abord l'annonce."])
@@ -148,8 +149,9 @@ def autotest() -> None:
                        ("champ calculé", declaree, annonces.format('Annonce(APP, "v0.8.9", "c", "j")')),
                        ("source cassée", declaree, "ANNONCEES = (\n"), ("page d'erreur", "Not Found", annoncee)):
         cas(quoi, INCONNU, v, a)
-    texte = a_declarer("0.8.9", commit, {"PLANCHER": "v1.0.0", "AU_DESSUS": "v1.1.0", "GREFFES": "/x /y", "CHAMPS": "A.b"})
-    for attendu in ("coprofirst-android 0.8.9, plancher v1.0.0", commit, "v1.1.0", "/x /y", "A.b", DEPOT):
+    texte = a_declarer("0.8.9", commit, {"PLANCHER": "v1.0.0", "AU_DESSUS": "v1.1.0", "GREFFES": "/x /y", "CHAMPS": "A.b",
+                                             "CORPS": "/z"})
+    for attendu in ("coprofirst-android 0.8.9, plancher v1.0.0", commit, "v1.1.0", "/x /y", "A.b", "/z", DEPOT):
         assert attendu in texte, attendu
     assert "Greffe" not in a_declarer("0.8.9", commit, {"PLANCHER": "v1.0.0"})
     # Le texte proposé, collé tel quel (le jour rempli), est accepté.

@@ -171,6 +171,8 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `postAuthPasskeysConnexion` | `ID utilisateur` `Autres infos` |
 | `postAuthAppSession` | `Autres infos` |
 | `postAuthChangePassword` | `Autres infos` |
+| `postAuthMotDePasseOublie` | `E-mail` |
+| `postAuthMoyensDEntreeRevue` | `Autres infos` |
 | `patchAuthMe` | `Nom` `E-mail` `Téléphone` `Autres infos` |
 | `putAuthMonArrivee` | `Nom` `Autres infos` |
 | `postAuthMeDemandeModification` | `Autres infos` |
@@ -254,6 +256,7 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `postAdminComptesUserIdTraiter` | `Autres infos` |
 | `postAdminDemandesProfilDemandeIdTraiter` | `Autres infos` |
 | `postAdminCommandesAccesCmdIdTraiter` | — |
+| `patchAdminUtilisateursUserId` | — |
 | `postAdminUtilisateursUserIdAjouterRole` | `Autres infos` |
 | `postAdminUtilisateursUserIdRetirerRole` | `Autres infos` |
 | `postAdminUtilisateursUserIdAutoMatch` | — |

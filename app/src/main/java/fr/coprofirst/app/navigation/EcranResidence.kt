@@ -71,6 +71,7 @@ import fr.coprofirst.app.commun.miseenpage.LocalPageDuCarnet
 import fr.coprofirst.app.commun.miseenpage.PageEtColonneDeFiche
 import fr.coprofirst.app.commun.miseenpage.ficheLocale
 import fr.coprofirst.app.entree.PorteMotDePasseTemporaire
+import fr.coprofirst.app.entree.PorteMoyensDEntree
 import fr.coprofirst.app.entree.PortePasskeyAEnregistrer
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
@@ -114,11 +115,14 @@ fun EcranResidence(
     // #371 : un mot de passe temporaire tient la résidence derrière sa porte ; choisi, elle
     // s'ouvre en fondu, celui de l'entrée dans une résidence (comme l'iOS). Puis la passkey à
     // enregistrer (#638) : le serveur admet d'abord le changement du mot de passe, comme le site.
+    // Puis ce qui ouvre encore le compte après une réinitialisation (#758), qui se remet à plus tard.
     val porte = when {
         etat.motDePasseAChanger -> Porte.MOT_DE_PASSE
         etat.passkeyAEnregistrer -> Porte.PASSKEY
+        etat.moyensARevoir -> Porte.MOYENS
         else -> Porte.AUCUNE
     }
+    val avis = remember(parcours) { AvisDuGeste() }
     AnimatedContent(
         porte,
         transitionSpec = { fadeIn(tween(DUREE_PORTE_MS, easing = Mouvement.sortie)).togetherWith(fadeOut(tween(DUREE_PORTE_MS / 2))) },
@@ -128,9 +132,9 @@ fun EcranResidence(
         when (fermee) {
             Porte.MOT_DE_PASSE -> PorteMotDePasseTemporaire(session, sortie, relire)
             Porte.PASSKEY -> PortePasskeyAEnregistrer(session, sortie, relire)
+            Porte.MOYENS -> PorteMoyensDEntree(session, sortie, parcours, avis)
             Porte.AUCUNE -> {
                 val question = questionMesure(session.installation, parcours, etat)
-                val avis = remember { AvisDuGeste() }
                 ResidenceOuverte(session, sortie, apparence, lien, lienSuivi, parcours, etat, question, avis)
                 // Une feuille à la fois : la question de la mesure (#757) attend « Garder la session ? », le réseau, et l'écran d'un lien.
                 val libre = parDessus == null && lien == null && !enConsultation
@@ -150,7 +154,7 @@ private fun questionMesure(installation: Installation, parcours: ParcoursResiden
 }
 
 /** Ce qui tient la résidence fermée, d'après GET /auth/me. */
-private enum class Porte { AUCUNE, MOT_DE_PASSE, PASSKEY }
+private enum class Porte { AUCUNE, MOT_DE_PASSE, PASSKEY, MOYENS }
 
 /** La durée du fondu de la porte : celle de l'entrée (`NavigationEntree`). */
 private const val DUREE_PORTE_MS = 220

@@ -33,8 +33,8 @@ class RelireDroitsTest {
 
     @After fun rendre() = Dispatchers.resetMain()
 
-    private fun moi(roles: String, refus: Boolean = false, temporaire: Boolean? = null, passkey: Boolean? = null) = Serializer.kotlinxSerializationJson.decodeFromString<UserRead>(
-        """{${temporaire?.let { "\"mot_de_passe_a_changer\": $it, " } ?: ""}${passkey?.let { "\"passkey_a_enregistrer\": $it, " } ?: ""}"opt_out_telemetrie": $refus, "id": 7, "nom": "Essai", "prenom": "Camille", "email": "camille@residence.example.test",
+    private fun moi(roles: String, refus: Boolean = false, temporaire: Boolean? = null, passkey: Boolean? = null, moyens: Boolean? = null) = Serializer.kotlinxSerializationJson.decodeFromString<UserRead>(
+        """{${temporaire?.let { "\"mot_de_passe_a_changer\": $it, " } ?: ""}${passkey?.let { "\"passkey_a_enregistrer\": $it, " } ?: ""}${moyens?.let { "\"moyens_a_revoir\": $it, " } ?: ""}"opt_out_telemetrie": $refus, "id": 7, "nom": "Essai", "prenom": "Camille", "email": "camille@residence.example.test",
             "statut": "copropriétaire_résident", "role": "résident", "roles": $roles, "actif": true,
             "onboarding_complete": true, "onboarding_etape": 0, "preferences_notifications": "{}",
             "cree_le": "2026-03-02T10:00:00", "nom_affiche": "Camille ESSAI", "nom_aide_affiche": ""}""",
@@ -58,6 +58,9 @@ class RelireDroitsTest {
             fermetures++
             if (refuseLaFermeture) throw ErreurService.Injoignable
         }
+
+        override suspend fun moyensDEntree() = emptyList<MoyenDEntree>()
+        override suspend fun repondreAuxMoyens(motDePasse: String, reponses: Map<MoyenDEntree, Boolean>) = moi()
     }
 
     private fun parcours(compte: ServiceCompte, lu: UserRead? = null, contrat: String? = null) = ParcoursResidence(
@@ -122,6 +125,36 @@ class RelireDroitsTest {
         assertNotNull("relu, le compte se rend", parcours.relireDroits())
         assertFalse("relu, il tombe", parcours.etat.value.passkeyAEnregistrer)
         assertFalse("absent, il vaut faux", parcours(Compte(moi("""["admin"]"""))).etat.value.passkeyAEnregistrer)
+    }
+
+    /**
+     * #758 : ce qui ouvre le compte se revoit à la CONNEXION qui suit la réinitialisation. Une relecture — au retour dans l'app,
+     * d'une session gardée — ne pose pas la question ; « Plus tard », ou une réponse donnée ailleurs, la retire.
+     */
+    @Test
+    fun lesMoyensDEntrerSeRevoientALaConnexionSeulement() = runTest {
+        val aRevoir = moi("""["résident"]""", moyens = true)
+        val connecte = parcours(Compte(aRevoir, moi("""["résident"]""", moyens = false)), lu = aRevoir)
+        assertTrue("à la connexion", connecte.etat.value.moyensARevoir)
+        connecte.relireDroits()
+        assertTrue("toujours à revoir : la question reste", connecte.etat.value.moyensARevoir)
+        connecte.relireDroits()
+        assertFalse("répondu ailleurs, elle tombe", connecte.etat.value.moyensARevoir)
+
+        val plusTard = parcours(Compte(aRevoir), lu = aRevoir)
+        plusTard.remettreLesMoyens()
+        plusTard.relireDroits()
+        assertFalse("remise, elle ne revient pas dans la session", plusTard.etat.value.moyensARevoir)
+        assertFalse("une session gardée ne la pose pas", parcours(Compte(aRevoir)).etat.value.moyensARevoir)
+        assertFalse("absent, il vaut faux", parcours(Compte(), lu = moi("""["résident"]""")).etat.value.moyensARevoir)
+    }
+
+    /** #758 : la réponse rend le compte à jour, et la question tombe avec lui. */
+    @Test
+    fun laReponseAuxMoyensDEntrerFermeLaQuestion() = runTest {
+        val parcours = parcours(Compte(moi("""["résident"]""", moyens = false)), lu = moi("""["résident"]""", moyens = true))
+        parcours.repondreAuxMoyens("un-secret", emptyMap())
+        assertFalse(parcours.etat.value.moyensARevoir)
     }
 
     /**

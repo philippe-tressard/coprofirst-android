@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.modeles.ArriveeSaisie
@@ -32,9 +31,8 @@ import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.BoutonsFeuille
 import fr.coprofirst.app.commun.ChampDate
 import fr.coprofirst.app.commun.FeuilleDeSaisie
-import fr.coprofirst.app.commun.FlowCapsules
 import fr.coprofirst.app.commun.LigneACocher
-import fr.coprofirst.app.commun.Pastille
+import fr.coprofirst.app.commun.ReponseADeux
 import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.commun.rememberEtatDeFeuille
 
@@ -135,13 +133,7 @@ private fun Biens(saisie: SaisieArrivee, changer: (SaisieArrivee) -> Unit) {
 private fun QuestionOuiNon(libelle: Int, reponse: Boolean?, repere: String, repondre: (Boolean) -> Unit) {
     Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(libelle), style = MaterialTheme.typography.bodyLarge, color = LocalCouleurs.current.text)
-        FlowCapsules(espace = 8.dp) {
-            listOf(true to R.string.avis_oui, false to R.string.avis_non).forEach { (valeur, mot) ->
-                Pastille(stringResource(mot), reponse == valeur, Modifier.testTag(ReperesArrivee.reponse(repere, valeur)), role = Role.RadioButton) {
-                    repondre(valeur)
-                }
-            }
-        }
+        ReponseADeux(R.string.avis_oui, R.string.avis_non, reponse, { ReperesArrivee.reponse(repere, it) }, repondre = repondre)
     }
 }
 

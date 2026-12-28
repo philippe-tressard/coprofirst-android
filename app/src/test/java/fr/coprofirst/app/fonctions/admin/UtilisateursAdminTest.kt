@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.admin
 
+import fr.coprofirst.api.modeles.GestesRoles
 import fr.coprofirst.app.commun.repondre
 import fr.coprofirst.app.commun.PhraseAvis
 import fr.coprofirst.app.commun.TonAvis
@@ -141,7 +142,7 @@ class UtilisateursAdminTest {
 
         override suspend fun instanceCommune() = true
 
-        override suspend fun changerRole(id: Int, geste: GesteDeRole) {
+        override suspend fun changerRole(id: Int, geste: GesteDeRole, motDePasse: String?) {
             roles += id to geste
         }
 
@@ -220,6 +221,43 @@ class ServiceUtilisateursApiTest {
         assertEquals("DELETE /api/admin/utilisateurs/11", requete())
     }
 
+    /**
+     * #758 : le mot de passe de qui agit part avec les rôles que le serveur nomme (`sous_preuve`), à l'ajout seulement. Un serveur
+     * plus ancien ne les nomme pas : rien n'est demandé, et le corps reste celui d'avant.
+     */
+    @Test
+    fun leMotDePasseNePartQuAvecLesRolesSousPreuve() = runTest {
+        serveur.repondre(200, "[${FixturesUtilisateurs.CAMILLE}]")
+        assertEquals("un serveur plus ancien ne redemande rien", emptyList<GesteDeRole>(), service.utilisateurs().single().gestesRoles.filter { it.sousPreuve })
+        requete()
+        serveur.repondre(200, "[${FixturesUtilisateurs.NOM_CHANGE}]")
+        val gestes = service.utilisateurs().single().gestesRoles
+        requete()
+        assertEquals("le conseil syndical, et un rôle retiré, sans mot de passe", listOf("admin", "operateur"), gestes.filter { it.sousPreuve }.map { it.role })
+        assertFalse("retirer le rôle ne redemande rien", GestesRoles(admin = GestesRoles.Admin.RETIRER, sousPreuve = listOf("admin")).servis().single().sousPreuve)
+
+        serveur.repondre(200, FixturesUtilisateurs.USER)
+        service.changerRole(11, GesteDeRole("admin", GesteRole.Ajouter))
+        assertEquals("""POST /api/admin/utilisateurs/11/ajouter-role {"role":"admin"}""", requete())
+        serveur.repondre(200, FixturesUtilisateurs.USER)
+        service.changerRole(11, gestes.first { it.role == "admin" }, "un-secret")
+        assertEquals("""POST /api/admin/utilisateurs/11/ajouter-role {"role":"admin","mot_de_passe_actuel":"un-secret"}""", requete())
+        serveur.repondre(202, "{}")
+        service.envoyerLeLien("camille@exemple.test")
+        assertEquals("""POST /api/auth/mot-de-passe-oublie {"email":"camille@exemple.test"}""", requete())
+    }
+
+    /** #758 : le nouveau nom se confirme par ce seul champ ; sans `ancien_nom` servi, rien n'est à confirmer. */
+    @Test
+    fun leNouveauNomSeConfirmeSeul() = runTest {
+        serveur.repondre(200, "[${FixturesUtilisateurs.CAMILLE}, ${FixturesUtilisateurs.NOM_CHANGE}]")
+        assertEquals(listOf(null, "Camille FICTIF"), service.utilisateurs().map { it.ancienNom })
+        requete()
+        serveur.repondre(200, FixturesUtilisateurs.USER)
+        service.confirmerLeNom(11)
+        assertEquals("""PATCH /api/admin/utilisateurs/11 {"nom_confirme":true}""", requete())
+    }
+
     @Test
     fun lesDemandesDeProfilSeTraitentParLeurRoute() = runTest {
         serveur.repondre(200, """[{"id": 41, "utilisateur_id": 31, "statut_demande": "en_attente", "statut_souhaite": "copropriétaire_bailleur",
@@ -278,22 +316,4 @@ class ServiceUtilisateursApiTest {
                 override suspend fun instanceCommune() = false
             }) { null }.apply { charger() }.lecteur)
     }
-}
-
-/** Des comptes inventés, à la forme des routes : aucun nom réel. */
-object FixturesUtilisateurs {
-    const val CAMILLE = """{"id": 11, "prenom": "Camille", "nom": "Exemple", "nom_affiche": "Camille EXEMPLE",
-      "nom_aide_affiche": "", "est_moderateur": true, "email": "camille@exemple.test",
-      "statut": "copropriétaire_résident", "role": "propriétaire", "roles": ["propriétaire", "conseil_syndical", "admin"],
-      "actif": true, "email_verifie": true, "batiment_nom": "Bâtiment A", "has_lots": true, "has_tc": false,
-      "has_vigik": true, "has_bail": false, "etiquettes": {"loti": "ok", "tc": "manque", "vigik": "ok", "bail": "sans_objet"},
-      "onboarding_complete": true, "onboarding_etape": 4, "preferences_notifications": "{}",
-      "communaute_ban_jusqu_au": "2026-12-05T10:00:00Z", "communaute_banni": true,
-      "gestes_roles": {"conseil_syndical": "retirer", "admin": null, "operateur": "ajouter"},
-      "derniere_connexion": "2026-11-09T18:20:00Z", "cree_le": "2025-03-02T10:00:00Z"}"""
-
-    const val USER = """{"id": 11, "prenom": "Camille", "nom": "Exemple", "email": "camille@exemple.test",
-      "statut": "copropriétaire_résident", "role": "propriétaire", "actif": true, "onboarding_complete": true,
-      "onboarding_etape": 4, "preferences_notifications": "{}", "cree_le": "2025-03-02T10:00:00Z",
-      "nom_affiche": "Camille EXEMPLE", "nom_aide_affiche": "", "communaute_banni": true}"""
 }

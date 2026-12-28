@@ -43,6 +43,7 @@ import kotlinx.coroutines.launch
 /** Les repères d'une porte, ceux de l'iOS (`residence.deconnecter`). */
 object ReperesPorte {
     const val DECONNECTER = "residence.deconnecter"
+    const val PLUS_TARD = "residence.plusTard"
 }
 
 /** Ce qu'une porte donne à son contenu : la marge des notes et la relecture du compte. */
@@ -53,6 +54,8 @@ class InterieurDePorte(val marge: Dp, val relireLeCompte: suspend () -> Unit)
  * résidence n'ouvre que son contenu et la déconnexion, confirmée comme ailleurs. Le mot de passe
  * temporaire (#371) et la passkey à enregistrer (#638) en sont deux ; `relire` relit le compte, et
  * le drapeau tombé lève la porte. Tirer vers le bas relit aussi le compte.
+ * `plusTard` : la porte que le serveur ne tient pas (la revue des moyens d'entrer, #758) se remet à la connexion suivante ;
+ * « Plus tard » y tient la place de « Se déconnecter », comme au site (`PassageOblige.svelte`, `remettable`).
  * Le titre est dans le contenu (`EnTeteDeFormulaire`), comme l'iOS et le site (#413, coprofirst-ios#411) : dans la barre,
  * à côté de « Se déconnecter », il était coupé ; ici il passe à la ligne au plus grand texte.
  */
@@ -64,6 +67,7 @@ fun PorteDeResidence(
     titre: String,
     repereTitre: String,
     relire: suspend () -> Boolean,
+    plusTard: (() -> Unit)? = null,
     contenu: @Composable ColumnScope.(InterieurDePorte) -> Unit,
 ) {
     val couleurs = LocalCouleurs.current
@@ -84,10 +88,14 @@ fun PorteDeResidence(
             TopAppBar(
                 title = {},
                 navigationIcon = {
-                    TextButton(
-                        onClick = { sortir = GesteDeSortie.Deconnecter(session.installation.nom) },
-                        modifier = Modifier.testTag(ReperesPorte.DECONNECTER),
-                    ) { Text(stringResource(R.string.se_deconnecter)) }
+                    if (plusTard != null) {
+                        TextButton(plusTard, Modifier.testTag(ReperesPorte.PLUS_TARD)) { Text(stringResource(R.string.garde_plus_tard)) }
+                    } else {
+                        TextButton(
+                            onClick = { sortir = GesteDeSortie.Deconnecter(session.installation.nom) },
+                            modifier = Modifier.testTag(ReperesPorte.DECONNECTER),
+                        ) { Text(stringResource(R.string.se_deconnecter)) }
+                    }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = couleurs.bg),
             )
