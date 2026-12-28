@@ -178,4 +178,9 @@ object ReperesArrivee {
     fun bien(nature: String) = "arrivee.bien.$nature"
     fun numero(nature: String) = "arrivee.numero.$nature"
     fun ligne(id: Int) = "$SOCIETE.$id"
+
+    // Les lots au seul nom de famille (#771).
+    fun lotDuNom(id: Int) = "arrivee.nom.$id"
+    const val NOM_ILLISIBLE = "arrivee.nom.illisible"
+    const val NOM_RATTACHER = "arrivee.nom.rattacher"
 }

@@ -58,4 +58,9 @@ site (coprofirst#4130, `en/arrivee.ts`).
     <string name="arrivee_rattacher">Link these units</string>
     <string name="arrivee_societe_rattachee">The company\'s units are linked to this account.</string>
     <string name="arrivee_societe_non_rattachee">The company\'s units are not linked: %1$s</string>
+    <string name="arrivee_nom_question">The managing agent\'s file lists these units under this surname, without naming this person in full. Tick those that belong to them:</string>
+    <string name="arrivee_nom_question_homonyme">Another person has the same surname and first name. Tick the units of the person whose account this is:</string>
+    <string name="arrivee_nom_porteurs">Also have this surname:</string>
+    <string name="arrivee_nom_illisible">The units under this surname could not be read.</string>
+    <string name="arrivee_nom_rattaches">The units are linked to this account.</string>
 </resources>
