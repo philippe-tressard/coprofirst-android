@@ -53,6 +53,8 @@ object LienDuSite {
      * ⚠️ Divergence déclarée : un sondage ouvre sa fiche, les idées, les petites annonces et les avis leur
      * onglet, le compte son Profil ; l'iOS ouvre la Communauté ou déplie le texte. Ici, la porte connaît les
      * fiches par leur nature (#85) et chaque onglet par son adresse sur le site (`OngletsDuSite.routes`).
+     *
+     * ⚠️ Divergence déclarée (d'étape, coprofirst-ios#872) : une alerte ouvre ici le sous-onglet qu'elle vise (Archives des baux).
      */
     fun deLAlerte(lien: String?): Destination? {
         if (lien == null || !lien.startsWith("/") || lien.startsWith("//")) return null
@@ -70,10 +72,10 @@ object LienDuSite {
     private fun segments(chemin: String): List<String> =
         chemin.substringBefore('#').substringBefore('?').split('/').filter { it.isNotEmpty() }
 
-    /** L'onglet qui porte cette adresse : `/annonces` est un onglet de la Communauté. */
+    /** L'onglet qui porte cette adresse : `/annonces` est un onglet de la Communauté, `/mon-lot/location/archives` un sous-onglet (#770). */
     private fun onglet(route: String): Destination.Page? = OngletsDuSite.routes.firstNotNullOfOrNull { (page, routes) ->
         routes.entries.firstOrNull { it.value == route }?.let { Destination.Page(page, it.key) }
-    }
+    } ?: OngletsDuSite.sousOnglets[route]
 
     private fun page(route: String): Destination.Page? =
         PagesParDefaut.toutes.firstOrNull { it.route == route }?.let { Destination.Page(it.id) }

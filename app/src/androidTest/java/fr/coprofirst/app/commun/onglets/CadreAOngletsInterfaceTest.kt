@@ -21,6 +21,7 @@ import fr.coprofirst.app.fonctions.profil.AccesSimules
 import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.navigation.DroitsOnglet
+import fr.coprofirst.app.navigation.OngletVise
 import fr.coprofirst.app.navigation.OngletsDuSite
 import fr.coprofirst.app.navigation.PagesParDefaut
 import fr.coprofirst.app.navigation.ouverts
@@ -90,7 +91,7 @@ class CadreAOngletsInterfaceTest {
     /** #657 : la porte vise un onglet, la page s'ouvre sur lui, et les autres se touchent ensuite. */
     @Test
     fun laPageSOuvreSurLOngletVise() {
-        ecran.setContent { ThemeCoproFirst { CadreAOnglets(contexte(conseil).copy(ongletVise = "badges"), page) } }
+        ecran.setContent { ThemeCoproFirst { CadreAOnglets(contexte(conseil).copy(ongletVise = OngletVise("badges")), page) } }
 
         ecran.onNodeWithTag(ReperesOnglets.onglet("badges")).assertIsSelected()
         ecran.onNodeWithText("Écran des badges").assertIsDisplayed()
@@ -102,7 +103,7 @@ class CadreAOngletsInterfaceTest {
     /** Un onglet que la page n'a pas laisse le premier. */
     @Test
     fun unOngletViseInconnuLaisseLePremier() {
-        ecran.setContent { ThemeCoproFirst { CadreAOnglets(contexte(conseil).copy(ongletVise = "inconnu"), page) } }
+        ecran.setContent { ThemeCoproFirst { CadreAOnglets(contexte(conseil).copy(ongletVise = OngletVise("inconnu")), page) } }
 
         ecran.onNodeWithTag(ReperesOnglets.onglet("validations")).assertIsSelected()
     }

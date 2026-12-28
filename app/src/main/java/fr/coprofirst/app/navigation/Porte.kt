@@ -5,6 +5,7 @@ package fr.coprofirst.app.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import java.io.Serializable
 
 /**
  * Où un écran peut mener dans la résidence ouverte — la porte de l'iOS
@@ -18,9 +19,9 @@ sealed interface Destination {
     /**
      * Une page du menu, par son identifiant (`PagesParDefaut`), ou une entrée fixe de « Plus » ; `onglet` :
      * celui d'une page à onglets sur lequel l'ouvrir (`espace-cs` › `baux`, #657), que `CadreAOnglets` honore —
-     * un onglet que le compte n'a pas laisse le premier.
+     * un onglet que le compte n'a pas laisse le premier. `sous` : son sous-onglet (`location` › `archives`, #770).
      */
-    data class Page(val id: String, val onglet: String? = null) : Destination
+    data class Page(val id: String, val onglet: String? = null, val sous: String? = null) : Destination
 
     /**
      * Un élément précis, par sa nature (`affaire`, `sondage`… — celles du fil) et son
@@ -38,12 +39,18 @@ sealed interface Destination {
  */
 class FicheDeMenu(@StringRes val titre: Int, val ecran: @Composable (ContexteDeMenu, String) -> Unit)
 
+/**
+ * L'onglet, et son sous-onglet, sur lequel la porte ouvre une page. `demande` compte les demandes : la même alerte touchée
+ * une seconde fois ramène à l'onglet qu'on avait quitté (#770).
+ */
+data class OngletVise(val onglet: String, val sous: String? = null, val demande: Int = 0) : Serializable
+
 /** Où la porte pose une destination — `Aiguillage` de l'iOS. */
 sealed interface Aiguillage {
     /** Une page de la barre, et l'onglet de cette page où l'ouvrir (`Destination.Page.onglet`). */
-    data class Onglet(val id: String, val vise: String? = null) : Aiguillage
+    data class Onglet(val id: String, val vise: OngletVise? = null) : Aiguillage
 
-    data class PageDePlus(val id: String, val vise: String? = null) : Aiguillage
+    data class PageDePlus(val id: String, val vise: OngletVise? = null) : Aiguillage
 
     data class Fiche(val element: Destination.Element) : Aiguillage
 
@@ -70,12 +77,14 @@ sealed interface Aiguillage {
             cloche: Boolean,
         ): Aiguillage = when (destination) {
             is Destination.Page -> when {
-                destination.id in barre -> Onglet(destination.id, destination.onglet)
-                destination.id in plus || PagesDePlus.fixe(destination.id) != null -> PageDePlus(destination.id, destination.onglet)
+                destination.id in barre -> Onglet(destination.id, destination.vise)
+                destination.id in plus || PagesDePlus.fixe(destination.id) != null -> PageDePlus(destination.id, destination.vise)
                 else -> Aucun
             }
             is Destination.Element -> if (destination.nature in fiches) Fiche(destination) else Aucun
             Destination.Notifications -> if (cloche) Cloche else Aucun
         }
+
+        private val Destination.Page.vise: OngletVise? get() = onglet?.let { OngletVise(it, sous) }
     }
 }

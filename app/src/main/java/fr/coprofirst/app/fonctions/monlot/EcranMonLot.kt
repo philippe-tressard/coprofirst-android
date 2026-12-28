@@ -57,6 +57,7 @@ import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.navigation.Destination
 import fr.coprofirst.app.navigation.DroitsOnglet
+import fr.coprofirst.app.navigation.OngletVise
 import fr.coprofirst.app.session.SessionOuverte
 
 /** Les repères des tests d'interface : les identifiants d'accessibilité de l'iOS. */
@@ -126,7 +127,7 @@ enum class FeuilleAcces { Demander, Declarer }
 @Composable
 fun EcranMonLot(contexte: ContexteDeMenu) {
     val service = remember(contexte.session) { ServiceMonLotApi(contexte.session) }
-    EcranMonLot(service, contexte.session, contexte.barre, contexte.droits, contexte.ouvrir, contexte.relireDroits)
+    EcranMonLot(service, contexte.session, contexte.barre, contexte.droits, contexte.ouvrir, contexte.ongletVise, contexte.relireDroits)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -138,9 +139,13 @@ internal fun EcranMonLot(
     droitsConnus: DroitsOnglet,
     /** La porte du menu : « Ma fiche » y ouvre ses dossiers. */
     ouvrirDestination: (Destination) -> Boolean,
+    /** L'onglet que vise un lien ou une alerte (#770) ; `null` : « Mes lots ». */
+    ongletVise: OngletVise? = null,
     relire: suspend () -> UserRead?,
 ) {
-    var onglet by rememberSaveable { mutableStateOf(DroitsMonLot.ONGLET_LOTS) }
+    var vise by rememberSaveable(ongletVise) { mutableStateOf(ongletVise ?: OngletVise(DroitsMonLot.ONGLET_LOTS)) }
+    // Retoucher l'onglet ouvert ne le quitte pas : son sous-onglet reste.
+    val choisir = { onglet: String -> if (onglet != vise.onglet) vise = OngletVise(onglet) }
     var relecture by rememberSaveable { mutableIntStateOf(0) }
     var versionAcces by rememberSaveable { mutableIntStateOf(0) }
     var feuille by rememberSaveable { mutableStateOf<FeuilleAcces?>(null) }
@@ -161,11 +166,11 @@ internal fun EcranMonLot(
                 squelette = { SqueletteMonLot() },
             ) { donnees, recharger ->
                 // Un onglet masqué ne s'atteint pas (la redirection du site).
-                val ouvert = onglet.takeIf { id -> donnees.onglets.any { it.id == id } } ?: DroitsMonLot.ONGLET_LOTS
+                val ouvert = vise.onglet.takeIf { id -> donnees.onglets.any { it.id == id } } ?: DroitsMonLot.ONGLET_LOTS
                 if (ouvert == DroitsMonLot.ONGLET_FICHE) {
                     // Elle porte sa liste paresseuse, qui ne se pose pas dans une page qui défile déjà.
                     OngletMaFiche(service.maFiche, service.plan, session, ouvrirDestination, relecture) {
-                        EnteteDeListe(donnees.onglets, ouvert, DescriptifsRelus.affiche(DroitsMonLot.PAGE, ouvert)) { onglet = it }
+                        EnteteDeListe(donnees.onglets, ouvert, DescriptifsRelus.affiche(DroitsMonLot.PAGE, ouvert), choisir)
                     }
                     return@Chargement
                 }
@@ -173,13 +178,13 @@ internal fun EcranMonLot(
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 32.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    BarreOnglets(donnees.onglets, ouvert, marges = PaddingValues(horizontal = Mise.marge)) { onglet = it }
+                    BarreOnglets(donnees.onglets, ouvert, marges = PaddingValues(horizontal = Mise.marge), choisir = choisir)
                     Column(
                         Modifier.largeurDeLecture().fillMaxWidth().padding(horizontal = Mise.marge, vertical = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(Mise.ecart),
                     ) {
                         Descriptif(ouvert)
-                        Page(ouvert, donnees, service, versionAcces, relecture, avis, barre, recharger) { feuille = it }
+                        Page(ouvert, vise, donnees, service, versionAcces, relecture, avis, barre, recharger) { feuille = it }
                     }
                 }
                 when (feuille) {
@@ -207,6 +212,7 @@ private fun Descriptif(onglet: String) {
 @Composable
 private fun Page(
     onglet: String,
+    vise: OngletVise,
     donnees: DonneesMonLot,
     service: ServiceMonLot,
     versionAcces: Int,
@@ -225,7 +231,7 @@ private fun Page(
             OngletAcces(type, donnees, service, versionAcces, avis, recharger)
         }
         erreur != null -> LectureImpossible(R.string.monlot_erreur_lots, erreur)
-        onglet == DroitsMonLot.ONGLET_LOCATION -> OngletLocation(donnees, service, avis, recharger)
+        onglet == DroitsMonLot.ONGLET_LOCATION -> OngletLocation(donnees, service, avis, recharger, vise)
         else -> OngletLots(donnees, service, relecture, avis, recharger)
     }
 }
