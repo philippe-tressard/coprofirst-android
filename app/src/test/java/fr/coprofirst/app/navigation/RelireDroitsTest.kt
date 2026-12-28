@@ -52,10 +52,16 @@ class RelireDroitsTest {
             if (refuseLaReponse) throw ErreurService.Injoignable
             reponses += accepte
         }
+        var fermetures = 0
+        var refuseLaFermeture = false
+        override suspend fun fermerLaQuestion() {
+            fermetures++
+            if (refuseLaFermeture) throw ErreurService.Injoignable
+        }
     }
 
-    private fun parcours(compte: ServiceCompte, lu: UserRead? = null) = ParcoursResidence(
-        SessionOuverte(Installation("https://residence.test", "Les Glycines"), SessionsParHote(OkHttpClient()), Dispatchers.Unconfined),
+    private fun parcours(compte: ServiceCompte, lu: UserRead? = null, contrat: String? = null) = ParcoursResidence(
+        SessionOuverte(Installation("https://residence.test", "Les Glycines", versionContrat = contrat), SessionsParHote(OkHttpClient()), Dispatchers.Unconfined),
         compte,
         CompteurNonLues(),
         lu,
@@ -148,7 +154,48 @@ class RelireDroitsTest {
         assertFalse(parcours.etat.value.questionAPoser)
     }
 
-    /** #757 : fermer n'est pas répondre — rien ne part, et la question revient à une autre ouverture. */
+    private fun questionServie(aPoser: Boolean) = sansReponse.copy(telemetrieQuestionAPoser = aPoser)
+
+    /** coprofirst#4255 : le serveur dit quand poser la question ; sans réponse ne suffit plus. Avant la 4.63.0, cela suffit. */
+    @Test
+    fun laQuestionSePoseQuandLeServeurLeDit() = runTest {
+        fun posee(contrat: String, aPoser: Boolean) = parcours(Compte(questionServie(aPoser)), contrat = contrat).etat.value.questionAPoser
+        assertFalse("la première venue", posee("4.37.0", aPoser = false))
+        assertTrue("un autre jour", posee("4.37.0", aPoser = true))
+        assertTrue("un serveur qui ne sert pas encore le champ", posee("4.36.0", aPoser = false))
+        val repondu = moi("""["résident"]""").copy(telemetrieADemander = false, telemetrieQuestionAPoser = true)
+        assertFalse("une réponse donnée l'emporte", parcours(Compte(repondu), contrat = "4.37.0").etat.value.questionAPoser)
+    }
+
+    /** coprofirst#4255 : jugée à l'ouverture — une relecture en cours d'usage la retire, elle ne la fait pas surgir. */
+    @Test
+    fun uneRelectureNeFaitPasSurgirLaQuestion() = runTest {
+        val surgie = parcours(Compte(questionServie(false), questionServie(true)), contrat = "4.37.0")
+        surgie.relireDroits()
+        assertFalse(surgie.etat.value.questionAPoser)
+        val retiree = parcours(Compte(questionServie(true), questionServie(false)), contrat = "4.37.0")
+        retiree.relireDroits()
+        assertFalse("fermée sur le site", retiree.etat.value.questionAPoser)
+    }
+
+    /** coprofirst#4255 : fermée, le serveur le retient ; un échec ne se dit pas, et un lien n'est pas une fermeture. */
+    @Test
+    fun laQuestionFermeeSeDitAuServeurQuiLaRetient() = runTest {
+        val serveur = Compte(questionServie(true)).apply { refuseLaFermeture = true }
+        val parcours = parcours(serveur, contrat = "4.37.0")
+        parcours.remettreLaQuestion()
+        assertFalse(parcours.etat.value.questionAPoser)
+        assertEquals("un lien passe devant : personne n'a fermé", 0, serveur.fermetures)
+        parcours.fermerLaQuestion()
+        assertEquals(1, serveur.fermetures)
+        assertFalse(parcours.etat.value.questionAPoser)
+        assertTrue("fermer n'est pas répondre", serveur.reponses.isEmpty())
+        val ancien = Compte(sansReponse)
+        parcours(ancien, contrat = "4.36.0").fermerLaQuestion()
+        assertEquals("la route n'existe pas encore", 0, ancien.fermetures)
+    }
+
+    /** #757, avant la 4.63.0 : fermer n'est pas répondre — rien ne part, et la question revient à une autre ouverture. */
     @Test
     fun fermerLaQuestionNEstPasRepondre() = runTest {
         val serveur = Compte(sansReponse)
@@ -160,7 +207,7 @@ class RelireDroitsTest {
         assertTrue(parcours(Compte(sansReponse)).etat.value.questionAPoser)
         // Un lien arrive avant que le compte soit lu : la question ne se pose pas à cette ouverture.
         val parLien = parcours(Compte(null, sansReponse))
-        parLien.fermerLaQuestion()
+        parLien.remettreLaQuestion()
         parLien.relireDroits()
         assertFalse(parLien.etat.value.questionAPoser)
     }

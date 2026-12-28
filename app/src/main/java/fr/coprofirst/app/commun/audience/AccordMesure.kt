@@ -102,8 +102,7 @@ private fun Reponse(libelle: Int, repere: String, donnee: Boolean, actif: Boolea
 }
 
 /**
- * La question posée à l'ouverture de la résidence, tant que le compte n'y a pas répondu (`posee`). La fermer n'est pas
- * répondre. La réponse enregistrée se dit par `avis`, celui de la page dessous : la fenêtre s'est fermée.
+ * La question posée à l'ouverture de la résidence, quand le parcours le dit (`posee`). La fermer n'est pas répondre. La réponse enregistrée se dit par `avis`, celui de la page dessous : la fenêtre s'est fermée.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
