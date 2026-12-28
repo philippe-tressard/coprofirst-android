@@ -103,12 +103,19 @@ data class OptionAffaire(val cle: String, val action: String, val etat: String, 
  * Ce que « Ajouter une suite » envoie : un commentaire, ou un nouvel état — garder l'état
  * courant fait de l'entrée un simple commentaire (`EvolForm` du site).
  */
-data class SaisieSuite(val statutActuel: String, val statut: String = statutActuel, val contenu: String = "") {
+data class SaisieSuite(
+    val statutActuel: String,
+    val statut: String = statutActuel,
+    val contenu: String = "",
+    /** La coche « En stand-by » (#778) ; `null` : elle ne s'offre pas, et la Suite n'en dit rien. */
+    val pause: PauseDeSuite? = null,
+) {
     val changeEtat: Boolean get() = statut != statutActuel
     val texte: String get() = contenu.trim()
 
-    /** Le texte est requis quand l'entrée n'apporte que lui. */
-    val prete: Boolean get() = changeEtat || texte.isNotEmpty()
+    /** Le texte est requis quand l'entrée n'apporte que lui, ou qu'elle met en pause ; la pause veut aussi son jour de reprise. */
+    val texteRequis: Boolean get() = !changeEtat || pauseEnvoyee?.active == true
+    val prete: Boolean get() = (!texteRequis || texte.isNotEmpty()) && pauseEnvoyee.let { it?.active != true || it.reprise != null }
     val type: String get() = if (changeEtat) "etat" else "commentaire"
 
     companion object {

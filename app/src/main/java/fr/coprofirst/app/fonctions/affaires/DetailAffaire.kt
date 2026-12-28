@@ -12,6 +12,7 @@ import fr.coprofirst.app.commun.lecture.Lecture
 import fr.coprofirst.app.commun.lecture.LieuServi
 import fr.coprofirst.app.commun.texte.Separateur
 import java.time.Instant
+import java.time.LocalDate
 
 /**
  * Une affaire — ou une actualité, qui en EST une de catégorie Actualité — telle que sa
@@ -67,6 +68,8 @@ data class DetailAffaire(
     val agendaPropose: Boolean = false,
     /** La proposition de reclassement à trancher, servie à l'auteur d'un dossier Bug (coprofirst#3733) ; `null` : aucun encart. */
     val reclassement: PropositionDeReclassement? = null,
+    /** En stand-by jusqu'à ce jour (`stand_by_reprise`, #778) ; `null` hors d'une pause. */
+    val standBy: LocalDate? = null,
 ) {
     val estActualite: Boolean get() = categorie == TablesAffaires.CATEGORIE_ACTUALITE
 
@@ -110,7 +113,7 @@ data class DetailAffaire(
             suiviActualiteLibelle = t.suiviActualiteLibelle,
             prestataires = t.prestataires.orEmpty().map { PrestataireAffaire(it.id, it.nom) },
             rythme = t.contrat?.frequenceLibelle ?: t.frequenceLibelle, close = t.close,
-            lecture = t.lecture?.let(Lecture::depuis), agendaPropose = t.agendaPropose ?: false,
+            lecture = t.lecture?.let(Lecture::depuis), agendaPropose = t.agendaPropose ?: false, standBy = t.standByReprise,
         )
     }
 }

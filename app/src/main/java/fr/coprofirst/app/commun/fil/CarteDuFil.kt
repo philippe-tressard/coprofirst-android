@@ -42,6 +42,7 @@ import fr.coprofirst.app.charte.TracesDuSite
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.PastilleMain
 import fr.coprofirst.app.commun.PastillePrestataires
+import fr.coprofirst.app.commun.PastilleStandBy
 import fr.coprofirst.app.commun.PastilleSuites
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.desaturee
@@ -140,12 +141,13 @@ private fun TexteDeCarte(element: ElementDuFil, maintenant: Instant, modifier: M
         if (detail.isNotEmpty()) {
             Text(detail, style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        // Chez quel prestataire (#714), qui la lit, puis où (#129, #130) — rien hors affaire ni pour le défaut.
-        if (main?.noms != null || Lecture.aMontrer(element.meta.lecture) != null || element.meta.lieu != null) {
+        // Chez quel prestataire (#714), qui la lit, où (#129, #130), puis sa pause (#778) — rien hors affaire ni pour le défaut.
+        if (main?.noms != null || Lecture.aMontrer(element.meta.lecture) != null || element.meta.lieu != null || element.meta.standBy != null) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 PastillePrestataires(main)
                 PastilleLecture(element.meta.lecture)
                 EtiquetteLieu(element.meta.lieu)
+                PastilleStandBy(element.meta.standBy)
             }
         }
     }

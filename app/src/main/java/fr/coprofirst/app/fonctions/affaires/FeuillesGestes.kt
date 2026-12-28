@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.affaires
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -38,8 +39,10 @@ import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.BoutonsFeuille
+import fr.coprofirst.app.commun.ChampDate
 import fr.coprofirst.app.commun.FeuilleDeSaisie
 import fr.coprofirst.app.commun.Libelle
+import fr.coprofirst.app.commun.LigneACocher
 import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.commun.rememberEtatDeFeuille
 import fr.coprofirst.app.commun.texte.TexteDuSite
@@ -51,6 +54,8 @@ object ReperesFeuilles {
     const val REPONDRE_ENVOYER = "repondre.envoyer"
     const val SUITE_TEXTE = "suite.texte"
     const val SUITE_ENREGISTRER = "suite.enregistrer"
+    const val SUITE_STAND_BY = "suite.standby"
+    const val SUITE_REPRISE = "suite.standby.reprise"
     fun suiteEtat(code: String) = "suite.etat.$code"
 }
 
@@ -145,10 +150,11 @@ internal fun FeuilleSuite(
     fermer: () -> Unit,
     corrigee: SuiteAffaire? = null,
     nonSuivie: (IssueCorrection) -> Unit = {},
+    pause: PauseDeSuite? = null,
     envoyee: (changeEtat: Boolean) -> Unit,
 ) {
     var saisie by remember(affaire.id, corrigee?.id) {
-        mutableStateOf(corrigee?.let { SaisieSuite.corrigeant(it, affaire) } ?: SaisieSuite(affaire.statut))
+        mutableStateOf(corrigee?.let { SaisieSuite.corrigeant(it, affaire) } ?: SaisieSuite(affaire.statut, pause = pause))
     }
     val proposes = remember(affaire) { SaisieSuite.etats(affaire) }
     // En correction, le Suivi ne se montre que si la liste sait dire les deux états de l'entrée.
@@ -171,7 +177,7 @@ internal fun FeuilleSuite(
             Column(Modifier.selectableGroup()) {
                 etats.forEach { e ->
                     Row(
-                        Modifier.fillMaxWidth().selectable(saisie.statut == e.code, role = Role.RadioButton) { saisie = saisie.copy(statut = e.code) }
+                        Modifier.fillMaxWidth().selectable(saisie.statut == e.code, role = Role.RadioButton) { saisie = saisie.choisir(e.code) }
                             .padding(vertical = 4.dp).testTag(ReperesFeuilles.suiteEtat(e.code)),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -188,6 +194,7 @@ internal fun FeuilleSuite(
             }
             Text(stringResource(pied), style = MaterialTheme.typography.bodySmall, color = LocalCouleurs.current.textMuted)
         }
+        saisie.pauseMontree(affaire.referentiels)?.let { CocheStandBy(it) { neuve -> saisie = saisie.copy(pause = neuve) } }
         Libelle(stringResource(R.string.suite_commentaire), Modifier.semantics { heading() })
         val fige = corrigee?.contenu?.takeIf { corrigee.contenuSaisi == null }
         if (fige != null) {
@@ -197,9 +204,23 @@ internal fun FeuilleSuite(
         } else {
             OutlinedTextField(
                 saisie.contenu, { saisie = saisie.copy(contenu = it) }, Modifier.fillMaxWidth().testTag(ReperesFeuilles.SUITE_TEXTE),
-                placeholder = { Text(stringResource(if (saisie.changeEtat) R.string.suite_mot_facultatif else R.string.suite_commentaire_indication)) },
+                placeholder = { Text(stringResource(if (saisie.texteRequis) R.string.suite_commentaire_indication else R.string.suite_mot_facultatif)) },
                 minLines = 4,
             )
         }
+    }
+}
+
+/** « En stand-by », et son jour de reprise dès qu'elle est cochée (`CaseStandBy` du site). */
+@Composable
+private fun CocheStandBy(pause: PauseDeSuite, changer: (PauseDeSuite) -> Unit) {
+    LigneACocher(stringResource(R.string.suite_stand_by), pause.cochee, Modifier.testTag(ReperesFeuilles.SUITE_STAND_BY)) {
+        changer(pause.copy(cochee = it))
+    }
+    AnimatedVisibility(pause.cochee) {
+        ChampDate(
+            stringResource(R.string.suite_date_reprise), pause.reprise, ReperesFeuilles.SUITE_REPRISE,
+            minimum = PauseDeSuite.premierJour(),
+        ) { changer(pause.copy(reprise = it)) }
     }
 }

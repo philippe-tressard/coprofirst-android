@@ -72,6 +72,8 @@ internal fun BandeauAffaire(
     moderation: Boolean,
     /** « Ajouter à mon agenda » dans « Partager » (`agendaOffert`, #412). */
     agenda: Boolean = false,
+    /** La coche « En stand-by » de la Suite (`PauseDeSuite.offerte`, #778). */
+    pause: PauseDeSuite? = null,
 ) {
     val c = LocalCouleurs.current
     val ressources = LocalResources.current
@@ -172,7 +174,7 @@ internal fun BandeauAffaire(
             avis.direApresFermeture(ressources.getString(R.string.geste_reponse_envoyee))
             recharger()
         }
-        FeuilleGeste.Suite -> FeuilleSuite(affaire, service, fermer) { changeEtat ->
+        FeuilleGeste.Suite -> FeuilleSuite(affaire, service, fermer, pause = pause) { changeEtat ->
             avis.direApresFermeture(ressources.getString(if (changeEtat) R.string.geste_statut_mis_a_jour else R.string.geste_commentaire_ajoute))
             recharger()
         }

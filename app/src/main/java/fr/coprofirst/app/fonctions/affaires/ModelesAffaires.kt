@@ -12,6 +12,7 @@ import fr.coprofirst.app.commun.lecture.Lecture
 import fr.coprofirst.app.commun.lecture.LieuServi
 import fr.coprofirst.app.commun.texte.ReplisServis
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZonedDateTime
 
 /**
@@ -63,6 +64,8 @@ data class Affaire(
     val suites: Int = 0,
     /** Qui a la main (`a_la_main`, #714) ; `null` d'une carte qu'on vient de déplacer : son état, d'ici la prochaine lecture. */
     val main: MainDuDossier? = null,
+    /** En stand-by jusqu'à ce jour (`stand_by_reprise`, #778) ; `null` hors d'une pause. */
+    val standBy: LocalDate? = null,
 ) {
     val estActualite: Boolean get() = categorie == TablesAffaires.CATEGORIE_ACTUALITE
 
@@ -80,7 +83,7 @@ data class Affaire(
             lieu = LieuServi.lieu(t.perimetreLibelle), colonne = t.colonneKanban,
             peutDeplacer = t.peutDeplacerAuKanban ?: false, peutArchiver = t.peutArchiver ?: false,
             lecture = t.lecture?.let(Lecture::depuis), suites = t.nombreSuites ?: 0,
-            main = MainDuDossier.servie(t.aLaMain, t.prestatairesEnMain, t.statut, t.suiviActualite, t.fusionnee ?: false),
+            main = MainDuDossier.servie(t.aLaMain, t.prestatairesEnMain, t.statut, t.suiviActualite, t.fusionnee ?: false), standBy = t.standByReprise,
         )
     }
 }

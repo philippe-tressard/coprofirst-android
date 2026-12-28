@@ -75,7 +75,7 @@ interface ServiceAffaires : ServicePerimetres, ServiceLectures, ServiceSignaleme
     /** DELETE /tickets/{id}/messages/{msg_id} : « Supprimer mon message » ; le serveur retire aussi son miroir de l'Historique. */
     suspend fun supprimerMessage(id: Int, message: Int)
 
-    /** POST /tickets/{id}/evolutions : « Ajouter une suite » — un commentaire, ou un nouvel état. */
+    /** POST /tickets/{id}/evolutions : « Ajouter une suite » — un commentaire, ou un nouvel état, et la pause qu'elle pose ou lève (#778). */
     suspend fun ajouterSuite(id: Int, suite: SaisieSuite)
 
     /** PATCH /tickets/{id} : une option de mise en avant, posée ou retirée. */
@@ -160,7 +160,11 @@ class ServiceAffairesApi(private val session: SessionOuverte) :
     override suspend fun ajouterSuite(id: Int, suite: SaisieSuite) {
         val nouveau = if (suite.changeEtat) StatutTicket.decode(suite.statut) ?: throw ErreurService.Inattendue else null
         val contenu = suite.texte.takeIf { it.isNotEmpty() }?.let(TexteDuSite::html)
-        tickets { postTicketsTicketIdEvolutions(id, TicketEvolutionCreate(type = suite.type, contenu = contenu, nouveauStatut = nouveau)) }
+        val pause = suite.pauseEnvoyee
+        val corps = TicketEvolutionCreate(
+            type = suite.type, contenu = contenu, nouveauStatut = nouveau, standBy = pause?.active, standByReprise = pause?.reprise,
+        )
+        tickets { postTicketsTicketIdEvolutions(id, corps) }
     }
 
     override suspend fun regler(id: Int, option: OptionAffaire, active: Boolean) {

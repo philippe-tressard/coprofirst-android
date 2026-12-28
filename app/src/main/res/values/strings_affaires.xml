@@ -32,6 +32,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="affaires_archivee_vocal">archivée</string>
     <string name="affaires_statut_vocal">Statut : %1$s</string>
     <string name="affaires_fusionnee">Fusionné</string>
+    <string name="affaires_stand_by_jusquau">Stand-by jusqu’au %1$s</string>
 
     <!-- Kanban -->
     <string name="kanban_erreur">Impossible d\'afficher le Kanban</string>
@@ -165,6 +166,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="suite_commentaire">Commentaire</string>
     <string name="suite_mot_facultatif">Un mot sur ce changement (facultatif)</string>
     <string name="suite_commentaire_indication">Ajoutez un commentaire de suivi…</string>
+    <string name="suite_stand_by">En stand-by</string>
+    <string name="suite_date_reprise">Date de reprise</string>
 
     <!-- Les gestes d'une entrée de la suite (GestesHistorique, TextesSuite) -->
     <string name="historique_gestes">Actions sur cette entrée</string>

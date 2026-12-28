@@ -39,10 +39,12 @@ import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.PastilleMain
 import fr.coprofirst.app.commun.PastillePrestataires
+import fr.coprofirst.app.commun.PastilleStandBy
 import fr.coprofirst.app.commun.PastilleStatut
 import fr.coprofirst.app.commun.PastilleSuites
 import fr.coprofirst.app.commun.desaturee
 import fr.coprofirst.app.commun.mainEnClair
+import fr.coprofirst.app.commun.standByEnClair
 import fr.coprofirst.app.commun.suitesEnClair
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.lecture.EtiquetteLieu
@@ -104,6 +106,7 @@ internal fun CarteAffaire(affaire: Affaire, archive: Boolean, ouvrir: () -> Unit
         affaire.titre, *(affaire.main?.let { mainEnClair(it) } ?: listOf(affaire.statutLibelle)).toTypedArray(),
         if (archive) stringResource(R.string.affaires_archivee_vocal) else null,
         date, suitesEnClair(affaire.suites), affaire.lieu?.let { enClair(it) }, Lecture.aMontrer(affaire.lecture)?.let { enClair(it) },
+        standByEnClair(affaire.standBy),
         TexteDuSite.apercu(affaire.apercu),
     ).joinToString(", ")
     // En fenêtre large, la carte dont la fiche est ouverte à côté se souligne (#69).
@@ -140,6 +143,7 @@ internal fun CarteAffaire(affaire: Affaire, archive: Boolean, ouvrir: () -> Unit
                     if (affaire.main == null) PastilleStatut(affaire.statut, affaire.statutLibelle) else PastillePrestataires(affaire.main)
                     PastilleLecture(affaire.lecture)
                     EtiquetteLieu(affaire.lieu)
+                    PastilleStandBy(affaire.standBy)
                 }
             }
         }

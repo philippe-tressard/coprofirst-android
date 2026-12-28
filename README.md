@@ -237,8 +237,8 @@ rédige reste dans sa langue.
   jamais la description d'un dossier réservé au conseil, que le serveur ne sert pas — et
   « Autre agenda… » : Google Agenda, Outlook.com, Outlook — Microsoft 365, Yahoo Agenda, par
   leur page préremplie), Répondre, Ajouter
-  une suite (un commentaire ou un nouvel état), Modifier (seuls les champs changés
-  partent), épingler ou marquer urgent, archiver.
+  une suite (un commentaire ou un nouvel état ; le conseil y met le dossier en stand-by, avec un jour de reprise
+  et un mot, et les cartes disent « Stand-by jusqu'au … »), Modifier (seuls les champs changés partent), épingler ou marquer urgent, archiver.
   Chaque entrée de la suite se corrige ou se supprime (« ⋯ »), si le serveur le permet ;
   son propre message aussi, tant que le dossier n'est pas clos (un texte mis en forme sur
   le site se modifie depuis le site). 🚩 signale le dossier au conseil syndical à qui la lit sans pouvoir la corriger ; le

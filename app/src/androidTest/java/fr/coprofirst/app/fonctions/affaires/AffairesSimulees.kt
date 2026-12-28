@@ -184,6 +184,7 @@ internal class AffairesSimulees : ServiceAffaires {
             prestataires = listOf(ASCENSEURS),
             agendaPropose = a.id in agendaProposes,
             reclassement = synchronized(propositions) { propositions[a.id] },
+            standBy = a.standBy,
         )
     }
 

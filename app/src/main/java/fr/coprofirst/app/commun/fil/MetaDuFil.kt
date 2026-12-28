@@ -10,6 +10,7 @@ import fr.coprofirst.app.commun.lecture.LieuServi
 import fr.coprofirst.app.commun.pieces.PiecesJointes
 import fr.coprofirst.app.commun.texte.Separateur
 import java.time.Instant
+import java.time.LocalDate
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -57,6 +58,8 @@ data class MetaDuFil(
     val suites: Int = 0,
     /** Qui a la main (`meta.affaire.a_la_main`, #714) ; `null` hors dossier, ou non servi : la carte n'en dit rien. */
     val main: MainDuDossier? = null,
+    /** Le dossier est en stand-by jusqu'à ce jour (`meta.affaire.stand_by_reprise`, #778) ; `null` hors d'une pause, ou illisible. */
+    val standBy: LocalDate? = null,
 ) {
     companion object {
         fun lire(meta: Map<String, JsonElement>?): MetaDuFil {
@@ -76,6 +79,7 @@ data class MetaDuFil(
                 discret = affaire?.vrai("discret") == true,
                 suites = affaire?.entier("nombre_suites") ?: 0,
                 main = affaire?.texte("a_la_main")?.let { mainDe(it, affaire) },
+                standBy = affaire?.texte("stand_by_reprise")?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
             )
         }
 
