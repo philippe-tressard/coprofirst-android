@@ -35,7 +35,7 @@ data class ArriveeDeclaree(
     val societe: String? = null,
     val biens: List<BienDeclare> = emptyList(),
     /** Les lots que le fichier du syndic met au nom de la société, proposés au conseil seul. */
-    val lotsDeSociete: List<LotDeSociete> = emptyList(),
+    val lotsDeSociete: List<LotPropose> = emptyList(),
     /** Ce que le conseil renvoie pour compléter : le serveur refuse si la personne a répondu depuis. */
     val version: String = "",
 )
@@ -55,8 +55,8 @@ data class BienDeclare(
 
 data class LotSuggere(val id: Int, val nom: String)
 
-/** Une ligne du fichier des lots au nom de la société déclarée : proposée, jamais appliquée. */
-data class LotDeSociete(val ligne: Int, val nomDuLot: String, val nomDuFichier: String)
+/** Une ligne du fichier des lots, au nom de la société déclarée ou au seul nom de famille : proposée, jamais appliquée. */
+data class LotPropose(val ligne: Int, val nomDuLot: String, val nomDuFichier: String)
 
 /** Les natures qu'on peut déclarer, dans l'ordre du site. */
 internal val NATURES = listOf(NatureBien.LOGEMENT, NatureBien.CAVE, NatureBien.PARKING)

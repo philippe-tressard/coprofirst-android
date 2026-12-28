@@ -265,6 +265,7 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `postAdminUtilisateursUserIdAccueilArrivant` | `Contenu utilisateur` |
 | `putAdminUtilisateursUtilisateurIdArrivee` | `Nom` `Autres infos` |
 | `postAdminUtilisateursUtilisateurIdArriveeTraiter` | — |
+| `postAdminUtilisateursUtilisateurIdLotsDuNomConfirmer` | — |
 | `postAdminUtilisateursUtilisateurIdSocieteConfirmer` | — |
 | `patchAdminUtilisateursUserIdBanCommunaute` | `Autres infos` |
 | `deleteAdminUtilisateursUserId` | — |

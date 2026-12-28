@@ -58,4 +58,11 @@ site (coprofirst#4130, `en/arrivee.ts`).
     <string name="arrivee_rattacher">Rattacher ces lots</string>
     <string name="arrivee_societe_rattachee">Lots de la société rattachés à ce compte.</string>
     <string name="arrivee_societe_non_rattachee">Les lots de la société ne sont pas rattachés : %1$s</string>
+
+    <!-- Les lots au seul nom de famille (#771) -->
+    <string name="arrivee_nom_question">Le fichier du syndic met ces lots à ce nom de famille, sans nommer cette personne en entier. Cochez ceux qui sont à elle :</string>
+    <string name="arrivee_nom_question_homonyme">Une autre personne porte le même nom et le même prénom. Cochez les lots de celle dont voici le compte :</string>
+    <string name="arrivee_nom_porteurs">Portent aussi ce nom :</string>
+    <string name="arrivee_nom_illisible">Les lots à ce nom de famille n’ont pas pu être lus.</string>
+    <string name="arrivee_nom_rattaches">Lots rattachés à ce compte.</string>
 </resources>

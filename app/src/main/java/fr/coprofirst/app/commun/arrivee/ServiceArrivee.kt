@@ -76,6 +76,6 @@ private fun ArriveeDuConseil.lue() = ArriveeDeclaree(
     biens = biens.orEmpty().map { bien ->
         BienDeclare(bien.id, bien.nature, bien.numero, bien.traite, bien.lots.orEmpty().map { LotSuggere(it.id, it.nomDuLot) })
     },
-    lotsDeSociete = lignesDeLaSociete.orEmpty().map { LotDeSociete(it.importId, it.nomDuLot, it.nomDuFichier) },
+    lotsDeSociete = lignesDeLaSociete.orEmpty().map { LotPropose(it.importId, it.nomDuLot, it.nomDuFichier) },
     version = version.orEmpty(),
 )

@@ -31,11 +31,13 @@ import fr.coprofirst.app.navigation.RegistreDesMenus
 
 /**
  * La fiche d'une personne (`FichePersonne.svelte`), du plus stable (qui elle est, ses lots) à ce qui demande un geste
- * (« À vérifier ») ; `arrivee`, ce qu'elle a déclaré de son arrivée ou de son achat (#737). Le serveur ne sert ni le sens d'un vote, ni une session, ni une préférence : la fiche n'en dit rien.
+ * (« À vérifier ») ; `arrivee`, ce qu'elle a déclaré de son arrivée ou de son achat (#737) ; `duNom`, les lots que son nom ne suffit pas à lui attribuer (#771). Le serveur ne sert ni le sens d'un vote, ni une session, ni une préférence : la fiche n'en dit rien.
  */
-internal fun LazyListScope.fichePersonne(fiche: FichePersonne, liens: LiensDeFiche, arrivee: ArriveeSurFiche?) {
+internal fun LazyListScope.fichePersonne(fiche: FichePersonne, liens: LiensDeFiche, arrivee: ArriveeSurFiche?, duNom: LotsDuNomSurFiche?) {
     val aVerifier = fiche.aVerifier.orEmpty()
-    corpsDeFiche(fiche.enFiche(), liens, aVerifier.size) { arrivee?.let { sectionArrivee(it, fiche.compte.actif) } }
+    corpsDeFiche(fiche.enFiche(), liens, aVerifier.size, apresLesLots = { duNom?.let { sectionLotsDuNom(it) } }) {
+        arrivee?.let { sectionArrivee(it, fiche.compte.actif) }
+    }
     finDeFiche(aVerifier, liens)
 }
 
@@ -54,6 +56,7 @@ private fun LazyListScope.corpsDeFiche(
     fiche: FicheDUnePersonne,
     liens: LiensDeFiche,
     aVerifier: Int = 0,
+    apresLesLots: LazyListScope.() -> Unit = {},
     apresLesBaux: LazyListScope.() -> Unit = {},
 ) {
     val compte = fiche.compte
@@ -70,6 +73,7 @@ private fun LazyListScope.corpsDeFiche(
     blocDOnglet("identite") { Identite(compte) }
 
     sectionLots(fiche.lots, liens)
+    apresLesLots()
     sectionBaux(fiche.baux, liens)
     apresLesBaux()
 

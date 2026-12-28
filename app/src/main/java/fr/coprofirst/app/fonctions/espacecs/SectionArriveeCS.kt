@@ -54,17 +54,11 @@ internal fun rememberArriveeSurFiche(contexte: ContexteOnglet, lue: FicheLue?): 
     val reponses = rememberArriveeDuCompte(service, compte.id, compte.statut, contexte.actualisation) ?: return null
     val envoi = rememberEnvoi()
     val ressources = LocalResources.current
-    val dire = { texte: Int -> contexte.avis.dire(ressources.getString(texte)) }
     return ArriveeSurFiche(
         reponses = reponses,
         envoi = envoi,
-        faire = { succes, geste ->
-            envoi.lancer(echec = { contexte.avis.dire(it.phrase(ressources), TonAvis.Erreur) }) {
-                geste()
-                dire(succes)
-            }
-        },
-        dire = dire,
+        faire = gesteDeFiche(contexte, envoi),
+        dire = { contexte.avis.dire(ressources.getString(it)) },
         preparerLeBail = { lot -> contexte.visiter(ONGLET_BAUX, BailAPreparer(compte.id, lot).cle) },
         vente = { lot -> FicheVisee(TypeFiche.Lot, lot).auSite(contexte.session.installation.url)?.let { "$it&acheteur=${compte.id}" } },
     )
@@ -148,8 +142,20 @@ private fun Traite(arrivee: ArriveeSurFiche, bien: Int?) =
         arrivee.faire(R.string.arrivee_note_traite) { arrivee.reponses.traiter(bien) }
     }
 
+/** Un geste d'une section de fiche au serveur, puis son avis — ou celui de son échec. */
 @Composable
-private fun Geste(libelle: String, repere: String, actif: Boolean = true, onClick: () -> Unit) {
+internal fun gesteDeFiche(contexte: ContexteOnglet, envoi: Envoi): (succes: Int, geste: suspend () -> Unit) -> Unit {
+    val ressources = LocalResources.current
+    return { succes, geste ->
+        envoi.lancer(echec = { contexte.avis.dire(it.phrase(ressources), TonAvis.Erreur) }) {
+            geste()
+            contexte.avis.dire(ressources.getString(succes))
+        }
+    }
+}
+
+@Composable
+internal fun Geste(libelle: String, repere: String, actif: Boolean = true, onClick: () -> Unit) {
     val geste = gesteEnLigne(actif)
     TextButton(onClick, geste.modifier.then(Modifier.testTag(repere)), geste.actif) { Text(libelle) }
 }

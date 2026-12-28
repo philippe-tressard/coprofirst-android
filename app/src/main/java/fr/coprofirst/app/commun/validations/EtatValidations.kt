@@ -45,14 +45,16 @@ class EtatValidations(private val service: ServiceValidations, file: FileDeTrava
      * SERVEUR avec son ton : un avertissement (« ⚠️ Aucun lot trouvé dans l'import ») reste
      * un avertissement. `accueilEnvoye` : la phrase ajoutée quand l'accueil est parti. `rattacher` : les lots de la société
      * que le conseil a cochés (#737), après la validation et avant l'accueil ; il dit lui-même son échec, qui n'arrête rien.
+     * `lots` : ceux au seul nom de famille qu'il dit être à elle (#771), qui partent AVEC la validation.
      */
     suspend fun valider(
         compte: CompteEnAttente,
         accueil: AccueilArrivant?,
         accueilEnvoye: String,
+        lots: Set<Int>? = null,
         rattacher: (suspend () -> PhraseAvis)? = null,
     ): PhraseAvis? = geste(compte.id) {
-        val annonce = service.traiterCompte(compte.id, valider = true)
+        val annonce = service.traiterCompte(compte.id, valider = true, lots)
         comptes = comptes.filterNot { it.id == compte.id }
         val rattachement = rattacher?.invoke()
         val accueilli = accueil?.let {
