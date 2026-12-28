@@ -42,6 +42,7 @@ import fr.coprofirst.app.fonctions.monlot.LotDuCompte
 import fr.coprofirst.app.fonctions.monlot.NoteDeBaux
 import fr.coprofirst.app.fonctions.monlot.SqueletteFiche
 import fr.coprofirst.app.fonctions.monlot.gestesDesBadges
+import fr.coprofirst.app.navigation.OngletVise
 import fr.coprofirst.app.session.ErreurService
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -60,7 +61,7 @@ fun OngletBauxCS(contexte: ContexteOnglet) {
     val service = remember(contexte.session) { ServiceBauxCSApi(contexte.session) }
     // La fiche d'un locataire demande son bail (#737) : il s'ouvre une fois, ni un retour ni une rotation ne le rouvrent.
     var aPreparer by rememberSaveable { mutableStateOf(contexte.cible) }
-    OngletBauxCS(service, contexte.avis, contexte.actualisation, aPreparer?.let(BailAPreparer::deCle)) { aPreparer = null }
+    OngletBauxCS(service, contexte.avis, contexte.actualisation, aPreparer?.let(BailAPreparer::deCle), contexte.vise) { aPreparer = null }
 }
 
 /**
@@ -89,6 +90,7 @@ internal fun OngletBauxCS(
     avis: AvisDuGeste,
     actualisation: Int,
     aPreparer: BailAPreparer? = null,
+    vise: OngletVise? = null,
     prepare: () -> Unit = {},
 ) {
     // Le geste ouvert : il porte un bail, que `rememberSaveable` ne garde pas.
@@ -127,7 +129,7 @@ internal fun OngletBauxCS(
                     }
                 }
             }
-            ListeDeBaux(donnees.baux, donnees.lots, service.historiqueDesBaux, avis, gestesDuBail, accueil) { bail ->
+            ListeDeBaux(donnees.baux, donnees.lots, service.historiqueDesBaux, avis, gestesDuBail, accueil, vise) { bail ->
                 // Un copropriétaire inscrit décide seul de ses badges : le conseil les lit (`peutConfier`).
                 BadgesDuBail(bail, donnees.badges, badges.surUnBadge.takeIf { service.decide(bail) })
             }

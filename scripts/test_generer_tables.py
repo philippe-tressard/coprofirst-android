@@ -67,6 +67,18 @@ class Tables(unittest.TestCase):
         self.assertIn('"imports" to "/admin?onglet=imports",', routes)
         self.assertNotIn('"nu" to', descriptifs + routes)
 
+    def test_adresse_d_un_sous_onglet(self):
+        def page(*sous):
+            return self.tables([{"id": "mon-lot", "href": "/mon-lot", "navLabel": "FAQ", "titre": "FAQ", "icone": "home", "acces": "tous",
+                                 "onglets": [{"id": "location", "label": "Carnet", "route": "/mon-lot/location", "sous": list(sous)}]}])
+        actif, archives = {"id": "actif", "route": "/mon-lot/location"}, {"id": "archives", "route": "/mon-lot/location/archives"}
+        lus = g.kotlin(page(actif, archives), "t").split("val sousOnglets", 1)[1].split("    )", 1)[0]
+        self.assertIn('"/mon-lot/location/archives" to Destination.Page("mon-lot", "location", "archives"),', lus)
+        self.assertNotIn('"actif"', lus)
+        for faux in ({"id": "archives"}, "archives", {"id": 3, "route": "/x"}):
+            with self.assertRaises(g.TableInattendue):
+                g.kotlin(page(faux), "t")
+
     def test_ce_qui_change_de_forme_arrete(self):
         with self.assertRaises(g.TableInattendue):
             g.kotlin(self.tables([{"id": "x", "href": "/x", "navLabel": "X", "titre": "X", "icone": "i",

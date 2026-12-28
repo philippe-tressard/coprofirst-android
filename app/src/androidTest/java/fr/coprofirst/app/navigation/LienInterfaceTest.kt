@@ -17,11 +17,13 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.charte.Palettes
 import fr.coprofirst.app.commun.GestesDeSortie
+import fr.coprofirst.app.commun.attendre
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.onglets.ReperesOnglets
 import fr.coprofirst.app.commun.residenceSimulee
+import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.fonctions.profil.FixturesProfil
 import org.junit.After
@@ -93,6 +95,11 @@ class LienInterfaceTest {
         ecran.runOnUiThread { lien = Destination.Page("espace-cs", "baux") }
         ecran.waitUntil(DELAI_MS) { ecran.onAllNodes(hasTestTag(ReperesOnglets.onglet("baux")) and isSelected()).fetchSemanticsNodes().isNotEmpty() }
         ecran.onNodeWithTag(ReperesOnglets.onglet("baux")).assertIsSelected()
+        // Le même lien une seconde fois, après un autre onglet : il y ramène (#770).
+        ecran.toucherTag(ReperesOnglets.onglet("validations"))
+        ecran.attendre(hasTestTag(ReperesOnglets.onglet("validations")) and isSelected())
+        ecran.runOnUiThread { lien = Destination.Page("espace-cs", "baux") }
+        ecran.attendre(hasTestTag(ReperesOnglets.onglet("baux")) and isSelected())
         ecran.runOnUiThread { lien = LienDuSite.FIL }
         ecran.attendreDisparitionTag(ReperesOnglets.onglet("baux"))
         ecran.ouvrirLaPageDePlus("espace-cs")

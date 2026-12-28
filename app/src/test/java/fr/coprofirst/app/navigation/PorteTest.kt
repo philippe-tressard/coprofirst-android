@@ -30,8 +30,9 @@ class PorteTest {
     /** #657 : l'onglet visé suit la page, qu'elle soit dans la barre ou dans « Plus ». */
     @Test
     fun lOngletViseSuitLaPage() {
-        assertEquals(Aiguillage.Onglet("mon-lot", "badges"), aiguiller(Destination.Page("mon-lot", "badges")))
-        assertEquals(Aiguillage.PageDePlus("communaute", "sondages"), aiguiller(Destination.Page("communaute", "sondages")))
+        assertEquals(Aiguillage.Onglet("mon-lot", OngletVise("badges")), aiguiller(Destination.Page("mon-lot", "badges")))
+        assertEquals(Aiguillage.PageDePlus("communaute", OngletVise("sondages")), aiguiller(Destination.Page("communaute", "sondages")))
+        assertEquals(Aiguillage.Onglet("mon-lot", OngletVise("location", "archives")), aiguiller(Destination.Page("mon-lot", "location", "archives")))
         assertEquals(Aiguillage.Aucun, aiguiller(Destination.Page("espace-cs", "baux")))
     }
 

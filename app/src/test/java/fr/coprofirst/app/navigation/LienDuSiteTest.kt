@@ -51,6 +51,11 @@ class LienDuSiteTest {
             "/annuaire" to Destination.Page("annuaire"),
             "/faq#faq-7" to Destination.Page("faq"),
             "/mon-lot" to Destination.Page("mon-lot"),
+            "/mon-lot/badges" to Destination.Page("mon-lot", "badges"),
+            "/mon-lot/location" to Destination.Page("mon-lot", "location"),
+            // L'alerte « Un locataire a rendu un lot », au bailleur puis au conseil (#770).
+            "/mon-lot/location/archives" to Destination.Page("mon-lot", "location", "archives"),
+            "/espace-cs/baux/archives" to Destination.Page("espace-cs", "baux", "archives"),
             "/prestataires#presta-23" to Destination.Page("prestataires"),
             "/prestataires/contrats#contrat-4" to Destination.Page("prestataires", "contrats"),
             "/residence#doc-5" to Destination.Page("residence"),
