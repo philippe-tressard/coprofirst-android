@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "4.38.0"
+  "version": "4.39.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -22730,6 +22730,16 @@
     "operationId": "get_auth_demande_suppression",
     "parameters": [
      {
+      "name": "effacement_immediat",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Effacement Immediat"
+      }
+     },
+     {
       "name": "access_token",
       "in": "cookie",
       "required": false,
@@ -22774,7 +22784,7 @@
      "auth"
     ],
     "summary": "Demander Suppression",
-    "description": "Demande la suppression de mon compte. 400 : mot de passe faux ; 409 : une demande est déjà en cours.",
+    "description": "Supprime mon compte (aussitôt avec `effacement_immediat`, sinon sur demande). 400 : mot de passe faux ; 409 : une demande est déjà en cours.",
     "operationId": "post_auth_demande_suppression",
     "parameters": [
      {
@@ -41059,6 +41069,23 @@
     ],
     "title": "ChoixParcelles"
    },
+   "ChoixRaison": {
+    "properties": {
+     "code": {
+      "$ref": "#/components/schemas/RaisonSuppression"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "libelle"
+    ],
+    "title": "ChoixRaison"
+   },
    "CirculationDuNiveau": {
     "properties": {
      "id": {
@@ -46023,6 +46050,21 @@
       "minLength": 1,
       "title": "Mot De Passe"
      },
+     "effacement_immediat": {
+      "type": "boolean",
+      "title": "Effacement Immediat",
+      "default": false
+     },
+     "raison": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RaisonSuppression"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "motif": {
       "anyOf": [
        {
@@ -46072,6 +46114,11 @@
       "type": "integer",
       "title": "Delai Annonce Jours",
       "default": 30
+     },
+     "compte_efface": {
+      "type": "boolean",
+      "title": "Compte Efface",
+      "default": false
      },
      "utilisateur_id": {
       "type": "integer",
@@ -46145,6 +46192,11 @@
       "type": "integer",
       "title": "Delai Annonce Jours",
       "default": 30
+     },
+     "compte_efface": {
+      "type": "boolean",
+      "title": "Compte Efface",
+      "default": false
      }
     },
     "type": "object",
@@ -47832,6 +47884,14 @@
       },
       "type": "array",
       "title": "Consequences"
+     },
+     "raisons": {
+      "items": {
+       "$ref": "#/components/schemas/ChoixRaison"
+      },
+      "type": "array",
+      "title": "Raisons",
+      "default": []
      }
     },
     "type": "object",
@@ -59179,6 +59239,15 @@
      "denominateur"
     ],
     "title": "QuotePart"
+   },
+   "RaisonSuppression": {
+    "type": "string",
+    "enum": [
+     "vente",
+     "depart_locataire",
+     "autre"
+    ],
+    "title": "RaisonSuppression"
    },
    "Rapport": {
     "properties": {
