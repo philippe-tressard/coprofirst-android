@@ -66,8 +66,8 @@ class LotsDuNomInterfaceTest {
         espaceCS()
         approuver()
         ecran.attendreTexte("sans nommer cette personne en entier")
-        ecran.attendreTexte("Dominique FICTIF — Logement 11 (lot 3), Cave (lot 40)")
-        ecran.attendreTexte("Alix FICTIF — Aucun lot")
+        ecran.attendreTexte("Dominique FICTIF —\u00A0Logement 11 (lot 3), Cave (lot 40)")
+        ecran.attendreTexte("Alix FICTIF —\u00A0Aucun lot")
         ecran.amenerTag(ReperesArrivee.lotDuNom(71)).assertIsOff()
         ecran.amenerTag(ReperesArrivee.lotDuNom(72)).assertIsOff()
         ecran.toucherTag(ReperesArrivee.lotDuNom(72))
@@ -76,14 +76,14 @@ class LotsDuNomInterfaceTest {
         ecran.attendreDisparitionTag(ReperesValidations.compte(501))
     }
 
-    /** Un homonyme : une autre question, ici en anglais ; aucun coché, le conseil a dit qu'aucun n'est à elle. */
+    /** Un homonyme : une autre question ; aucun coché, le conseil a dit qu'aucun n'est à elle. */
     @Test
     fun unHomonymeSeDitEtAucunLotNePartSansCase() {
         residence.lotsDuNom.poser(501, LotsDuNomSimules.HOMONYME)
-        espaceCS(langue = LangueDeLInterface.ANGLAIS)
+        espaceCS()
         approuver()
-        ecran.attendreTexte("Another person has the same surname and first name.")
-        ecran.attendreTexte("Also have this surname:")
+        ecran.attendreTexte("Une autre personne porte le même nom et le même prénom.")
+        ecran.attendreTexte("Portent aussi ce nom :")
         ecran.toucherTag(ReperesValidations.VALIDATION_ENREGISTRER)
         recue("POST /api/admin/comptes/501/traiter {\"action\":\"valider\",\"import_ids\":[]}")
     }
@@ -149,6 +149,17 @@ class LotsDuNomInterfaceTest {
         ecran.attendreTexte(LotsDuNomSimules.REFUS)
         ecran.attendreDisparitionTag(ReperesArrivee.lotDuNom(73))
         ecran.amenerTag(ReperesArrivee.lotDuNom(72)).assertIsOff()
+    }
+
+    /** En anglais, sur la fiche : une fenêtre, elle, suit la langue de l'activité, que l'essai ne pose pas. */
+    @Test
+    fun laFicheLeDitEnAnglais() {
+        residence.lotsDuNom.poser(31, LotsDuNomSimules.HOMONYME)
+        espaceCS(langue = LangueDeLInterface.ANGLAIS)
+        fiche()
+        ecran.amenerTag(ReperesArrivee.lotDuNom(73))
+        ecran.attendreTexte("Another person has the same surname and first name.")
+        ecran.attendreTexte("Also have this surname:")
     }
 
     @Test
