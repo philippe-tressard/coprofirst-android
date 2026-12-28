@@ -5,15 +5,11 @@ package fr.coprofirst.app.commun.audience
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
@@ -26,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.AvisDuGeste
-import fr.coprofirst.app.commun.AvisEphemere
 import fr.coprofirst.app.commun.BoutonContour
 import fr.coprofirst.app.commun.FeuilleDeSaisie
 import fr.coprofirst.app.commun.gesteEnLigne
@@ -79,16 +74,14 @@ private fun Reponse(libelle: Int, repere: String, donnee: Boolean, actif: Boolea
 
 /**
  * La question posée à l'ouverture de la résidence, tant que le compte n'y a pas répondu (`posee`). La fermer n'est pas
- * répondre. Elle reste composée après la réponse : c'est elle qui la dit, par l'avis du bas.
+ * répondre. La réponse enregistrée se dit par `avis`, celui de la page dessous : la fenêtre s'est fermée.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FenetreMesure(question: QuestionMesure?, posee: Boolean, installation: Installation, fermer: () -> Unit) {
+fun FenetreMesure(question: QuestionMesure?, posee: Boolean, installation: Installation, avis: AvisDuGeste, fermer: () -> Unit) {
     val envoi = rememberEnvoi()
-    val avis = remember { AvisDuGeste() }
     val ressources = LocalResources.current
     val site = LocalUriHandler.current
-    AvisEphemere(avis, Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = BARRE)) {}
     if (question == null || !posee) return
     FeuilleDeSaisie(
         envoi, rememberEtatDeFeuille(envoi.enCours), stringResource(R.string.mesure_titre), fermer,
@@ -105,6 +98,3 @@ fun FenetreMesure(question: QuestionMesure?, posee: Boolean, installation: Insta
         TextButton(onClick = { site.openUri(CheminDuSite.politique(installation)) }) { Text(stringResource(R.string.mesure_politique)) }
     }
 }
-
-/** La barre du bas (`NavigationBar`) : l'avis se pose au-dessus d'elle, comme ceux des écrans. */
-private val BARRE = 80.dp

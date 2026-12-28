@@ -158,6 +158,26 @@ class RelireDroitsTest {
         assertEquals(ReponseMesure.AUCUNE, parcours.etat.value.reponseMesure)
         assertTrue(serveur.reponses.isEmpty())
         assertTrue(parcours(Compte(sansReponse)).etat.value.questionAPoser)
+        // Un lien arrive avant que le compte soit lu : la question ne se pose pas à cette ouverture.
+        val parLien = parcours(Compte(null, sansReponse))
+        parLien.fermerLaQuestion()
+        parLien.relireDroits()
+        assertFalse(parLien.etat.value.questionAPoser)
+    }
+
+    /** #757 : le compte d'une lecture gardée ne pose pas la question ; revenu en ligne, il se relit, et lui seul la pose. */
+    @Test
+    fun laQuestionAttendUneLectureFraiche() = runTest {
+        val serveur = Compte(sansReponse, null, sansReponse)
+        val parcours = parcours(serveur)
+        parcours.consulter(horsLigne = true)
+        assertFalse(parcours.etat.value.questionAPoser)
+        parcours.consulter(horsLigne = false)
+        assertFalse("la relecture a échoué : toujours pas de question", parcours.etat.value.questionAPoser)
+        parcours.relireDroits()
+        assertTrue(parcours.etat.value.questionAPoser)
+        parcours.consulter(horsLigne = false)
+        assertEquals("rien à relire de plus", 3, serveur.lectures)
     }
 
     /** #757 : une réponse que le serveur n'a pas prise laisse la question posée. */

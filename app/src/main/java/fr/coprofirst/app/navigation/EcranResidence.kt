@@ -57,6 +57,8 @@ import fr.coprofirst.app.commun.LangueDeLInterface.selon
 import fr.coprofirst.app.commun.LocalHorsLigne
 import fr.coprofirst.app.commun.LocalSaisieAffaire
 import fr.coprofirst.app.commun.audience.CheminsDeLApp
+import fr.coprofirst.app.commun.AvisDuGeste
+import fr.coprofirst.app.commun.AvisEphemere
 import fr.coprofirst.app.commun.audience.FenetreMesure
 import fr.coprofirst.app.commun.audience.LocalMesureAudience
 import fr.coprofirst.app.commun.audience.PageVue
@@ -106,6 +108,8 @@ fun EcranResidence(
         factory = viewModelFactory { initializer { ParcoursResidence(session, ServiceCompteApi(session), lu = ouverture?.compte) } },
     )
     val etat by parcours.etat.collectAsStateWithLifecycle()
+    val enConsultation = LocalHorsLigne.current.consultation != null
+    LaunchedEffect(parcours, enConsultation) { parcours.consulter(enConsultation) }
     LangueDuCompte(etat.langueLue, etat.langueDuCompte)
     // #371 : un mot de passe temporaire tient la résidence derrière sa porte ; choisi, elle
     // s'ouvre en fondu, celui de l'entrée dans une résidence (comme l'iOS). Puis la passkey à
@@ -126,10 +130,11 @@ fun EcranResidence(
             Porte.PASSKEY -> PortePasskeyAEnregistrer(session, sortie, relire)
             Porte.AUCUNE -> {
                 val question = questionMesure(session.installation, parcours, etat)
-                ResidenceOuverte(session, sortie, apparence, lien, lienSuivi, parcours, etat, question)
-                // Une feuille à la fois : la question de la mesure (#757) attend « Garder la session ? », et le réseau.
-                val libre = parDessus == null && LocalHorsLigne.current.consultation == null
-                FenetreMesure(question, libre && etat.questionAPoser, session.installation, parcours::fermerLaQuestion)
+                val avis = remember { AvisDuGeste() }
+                ResidenceOuverte(session, sortie, apparence, lien, lienSuivi, parcours, etat, question, avis)
+                // Une feuille à la fois : la question de la mesure (#757) attend « Garder la session ? », le réseau, et l'écran d'un lien.
+                val libre = parDessus == null && lien == null && !enConsultation
+                FenetreMesure(question, libre && etat.questionAPoser, session.installation, avis, parcours::fermerLaQuestion)
                 parDessus?.invoke()
             }
         }
@@ -161,6 +166,8 @@ private fun ResidenceOuverte(
     parcours: ParcoursResidence,
     etat: EtatResidence,
     question: QuestionMesure?,
+    /** Ce qui se dit par-dessus la page, au-dessus de la barre du bas : la réponse à la question (#757). */
+    avis: AvisDuGeste,
 ) {
     val pages = parcours.pagesOuvertes(etat.droits)
     val barre = pages.take(ParcoursResidence.VISIBLES)
@@ -267,6 +274,7 @@ private fun ResidenceOuverte(
     // Un lien d'application : l'écran visé ; une page que le compte ne voit pas, l'accueil (l'iOS, #333).
     LaunchedEffect(lien) {
         val vise = lien ?: return@LaunchedEffect
+        parcours.fermerLaQuestion()
         if (!ouvrir(vise)) aller(accueil ?: EtatResidence.PLUS)
         lienSuivi()
     }
@@ -380,6 +388,7 @@ private fun ResidenceOuverte(
                         else -> ListeDePlus(plus, ouvrir = { pageDePlus = it })
                     }
                 }
+                AvisEphemere(avis, Modifier.fillMaxSize()) {}
             }
             if (residencesOuvertes) {
                 FeuilleResidences(session.installation, etat.roles, sortie, parcours::relireDroits) { residencesOuvertes = false }

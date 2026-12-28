@@ -97,12 +97,14 @@ data class EtatResidence(
      */
     val langueDuCompte: String? = null,
     val langueLue: Boolean = false,
+    /** Le compte lu l'a été en consultation hors ligne : la question attend une lecture fraîche, sa réponse a pu être donnée ailleurs (#757). */
+    val compteGarde: Boolean = false,
 ) {
     /** Le compte refuse-t-il la mesure d'audience ? `null` tant qu'il n'est pas lu. */
     val refusMesure: Boolean? get() = reponseMesure?.refusee
 
     /** La question de la mesure s'affiche-t-elle à cette ouverture ? */
-    val questionAPoser: Boolean get() = reponseMesure == ReponseMesure.AUCUNE && !questionFermee
+    val questionAPoser: Boolean get() = reponseMesure == ReponseMesure.AUCUNE && !questionFermee && !compteGarde
 
     companion object {
         const val PLUS = "plus"
@@ -142,16 +144,25 @@ class ParcoursResidence(
      */
     suspend fun relireDroits(): UserRead? {
         // Sans profil : les droits d'avant restent (ceux de tous, à l'ouverture).
+        val garde = horsLigne
         val moi = compte.moiOuRien() ?: return null
-        appliquer(moi)
+        appliquer(moi, garde || horsLigne)
         return moi
     }
 
-    private fun appliquer(moi: UserRead) {
+    private var horsLigne = false
+
+    /** La consultation hors ligne commence, ou finit : le compte lu dans les lectures gardées se relit alors au serveur (#757). */
+    suspend fun consulter(horsLigne: Boolean) {
+        this.horsLigne = horsLigne
+        if (horsLigne) _etat.update { it.copy(compteGarde = true) } else if (_etat.value.compteGarde) relireDroits()
+    }
+
+    private fun appliquer(moi: UserRead, garde: Boolean = false) {
         val roles = RolesConnus(moi.statut.value, (moi.roles.orEmpty() + moi.role.value).distinct())
         _etat.update {
             it.copy(
-                droits = DroitsOnglet.depuis(moi), idDuCompte = moi.id, reponseMesure = ReponseMesure.lue(moi), roles = roles,
+                droits = DroitsOnglet.depuis(moi), idDuCompte = moi.id, reponseMesure = ReponseMesure.lue(moi), compteGarde = garde, roles = roles,
                 saisieAffaire = moi.saisieAffaireEffective, logement = moi.libelleLogement?.takeIf { l -> l.isNotBlank() },
                 motDePasseAChanger = moi.motDePasseAChanger == true,
                 passkeyAEnregistrer = moi.passkeyAEnregistrer == true,
@@ -174,6 +185,7 @@ class ParcoursResidence(
         relireDroits()
     }
 
+    /** Sans répondre : la fenêtre fermée, ou un écran demandé par un lien ou une notification — la question attend l'ouverture suivante. */
     fun fermerLaQuestion() = _etat.update { it.copy(questionFermee = true) }
 
     /** Les pages de la barre, pour ces droits : les 4 premières, puis « Plus » pour les autres. */

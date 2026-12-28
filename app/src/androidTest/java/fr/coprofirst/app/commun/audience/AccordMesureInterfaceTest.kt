@@ -17,6 +17,7 @@ import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.repartiteur
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.entree.NavigationEntree
+import fr.coprofirst.app.entree.ParcoursEntree
 import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.entree.entrerDansLaResidence
 import fr.coprofirst.app.fonctions.profil.FixturesProfil
@@ -63,6 +64,8 @@ class AccordMesureInterfaceTest {
     @After
     fun fermer() = serveur.close()
 
+    private lateinit var parcours: ParcoursEntree
+
     private fun ouvrir(contrat: String = VersionContrat.ACCORD_MESURE.toString()) {
         serveur.serveur.dispatcher = repartiteur { methode, chemin, corps ->
             when {
@@ -77,7 +80,8 @@ class AccordMesureInterfaceTest {
                 else -> 404 to """{"detail": "Introuvable."}"""
             }
         }
-        ecran.setContent { NavigationEntree(serveur.apparence(), serveur.parcours(), mesure) }
+        parcours = serveur.parcours()
+        ecran.setContent { NavigationEntree(serveur.apparence(), parcours, mesure) }
         ecran.entrerDansLaResidence("residence.exemple.test", "Les Glycines")
     }
 
@@ -117,6 +121,17 @@ class AccordMesureInterfaceTest {
         ecran.attendreTexte("Camille EXEMPLE")
         ecran.amenerTag(ReperesMesure.OUI).assertIsNotSelected()
         ecran.amenerTag(ReperesMesure.NON).assertIsNotSelected()
+        assertTrue(reponses.toString(), reponses.isEmpty())
+    }
+
+    /** Un lien ou une notification mène d'abord à son écran : la question déjà posée se ferme, sans réponse. */
+    @Test
+    fun unLienFermeLaQuestionPosee() {
+        ouvrir()
+        ecran.attendreTexte(QUESTION)
+        ecran.runOnUiThread { parcours.suivreLien("https://residence.exemple.test/tickets/12") }
+        ecran.attendreDisparition(hasText(QUESTION))
+        ecran.attendreTexte("Dossier")
         assertTrue(reponses.toString(), reponses.isEmpty())
     }
 
