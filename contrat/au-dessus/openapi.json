@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "4.34.0"
+  "version": "4.37.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -257,13 +257,52 @@
    }
   },
   "/auth/verifier-email": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Confirmer Email",
+    "description": "Le même lien, servi par un GESTE de la page : le bouton que presse son destinataire\n(#4235) — la règle du lien de secours d'une passkey.",
+    "operationId": "post_auth_verifier_email",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LienDeVerification"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
    "get": {
     "tags": [
      "auth"
     ],
     "summary": "Verify Email",
-    "description": "Vérifie l'adresse email via le token reçu par mail.\n\n🔴 Cette route **éprouve un secret** — un jeton passé en clair dans l'URL —\net n'avait aucune limitation de débit jusqu'au 19/09/2026 (#1027) : les\njetons étaient énumérables au rythme que le réseau permettait.\n\n🔴 Un lien DÉJÀ SERVI, pour une adresse vérifiée, répond « déjà vérifiée »\n— et non « invalide » (29/09/2026). Les messageries analysent les liens\nreçus dans un vrai navigateur, qui exécute la page : le 29/09, le scanner\nde Microsoft avait consommé le jeton une minute avant que le destinataire\nclique, et celui-ci lisait en rouge l'échec d'une vérification réussie.\nRépondre ainsi ne livre rien : seul le porteur du lien connaît le jeton.\n\nDepuis le 02/10/2026 (#1549), le même lien confirme aussi une NOUVELLE\nadresse : la réponse porte alors `changement_adresse`, et l'écran le dit.",
+    "description": "Vérifie l'adresse email via le token reçu par mail. Dépréciée : la page appelle le\n`POST` ci-dessus ; gardée pour le contrat des apps en circulation, aucun courriel n'y mène.\n\n🔴 Cette route **éprouve un secret** — un jeton passé en clair dans l'URL —\net n'avait aucune limitation de débit jusqu'au 19/09/2026 (#1027) : les\njetons étaient énumérables au rythme que le réseau permettait.\n\n🔴 Un lien DÉJÀ SERVI, pour une adresse vérifiée, répond « déjà vérifiée »\n— et non « invalide » (29/09/2026). Les messageries analysent les liens\nreçus dans un vrai navigateur, qui exécute la page : le 29/09, le scanner\nde Microsoft avait consommé le jeton une minute avant que le destinataire\nclique, et celui-ci lisait en rouge l'échec d'une vérification réussie.\nRépondre ainsi ne livre rien : seul le porteur du lien connaît le jeton.\n\nDepuis le 02/10/2026 (#1549), le même lien confirme aussi une NOUVELLE\nadresse : la réponse porte alors `changement_adresse`, et l'écran le dit.",
     "operationId": "get_auth_verifier_email",
+    "deprecated": true,
     "parameters": [
      {
       "name": "token",
@@ -1857,6 +1896,49 @@
       }
      }
     },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/question-mesure/fermer": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Fermer Question Mesure",
+    "description": "Fermer la question sans y répondre (#4255) : elle ne revient plus, rien n'est accepté.\n\nLes pages vues restent comptées sans le compte ; le choix reste ouvert au profil.",
+    "operationId": "post_auth_question_mesure_fermer",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
     "responses": {
      "204": {
       "description": "Successful Response"
@@ -29268,6 +29350,56 @@
     }
    }
   },
+  "/mesure-audience/reponses": {
+   "get": {
+    "tags": [
+     "mesure-audience"
+    ],
+    "summary": "Reponses",
+    "description": "Qui accepte et qui refuse la mesure d'audience — quelle que soit la portée consultée.",
+    "operationId": "get_mesure_audience_reponses",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReponsesMesure"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/telemetry/collect": {
    "post": {
     "tags": [
@@ -50540,6 +50672,20 @@
     ],
     "title": "LienDeSecours"
    },
+   "LienDeVerification": {
+    "properties": {
+     "token": {
+      "type": "string",
+      "maxLength": 500,
+      "title": "Token"
+     }
+    },
+    "type": "object",
+    "required": [
+     "token"
+    ],
+    "title": "LienDeVerification"
+   },
    "LienRead": {
     "properties": {
      "etat": {
@@ -59847,6 +59993,31 @@
     ],
     "title": "RenvoiVerificationRequest"
    },
+   "Repondant": {
+    "properties": {
+     "user_id": {
+      "type": "integer",
+      "title": "User Id"
+     },
+     "nom": {
+      "type": "string",
+      "title": "Nom"
+     },
+     "repondu_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Repondu Le"
+     }
+    },
+    "type": "object",
+    "required": [
+     "user_id",
+     "nom",
+     "repondu_le"
+    ],
+    "title": "Repondant",
+    "description": "Un compte qui a répondu à la question de la mesure d'audience, et quand."
+   },
    "ReponseAcces": {
     "properties": {
      "lien_id": {
@@ -60151,6 +60322,36 @@
     "type": "object",
     "title": "ReponseSignalement",
     "description": "Ce que le relais rend — sans rien répéter de la demande."
+   },
+   "ReponsesMesure": {
+    "properties": {
+     "acceptent": {
+      "items": {
+       "$ref": "#/components/schemas/Repondant"
+      },
+      "type": "array",
+      "title": "Acceptent"
+     },
+     "refusent": {
+      "items": {
+       "$ref": "#/components/schemas/Repondant"
+      },
+      "type": "array",
+      "title": "Refusent"
+     },
+     "sans_reponse": {
+      "type": "integer",
+      "title": "Sans Reponse"
+     }
+    },
+    "type": "object",
+    "required": [
+     "acceptent",
+     "refusent",
+     "sans_reponse"
+    ],
+    "title": "ReponsesMesure",
+    "description": "`GET /mesure-audience/reponses` — qui accepte et qui refuse la mesure (#4257)."
    },
    "RepriseRead": {
     "properties": {
@@ -65904,6 +66105,11 @@
       "title": "Telemetrie A Demander",
       "default": false
      },
+     "telemetrie_question_a_poser": {
+      "type": "boolean",
+      "title": "Telemetrie Question A Poser",
+      "default": false
+     },
      "communaute_interdit": {
       "type": "boolean",
       "title": "Communaute Interdit",
@@ -66295,6 +66501,11 @@
      "telemetrie_a_demander": {
       "type": "boolean",
       "title": "Telemetrie A Demander",
+      "default": false
+     },
+     "telemetrie_question_a_poser": {
+      "type": "boolean",
+      "title": "Telemetrie Question A Poser",
       "default": false
      },
      "communaute_interdit": {

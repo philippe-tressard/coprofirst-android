@@ -278,7 +278,7 @@ private fun ResidenceOuverte(
     // Un lien d'application : l'écran visé ; une page que le compte ne voit pas, l'accueil (l'iOS, #333).
     LaunchedEffect(lien) {
         val vise = lien ?: return@LaunchedEffect
-        parcours.fermerLaQuestion()
+        parcours.remettreLaQuestion()
         if (!ouvrir(vise)) aller(accueil ?: EtatResidence.PLUS)
         lienSuivi()
     }

@@ -13,6 +13,7 @@ import fr.coprofirst.api.routes.NotificationsApi
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.RolesConnus
 import fr.coprofirst.app.session.SessionOuverte
+import fr.coprofirst.app.session.VersionContrat
 import fr.coprofirst.app.session.audience.MesureAudience
 import fr.coprofirst.app.session.audience.ReponseMesure
 import kotlinx.coroutines.NonCancellable
@@ -31,6 +32,9 @@ interface ServiceCompte {
     /** PATCH /auth/me/opt-out-telemetrie : la réponse à la question de la mesure d'audience (#757), dans les deux sens. */
     suspend fun repondreMesure(accepte: Boolean)
 
+    /** POST /auth/question-mesure/fermer : la question fermée sans réponse, que le serveur ne repose plus (coprofirst#4255). */
+    suspend fun fermerLaQuestion()
+
     /** GET /auth/passkeys et GET /auth/identites : ce qui ouvre le compte sans mot de passe (#758). Les deux ou rien : le serveur refuse une réponse partielle. */
     suspend fun moyensDEntree(): List<MoyenDEntree>
 
@@ -46,6 +50,10 @@ class ServiceCompteApi(private val session: SessionOuverte) : ServiceCompte {
 
     override suspend fun repondreMesure(accepte: Boolean) {
         session.appeler { base, client -> AuthApi(base, client).patchAuthMeOptOutTelemetrie(OptOutTelemetrieBody(!accepte)) }
+    }
+
+    override suspend fun fermerLaQuestion() {
+        session.appeler { base, client -> AuthApi(base, client).postAuthQuestionMesureFermer() }
     }
 
     override suspend fun moyensDEntree(): List<MoyenDEntree> = session.appeler { base, client ->
@@ -85,7 +93,12 @@ data class EtatResidence(
     val droits: DroitsOnglet = DroitsOnglet(),
     /** Ce que le compte a répondu à la mesure d'audience ; `null` tant que ce n'est pas lu. */
     val reponseMesure: ReponseMesure? = null,
-    /** La question fermée sans réponse (#757) : elle revient à l'ouverture suivante, comme au site ; rien n'en est gardé. */
+    /**
+     * La question doit-elle se poser à cette ouverture (coprofirst#4255) ? Jugé au premier compte lu frais, comme le site à
+     * son ouverture : une relecture en cours d'usage peut la retirer, jamais la faire surgir. `null` tant que rien n'est lu.
+     */
+    val questionServie: Boolean? = null,
+    /** La question fermée ou remise, à cette ouverture ; rien n'en est gardé sur l'appareil. */
     val questionFermee: Boolean = false,
     /** L'identifiant du compte ici (`id` de GET /auth/me) : « votre compte » d'une fiche (#538) ; `null` tant qu'il n'est pas lu. */
     val idDuCompte: Int? = null,
@@ -127,7 +140,7 @@ data class EtatResidence(
     val refusMesure: Boolean? get() = reponseMesure?.refusee
 
     /** La question de la mesure s'affiche-t-elle à cette ouverture ? */
-    val questionAPoser: Boolean get() = reponseMesure == ReponseMesure.AUCUNE && !questionFermee && !compteGarde
+    val questionAPoser: Boolean get() = reponseMesure == ReponseMesure.AUCUNE && questionServie == true && !questionFermee && !compteGarde
 
     companion object {
         const val PLUS = "plus"
@@ -190,7 +203,9 @@ class ParcoursResidence(
         val roles = RolesConnus(moi.statut.value, (moi.roles.orEmpty() + moi.role.value).distinct())
         _etat.update {
             it.copy(
-                droits = DroitsOnglet.depuis(moi), idDuCompte = moi.id, reponseMesure = ReponseMesure.lue(moi), compteGarde = garde, roles = roles,
+                droits = DroitsOnglet.depuis(moi), idDuCompte = moi.id, roles = roles,
+                reponseMesure = ReponseMesure.lue(moi), compteGarde = garde,
+                questionServie = if (garde) it.questionServie else it.questionServie != false && doitSePoser(moi),
                 saisieAffaire = moi.saisieAffaireEffective, logement = moi.libelleLogement?.takeIf { l -> l.isNotBlank() },
                 motDePasseAChanger = moi.motDePasseAChanger == true,
                 passkeyAEnregistrer = moi.passkeyAEnregistrer == true,
@@ -215,6 +230,31 @@ class ParcoursResidence(
         relireDroits()
     }
 
+    /** Le serveur le dit depuis la 4.63.0 ; avant, la question se pose tant que le compte n'y a pas répondu (#757). */
+    private fun doitSePoser(moi: UserRead): Boolean = if (serveurRetientLaQuestion) moi.telemetrieQuestionAPoser == true else moi.telemetrieADemander == true
+
+    private val serveurRetientLaQuestion get() = session.installation.sert(VersionContrat.QUESTION_MESURE)
+
+    /**
+     * La personne ferme la fenêtre sans répondre : le serveur ne repose plus la question (coprofirst#4255), et rien n'est
+     * accepté. Un échec ne se dit pas : elle reviendrait simplement une autre fois. Avant la 4.63.0, elle revient à
+     * l'ouverture suivante.
+     */
+    fun fermerLaQuestion() {
+        remettreLaQuestion()
+        if (!serveurRetientLaQuestion) return
+        viewModelScope.launch {
+            try {
+                withContext(NonCancellable) { compte.fermerLaQuestion() }
+            } catch (_: ErreurService) {
+                // Tu, voir plus haut.
+            }
+        }
+    }
+
+    /** Un écran demandé par un lien ou une notification passe devant : personne n'a fermé la question, elle attend l'ouverture suivante. */
+    fun remettreLaQuestion() = _etat.update { it.copy(questionFermee = true) }
+
     suspend fun moyensDEntree(): List<MoyenDEntree> = compte.moyensDEntree()
 
     /** Ce que la personne garde et retire (#758). Partie, la réponse va au bout même si l'écran se quitte. */
@@ -223,9 +263,6 @@ class ParcoursResidence(
 
     /** « Plus tard » : la question des moyens d'entrer attend la connexion suivante. */
     fun remettreLesMoyens() = _etat.update { it.copy(moyensARevoir = false) }
-
-    /** Sans répondre : la fenêtre fermée, ou un écran demandé par un lien ou une notification — la question attend l'ouverture suivante. */
-    fun fermerLaQuestion() = _etat.update { it.copy(questionFermee = true) }
 
     /** Les pages de la barre, pour ces droits : les 4 premières, puis « Plus » pour les autres. */
     fun pagesOuvertes(droits: DroitsOnglet): List<PageDeNavigation> = PagesOuvertes.filtrer(pages, droits)

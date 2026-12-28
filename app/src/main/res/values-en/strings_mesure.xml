@@ -8,11 +8,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="mesure_titre">Audience measurement</string>
     <string name="mesure_question">Do you agree to the pages you open being linked to your account? The site\'s administration then sees who uses the site and which accounts no longer visit. This data stays on the site and is never shared with third parties.</string>
     <string name="mesure_suites">If you answer “No”, nothing more is measured and what was linked to your account is erased. Nothing else changes on the site. You can change your mind at any time in your profile.</string>
+    <string name="mesure_raison">Your agreement helps show what is really used and improve the site. Without this information, that will be harder. The choice is entirely yours.</string>
     <string name="mesure_note">Errors, display times and forms opened or sent are counted without being linked to your account, unless you refuse: nothing is then sent while you are signed in.</string>
     <string name="mesure_votre_reponse">Your answer</string>
     <string name="mesure_oui">Yes, I agree</string>
     <string name="mesure_non">No, I refuse</string>
-    <string name="mesure_politique">See the full policy</string>
     <string name="mesure_fermer">Close</string>
     <string name="mesure_accord_enregistre">Your agreement has been saved.</string>
     <string name="mesure_refus_enregistre">Your refusal has been saved, and your browsing data has been erased.</string>

@@ -179,6 +179,7 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `postAuthDemandeSuppression` | `Autres infos` |
 | `deleteAuthDemandeSuppression` | — |
 | `patchAuthMeOptOutTelemetrie` | `Autres infos` |
+| `postAuthQuestionMesureFermer` | — |
 | `deleteAuthMeTelemetrie` | — |
 | `postTelemetryCollect` | `Interactions` |
 | `postAppareils` | `ID appareil` |

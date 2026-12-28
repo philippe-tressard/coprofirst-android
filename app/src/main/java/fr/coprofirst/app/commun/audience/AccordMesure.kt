@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -16,6 +17,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -24,6 +26,8 @@ import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.BoutonContour
 import fr.coprofirst.app.commun.FeuilleDeSaisie
+import fr.coprofirst.app.commun.LangueDeLInterface
+import fr.coprofirst.app.commun.Note
 import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.commun.rememberEtatDeFeuille
@@ -36,6 +40,7 @@ object ReperesMesure {
     const val OUI = "mesure.oui"
     const val NON = "mesure.non"
     const val FERMER = "mesure.fermer"
+    const val POLITIQUE = "mesure.politique"
 }
 
 /**
@@ -43,6 +48,16 @@ object ReperesMesure {
  * et le geste qui l'enregistre. `null` là où l'installation ne la pose pas — le Profil garde alors son refus.
  */
 class QuestionMesure(val reponse: ReponseMesure?, val repondre: suspend (accepte: Boolean) -> Unit)
+
+/**
+ * « Vos droits (RGPD) », écrit une fois (`TexteDroitsRgpd.svelte`) : au Profil, et sous la question de l'ouverture. Texte
+ * juridique, au mot près du site ; sa traduction (coprofirst#4203) dit qu'elle ne fait pas foi.
+ */
+@Composable
+fun TexteDesDroits() {
+    Note(stringResource(R.string.profil_droits_texte))
+    if (LangueDeLInterface.langue != LangueDeLInterface.FRANCAIS) Note(stringResource(R.string.profil_droits_traduction))
+}
 
 /** La phrase du site, la réponse enregistrée (`AccordMesure.svelte`). */
 fun phraseEnregistree(accepte: Boolean): Int = if (accepte) R.string.mesure_accord_enregistre else R.string.mesure_refus_enregistre
@@ -54,15 +69,29 @@ fun phraseEnregistree(accepte: Boolean): Int = if (accepte) R.string.mesure_acco
  */
 @Composable
 fun TexteEtReponses(donnee: ReponseMesure?, actif: Boolean, modifier: Modifier = Modifier, repondre: (accepte: Boolean) -> Unit) {
-    val groupe = stringResource(R.string.mesure_votre_reponse)
-    val couleurs = LocalCouleurs.current
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        TexteDeLaQuestion()
+        Reponses(donnee, actif, repondre)
+    }
+}
+
+@Composable
+private fun TexteDeLaQuestion() {
+    val couleurs = LocalCouleurs.current
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.mesure_question), color = couleurs.text)
         Text(stringResource(R.string.mesure_suites), color = couleurs.text)
-        Column(Modifier.semantics { contentDescription = groupe }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Reponse(R.string.mesure_oui, ReperesMesure.OUI, donnee == ReponseMesure.OUI, actif) { repondre(true) }
-            Reponse(R.string.mesure_non, ReperesMesure.NON, donnee == ReponseMesure.NON, actif) { repondre(false) }
-        }
+        // À quoi sert un Oui, sans presser (coprofirst#4255) : les deux réponses gardent leur poids.
+        Text(stringResource(R.string.mesure_raison), color = couleurs.text)
+    }
+}
+
+@Composable
+private fun Reponses(donnee: ReponseMesure?, actif: Boolean, repondre: (accepte: Boolean) -> Unit) {
+    val groupe = stringResource(R.string.mesure_votre_reponse)
+    Column(Modifier.semantics { contentDescription = groupe }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Reponse(R.string.mesure_oui, ReperesMesure.OUI, donnee == ReponseMesure.OUI, actif) { repondre(true) }
+        Reponse(R.string.mesure_non, ReperesMesure.NON, donnee == ReponseMesure.NON, actif) { repondre(false) }
     }
 }
 
@@ -73,8 +102,7 @@ private fun Reponse(libelle: Int, repere: String, donnee: Boolean, actif: Boolea
 }
 
 /**
- * La question posée à l'ouverture de la résidence, tant que le compte n'y a pas répondu (`posee`). La fermer n'est pas
- * répondre. La réponse enregistrée se dit par `avis`, celui de la page dessous : la fenêtre s'est fermée.
+ * La question posée à l'ouverture de la résidence, quand le parcours le dit (`posee`). La fermer n'est pas répondre. La réponse enregistrée se dit par `avis`, celui de la page dessous : la fenêtre s'est fermée.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -88,13 +116,26 @@ fun FenetreMesure(question: QuestionMesure?, posee: Boolean, installation: Insta
         actionTitre = {
             TextButton(onClick = fermer, Modifier.testTag(ReperesMesure.FERMER), enabled = !envoi.enCours) { Text(stringResource(R.string.mesure_fermer)) }
         },
-    ) {
-        TexteEtReponses(question.reponse, actif = !envoi.enCours) { accepte ->
-            envoi.lancer {
-                question.repondre(accepte)
-                avis.dire(ressources.getString(phraseEnregistree(accepte)))
+        // Les deux réponses se voient d'emblée, même sur un petit écran : le texte défile au-dessus d'elles, comme au site.
+        piedFixe = {
+            Reponses(question.reponse, actif = !envoi.enCours) { accepte ->
+                envoi.lancer {
+                    question.repondre(accepte)
+                    avis.dire(ressources.getString(phraseEnregistree(accepte)))
+                }
             }
+        },
+    ) {
+        TexteDeLaQuestion()
+        // Ce que la personne peut exiger, là où elle décide.
+        Text(
+            stringResource(R.string.profil_droits),
+            Modifier.semantics { heading() },
+            style = MaterialTheme.typography.titleMedium, color = LocalCouleurs.current.text,
+        )
+        TexteDesDroits()
+        TextButton(onClick = { site.openUri(CheminDuSite.politique(installation)) }, Modifier.testTag(ReperesMesure.POLITIQUE)) {
+            Text(stringResource(R.string.profil_politique))
         }
-        TextButton(onClick = { site.openUri(CheminDuSite.politique(installation)) }) { Text(stringResource(R.string.mesure_politique)) }
     }
 }

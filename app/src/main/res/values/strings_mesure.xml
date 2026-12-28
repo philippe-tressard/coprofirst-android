@@ -8,11 +8,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="mesure_titre">Mesure d’audience</string>
     <string name="mesure_question">Acceptez-vous que les pages que vous ouvrez soient rattachées à votre compte ? L\'administration du site voit alors qui utilise le site et quels comptes ne viennent plus. Ces données restent sur le site et ne sont jamais partagées avec des tiers.</string>
     <string name="mesure_suites">Si vous répondez « Non », plus rien n’est mesuré et ce qui était rattaché à votre compte est effacé. Rien d’autre ne change sur le site. Vous pouvez changer d’avis à tout moment dans votre profil.</string>
+    <string name="mesure_raison">Votre accord aide à voir ce qui sert vraiment et à améliorer le site. Sans ces informations, ce sera plus difficile. Vous restez libre de votre réponse.</string>
     <string name="mesure_note">Les erreurs, les durées d\'affichage et les formulaires ouverts ou envoyés sont comptés sans lien avec votre compte, sauf si vous refusez : plus rien n\'est alors envoyé tant que vous êtes connecté.</string>
     <string name="mesure_votre_reponse">Votre réponse</string>
     <string name="mesure_oui">Oui, j’accepte</string>
     <string name="mesure_non">Non, je refuse</string>
-    <string name="mesure_politique">Voir la politique complète</string>
     <string name="mesure_fermer">Fermer</string>
     <string name="mesure_accord_enregistre">Votre accord est enregistré.</string>
     <string name="mesure_refus_enregistre">Votre refus est enregistré, et vos données de navigation sont effacées.</string>

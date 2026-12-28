@@ -57,5 +57,12 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * v4.60.0. Avant, le Profil garde son refus ; `telemetrie_a_demander` absent se lit faux, et ne le dit pas.
          */
         val ACCORD_MESURE = VersionContrat(4, 32, 0)
+
+        /**
+         * Le serveur dit quand poser cette question, une seule fois et pas à la première venue, et retient qu'on l'a fermée
+         * (coprofirst#4255) : servi depuis v4.63.0. Avant, elle se pose à chaque ouverture tant qu'elle est sans réponse —
+         * `telemetrie_question_a_poser` absent se lit faux, et ne le dit pas.
+         */
+        val QUESTION_MESURE = VersionContrat(4, 37, 0)
     }
 }

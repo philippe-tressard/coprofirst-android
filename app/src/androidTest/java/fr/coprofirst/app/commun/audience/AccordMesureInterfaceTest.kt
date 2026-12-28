@@ -13,6 +13,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreDisparition
+import fr.coprofirst.app.commun.attendreQue
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.repartiteur
@@ -55,6 +56,7 @@ class AccordMesureInterfaceTest {
     val ecran = createComposeRule()
     private val serveur = ServeurDeTest()
     private val reponses = CopyOnWriteArrayList<String>()
+    private val fermetures = CopyOnWriteArrayList<String>()
 
     @Volatile
     private var champs = "\"opt_out_telemetrie\": true, \"telemetrie_a_demander\": true"
@@ -80,6 +82,10 @@ class AccordMesureInterfaceTest {
                     champs = corps.trim().removePrefix("{").removeSuffix("}") + ", \"telemetrie_a_demander\": false"
                     200 to moi()
                 }
+                chemin.endsWith("/auth/question-mesure/fermer") && methode == "POST" -> {
+                    fermetures += chemin
+                    500 to """{"detail": "Panne."}"""
+                }
                 chemin.endsWith("/auth/me") -> 200 to moi()
                 else -> 404 to """{"detail": "Introuvable."}"""
             }
@@ -98,6 +104,10 @@ class AccordMesureInterfaceTest {
         ecran.attendreTexte(QUESTION)
         ecran.onNodeWithTag(ReperesMesure.OUI).assertIsNotSelected()
         ecran.onNodeWithTag(ReperesMesure.NON).assertIsNotSelected()
+        // À quoi sert un Oui, puis les droits de la personne, sous les deux réponses (coprofirst#4255).
+        ecran.attendreTexte("Votre accord aide à voir ce qui sert vraiment")
+        ecran.attendreTexte("Conformément au RGPD, vous pouvez exercer vos droits")
+        ecran.amenerTag(ReperesMesure.POLITIQUE)
         assertTrue("une page vue avant la réponse attend dans la file", mesure.file.isNotEmpty())
         ecran.toucherTag(ReperesMesure.OUI)
         ecran.attendreTexte("Votre accord est enregistré.")
@@ -126,6 +136,30 @@ class AccordMesureInterfaceTest {
         ecran.amenerTag(ReperesMesure.OUI).assertIsNotSelected()
         ecran.amenerTag(ReperesMesure.NON).assertIsNotSelected()
         assertTrue(reponses.toString(), reponses.isEmpty())
+    }
+
+    /** Depuis la 4.63.0, le serveur retient la fermeture ; un échec ne se dit pas (coprofirst#4255). */
+    @Test
+    fun laFenetreFermeeSeDitAuServeur() {
+        champs += ", \"telemetrie_question_a_poser\": true"
+        ouvrir(VersionContrat.QUESTION_MESURE.toString())
+        ecran.attendreTexte(QUESTION)
+        ecran.toucherTag(ReperesMesure.FERMER)
+        ecran.attendreDisparition(hasText(QUESTION))
+        ecran.attendreQue("la fermeture envoyée") { fermetures.size == 1 }
+        ecran.waitForIdle()
+        assertFalse("un échec ne se dit pas", ecran.onAllNodes(hasText("Panne.", substring = true)).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(reponses.toString(), reponses.isEmpty())
+    }
+
+    /** À la première venue, le serveur ne la fait pas poser : la résidence s'ouvre seule, et le choix reste au Profil. */
+    @Test
+    fun aLaPremiereVenueLaQuestionNeSePosePas() {
+        ouvrir(VersionContrat.QUESTION_MESURE.toString())
+        ecran.ouvrirLaPageDePlus("profil")
+        ecran.attendreTexte("Camille EXEMPLE")
+        assertFalse(existe(ReperesMesure.FERMER))
+        ecran.amenerTag(ReperesMesure.OUI).assertIsNotSelected()
     }
 
     /** À la première connexion, « Garder la session ? » d'abord, la question ensuite : jamais deux fenêtres l'une sur l'autre. */
