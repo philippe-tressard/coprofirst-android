@@ -6,6 +6,7 @@ package fr.coprofirst.app.navigation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.coprofirst.api.modeles.OptOutTelemetrieBody
+import fr.coprofirst.api.modeles.Revue
 import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.api.routes.AuthApi
 import fr.coprofirst.api.routes.NotificationsApi
@@ -23,12 +24,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
-/** Ce que la navigation lit du compte : GET /auth/me, et le nombre de ses alertes non lues. */
+/** Ce que la navigation lit du compte, et ce qu'elle lui demande : GET /auth/me, le nombre de ses alertes non lues, ses réponses. */
 interface ServiceCompte {
     suspend fun moi(): UserRead
 
     /** PATCH /auth/me/opt-out-telemetrie : la réponse à la question de la mesure d'audience (#757), dans les deux sens. */
     suspend fun repondreMesure(accepte: Boolean)
+
+    /** GET /auth/passkeys et GET /auth/identites : ce qui ouvre le compte sans mot de passe (#758). Les deux ou rien : le serveur refuse une réponse partielle. */
+    suspend fun moyensDEntree(): List<MoyenDEntree>
+
+    /** POST /auth/moyens-d-entree/revue (greffée) : une réponse par ligne ; le compte relu revient. */
+    suspend fun repondreAuxMoyens(motDePasse: String, reponses: Map<MoyenDEntree, Boolean>): UserRead
 
     /** Compté sur GET /notifications : aucune route ne sert ce nombre seul (l'iOS de même). */
     suspend fun nonLues(): Int
@@ -39,6 +46,16 @@ class ServiceCompteApi(private val session: SessionOuverte) : ServiceCompte {
 
     override suspend fun repondreMesure(accepte: Boolean) {
         session.appeler { base, client -> AuthApi(base, client).patchAuthMeOptOutTelemetrie(OptOutTelemetrieBody(!accepte)) }
+    }
+
+    override suspend fun moyensDEntree(): List<MoyenDEntree> = session.appeler { base, client ->
+        AuthApi(base, client).run { getAuthPasskeys().map { it.lu() } + getAuthIdentites().map { it.lu() } }
+    }
+
+    override suspend fun repondreAuxMoyens(motDePasse: String, reponses: Map<MoyenDEntree, Boolean>): UserRead {
+        val (gardes, retires) = reponses.keys.partition { reponses[it] == true }
+        val revue = Revue(motDePasse, gardes.map { it.designe() }, retires.map { it.designe() })
+        return session.appeler { base, client -> AuthApi(base, client).postAuthMoyensDEntreeRevue(revue) }
     }
 
     override suspend fun nonLues(): Int =
@@ -94,6 +111,12 @@ data class EtatResidence(
      */
     val passkeyAEnregistrer: Boolean = false,
     /**
+     * Le mot de passe vient d'être réinitialisé, et des passkeys ou des comptes Google et Apple ouvrent encore le compte
+     * (`moyens_a_revoir`, #758) : ce qu'il garde se demande à la connexion, jamais à la reprise d'une session gardée, comme
+     * le site. Il ne ferme rien : « Plus tard » laisse entrer, et la question revient à la connexion suivante.
+     */
+    val moyensARevoir: Boolean = false,
+    /**
      * La langue choisie par le compte (`langue` de GET /auth/me, #470) : `fr`, `en`, ou `null`
      * pour suivre l'appareil. Elle n'a de sens que lue ([langueLue]) — la racine l'applique.
      */
@@ -130,7 +153,12 @@ class ParcoursResidence(
     val etat: StateFlow<EtatResidence> = _etat.asStateFlow()
 
     init {
-        if (lu != null) appliquer(lu) else viewModelScope.launch { relireDroits() }
+        if (lu != null) {
+            appliquer(lu)
+            _etat.update { it.copy(moyensARevoir = lu.moyensARevoir == true) }
+        } else {
+            viewModelScope.launch { relireDroits() }
+        }
     }
 
     /**
@@ -166,6 +194,8 @@ class ParcoursResidence(
                 saisieAffaire = moi.saisieAffaireEffective, logement = moi.libelleLogement?.takeIf { l -> l.isNotBlank() },
                 motDePasseAChanger = moi.motDePasseAChanger == true,
                 passkeyAEnregistrer = moi.passkeyAEnregistrer == true,
+                // Répondu ici ou ailleurs, la question tombe ; une relecture ne la pose pas.
+                moyensARevoir = it.moyensARevoir && moi.moyensARevoir == true,
                 langueDuCompte = moi.langue?.takeIf { l -> l.isNotBlank() }, langueLue = true,
             )
         }
@@ -184,6 +214,15 @@ class ParcoursResidence(
         withContext(NonCancellable) { if (mesure != null) mesure.repondre(enregistrer) else enregistrer() }
         relireDroits()
     }
+
+    suspend fun moyensDEntree(): List<MoyenDEntree> = compte.moyensDEntree()
+
+    /** Ce que la personne garde et retire (#758). Partie, la réponse va au bout même si l'écran se quitte. */
+    suspend fun repondreAuxMoyens(motDePasse: String, reponses: Map<MoyenDEntree, Boolean>) =
+        withContext(NonCancellable) { appliquer(compte.repondreAuxMoyens(motDePasse, reponses)) }
+
+    /** « Plus tard » : la question des moyens d'entrer attend la connexion suivante. */
+    fun remettreLesMoyens() = _etat.update { it.copy(moyensARevoir = false) }
 
     /** Sans répondre : la fenêtre fermée, ou un écran demandé par un lien ou une notification — la question attend l'ouverture suivante. */
     fun fermerLaQuestion() = _etat.update { it.copy(questionFermee = true) }

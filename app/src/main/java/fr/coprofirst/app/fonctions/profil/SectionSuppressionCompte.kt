@@ -130,7 +130,7 @@ private fun FeuilleSuppression(etat: EtatSuppressionCompte, fermer: () -> Unit, 
                 etat.consequences.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
             }
         }
-        ChampProfil(motDePasse, stringResource(R.string.profil_mot_de_passe_confirmer), ReperesProfil.FEUILLE_SUPPRESSION_MOT_DE_PASSE, secret = true) { motDePasse = it }
+        SecretProfil(motDePasse, stringResource(R.string.profil_mot_de_passe_confirmer), ReperesProfil.FEUILLE_SUPPRESSION_MOT_DE_PASSE) { motDePasse = it }
         ChampProfil(motif, stringResource(R.string.profil_motif_facultatif), ReperesProfil.FEUILLE_SUPPRESSION_MOTIF, lignes = 2) { motif = it }
         envoi.erreur?.let { MessageErreur(it, Modifier.fillMaxWidth().padding(horizontal = Mise.marge)) }
     }

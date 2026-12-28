@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "4.32.0"
+  "version": "4.34.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -457,6 +457,82 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/moyens-d-entree/revue": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Repondre A La Revue",
+    "description": "Une réponse par moyen d'entrer du compte ; ce qui est retiré ferme les autres sessions.",
+    "operationId": "post_auth_moyens_d_entree_revue",
+    "parameters": [
+     {
+      "name": "refresh_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Refresh Token"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Revue"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserRead"
+        }
+       }
+      }
      },
      "422": {
       "description": "Validation Error",
@@ -7961,6 +8037,134 @@
     }
    }
   },
+  "/admin/utilisateurs/{utilisateur_id}/lots-du-nom": {
+   "get": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Lire Lots Du Nom",
+    "description": "Les lots que le nom de cette personne ne suffit pas à lui attribuer, et qui d'autre le\nporte : à confirmer.",
+    "operationId": "get_admin_utilisateurs_utilisateur_id_lots_du_nom",
+    "parameters": [
+     {
+      "name": "utilisateur_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Utilisateur Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LotsDuNom"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/utilisateurs/{utilisateur_id}/lots-du-nom/confirmer": {
+   "post": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Confirmer Lots Du Nom",
+    "description": "Ces lots sont bien ceux de cette personne. Rend ceux qui restent proposés.",
+    "operationId": "post_admin_utilisateurs_utilisateur_id_lots_du_nom_confirmer",
+    "parameters": [
+     {
+      "name": "utilisateur_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Utilisateur Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LotsDuNomConfirmes"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LotsDuNom"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/admin/utilisateurs/{user_id}/auto-match": {
    "post": {
     "tags": [
@@ -8114,7 +8318,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/RoleAction"
+        "$ref": "#/components/schemas/RoleDonne"
        }
       }
      }
@@ -12009,7 +12213,7 @@
      "admin"
     ],
     "summary": "Supprimer User Lot",
-    "description": "Supprime une association user-lot incorrecte.\nNettoie aussi utilisateurs_json dans les LotImport correspondants pour\néviter que l'auto-match recrée le lien au prochain passage.",
+    "description": "Supprime une association user-lot incorrecte.\nNettoie aussi utilisateurs_json dans les LotImport correspondants pour\néviter que l'auto-match recrée le lien au prochain passage. Ses baux en cours sur ce lot\nn'ont plus de bailleur, ou reviennent au seul copropriétaire inscrit.",
     "operationId": "delete_admin_user_lots_user_lot_id",
     "parameters": [
      {
@@ -34466,6 +34670,11 @@
        }
       ],
       "title": "Mot De Passe Actuel"
+     },
+     "nom_confirme": {
+      "type": "boolean",
+      "title": "Nom Confirme",
+      "default": false
      }
     },
     "type": "object",
@@ -37054,7 +37263,7 @@
      },
      "lignes_de_la_societe": {
       "items": {
-       "$ref": "#/components/schemas/LigneDeSociete"
+       "$ref": "#/components/schemas/LigneProposee"
       },
       "type": "array",
       "title": "Lignes De La Societe",
@@ -41337,6 +41546,21 @@
        }
       ],
       "title": "Motif"
+     },
+     "import_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array",
+        "maxItems": 100
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Import Ids"
      }
     },
     "type": "object",
@@ -49149,6 +49373,17 @@
        }
       ],
       "title": "Operateur"
+     },
+     "sous_preuve": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Sous Preuve",
+      "default": [
+       "admin",
+       "operateur"
+      ]
      }
     },
     "type": "object",
@@ -50565,30 +50800,6 @@
     "title": "LigneDeCle",
     "description": "Une clé de charges : sa définition, et ma part lot par lot."
    },
-   "LigneDeSociete": {
-    "properties": {
-     "import_id": {
-      "type": "integer",
-      "title": "Import Id"
-     },
-     "nom_du_fichier": {
-      "type": "string",
-      "title": "Nom Du Fichier"
-     },
-     "nom_du_lot": {
-      "type": "string",
-      "title": "Nom Du Lot"
-     }
-    },
-    "type": "object",
-    "required": [
-     "import_id",
-     "nom_du_fichier",
-     "nom_du_lot"
-    ],
-    "title": "LigneDeSociete",
-    "description": "Une ligne du fichier des lots au nom de la société déclarée : proposée, jamais appliquée."
-   },
    "LigneLue": {
     "properties": {
      "rang": {
@@ -50707,6 +50918,30 @@
      "lot"
     ],
     "title": "LigneLue"
+   },
+   "LigneProposee": {
+    "properties": {
+     "import_id": {
+      "type": "integer",
+      "title": "Import Id"
+     },
+     "nom_du_fichier": {
+      "type": "string",
+      "title": "Nom Du Fichier"
+     },
+     "nom_du_lot": {
+      "type": "string",
+      "title": "Nom Du Lot"
+     }
+    },
+    "type": "object",
+    "required": [
+     "import_id",
+     "nom_du_fichier",
+     "nom_du_lot"
+    ],
+    "title": "LigneProposee",
+    "description": "Une ligne du fichier des lots, au nom de la société déclarée ou au seul nom de famille :\nproposée au conseil, jamais appliquée."
    },
    "LigneRecherche": {
     "properties": {
@@ -52249,6 +52484,49 @@
     ],
     "title": "LotSuggere"
    },
+   "LotsDuNom": {
+    "properties": {
+     "lignes": {
+      "items": {
+       "$ref": "#/components/schemas/LigneProposee"
+      },
+      "type": "array",
+      "title": "Lignes"
+     },
+     "porteurs": {
+      "items": {
+       "$ref": "#/components/schemas/PorteurDuNom"
+      },
+      "type": "array",
+      "title": "Porteurs"
+     }
+    },
+    "type": "object",
+    "required": [
+     "lignes",
+     "porteurs"
+    ],
+    "title": "LotsDuNom",
+    "description": "Les lots que le nom ne suffit pas à attribuer, et qui d'autre le porte."
+   },
+   "LotsDuNomConfirmes": {
+    "properties": {
+     "import_ids": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Import Ids"
+     }
+    },
+    "type": "object",
+    "required": [
+     "import_ids"
+    ],
+    "title": "LotsDuNomConfirmes"
+   },
    "MaFiche": {
     "properties": {
      "compte": {
@@ -53555,6 +53833,28 @@
     ],
     "title": "MotifRetour",
     "description": "Pourquoi le locataire rend un lot (#4055)."
+   },
+   "MoyenDesigne": {
+    "properties": {
+     "genre": {
+      "type": "string",
+      "enum": [
+       "passkey",
+       "identite"
+      ],
+      "title": "Genre"
+     },
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "genre",
+     "id"
+    ],
+    "title": "MoyenDesigne"
    },
    "MoyenRead": {
     "properties": {
@@ -57102,6 +57402,33 @@
     "title": "PorteProposee",
     "description": "Une porte que les lots justifient, et la raison qui se lit à l'écran."
    },
+   "PorteurDuNom": {
+    "properties": {
+     "nom_affiche": {
+      "type": "string",
+      "title": "Nom Affiche"
+     },
+     "lots": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Lots"
+     },
+     "identique": {
+      "type": "boolean",
+      "title": "Identique"
+     }
+    },
+    "type": "object",
+    "required": [
+     "nom_affiche",
+     "lots",
+     "identique"
+    ],
+    "title": "PorteurDuNom",
+    "description": "Une autre personne du même nom de famille, et ses lots : de quoi arbitrer."
+   },
    "Portion": {
     "properties": {
      "batiment_id": {
@@ -60544,6 +60871,38 @@
     "type": "object",
     "title": "RetraitLot"
    },
+   "Revue": {
+    "properties": {
+     "mot_de_passe": {
+      "type": "string",
+      "maxLength": 100000,
+      "title": "Mot De Passe"
+     },
+     "garder": {
+      "items": {
+       "$ref": "#/components/schemas/MoyenDesigne"
+      },
+      "type": "array",
+      "maxItems": 50,
+      "title": "Garder"
+     },
+     "retirer": {
+      "items": {
+       "$ref": "#/components/schemas/MoyenDesigne"
+      },
+      "type": "array",
+      "maxItems": 50,
+      "title": "Retirer"
+     }
+    },
+    "type": "object",
+    "required": [
+     "mot_de_passe",
+     "garder",
+     "retirer"
+    ],
+    "title": "Revue"
+   },
    "RoleAction": {
     "properties": {
      "role": {
@@ -60557,6 +60916,32 @@
      "role"
     ],
     "title": "RoleAction"
+   },
+   "RoleDonne": {
+    "properties": {
+     "role": {
+      "type": "string",
+      "maxLength": 100000,
+      "title": "Role"
+     },
+     "mot_de_passe_actuel": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mot De Passe Actuel"
+     }
+    },
+    "type": "object",
+    "required": [
+     "role"
+    ],
+    "title": "RoleDonne"
    },
    "RoleUtilisateur": {
     "type": "string",
@@ -65351,6 +65736,11 @@
       "title": "Sans Mot De Passe",
       "default": false
      },
+     "moyens_a_revoir": {
+      "type": "boolean",
+      "title": "Moyens A Revoir",
+      "default": false
+     },
      "onboarding_complete": {
       "type": "boolean",
       "title": "Onboarding Complete"
@@ -65739,6 +66129,11 @@
       "title": "Sans Mot De Passe",
       "default": false
      },
+     "moyens_a_revoir": {
+      "type": "boolean",
+      "title": "Moyens A Revoir",
+      "default": false
+     },
      "onboarding_complete": {
       "type": "boolean",
       "title": "Onboarding Complete"
@@ -66023,6 +66418,17 @@
      },
      "gestes_roles": {
       "$ref": "#/components/schemas/GestesRoles"
+     },
+     "ancien_nom": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ancien Nom"
      },
      "nom_affiche": {
       "type": "string",

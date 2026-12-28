@@ -75,6 +75,7 @@ La traduction anglaise de values/strings_admin.xml (#470) : mêmes noms, même o
     <string name="admin_utilisateurs_purge_avertie">Inactive, warned on %1$s</string>
     <string name="admin_utilisateurs_purge_aide">Deleted thirty days after this warning if they do not sign in again.</string>
     <string name="admin_utilisateurs_banni">Excluded from the community</string>
+    <string name="admin_utilisateurs_ancien_nom">Changed name, formerly: %1$s</string>
     <string name="admin_utilisateurs_ouvrir">Opens the account record</string>
     <string name="admin_utilisateurs_sur_le_site">Editing the record, adding or removing a role and welcoming a newcomer are done on the site.</string>
     <string name="admin_utilisateurs_sur_le_site_sans_roles">Editing the record and welcoming a newcomer are done on the site.</string>
@@ -94,6 +95,7 @@ La traduction anglaise de values/strings_admin.xml (#470) : mêmes noms, même o
     <string name="admin_fiche_banni_jusqu_au">Banned until %1$s (probation)</string>
     <string name="admin_fiche_interdire">Ban from the community</string>
     <string name="admin_fiche_autoriser">Allow the community</string>
+    <string name="admin_fiche_confirmer_nom">Confirm their new name (formerly: %1$s)</string>
     <string name="admin_fiche_rapprochement">Rerun unit auto-matching</string>
     <string name="admin_fiche_supprimer">Delete the account</string>
     <string name="admin_fiche_confirmer_suppression">The account of %1$s (%2$s) will be permanently deleted.</string>
@@ -104,6 +106,11 @@ La traduction anglaise de values/strings_admin.xml (#470) : mêmes noms, même o
     <string name="admin_fiche_role_question_retirer">Remove the %1$s role from %2$s?</string>
     <string name="admin_fiche_votre_compte">your account</string>
     <string name="admin_fiche_notifie">This person will receive a notification.</string>
+    <string name="admin_fiche_administrateurs_prevenus">All administrators will be told by email.</string>
+    <string name="admin_fiche_votre_mot_de_passe">Your password</string>
+    <string name="admin_fiche_sans_mot_de_passe">Your account has no password: choose one through a link sent by email. Google or Apple will keep signing you in.</string>
+    <string name="admin_fiche_recevoir_le_lien">Receive the link</string>
+    <string name="admin_fiche_lien_parti">A link has just been sent to %1$s. It lets you choose your password; you will then sign in again.</string>
     <string name="admin_fiche_perdra_administration">You will lose access to the administration at once.</string>
     <string name="admin_fiche_gardera_supervision">You will keep only the supervision of the platform.</string>
     <string name="admin_fiche_operateur_par_exploitant">Operator appointed by the server provider</string>
@@ -126,6 +133,7 @@ La traduction anglaise de values/strings_admin.xml (#470) : mêmes noms, même o
     <string name="admin_annonce_banni_definitivement">%1$s permanently banned from the community.</string>
     <string name="admin_annonce_banni_un_mois">%1$s banned from the community for 1 month (probation).</string>
     <string name="admin_annonce_reautorise">%1$s allowed back into the community.</string>
+    <string name="admin_annonce_mis_a_jour">User updated.</string>
     <string name="admin_annonce_supprime">%1$s deleted.</string>
     <string name="admin_annonce_role_ajoute">Role %1$s added to %2$s.</string>
     <string name="admin_annonce_role_retire">Role %1$s removed from %2$s.</string>

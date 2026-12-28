@@ -40,6 +40,8 @@ data class UtilisateurAdmin(
     val creeLe: Instant? = null,
     /** `nom_affiche` servi. */
     val nomServi: String? = null,
+    /** `ancien_nom` : le nom validé par le conseil, tant que l'administration n'a pas confirmé celui que la personne s'est donné (#758). */
+    val ancienNom: String? = null,
 ) {
     /** « Prénom NOM » servi (`prenom` et `nom` restent pour la recherche et le tri). */
     val nomAffiche: String get() = FormatsDuSite.nomServi(nomServi)
@@ -73,8 +75,11 @@ data class BanCommunaute(
 /** Un geste de rôle, tel que la route le nomme. */
 enum class GesteRole { Ajouter, Retirer }
 
-/** Un geste de rôle offert sur un compte (`gestes_roles` du serveur) : le rôle et ce qu'on peut en faire. */
-data class GesteDeRole(val role: String, val geste: GesteRole)
+/**
+ * Un geste de rôle offert sur un compte (`gestes_roles` du serveur) : le rôle et ce qu'on peut en faire. `sousPreuve` : le
+ * donner redemande le mot de passe de qui agit (`gestes_roles.sous_preuve`, #758) ; une installation plus ancienne ne le sert pas.
+ */
+data class GesteDeRole(val role: String, val geste: GesteRole, val sousPreuve: Boolean = false)
 
 /** Ce que la « Fiche » d'un compte confirme avant un geste de rôle, comme l'iOS (`ConfirmationRole`). */
 data class ConfirmationRole(
@@ -160,6 +165,7 @@ internal fun UtilisateurAdminRead.lu(): UtilisateurAdmin {
         derniereConnexion = derniereConnexion?.toInstant(),
         creeLe = creeLe.toInstant(),
         nomServi = nomAffiche,
+        ancienNom = ancienNom?.takeIf { it.isNotBlank() },
     )
 }
 
@@ -181,7 +187,9 @@ private fun geste(code: String): GesteRole? = when (code) {
 
 /** Les gestes servis que l'app sait offrir. */
 internal fun GestesRoles.servis(): List<GesteDeRole> =
-    parRole().mapNotNull { (role, code) -> geste(code)?.let { GesteDeRole(role, it) } }
+    parRole().mapNotNull { (role, code) ->
+        geste(code)?.let { GesteDeRole(role, it, sousPreuve = it == GesteRole.Ajouter && role in sousPreuve.orEmpty()) }
+    }
 
 /**
  * Les rôles dont le geste servi est INCONNU de l'app (une installation plus récente, #424) :

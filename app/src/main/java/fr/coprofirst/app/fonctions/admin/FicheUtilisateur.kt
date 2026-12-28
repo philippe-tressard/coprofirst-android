@@ -98,7 +98,7 @@ fun FicheUtilisateur(id: Int, etat: EtatUtilisateurs, contexte: ContexteOnglet, 
         Column(Modifier.alpha(if (actif) 1f else 0.5f), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Identite(compte)
             Rattachements(compte)
-            GestesDuCompte(compte, etat, contexte, actif, ::geste)
+            GestesDuCompte(compte, etat, contexte, actif, fermer, ::geste)
         }
         RenvoiAuSite(stringResource(R.string.admin_utilisateurs_sur_le_site_sans_roles), "utilisateurs", contexte.session.installation.url)
     }
@@ -108,6 +108,7 @@ fun FicheUtilisateur(id: Int, etat: EtatUtilisateurs, contexte: ContexteOnglet, 
 private fun Identite(compte: UtilisateurAdmin) {
     val couleurs = LocalCouleurs.current
     Section(stringResource(R.string.admin_fiche_compte)) {
+        AncienNom(compte)
         PastillesCompte(compte)
         Ligne(stringResource(R.string.admin_fiche_email), compte.email)
         Ligne(stringResource(R.string.admin_fiche_type), Roles.statut(compte.statut).libelle)
@@ -146,6 +147,7 @@ private fun GestesDuCompte(
     etat: EtatUtilisateurs,
     contexte: ContexteOnglet,
     actif: Boolean,
+    fermerLaFiche: () -> Unit,
     geste: (suspend () -> PhraseAvis) -> Unit,
 ) {
     val couleurs = LocalCouleurs.current
@@ -154,6 +156,18 @@ private fun GestesDuCompte(
     val nom = compte.nomAffiche
     var roleAConfirmer by remember { mutableStateOf<GesteDeRole?>(null) }
     var aSupprimer by remember { mutableStateOf(false) }
+    var nomAConfirmer by remember { mutableStateOf(false) }
+    if (droits.administrateur) {
+        // Les lots gardent le nom validé jusque-là ; seule l'administration confirme (la route est `require_admin`).
+        compte.ancienNom?.let { ancien ->
+            Carte {
+                LigneGeste(
+                    stringResource(R.string.admin_fiche_confirmer_nom, ancien), Icons.Outlined.CheckCircle, couleurs.primary,
+                    ReperesAdmin.FICHE_CONFIRMER_NOM, actif,
+                ) { nomAConfirmer = true }
+            }
+        }
+    }
     Section(stringResource(R.string.admin_fiche_communaute)) {
         Ligne(stringResource(R.string.admin_fiche_communaute), etatCommunaute(compte.ban))
         if (droits.administrateur) {
@@ -217,13 +231,34 @@ private fun GestesDuCompte(
         }
     }
     roleAConfirmer?.let { offert ->
-        ConfirmationDeRole(offert, compte, etat.lecteur.id, fermer = { roleAConfirmer = null }) {
-            roleAConfirmer = null
+        val changer: suspend (String?) -> PhraseAvis = { motDePasse ->
+            etat.changerRole(compte, offert, motDePasse)
+            // Un rôle qu'on se retire à soi-même vaut aussitôt : les droits se relisent (#87).
+            contexte.relireDroits()
+            PhraseAvis(ressources.getString(TextesRoles.annonce(offert), TextesRoles.libelle(offert.role), nom))
+        }
+        if (offert.sousPreuve) {
+            QuestionSousPreuve(offert, compte, etat, contexte.relireDroits, fermer = { roleAConfirmer = null }) { motDePasse ->
+                contexte.avis.direApresFermeture(changer(motDePasse))
+                fermerLaFiche()
+            }
+        } else {
+            ConfirmationDeRole(offert, compte, etat.lecteur.id, fermer = { roleAConfirmer = null }) { geste { changer(null) } }
+        }
+    }
+    val ancienNom = compte.ancienNom
+    if (nomAConfirmer && ancienNom != null) {
+        ConfirmationDeGeste(
+            stringResource(R.string.admin_fiche_confirmer_nom, ancienNom),
+            null,
+            stringResource(R.string.admin_fiche_confirmer),
+            ReperesAdmin.FICHE_CONFIRMER,
+            fermer = { nomAConfirmer = false },
+            danger = false,
+        ) {
             geste {
-                etat.changerRole(compte, offert)
-                // Un rôle qu'on se retire à soi-même vaut aussitôt : les droits se relisent (#87).
-                contexte.relireDroits()
-                PhraseAvis(ressources.getString(TextesRoles.annonce(offert), TextesRoles.libelle(offert.role), nom))
+                etat.confirmerLeNom(compte)
+                PhraseAvis(ressources.getString(R.string.admin_annonce_mis_a_jour))
             }
         }
     }
@@ -242,22 +277,6 @@ private fun GestesDuCompte(
             }
         }
     }
-}
-
-/** La question d'un geste de rôle (`ConfirmationRole`) : « votre compte » sur la fiche du lecteur, puis sa suite. */
-@Composable
-private fun ConfirmationDeRole(offert: GesteDeRole, compte: UtilisateurAdmin, lecteur: Int?, fermer: () -> Unit, confirmer: () -> Unit) {
-    val confirmation = ConfirmationRole.de(offert, compte, lecteur)
-    val destinataire = if (confirmation.pourSoi) stringResource(R.string.admin_fiche_votre_compte) else compte.nomAffiche
-    ConfirmationDeGeste(
-        stringResource(TextesRoles.question(offert), TextesRoles.libelle(offert.role), destinataire),
-        confirmation.suite?.let { stringResource(TextesRoles.suite(it)) },
-        stringResource(R.string.admin_fiche_confirmer),
-        ReperesAdmin.FICHE_CONFIRMER,
-        fermer,
-        danger = offert.geste == GesteRole.Retirer,
-        confirmer = confirmer,
-    )
 }
 
 /** La teinte d'un geste de rôle, celle du site : le conseil en information, l'administration en orange, l'opérateur en violet, un retrait en danger. */

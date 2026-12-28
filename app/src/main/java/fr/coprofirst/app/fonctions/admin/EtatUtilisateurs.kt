@@ -83,10 +83,18 @@ class EtatUtilisateurs(
     }
 
     /** Un geste de rôle servi, puis la LISTE relue. */
-    suspend fun changerRole(compte: UtilisateurAdmin, offert: GesteDeRole) = geste(compte.id) {
-        service.changerRole(compte.id, offert)
+    suspend fun changerRole(compte: UtilisateurAdmin, offert: GesteDeRole, motDePasse: String? = null) = geste(compte.id) {
+        service.changerRole(compte.id, offert, motDePasse)
         charger()
     }
+
+    /** Le nouveau nom confirmé (#758), puis la LISTE relue : elle seule dit qu'il n'y a plus d'ancien nom. */
+    suspend fun confirmerLeNom(compte: UtilisateurAdmin) = geste(compte.id) {
+        service.confirmerLeNom(compte.id)
+        charger()
+    }
+
+    suspend fun envoyerLeLien(email: String) = service.envoyerLeLien(email)
 
     suspend fun relancerRapprochement(compte: UtilisateurAdmin): PhraseAvis = geste(compte.id) {
         service.relancerRapprochement(compte.id).also { charger() }
