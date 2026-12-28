@@ -48,8 +48,8 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
         val PLANCHER: VersionContrat = requireNotNull(lire(VERSION_CONTRAT_PLANCHER))
 
         /**
-         * Le serveur dit quand poser la question de la mesure d'audience, une seule fois et pas à la première venue, et retient qu'on l'a fermée
-         * (coprofirst#4255) : servi depuis v4.63.0. Avant, elle se pose à chaque ouverture tant qu'elle est sans réponse —
+         * Le serveur dit quand poser la question de la mesure d'audience, une seule fois et pas à la première venue, et retient
+         * qu'on l'a fermée (coprofirst#4255) : servi depuis v4.63.0. Avant, elle se pose à chaque ouverture tant qu'elle est sans réponse —
          * `telemetrie_question_a_poser` absent se lit faux, et ne le dit pas.
          */
         val QUESTION_MESURE = VersionContrat(4, 37, 0)

@@ -107,7 +107,7 @@ fun EcranProfil(
     /** Son arrivée ou son achat (#737) ; `null` : la section ne paraît pas. */
     arrivee: ServiceMonArrivee? = null,
     /** La question de la mesure d'audience (#757). */
-    question: QuestionMesure = QuestionMesure(reponse = null) { },
+    question: QuestionMesure,
 ) {
     var feuille by rememberSaveable { mutableStateOf<Feuille?>(null) }
     var phrase by remember { mutableStateOf<Phrase?>(null) }
