@@ -127,7 +127,7 @@ class ProfilTest {
 
         serveur.repondre(400, FixturesProfil.MOT_DE_PASSE_INCORRECT)
         val refus = try {
-            service.demanderSuppression("refuse", "")
+            service.demanderSuppression(SaisieSuppression("refuse", "", null, immediat = false))
             null
         } catch (e: ErreurService) {
             e
@@ -137,7 +137,7 @@ class ProfilTest {
         serveur.takeRequest()
 
         serveur.repondre(201, FixturesProfil.DEMANDE)
-        service.demanderSuppression("secret", "  ")
+        service.demanderSuppression(SaisieSuppression("secret", "  ", null, immediat = false))
         val envoye = corps()
         assertEquals("secret", envoye["mot_de_passe"]!!.jsonPrimitive.content)
         assertTrue("un motif vide part à null", nul(envoye, "motif"))
