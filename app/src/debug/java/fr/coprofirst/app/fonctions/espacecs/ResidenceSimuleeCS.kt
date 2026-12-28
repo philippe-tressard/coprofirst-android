@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.espacecs
 
 import fr.coprofirst.app.commun.arrivee.ArriveesSimulees
+import fr.coprofirst.app.commun.arrivee.LotsDuNomSimules
 import fr.coprofirst.app.commun.perimetres.FixturesPerimetres
 import fr.coprofirst.app.commun.plan.FixturesPlan
 import kotlinx.serialization.json.Json
@@ -29,6 +30,9 @@ class ResidenceSimuleeCS {
 
     /** Ce que les personnes ont dit de leur arrivée ou de leur achat (#737). */
     val arrivees = ArriveesSimulees()
+
+    /** Les lots au seul nom de famille, à confirmer par le conseil (#771). */
+    val lotsDuNom = LotsDuNomSimules()
 
     /** Le statut de la personne 31, dont la fiche se lit (#737 : un locataire se voit proposer un bail). */
     var statutDeLaPersonne = "copropriétaire_bailleur"
@@ -60,6 +64,7 @@ class ResidenceSimuleeCS {
         if (methode == "POST" && accueil.matches(route)) return 200 to FixturesEspaceCS.ACCUEIL
         annuaire.repondre(methode, route, corps)?.let { return it }
         arrivees.repondre(methode, route, corps)?.let { return it }
+        lotsDuNom.repondre(route, corps)?.let { return it }
         if (aucunEtageDessine && route == "/plan/niveaux") return 200 to "[]"
         FixturesPlan.repondre(methode, route)?.let { (code, plan) ->
             return code to if (planPlusRecent) plan.replace("\"sortie_parking\"", "\"signe_a_venir\"").replace("\"escalier\"", "\"teinte_a_venir\"") else plan

@@ -23,7 +23,6 @@ import fr.coprofirst.api.modeles.ArriveeSaisie
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.Chargeur
 import fr.coprofirst.app.commun.EtatChargement
-import fr.coprofirst.app.commun.LigneACocher
 import fr.coprofirst.app.commun.LigneFiche
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.Note
@@ -34,7 +33,6 @@ import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.phrase
 import fr.coprofirst.app.commun.rememberChargement
-import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.session.ErreurService
 
 /**
@@ -145,18 +143,8 @@ fun LignesDArrivee(lue: ArriveeDeclaree, questions: QuestionsDArrivee, pourLeCon
     lue.lignes(questions, pourLeConseil) { ressources.getString(it) }.forEach { LigneFiche(stringResource(it.libelle), it.valeur) }
 }
 
-/**
- * Les lots que le fichier du syndic met au nom de la société déclarée (`LignesDeSociete.svelte`) : proposés, le nom du
- * fichier à côté, jamais cochés d'avance — c'est le conseil qui confirme.
- */
+/** Les lots que le fichier du syndic met au nom de la société déclarée (`LignesDeSociete.svelte`). */
 @Composable
 fun LotsDeLaSociete(arrivee: ArriveeDuCompte) {
-    val lots = arrivee.lue?.lotsDeSociete.orEmpty()
-    if (lots.isEmpty()) return
-    Note(stringResource(R.string.arrivee_societe_question))
-    lots.forEach { lot ->
-        LigneACocher(lot.nomDuLot + Separateur.tiret + lot.nomDuFichier, lot.ligne in arrivee.retenus, Modifier.testTag(ReperesArrivee.ligne(lot.ligne))) {
-            arrivee.retenir(lot.ligne, it)
-        }
-    }
+    LotsProposes(stringResource(R.string.arrivee_societe_question), arrivee.lue?.lotsDeSociete.orEmpty(), arrivee.retenus, ReperesArrivee::ligne, arrivee::retenir)
 }

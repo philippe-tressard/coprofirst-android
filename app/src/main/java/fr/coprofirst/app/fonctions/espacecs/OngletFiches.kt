@@ -79,14 +79,15 @@ private fun UneFiche(contexte: ContexteOnglet, service: ServiceFiches, visee: Fi
         plans = plans,
     )
     val arrivee = rememberArriveeSurFiche(contexte, (chargeur.etat as? EtatChargement.Pret)?.valeur)
+    val duNom = rememberLotsDuNomSurFiche(contexte, (chargeur.etat as? EtatChargement.Pret)?.valeur, chargeur::relire)
     // Revenir du plan des lots retrouve la fiche là où on l'a quittée, une fois ses plans et ses réponses relus.
     val prete = chargeur.etat is EtatChargement.Pret && plans.chargeur.etat != EtatChargement.EnCours &&
-        arrivee?.reponses?.chargeur?.etat != EtatChargement.EnCours
+        arrivee?.reponses?.chargeur?.etat != EtatChargement.EnCours && duNom?.aLire != true
     ListeDOnglet(contexte, etat = rememberListeRetrouvee(prete)) {
         blocDOnglet("retour") { RetourALaRecherche(revenir) }
         chargementDOnglet(chargeur, squelette = { SqueletteFiche() }) { lue ->
             when (lue) {
-                is FicheLue.Personne -> fichePersonne(lue.donnees, liens, arrivee)
+                is FicheLue.Personne -> fichePersonne(lue.donnees, liens, arrivee, duNom)
                 is FicheLue.Lot -> ficheLot(lue.donnees, liens)
                 is FicheLue.SansCompte -> ficheSansCompte(lue.donnees, liens)
             }

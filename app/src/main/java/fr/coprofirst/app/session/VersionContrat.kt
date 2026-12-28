@@ -48,6 +48,12 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
         val PLANCHER: VersionContrat = requireNotNull(lire(VERSION_CONTRAT_PLANCHER))
 
         /**
+         * Les lots que le nom d'une personne ne suffit pas à lui attribuer (coprofirst#4231, #771) : servis depuis v4.61.0. Avant,
+         * le serveur rattachait seul au nom de famille, et n'a rien à faire confirmer.
+         */
+        val LOTS_DU_NOM = VersionContrat(4, 33, 0)
+
+        /**
          * Le serveur dit quand poser la question de la mesure d'audience, une seule fois et pas à la première venue, et retient
          * qu'on l'a fermée (coprofirst#4255) : servi depuis v4.63.0. Avant, elle se pose à chaque ouverture tant qu'elle est sans réponse —
          * `telemetrie_question_a_poser` absent se lit faux, et ne le dit pas.

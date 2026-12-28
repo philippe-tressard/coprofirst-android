@@ -31,9 +31,10 @@ interface ServiceValidations {
 
     /**
      * POST /admin/comptes/{id}/traiter — `valider` ou `refuser`. Rend l'`annonce` du
-     * serveur, avec son ton (« ⚠️ Aucun lot trouvé dans l'import »…) ; aucune sur un refus.
+     * serveur, avec son ton (« ⚠️ Aucun lot trouvé dans l'import »…) ; aucune sur un refus. `lots` : ceux que le conseil dit
+     * être à cette personne (#771) ; `null`, il ne les a pas vus, et rien n'en part.
      */
-    suspend fun traiterCompte(id: Int, valider: Boolean): PhraseAvis?
+    suspend fun traiterCompte(id: Int, valider: Boolean, lots: Set<Int>? = null): PhraseAvis?
 
     /** POST /admin/utilisateurs/{id}/accueil-arrivant : l'accueil d'un résident qui emménage. */
     suspend fun accueillir(id: Int, accueil: AccueilArrivant)
@@ -53,8 +54,8 @@ class ServiceValidationsApi(private val session: SessionOuverte) : ServiceValida
     override suspend fun commandesEnAttente() =
         session.appeler { b, c -> AdminApi(b, c).getAdminCommandesAcces().map { it.lu() } }
 
-    override suspend fun traiterCompte(id: Int, valider: Boolean) = session.appeler { b, c ->
-        val action = CompteAction(if (valider) "valider" else "refuser")
+    override suspend fun traiterCompte(id: Int, valider: Boolean, lots: Set<Int>?) = session.appeler { b, c ->
+        val action = CompteAction(if (valider) "valider" else "refuser", importIds = lots?.sorted())
         AdminApi(b, c).postAdminComptesUserIdTraiter(id, action).annonce?.let { PhraseAvis(it.texte, TonAvis.depuis(it.ton.value)) }
     }
 
