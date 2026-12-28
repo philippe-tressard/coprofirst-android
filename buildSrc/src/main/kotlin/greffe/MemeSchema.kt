@@ -28,7 +28,7 @@ fun memeSchemaHorsGreffes(bas: Map<*, *>, haute: Map<*, *>, greffes: Collection<
     return memeSchema(sansDefauts(bas), sansDefauts(sansGreffes))
 }
 
-private fun proprietes(schema: Map<*, *>): Map<*, *> = schema["properties"] as Map<*, *>
+internal fun proprietes(schema: Map<*, *>): Map<*, *> = schema["properties"] as Map<*, *>
 
 private fun sansDefauts(schema: Map<*, *>): Map<*, *> =
     schema + ("properties" to proprietes(schema).mapValues { (_, propriete) -> (propriete as Map<*, *>) - "default" })

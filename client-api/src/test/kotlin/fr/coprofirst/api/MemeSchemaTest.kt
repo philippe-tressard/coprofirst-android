@@ -3,9 +3,12 @@
 
 package fr.coprofirst.api
 
+import greffe.corpsGreffe
 import greffe.memeSchema
 import greffe.memeSchemaHorsGreffes
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -56,5 +59,36 @@ class MemeSchemaTest {
         assertTrue(memeSchema(bas, schema(mapOf("nom" to nom + mapOf("description" to "Autre.", "readOnly" to true), "refus" to refus), listOf("id", "nom"))))
         assertFalse(memeSchema(bas, schema(mapOf("nom" to nom, "refus" to refus + ("default" to true)), listOf("nom", "id"))))
         assertFalse("une propriété nommée « description » se juge", memeSchema(mapOf("description" to refus), mapOf("description" to nom)))
+    }
+
+    private val role = schema(mapOf("role" to nom), listOf("role"))
+    private val preuve = "mot_de_passe" to mapOf("anyOf" to listOf(mapOf("type" to "string"), mapOf("type" to "null")))
+
+    private fun route(schema: String, requis: Boolean = true) = mapOf(
+        "post" to mapOf(
+            "requestBody" to mapOf(
+                "required" to requis,
+                "content" to mapOf("application/json" to mapOf("schema" to mapOf("\$ref" to "#/components/schemas/$schema"))),
+            ),
+        ),
+    )
+
+    private fun corps(donne: Map<String, Any?>, haute: Map<String, Any?> = route("RoleDonne"), plancher: Map<String, Any?> = mapOf("RoleAction" to role)) =
+        corpsGreffe("/role", route("RoleAction"), haute, plancher, mapOf("RoleAction" to role, "RoleDonne" to donne))
+
+    /** Le corps d'une route du plancher (#758) : un schéma neuf, celui du plancher plus des champs facultatifs — rien d'autre. */
+    @Test
+    fun unCorpsNePrendQueDesChampsFacultatifs() {
+        val donne = schema(mapOf("role" to nom, preuve), listOf("role")) + ("title" to "RoleDonne")
+        assertEquals("RoleDonne", corps(donne).schema)
+        assertEquals("post", corps(donne).methode)
+        mapOf(
+            "un champ exigé" to { corps(schema(mapOf("role" to nom, preuve), listOf("role", preuve.first))) },
+            "un champ du plancher changé" to { corps(schema(mapOf("role" to nom + ("maxLength" to 5), preuve), listOf("role"))) },
+            "un champ du plancher retiré" to { corps(schema(mapOf(preuve), emptyList())) },
+            "le corps du plancher" to { corps(donne, route("RoleAction")) },
+            "un corps devenu facultatif" to { corps(donne, route("RoleDonne", requis = false)) },
+            "un schéma déjà au plancher" to { corps(donne, plancher = mapOf("RoleAction" to role, "RoleDonne" to donne)) },
+        ).forEach { (ecart, greffer) -> assertThrows(ecart, IllegalArgumentException::class.java) { greffer() } }
     }
 }
