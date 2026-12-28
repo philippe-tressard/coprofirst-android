@@ -90,6 +90,9 @@ object ReperesAdmin {
     const val FICHE_RAPPROCHEMENT = "admin.fiche.rapprochement"
     const val FICHE_SUPPRIMER = "admin.fiche.supprimer"
     const val FICHE_CONFIRMER = "admin.fiche.confirmer"
+    const val FICHE_CONFIRMER_NOM = "admin.fiche.confirmerNom"
+    const val FICHE_MOT_DE_PASSE = "admin.fiche.motDePasse"
+    const val FICHE_RECEVOIR_LE_LIEN = "admin.fiche.recevoirLeLien"
     const val FICHE_EXPLOITANT = "admin.fiche.operateur-exploitant"
     fun role(role: String) = "admin.fiche.role.$role"
 

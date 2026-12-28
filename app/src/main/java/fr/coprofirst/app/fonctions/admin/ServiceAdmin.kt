@@ -3,10 +3,14 @@
 
 package fr.coprofirst.app.fonctions.admin
 
+import fr.coprofirst.api.modeles.AdminUserUpdate
 import fr.coprofirst.api.modeles.BanCommunauteBody
 import fr.coprofirst.api.modeles.DemandeProfilAction
+import fr.coprofirst.api.modeles.PasswordResetRequest
 import fr.coprofirst.api.modeles.RoleAction
+import fr.coprofirst.api.modeles.RoleDonne
 import fr.coprofirst.api.routes.AdminApi
+import fr.coprofirst.api.routes.AuthApi
 import fr.coprofirst.api.routes.ConfigApi
 import fr.coprofirst.api.routes.TelemetryApi
 import fr.coprofirst.app.commun.PhraseAvis
@@ -44,8 +48,17 @@ interface ServiceAdmin {
      */
     suspend fun instanceCommune(): Boolean
 
-    /** POST /admin/utilisateurs/{id}/ajouter-role | retirer-role (administration) — un geste SERVI. */
-    suspend fun changerRole(id: Int, geste: GesteDeRole)
+    /**
+     * POST /admin/utilisateurs/{id}/ajouter-role | retirer-role (administration) — un geste SERVI. `motDePasse` : celui de qui
+     * agit, pour un rôle donné sous preuve (`GesteDeRole.sousPreuve`, #758) ; `null` : rien n'en part.
+     */
+    suspend fun changerRole(id: Int, geste: GesteDeRole, motDePasse: String? = null)
+
+    /** PATCH /admin/utilisateurs/{id} (administration) : le nom que la personne s'est donné est le bon (`nom_confirme`, #758). Rien d'autre ne part. */
+    suspend fun confirmerLeNom(id: Int)
+
+    /** POST /auth/mot-de-passe-oublie : à qui n'a pas de mot de passe, le lien qui en fait choisir un (`MotDePasseActuel.svelte`). */
+    suspend fun envoyerLeLien(email: String)
 
     /** PATCH /admin/utilisateurs/{id}/ban-communaute (administration) — rend l'état servi. */
     suspend fun bannirCommunaute(id: Int, interdit: Boolean): BanCommunaute
@@ -85,14 +98,22 @@ class ServiceAdminApi(private val session: SessionOuverte) : ServiceAdmin {
         false
     }
 
-    override suspend fun changerRole(id: Int, geste: GesteDeRole) {
+    override suspend fun changerRole(id: Int, geste: GesteDeRole, motDePasse: String?) {
         session.appeler { b, c ->
             val api = AdminApi(b, c)
             when (geste.geste) {
-                GesteRole.Ajouter -> api.postAdminUtilisateursUserIdAjouterRole(id, RoleAction(geste.role))
+                GesteRole.Ajouter -> api.postAdminUtilisateursUserIdAjouterRole(id, RoleDonne(geste.role, motDePasse))
                 GesteRole.Retirer -> api.postAdminUtilisateursUserIdRetirerRole(id, RoleAction(geste.role))
             }
         }
+    }
+
+    override suspend fun confirmerLeNom(id: Int) {
+        session.appeler { b, c -> AdminApi(b, c).patchAdminUtilisateursUserId(id, AdminUserUpdate(nomConfirme = true)) }
+    }
+
+    override suspend fun envoyerLeLien(email: String) {
+        session.appeler { b, c -> AuthApi(b, c).postAuthMotDePasseOublie(PasswordResetRequest(email)) }
     }
 
     override suspend fun bannirCommunaute(id: Int, interdit: Boolean) = session.appeler { b, c ->

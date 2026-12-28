@@ -85,6 +85,8 @@ rédige reste dans sa langue.
   v4.17.0, sans passkey encore (`passkey_a_enregistrer`), n'ouvre que « Enregistrer votre
   passkey » et « Se déconnecter ». « Ouvrir le site » mène à la page où il l'enregistre ; de
   retour dans l'app, le compte se relit et la résidence s'ouvre.
+- **Ce qui ouvre votre compte** (#758, coprofirst v4.62.0) : à la connexion qui suit une réinitialisation du mot de
+  passe, les passkeys et les comptes Google ou Apple liés se gardent ou se retirent, un par un ; « Plus tard » laisse entrer.
 - **Session gardée** (Android 11 et plus) : après la première connexion, « Ouvrir avec
   votre empreinte ? » propose de garder la session sur l'appareil ; la feuille dit ce qui
   la protège vraiment (biométrie, verrouillage de l'appareil, ou rien). Au lancement
@@ -315,7 +317,7 @@ rédige reste dans sa langue.
   les demandes de changement de profil : approuver, ou rejeter avec un motif facultatif),
   **Utilisateurs** (recherche, type, état du compte, compteurs ; la fiche d'un compte,
   ses rattachements, et les gestes que le serveur offre : interdire ou réautoriser la
-  communauté, ajouter ou retirer un rôle, rejouer l'auto-match des lots, supprimer —
+  communauté, ajouter ou retirer un rôle (Administrateur et Opérateur : sous mot de passe, #758), confirmer un nouveau nom, rejouer l'auto-match des lots, supprimer —
   chacun confirmé s'il le faut, puis annoncé), **Télémétrie** (quatre vues — jour, 30 jours, 12 mois, 10 ans —, le filtre « sans le
   gestionnaire du site » quand il change quelque chose, les nombres clés, le graphe,
   « Accès : site ou application » — les vues par canal —, les pages les plus vues avec leur

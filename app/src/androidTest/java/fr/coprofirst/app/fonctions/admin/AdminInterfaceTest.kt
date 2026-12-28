@@ -383,9 +383,14 @@ class AdminInterfaceTest {
 
         override suspend fun instanceCommune() = false
 
-        override suspend fun changerRole(id: Int, geste: GesteDeRole) {
+        override suspend fun changerRole(id: Int, geste: GesteDeRole, motDePasse: String?) {
             lectures += "role-$id-${geste.role}"
         }
+
+        // Le mot de passe et le nom à confirmer (#758) se jouent au serveur simulé : `GestesProtegesInterfaceTest`.
+        override suspend fun confirmerLeNom(id: Int) = Unit
+
+        override suspend fun envoyerLeLien(email: String) = Unit
 
         /** Posée, la réponse de `bannirCommunaute` attend qu'on la rende (#504). */
         @Volatile

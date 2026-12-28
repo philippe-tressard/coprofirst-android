@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+-->
+<!-- Garder ou retirer ce qui ouvre le compte sans mot de passe, après une réinitialisation (#758) : les mots du site. -->
+<resources>
+    <string name="moyens_titre">What opens your account</string>
+    <string name="moyens_aide">Your password has been reset. The following can still open your account without it: keep what you recognise, remove the rest.</string>
+    <string name="moyens_passkey">Passkey “%1$s”</string>
+    <string name="moyens_compte">%1$s account</string>
+    <string name="moyens_derniere_connexion">Last sign-in: %1$s</string>
+    <string name="moyens_passkey_pas_utilisee">Not used yet</string>
+    <string name="moyens_compte_pas_utilise">Not used yet</string>
+    <string name="moyens_garder">Keep</string>
+    <string name="moyens_retirer">Remove</string>
+    <string name="moyens_consequence">Removing a line signs out your other devices; your TVs and watches will need to be paired again.</string>
+    <string name="moyens_mot_de_passe">Your new password</string>
+    <string name="moyens_enregistrees">Your answers have been saved.</string>
+</resources>

@@ -173,6 +173,9 @@ private fun LigneUtilisateur(compte: UtilisateurAdmin, ouvrir: () -> Unit) {
                         )
                     }
                 }
+                compte.ancienNom?.let {
+                    Text(stringResource(R.string.admin_utilisateurs_ancien_nom, it), style = MaterialTheme.typography.bodySmall, color = couleurs.textMuted)
+                }
                 Text(compte.email, style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted, maxLines = 1)
                 PastillesCompte(compte)
                 if (compte.statut == UtilisateurAdmin.STATUT_LOCATAIRE) {
