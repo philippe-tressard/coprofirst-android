@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.admin
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -50,7 +51,7 @@ fun TableauDeFrequentation(tableau: TableauTelemetrie, portee: PorteeTelemetrie,
             GrapheBatons(tableau.graphe, portee)
         }
         if (tableau.canaux.isNotEmpty()) CanauxAcces(tableau.canaux)
-        if (tableau.pages.isNotEmpty()) Pages(tableau.pages, accesParPage = tableau.plusieursCanauxParPage)
+        if (tableau.pages.isNotEmpty()) Pages(tableau.pages, tableau.plusieursCanauxParPage, cumul = portee.cumuleLesUtilisateurs)
         if (tableau.utilisateurs.isNotEmpty()) Utilisateurs(tableau.utilisateurs)
     }
 }
@@ -89,10 +90,14 @@ private fun CarteIndicateur(indicateur: Indicateur, modifier: Modifier) {
 
 /**
  * « Pages les plus vues » : le chemin, ses vues et ses visiteurs uniques ; `accesParPage` :
- * la colonne « Accès » du site, quand la période a plusieurs canaux.
+ * la colonne « Accès » du site, quand la période a plusieurs canaux. `cumul` : les utilisateurs s'y disent « cumulés »
+ * (`TopPages.svelte`, #766), sur leur propre ligne.
+ *
+ * Divergence déclarée (définitive) : le site explique ce mot dans une bulle, à ouvrir ; ici la phrase se lit sous la liste,
+ * comme celle de `CanauxAcces` — rien à toucher pour la trouver.
  */
 @Composable
-private fun Pages(pages: List<TableauTelemetrie.PageVue>, accesParPage: Boolean) {
+private fun Pages(pages: List<TableauTelemetrie.PageVue>, accesParPage: Boolean, cumul: Boolean) {
     val couleurs = LocalCouleurs.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Intertitre(stringResource(R.string.admin_telemetrie_pages_vues), ecartAuDessus = 0.dp)
@@ -112,18 +117,39 @@ private fun Pages(pages: List<TableauTelemetrie.PageVue>, accesParPage: Boolean)
                             color = couleurs.text,
                             modifier = Modifier.weight(1f),
                         )
-                        Text(
-                            stringResource(R.string.admin_telemetrie_vues_et_uniques, FormatsDuSite.nombre(page.total), FormatsDuSite.nombre(page.uniques)),
-                            style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
-                            color = couleurs.textMuted,
-                        )
+                        if (!cumul) VuesEtUtilisateurs(R.string.admin_telemetrie_vues_et_uniques, page)
                     }
+                    if (cumul) VuesEtUtilisateurs(R.string.admin_telemetrie_vues_et_cumules, page)
                     if (accesParPage) {
                         Text(LecturesTelemetrie.accesDe(page), style = MaterialTheme.typography.bodySmall, color = couleurs.textMuted)
                     }
                 }
             }
+            if (cumul) AideDuCumul()
         }
+    }
+}
+
+/** Les deux nombres d'une page, dans la phrase de la vue : des personnes, ou un cumul. */
+@Composable
+private fun VuesEtUtilisateurs(@StringRes phrase: Int, page: TableauTelemetrie.PageVue) = Text(
+    stringResource(phrase, FormatsDuSite.nombre(page.total), FormatsDuSite.nombre(page.uniques)),
+    style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+    color = LocalCouleurs.current.textMuted,
+)
+
+/** Ce que « Utilisateurs cumulés » additionne, au mot près du site. */
+@Composable
+private fun AideDuCumul() {
+    val couleurs = LocalCouleurs.current
+    Column(Modifier.padding(top = 8.dp).semantics(mergeDescendants = true) {}) {
+        Text(
+            stringResource(R.string.admin_telemetrie_cumules),
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.SemiBold,
+            color = couleurs.textMuted,
+        )
+        Text(stringResource(R.string.admin_telemetrie_cumules_aide), style = MaterialTheme.typography.bodySmall, color = couleurs.textMuted)
     }
 }
 
