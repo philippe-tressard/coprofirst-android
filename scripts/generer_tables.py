@@ -153,6 +153,17 @@ def ensemble(valeurs: list[str]) -> str:
     return "setOf(" + ", ".join(chaine(v) for v in sorted(valeurs)) + ")"
 
 
+def sous_onglets_kotlin(page: str, onglet: dict) -> list[str]:
+    """Les sous-onglets qui ont leur propre adresse (« Archives » des baux, #770) : adresse → destination."""
+    lignes = []
+    for sous in onglet.get("sous") or []:
+        if not isinstance(sous, dict) or not all(isinstance(sous.get(c), str) and sous[c] for c in ("id", "route")):
+            raise TableInattendue(f"onglet {page}/{onglet.get('id')} : sous-onglet inattendu")
+        if sous["route"] != onglet.get("route"):
+            lignes.append(f"        {chaine(sous['route'])} to Destination.Page({chaine(page)}, {chaine(onglet['id'])}, {chaine(sous['id'])}),")
+    return lignes
+
+
 def kotlin(tables: dict, source: str) -> str:
     pages = tables.get("pages", {}).get("valeur")
     if not isinstance(pages, list):
@@ -194,7 +205,7 @@ def kotlin(tables: dict, source: str) -> str:
           f"    val TITRE_DU_FIL: String get() = {libelle(titre.strip(), 'titreFil')}", "}", "",
           "/** Les onglets de chaque page du site, dans leur ordre, avec leur réserve ; qui porte chaque droit. */",
           "object OngletsDuSite {", "    val parPage: Map<String, List<OngletDuSite>> get() = mapOf("]
-    reservees, descriptifs, routes = [], [], []
+    reservees, descriptifs, routes, sous_onglets = [], [], [], []
     for p in pages:
         if p.get("reserveeAdmin"):
             reservees.append(p["id"])
@@ -212,6 +223,7 @@ def kotlin(tables: dict, source: str) -> str:
                 if valeur:
                     texte_ = libelle(valeur, f"onglet {p['id']}/{o['id']}") if cle == "descriptif" else chaine(valeur)
                     lignes.append(f"            {chaine(o['id'])} to {texte_},")
+            sous_onglets += sous_onglets_kotlin(p["id"], o)
             r = o.get("reserve")
             if r is not None and r not in RESERVES:
                 raise TableInattendue(f"réserve inconnue « {r} » ({p['id']}/{o.get('id')}) — l'app doit l'apprendre")
@@ -229,6 +241,8 @@ def kotlin(tables: dict, source: str) -> str:
           "    val descriptifs: Map<String, Map<String, String>> get() = mapOf(", *descriptifs, "    )", "",
           "    /** L'adresse de chaque onglet sur le site (page → onglet → `/admin?onglet=…`), sous celle de la résidence. */",
           "    val routes: Map<String, Map<String, String>> = mapOf(", *routes, "    )", "",
+          "    /** L'adresse d'un sous-onglet → sa destination ; celle de son onglet n'y est pas, elle le dit déjà (#770). */",
+          "    val sousOnglets: Map<String, Destination.Page> = mapOf(", *sous_onglets, "    )", "",
           f"    val pagesReserveesAdmin: Set<String> = {ensemble(reservees)}",
           f"    val rolesAdministrateur: Set<String> = {ensemble(liste(tables, 'rolesDuDroit', 'admin'))}",
           f"    val rolesOperateur: Set<String> = {ensemble(liste(tables, 'rolesDuDroit', 'operateur'))}",
