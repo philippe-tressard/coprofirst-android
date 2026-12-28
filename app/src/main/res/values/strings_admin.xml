@@ -49,6 +49,9 @@ GÉNÉRÉS (`TablesAdmin`).
     <string name="admin_telemetrie_vue_annee">Année (12 mois)</string>
     <string name="admin_telemetrie_vue_total">Total (10 ans)</string>
     <string name="admin_telemetrie_vues_et_uniques">%1$s vues ·\u00A0%2$s uniques</string>
+    <string name="admin_telemetrie_vues_et_cumules">%1$s vues ·\u00A0Utilisateurs cumulés : %2$s</string>
+    <string name="admin_telemetrie_cumules">Utilisateurs cumulés</string>
+    <string name="admin_telemetrie_cumules_aide">Une personne compte une fois par jour où elle a ouvert la page, et ces jours s’additionnent : venue dix jours, elle compte pour dix.</string>
     <string name="admin_telemetrie_vues_et_pages">%1$s vues ·\u00A0%2$s pages</string>
     <string name="admin_telemetrie_vues">%1$s vues</string>
     <string name="admin_telemetrie_vues_uniques">%1$s vues, %2$s uniques</string>

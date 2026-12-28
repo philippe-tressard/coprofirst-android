@@ -63,6 +63,13 @@ class ReglesAdminTest {
         assertEquals(R.string.admin_telemetrie_kpi_utilisateurs_pic, mois[1].libelle)
     }
 
+    /** #766 (coprofirst#4263) : aucun mois compté en personnes, aucun record du mois — jamais « 0 utilisateurs ». */
+    @Test
+    fun unRecordNonServiNeSInventePas() {
+        val annee = LecturesTelemetrie.indicateurs(IndicateursTelemetrie(vues = 1201, pages = 18), PorteeTelemetrie.Annee)
+        assertEquals(listOf(R.string.admin_telemetrie_kpi_vues_annee, R.string.admin_telemetrie_kpi_pages), annee.map { it.libelle })
+    }
+
     @Test
     fun lesEtiquettesDuGrapheSelonLaVue() {
         assertEquals("18h", LecturesTelemetrie.etiquette("18h", PorteeTelemetrie.Jour))

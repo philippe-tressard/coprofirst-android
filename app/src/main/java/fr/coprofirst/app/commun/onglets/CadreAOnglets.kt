@@ -45,6 +45,7 @@ import fr.coprofirst.app.commun.audience.PageVue
 import fr.coprofirst.app.commun.texte.TexteDuSite
 import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.navigation.OngletDuSite
+import fr.coprofirst.app.navigation.OngletVise
 import fr.coprofirst.app.session.audience.CheminDuSite
 
 /**
@@ -75,7 +76,7 @@ fun CadreAOnglets(contexte: ContexteDeMenu, page: PageAOnglets) {
     // Les onglets ouverts l'un par l'autre (`ContexteOnglet.visiter`, #660), le dernier au-dessus.
     var visites by rememberSaveable(page.id, contexte.ongletVise) { mutableStateOf<List<VisiteDOnglet>>(emptyList()) }
     val visite = visites.lastOrNull()
-    val actif = onglets.actif(visite?.onglet ?: choisi)
+    val actif = onglets.actif(visite?.onglet ?: choisi?.onglet)
     val fond = Modifier.fillMaxSize().background(LocalCouleurs.current.bg)
     if (actif == null) {
         Column(fond.testTag(ReperesOnglets.RESERVEE), verticalArrangement = Arrangement.Center) {
@@ -96,15 +97,15 @@ fun CadreAOnglets(contexte: ContexteDeMenu, page: PageAOnglets) {
     }
     // Chaque visite garde son état tant qu'une autre est au-dessus : revenir retrouve l'onglet tel qu'on l'a laissé.
     etats.SaveableStateProvider(visites.size) {
-        Contenu(contexte, page, onglets, actif, fond, Visite(visite?.cible, visiter)) {
+        Contenu(contexte, page, onglets, actif, fond, Visite(visite?.cible, visiter, choisi.takeIf { visite == null })) {
             quitter(0)
-            choisi = it
+            if (it != choisi?.onglet) choisi = OngletVise(it)
         }
     }
 }
 
-/** Ce que l'onglet affiché reçoit d'un autre, et de quoi en ouvrir un. */
-private class Visite(val cible: String?, val visiter: (String, String) -> Unit)
+/** Ce que l'onglet affiché reçoit d'un autre, de quoi en ouvrir un, et ce que la porte y vise. */
+private class Visite(val cible: String?, val visiter: (String, String) -> Unit, val vise: OngletVise?)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -199,6 +200,7 @@ private fun Onglet(
                 ContexteOnglet(
                     contexte.page, onglet, contexte.session, contexte.droits, avis, actualisation, contexte.barre, contexte.ouvrir, contexte.relireDroits,
                     contexte.idDuCompte, entete, visite.cible, visite.visiter,
+                    visite.vise?.takeIf { it.onglet == onglet.id },
                 ),
             )
         else -> OngletBientot(onglet)

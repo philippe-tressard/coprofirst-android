@@ -18,6 +18,13 @@ enum class PorteeTelemetrie(val code: String, @StringRes val libelle: Int) {
     Mois("mois", R.string.admin_telemetrie_vue_mois),
     Annee("annee", R.string.admin_telemetrie_vue_annee),
     Total("total", R.string.admin_telemetrie_vue_total),
+    ;
+
+    /**
+     * Le nombre d'utilisateurs d'une page y additionne ceux de chaque JOUR (coprofirst#4263, #766) : au-delà de 30 jours, rien
+     * ne garde qui a lu quelle page. C'est un cumul, pas des personnes, et l'écran le dit.
+     */
+    val cumuleLesUtilisateurs: Boolean get() = this == Annee || this == Total
 }
 
 /**
@@ -37,7 +44,10 @@ data class TableauTelemetrie(
     /** Les vues de la période par canal d'accès, telles que servies ; vide : un serveur qui ne la sert pas. */
     val canaux: List<PartCanal> = emptyList(),
 ) {
-    /** Un bâton : une heure, un jour (« MM-JJ »), un mois (« AAAA-MM ») ou une année. */
+    /**
+     * Un bâton : une heure, un jour (« MM-JJ »), un mois (« AAAA-MM ») ou une année. `uniques` nul : par année, et pour un mois
+     * dont les personnes n'ont pas été comptées (coprofirst#4263) — ses vues seules se disent, jamais « 0 ».
+     */
     data class Baton(val label: String, val total: Int, val uniques: Int?)
 
     data class PageVue(val page: String, val total: Int, val uniques: Int, val canaux: List<VuesCanal> = emptyList())
