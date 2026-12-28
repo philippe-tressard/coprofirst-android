@@ -100,7 +100,10 @@ class SuppressionImmediateInterfaceTest {
     @Test
     fun leCompteSEffaceEtLAppRevientALaConnexion() {
         ecran.attendreTexte("Les badges d'accès restent attachés à leur lot")
-        assertTrue("l'écran parle encore de demande", ecran.onAllNodes(hasText("demande", substring = true, ignoreCase = true)).fetchSemanticsNodes().isEmpty())
+        // La page dessous a ses propres demandes (« Demander une modification ») : seules celles de la suppression comptent.
+        listOf("demande de suppression", "demander la suppression", "confirmer la demande").forEach {
+            assertTrue("l'écran dit encore « $it »", ecran.onAllNodes(hasText(it, substring = true, ignoreCase = true)).fetchSemanticsNodes().isEmpty())
+        }
         ecran.amenerTag(ReperesProfil.FEUILLE_SUPPRESSION_CONFIRMER)
         champ(ReperesProfil.FEUILLE_SUPPRESSION_CONFIRMER).assertIsNotEnabled()
 
