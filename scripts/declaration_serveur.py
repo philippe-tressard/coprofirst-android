@@ -97,6 +97,8 @@ def a_declarer(version: str, commit: str, env: dict[str, str]) -> str:
     lignes = [f"→ À déclarer dans {DEPOT}, en une PR, jusqu'à sa branche `main`, AVANT l'étiquette :",
               f"  1. `EN_CIRCULATION` ({VERSIONS}) : {APP} {version}, plancher {plancher}, étiquette v{version}, "
               "et son contrat figé au plancher."]
+    if env.get("ECARTEES"):
+        lignes.append(f"     routes que l'app ne compile pas (coprofirst#3271) : {env['ECARTEES']}")
     if env.get("AU_DESSUS"):
         lignes += [f"     Greffe {env['AU_DESSUS']}, figée par `check_versions_en_circulation.py --figer-greffes` :",
                    f"     routes : {env.get('GREFFES') or 'aucune'}", f"     champs : {env.get('CHAMPS') or 'aucun'}",
@@ -150,8 +152,8 @@ def autotest() -> None:
                        ("source cassée", declaree, "ANNONCEES = (\n"), ("page d'erreur", "Not Found", annoncee)):
         cas(quoi, INCONNU, v, a)
     texte = a_declarer("0.8.9", commit, {"PLANCHER": "v1.0.0", "AU_DESSUS": "v1.1.0", "GREFFES": "/x /y", "CHAMPS": "A.b",
-                                             "CORPS": "/z"})
-    for attendu in ("coprofirst-android 0.8.9, plancher v1.0.0", commit, "v1.1.0", "/x /y", "A.b", "/z", DEPOT):
+                                             "CORPS": "/z", "ECARTEES": "/vieille"})
+    for attendu in ("coprofirst-android 0.8.9, plancher v1.0.0", commit, "v1.1.0", "/x /y", "A.b", "/z", "/vieille", DEPOT):
         assert attendu in texte, attendu
     assert "Greffe" not in a_declarer("0.8.9", commit, {"PLANCHER": "v1.0.0"})
     # Le texte proposé, collé tel quel (le jour rempli), est accepté.

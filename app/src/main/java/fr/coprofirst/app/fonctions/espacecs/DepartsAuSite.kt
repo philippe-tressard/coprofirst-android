@@ -16,18 +16,16 @@ import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
 import fr.coprofirst.app.commun.onglets.RenvoiAuSite
 import fr.coprofirst.app.navigation.OngletsDuSite
 import fr.coprofirst.app.session.Installation
-import fr.coprofirst.app.session.VersionContrat
 
 /**
  * « Départs » (`DepartsConseil.svelte`, coprofirst#4132, #740), sous la file de « Comptes & accès » : les comptes que plus
- * rien ne rattache à la copropriété. Elle n'appelle aucune route, et se tait tant que l'installation ne ferme aucun compte.
+ * rien ne rattache à la copropriété. Elle n'appelle aucune route.
  * Dans l'Espace CS seulement, comme le site : la même file, dans « À traiter » du Paramétrage, ne la porte pas.
  *
  * Divergence déclarée (définitive) : la liste et ses trois gestes restent au site — un geste rare, réservé au conseil (#740).
  */
 @Composable
 internal fun DepartsAuSite(installation: Installation) {
-    if (!installation.sert(VersionContrat.DEPARTS)) return
     Column {
         Intertitre(stringResource(R.string.espacecs_departs), ecartAuDessus = 0.dp)
         Text(

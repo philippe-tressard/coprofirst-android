@@ -73,11 +73,8 @@ import fr.coprofirst.app.commun.miseenpage.ficheLocale
 import fr.coprofirst.app.entree.PorteMotDePasseTemporaire
 import fr.coprofirst.app.entree.PorteMoyensDEntree
 import fr.coprofirst.app.entree.PortePasskeyAEnregistrer
-import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 import fr.coprofirst.app.session.audience.CheminDuSite
-import fr.coprofirst.app.session.audience.ReponseMesure
 import fr.coprofirst.app.session.audience.ResidenceMesuree
 
 /**
@@ -134,7 +131,7 @@ fun EcranResidence(
             Porte.PASSKEY -> PortePasskeyAEnregistrer(session, sortie, relire)
             Porte.MOYENS -> PorteMoyensDEntree(session, sortie, parcours, avis)
             Porte.AUCUNE -> {
-                val question = questionMesure(session.installation, parcours, etat)
+                val question = questionMesure(parcours, etat)
                 ResidenceOuverte(session, sortie, apparence, lien, lienSuivi, parcours, etat, question, avis)
                 // Une feuille à la fois : la question de la mesure (#757) attend « Garder la session ? », le réseau, et l'écran d'un lien.
                 val libre = parDessus == null && lien == null && !enConsultation
@@ -145,11 +142,10 @@ fun EcranResidence(
     }
 }
 
-/** La question de la mesure d'audience, là où l'installation la pose (#757) ; `null` : une installation plus ancienne. */
+/** La question de la mesure d'audience (#757), pour la fenêtre de l'ouverture et le Profil. */
 @Composable
-private fun questionMesure(installation: Installation, parcours: ParcoursResidence, etat: EtatResidence): QuestionMesure? {
+private fun questionMesure(parcours: ParcoursResidence, etat: EtatResidence): QuestionMesure {
     val mesure = LocalMesureAudience.current
-    if (etat.reponseMesure != ReponseMesure.AUCUNE && !installation.sert(VersionContrat.ACCORD_MESURE)) return null
     return QuestionMesure(etat.reponseMesure) { accepte -> parcours.repondreMesure(accepte, mesure) }
 }
 
@@ -169,7 +165,7 @@ private fun ResidenceOuverte(
     lienSuivi: () -> Unit,
     parcours: ParcoursResidence,
     etat: EtatResidence,
-    question: QuestionMesure?,
+    question: QuestionMesure,
     /** Ce qui se dit par-dessus la page, au-dessus de la barre du bas : la réponse à la question (#757). */
     avis: AvisDuGeste,
 ) {

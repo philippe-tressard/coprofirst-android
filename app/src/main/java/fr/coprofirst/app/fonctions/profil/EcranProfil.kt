@@ -106,8 +106,8 @@ fun EcranProfil(
     televisions: ServiceTelevisions? = null,
     /** Son arrivée ou son achat (#737) ; `null` : la section ne paraît pas. */
     arrivee: ServiceMonArrivee? = null,
-    /** La question de la mesure d'audience (#757) ; `null` : l'installation ne la pose pas, le refus d'avant. */
-    question: QuestionMesure? = null,
+    /** La question de la mesure d'audience (#757). */
+    question: QuestionMesure = QuestionMesure(reponse = null) { },
 ) {
     var feuille by rememberSaveable { mutableStateOf<Feuille?>(null) }
     var phrase by remember { mutableStateOf<Phrase?>(null) }
@@ -143,7 +143,7 @@ fun EcranProfil(
                                 LigneAction(stringResource(R.string.televisions_titre), ReperesTelevisions.PROFIL) { feuille = Feuille.Televisions }
                             }
                         }
-                        SectionDroits(compte, installation, service, relireDroits, question) { compte = it }
+                        SectionDroits(compte, installation, service, question)
                         SectionSuppressionCompte(service)
                     }
                     when (feuille) {
@@ -265,7 +265,6 @@ object ReperesProfil {
     const val ARRIVEE_EFFACER_CONFIRMER = "profil.arrivee.effacer.confirmer"
     const val DEMANDE_ENVOYER = "profil.demande.envoyer"
     const val MOT_DE_PASSE_MODIFIER = "profil.motDePasse.modifier"
-    const val DROITS_REFUS = "profil.droits.refus"
     const val SUPPRESSION_INCONNUE = "profil.suppression.inconnue"
     const val DECONNECTER = "profil.deconnecter"
     const val DEMANDE_BATIMENT = "profil.demande.batiment"

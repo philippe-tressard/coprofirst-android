@@ -154,6 +154,21 @@ class InstallationTest {
         assertTrue("le plancher ne sert plus l'arrivée déclarée : lui remettre une porte et la greffe", plancher >= VersionContrat(4, 28, 0))
     }
 
+    /**
+     * #747 : les départs (contrat 4.30.0) et l'accord à la mesure d'audience (4.32.0) sont AU PLANCHER v4.60.1 — leurs portes,
+     * et le refus des statistiques d'avant la question, sont retirés.
+     */
+    @Test
+    fun lesDepartsEtLAccordALaMesureSontAuPlancher() {
+        assertTrue("le plancher ne sert plus l'accord à la mesure : lui remettre une porte et la greffe", plancher >= VersionContrat(4, 32, 0))
+    }
+
+    /** coprofirst#4255 : la seule porte qui reste ne vit qu'au-dessus du plancher. */
+    @Test
+    fun laPorteDeLaQuestionEstAuDessusDuPlancher() {
+        assertTrue("le plancher sert la question posée par le serveur : retirer sa porte", VersionContrat.QUESTION_MESURE > plancher)
+    }
+
     /** #724 : un contrat gardé sous le plancher se relit ; non dit ou illisible, il ne dit rien de tel. */
     @Test
     fun unContratGardeSousLePlancherEstARelire() {

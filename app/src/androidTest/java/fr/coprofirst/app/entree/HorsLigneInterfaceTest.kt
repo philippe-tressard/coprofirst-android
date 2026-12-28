@@ -14,6 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import fr.coprofirst.app.commun.REPERE_BANDEAU
 import fr.coprofirst.app.commun.amenerTag
+import fr.coprofirst.app.commun.audience.ReperesMesure
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucherTag
@@ -90,7 +91,7 @@ class HorsLigneInterfaceTest {
         ecran.amenerTag(ReperesProfil.MODIFIER_IDENTITE).assertIsNotEnabled()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, RAISON))
         ecran.amenerTag(ReperesSaisie.option("complete")).assertIsNotEnabled()
-        ecran.amenerTag(ReperesProfil.DROITS_REFUS).assertIsNotEnabled()
+        ecran.amenerTag(ReperesMesure.OUI).assertIsNotEnabled()
         // Ce qui ne demande rien au serveur reste offert.
         ecran.amenerTag(ReperesProfil.theme("sombre")).assertIsEnabled()
     }

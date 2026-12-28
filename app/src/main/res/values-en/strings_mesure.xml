@@ -3,7 +3,7 @@
 SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
 -->
-<!-- L'anglais du site (catalogueAnglais, v4.60.1). -->
+<!-- L'anglais du site (catalogueAnglais, v4.63.0). -->
 <resources>
     <string name="mesure_titre">Audience measurement</string>
     <string name="mesure_question">Do you agree to the pages you open being linked to your account? The site\'s administration then sees who uses the site and which accounts no longer visit. This data stays on the site and is never shared with third parties.</string>

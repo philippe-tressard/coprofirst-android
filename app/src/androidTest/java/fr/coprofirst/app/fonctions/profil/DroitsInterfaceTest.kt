@@ -22,6 +22,7 @@ import fr.coprofirst.app.commun.LangueDeLInterface
 import fr.coprofirst.app.commun.attendreDisparition
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.residenceSimulee
+import fr.coprofirst.app.commun.audience.QuestionMesure
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
 import org.junit.After
@@ -48,7 +49,7 @@ class DroitsInterfaceTest {
         val parlant = LangueAppliquee.envelopper(InstrumentationRegistry.getInstrumentation().targetContext, langue)
         ecran.setContent {
             CompositionLocalProvider(LocalContext provides parlant) {
-                ThemeCoproFirst { Column(Modifier.verticalScroll(rememberScrollState())) { SectionDroits(compte, residenceSimulee(), service) {} } }
+                ThemeCoproFirst { Column(Modifier.verticalScroll(rememberScrollState())) { SectionDroits(compte, residenceSimulee(), service, QuestionMesure(null) { }) } }
             }
         }
     }
@@ -88,16 +89,10 @@ class DroitsInterfaceTest {
         const val TRADUCTION =
             "This courtesy translation is provided for information only: the French version is the authoritative one."
         const val NOTE =
-            "Les pages et les onglets que vous ouvrez sont rattachés à votre compte : l'administration du site voit quels écrans " +
-            "servent, qui utilise le site et quels comptes ne viennent plus. Les erreurs, les durées d'affichage et les " +
-            "formulaires ouverts ou envoyés sont comptés sans lien avec votre compte. Ces statistiques ne contiennent aucune " +
-            "donnée personnelle sensible et ne sont jamais partagées avec des tiers. Votre refus arrête toute la collecte tant que " +
-            "vous êtes connecté ; pour effacer ce qui est déjà rattaché à votre compte, utilisez le bouton ci-dessous."
+            "Les erreurs, les durées d'affichage et les formulaires ouverts ou envoyés sont comptés sans lien avec votre " +
+            "compte, sauf si vous refusez : plus rien n'est alors envoyé tant que vous êtes connecté."
         const val NOTE_EN =
-            "The pages and tabs you open are linked to your account: the site's administration sees which screens are used, who " +
-            "uses the site and which accounts no longer visit. Errors, display times and forms opened or sent are counted without " +
-            "being linked to your account. These statistics contain no sensitive personal data and are never shared with third " +
-            "parties. Refusing stops all collection while you are signed in; to erase what is already linked to your account, use " +
-            "the button below."
+            "Errors, display times and forms opened or sent are counted without being linked to your account, unless you " +
+            "refuse: nothing is then sent while you are signed in."
     }
 }

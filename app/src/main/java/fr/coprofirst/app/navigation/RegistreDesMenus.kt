@@ -42,8 +42,8 @@ data class ContexteDeMenu(
     val idDuCompte: Int? = null,
     /** L'onglet sur lequel la porte ouvre la page (`Destination.Page.onglet`, #657) ; `null` : le premier. */
     val ongletVise: String? = null,
-    /** La question de la mesure d'audience (#757), pour le Profil ; `null` : l'installation ne la pose pas. */
-    val questionMesure: QuestionMesure? = null,
+    /** La question de la mesure d'audience (#757), pour le Profil. */
+    val questionMesure: QuestionMesure = QuestionMesure(reponse = null) { },
 )
 
 /** L'écran d'une page de menu. */
