@@ -17,6 +17,7 @@ ceux de l'iOS (`OngletSurLeSite`, `TextesFeuille`, `ChampRecherche`, `feuilleNot
     <string name="feuille_en_cours">Enregistrement…</string>
 
     <string name="date_aucune">Aucune</string>
+    <string name="date_fin">Date de fin</string>
     <string name="effacer">Effacer</string>
     <string name="feuille_ok">OK</string>
 

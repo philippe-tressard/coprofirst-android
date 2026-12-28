@@ -56,6 +56,7 @@ object ReperesFeuilles {
     const val SUITE_ENREGISTRER = "suite.enregistrer"
     const val SUITE_STAND_BY = "suite.standby"
     const val SUITE_REPRISE = "suite.standby.reprise"
+    const val SUITE_FIN = "suite.fin"
     fun suiteEtat(code: String) = "suite.etat.$code"
 }
 
@@ -154,7 +155,7 @@ internal fun FeuilleSuite(
     envoyee: (changeEtat: Boolean) -> Unit,
 ) {
     var saisie by remember(affaire.id, corrigee?.id) {
-        mutableStateOf(corrigee?.let { SaisieSuite.corrigeant(it, affaire) } ?: SaisieSuite(affaire.statut, pause = pause))
+        mutableStateOf(corrigee?.let { SaisieSuite.corrigeant(it, affaire) } ?: SaisieSuite(affaire.statut, pause = pause, fin = FinDeDossier.de(affaire)))
     }
     val proposes = remember(affaire) { SaisieSuite.etats(affaire) }
     // En correction, le Suivi ne se montre que si la liste sait dire les deux états de l'entrée.
@@ -193,6 +194,11 @@ internal fun FeuilleSuite(
                 else -> R.string.suite_garder
             }
             Text(stringResource(pied), style = MaterialTheme.typography.bodySmall, color = LocalCouleurs.current.textMuted)
+        }
+        saisie.finMontree?.let { fin ->
+            ChampDate(
+                stringResource(R.string.date_fin), fin.choisie, ReperesFeuilles.SUITE_FIN, minimum = fin.ouverture, maximum = FinDeDossier.dernierJour(),
+            ) { saisie = saisie.copy(fin = fin.copy(choisie = it)) }
         }
         saisie.pauseMontree(affaire.referentiels)?.let { CocheStandBy(it) { neuve -> saisie = saisie.copy(pause = neuve) } }
         Libelle(stringResource(R.string.suite_commentaire), Modifier.semantics { heading() })

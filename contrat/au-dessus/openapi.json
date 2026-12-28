@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "4.40.0"
+  "version": "4.41.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -62537,6 +62537,11 @@
      "proposable": {
       "type": "boolean",
       "title": "Proposable"
+     },
+     "a_proposer": {
+      "type": "boolean",
+      "title": "A Proposer",
+      "default": false
      }
     },
     "type": "object",
@@ -64039,6 +64044,18 @@
       ],
       "title": "Stand By Reprise"
      },
+     "date_fin": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Fin"
+     },
      "fusionner": {
       "anyOf": [
        {
@@ -64689,6 +64706,18 @@
        }
       ],
       "title": "Stand By Reprise"
+     },
+     "a_confirmer_le": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "A Confirmer Le"
      },
      "prestataire_id": {
       "anyOf": [
@@ -65410,6 +65439,18 @@
         "type": "null"
        }
       ]
+     },
+     "date_fin": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Fin"
      },
      "fusionner": {
       "anyOf": [

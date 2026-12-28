@@ -292,6 +292,10 @@ class ServiceAffairesApiTest {
         assertEquals(false, service.affaire(4).agendaPropose)
         fiche(ticket(4).trimEnd().removeSuffix("}") + ", \"agenda_propose\": true}")
         assertEquals(true, service.affaire(4).agendaPropose)
+        for (servi in listOf("2026-12-20T23:30:00Z", "2026-12-20T23:30:00")) {
+            fiche(ticket(4, suites = """, "a_confirmer_le": "$servi""""))
+            assertEquals("à confirmer depuis (#779)", Instant.parse("2026-12-20T23:30:00Z"), service.affaire(4).aConfirmerLe)
+        }
 
         listOf("2027-01-14T17:30:00Z" to "2027-01-14T18:30:00Z", "2027-01-14T17:30:00" to "2027-01-14T18:30:00").forEach { (debut, fin) ->
             routes(

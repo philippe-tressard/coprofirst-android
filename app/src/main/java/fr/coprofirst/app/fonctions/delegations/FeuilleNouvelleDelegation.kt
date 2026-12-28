@@ -122,7 +122,7 @@ private fun DateDeFin(avecFin: Boolean, fin: LocalDate, basculer: (Boolean) -> U
             Text(stringResource(R.string.delegations_avec_date_fin), color = couleurs.text, modifier = Modifier.weight(1f))
             Switch(checked = avecFin, onCheckedChange = basculer, modifier = Modifier.testTag(ReperesDelegations.AVEC_FIN))
         }
-        if (avecFin) ChampDate(stringResource(R.string.delegations_date_fin), fin, ReperesDelegations.DATE_FIN, minimum = aujourdhui(), choisir = choisir)
+        if (avecFin) ChampDate(stringResource(R.string.date_fin), fin, ReperesDelegations.DATE_FIN, minimum = aujourdhui(), choisir = choisir)
     }
     if (!avecFin) {
         Text(stringResource(R.string.delegations_sans_date), style = MaterialTheme.typography.bodySmall, color = couleurs.textMuted)

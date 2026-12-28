@@ -70,6 +70,8 @@ data class DetailAffaire(
     val reclassement: PropositionDeReclassement? = null,
     /** En stand-by jusqu'à ce jour (`stand_by_reprise`, #778) ; `null` hors d'une pause. */
     val standBy: LocalDate? = null,
+    /** Depuis quand le dossier est « À confirmer » (`a_confirmer_le`, #779) ; `null` s'il ne l'a jamais été, ou s'il est né ainsi. */
+    val aConfirmerLe: Instant? = null,
 ) {
     val estActualite: Boolean get() = categorie == TablesAffaires.CATEGORIE_ACTUALITE
 
@@ -114,6 +116,7 @@ data class DetailAffaire(
             prestataires = t.prestataires.orEmpty().map { PrestataireAffaire(it.id, it.nom) },
             rythme = t.contrat?.frequenceLibelle ?: t.frequenceLibelle, close = t.close,
             lecture = t.lecture?.let(Lecture::depuis), agendaPropose = t.agendaPropose ?: false, standBy = t.standByReprise,
+            aConfirmerLe = t.aConfirmerLe?.toInstant(),
         )
     }
 }
