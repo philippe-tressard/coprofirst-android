@@ -39,6 +39,9 @@ La traduction anglaise de values/strings_admin.xml (#470) : mêmes noms, même o
     <string name="admin_telemetrie_vue_annee">Year (12 months)</string>
     <string name="admin_telemetrie_vue_total">Total (10 years)</string>
     <string name="admin_telemetrie_vues_et_uniques">%1$s views · %2$s unique</string>
+    <string name="admin_telemetrie_vues_et_cumules">%1$s views ·\u00A0Cumulative users: %2$s</string>
+    <string name="admin_telemetrie_cumules">Cumulative users</string>
+    <string name="admin_telemetrie_cumules_aide">A person counts once for each day they opened the page, and those days add up: someone who came on ten days counts as ten.</string>
     <string name="admin_telemetrie_vues_et_pages">%1$s views · %2$s pages</string>
     <string name="admin_telemetrie_vues">%1$s views</string>
     <string name="admin_telemetrie_vues_uniques">%1$s views, %2$s unique</string>
