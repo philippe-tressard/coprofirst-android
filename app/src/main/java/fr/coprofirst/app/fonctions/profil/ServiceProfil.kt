@@ -15,6 +15,7 @@ import fr.coprofirst.app.commun.apercu.ServiceNoms
 import fr.coprofirst.app.commun.apercu.ServiceNomsApi
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.commun.texte.nulSiVide
+import fr.coprofirst.app.session.VersionContrat
 import kotlinx.serialization.json.Json
 
 /**
@@ -58,11 +59,14 @@ interface ServiceProfil : ServiceNoms {
     /** GET /auth/batiments. */
     suspend fun batiments(): List<BatimentPublic>
 
-    /** GET /auth/demande-suppression : ma demande ouverte, le délai et ce qui sera effacé, SERVIS. */
+    /**
+     * GET /auth/demande-suppression : ma demande ouverte, le délai et ce qui sera effacé, SERVIS — ce que dit
+     * l'effacement immédiat, si l'installation le sert (`VersionContrat.SUPPRESSION_IMMEDIATE`, #772).
+     */
     suspend fun etatSuppression(): EtatSuppressionCompte
 
     /** POST /auth/demande-suppression : « Mot de passe incorrect. », « déjà en cours » sont des phrases du serveur. */
-    suspend fun demanderSuppression(motDePasse: String, motif: String)
+    suspend fun demanderSuppression(saisie: SaisieSuppression): IssueSuppression
 
     /** DELETE /auth/demande-suppression : retirée tant qu'elle n'est pas traitée. */
     suspend fun retirerDemandeSuppression()
@@ -106,10 +110,19 @@ class ServiceProfilApi(private val session: SessionOuverte) : ServiceProfil, Ser
 
     override suspend fun batiments(): List<BatimentPublic> = auth { getAuthBatiments() }
 
-    override suspend fun etatSuppression(): EtatSuppressionCompte = EtatSuppressionCompte.depuis(auth { getAuthDemandeSuppression() })
+    override suspend fun etatSuppression(): EtatSuppressionCompte {
+        val immediat = session.installation.sert(VersionContrat.SUPPRESSION_IMMEDIATE)
+        return EtatSuppressionCompte.depuis(auth { getAuthDemandeSuppression(effacementImmediat = true.takeIf { immediat }) }, immediat)
+    }
 
-    override suspend fun demanderSuppression(motDePasse: String, motif: String) {
-        auth { postAuthDemandeSuppression(DemandeSuppressionCreate(motDePasse = motDePasse, motif = motif.nulSiVide())) }
+    override suspend fun demanderSuppression(saisie: SaisieSuppression): IssueSuppression {
+        val corps = DemandeSuppressionCreate(
+            motDePasse = saisie.motDePasse,
+            motif = saisie.motif.nulSiVide(),
+            raison = saisie.raison,
+            effacementImmediat = true.takeIf { saisie.immediat },
+        )
+        return IssueSuppression.de(auth { postAuthDemandeSuppression(corps) })
     }
 
     override suspend fun retirerDemandeSuppression() = auth { deleteAuthDemandeSuppression() }

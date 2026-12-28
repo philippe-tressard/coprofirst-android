@@ -151,8 +151,9 @@ plantage, diagnostics. L'app n'en lit ni n'en envoie. Le terme d'une recherche p
 résidence pour y répondre, qui ne le garde pas : pas d'« Historique des recherches dans
 l'application » (même choix que l'iOS).
 
-**Suppression** : l'utilisateur peut demander la suppression de son compte dans l'app
-(Profil › Supprimer mon compte, #21) ; la résidence l'exécute.
+**Suppression** : l'utilisateur supprime son compte dans l'app (Profil › Supprimer mon compte, #21) :
+l'effacement est immédiat (#772). Une installation plus ancienne que la 4.39.0 du contrat reçoit une demande,
+que la résidence exécute. La raison et le commentaire, facultatifs, vont au gestionnaire du site, sans le nom.
 
 ## 4. Chaque envoi, classé
 

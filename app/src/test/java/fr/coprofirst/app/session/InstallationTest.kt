@@ -163,12 +163,13 @@ class InstallationTest {
         assertTrue("le plancher ne sert plus l'accord à la mesure : lui remettre une porte et la greffe", plancher >= VersionContrat(4, 32, 0))
     }
 
-    /** coprofirst#4255, #769, #771 : les portes qui restent ne vivent qu'au-dessus du plancher. */
+    /** coprofirst#4255, #769, #771, #772 : les portes qui restent ne vivent qu'au-dessus du plancher. */
     @Test
     fun lesPortesSontAuDessusDuPlancher() {
         assertTrue("le plancher sert les lots à confirmer : retirer leur porte", VersionContrat.LOTS_DU_NOM > plancher)
         assertTrue("le plancher compte sans le nom : retirer sa porte et l'ancien texte", VersionContrat.MESURE_ANONYME > plancher)
         assertTrue("le plancher sert la question posée par le serveur : retirer sa porte", VersionContrat.QUESTION_MESURE > plancher)
+        assertTrue("le plancher efface aussitôt : retirer sa porte et l'écran de la demande", VersionContrat.SUPPRESSION_IMMEDIATE > plancher)
     }
 
     /** #724 : un contrat gardé sous le plancher se relit ; non dit ou illisible, il ne dit rien de tel. */

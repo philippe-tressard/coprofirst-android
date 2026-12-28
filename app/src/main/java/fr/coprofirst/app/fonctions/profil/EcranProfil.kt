@@ -144,7 +144,7 @@ fun EcranProfil(
                             }
                         }
                         SectionDroits(compte, installation, service, question)
-                        SectionSuppressionCompte(service)
+                        SectionSuppressionCompte(service, sortie::compteSupprime)
                     }
                     when (feuille) {
                         Feuille.Identite -> FormulaireIdentite(compte, service, fermer = { feuille = null }) { message ->
@@ -295,6 +295,7 @@ object ReperesProfil {
     const val FEUILLE_SUPPRESSION_CONFIRMER = "suppression.confirmer"
     const val SUPPRESSION_DEMANDER = "profil.suppression.demander"
     const val FEUILLE_SUPPRESSION_MOTIF = "suppression.motif"
+    const val FEUILLE_SUPPRESSION_RAISON = "suppression.raison"
     const val FEUILLE_SUPPRESSION_MOT_DE_PASSE = "suppression.motDePasse"
     const val SUPPRESSION_RETIRER = "profil.suppression.retirer"
     const val THEME = "profil.theme"

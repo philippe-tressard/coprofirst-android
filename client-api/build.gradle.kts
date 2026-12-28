@@ -9,6 +9,8 @@ import greffe.corpsGreffe
 import greffe.ecarter
 import greffe.memeSchema
 import greffe.memeSchemaHorsGreffes
+import greffe.parametreGreffe
+import greffe.parametres
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -32,6 +34,7 @@ val genere = layout.buildDirectory.dir("generated/openapi")
 // Un champ de CHAMPS requis au-dessus du plancher s'y déclare de même (#664).
 // CORPS (#758) : une route du plancher dont le corps prend au-dessus un schéma neuf, celui du plancher plus des champs
 // facultatifs (`corpsGreffe`).
+// PARAMETRES (#772) : un paramètre de requête facultatif qu'une route du plancher prend au-dessus (`parametreGreffe`).
 // ECARTEES (#747) : les routes dépréciées du plancher que l'app n'appelle pas, laissées hors du client (`ecarter`).
 val greffe = layout.buildDirectory.file("generated/greffe/openapi.json")
 val greffer by tasks.registering {
@@ -48,15 +51,16 @@ val greffer by tasks.registering {
         val champs = cles["CHAMPS"].orEmpty().split(' ').filter { it.isNotBlank() }
         val facultatifs = cles["FACULTATIFS"].orEmpty().split(' ').filter { it.isNotBlank() }
         val corps = cles["CORPS"].orEmpty().split(' ').filter { it.isNotBlank() }
+        val aAjouter = cles["PARAMETRES"].orEmpty().split(' ').filter { it.isNotBlank() }
         val lecteur = groovy.json.JsonSlurper()
         @Suppress("UNCHECKED_CAST")
         val contrat = lecteur.parse(plancher) as MutableMap<String, Any?>
         @Suppress("UNCHECKED_CAST")
         ecarter(cles["ECARTEES"].orEmpty().split(' ').filter { it.isNotBlank() }, contrat["paths"] as MutableMap<String, Any?>)
-        if (chemins.isEmpty() && champs.isEmpty() && corps.isEmpty()) {
-            require(!auDessus.exists()) { "contrat/au-dessus/ sans GREFFES, CHAMPS ni CORPS : la greffe est morte, retirer le dossier" }
+        if (chemins.isEmpty() && champs.isEmpty() && corps.isEmpty() && aAjouter.isEmpty()) {
+            require(!auDessus.exists()) { "contrat/au-dessus/ sans GREFFES, CHAMPS, CORPS ni PARAMETRES : la greffe est morte, retirer le dossier" }
         } else {
-            require(auDessus.exists()) { "GREFFES, CHAMPS ou CORPS sans contrat/au-dessus/openapi.json : bash scripts/importer-contrat.sh" }
+            require(auDessus.exists()) { "GREFFES, CHAMPS, CORPS ou PARAMETRES sans contrat/au-dessus/openapi.json : bash scripts/importer-contrat.sh" }
             @Suppress("UNCHECKED_CAST")
             val haut = lecteur.parse(auDessus) as Map<String, Any?>
             @Suppress("UNCHECKED_CAST")
@@ -109,6 +113,13 @@ val greffer by tasks.registering {
                 val change = corpsGreffe(chemin, route, (haut["paths"] as Map<*, *>)[chemin] as? Map<*, *>, schemas, schemasHaut)
                 route!![change.methode] = (route[change.methode] as Map<*, *>) + ("requestBody" to change.corps)
                 aGreffer += change.schema
+            }
+            aAjouter.forEach { cite ->
+                val ajoute = parametreGreffe(cite, routes, haut["paths"] as Map<*, *>)
+                @Suppress("UNCHECKED_CAST")
+                val route = routes[cite.substringBefore('?')] as MutableMap<String, Any?>
+                route[ajoute.methode] = (route[ajoute.methode] as Map<*, *>) + ("parameters" to parametres(route, ajoute.methode) + ajoute.parametre)
+                aGreffer += cites(ajoute.parametre)
             }
             while (aGreffer.isNotEmpty()) {
                 val nom = aGreffer.removeFirst()

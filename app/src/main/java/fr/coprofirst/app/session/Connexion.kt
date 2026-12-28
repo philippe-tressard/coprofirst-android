@@ -237,6 +237,11 @@ class Connexion(
             atteint
         }
     }
+
+    /** Le serveur a déjà fermé la session avec le compte (#772) : elle s'oublie ici, sans un appel de plus. */
+    fun oublier(installation: Installation) {
+        installation.adresse?.let(sessions::oublierLaSession)
+    }
 }
 
 /** L'utilisateur a renoncé à déverrouiller : la session reste gardée, rien ne se dit. */

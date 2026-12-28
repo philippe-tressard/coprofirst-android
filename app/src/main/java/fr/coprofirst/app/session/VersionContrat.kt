@@ -65,5 +65,11 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * Avant, un « Non » arrête toute mesure : le texte et la réponse restent ceux d'alors.
          */
         val MESURE_ANONYME = VersionContrat(4, 38, 0)
+
+        /**
+         * Le compte s'efface aussitôt, à qui l'annonce (`effacement_immediat`, coprofirst#4291, #772). Avant, la suppression se
+         * demande et l'administration la traite : l'écran reste celui d'alors, et rien n'annonce l'effacement au serveur.
+         */
+        val SUPPRESSION_IMMEDIATE = VersionContrat(4, 39, 0)
     }
 }

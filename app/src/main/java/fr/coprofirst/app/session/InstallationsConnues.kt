@@ -69,13 +69,16 @@ class InstallationsConnues(
     fun roles(installation: Installation): RolesConnus? =
         coffre.lire(PREFIXE_ROLES + cle(installation))?.let { runCatching { json.decodeFromString(RolesConnus.serializer(), it) }.getOrNull() }
 
+    /** Ce qui dit qui on est ici ; la résidence, elle, reste connue : le compte y est effacé (#772). */
+    fun oublierLeCompte(installation: Installation) {
+        coffre.effacer(PREFIXE_ROLES + cle(installation))
+        coffre.effacer(PREFIXE_IDENTIFIANT + cle(installation))
+        oublierGardeProposee(installation)
+    }
+
     /** « Oublier toutes les résidences » : comme une app neuve. */
     fun vider() {
-        for (installation in liste) {
-            coffre.effacer(PREFIXE_ROLES + cle(installation))
-            coffre.effacer(PREFIXE_IDENTIFIANT + cle(installation))
-            oublierGardeProposee(installation)
-        }
+        liste.forEach(::oublierLeCompte)
         liste = emptyList()
         enregistrer()
     }

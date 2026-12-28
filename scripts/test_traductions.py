@@ -159,6 +159,7 @@ HOMONYMES_ADMIS: dict[str, str] = {
     "Location": "le lieu d'un dossier et la situation d'un lot : synonymes, l'anglais du site pour chacun (#661)",
     "It is loading.": "accord (« Il se charge », « Elle se charge ») : l'anglais n'a pas de genre",
     "No rules added.": "synonymes (« Aucun règlement ajouté. », « Aucune règle ajoutée. »), comme le serveur",
+    "Reason (optional)": "synonymes (« Motif », « Raison »), comme le serveur : l'écran de la demande et celui de l'effacement (#772)",
     "Title": "la civilité et le titre d'une affaire ou d'une contribution, que #492 garde « title » "
              "(coprofirst#3362, hors périmètre) ; le titre d'une affiche de hall dit « Heading »",
     "Units": "synonymes (« Loti », le compte qui a des lots, et « Lots »), comme le serveur (#661)",

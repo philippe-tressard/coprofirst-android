@@ -37,6 +37,7 @@ La traduction anglaise de values/strings.xml (#470) : mêmes noms, même ordre.
     <string name="connexion_cacher_mot_de_passe">Hide password</string>
     <string name="connexion_oublie">Forgot your password?</string>
     <string name="sortie_injoignable">The server did not respond: the session has been erased from this device, and the server will revoke it when it expires.</string>
+    <string name="sortie_compte_supprime">Your account has been deleted.</string>
     <string name="sortie_injoignables">Some residences did not respond: their sessions have been erased from this device.</string>
     <string name="connexion_valider">Sign in</string>
     <string name="connexion_passkey">Sign in with a passkey</string>

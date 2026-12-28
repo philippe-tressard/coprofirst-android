@@ -156,6 +156,22 @@ class ArriveeInterfaceTest {
         ecran.attendreTag(ReperesFiches.RETOUR)
     }
 
+    /** Les lots de la société ont changé entre-temps : la phrase du serveur, la nouvelle liste, la case gardée ; le nouvel essai passe. */
+    @Test
+    fun desLotsDeSocietePerimesSeRelisentSurLaFiche() {
+        residence.arrivees.poser(31, ArriveesSimulees.ACHAT)
+        fiche()
+        ecran.toucherTag(ReperesArrivee.ligne(81))
+        residence.arrivees.lotsRemplacants = """[{"import_id": 81, "nom_du_fichier": "SCI EXEMPLE", "nom_du_lot": "Logement 31 (lot 12)"},
+            {"import_id": 82, "nom_du_fichier": "SCI EXEMPLE", "nom_du_lot": "Cave (lot 47)"}]"""
+        ecran.toucherTag(ReperesArrivee.RATTACHER)
+        ecran.attendreTexte(ArriveesSimulees.REFUS_SOCIETE)
+        ecran.amener(hasTestTag(ReperesArrivee.ligne(82))).assertIsOff()
+        ecran.amener(hasTestTag(ReperesArrivee.ligne(81))).assertIsOn()
+        ecran.toucherTag(ReperesArrivee.RATTACHER)
+        ecran.attendreDisparitionTag(ReperesArrivee.ligne(81))
+    }
+
     /** Un acheteur : la vente s'ouvre sur le site, lot et acheteur repris ; un bien sans lot le dit ; « Traité » règle le reste. */
     @Test
     fun laFicheMeneALaVenteEtNoteCeQuiEstTraite() {

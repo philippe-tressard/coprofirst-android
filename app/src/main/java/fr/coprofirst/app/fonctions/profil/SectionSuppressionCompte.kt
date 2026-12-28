@@ -23,12 +23,15 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import fr.coprofirst.api.modeles.RaisonSuppression
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
+import fr.coprofirst.app.commun.BoutonPleinDestructif
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.Note
 import fr.coprofirst.app.commun.Section
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.phrase
 import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.commun.texte.ReplisServis
@@ -38,11 +41,12 @@ import fr.coprofirst.app.session.ErreurService
  * « Supprimer mon compte », sous « Vos droits (RGPD) » du Profil — le même geste que le
  * site (`SuppressionCompte.svelte`, coprofirst#2699) et l'iOS (`SectionSuppressionCompte`),
  * ce qu'exige aussi Google Play (suppression demandée depuis l'app) : la personne
- * DEMANDE, l'administration de la résidence traite. Le délai et ce qui sera effacé sont
- * SERVIS ; l'app ne les écrit nulle part.
+ * DEMANDE, l'administration de la résidence traite. Là où l'installation efface aussitôt (`immediat`,
+ * coprofirst#4291, #772), le compte se SUPPRIME : l'écran le dit d'abord, puis l'app ferme la session. Le
+ * délai et ce qui sera effacé sont SERVIS ; l'app ne les écrit nulle part.
  */
 @Composable
-fun SectionSuppressionCompte(service: ServiceProfil) {
+fun SectionSuppressionCompte(service: ServiceProfil, compteSupprime: () -> Unit) {
     var etat by remember { mutableStateOf<EtatSuppressionCompte?>(null) }
     var erreur by remember { mutableStateOf<ErreurService?>(null) }
     var lecture by remember { mutableIntStateOf(0) }
@@ -76,8 +80,12 @@ fun SectionSuppressionCompte(service: ServiceProfil) {
                 }
             }
             lu != null -> {
-                Note(invitation(lu.delaiJours))
-                LigneAction(stringResource(R.string.profil_demander_suppression), ReperesProfil.SUPPRESSION_DEMANDER, detruit = true) {
+                Note(if (lu.immediat) stringResource(R.string.profil_suppression_immediate) else invitation(lu.delaiJours))
+                LigneAction(
+                    stringResource(if (lu.immediat) R.string.profil_supprimer_compte else R.string.profil_demander_suppression),
+                    ReperesProfil.SUPPRESSION_DEMANDER,
+                    detruit = true,
+                ) {
                     formulaire = true
                 }
             }
@@ -87,10 +95,16 @@ fun SectionSuppressionCompte(service: ServiceProfil) {
     }
     val lu = etat
     if (formulaire && lu != null) {
-        FeuilleSuppression(lu, fermer = { formulaire = false }) { motDePasse, motif ->
-            service.demanderSuppression(motDePasse, motif)
-            phrase = Phrase.Texte(R.string.profil_demande_suppression_envoyee)
-            lecture++
+        FeuilleSuppression(lu, fermer = { formulaire = false }) { saisie ->
+            when (service.demanderSuppression(saisie)) {
+                // Rien ne se relit : le serveur a fermé la session avec le compte.
+                IssueSuppression.Efface -> compteSupprime()
+                IssueSuppression.Conserve -> phrase = Phrase.Texte(R.string.profil_suppression_demonstration)
+                IssueSuppression.Demandee -> {
+                    phrase = Phrase.Texte(R.string.profil_demande_suppression_envoyee)
+                    lecture++
+                }
+            }
         }
     }
 }
@@ -108,22 +122,31 @@ private fun invitation(delai: Int?): String =
 /**
  * La confirmation, comme l'iOS (`DemandeSuppressionFeuille`) : ce qui sera effacé (les
  * phrases servies), le mot de passe, un motif facultatif. Un refus du serveur (« Mot de
- * passe incorrect. ») s'affiche dans la feuille, qui reste ouverte.
+ * passe incorrect. ») s'affiche dans la feuille, qui reste ouverte. L'effacement immédiat propose en
+ * plus une raison servie, et son geste est un bouton plein sous la saisie : son libellé, « définitivement »
+ * compris, se couperait dans la barre.
  */
 @Composable
-private fun FeuilleSuppression(etat: EtatSuppressionCompte, fermer: () -> Unit, demander: suspend (String, String) -> Unit) {
+private fun FeuilleSuppression(etat: EtatSuppressionCompte, fermer: () -> Unit, demander: suspend (SaisieSuppression) -> Unit) {
     var motDePasse by remember { mutableStateOf("") }
     var motif by remember { mutableStateOf("") }
+    var raison by remember { mutableStateOf<RaisonSuppression?>(null) }
     val envoi = rememberEnvoi()
+    val envoyer = {
+        envoi.lancer {
+            demander(SaisieSuppression(motDePasse, motif, raison, etat.immediat))
+            fermer()
+        }
+    }
     FeuilleProfil(
         titre = stringResource(R.string.profil_supprimer_compte),
         fermer = fermer,
-        geste = GesteDeFeuille(stringResource(R.string.profil_confirmer_demande), ReperesProfil.FEUILLE_SUPPRESSION_CONFIRMER, motDePasse.isNotEmpty(), envoi.enCours) {
-            envoi.lancer {
-                demander(motDePasse, motif)
-                fermer()
-            }
+        geste = if (etat.immediat) {
+            null
+        } else {
+            GesteDeFeuille(stringResource(R.string.profil_confirmer_demande), ReperesProfil.FEUILLE_SUPPRESSION_CONFIRMER, motDePasse.isNotEmpty(), envoi.enCours) { envoyer() }
         },
+        enCours = envoi.enCours,
     ) {
         Section(titre = null) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -131,7 +154,30 @@ private fun FeuilleSuppression(etat: EtatSuppressionCompte, fermer: () -> Unit, 
             }
         }
         SecretProfil(motDePasse, stringResource(R.string.profil_mot_de_passe_confirmer), ReperesProfil.FEUILLE_SUPPRESSION_MOT_DE_PASSE) { motDePasse = it }
-        ChampProfil(motif, stringResource(R.string.profil_motif_facultatif), ReperesProfil.FEUILLE_SUPPRESSION_MOTIF, lignes = 2) { motif = it }
+        if (etat.immediat) {
+            Choix(
+                libelle = stringResource(R.string.profil_raison_facultative),
+                choix = listOf(null to stringResource(R.string.profil_raison_non_precisee)) + etat.raisons.map { it.code to it.libelle },
+                choisi = raison,
+                repere = ReperesProfil.FEUILLE_SUPPRESSION_RAISON,
+            ) { raison = it }
+        }
+        ChampProfil(
+            motif,
+            stringResource(if (etat.immediat) R.string.profil_commentaire_facultatif else R.string.profil_motif_facultatif),
+            ReperesProfil.FEUILLE_SUPPRESSION_MOTIF,
+            lignes = 2,
+        ) { motif = it }
+        if (etat.immediat) Note(stringResource(R.string.profil_suppression_transmis), Modifier.padding(horizontal = Mise.marge + 4.dp))
         envoi.erreur?.let { MessageErreur(it, Modifier.fillMaxWidth().padding(horizontal = Mise.marge)) }
+        if (etat.immediat) {
+            val geste = gesteEnLigne(motDePasse.isNotEmpty())
+            BoutonPleinDestructif(
+                stringResource(R.string.profil_supprimer_definitivement),
+                geste.modifier.fillMaxWidth().padding(horizontal = Mise.marge).testTag(ReperesProfil.FEUILLE_SUPPRESSION_CONFIRMER),
+                actif = geste.actif,
+                enCours = envoi.enCours,
+            ) { envoyer() }
+        }
     }
 }

@@ -12,6 +12,7 @@ import fr.coprofirst.app.commun.arrivee.ArriveeDuCompte
 import fr.coprofirst.app.commun.arrivee.ArriveesSimulees
 import fr.coprofirst.app.commun.arrivee.QuestionsDArrivee
 import fr.coprofirst.app.commun.arrivee.SaisieArrivee
+import fr.coprofirst.app.commun.arrivee.ServiceArrivees
 import fr.coprofirst.app.commun.arrivee.ServiceArriveesApi
 import fr.coprofirst.app.commun.arrivee.ServiceMonArriveeApi
 import fr.coprofirst.app.commun.validations.AccueilArrivant
@@ -100,6 +101,39 @@ class ServiceArriveeTest {
         assertEquals("POST /api/admin/utilisateurs/31/societe/confirmer {\"import_ids\":[81]}", gestes().single())
         assertTrue(arrivee.lue?.lotsDeSociete.orEmpty().isEmpty())
         assertTrue(arrivee.retenus.isEmpty())
+    }
+
+    /** « Relisez-les » : le refus se dit, la liste se relit sur place, un lot encore proposé garde sa case, et le nouvel essai passe. */
+    @Test
+    fun desLotsDeSocietePerimesSeRelisent() = runTest {
+        residence.arrivees.poser(31, ArriveesSimulees.ACHAT)
+        val chargeur = Chargeur<ArriveeDeclaree>().apply { etat = EtatChargement.Pret(service.lire(31)) }
+        val arrivee = ArriveeDuCompte(service, 31, proprietaire, chargeur)
+        arrivee.retenir(81, true)
+        residence.arrivees.lotsRemplacants = """[{"import_id": 81, "nom_du_fichier": "SCI EXEMPLE", "nom_du_lot": "Logement 31 (lot 12)"},
+            {"import_id": 82, "nom_du_fichier": "SCI EXEMPLE", "nom_du_lot": "Cave (lot 47)"}]"""
+        val refus = runCatching { arrivee.rattacher() }.exceptionOrNull()
+        assertEquals(ArriveesSimulees.REFUS_SOCIETE, (refus as? ErreurService.Refus)?.phraseServie)
+        assertEquals(listOf(81, 82), arrivee.lue?.lotsDeSociete?.map { it.ligne })
+        assertEquals(setOf(81), arrivee.retenus)
+        arrivee.rattacher()
+        assertEquals(listOf(82), arrivee.lue?.lotsDeSociete?.map { it.ligne })
+    }
+
+    /** Une panne ne dit rien de la liste : rien ne se relit, et les cases restent. */
+    @Test
+    fun unePanneNeRelitRien() = runTest {
+        residence.arrivees.poser(31, ArriveesSimulees.ACHAT)
+        val enPanne = object : ServiceArrivees by service {
+            override suspend fun confirmerSociete(compte: Int, lignes: Collection<Int>): ArriveeDeclaree = throw ErreurService.Injoignable
+        }
+        val chargeur = Chargeur<ArriveeDeclaree>().apply { etat = EtatChargement.Pret(service.lire(31)) }
+        val arrivee = ArriveeDuCompte(enPanne, 31, proprietaire, chargeur)
+        arrivee.retenir(81, true)
+        val avant = residence.recues.size
+        assertEquals(ErreurService.Injoignable, runCatching { arrivee.rattacher() }.exceptionOrNull())
+        assertEquals("rien n'est relu", avant, residence.recues.size)
+        assertEquals(setOf(81), arrivee.retenus)
     }
 
     /** Valider, puis rattacher, puis accueillir ; un rattachement manqué se dit et n'arrête pas l'accueil. */

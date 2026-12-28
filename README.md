@@ -145,9 +145,10 @@ rédige reste dans sa langue.
   nouvelle adresse demande le mot de passe et ne vaut qu'une fois confirmée) ; le mot de passe ; une demande de changement de profil ou de
   bâtiment au conseil syndical ; votre arrivée ou votre achat (coprofirst#4130, #737) — des questions
   facultatives selon le profil, relues, corrigées ou effacées ; vos droits RGPD (le texte du site, politique de confidentialité, réponse à la
-  question de la mesure d'audience, export et effacement des statistiques de navigation) ; **la demande de suppression du
-  compte** — ce qui sera effacé est dit d'abord, le mot de passe la confirme,
-  l'administration de la résidence la traite, et elle se retire tant qu'elle n'est pas
+  question de la mesure d'audience, export et effacement des statistiques de navigation) ; **la suppression du
+  compte** — ce qui sera effacé est dit d'abord, le mot de passe la confirme ; le compte est effacé
+  aussitôt, sans retour arrière, et l'app revient à la connexion (contrat 4.39.0, #772) ; sur une installation plus
+  ancienne, l'administration de la résidence traite la demande, qui se retire tant qu'elle n'est pas
   traitée. La langue de l'interface, 🌐 Automatique, 🇫🇷 Français ou 🇬🇧 English (le choix vaut
   pour le compte, sur tous ses appareils ; Automatique, l'état de qui n'a rien choisi, suit la
   langue de l'appareil). Le thème de l'appareil (Automatique, Clair, Sombre) ; « Se déconnecter » et « Oublier

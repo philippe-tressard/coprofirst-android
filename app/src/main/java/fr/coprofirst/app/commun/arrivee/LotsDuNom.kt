@@ -23,9 +23,9 @@ import fr.coprofirst.app.commun.EtatChargement
 import fr.coprofirst.app.commun.LigneACocher
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.Note
+import fr.coprofirst.app.commun.relireSiRefuse
 import fr.coprofirst.app.commun.rememberChargement
 import fr.coprofirst.app.commun.texte.Separateur
-import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.VersionContrat
 
@@ -87,12 +87,7 @@ class LotsDuNomDuCompte(private val service: ServiceLotsDuNom, val compte: Int, 
     suspend fun rattacher() = relireSiRefuse { chargeur.etat = EtatChargement.Pret(service.confirmer(compte, retenus.orEmpty())) }
 
     /** Un refus dit que la liste a changé (« relisez-les ») : elle se relit, sans quitter l'écran. */
-    suspend fun <T> relireSiRefuse(geste: suspend () -> T): T = try {
-        geste()
-    } catch (refus: ErreurService.Refus) {
-        chargeur.relire()
-        throw refus
-    }
+    suspend fun <T> relireSiRefuse(geste: suspend () -> T): T = chargeur.relireSiRefuse({ service.lire(compte) }, geste)
 }
 
 /** `null` : l'installation ne sert pas ces lots (`service` absent). */

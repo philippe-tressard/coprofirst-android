@@ -112,9 +112,10 @@ fi
 for licence in "${LICENCES[@]}"; do cp "$TMP/$licence.txt" "LICENSES/$licence.txt"; done
 if [ -n "${AU_DESSUS:-}" ]; then
   GREFFE="\`au-dessus/openapi.json\` : la pièce de $AU_DESSUS ; seuls ses chemins \`$GREFFES\` (et leurs schémas)"
-  GREFFE+=" et ses champs \`${CHAMPS:-}\`, et le corps de \`${CORPS:-}\`, sont greffés au client, derrière une porte de version"
+  GREFFE+=" et ses champs \`${CHAMPS:-}\`, le corps de \`${CORPS:-}\`"
+  GREFFE+=" et le paramètre \`${PARAMETRES:-}\`, sont greffés au client, derrière une porte de version"
 else
-  GREFFE="aucune greffe : \`AU_DESSUS\`, \`GREFFES\`, \`CHAMPS\` et \`CORPS\` vides (\`plancher.env\`)"
+  GREFFE="aucune greffe : \`AU_DESSUS\`, \`GREFFES\`, \`CHAMPS\`, \`CORPS\` et \`PARAMETRES\` vides (\`plancher.env\`)"
 fi
 glossaire="le terme anglais de chaque terme de copropriété, sa forme courte et ses traductions retirées,"
 glossaire+=" que l'app emploie sans le retraduire (#470, #481)"

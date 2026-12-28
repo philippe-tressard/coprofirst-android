@@ -278,11 +278,16 @@ class ParcoursEntree(
         if (ouverte.adresse == adresse && etat.consultation == null) quitterLaSessionRefusee(ouverte)
     }
 
-    /** Quitter la résidence dont le serveur refuse la session : ce qui restait d'elle se jette. */
-    private fun quitterLaSessionRefusee(installation: Installation) {
+    /** La session est morte sur le serveur : ce qui restait de la résidence se jette. */
+    private fun jeterCeQuiReste(installation: Installation) {
         viewModelScope.launch { abonnes.fermee(session(installation)) }
         apresSortie(installation)
         effacerLesPieces()
+    }
+
+    /** Quitter la résidence dont le serveur refuse la session. */
+    private fun quitterLaSessionRefusee(installation: Installation) {
+        jeterCeQuiReste(installation)
         versLeMotDePasse(installation)
         _etat.update { it.sessionQuittee() }
     }
@@ -292,19 +297,8 @@ class ParcoursEntree(
         _etat.value.reconnue?.let { versLeMotDePasse(it, empiler = true) }
     }
 
-    /**
-     * La connexion, adresse et courriel pré-remplis. `empiler` : le retour ramène à l'écran
-     * de retour (la session y reste gardée) ; sinon la connexion est la racine.
-     */
-    private fun versLeMotDePasse(installation: Installation, empiler: Boolean = false) {
-        _etat.update {
-            (if (empiler) it.vers(EcranEntree.Connexion) else it.copy(ecran = EcranEntree.Connexion, pile = emptyList())).copy(
-                parMotDePasse = true, reconnue = installation,
-                saisie = installation.adresse?.enSaisie ?: it.saisie, erreurReprise = null,
-                email = connues.identifiant(installation) ?: it.email,
-            )
-        }
-    }
+    private fun versLeMotDePasse(installation: Installation, empiler: Boolean = false) =
+        _etat.update { it.versLeMotDePasse(installation, connues.identifiant(installation), empiler) }
 
     /** « Activer » : la session ouverte se garde, et la feuille dit ce qui la protège. */
     override fun activerGarde() {
@@ -414,6 +408,15 @@ class ParcoursEntree(
             apresSortie(ouverte)
             if (!connexion.deconnecter(ouverte)) _etat.update { it.copy(avisSortie = AvisSortie.SessionInjoignable) }
         }
+    }
+
+    /** #772 : la résidence reste connue, plus le courriel ; quittée d'abord, un refus tardif du serveur ne dit rien de plus. */
+    override fun compteSupprime() {
+        val ouverte = _etat.value.ouverte ?: return
+        connues.oublierLeCompte(ouverte)
+        _etat.update { it.deconnectee(ouverte, email = "").copy(avisSortie = AvisSortie.CompteSupprime) }
+        connexion.oublier(ouverte)
+        jeterCeQuiReste(ouverte)
     }
 
     override fun changerDeResidence(installation: Installation?) {
