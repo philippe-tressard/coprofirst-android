@@ -16,4 +16,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="mesure_fermer">Close</string>
     <string name="mesure_accord_enregistre">Your agreement has been saved.</string>
     <string name="mesure_refus_enregistre">Your refusal has been saved, and your browsing data has been erased.</string>
+    <string name="mesure_reposee">Audience measurement is changing: with “No”, your visits are now counted anonymously. Please answer again.</string>
+    <string name="mesure_suites_anonyme">If you answer “No”, your visits are only counted, without your name, and what was linked to your account is erased. You can change your mind in your profile.</string>
+    <string name="mesure_note_anonyme">Errors, display times and forms opened or sent are counted without being linked to your account.</string>
+    <string name="mesure_oui_nom">Yes, with my name</string>
+    <string name="mesure_non_anonyme">No, anonymously</string>
+    <string name="mesure_anonyme_enregistre">Noted: your visits are counted without your name, and your browsing data has been erased.</string>
 </resources>

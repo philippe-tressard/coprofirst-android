@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
@@ -20,6 +21,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
@@ -40,14 +42,23 @@ object ReperesMesure {
     const val OUI = "mesure.oui"
     const val NON = "mesure.non"
     const val FERMER = "mesure.fermer"
+    const val PLUS_TARD = "mesure.plusTard"
+    const val REPOSEE = "mesure.reposee"
     const val POLITIQUE = "mesure.politique"
 }
 
 /**
  * La question de la mesure d'audience, telle que la résidence la pose (#757) : la réponse donnée (`null` : pas encore lue)
- * et le geste qui l'enregistre.
+ * et le geste qui l'enregistre. `anonyme` : « Non » compte sans le nom, et le texte le dit (#769) ; `reposee` : la personne
+ * avait répondu à l'ancien ; `plusTard` : la remet à la connexion suivante, `null` si l'installation ne sait pas le faire.
  */
-class QuestionMesure(val reponse: ReponseMesure?, val repondre: suspend (accepte: Boolean) -> Unit)
+class QuestionMesure(
+    val reponse: ReponseMesure?,
+    val anonyme: Boolean = false,
+    val reposee: Boolean = false,
+    val plusTard: (() -> Unit)? = null,
+    val repondre: suspend (accepte: Boolean) -> Unit,
+)
 
 /**
  * « Vos droits (RGPD) », écrit une fois (`TexteDroitsRgpd.svelte`) : au Profil, et sous la question de l'ouverture. Texte
@@ -60,7 +71,11 @@ fun TexteDesDroits() {
 }
 
 /** La phrase du site, la réponse enregistrée (`AccordMesure.svelte`). */
-fun phraseEnregistree(accepte: Boolean): Int = if (accepte) R.string.mesure_accord_enregistre else R.string.mesure_refus_enregistre
+fun phraseEnregistree(accepte: Boolean, anonyme: Boolean): Int = when {
+    accepte -> R.string.mesure_accord_enregistre
+    anonyme -> R.string.mesure_anonyme_enregistre
+    else -> R.string.mesure_refus_enregistre
+}
 
 /**
  * La question et ses deux réponses, comme `AccordMesureView` de l'iOS : la même à l'ouverture et au Profil, au mot près du
@@ -68,30 +83,30 @@ fun phraseEnregistree(accepte: Boolean): Int = if (accepte) R.string.mesure_acco
  * (RGPD art. 7-3) — jamais un `BoutonPlein` ici. La réponse donnée se coche.
  */
 @Composable
-fun TexteEtReponses(donnee: ReponseMesure?, actif: Boolean, modifier: Modifier = Modifier, repondre: (accepte: Boolean) -> Unit) {
+fun TexteEtReponses(donnee: ReponseMesure?, anonyme: Boolean, actif: Boolean, modifier: Modifier = Modifier, repondre: (accepte: Boolean) -> Unit) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TexteDeLaQuestion()
-        Reponses(donnee, actif, repondre)
+        TexteDeLaQuestion(anonyme)
+        Reponses(donnee?.accepte, anonyme, actif, repondre)
     }
 }
 
 @Composable
-private fun TexteDeLaQuestion() {
+private fun TexteDeLaQuestion(anonyme: Boolean) {
     val couleurs = LocalCouleurs.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.mesure_question), color = couleurs.text)
-        Text(stringResource(R.string.mesure_suites), color = couleurs.text)
+        Text(stringResource(if (anonyme) R.string.mesure_suites_anonyme else R.string.mesure_suites), color = couleurs.text)
         // À quoi sert un Oui, sans presser (coprofirst#4255) : les deux réponses gardent leur poids.
         Text(stringResource(R.string.mesure_raison), color = couleurs.text)
     }
 }
 
 @Composable
-private fun Reponses(donnee: ReponseMesure?, actif: Boolean, repondre: (accepte: Boolean) -> Unit) {
+private fun Reponses(accepte: Boolean?, anonyme: Boolean, actif: Boolean, repondre: (accepte: Boolean) -> Unit) {
     val groupe = stringResource(R.string.mesure_votre_reponse)
     Column(Modifier.semantics { contentDescription = groupe }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Reponse(R.string.mesure_oui, ReperesMesure.OUI, donnee == ReponseMesure.OUI, actif) { repondre(true) }
-        Reponse(R.string.mesure_non, ReperesMesure.NON, donnee == ReponseMesure.NON, actif) { repondre(false) }
+        Reponse(if (anonyme) R.string.mesure_oui_nom else R.string.mesure_oui, ReperesMesure.OUI, accepte == true, actif) { repondre(true) }
+        Reponse(if (anonyme) R.string.mesure_non_anonyme else R.string.mesure_non, ReperesMesure.NON, accepte == false, actif) { repondre(false) }
     }
 }
 
@@ -102,7 +117,8 @@ private fun Reponse(libelle: Int, repere: String, donnee: Boolean, actif: Boolea
 }
 
 /**
- * La question posée à l'ouverture de la résidence, quand le parcours le dit (`posee`). La fermer n'est pas répondre. La réponse enregistrée se dit par `avis`, celui de la page dessous : la fenêtre s'est fermée.
+ * La question posée à l'ouverture de la résidence, quand le parcours le dit (`posee`). La fermer n'est pas répondre, « Plus tard » non plus (#769). Rien
+ * n'y est coché, même quand elle revient à qui avait répondu. La réponse enregistrée se dit par `avis`, celui de la page dessous : la fenêtre s'est fermée.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -118,15 +134,23 @@ fun FenetreMesure(question: QuestionMesure, posee: Boolean, installation: Instal
         },
         // Les deux réponses se voient d'emblée, même sur un petit écran : le texte défile au-dessus d'elles, comme au site.
         piedFixe = {
-            Reponses(question.reponse, actif = !envoi.enCours) { accepte ->
-                envoi.lancer {
-                    question.repondre(accepte)
-                    avis.dire(ressources.getString(phraseEnregistree(accepte)))
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Reponses(accepte = null, question.anonyme, actif = !envoi.enCours) { accepte ->
+                    envoi.lancer {
+                        question.repondre(accepte)
+                        avis.dire(ressources.getString(phraseEnregistree(accepte, question.anonyme)))
+                    }
+                }
+                question.plusTard?.let { remettre ->
+                    TextButton(onClick = remettre, Modifier.testTag(ReperesMesure.PLUS_TARD), enabled = !envoi.enCours) { Text(stringResource(R.string.garde_plus_tard)) }
                 }
             }
         },
     ) {
-        TexteDeLaQuestion()
+        if (question.reposee) {
+            Text(stringResource(R.string.mesure_reposee), Modifier.testTag(ReperesMesure.REPOSEE), color = LocalCouleurs.current.text, fontWeight = FontWeight.Bold)
+        }
+        TexteDeLaQuestion(question.anonyme)
         // Ce que la personne peut exiger, là où elle décide.
         Text(
             stringResource(R.string.profil_droits),

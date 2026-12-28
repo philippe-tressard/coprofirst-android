@@ -5,6 +5,7 @@ package fr.coprofirst.app.commun.audience
 
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -55,6 +56,7 @@ class AccordMesureInterfaceTest {
     private val serveur = ServeurDeTest()
     private val reponses = CopyOnWriteArrayList<String>()
     private val fermetures = CopyOnWriteArrayList<String>()
+    private val reports = CopyOnWriteArrayList<String>()
 
     @Volatile
     private var champs = "\"opt_out_telemetrie\": true, \"telemetrie_a_demander\": true"
@@ -84,6 +86,10 @@ class AccordMesureInterfaceTest {
                     fermetures += chemin
                     500 to """{"detail": "Panne."}"""
                 }
+                chemin.endsWith("/auth/question-mesure/plus-tard") && methode == "POST" -> {
+                    reports += chemin
+                    500 to """{"detail": "Panne."}"""
+                }
                 chemin.endsWith("/auth/me") -> 200 to moi()
                 else -> 404 to """{"detail": "Introuvable."}"""
             }
@@ -103,6 +109,7 @@ class AccordMesureInterfaceTest {
         ecran.onNodeWithTag(ReperesMesure.OUI).assertIsNotSelected()
         ecran.onNodeWithTag(ReperesMesure.NON).assertIsNotSelected()
         // À quoi sert un Oui, puis les droits de la personne, sous les deux réponses (coprofirst#4255).
+        assertFalse("cette installation ne sait pas la remettre", existe(ReperesMesure.PLUS_TARD))
         ecran.attendreTexte("Votre accord aide à voir ce qui sert vraiment")
         ecran.attendreTexte("Conformément au RGPD, vous pouvez exercer vos droits")
         ecran.amenerTag(ReperesMesure.POLITIQUE)
@@ -120,6 +127,42 @@ class AccordMesureInterfaceTest {
         ecran.amenerTag(ReperesMesure.NON).assertIsSelected()
         ecran.amenerTag(ReperesMesure.OUI).assertIsNotSelected()
         assertEquals(listOf("""{"opt_out_telemetrie":false}""", """{"opt_out_telemetrie":true}"""), reponses.toList())
+    }
+
+    /** #769 : l'ancien « Non » se redemande, en disant pourquoi ; rien n'est coché, et rien ne part avant la réponse. */
+    @Test
+    fun laQuestionReposeeDitPourquoiPuisCompteSansLeNom() {
+        champs = "\"opt_out_telemetrie\": true, \"telemetrie_a_demander\": false, \"telemetrie_muette\": true, \"telemetrie_question_reposee\": true"
+        ouvrir(VersionContrat.MESURE_ANONYME.toString())
+        ecran.attendreTexte("La mesure d’audience change : avec « Non », vos visites sont désormais comptées de façon anonyme. Merci de répondre à nouveau.")
+        ecran.attendreTexte("vos visites sont seulement comptées, sans votre nom")
+        ecran.onNodeWithTag(ReperesMesure.NON).assertIsNotSelected().assertTextEquals("Non, anonyme")
+        ecran.onNodeWithTag(ReperesMesure.OUI).assertIsNotSelected().assertTextEquals("Oui, avec mon nom")
+        assertEquals("un « Non » d'avant : rien ne part", emptyList<String>(), mesure.file)
+        ecran.toucherTag(ReperesMesure.NON)
+        ecran.attendreTexte("C’est noté : vos visites sont comptées sans votre nom, et vos données de navigation sont effacées.")
+        ecran.attendreDisparition(hasText(QUESTION))
+        assertEquals(listOf("""{"opt_out_telemetrie":true,"anonyme":true}"""), reponses.toList())
+        ecran.ouvrirLaPageDePlus("profil")
+        ecran.attendreTexte("Camille EXEMPLE")
+        ecran.amenerTag(ReperesMesure.NON).assertIsSelected()
+        assertTrue("les pages partent, sans le nom", mesure.file.isNotEmpty())
+        assertFalse("« Plus tard » ne vaut que dans la fenêtre", existe(ReperesMesure.PLUS_TARD))
+    }
+
+    /** #769 : « Plus tard » remet la question, sans rien répondre ; un échec ne se dit pas. */
+    @Test
+    fun plusTardNEstNiUneReponseNiUneFermeture() {
+        champs += ", \"telemetrie_question_a_poser\": true"
+        ouvrir(VersionContrat.MESURE_ANONYME.toString())
+        ecran.attendreTexte(QUESTION)
+        assertFalse("la question ne change que pour qui avait répondu", existe(ReperesMesure.REPOSEE))
+        ecran.toucherTag(ReperesMesure.PLUS_TARD)
+        ecran.attendreDisparition(hasText(QUESTION))
+        ecran.attendreQue("le report envoyé") { reports.size == 1 }
+        ecran.waitForIdle()
+        assertFalse("un échec ne se dit pas", ecran.onAllNodes(hasText("Panne.", substring = true)).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(reponses.toString() + fermetures, reponses.isEmpty() && fermetures.isEmpty())
     }
 
     @Test
