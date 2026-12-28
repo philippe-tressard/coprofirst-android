@@ -5,6 +5,9 @@
 // jointe de la release de coprofirst au plancher (contrat/plancher.env). Rien de
 // généré n'est versionné ; une route absente est un ticket dans coprofirst.
 
+import greffe.memeSchema
+import greffe.memeSchemaHorsGreffes
+
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.serialization)
@@ -60,17 +63,6 @@ val greffer by tasks.registering {
                 is List<*> -> noeud.flatMap { cites(it) }
                 else -> emptyList()
             }
-            // Une description n'est pas un type : le client n'en fait qu'un commentaire (#593 : celle de
-            // `AccesAdminOut.perimetre_libelle` raccourcie en v3.153.4). Elle s'écarte du jugement. `readOnly` de même
-            // (#664 : `BailOut.locataire_nom_affiche` l'a perdu en v4.25.0) : le champ se lit pareil dans une réponse. L'ordre
-            // des champs requis n'en est pas un non plus (#676 : `ObjetOut` les sert dans un autre ordre, contrat 4.5.0) : un ENSEMBLE.
-            fun sansAnnotations(noeud: Any?): Any? = when (noeud) {
-                // Une PROPRIÉTÉ nommée « description » est un objet, et se juge : seul le texte s'écarte.
-                is Map<*, *> -> noeud.filter { (cle, valeur) -> !(cle == "description" && valeur is String) && !(cle == "readOnly" && valeur is Boolean) }
-                    .mapValues { (cle, valeur) -> if (cle == "required" && valeur is List<*>) valeur.toSet() else sansAnnotations(valeur) }
-                is List<*> -> noeud.map { sansAnnotations(it) }
-                else -> noeud
-            }
             val aGreffer = ArrayDeque<String>()
             // Un champ facultatif AJOUTÉ à un schéma du plancher (#412) : le schéma d'en haut,
             // moins ses champs greffés, doit être celui du plancher, à l'octet près hors des
@@ -91,11 +83,7 @@ val greffer by tasks.registering {
                         "CHAMPS : $nom.$champ est requis, et une installation plus ancienne ne le sert pas — le déclarer dans FACULTATIFS"
                     }
                 }
-                val sansGreffes = haute.toMutableMap().apply {
-                    put("properties", hautes.filterKeys { it !in noms })
-                    if (requisHauts.any { it in noms }) put("required", requisHauts.filter { it !in noms })
-                }
-                require(sansAnnotations(sansGreffes) == sansAnnotations(bas)) {
+                require(memeSchemaHorsGreffes(bas, haute, noms)) {
                     "schéma $nom changé au-dessus du plancher hors de CHAMPS : la greffe ne réécrit pas le plancher"
                 }
                 noms.forEach { proprietes[it] = hautes[it] }
@@ -111,7 +99,7 @@ val greffer by tasks.registering {
                 val nom = aGreffer.removeFirst()
                 val haute = schemasHaut[nom] ?: error("schéma $nom absent de contrat/au-dessus/openapi.json")
                 if (nom in schemas) {
-                    require(sansAnnotations(schemas[nom]) == sansAnnotations(haute)) { "schéma $nom changé au-dessus du plancher : la greffe ne réécrit pas le plancher" }
+                    require(memeSchema(schemas[nom], haute)) { "schéma $nom changé au-dessus du plancher : la greffe ne réécrit pas le plancher" }
                 } else {
                     schemas[nom] = haute
                     aGreffer += cites(haute)
@@ -242,6 +230,8 @@ val genererVersionContrat by tasks.registering {
 
 sourceSets["main"].kotlin.srcDir(genere.map { it.dir("src/main/kotlin") })
 sourceSets["main"].kotlin.srcDir(contrat)
+// La règle de la greffe est au build (buildSrc) : ses essais la compilent ici, là où la CI joue des tests.
+sourceSets["test"].kotlin.srcDir(rootProject.file("buildSrc/src/main/kotlin/greffe"))
 tasks.named("openApiGenerate") { dependsOn(greffer) }
 tasks.named("compileKotlin") { dependsOn("openApiGenerate", genererVersionContrat) }
 

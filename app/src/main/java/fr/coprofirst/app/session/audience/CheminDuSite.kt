@@ -4,6 +4,7 @@
 package fr.coprofirst.app.session.audience
 
 import fr.coprofirst.app.navigation.PagesParDefaut
+import fr.coprofirst.app.session.Installation
 
 /**
  * Le chemin, sur le site, de l'écran que l'app montre (#29, coprofirst#2726) : ce que le site
@@ -25,6 +26,9 @@ object CheminDuSite {
      * générée : celle du site, `routes/(app)/profil`.
      */
     const val PROFIL = "/profil"
+
+    /** La politique de confidentialité, en page du site (`routes/politique-de-confidentialite`). */
+    fun politique(installation: Installation): String = installation.url.trimEnd('/') + "/politique-de-confidentialite"
 
     /** La route d'une page du menu (`pages.ts`) : `communaute` → `/sondages`. */
     fun page(id: String): String? = PagesParDefaut.toutes.firstOrNull { it.id == id }?.route?.takeIf { it.isNotEmpty() }

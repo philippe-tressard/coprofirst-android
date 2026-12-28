@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -21,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.charte.Mise
@@ -120,6 +123,7 @@ private fun MarqueAttente(couleur: Color) = CircularProgressIndicator(Modifier.s
 /**
  * Le bouton secondaire (`.contour` de l'iOS), même gabarit que le principal ; `actif` l'éteint le
  * temps d'un envoi, comme le principal. `enCours` : l'attente du principal, à la couleur de l'action.
+ * `retenu` : le choix donné, coché et en gras (#757) — l'écran le dit au lecteur d'écran (`selected`).
  */
 @Composable
 fun BoutonContour(
@@ -127,6 +131,7 @@ fun BoutonContour(
     modifier: Modifier = Modifier,
     actif: Boolean = true,
     enCours: Boolean = false,
+    retenu: Boolean = false,
     onClick: () -> Unit,
 ) {
     OutlinedButton(
@@ -136,7 +141,8 @@ fun BoutonContour(
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (enCours) MarqueAttente(LocalCouleurs.current.primary)
-            Text(stringResource(libelle))
+            if (retenu) Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(20.dp))
+            Text(stringResource(libelle), fontWeight = if (retenu) FontWeight.Bold else null)
         }
     }
 }

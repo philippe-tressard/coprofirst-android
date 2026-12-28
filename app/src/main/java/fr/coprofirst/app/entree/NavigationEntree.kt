@@ -184,7 +184,7 @@ private fun Espaces(etat: EtatEntree, enLigne: Boolean, parcours: ParcoursEntree
                                 EcranResidence(
                                     session, parcours, apparence, lien = lien, ouverture = etat.ouverture,
                                     // « Garder la session ? », proposée une fois après la première connexion — la porte levée (#391).
-                                    parDessus = { if (etat.proposerGarde) FeuilleGardeSession(session.installation, etat, parcours) },
+                                    parDessus = if (etat.proposerGarde) ({ FeuilleGardeSession(session.installation, etat, parcours) }) else null,
                                     lienSuivi = parcours::lienSuivi,
                                 )
                             }

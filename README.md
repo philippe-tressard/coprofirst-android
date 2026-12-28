@@ -142,8 +142,8 @@ rédige reste dans sa langue.
   informations personnelles (le nom tel qu'il sera affiché se lit sous la saisie ; une
   nouvelle adresse demande le mot de passe et ne vaut qu'une fois confirmée) ; le mot de passe ; une demande de changement de profil ou de
   bâtiment au conseil syndical ; votre arrivée ou votre achat (coprofirst#4130, #737) — des questions
-  facultatives selon le profil, relues, corrigées ou effacées ; vos droits RGPD (le texte du site, politique de confidentialité, refus,
-  export et effacement des statistiques de navigation) ; **la demande de suppression du
+  facultatives selon le profil, relues, corrigées ou effacées ; vos droits RGPD (le texte du site, politique de confidentialité, réponse à la
+  question de la mesure d'audience, export et effacement des statistiques de navigation) ; **la demande de suppression du
   compte** — ce qui sera effacé est dit d'abord, le mot de passe la confirme,
   l'administration de la résidence la traite, et elle se retire tant qu'elle n'est pas
   traitée. La langue de l'interface, 🌐 Automatique, 🇫🇷 Français ou 🇬🇧 English (le choix vaut
@@ -327,8 +327,8 @@ rédige reste dans sa langue.
 - **Mesure d'audience** : comme sur le site, la résidence compte les écrans vus (sous le
   chemin de la page équivalente du site, canal « android », et la classe de l'appareil :
   téléphone, tablette, TV, montre, voiture ou ordinateur), pour ses statistiques de
-  fréquentation ; jamais si le compte l'a refusée (Profil › Vos droits), ni hors d'une
-  résidence ouverte. Ni modèle ni identifiant d'appareil, rien chez l'éditeur.
+  fréquentation. Elle demande d'abord au compte, à l'ouverture, s'il accepte d'y être rattaché (#757) : sans réponse, les
+  pages comptent sans lui ; sur un « Non » (Profil › Vos droits) ou hors d'une résidence ouverte, rien ne part. Ni modèle ni identifiant d'appareil, rien chez l'éditeur.
 - **À propos** (Plus) : la résidence et la mention de son pied de page (©, texte libre,
   version de l'app) ; ses mentions légales et sa politique de confidentialité, lues dans
   l'app (« Logiciel libre » sous les mentions), dans la langue de l'interface si elle est traduite, sinon en français ; le site de CoproFirst, le code du serveur

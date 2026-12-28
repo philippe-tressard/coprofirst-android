@@ -52,6 +52,8 @@ DIVERGENCES: dict[str, str] = {
     "residence_nature_ag": "l'abrégé d'une gouttière (« MEETING », la forme courte du glossaire en capitales) : "
                            "le catalogue traduit « AG » en entier (« General meeting »), qui n'y tient pas ; "
                            "RubriqueDocuments.svelte ne passe pas son abrégé par la traduction",
+    "repondre_votre_reponse": "la réponse écrite dans un dossier (« Your reply ») : au site, « Votre réponse » nomme depuis "
+                              "v4.60.1 les deux réponses à la question de la mesure d'audience (« Your answer »)",
 }
 
 

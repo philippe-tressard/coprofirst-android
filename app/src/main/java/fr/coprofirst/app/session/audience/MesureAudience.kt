@@ -32,7 +32,8 @@ data class ResidenceMesuree(val session: SessionOuverte, val refusMesure: Boolea
  *
  * Rien ne se note — défaut FERMÉ :
  * - si le compte a refusé la mesure, ou si son choix n'est pas encore lu : on ne collecte pas
- *   ce que le serveur jetterait ;
+ *   ce que le serveur jetterait (sans réponse à la question, #757, les pages partent : il les compte sans le compte) ;
+ * - le temps d'enregistrer cette réponse (`repondre`) ;
  * - si l'installation ne dit pas son contrat : rien ne garantit qu'elle connaît le canal
  *   `android` (une installation plus ancienne que le plancher ne s'ouvre pas) ;
  * - sans résidence ouverte, ou en consultation hors ligne : `courante` rend `null`.
@@ -59,8 +60,12 @@ class MesureAudience(
     private var destinataire: ResidenceMesuree? = null
     private var minuterie: Job? = null
 
+    /** La réponse à la question de la mesure s'enregistre : rien ne se note (#757). */
+    private var suspendue = false
+
     /** Un écran vu : `chemin` est celui de l'écran équivalent du site ; `null`, rien à noter. */
     fun noter(chemin: String?) {
+        if (suspendue) return
         val residence = courante() ?: return
         if (!mesurable(residence)) {
             if (destinataire?.adresse == residence.adresse) oublier()
@@ -117,6 +122,20 @@ class MesureAudience(
         minuterie = null
         _file.clear()
         destinataire = null
+    }
+
+    /**
+     * Le compte répond à la question (#757) : la file se JETTE et rien ne se note AVANT que `enregistrer` parte — une page
+     * vue sans accord partirait sinon après un « Oui », et porterait le compte. Un échec rend la mesure d'avant.
+     */
+    suspend fun repondre(enregistrer: suspend () -> Unit) {
+        suspendue = true
+        oublier()
+        try {
+            enregistrer()
+        } finally {
+            suspendue = false
+        }
     }
 
     private suspend fun envoyer(pages: List<String>, session: SessionOuverte) {

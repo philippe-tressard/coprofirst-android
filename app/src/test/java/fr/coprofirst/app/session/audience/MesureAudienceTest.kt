@@ -181,4 +181,32 @@ class MesureAudienceTest {
         assertEquals("/admin#telemetry", CheminDuSite.onglet("telemetry", "/admin"))
         assertEquals(null, CheminDuSite.page("profil"))
     }
+
+    /** #757 : une page vue sans accord ne part jamais après un « Oui » — elle porterait le compte. */
+    @Test
+    fun repondreJetteLaFileEtSuspendLaMesure() = runTest {
+        val releve = Releve()
+        val glycines = residence("glycines.exemple.test")
+        val m = mesure(releve) { glycines }
+        m.noter("/avant")
+        m.repondre {
+            assertTrue("jetée AVANT que la réponse parte", m.file.isEmpty())
+            m.noter("/pendant")
+        }
+        assertTrue(m.file.isEmpty())
+        m.noter("/apres")
+        m.vider()
+        runCurrent()
+        assertEquals(listOf(glycines.adresse to listOf("/apres")), releve.envois)
+    }
+
+    /** #757 : la réponse refusée par le serveur rend la mesure d'avant. */
+    @Test
+    fun uneReponseEchoueeRendLaMesure() = runTest {
+        val glycines = residence("glycines.exemple.test")
+        val m = mesure(Releve()) { glycines }
+        assertTrue(runCatching { m.repondre { throw ErreurService.Injoignable } }.exceptionOrNull() is ErreurService.Injoignable)
+        m.noter("/apres")
+        assertEquals(listOf("/apres"), m.file)
+    }
 }

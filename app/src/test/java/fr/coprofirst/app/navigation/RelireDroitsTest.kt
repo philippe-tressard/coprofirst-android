@@ -9,6 +9,7 @@ import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
+import fr.coprofirst.app.session.audience.ReponseMesure
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -45,6 +46,12 @@ class RelireDroitsTest {
         var lectures = 0
         override suspend fun moi(): UserRead = (lectures++).let { file.removeFirst() } ?: throw ErreurService.SessionExpiree
         override suspend fun nonLues() = 0
+        val reponses = mutableListOf<Boolean>()
+        var refuseLaReponse = false
+        override suspend fun repondreMesure(accepte: Boolean) {
+            if (refuseLaReponse) throw ErreurService.Injoignable
+            reponses += accepte
+        }
     }
 
     private fun parcours(compte: ServiceCompte, lu: UserRead? = null) = ParcoursResidence(
@@ -122,5 +129,63 @@ class RelireDroitsTest {
         assertTrue("la porte, dès la création", parcours.etat.value.motDePasseAChanger)
         assertTrue("les droits du compte, dès la création", parcours.etat.value.droits.administrateur)
         assertEquals("aucune relecture", 0, serveur.lectures)
+    }
+
+    /** Un compte qui n'a pas répondu à la question de la mesure : le serveur sert aussi « refus » (coprofirst#4226). */
+    private val sansReponse = moi("""["résident"]""", refus = true).copy(telemetrieADemander = true)
+
+    /** #757 : sans réponse, les pages partent ; un « Non » vaut aussitôt, même si le compte ne se relit pas. */
+    @Test
+    fun laReponseALaMesureVautSansAttendreLaRelecture() = runTest {
+        val serveur = Compte(sansReponse, null)
+        val parcours = parcours(serveur)
+        assertEquals("pas encore répondu n'est pas un refus", false, parcours.etat.value.refusMesure)
+        assertTrue(parcours.etat.value.questionAPoser)
+        parcours.repondreMesure(accepte = false, mesure = null)
+        assertEquals(listOf(false), serveur.reponses)
+        assertEquals("la relecture a été tentée", 2, serveur.lectures)
+        assertEquals(true, parcours.etat.value.refusMesure)
+        assertFalse(parcours.etat.value.questionAPoser)
+    }
+
+    /** #757 : fermer n'est pas répondre — rien ne part, et la question revient à une autre ouverture. */
+    @Test
+    fun fermerLaQuestionNEstPasRepondre() = runTest {
+        val serveur = Compte(sansReponse)
+        val parcours = parcours(serveur)
+        parcours.fermerLaQuestion()
+        assertFalse(parcours.etat.value.questionAPoser)
+        assertEquals(ReponseMesure.AUCUNE, parcours.etat.value.reponseMesure)
+        assertTrue(serveur.reponses.isEmpty())
+        assertTrue(parcours(Compte(sansReponse)).etat.value.questionAPoser)
+        // Un lien arrive avant que le compte soit lu : la question ne se pose pas à cette ouverture.
+        val parLien = parcours(Compte(null, sansReponse))
+        parLien.fermerLaQuestion()
+        parLien.relireDroits()
+        assertFalse(parLien.etat.value.questionAPoser)
+    }
+
+    /** #757 : le compte d'une lecture gardée ne pose pas la question ; revenu en ligne, il se relit, et lui seul la pose. */
+    @Test
+    fun laQuestionAttendUneLectureFraiche() = runTest {
+        val serveur = Compte(sansReponse, null, sansReponse)
+        val parcours = parcours(serveur)
+        parcours.consulter(horsLigne = true)
+        assertFalse(parcours.etat.value.questionAPoser)
+        parcours.consulter(horsLigne = false)
+        assertFalse("la relecture a échoué : toujours pas de question", parcours.etat.value.questionAPoser)
+        parcours.relireDroits()
+        assertTrue(parcours.etat.value.questionAPoser)
+        parcours.consulter(horsLigne = false)
+        assertEquals("rien à relire de plus", 3, serveur.lectures)
+    }
+
+    /** #757 : une réponse que le serveur n'a pas prise laisse la question posée. */
+    @Test
+    fun uneReponseNonEnregistreeLaisseLaQuestion() = runTest {
+        val parcours = parcours(Compte(sansReponse).apply { refuseLaReponse = true })
+        val echec = runCatching { parcours.repondreMesure(accepte = true, mesure = null) }.exceptionOrNull()
+        assertTrue("$echec", echec is ErreurService.Injoignable)
+        assertTrue(parcours.etat.value.questionAPoser)
     }
 }

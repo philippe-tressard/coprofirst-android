@@ -51,5 +51,11 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * servi depuis v4.56.0. L'app n'y appelle aucune route : la porte ne garde que l'entrée qui ouvre la page.
          */
         val DEPARTS = VersionContrat(4, 30, 0)
+
+        /**
+         * La mesure d'audience demande l'accord du compte avant de s'y rattacher (coprofirst#4226, #757) : servi depuis
+         * v4.60.0. Avant, le Profil garde son refus ; `telemetrie_a_demander` absent se lit faux, et ne le dit pas.
+         */
+        val ACCORD_MESURE = VersionContrat(4, 32, 0)
     }
 }

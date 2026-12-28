@@ -1,0 +1,172 @@
+// SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+// SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+package fr.coprofirst.app.commun.audience
+
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
+import fr.coprofirst.app.commun.amenerTag
+import fr.coprofirst.app.commun.attendreDisparition
+import fr.coprofirst.app.commun.attendreTag
+import fr.coprofirst.app.commun.attendreTexte
+import fr.coprofirst.app.commun.repartiteur
+import fr.coprofirst.app.commun.toucherTag
+import fr.coprofirst.app.entree.NavigationEntree
+import fr.coprofirst.app.entree.ParcoursEntree
+import fr.coprofirst.app.entree.ReperesGarde
+import fr.coprofirst.app.entree.ServeurDeTest
+import fr.coprofirst.app.entree.entrerDansLaResidence
+import fr.coprofirst.app.fonctions.profil.FixturesProfil
+import fr.coprofirst.app.fonctions.profil.ReperesProfil
+import fr.coprofirst.app.navigation.ouvrirLaPageDePlus
+import fr.coprofirst.app.session.SessionsGardees
+import fr.coprofirst.app.session.SessionsGardeesEnMemoire
+import fr.coprofirst.app.session.VersionContrat
+import fr.coprofirst.app.session.audience.AppareilAudience
+import fr.coprofirst.app.session.audience.MesureAudience
+import fr.coprofirst.app.session.audience.ServiceAudienceApi
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * La question de la mesure d'audience (#757), contre un serveur qui se souvient de la réponse : posée à l'ouverture sans rien
+ * de choisi, fermée sans répondre, répondue dans la fenêtre puis changée au Profil ; et rien de tout cela sur une
+ * installation plus ancienne, qui garde son refus.
+ */
+@RunWith(AndroidJUnit4::class)
+class AccordMesureInterfaceTest {
+    @get:Rule
+    val ecran = createComposeRule()
+    private val serveur = ServeurDeTest()
+    private val reponses = CopyOnWriteArrayList<String>()
+
+    @Volatile
+    private var champs = "\"opt_out_telemetrie\": true, \"telemetrie_a_demander\": true"
+    private val mesure = MesureAudience(
+        ServiceAudienceApi { AppareilAudience.TELEPHONE },
+        CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
+        // Rien ne part de lui-même pendant l'essai : la file se lit.
+        intervalle = 10.minutes,
+    )
+
+    @After
+    fun fermer() = serveur.close()
+
+    private lateinit var parcours: ParcoursEntree
+
+    private fun ouvrir(contrat: String = VersionContrat.ACCORD_MESURE.toString(), gardees: SessionsGardees = SessionsGardees.Indisponibles) {
+        serveur.serveur.dispatcher = repartiteur { methode, chemin, corps ->
+            when {
+                chemin.endsWith("/config") -> 200 to """{"site_nom": "Les Glycines", "version_contrat": "$contrat"}"""
+                chemin.endsWith("/auth/login") -> 200 to "{}"
+                chemin.endsWith("/auth/me/opt-out-telemetrie") && methode == "PATCH" -> {
+                    reponses += corps.replace(" ", "")
+                    champs = corps.trim().removePrefix("{").removeSuffix("}") + ", \"telemetrie_a_demander\": false"
+                    200 to moi()
+                }
+                chemin.endsWith("/auth/me") -> 200 to moi()
+                else -> 404 to """{"detail": "Introuvable."}"""
+            }
+        }
+        parcours = serveur.parcours(gardees = gardees)
+        ecran.setContent { NavigationEntree(serveur.apparence(), parcours, mesure) }
+        ecran.entrerDansLaResidence("residence.exemple.test", "Les Glycines")
+    }
+
+    private fun moi() = FixturesProfil.MOI.replace("\"opt_out_telemetrie\": false", champs)
+
+    @Test
+    fun laReponseSeDonneALOuverturePuisSeChangeAuProfil() {
+        ouvrir()
+        ecran.attendreTexte("Mesure d’audience")
+        ecran.attendreTexte(QUESTION)
+        ecran.onNodeWithTag(ReperesMesure.OUI).assertIsNotSelected()
+        ecran.onNodeWithTag(ReperesMesure.NON).assertIsNotSelected()
+        assertTrue("une page vue avant la réponse attend dans la file", mesure.file.isNotEmpty())
+        ecran.toucherTag(ReperesMesure.OUI)
+        ecran.attendreTexte("Votre accord est enregistré.")
+        ecran.attendreDisparition(hasText(QUESTION))
+        assertEquals("elle ne porte pas le compte : jetée", emptyList<String>(), mesure.file)
+
+        ecran.ouvrirLaPageDePlus("profil")
+        ecran.attendreTexte("Camille EXEMPLE")
+        ecran.amenerTag(ReperesMesure.OUI).assertIsSelected()
+        assertFalse("la question remplace le refus d'avant", existe(ReperesProfil.DROITS_REFUS))
+        ecran.toucherTag(ReperesMesure.NON)
+        ecran.attendreTexte("Votre refus est enregistré, et vos données de navigation sont effacées.")
+        ecran.amenerTag(ReperesMesure.NON).assertIsSelected()
+        ecran.amenerTag(ReperesMesure.OUI).assertIsNotSelected()
+        assertEquals(listOf("""{"opt_out_telemetrie":false}""", """{"opt_out_telemetrie":true}"""), reponses.toList())
+    }
+
+    @Test
+    fun fermerLaFenetreNEstPasRepondre() {
+        ouvrir()
+        ecran.attendreTexte(QUESTION)
+        ecran.toucherTag(ReperesMesure.FERMER)
+        ecran.attendreDisparition(hasText(QUESTION))
+        ecran.ouvrirLaPageDePlus("profil")
+        ecran.attendreTexte("Camille EXEMPLE")
+        ecran.amenerTag(ReperesMesure.OUI).assertIsNotSelected()
+        ecran.amenerTag(ReperesMesure.NON).assertIsNotSelected()
+        assertTrue(reponses.toString(), reponses.isEmpty())
+    }
+
+    /** À la première connexion, « Garder la session ? » d'abord, la question ensuite : jamais deux fenêtres l'une sur l'autre. */
+    @Test
+    fun laQuestionAttendLaGardeDeLaSession() {
+        ouvrir(gardees = SessionsGardeesEnMemoire())
+        ecran.attendreTag(ReperesGarde.PLUS_TARD)
+        // Le compte est lu avant d'ouvrir : la question serait déjà là si elle n'attendait pas.
+        ecran.waitForIdle()
+        assertFalse(existe(ReperesMesure.OUI))
+        ecran.toucherTag(ReperesGarde.PLUS_TARD)
+        ecran.attendreTexte(QUESTION)
+        assertFalse(existe(ReperesGarde.PLUS_TARD))
+    }
+
+    /** Un lien ou une notification mène d'abord à son écran : la question déjà posée se ferme, sans réponse. */
+    @Test
+    fun unLienFermeLaQuestionPosee() {
+        ouvrir()
+        ecran.attendreTexte(QUESTION)
+        ecran.runOnUiThread { parcours.suivreLien("https://residence.exemple.test/tickets/12") }
+        ecran.attendreDisparition(hasText(QUESTION))
+        ecran.attendreTexte("Dossier")
+        assertTrue(reponses.toString(), reponses.isEmpty())
+    }
+
+    @Test
+    fun uneInstallationPlusAncienneGardeSonRefusEtNeDemandeRien() {
+        champs = "\"opt_out_telemetrie\": false"
+        ouvrir(VERSION_CONTRAT_PLANCHER)
+        ecran.ouvrirLaPageDePlus("profil")
+        ecran.attendreTexte("Camille EXEMPLE")
+        ecran.amenerTag(ReperesProfil.DROITS_REFUS)
+        assertFalse(existe(ReperesMesure.OUI))
+    }
+
+    private fun existe(repere: String) = ecran.onAllNodes(hasTestTag(repere)).fetchSemanticsNodes().isNotEmpty()
+
+    private companion object {
+        const val QUESTION = "Acceptez-vous que les pages que vous ouvrez soient rattachées à votre compte ? L'administration du site voit " +
+            "alors qui utilise le site et quels comptes ne viennent plus. Ces données restent sur le site et ne sont jamais partagées " +
+            "avec des tiers."
+    }
+}
