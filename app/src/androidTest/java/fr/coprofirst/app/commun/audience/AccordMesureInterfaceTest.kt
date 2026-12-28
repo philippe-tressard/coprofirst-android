@@ -13,16 +13,20 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreDisparition
+import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.repartiteur
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.entree.NavigationEntree
 import fr.coprofirst.app.entree.ParcoursEntree
+import fr.coprofirst.app.entree.ReperesGarde
 import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.entree.entrerDansLaResidence
 import fr.coprofirst.app.fonctions.profil.FixturesProfil
 import fr.coprofirst.app.fonctions.profil.ReperesProfil
 import fr.coprofirst.app.navigation.ouvrirLaPageDePlus
+import fr.coprofirst.app.session.SessionsGardees
+import fr.coprofirst.app.session.SessionsGardeesEnMemoire
 import fr.coprofirst.app.session.VersionContrat
 import fr.coprofirst.app.session.audience.AppareilAudience
 import fr.coprofirst.app.session.audience.MesureAudience
@@ -66,7 +70,7 @@ class AccordMesureInterfaceTest {
 
     private lateinit var parcours: ParcoursEntree
 
-    private fun ouvrir(contrat: String = VersionContrat.ACCORD_MESURE.toString()) {
+    private fun ouvrir(contrat: String = VersionContrat.ACCORD_MESURE.toString(), gardees: SessionsGardees = SessionsGardees.Indisponibles) {
         serveur.serveur.dispatcher = repartiteur { methode, chemin, corps ->
             when {
                 chemin.endsWith("/config") -> 200 to """{"site_nom": "Les Glycines", "version_contrat": "$contrat"}"""
@@ -80,7 +84,7 @@ class AccordMesureInterfaceTest {
                 else -> 404 to """{"detail": "Introuvable."}"""
             }
         }
-        parcours = serveur.parcours()
+        parcours = serveur.parcours(gardees = gardees)
         ecran.setContent { NavigationEntree(serveur.apparence(), parcours, mesure) }
         ecran.entrerDansLaResidence("residence.exemple.test", "Les Glycines")
     }
@@ -122,6 +126,19 @@ class AccordMesureInterfaceTest {
         ecran.amenerTag(ReperesMesure.OUI).assertIsNotSelected()
         ecran.amenerTag(ReperesMesure.NON).assertIsNotSelected()
         assertTrue(reponses.toString(), reponses.isEmpty())
+    }
+
+    /** À la première connexion, « Garder la session ? » d'abord, la question ensuite : jamais deux fenêtres l'une sur l'autre. */
+    @Test
+    fun laQuestionAttendLaGardeDeLaSession() {
+        ouvrir(gardees = SessionsGardeesEnMemoire())
+        ecran.attendreTag(ReperesGarde.PLUS_TARD)
+        // Le compte est lu avant d'ouvrir : la question serait déjà là si elle n'attendait pas.
+        ecran.waitForIdle()
+        assertFalse(existe(ReperesMesure.OUI))
+        ecran.toucherTag(ReperesGarde.PLUS_TARD)
+        ecran.attendreTexte(QUESTION)
+        assertFalse(existe(ReperesGarde.PLUS_TARD))
     }
 
     /** Un lien ou une notification mène d'abord à son écran : la question déjà posée se ferme, sans réponse. */
