@@ -53,10 +53,18 @@ JUMEAUX: tuple[Fonctions | Lignes, ...] = (
     # La copie embarquée de la vitrine sans le lien vers une release, qui la daterait (#622 ; iOS #359),
     # et sa mise en forme (#725).
     Fonctions("scripts/vitrine_servie.py", "scripts/generateurs/vitrine.py", ("sans_mention_de_version", "une_section_par_ligne")),
+    # Une fusion n'épargne que ce que sa PR a jugé vert sur le même arbre (#755 ; iOS #856) : ce qui fait
+    # preuve, et ce qui joue tout. Ce que chaque CI épargne (`verts`, `principal`) lui est propre.
+    Fonctions("scripts/deja_juge.py", "scripts/deja_juge.py", ("marque", "passage_eligible", "execution_recevable", "juger")),
+    Fonctions("scripts/api_github.py", "scripts/api_github.py", ("lire",)),
+    # Le test tombé, rejoué une fois : quand il ne se rejoue pas, et ce qui se compte (#755 ; iOS #856).
+    Fonctions("scripts/rejeu_instable.py", "scripts/rejeu_instable.py", ("chutes", "refus", "noms")),
     # La licence réassemblée depuis LICENSES/, puis le compteur des refus.
     Lignes("scripts/verifier-depot.sh", "scripts/verifier-depot.sh", "PERMISSION=", "echec() {", {
         "PERMISSION=LICENSES/LicenseRef-CoproFirst-Magasins.txt":
             "la permission des magasins d'Android (GPL §7), la sienne côté iOS",
+        'echec() { echo "❌ $*"; ECHECS=$((ECHECS + 1)); }':
+            "l'iOS y note en plus la cause du rouge (`causes_ci.py`, son #841), que ce dépôt n'a pas",
     }),
     # Longueur, BOM et fins de ligne de chaque fichier suivi.
     Lignes("scripts/verifier-depot.sh", "scripts/verifier-depot.sh",
