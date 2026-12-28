@@ -14,11 +14,13 @@ import fr.coprofirst.app.session.RolesConnus
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.audience.MesureAudience
 import fr.coprofirst.app.session.audience.ReponseMesure
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.UUID
 
 /** Ce que la navigation lit du compte : GET /auth/me, et le nombre de ses alertes non lues. */
@@ -160,14 +162,15 @@ class ParcoursResidence(
 
     /**
      * La réponse à la question de la mesure d'audience (#757). Elle se note dès que le serveur l'a prise, sans attendre la
-     * relecture du compte, qui peut manquer : un « Non » vaut aussitôt.
+     * relecture du compte, qui peut manquer : un « Non » vaut aussitôt. Partie, elle va au bout même si l'écran se quitte :
+     * le serveur tiendrait sinon un « Non » que l'app ignore.
      */
     suspend fun repondreMesure(accepte: Boolean, mesure: MesureAudience?) {
         val enregistrer = suspend {
             compte.repondreMesure(accepte)
             _etat.update { it.copy(reponseMesure = ReponseMesure.de(accepte)) }
         }
-        if (mesure != null) mesure.repondre(enregistrer) else enregistrer()
+        withContext(NonCancellable) { if (mesure != null) mesure.repondre(enregistrer) else enregistrer() }
         relireDroits()
     }
 

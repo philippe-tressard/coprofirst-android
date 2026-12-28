@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.notifications.montre
 
 import fr.coprofirst.app.commun.repondre
+import fr.coprofirst.app.fonctions.profil.FixturesProfil
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.ClientHttp
 import fr.coprofirst.app.session.Installation
@@ -53,5 +54,17 @@ class ServiceMontresApiTest {
         serveur.repondre(204, "")
         ServiceMontresApi.retirer(7, session)
         assertEquals("DELETE /api/montres/7", serveur.takeRequest().let { "${it.method} ${it.url.encodedPath}" })
+    }
+
+    /** #757 : la montre mesure tant que le compte n'a pas dit « Non » — le serveur sert « refus » à qui n'a pas répondu. */
+    @Test
+    fun pasEncoreReponduNEstPasUnRefus() = runTest {
+        suspend fun lu(champs: String): Boolean? {
+            serveur.repondre(200, FixturesProfil.MOI.replace("\"opt_out_telemetrie\": false", champs))
+            return ServiceMontresApi.refusMesure(session)
+        }
+        assertEquals(false, lu("\"opt_out_telemetrie\": true, \"telemetrie_a_demander\": true"))
+        assertEquals(true, lu("\"opt_out_telemetrie\": true, \"telemetrie_a_demander\": false"))
+        assertEquals(false, lu("\"opt_out_telemetrie\": false"))
     }
 }
