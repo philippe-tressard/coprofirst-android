@@ -49,6 +49,7 @@ import fr.coprofirst.app.commun.Actualisable
 import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.Chargement
 import fr.coprofirst.app.commun.Libelle
+import fr.coprofirst.app.commun.PastilleStandBy
 import fr.coprofirst.app.commun.PastilleStatut
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.formats.FormatsDuSite
@@ -93,7 +94,7 @@ internal fun FicheAffaire(id: Int, ctx: ContexteFiche) {
             }
             BandeauAffaire(
                 affaire, ctx.conseil, ctx.service, ctx.lienSite(affaire.id), ctx.avis, recharger, moderation = moderation,
-                agenda = agendaOffert(affaire),
+                agenda = agendaOffert(affaire), pause = PauseDeSuite.offerte(affaire, ctx.conseil, ctx.session.installation),
             )
         }
         GestesHistorique(affaire, choix, ctx.service, ctx.avis, recharger)
@@ -155,6 +156,7 @@ private fun EnTeteAffaire(affaire: DetailAffaire) {
             affaire.etat?.let { PastilleStatut(it.code, it.libelle) }
         }
         Text(affaire.titre, Modifier.semantics { heading() }, style = Typo.titre(MaterialTheme.typography.headlineSmall), color = c.text)
+        PastilleStandBy(affaire.standBy)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             EtiquetteLieu(affaire.lieu, style = MaterialTheme.typography.bodySmall)
             Meta(Icons.Outlined.CalendarMonth, FormatsDuSite.dateHeure(affaire.creeLe))

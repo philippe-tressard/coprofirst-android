@@ -103,18 +103,28 @@ data class OptionAffaire(val cle: String, val action: String, val etat: String, 
  * Ce que « Ajouter une suite » envoie : un commentaire, ou un nouvel état — garder l'état
  * courant fait de l'entrée un simple commentaire (`EvolForm` du site).
  */
-data class SaisieSuite(val statutActuel: String, val statut: String = statutActuel, val contenu: String = "") {
+data class SaisieSuite(
+    val statutActuel: String,
+    val statut: String = statutActuel,
+    val contenu: String = "",
+    /** La coche « En stand-by » (#778) ; `null` : elle ne s'offre pas, et la Suite n'en dit rien. */
+    val pause: PauseDeSuite? = null,
+) {
     val changeEtat: Boolean get() = statut != statutActuel
     val texte: String get() = contenu.trim()
 
-    /** Le texte est requis quand l'entrée n'apporte que lui. */
-    val prete: Boolean get() = changeEtat || texte.isNotEmpty()
+    /** Le texte est requis quand l'entrée n'apporte que lui, ou qu'elle met en pause ; la pause veut aussi son jour de reprise. */
+    val texteRequis: Boolean get() = !changeEtat || pauseEnvoyee?.active == true
+    val prete: Boolean get() = (!texteRequis || texte.isNotEmpty()) && pauseEnvoyee.let { it?.active != true || it.reprise != null }
     val type: String get() = if (changeEtat) "etat" else "commentaire"
 
     companion object {
-        /** Les états proposés : le cycle SERVI (`proposable`) ; une actualité n'en a pas ici, son suivi reste au site. */
+        /**
+         * Les états proposés : le cycle SERVI (`proposable`), dans ce que l'app sait envoyer (#778) ; une
+         * actualité n'en a pas ici, son suivi reste au site.
+         */
         fun etats(affaire: DetailAffaire): List<ReferentielsAffaires.Statut> =
-            if (affaire.estActualite) emptyList() else affaire.referentiels.statuts.filter { it.proposable }
+            if (affaire.estActualite) emptyList() else affaire.referentiels.statuts.filter { it.proposable && it.envoyable }
     }
 }
 
@@ -226,9 +236,9 @@ fun SaisieSuite.prete(suite: SuiteAffaire, affaire: DetailAffaire): Boolean =
  * (`IssueCorrection`).
  */
 data class IssueCorrection(val phrase: String, val etatPropose: String?, val etatProposeLibelle: String?) {
-    /** L'état à proposer : celui servi, si le compte peut changer l'état ; jamais celui où l'affaire est déjà. */
+    /** L'état à proposer : celui servi, si l'app sait l'envoyer (#778) et si le compte peut changer l'état ; jamais celui où l'affaire est déjà. */
     fun proposition(affaire: DetailAffaire): SaisieSuite? {
-        val etat = etatPropose ?: return null
+        val etat = etatPropose?.takeIf(ReferentielsAffaires::envoyable) ?: return null
         if (!affaire.droits.changerEtat) return null
         return SaisieSuite(affaire.statut, etat).takeIf { it.changeEtat }
     }

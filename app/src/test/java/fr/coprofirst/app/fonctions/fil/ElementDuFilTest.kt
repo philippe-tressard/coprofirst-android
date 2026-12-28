@@ -14,6 +14,7 @@ import fr.coprofirst.app.commun.fil.EcheanceDuFil
 import fr.coprofirst.app.commun.fil.ElementDuFil
 import fr.coprofirst.app.commun.texte.Separateur
 import java.time.Instant
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -187,6 +188,14 @@ class ElementDuFilTest {
         assertEquals("Ascenseurs du Parc", chezEux?.noms)
         assertNull("absorbé : ses noms sont ceux de sa principale", chezEux?.copy(fusionnee = true)?.noms)
         assertEquals("résolu", main("""{"statut": "publie", "suivi_actualite": "résolu", "a_la_main": "Résolu"}""")?.etat)
+    }
+
+    /** #778 : le jour de reprise d'un dossier en stand-by, servi au fil ; nul, illisible ou non servi, rien ne se montre. */
+    @Test
+    fun leStandByEstServiAuFil() {
+        fun standBy(affaire: String) = un(item("ticket_mis_a_jour", meta = """{"ticket_id": 7, "affaire": $affaire}""")).meta.standBy
+        assertEquals(LocalDate.of(2027, 1, 15), standBy("""{"stand_by_reprise": "2027-01-15"}"""))
+        for (rien in listOf("""{}""", """{"stand_by_reprise": null}""", """{"stand_by_reprise": "bientôt"}""")) assertNull(rien, standBy(rien))
     }
 
     /**

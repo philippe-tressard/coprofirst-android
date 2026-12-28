@@ -71,6 +71,19 @@ class SaisieAffaireTest {
         assertEquals(emptyList<String>(), SaisieSuite.etats(fiche(DroitsServisAffaire(), categorie = "actualite").copy(referentiels = r)).map { it.code })
     }
 
+    /** #778 : un état qu'une installation plus récente sert, et que le contrat de l'app ne connaît pas, se lit sans jamais se proposer. */
+    @Test
+    fun unEtatQueLAppNeSaitPasEnvoyerNeSeProposePas() {
+        val neuf = ReferentielsAffaires.Statut("etat_a_venir", "À venir", false, "cs", true)
+        val fiche = affaire.copy(referentiels = servis.copy(statuts = listOf(neuf) + servis.statuts))
+        assertEquals(listOf("ouvert", "en_cours"), SaisieSuite.etats(fiche).map { it.code })
+        assertNull(IssueCorrection("x", "etat_a_venir", "À venir").proposition(fiche))
+        // Glisser une carte dans sa colonne y pose l'état connu, même servi après lui.
+        assertEquals("ouvert", fiche.referentiels.statutPourColonne("cs")?.code)
+        // Il s'affiche tel que servi, et le dossier qui le porte se filtre.
+        assertEquals("À venir", fiche.referentiels.libelle("etat_a_venir"))
+    }
+
     @Test
     fun lesOptionsDuSiteSontGenerees() {
         assertEquals(listOf("epingle", "urgente"), TablesAffaires.options.map { it.cle })

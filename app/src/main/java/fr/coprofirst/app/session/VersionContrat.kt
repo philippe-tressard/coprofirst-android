@@ -71,5 +71,11 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * demande et l'administration la traite : l'écran reste celui d'alors, et rien n'annonce l'effacement au serveur.
          */
         val SUPPRESSION_IMMEDIATE = VersionContrat(4, 39, 0)
+
+        /**
+         * Un dossier se met en stand-by depuis une Suite (`stand_by`, coprofirst#4298, #778). Avant, le serveur ignorerait la
+         * coche sans le dire : elle ne s'offre pas.
+         */
+        val STAND_BY = VersionContrat(4, 40, 0)
     }
 }

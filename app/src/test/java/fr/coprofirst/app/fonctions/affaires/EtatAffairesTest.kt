@@ -17,6 +17,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
+import java.time.LocalDate
 
 /** L'état partagé des trois onglets : un geste refusé ramène la carte où elle était, et se dit. */
 class EtatAffairesTest {
@@ -25,7 +26,7 @@ class EtatAffairesTest {
         override suspend fun lecture(saisie: SaisieLecture): Lecture = error("« Qui la lira » n'est pas du ressort de l'état de la liste")
         val deplacements = mutableListOf<Pair<Int, String>>()
         var affaires = listOf(
-            affaire(1, "ouvert", "cs").copy(main = MainDuDossier("CS", "ouvert")), affaire(2, "en_cours", "syndic"),
+            affaire(1, "ouvert", "cs").copy(main = MainDuDossier("CS", "ouvert"), standBy = LocalDate.of(2027, 1, 15)), affaire(2, "en_cours", "syndic"),
         )
 
         override suspend fun affaires() = affaires
@@ -70,6 +71,7 @@ class EtatAffairesTest {
         assertEquals(listOf(1 to "en_cours"), service.deplacements)
         assertEquals("Chez le syndic", etat.affaires[0].statutLibelle)
         assertNull("qui a la main se sert, il ne se devine pas (#714)", etat.affaires[0].main)
+        assertNull("un changement d'état lève la pause (#778)", etat.affaires[0].standBy)
         assertEquals(listOf(1, 2), etat.cartes(ColonneKanban("syndic", "", "")).map { it.id })
     }
 
