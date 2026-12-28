@@ -105,6 +105,7 @@ class SortieEntreeTest : BancEntree() {
     @Test
     fun leCompteSupprimeRevientALaConnexionEtLeDit() = test {
         val fermees = mutableListOf<String>()
+        connues.retenir(Installation("https://connue.exemple.test", "Les Glycines"))
         construire(apresSortie = { fermees += it.nom })
         pret("connue.exemple.test")
         ok()
