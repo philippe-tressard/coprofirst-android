@@ -4,13 +4,19 @@
 package fr.coprofirst.app.commun
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
@@ -27,20 +33,23 @@ data class LibelleTeinte(val libelle: String, val badge: String) {
 /**
  * Une pastille teintée, comme l'iOS (`PastilleTeinte`) : un libellé, et la classe
  * `badge-*` que le site lui donne (une couleur d'état de la charte). `compacte` pour
- * une ligne dense.
+ * une ligne dense ; `icone`, décorative, à la place de l'émoji que le site y met.
  */
 @Composable
-fun PastilleTeinte(libelle: String, badge: String, modifier: Modifier = Modifier, compacte: Boolean = false) {
+fun PastilleTeinte(libelle: String, badge: String, modifier: Modifier = Modifier, compacte: Boolean = false, icone: ImageVector? = null) {
     val (texte, fond) = teintes(badge, LocalCouleurs.current)
-    Text(
-        libelle,
-        style = (if (compacte) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium)
-            .copy(fontWeight = FontWeight.SemiBold),
-        color = texte,
-        modifier = modifier
-            .background(fond, CircleShape)
-            .padding(horizontal = if (compacte) 8.dp else 10.dp, vertical = if (compacte) 3.dp else 4.dp),
-    )
+    val style = (if (compacte) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium).copy(fontWeight = FontWeight.SemiBold)
+    val capsule = modifier
+        .background(fond, CircleShape)
+        .padding(horizontal = if (compacte) 8.dp else 10.dp, vertical = if (compacte) 3.dp else 4.dp)
+    if (icone == null) {
+        Text(libelle, style = style, color = texte, modifier = capsule)
+    } else {
+        Row(capsule, horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icone, contentDescription = null, tint = texte, modifier = Modifier.size(14.dp))
+            Text(libelle, style = style, color = texte)
+        }
+    }
 }
 
 @Composable
