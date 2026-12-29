@@ -19,6 +19,8 @@ import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
+import fr.coprofirst.app.navigation.BarreDuHaut
+import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
 import java.time.Instant
@@ -29,7 +31,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** « À confirmer » (#779), à l'écran : l'état se propose, et la date de fin se choisit en clôturant un dossier qui y était. */
+/** « À confirmer » (#779, #785), à l'écran : la liste le filtre à part, l'état se propose, et la date de fin se choisit en clôturant un dossier qui y était. */
 @RunWith(AndroidJUnit4::class)
 class AConfirmerInterfaceTest {
     @get:Rule
@@ -53,6 +55,31 @@ class AConfirmerInterfaceTest {
     }
 
     private fun jour(texte: String) = ecran.onNode(hasText(texte, substring = true), useUnmergedTree = true)
+
+    /** #785 : dans la liste, sa pastille entre « En cours » et « Résolu » ; « En cours » ne le retient plus. */
+    @Test
+    fun laListeLeFiltreAPart() {
+        val service = AffairesSimulees()
+        fun affaire(id: Int, statut: String, libelle: String) =
+            service.affaires.first().copy(id = id, numero = "A-000$id", statut = statut, statutLibelle = libelle)
+        service.affaires = listOf(affaire(1, "résolu", "Résolu"), affaire(2, "a_confirmer", "À confirmer"), affaire(3, "en_cours", "Chez le syndic"))
+        val barre = BarreDuHaut()
+        ecran.setContent { ThemeCoproFirst { EcranAffaires(service, barre, DroitsOnglet(cs = true, proprioOuCS = true), { null }) {} } }
+        ecran.attendreTag(ReperesAffaires.suivi("a_confirmer"), useUnmergedTree = true)
+        ecran.onNodeWithTag(ReperesAffaires.suivi("ouvert"), useUnmergedTree = true).assertDoesNotExist()
+        val gauches = listOf("en_cours", "a_confirmer", "résolu").map {
+            ecran.onNodeWithTag(ReperesAffaires.suivi(it), useUnmergedTree = true).fetchSemanticsNode().positionInRoot.x
+        }
+        assertEquals("dans l'ordre du cycle", gauches.sorted(), gauches)
+
+        ecran.toucherTag(ReperesAffaires.suivi("en_cours"))
+        ecran.attendreDisparitionTag(ReperesAffaires.carte("A-0002"), useUnmergedTree = true)
+        ecran.attendreTag(ReperesAffaires.carte("A-0003"), useUnmergedTree = true)
+        ecran.toucherTag(ReperesAffaires.suivi("a_confirmer"))
+        ecran.attendreDisparitionTag(ReperesAffaires.carte("A-0003"), useUnmergedTree = true)
+        ecran.attendreTag(ReperesAffaires.carte("A-0002"), useUnmergedTree = true)
+        ecran.onNodeWithTag(ReperesAffaires.carte("A-0001"), useUnmergedTree = true).assertDoesNotExist()
+    }
 
     @Test
     fun aConfirmerSeProposeEtPart() {
