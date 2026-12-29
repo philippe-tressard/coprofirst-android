@@ -256,7 +256,7 @@ class ParcoursResidence(
      */
     fun fermerLaQuestion() = quitterLaQuestion { compte.fermerLaQuestion() }
 
-    /** « Plus tard » (#769) : elle revient à la connexion suivante, et rien ne change d'ici là. */
+    /** « Plus tard » (#769) : ni réponse ni refus, elle revient à la connexion suivante. */
     fun reporterLaQuestion() = quitterLaQuestion { compte.reporterLaQuestion() }
 
     private fun quitterLaQuestion(dire: suspend () -> Unit) {
