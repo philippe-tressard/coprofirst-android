@@ -41,9 +41,32 @@ class ReglesAffairesTest {
         // Le groupe « En cours » réunit en_ag et en_cours ; « fermé » n'est pas proposable.
         assertEquals(listOf("en_cours", "résolu"), options.map { it.code })
         assertEquals("En cours", options.first().libelle)
-        // « À confirmer » est encore en cours (#779) : le groupe du site le réunit aux autres.
-        val aConfirmer = ReferentielsAffaires.Statut("a_confirmer", "À confirmer", false, "cs", true)
-        assertEquals(listOf("en_cours"), OptionDeSuivi.presentes(listOf(affaire(1, "a_confirmer")), servis + aConfirmer).map { it.code })
+    }
+
+    /** #785 (coprofirst#4320) : « À confirmer » attend un constat, pas un traitement — sa pastille à lui, et « En cours » ne le compte plus. */
+    @Test
+    fun aConfirmerASaPastilleHorsDEnCours() {
+        fun etat(code: String, clos: Boolean = false) = ReferentielsAffaires.Statut(code, "Libellé $code", clos, "cs", true)
+        // Tout le cycle, dans l'ordre servi.
+        val cycle = listOf(
+            etat("ouvert"), etat("en_ag"), etat("en_cours"), etat("chez_prestataire"), etat("a_confirmer"), etat("résolu", true), etat("annulé", true),
+        )
+        // La liste arrive dans un autre ordre : celui des pastilles n'en dépend pas.
+        val dossiers = cycle.mapIndexed { i, s -> affaire(i + 1, s.code) }.reversed()
+        val options = OptionDeSuivi.presentes(dossiers, cycle)
+        assertEquals(listOf("ouvert", "en_cours", "a_confirmer", "résolu", "annulé"), options.map { it.code })
+        assertEquals("le libellé servi", "Libellé a_confirmer", options[2].libelle)
+
+        fun retenus(code: String) = ReglesAffaires.liste(dossiers, FiltresAffaires(suivi = code), options, null, false).map { it.statut }.toSet()
+        assertEquals(setOf("a_confirmer"), retenus("a_confirmer"))
+        assertEquals(setOf("en_ag", "en_cours", "chez_prestataire"), retenus("en_cours"))
+        assertEquals("chaque dossier se retrouve sous une pastille, et une seule", dossiers.size, options.sumOf { retenus(it.code).size })
+
+        // Aucun dossier à confirmer : pas de pastille, les autres inchangées.
+        val sans = OptionDeSuivi.presentes(dossiers.filterNot { it.statut == "a_confirmer" }, cycle)
+        assertEquals(options.filterNot { it.code == "a_confirmer" }, sans)
+        // Lui seul : sa pastille, sans « En cours ».
+        assertEquals(listOf("a_confirmer"), OptionDeSuivi.presentes(dossiers.filter { it.statut == "a_confirmer" }, cycle).map { it.code })
     }
 
     @Test
