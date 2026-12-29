@@ -8,9 +8,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Archive
@@ -108,14 +105,6 @@ private fun <T> SectionArchives(elements: List<T>, ligne: @Composable (T) -> Uni
         AnimatedVisibility(ouverte) {
             Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) { elements.forEach { ligne(it) } }
         }
-    }
-}
-
-/** Des pastilles de filtre qui défilent de côté, sous l'onglet. */
-@Composable
-fun RangeeFiltres(contenu: @Composable () -> Unit) {
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        contenu()
     }
 }
 

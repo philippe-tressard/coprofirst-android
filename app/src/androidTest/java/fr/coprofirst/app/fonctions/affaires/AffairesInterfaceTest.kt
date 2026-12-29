@@ -38,6 +38,7 @@ import fr.coprofirst.app.commun.clavier.LocalRaccourcisClavier
 import fr.coprofirst.app.commun.clavier.Raccourci
 import fr.coprofirst.app.commun.clavier.RaccourcisClavier
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.onglets.ReperesOnglets
 import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucher
 import fr.coprofirst.app.navigation.ActionsDeclarees
@@ -45,6 +46,7 @@ import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
+import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -71,9 +73,10 @@ class AffairesInterfaceTest {
         droits: DroitsOnglet = DroitsOnglet(cs = true, proprioOuCS = true),
         saisie: String? = null,
         epinglees: Set<Int> = emptySet(),
+        affaires: List<Affaire>? = null,
     ): AffairesSimulees {
         val service = AffairesSimulees()
-        service.affaires = service.affaires.map { if (it.id in epinglees) it.copy(epingle = true) else it }
+        service.affaires = (affaires ?: service.affaires).map { if (it.id in epinglees) it.copy(epingle = true) else it }
         val barre = BarreDuHaut()
         ecran.setContent {
             ThemeCoproFirst {
@@ -111,6 +114,23 @@ class AffairesInterfaceTest {
         el(ReperesAffaires.carte("A-0001")).assertIsDisplayed()
         el(ReperesAffaires.suivi(null)).toucher()
         ecran.attendreTag(ReperesAffaires.carte("A-0002"), useUnmergedTree = true)
+    }
+
+    /** #787 : sur un téléphone, la pastille retenue au-delà du bord revient à l'écran au retour sur la liste. */
+    @Test
+    fun auRetourSurLaListeLaPastilleRetenueSeVoit() {
+        val modele = AffairesSimulees().affaires.first()
+        val etats = listOf("ouvert", "en_cours", "a_confirmer", "résolu")
+        ouvrir(affaires = etats.mapIndexed { i, etat -> modele.copy(id = i + 1, numero = "A-000${i + 1}", statut = etat) })
+        ecran.attendreTag(ReperesAffaires.suivi("résolu"), useUnmergedTree = true)
+        el(ReperesAffaires.suivi("résolu")).toucher()
+        el(ReperesOnglets.onglet(ONGLET_ARCHIVES)).toucher()
+        ecran.attendreDisparitionTag(ReperesAffaires.suivi("résolu"), useUnmergedTree = true)
+        el(ReperesOnglets.onglet(ONGLET_LISTE)).toucher()
+        ecran.attendreTag(ReperesAffaires.suivi("résolu"), useUnmergedTree = true)
+        // Entière : rognée au bord, elle se dirait encore « affichée ».
+        val pastille = el(ReperesAffaires.suivi("résolu")).fetchSemanticsNode()
+        assertEquals(pastille.size.width, pastille.boundsInRoot.width.roundToInt())
     }
 
     /** Les épinglées passent en tête, sous « Épinglé » ; une recherche suit l'ordre du serveur (#614). */

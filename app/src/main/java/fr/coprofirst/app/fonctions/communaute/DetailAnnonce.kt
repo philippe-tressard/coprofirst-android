@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.modeles.AnnonceRead
+import fr.coprofirst.app.commun.RangeeDefilante
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
@@ -160,7 +161,7 @@ private fun Contact(annonce: AnnonceRead) {
 private fun Suivi(annonce: AnnonceRead, changer: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Libelle(stringResource(R.string.annonces_ou_en_est), Modifier.semantics { heading() })
-        RangeeFiltres {
+        RangeeDefilante {
             TablesCommunaute.statutsAnnonce.forEach { (code, teinte) ->
                 Pastille(teinte.libelle, annonce.statut.value == code) { if (code != annonce.statut.value) changer(code) }
             }

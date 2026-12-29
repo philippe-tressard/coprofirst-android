@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.modeles.AnnonceRead
+import fr.coprofirst.app.commun.RangeeDefilante
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
@@ -74,7 +75,7 @@ private fun Annonces(annonces: List<AnnonceRead>, contexte: ContexteOnglet, serv
         R.string.annonces_en_cours_vide, R.string.annonces_en_cours_vide_detail, Icons.Outlined.Sell,
     )
     Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
-        RangeeFiltres {
+        RangeeDefilante {
             Pastille(stringResource(R.string.annonces_tous), type == null) { type = null }
             TablesCommunaute.typesAnnonce.forEach { (code, libelle) ->
                 Pastille(libelle, type == code) { type = code }

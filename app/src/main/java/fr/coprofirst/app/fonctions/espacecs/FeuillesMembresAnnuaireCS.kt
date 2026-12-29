@@ -3,13 +3,11 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -34,6 +32,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import fr.coprofirst.app.commun.RangeeDefilante
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
@@ -162,7 +161,7 @@ private fun ChampsIdentite(
     val retenue = genre ?: AnnuaireCS.civiliteParDefaut
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Libelle(stringResource(R.string.espacecs_annuaire_civilite))
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        RangeeDefilante {
             TablesEspaceCS.civilites.forEach { c -> Pastille(c, retenue == c) { changerGenre(c) } }
         }
     }

@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.modeles.IdeeRead
+import fr.coprofirst.app.commun.RangeeDefilante
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
@@ -86,7 +87,7 @@ private fun Idees(lues: List<IdeeRead>, contexte: ContexteOnglet, service: Servi
         R.string.idees_en_cours_vide, R.string.idees_en_cours_vide_detail, Icons.Outlined.Lightbulb,
     )
     Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
-        RangeeFiltres {
+        RangeeDefilante {
             val compte = retenues.count { it.archivee != true }
             Pastille(stringResource(R.string.idees_toutes), filtre == null, compte = compte) { filtre = null }
             TablesCommunaute.statutsIdee.forEach { (code, teinte) ->
