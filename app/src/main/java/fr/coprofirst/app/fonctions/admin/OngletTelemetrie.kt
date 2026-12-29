@@ -5,7 +5,6 @@ package fr.coprofirst.app.fonctions.admin
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BarChart
@@ -39,6 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import fr.coprofirst.app.commun.RangeeDefilante
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
@@ -116,7 +115,7 @@ class EtatTelemetrie(private val service: ServiceAdmin) {
 /** Les quatre vues, en pastilles qui défilent de côté. */
 @Composable
 private fun Vues(etat: EtatTelemetrie) {
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    RangeeDefilante {
         PorteeTelemetrie.entries.forEach { portee ->
             Pastille(stringResource(portee.libelle), etat.portee == portee, Modifier.testTag(ReperesAdmin.vue(portee))) {
                 etat.portee = portee

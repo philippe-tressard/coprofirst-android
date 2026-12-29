@@ -6,7 +6,6 @@ package fr.coprofirst.app.fonctions.affaires
 import android.content.ClipData
 import android.content.Intent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FilterList
@@ -66,6 +64,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.RECHERCHE_AFFAIRES_MINIMALE
+import fr.coprofirst.app.commun.RangeeDefilante
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
@@ -193,10 +192,7 @@ private fun LigneAffaire(affaire: Affaire, ctx: ContexteAffaires) {
 @Composable
 private fun PastillesDeSuivi(etat: EtatAffaires) {
     val libelle = stringResource(R.string.affaires_suivi)
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).semantics { contentDescription = libelle },
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+    RangeeDefilante(Modifier.semantics { contentDescription = libelle }) {
         val options = listOf<Pair<String?, String>>(null to stringResource(R.string.affaires_toutes)) + etat.optionsDeSuivi.map { it.code to it.libelle }
         options.forEach { (code, texte) ->
             val retenue = etat.filtres.suivi == code

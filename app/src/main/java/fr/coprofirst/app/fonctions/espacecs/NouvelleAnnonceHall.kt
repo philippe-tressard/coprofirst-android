@@ -3,13 +3,11 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -29,6 +27,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import fr.coprofirst.app.commun.RangeeDefilante
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
@@ -104,10 +103,7 @@ internal fun NouvelleAnnonceHall(service: ServiceAnnoncesHall, perimetres: Servi
             }
         }
         Champ(R.string.espacecs_annonces_format, aide = R.string.espacecs_annonces_format_aide) {
-            Row(
-                Modifier.horizontalScroll(rememberScrollState()).testTag(ReperesEspaceCS.NOUVELLE_FORMATS),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
+            RangeeDefilante(Modifier.testTag(ReperesEspaceCS.NOUVELLE_FORMATS)) {
                 TablesEspaceCS.formatsAffiche.forEach { (code, libelle) ->
                     Pastille(libelle, format == code, Modifier.testTag(ReperesEspaceCS.nouvelleFormat(code))) { format = code }
                 }

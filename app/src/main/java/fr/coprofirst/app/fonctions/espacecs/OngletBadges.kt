@@ -4,15 +4,12 @@
 package fr.coprofirst.app.fonctions.espacecs
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Comment
 import androidx.compose.material.icons.outlined.Handyman
@@ -40,6 +37,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import fr.coprofirst.app.commun.RangeeDefilante
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
@@ -209,7 +207,7 @@ private fun EncartDeConstats(titre: String, constats: List<ConstatServi>, type: 
 private fun FiltreTypes(type: TypeAcces?, choisir: (TypeAcces?) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Libelle(stringResource(R.string.espacecs_badges_type))
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        RangeeDefilante {
             Pastille(stringResource(R.string.espacecs_badges_tous), retenue = type == null) { choisir(null) }
             TypeAcces.entries.forEach { option ->
                 Pastille(option.libelle, retenue = type == option, Modifier.testTag(ReperesEspaceCS.badgesType(option.code))) {

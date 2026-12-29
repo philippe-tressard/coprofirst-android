@@ -127,3 +127,9 @@ HTML_MAIN='WebView|Html\.fromHtml|HtmlCompat|loadData\('
 autotest_motif "HTML hors de TexteDuSite" "$HTML_MAIN" '    Text(HtmlCompat.fromHtml(html, 0).toString())' '    TexteRiche(html = affaire.description)'
 autotest_motif "vue web" "$HTML_MAIN" '    AndroidView(factory = { WebView(it) })' '    Text(TexteDuSite.apercu(html))'
 interdire "$HTML_MAIN" "texte HTML rendu hors de commun/texte (vue web, lecteur HTML d'Android) — passer par TexteDuSite ou TexteRiche"
+
+# Une rangée qui défile de côté s'écrit une fois, `RangeeDefilante` (#787) : recopiée treize fois, elle cachait ses dernières
+# pastilles sans le dire, et la retenue pouvait rester hors de l'écran.
+autotest_motif "rangée défilante écrite à la main" 'horizontalScroll\(' '    Row(Modifier.horizontalScroll(rememberScrollState())) {' '    RangeeDefilante {'
+interdire 'horizontalScroll\(' "rangée qui défile écrite à la main — passer par RangeeDefilante (commun/RangeeDefilante.kt)" \
+  '^app/src/main/java/fr/coprofirst/app/commun/RangeeDefilante\.kt$'

@@ -3,13 +3,8 @@
 
 package fr.coprofirst.app.commun.onglets
 
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -19,6 +14,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.commun.Pastille
+import fr.coprofirst.app.commun.RangeeDefilante
 import fr.coprofirst.app.navigation.OngletDuSite
 
 /**
@@ -38,15 +34,7 @@ fun BarreOnglets(
     choisir: (String) -> Unit,
 ) {
     val haptique = LocalHapticFeedback.current
-    Row(
-        modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .selectableGroup()
-            .padding(marges)
-            .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+    RangeeDefilante(modifier.selectableGroup().padding(vertical = 4.dp), marges) {
         onglets.forEach { onglet ->
             Pastille(
                 libelle = onglet.libelle,

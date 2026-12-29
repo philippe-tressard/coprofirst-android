@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.layout.fillMaxWidth
+import fr.coprofirst.app.commun.RangeeDefilante
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
@@ -71,7 +72,7 @@ fun FormulaireAnnonce(avis: AvisDuGeste, service: ServiceCommunaute, fermer: () 
     }) {
         ChampCommunaute(R.string.communaute_titre, saisie.titre, { saisie = saisie.copy(titre = it) }, R.string.annonces_titre_indication)
         Libelle(stringResource(R.string.annonces_objet), Modifier.semantics { heading() })
-        RangeeFiltres {
+        RangeeDefilante {
             TablesCommunaute.typesAnnonce.forEach { (code, libelle) ->
                 Pastille(libelle, saisie.type == code) { saisie = saisie.copy(type = code) }
             }
