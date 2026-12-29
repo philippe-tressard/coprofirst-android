@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+L'invitation à mettre l'app à jour (#791) : la phrase et « Plus tard » du site (MajDisponible.svelte) ; « Mettre à jour » mène au magasin.
+-->
+<resources>
+    <string name="mise_a_jour_disponible">Une nouvelle version de l\'application est disponible.</string>
+    <string name="mise_a_jour_plus_tard">Plus tard</string>
+    <string name="mise_a_jour_ouvrir">Mettre à jour</string>
+</resources>

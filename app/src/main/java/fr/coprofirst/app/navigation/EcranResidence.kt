@@ -338,7 +338,10 @@ private fun ResidenceOuverte(
                     PastilleResidence(session.installation) { residencesOuvertes = true }
                     if (notifications != null) BoutonCloche(notifications, CompteurNonLues.partage.nombre(residence)) { clocheOuverte = true }
                 },
-                bandeau = { BandeauInstallationSuspendue(session.installation) },
+                bandeau = {
+                    BandeauInstallationSuspendue(session.installation)
+                    BandeauMiseAJour(session)
+                },
                 laterale = if (laterale) ({ BarreLaterale(pages, ouverte?.id, choisirDansLaLaterale) }) else null,
                 tranche = if (carnet) ({ Intercalaires(pages, ouverte?.id, choisirDansLaLaterale) }) else null,
                 barre = {
@@ -442,7 +445,7 @@ private fun CadreResidence(
     retour: (() -> Unit)?,
     barreDuHaut: BarreDuHaut,
     cloche: @Composable () -> Unit,
-    /** Un bandeau sous la barre, sur chaque page : l'installation suspendue (#233). */
+    /** Les bandeaux sous la barre, sur chaque page : l'installation suspendue (#233), l'app à mettre à jour (#791). */
     bandeau: @Composable () -> Unit,
     /** La barre latérale d'une fenêtre large, à gauche de la page (#69) ; `null` : la barre du bas. */
     laterale: (@Composable () -> Unit)?,

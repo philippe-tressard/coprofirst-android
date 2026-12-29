@@ -11,7 +11,7 @@ import androidx.core.content.edit
  * la liaison avec la montre (`montre` : l'identifiant de la montre reliée, par résidence),
  * les notifications push (`push` : les abonnements opaques, la demande faite, un « Plus
  * tard »), le thème (`appareil`), les résidences connues (`residences`), le marque-page du pliable
- * (`marque-page`) — une chaîne seule passe par `chaine(cle)`. Aucun jeton. Exclu de toute
+ * (`marque-page`), le « Plus tard » de l'invitation à mettre à jour (`mise-a-jour`) — une chaîne seule passe par `chaine(cle)`. Aucun jeton. Exclu de toute
  * sauvegarde (`regles_sauvegarde.xml`). Les préférences s'ouvrent ici seulement (#541,
  * `verifier-depot.sh`), hors des coffres qui chiffrent ce qu'ils gardent.
  */
