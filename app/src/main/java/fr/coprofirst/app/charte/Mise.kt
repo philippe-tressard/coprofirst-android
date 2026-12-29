@@ -45,6 +45,15 @@ object Mise {
     /** Le côté de la vignette d'une carte du fil (`VignettePieces`). */
     val vignette = 56.dp
 
+    /** La largeur d'un liseré à gauche d'une carte (`--lisere-carte` du site). */
+    val lisere = 4.dp
+
+    /**
+     * Celle du liseré rouge d'une urgence, au Fil et dans la liste des dossiers : le double, pour
+     * attirer l'attention (arbitrage d'interface n° 128 du site).
+     */
+    val lisereUrgence = 8.dp
+
     /**
      * La largeur de lecture d'un texte, d'une fiche, d'une page de réglages (`Mise.lecture` de
      * l'iOS, #69, coprofirst-ios#223) : sur une tablette en paysage, une ligne ne s'étire pas

@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.commun.RangeeDefilante
 import fr.coprofirst.app.commun.retenueDansLaRangee
+import fr.coprofirst.app.commun.retraitUrgence
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
@@ -285,10 +286,10 @@ private fun CarteKanban(affaire: Affaire, emoji: String?, ouvrir: () -> Unit, mo
     val vocal = (listOfNotNull(if (affaire.urgente) stringResource(R.string.affaires_urgente) else null, affaire.titre) + affaire.prestataires + pied)
         .joinToString(", ")
     val rayon = Mise.rayon - 4.dp
-    CarteTouchable(affaire.urgente, archive = false, vocal = vocal, ouvrir = ouvrir, modifier = modifier, rayon = rayon, gestes = gestes) {
+    CarteTouchable(affaire.urgente, archive = false, vocal = vocal, ouvrir = ouvrir, modifier = modifier, rayon = rayon, gestes = gestes, lisere = Mise.lisere) {
         Column(
             Modifier.fillMaxWidth().background(c.surface).border(1.dp, c.border, RoundedCornerShape(rayon))
-                .padding(start = if (affaire.urgente) 16.dp else 12.dp, top = 12.dp, end = 12.dp, bottom = 12.dp),
+                .padding(start = 12.dp + retraitUrgence(affaire.urgente, Mise.lisere), top = 12.dp, end = 12.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             prestataires?.let { Text(it, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = c.textMuted, maxLines = 1) }
