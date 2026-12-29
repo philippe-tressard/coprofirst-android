@@ -6,6 +6,7 @@ package fr.coprofirst.app.commun.validations
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.GestesParElement
 import fr.coprofirst.app.commun.PhraseAvis
 import fr.coprofirst.app.commun.TonAvis
@@ -40,17 +41,19 @@ class EtatValidations(private val service: ServiceValidations, file: FileDeTrava
     var commandes by mutableStateOf(file.commandes)
         private set
 
+    val groupeOffert: Boolean get() = service.groupeOffert
+
     /**
      * Valider, puis — case « Nouvel Arrivant » cochée — lancer l'accueil. Rend l'annonce du
      * SERVEUR avec son ton : un avertissement (« ⚠️ Aucun lot trouvé dans l'import ») reste
-     * un avertissement. `accueilEnvoye` : la phrase ajoutée quand l'accueil est parti. `rattacher` : les lots de la société
+     * un avertissement. `texte` lit une phrase de l'app : celles de l'accueil parti, puis du message au groupe (#795). `rattacher` : les lots de la société
      * que le conseil a cochés (#737), après la validation et avant l'accueil ; il dit lui-même son échec, qui n'arrête rien.
      * `lots` : ceux au seul nom de famille qu'il dit être à elle (#771), qui partent AVEC la validation.
      */
     suspend fun valider(
         compte: CompteEnAttente,
         accueil: AccueilArrivant?,
-        accueilEnvoye: String,
+        texte: (Int) -> String,
         lots: Set<Int>? = null,
         rattacher: (suspend () -> PhraseAvis)? = null,
     ): PhraseAvis? = geste(compte.id) {
@@ -58,10 +61,10 @@ class EtatValidations(private val service: ServiceValidations, file: FileDeTrava
         sortir(compte)
         val rattachement = rattacher?.invoke()
         val accueilli = accueil?.let {
-            service.accueillir(compte.id, it)
-            PhraseAvis(accueilEnvoye)
+            val groupe = service.accueillir(compte.id, it)
+            listOfNotNull(PhraseAvis(texte(R.string.espacecs_accueil_envoye)), groupe?.let { issue -> PhraseAvis(texte(issue.phrase), issue.ton) })
         }
-        listOfNotNull(annonce, rattachement, accueilli).reunies()
+        (listOfNotNull(annonce, rattachement) + accueilli.orEmpty()).reunies()
     }
 
     suspend fun rejeter(compte: CompteEnAttente) = geste(compte.id) {

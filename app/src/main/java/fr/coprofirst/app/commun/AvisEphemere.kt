@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
@@ -108,8 +108,8 @@ private fun Bulle(phrase: PhraseAffichee) {
         Modifier
             .padding(horizontal = Mise.marge)
             .padding(bottom = 12.dp)
-            .background(teintes.fond, CircleShape)
-            .border(1.dp, teintes.filet, CircleShape)
+            .background(teintes.fond, FORME)
+            .border(1.dp, teintes.filet, FORME)
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
             .testTag(REPERE_AVIS),
@@ -168,3 +168,6 @@ internal fun animationsCoupees(): Boolean {
 }
 
 private const val DUREE_ANIMATION_MS = 250
+
+/** Une pilule sur une ligne ; sur plusieurs, un coin fixe : arrondi à la moitié de la hauteur, il couperait le texte (#795). */
+private val FORME = RoundedCornerShape(24.dp)

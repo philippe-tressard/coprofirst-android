@@ -52,6 +52,9 @@ class ResidenceSimuleeCS {
     /** Le nombre de badges d'un grand parc à servir à la place des badges ordinaires (`0` : ceux-ci, #539). */
     var grandParc: Int = 0
 
+    /** Ce qu'il advient du message de bienvenue au groupe, s'il est demandé (#795) ; `null` : le serveur ne sert pas `groupe`. */
+    var groupe: String? = null
+
     /** La résidence n'a dessiné aucun étage (#660) : la coupe seule. */
     var aucunEtageDessine: Boolean = false
 
@@ -64,7 +67,7 @@ class ResidenceSimuleeCS {
         val route = chemin.substringBefore('?').removePrefix("/api")
         compteTraite.matchEntire(route)?.let { m -> return traiterCompte(m.groupValues[1].toInt(), corps) }
         commandeTraitee.matchEntire(route)?.let { m -> return traiterCommande(m.groupValues[1].toInt(), corps) }
-        if (methode == "POST" && accueil.matches(route)) return 200 to FixturesEspaceCS.ACCUEIL
+        if (methode == "POST" && accueil.matches(route)) return 200 to FixturesEspaceCS.accueil(issueDuGroupe(corps))
         annuaire.repondre(methode, route, corps)?.let { return it }
         arrivees.repondre(methode, route, corps)?.let { return it }
         lotsDuNom.repondre(route, corps)?.let { return it }
@@ -110,6 +113,9 @@ class ResidenceSimuleeCS {
             else -> 404 to """{"detail": "Not Found"}"""
         }
     }
+
+    private fun issueDuGroupe(corps: String): String? =
+        groupe?.let { if (Json.parseToJsonElement(corps).jsonObject["partager_whatsapp"]?.jsonPrimitive?.content == "true") it else "non_demande" }
 
     private fun constats(servis: String): Pair<Int, String> =
         constatsEnEchec?.let { it to """{"detail": "Constat indisponible"}""" } ?: (200 to servis)

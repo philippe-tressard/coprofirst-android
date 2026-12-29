@@ -57,8 +57,9 @@ fun FeuilleArrivee(
     FeuilleDeSaisie(envoi, etat, stringResource(if (parLeConseil) R.string.arrivee_fiche else R.string.arrivee_titre), fermer) {
         if (questions.emmenage) {
             QuestionOuiNon(
-                if (parLeConseil) R.string.arrivee_a_t_elle_emmenage else R.string.arrivee_venez_vous_d_emmenager,
+                if (parLeConseil) R.string.arrivee_a_t_elle_emmenage else R.string.arrivee_emmenagez_vous,
                 saisie.emmenage, ReperesArrivee.EMMENAGE,
+                aide = if (parLeConseil) null else R.string.arrivee_emmenagez_vous_aide,
             ) { saisie = saisie.copy(emmenage = it) }
         }
         if (questions.achat) {
@@ -130,10 +131,11 @@ private fun Biens(saisie: SaisieArrivee, changer: (SaisieArrivee) -> Unit) {
 
 /** Une question à deux réponses, sans réponse d'avance : ni oui ni non, ce qu'un interrupteur ne sait pas dire. */
 @Composable
-private fun QuestionOuiNon(libelle: Int, reponse: Boolean?, repere: String, repondre: (Boolean) -> Unit) {
+private fun QuestionOuiNon(libelle: Int, reponse: Boolean?, repere: String, aide: Int? = null, repondre: (Boolean) -> Unit) {
     Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(libelle), style = MaterialTheme.typography.bodyLarge, color = LocalCouleurs.current.text)
         ReponseADeux(R.string.avis_oui, R.string.avis_non, reponse, { ReperesArrivee.reponse(repere, it) }, repondre = repondre)
+        aide?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = LocalCouleurs.current.textMuted) }
     }
 }
 

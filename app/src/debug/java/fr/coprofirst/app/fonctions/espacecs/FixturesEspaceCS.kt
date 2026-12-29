@@ -52,9 +52,9 @@ object FixturesEspaceCS {
         return """{"user": ${compte(id, "Compte", "Traite", "copropriétaire_résident", "propriétaire", "2026-11-06T08:00:00Z")}, "annonce": $annonce}"""
     }
 
-    /** POST /admin/utilisateurs/{id}/accueil-arrivant → `AccueilArrivantResultat`. */
-    const val ACCUEIL = """{"ok": true, "notifications_envoyees": 2, "email_syndic": true, "ticket_suivi": null,
-        "annonce_publiee": true, "consignes_transmises": true}"""
+    /** POST /admin/utilisateurs/{id}/accueil-arrivant → `AccueilArrivantResultat`. `groupe` : `null`, une installation plus ancienne. */
+    fun accueil(groupe: String?) = """{"ok": true, "notifications_envoyees": 2, "email_syndic": true, "ticket_suivi": null,
+        "annonce_publiee": true, "consignes_transmises": true${groupe?.let { ""","groupe": "$it"""" }.orEmpty()}}"""
 
     /** POST /admin/commandes-acces/{id}/traiter → `CommandeTraitee`. */
     fun commandeTraitee(accepter: Boolean) = """{"statut": "${if (accepter) "acceptee" else "refusee"}"}"""

@@ -56,7 +56,7 @@ class ServiceEspaceCSTest {
     @Test
     fun validerRendLAnnonceDuServeur() = runTest {
         val etat = EtatValidations(validations, validations.file())
-        val annonce = etat.valider(etat.comptes.first { it.id == 502 }, null, "accueil envoyé")
+        val annonce = etat.valider(etat.comptes.first { it.id == 502 }, null, { "accueil envoyé" })
         assertEquals(TonAvis.Avertissement, annonce?.ton)
         assertEquals("Compte activé. ⚠️ Aucun lot trouvé dans l'import.", annonce?.texte)
         assertEquals(listOf(501, 503), etat.comptes.map { it.id })
@@ -68,7 +68,7 @@ class ServiceEspaceCSTest {
     @Test
     fun unNouvelArrivantEstAccueilli() = runTest {
         val etat = EtatValidations(validations, validations.file())
-        val annonce = etat.valider(etat.comptes.first(), AccueilArrivant(" Bât. A ", ""), "Actions d'accueil envoyées.")
+        val annonce = etat.valider(etat.comptes.first(), AccueilArrivant(" Bât. A ", ""), { "Actions d'accueil envoyées." })
         assertEquals("Compte activé — 1 lot rattaché. Actions d'accueil envoyées.", annonce?.texte)
         assertEquals(TonAvis.Succes, annonce?.ton)
         val accueil = residence.recues.single { it.startsWith("POST /api/admin/utilisateurs/501/accueil-arrivant") }

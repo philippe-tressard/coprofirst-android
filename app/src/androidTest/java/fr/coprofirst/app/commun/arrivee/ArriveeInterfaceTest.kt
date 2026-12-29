@@ -101,6 +101,9 @@ class ArriveeInterfaceTest {
         ecran.attendreTexte("Tout est facultatif.")
         ecran.toucherTag(ReperesProfil.ARRIVEE_REPONDRE)
         ecran.attendreTag(ReperesArrivee.reponse(ReperesArrivee.ACHAT, true))
+        // La question dit la différence avec « créer son compte » (coprofirst#4342, #795).
+        ecran.attendreTexte("Emménagez-vous dans la résidence ?")
+        ecran.attendreTexte("« Non » si vous y habitez déjà et créez seulement votre compte.")
         assertEquals("rien sur les biens avant « oui »", 0, presents(ReperesArrivee.bien("cave")))
         ecran.toucherTag(ReperesArrivee.reponse(ReperesArrivee.ACHAT, true))
         ecran.toucherTag(ReperesArrivee.bien("cave"))

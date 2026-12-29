@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "4.42.0"
+  "version": "4.44.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -9020,7 +9020,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/AccueilArrivantBody"
+        "$ref": "#/components/schemas/AccueilParLeConseil"
        }
       }
      }
@@ -11133,7 +11133,7 @@
      "admin"
     ],
     "summary": "Lancer Export",
-    "description": "Écrit l'archive complète — tables ET fichiers — dans le volume des sauvegardes.",
+    "description": "Écrit l'archive complète — tables ET fichiers — dans le volume des sauvegardes.\n\nUn export déjà demandé et pas encore écrit : c'est lui que la réponse nomme.",
     "operationId": "post_admin_export_copropriete",
     "parameters": [
      {
@@ -14605,7 +14605,7 @@
      "appareils"
     ],
     "summary": "Lire Avertissement",
-    "description": "La dernière alerte ⚡ du compte, pour la bannière du téléphone. 404 s'il n'y en a pas\nde récente, ou si la personne ne lit plus l'actualité dont elle parle.",
+    "description": "La dernière alerte ⚡ du compte, pour la bannière du téléphone. 404 s'il n'y en a pas\nde récente, ou si la personne ne lit plus l'actualité ou le dossier dont elle parle.",
     "operationId": "get_appareils_avertissement",
     "security": [
      {
@@ -34940,6 +34940,18 @@
      "consignes_transmises": {
       "type": "boolean",
       "title": "Consignes Transmises"
+     },
+     "groupe": {
+      "type": "string",
+      "enum": [
+       "non_demande",
+       "programme",
+       "deja_envoye",
+       "diffusion_eteinte",
+       "sans_annonce"
+      ],
+      "title": "Groupe",
+      "default": "non_demande"
      }
     },
     "type": "object",
@@ -34951,6 +34963,58 @@
     ],
     "title": "AccueilArrivantResultat",
     "description": "Ce que l'accueil d'un arrivant a déclenché — typé le 05/11/2026 (#2522)."
+   },
+   "AccueilParLeConseil": {
+    "properties": {
+     "batiment": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Batiment"
+     },
+     "ancien_resident": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ancien Resident"
+     },
+     "ancien_resident_inconnu": {
+      "type": "boolean",
+      "title": "Ancien Resident Inconnu",
+      "default": false
+     },
+     "nom_interphone": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nom Interphone"
+     },
+     "partager_whatsapp": {
+      "type": "boolean",
+      "title": "Partager Whatsapp",
+      "default": false
+     }
+    },
+    "type": "object",
+    "title": "AccueilParLeConseil"
    },
    "AcheteurSaisi": {
     "properties": {
@@ -41129,6 +41193,10 @@
       "type": "boolean",
       "title": "Carnet"
      },
+     "intervenant": {
+      "type": "boolean",
+      "title": "Intervenant"
+     },
      "reservee": {
       "type": "boolean",
       "title": "Reservee"
@@ -41156,6 +41224,7 @@
      "emoji",
      "description",
      "carnet",
+     "intervenant",
      "reservee",
      "permise",
      "en_tete",
@@ -41584,6 +41653,8 @@
      },
      "quantite": {
       "type": "integer",
+      "maximum": 5.0,
+      "minimum": 1.0,
       "title": "Quantite",
       "default": 1
      },

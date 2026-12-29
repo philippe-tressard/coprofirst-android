@@ -50,5 +50,8 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
 
         /** Deux locataires sur un même lot et les locataires successifs, lus par le conseil (coprofirst#4323, #788). */
         val LOCATAIRES_DU_LOT = VersionContrat(4, 42, 0)
+
+        /** Le message de bienvenue d'un compte au groupe, coché d'avance pour le conseil (coprofirst#4342, #795). */
+        val BIENVENUE_AU_GROUPE = VersionContrat(4, 43, 0)
     }
 }
