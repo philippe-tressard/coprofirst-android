@@ -48,8 +48,9 @@ sans cookie, sans jeton, sans paramètre, qui ne porte aucune donnée de l'utili
 
 **Une donnée part chez Google, sans contenu : le jeton d'appareil des notifications (#280).**
 Les notifications passent par Firebase Cloud Messaging (bibliothèque permise par le point 4
-de la licence, rouvert le 18/11/2026, « voie A »). Seule l'alerte d'une actualité ⚡ urgente
-du conseil syndical ou de l'administration part vers un téléphone (coprofirst v3.120.0).
+de la licence, rouvert le 18/11/2026, « voie A »). Seules partent vers un téléphone
+l'alerte d'une actualité ⚡ urgente (coprofirst v3.120.0) et, pour les membres du conseil syndical et
+l'administrateur, celle d'un dossier urgent (coprofirst#4325, #790).
 Après « Activer » dans la cloche, et seulement alors, le téléphone obtient de Google un
 identifiant d'installation Firebase et un jeton d'appareil (le jeton FCM), et envoie le
 jeton à la résidence avec un **abonnement** aléatoire tiré par l'app (`postAppareils`), si
@@ -105,7 +106,7 @@ lecture l'emporte, ce fichier et la saisie changent ensemble.
 | `android.permission.CAMERA` | lire, sur l'appareil, le QR code de la fiche d'arrivée ; l'image ne quitte pas l'appareil |
 | `android.permission.USE_BIOMETRIC` | rouvrir la session gardée au Keystore ; l'app ne reçoit que la réponse du système |
 | `android.permission.ACCESS_NETWORK_STATE` | savoir si le réseau est là, pour la consultation hors ligne ; rien ne quitte l'appareil |
-| `android.permission.POST_NOTIFICATIONS` | avertir le téléphone de l'alerte d'une actualité urgente (#280) ; demandée après « Activer » dans la cloche, jamais au lancement |
+| `android.permission.POST_NOTIFICATIONS` | avertir le téléphone de l'alerte d'une actualité urgente (#280) ou, au conseil syndical et à l'administrateur, d'un dossier urgent (#790) ; demandée après « Activer » dans la cloche, jamais au lancement |
 
 Aucune autre : ni localisation, ni contacts, ni stockage partagé. « à venir (#N) » : la permission que le ticket ajoute, refusée
 dès qu'elle est demandée — la PR qui l'apporte retire la marque. Ce tableau-là se confronte

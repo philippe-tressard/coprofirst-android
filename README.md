@@ -169,7 +169,8 @@ rédige reste dans sa langue.
   lu, vers la gauche supprime. Tirer la liste la relit. La cloche, en haut de chaque page
   de la résidence, ouvre la liste en feuille ; un point y dit qu'une alerte attend (le
   nombre, au lecteur d'écran). Les notifications sur le téléphone (#280) : l'offre « Être averti sur ce
-  téléphone » en tête de la cloche, puis l'alerte d'une actualité ⚡ urgente du conseil syndical sonne.
+  téléphone » en tête de la cloche, puis l'alerte d'une actualité ⚡ urgente sonne
+  et, chez le conseil syndical et l'administrateur, celle d'un dossier urgent (coprofirst#4325, #790).
   L'app la lit ensuite auprès de la résidence (#701) et l'affiche, sans resonner : son titre, ses pastilles et le
   début de son texte ; la toucher ouvre ce dont elle parle. Google n'en voit rien, et un écran verrouillé qui masque les contenus
   n'en montre rien. Si la lecture n'aboutit pas, la phrase fixe reste, qui ouvre la cloche. Allumées depuis le 20/12/2026
