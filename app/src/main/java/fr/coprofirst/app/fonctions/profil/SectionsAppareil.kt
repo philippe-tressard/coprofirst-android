@@ -14,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
@@ -48,13 +47,13 @@ fun SectionApparence(apparence: Apparence) {
 @Composable
 fun SectionSortie(nomResidence: String, sortie: GestesDeSortie) {
     var geste by remember { mutableStateOf<GesteDeSortie?>(null) }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Mise.proche)) {
         Section(titre = null) {
             LigneAction(stringResource(R.string.se_deconnecter), ReperesProfil.DECONNECTER, detruit = true) {
                 geste = GesteDeSortie.Deconnecter(nomResidence)
             }
         }
-        Box(Modifier.padding(horizontal = Mise.marge + 4.dp)) {
+        Box(Modifier.padding(horizontal = Mise.marge)) {
             LigneAction(stringResource(R.string.sortie_oublier_bouton), ReperesProfil.OUBLIER_TOUT, discret = true) {
                 geste = GesteDeSortie.OublierTout
             }

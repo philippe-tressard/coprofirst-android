@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -22,14 +20,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.modeles.RaisonSuppression
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.BoutonPleinDestructif
+import fr.coprofirst.app.commun.ChampSecret
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.Note
 import fr.coprofirst.app.commun.Section
+import fr.coprofirst.app.commun.TexteCourant
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.phrase
@@ -82,7 +81,7 @@ fun SectionSuppressionCompte(service: ServiceProfil, compteSupprime: () -> Unit)
                 Note(stringResource(R.string.profil_suppression_immediate))
                 LigneAction(stringResource(R.string.profil_supprimer_compte), ReperesProfil.SUPPRESSION_DEMANDER, detruit = true) { formulaire = true }
             }
-            else -> CircularProgressIndicator(Modifier.padding(8.dp).align(Alignment.CenterHorizontally))
+            else -> CircularProgressIndicator(Modifier.padding(Mise.proche).align(Alignment.CenterHorizontally))
         }
         phrase?.let { Note(it.texte()) }
     }
@@ -130,25 +129,27 @@ private fun FeuilleSuppression(etat: EtatSuppressionCompte, fermer: () -> Unit, 
         fermer = fermer,
         enCours = envoi.enCours,
     ) {
-        Section(titre = null) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                etat.consequences.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        Section(titre = null, enRetrait = false) {
+            Column(verticalArrangement = Arrangement.spacedBy(Mise.proche)) {
+                etat.consequences.forEach { TexteCourant(it) }
             }
         }
-        SecretProfil(motDePasse, stringResource(R.string.profil_mot_de_passe_confirmer), ReperesProfil.FEUILLE_SUPPRESSION_MOT_DE_PASSE) { motDePasse = it }
-        Choix(
-            libelle = stringResource(R.string.profil_raison_facultative),
-            choix = listOf(null to stringResource(R.string.profil_raison_non_precisee)) + etat.raisons.map { it.code to it.libelle },
-            choisi = raison,
-            repere = ReperesProfil.FEUILLE_SUPPRESSION_RAISON,
-        ) { raison = it }
-        ChampProfil(motif, stringResource(R.string.profil_commentaire_facultatif), ReperesProfil.FEUILLE_SUPPRESSION_MOTIF, lignes = 2) { motif = it }
-        Note(stringResource(R.string.profil_suppression_transmis), Modifier.padding(horizontal = Mise.marge + 4.dp))
-        envoi.erreur?.let { MessageErreur(it, Modifier.fillMaxWidth().padding(horizontal = Mise.marge)) }
+        Column(verticalArrangement = Arrangement.spacedBy(Mise.proche)) {
+            ChampSecret(motDePasse, stringResource(R.string.profil_mot_de_passe_confirmer), ReperesProfil.FEUILLE_SUPPRESSION_MOT_DE_PASSE) { motDePasse = it }
+            Choix(
+                libelle = stringResource(R.string.profil_raison_facultative),
+                choix = listOf(null to stringResource(R.string.profil_raison_non_precisee)) + etat.raisons.map { it.code to it.libelle },
+                choisi = raison,
+                repere = ReperesProfil.FEUILLE_SUPPRESSION_RAISON,
+            ) { raison = it }
+            ChampProfil(motif, stringResource(R.string.profil_commentaire_facultatif), ReperesProfil.FEUILLE_SUPPRESSION_MOTIF, lignes = 2) { motif = it }
+            Note(stringResource(R.string.profil_suppression_transmis))
+        }
+        envoi.erreur?.let { MessageErreur(it, Modifier.fillMaxWidth()) }
         val geste = gesteEnLigne(motDePasse.isNotEmpty())
         BoutonPleinDestructif(
             stringResource(R.string.profil_supprimer_definitivement),
-            geste.modifier.fillMaxWidth().padding(horizontal = Mise.marge).testTag(ReperesProfil.FEUILLE_SUPPRESSION_CONFIRMER),
+            geste.modifier.fillMaxWidth().testTag(ReperesProfil.FEUILLE_SUPPRESSION_CONFIRMER),
             actif = geste.actif,
             enCours = envoi.enCours,
         ) { envoyer() }

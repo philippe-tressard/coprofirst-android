@@ -3,7 +3,8 @@
 
 package fr.coprofirst.app.entree
 
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +21,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
+import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.BoutonPlein
 import fr.coprofirst.app.commun.GestesDeSortie
 import fr.coprofirst.app.commun.Note
@@ -54,17 +56,17 @@ fun PortePasskeyAEnregistrer(session: SessionOuverte, sortie: GestesDeSortie, re
         LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
             if (siteOuvert) portee.launch { porte.relireLeCompte() }
         }
-        val marge = Modifier.padding(horizontal = porte.marge)
         Text(
             stringResource(R.string.passkey_porte_aide),
             style = MaterialTheme.typography.bodyMedium,
             color = LocalCouleurs.current.text,
-            modifier = marge,
         )
-        BoutonPlein(R.string.passkey_porte_ouvrir_le_site, marge.testTag(ReperesPortePasskey.OUVRIR_LE_SITE)) {
-            siteOuvert = true
-            site.openUri(session.installation.url.trimEnd('/') + PAGE_DU_SITE)
+        Column(verticalArrangement = Arrangement.spacedBy(Mise.proche)) {
+            BoutonPlein(R.string.passkey_porte_ouvrir_le_site, Modifier.testTag(ReperesPortePasskey.OUVRIR_LE_SITE)) {
+                siteOuvert = true
+                site.openUri(session.installation.url.trimEnd('/') + PAGE_DU_SITE)
+            }
+            Note(stringResource(R.string.passkey_porte_retour))
         }
-        Note(stringResource(R.string.passkey_porte_retour), marge)
     }
 }

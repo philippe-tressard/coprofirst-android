@@ -46,6 +46,7 @@ import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.charte.Typo
+import fr.coprofirst.app.charte.largeurDeLecture
 import fr.coprofirst.app.commun.cliquable
 import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.phrase
@@ -126,7 +127,7 @@ fun FeuilleProfil(
                     actions = {
                         if (geste != null) {
                             if (enCours) {
-                                CircularProgressIndicator(Modifier.padding(end = 16.dp).size(22.dp), strokeWidth = 2.dp)
+                                CircularProgressIndicator(Modifier.padding(end = Mise.marge).size(22.dp), strokeWidth = 2.dp)
                             } else {
                                 // Le geste d'une feuille part au serveur : grisé en consultation hors ligne.
                                 val enLigne = gesteEnLigne(geste.actif)
@@ -140,14 +141,28 @@ fun FeuilleProfil(
                 )
             },
         ) { marges ->
-            Column(
-                Modifier.padding(marges).fillMaxSize().imePadding().verticalScroll(rememberScrollState())
-                    .background(couleurs.bg).padding(vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
-            ) {
-                EnTeteDeFormulaire(titre, repereTitre)
-                contenu()
-            }
+            CorpsDeFormulaire(titre, repereTitre, Modifier.padding(marges), contenu)
+        }
+    }
+}
+
+/**
+ * Le corps d'un formulaire, d'une feuille du Profil comme d'une porte de la résidence : son titre, puis ses
+ * groupes. Il tient SEUL la marge de l'écran et l'écart des groupes (#797) : un champ, une note, un bouton
+ * posés dedans n'ajoutent rien, et partagent les mêmes bords. À la largeur de lecture sur une tablette, comme la page.
+ */
+@Composable
+fun CorpsDeFormulaire(titre: String, repereTitre: String?, modifier: Modifier = Modifier, contenu: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).background(LocalCouleurs.current.bg),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Column(
+            Modifier.largeurDeLecture().fillMaxWidth().padding(horizontal = Mise.marge, vertical = Mise.ecart),
+            verticalArrangement = Arrangement.spacedBy(Mise.groupe),
+        ) {
+            EnTeteDeFormulaire(titre, repereTitre)
+            contenu()
         }
     }
 }
@@ -158,12 +173,12 @@ fun FeuilleProfil(
  * passe à la ligne à toute taille. La barre n'a alors pas de titre. Le repère est celui de l'iOS.
  */
 @Composable
-fun EnTeteDeFormulaire(titre: String, repere: String? = null) {
+private fun EnTeteDeFormulaire(titre: String, repere: String?) {
     Text(
         titre,
         style = Typo.titre(MaterialTheme.typography.headlineMedium),
         color = LocalCouleurs.current.text,
-        modifier = Modifier.padding(horizontal = Mise.marge + 4.dp).semantics { heading() }
+        modifier = Modifier.semantics { heading() }
             .let { if (repere != null) it.testTag(repere) else it },
     )
 }

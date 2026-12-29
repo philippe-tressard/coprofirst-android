@@ -23,7 +23,6 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.modeles.ArriveeSaisie
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
@@ -32,6 +31,7 @@ import fr.coprofirst.app.commun.BoutonsFeuille
 import fr.coprofirst.app.commun.ChampDate
 import fr.coprofirst.app.commun.FeuilleDeSaisie
 import fr.coprofirst.app.commun.LigneACocher
+import fr.coprofirst.app.commun.Note
 import fr.coprofirst.app.commun.ReponseADeux
 import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.commun.rememberEtatDeFeuille
@@ -132,10 +132,10 @@ private fun Biens(saisie: SaisieArrivee, changer: (SaisieArrivee) -> Unit) {
 /** Une question à deux réponses, sans réponse d'avance : ni oui ni non, ce qu'un interrupteur ne sait pas dire. */
 @Composable
 private fun QuestionOuiNon(libelle: Int, reponse: Boolean?, repere: String, aide: Int? = null, repondre: (Boolean) -> Unit) {
-    Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(Mise.proche)) {
         Text(stringResource(libelle), style = MaterialTheme.typography.bodyLarge, color = LocalCouleurs.current.text)
         ReponseADeux(R.string.avis_oui, R.string.avis_non, reponse, { ReperesArrivee.reponse(repere, it) }, repondre = repondre)
-        aide?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = LocalCouleurs.current.textMuted) }
+        aide?.let { Note(stringResource(it)) }
     }
 }
 
@@ -150,16 +150,19 @@ private fun Champ(
     majuscules: KeyboardCapitalization = KeyboardCapitalization.Words,
     changer: (String) -> Unit,
 ) {
-    OutlinedTextField(
-        value = valeur,
-        onValueChange = { changer(it.take(maximum)) },
-        label = { Text(stringResource(libelle)) },
-        placeholder = indication?.let { { Text(stringResource(it)) } },
-        supportingText = aide?.let { { Text(stringResource(it)) } },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(capitalization = majuscules),
-        modifier = Modifier.fillMaxWidth().testTag(repere),
-    )
+    // L'aide au bord du champ, comme sous une question : `supportingText` la mettrait en retrait (#797).
+    Column(verticalArrangement = Arrangement.spacedBy(Mise.proche)) {
+        OutlinedTextField(
+            value = valeur,
+            onValueChange = { changer(it.take(maximum)) },
+            label = { Text(stringResource(libelle)) },
+            placeholder = indication?.let { { Text(stringResource(it)) } },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(capitalization = majuscules),
+            modifier = Modifier.fillMaxWidth().testTag(repere),
+        )
+        aide?.let { Note(stringResource(it)) }
+    }
 }
 
 /** Les repères des tests d'interface : ceux de l'iOS (coprofirst-ios#837). */

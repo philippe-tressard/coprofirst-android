@@ -5,7 +5,8 @@ package fr.coprofirst.app.fonctions.profil
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -13,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,9 +28,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.AvisDuGeste
@@ -38,6 +35,8 @@ import fr.coprofirst.app.commun.AvisEphemere
 import fr.coprofirst.app.commun.Chargement
 import fr.coprofirst.app.commun.EtatVide
 import fr.coprofirst.app.commun.FeuillePleine
+import fr.coprofirst.app.commun.Nom
+import fr.coprofirst.app.commun.Note
 import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.gesteEnLigne
@@ -74,11 +73,10 @@ internal fun FeuillePersonnesMasquees(service: ServiceMasquages, fermer: () -> U
 
 @Composable
 private fun ListeDesMasques(masques: List<Masquage>, service: ServiceMasquages, avis: AvisDuGeste, envoi: Envoi) {
-    val couleurs = LocalCouleurs.current
     var retires by remember { mutableStateOf(emptySet<Int>()) }
     val restants = masques.filter { it.auteurId !in retires }
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Mise.marge, vertical = 16.dp),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Mise.marge, vertical = Mise.ecart),
         verticalArrangement = Arrangement.spacedBy(Mise.ecart),
     ) {
         if (restants.isEmpty()) {
@@ -89,22 +87,24 @@ private fun ListeDesMasques(masques: List<Masquage>, service: ServiceMasquages, 
             )
         }
         restants.forEach { masque -> LigneMasque(masque, service, avis, envoi) { retires = retires + masque.auteurId } }
-        Text(stringResource(R.string.masquage_aide), style = MaterialTheme.typography.bodySmall, color = couleurs.textMuted)
+        Note(stringResource(R.string.masquage_aide))
     }
 }
 
-/** Le nom, depuis quand, puis « Ne plus masquer ». */
+/** Le nom, depuis quand, puis « Ne plus masquer » — dessous quand la place manque, comme l'iOS (`RangeeAGeste`) : un nom ne se coupe pas (#797). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LigneMasque(masque: Masquage, service: ServiceMasquages, avis: AvisDuGeste, envoi: Envoi, retire: () -> Unit) {
-    val couleurs = LocalCouleurs.current
     val ressources = LocalResources.current
-    Row(Modifier.fillMaxWidth().testTag(ReperesMasquage.masque(masque.auteurId)), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(masque.auteur, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = couleurs.text)
-            Text(
-                stringResource(R.string.masquage_depuis, FormatsDuSite.date(masque.creeLe)),
-                style = MaterialTheme.typography.bodySmall, color = couleurs.textMuted,
-            )
+    FlowRow(
+        Modifier.fillMaxWidth().testTag(ReperesMasquage.masque(masque.auteurId)),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(Mise.proche),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.padding(end = Mise.ecart)) {
+            Nom(masque.auteur)
+            Note(stringResource(R.string.masquage_depuis, FormatsDuSite.date(masque.creeLe)))
         }
         val geste = gesteEnLigne(!envoi.enCours)
         val libelle = stringResource(R.string.masquage_ne_plus_masquer_qui, masque.auteur)

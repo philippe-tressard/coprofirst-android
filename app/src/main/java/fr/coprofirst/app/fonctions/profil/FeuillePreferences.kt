@@ -11,9 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,7 +24,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
@@ -34,6 +31,7 @@ import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.GesteEnLigne
 import fr.coprofirst.app.commun.Note
 import fr.coprofirst.app.commun.Section
+import fr.coprofirst.app.commun.TexteCourant
 import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.rememberEnvoi
 
@@ -77,14 +75,14 @@ fun FeuillePreferences(compte: UserRead, service: ServiceProfil, fermer: () -> U
             }
         },
     ) {
-        Section(null, note = stringResource(R.string.profil_preferences_restreindre_note)) {
+        Section(null, note = stringResource(R.string.profil_preferences_restreindre_note), enRetrait = false) {
             // Comme l'iOS : la restriction se grise en consultation hors ligne ; les cases suivent « Enregistrer », grisé lui aussi.
             Interrupteur(stringResource(R.string.profil_preferences_restreindre), restreindre, ReperesPreferences.RESTREINDRE, geste = gesteEnLigne()) {
                 restreindre = it
             }
         }
         TablesProfil.canauxNotifications.forEach { canal ->
-            Section(canal.titre) {
+            Section(canal.titre, enRetrait = false) {
                 listOf(canal.mon to R.string.profil_preferences_mon, canal.autres to R.string.profil_preferences_autres).filter { montree(it.first) }.forEach { (cle, libelle) ->
                     Interrupteur(
                         stringResource(libelle),
@@ -95,7 +93,7 @@ fun FeuillePreferences(compte: UserRead, service: ServiceProfil, fermer: () -> U
                 }
             }
         }
-        Column(Modifier.padding(horizontal = Mise.marge + 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Mise.proche)) {
             Note(stringResource(R.string.profil_preferences_toujours))
             AnimatedVisibility(lecture.heritees.any(montree)) { Note(stringResource(R.string.profil_preferences_heritees)) }
             resultat?.let { phrase ->
@@ -115,18 +113,16 @@ private fun Interrupteur(
     geste: GesteEnLigne = GesteEnLigne(true, Modifier),
     change: (Boolean) -> Unit,
 ) {
-    val couleurs = LocalCouleurs.current
     Row(
         geste.modifier.fillMaxWidth().heightIn(min = Mise.cible).testTag(repere)
-            .toggleable(valeur, enabled = geste.actif, role = Role.Switch, onValueChange = change),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .toggleable(valeur, enabled = geste.actif, role = Role.Switch, onValueChange = change)
+            .padding(vertical = Mise.serre),
+        horizontalArrangement = Arrangement.spacedBy(Mise.ecart),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(libelle, color = couleurs.text)
-            if (parDefaut) {
-                Text(stringResource(R.string.profil_preferences_par_defaut), style = MaterialTheme.typography.bodySmall, color = couleurs.textMuted)
-            }
+            TexteCourant(libelle)
+            if (parDefaut) Note(stringResource(R.string.profil_preferences_par_defaut))
         }
         Switch(checked = valeur, onCheckedChange = null, enabled = geste.actif)
     }

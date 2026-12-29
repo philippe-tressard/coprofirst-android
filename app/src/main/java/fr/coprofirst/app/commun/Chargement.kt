@@ -39,7 +39,8 @@ sealed interface EtatChargement<out T> {
  * ensuite. `recharger` (donné au contenu) relance ; `cle` relance quand elle change.
  *
  * Le squelette est un rendu factice du contenu, estompé : il réserve la place, ne
- * répond pas au toucher, et le lecteur d'écran l'annonce « Chargement ».
+ * répond pas au toucher, et le lecteur d'écran l'annonce « Chargement ». `enRetrait = false` : dans une
+ * page qui tient déjà la marge, l'erreur s'aligne sur elle (#797).
  */
 @Composable
 fun <T> Chargement(
@@ -47,6 +48,7 @@ fun <T> Chargement(
     modifier: Modifier = Modifier,
     cle: Any? = Unit,
     squelette: @Composable () -> Unit,
+    enRetrait: Boolean = true,
     contenu: @Composable (valeur: T, recharger: () -> Unit) -> Unit,
 ) {
     val chargeur = rememberChargement(charger, cle)
@@ -60,7 +62,7 @@ fun <T> Chargement(
         when (courant) {
             EtatChargement.EnCours -> SqueletteEstompe(squelette)
             is EtatChargement.Pret -> contenu(courant.valeur, chargeur::relire)
-            is EtatChargement.Echec -> MessageErreur(courant.erreur, Modifier.padding(Mise.marge), reessayer = chargeur::reessayer)
+            is EtatChargement.Echec -> MessageErreur(courant.erreur, if (enRetrait) Modifier.padding(Mise.marge) else Modifier, reessayer = chargeur::reessayer)
         }
     }
 }

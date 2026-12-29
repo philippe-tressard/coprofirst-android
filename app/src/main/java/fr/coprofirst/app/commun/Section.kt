@@ -6,10 +6,12 @@ package fr.coprofirst.app.commun
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,14 +20,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.charte.Mise
 
 /**
  * Une section groupée, comme une `Section` de l'iOS (#138) : son libellé (un intitulé pour le
  * lecteur d'écran), sa carte, sa note dessous, à la marge de l'écran — `enRetrait = false` dans
- * une page déjà en retrait. Profil, À propos, la feuille « Résidences ».
+ * une page déjà en retrait. Profil, À propos, la feuille « Résidences ». Le titre, la carte et la
+ * note partagent les mêmes bords, gauche et droit (#797).
  */
 @Composable
 fun Section(
@@ -36,30 +39,47 @@ fun Section(
     contenu: @Composable ColumnScope.() -> Unit,
 ) {
     val marge = if (enRetrait) Modifier.padding(horizontal = Mise.marge) else Modifier
-    Column(modifier.fillMaxWidth().then(marge), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (titre != null) {
-            Libelle(titre, Modifier.padding(start = 4.dp).semantics { heading() })
-        }
+    Column(modifier.fillMaxWidth().then(marge), verticalArrangement = Arrangement.spacedBy(Mise.proche)) {
+        if (titre != null) Libelle(titre, Modifier.semantics { heading() })
         Carte(contenu = contenu)
-        if (note != null) Note(note, Modifier.padding(horizontal = 4.dp))
+        if (note != null) Note(note)
     }
 }
 
-/** Une phrase discrète, sous une section ou dans une carte. */
+/** Une phrase discrète, sous une section ou dans une carte ; `fort` : en gras, l'état qu'elle porte. */
 @Composable
-fun Note(texte: String, modifier: Modifier = Modifier, couleur: Color = LocalCouleurs.current.textMuted) =
-    Text(texte, style = MaterialTheme.typography.bodySmall, color = couleur, modifier = modifier)
+fun Note(texte: String, modifier: Modifier = Modifier, couleur: Color = LocalCouleurs.current.textMuted, fort: Boolean = false) =
+    Text(texte, style = MaterialTheme.typography.bodySmall, color = couleur, fontWeight = if (fort) FontWeight.SemiBold else null, modifier = modifier)
 
-/** Une valeur et son libellé, sur une ligne (`LabeledContent` de l'iOS). */
+/** Le nom d'une personne, d'une résidence, d'un appareil, en tête de sa carte (`.headline` de l'iOS). */
 @Composable
-fun LigneValeur(libelle: String, valeur: String) {
-    val couleurs = LocalCouleurs.current
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = Mise.cible).semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+fun Nom(nom: String, modifier: Modifier = Modifier) =
+    Text(nom, style = MaterialTheme.typography.titleMedium, color = LocalCouleurs.current.text, modifier = modifier)
+
+/** Ce qui précise un nom, juste dessous : une adresse, un état (`.subheadline` sourd de l'iOS). */
+@Composable
+fun Precision(texte: String, modifier: Modifier = Modifier) =
+    Text(texte, style = MaterialTheme.typography.bodyMedium, color = LocalCouleurs.current.textMuted, modifier = modifier)
+
+/** Le texte courant d'une carte : une phrase à lire, le libellé d'une case (`.body` de l'iOS). */
+@Composable
+fun TexteCourant(texte: String, modifier: Modifier = Modifier) =
+    Text(texte, style = MaterialTheme.typography.bodyLarge, color = LocalCouleurs.current.text, modifier = modifier)
+
+/**
+ * Une valeur et son libellé (`LabeledContent` de l'iOS) : le libellé au bord gauche, la valeur au bord
+ * droit ; la valeur passe dessous, à gauche, quand la place manque — jamais un mot coupé en lettres (#797).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun LigneValeur(libelle: String, valeur: String, modifier: Modifier = Modifier) {
+    FlowRow(
+        modifier.fillMaxWidth().heightIn(min = Mise.cible).semantics(mergeDescendants = true) {}.padding(vertical = Mise.serre),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.Center,
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(libelle, color = couleurs.text, modifier = Modifier.weight(1f))
-        Text(valeur, color = couleurs.textMuted)
+        TexteCourant(libelle, Modifier.padding(end = Mise.ecart))
+        SelectionContainer { Text(valeur, style = MaterialTheme.typography.bodyLarge, color = LocalCouleurs.current.textMuted) }
     }
 }

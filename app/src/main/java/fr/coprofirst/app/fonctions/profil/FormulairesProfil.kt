@@ -7,7 +7,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
@@ -27,7 +26,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
@@ -64,14 +62,9 @@ fun ChampProfil(
             capitalization = if (clavier == KeyboardType.Text) KeyboardCapitalization.Sentences else KeyboardCapitalization.None,
             autoCorrectEnabled = clavier == KeyboardType.Text,
         ),
-        modifier = modifier.fillMaxWidth().padding(horizontal = Mise.marge).testTag(repere),
+        modifier = modifier.fillMaxWidth().testTag(repere),
     )
 }
-
-/** Un mot de passe d'un formulaire du Profil : `ChampSecret`, à la marge de ses champs. */
-@Composable
-internal fun SecretProfil(valeur: String, libelle: String, repere: String, onChange: (String) -> Unit) =
-    ChampSecret(valeur, libelle, repere, Modifier.padding(horizontal = Mise.marge), onChange = onChange)
 
 /**
  * « Informations personnelles », comme l'iOS (`FormulaireIdentite`) : prénom, nom,
@@ -98,30 +91,30 @@ fun FormulaireIdentite(compte: UserRead, service: ServiceProfil, fermer: () -> U
             }
         },
     ) {
-        envoi.erreur?.let { MessageErreur(it, Modifier.padding(horizontal = Mise.marge)) }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        envoi.erreur?.let { MessageErreur(it) }
+        Column(verticalArrangement = Arrangement.spacedBy(Mise.proche)) {
             ChampProfil(saisie.prenom, stringResource(R.string.profil_prenom), ReperesProfil.IDENTITE_PRENOM) { saisie = saisie.copy(prenom = it) }
             ChampProfil(saisie.nom, stringResource(R.string.profil_nom), ReperesProfil.IDENTITE_NOM) { saisie = saisie.copy(nom = it) }
             // Le nom tel qu'il sera affiché, rendu par le serveur (`NomDeLaSaisie` de l'iOS) : celui du compte d'emblée.
             NomDeLaSaisie(
                 saisie.prenom, saisie.nom, service, "profil.identite.nom-affiche",
-                Modifier.padding(horizontal = Mise.marge + 4.dp), connu = compte.nomAffiche,
+                connu = compte.nomAffiche,
             )
         }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Mise.proche)) {
             ChampProfil(saisie.email, stringResource(R.string.profil_email), ReperesProfil.IDENTITE_EMAIL, clavier = KeyboardType.Email) {
                 saisie = saisie.copy(email = it)
             }
             AnimatedVisibility(nouvelle) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SecretProfil(saisie.motDePasseActuel, stringResource(R.string.profil_mot_de_passe_actuel), ReperesProfil.IDENTITE_MOT_DE_PASSE) {
+                Column(verticalArrangement = Arrangement.spacedBy(Mise.proche)) {
+                    ChampSecret(saisie.motDePasseActuel, stringResource(R.string.profil_mot_de_passe_actuel), ReperesProfil.IDENTITE_MOT_DE_PASSE) {
                         saisie = saisie.copy(motDePasseActuel = it)
                     }
-                    Note(stringResource(R.string.profil_changement_adresse), Modifier.padding(horizontal = Mise.marge + 4.dp))
+                    Note(stringResource(R.string.profil_changement_adresse))
                 }
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Mise.proche)) {
             ChampProfil(saisie.telephone, stringResource(R.string.profil_telephone), ReperesProfil.IDENTITE_TELEPHONE, exemple = stringResource(R.string.profil_exemple_telephone), clavier = KeyboardType.Phone) {
                 saisie = saisie.copy(telephone = it)
             }
@@ -176,24 +169,23 @@ fun ChampsMotDePasse(service: ServiceProfil, temporaire: Boolean, reussi: suspen
     } else {
         Triple(R.string.profil_mot_de_passe_actuel, R.string.profil_mot_de_passe_aide, R.string.profil_modifier_mot_de_passe)
     }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SecretProfil(actuel, stringResource(libelleActuel), ReperesProfil.MOT_DE_PASSE_ACTUEL) { actuel = it }
-        Note(stringResource(aide), Modifier.padding(horizontal = Mise.marge + 4.dp))
+    Column(verticalArrangement = Arrangement.spacedBy(Mise.proche)) {
+        ChampSecret(actuel, stringResource(libelleActuel), ReperesProfil.MOT_DE_PASSE_ACTUEL) { actuel = it }
+        Note(stringResource(aide))
     }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SecretProfil(nouveau, stringResource(R.string.profil_nouveau_mot_de_passe), ReperesProfil.MOT_DE_PASSE_NOUVEAU) { nouveau = it }
-        SecretProfil(confirmation, stringResource(R.string.profil_confirmation), ReperesProfil.MOT_DE_PASSE_CONFIRMATION) { confirmation = it }
-        val marge = Modifier.padding(horizontal = Mise.marge + 4.dp)
+    Column(verticalArrangement = Arrangement.spacedBy(Mise.proche)) {
+        ChampSecret(nouveau, stringResource(R.string.profil_nouveau_mot_de_passe), ReperesProfil.MOT_DE_PASSE_NOUVEAU) { nouveau = it }
+        ChampSecret(confirmation, stringResource(R.string.profil_confirmation), ReperesProfil.MOT_DE_PASSE_CONFIRMATION) { confirmation = it }
         when {
             confirmation.isNotEmpty() && confirmation != nouveau ->
-                Note(stringResource(R.string.profil_confirmation_differe), marge, couleurs.danger)
-            attente != null -> Note(attente.phrase(temporaire), marge)
+                Note(stringResource(R.string.profil_confirmation_differe), couleur = couleurs.danger)
+            attente != null -> Note(attente.phrase(temporaire))
         }
     }
-    envoi.erreur?.let { MessageErreur(it, Modifier.padding(horizontal = Mise.marge)) }
+    envoi.erreur?.let { MessageErreur(it) }
     BoutonPlein(
         bouton,
-        Modifier.padding(horizontal = Mise.marge).testTag(ReperesProfil.MOT_DE_PASSE_MODIFIER),
+        Modifier.testTag(ReperesProfil.MOT_DE_PASSE_MODIFIER),
         actif = attente == null,
         enCours = envoi.enCours,
     ) {

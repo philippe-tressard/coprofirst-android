@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,14 +18,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.AvisEphemere
 import fr.coprofirst.app.commun.BoutonPlein
 import fr.coprofirst.app.commun.FeuillePleine
+import fr.coprofirst.app.commun.Note
+import fr.coprofirst.app.commun.Precision
 import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.fonctions.espacecs.Champ
 import fr.coprofirst.app.fonctions.espacecs.FeuilleAnnuaire
@@ -51,12 +49,14 @@ internal fun FeuilleMesTelevisions(service: ServiceTelevisions, fermer: () -> Un
     FeuillePleine(stringResource(R.string.televisions_titre), ReperesTelevisions.OK, fermer) {
         AvisEphemere(avis) {
             Column(
-                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Mise.marge, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Mise.marge, vertical = Mise.ecart),
+                verticalArrangement = Arrangement.spacedBy(Mise.groupe),
             ) {
-                val geste = gesteEnLigne()
-                BoutonPlein(R.string.televisions_appairer, geste.modifier.testTag(ReperesTelevisions.APPAIRER), actif = geste.actif) { feuille = true }
-                Text(stringResource(R.string.televisions_aide), style = MaterialTheme.typography.bodySmall, color = LocalCouleurs.current.textMuted)
+                Column(verticalArrangement = Arrangement.spacedBy(Mise.proche)) {
+                    val geste = gesteEnLigne()
+                    BoutonPlein(R.string.televisions_appairer, geste.modifier.testTag(ReperesTelevisions.APPAIRER), actif = geste.actif) { feuille = true }
+                    Note(stringResource(R.string.televisions_aide))
+                }
                 ListeDesTelevisions(service, avis, relectures)
             }
         }
@@ -84,12 +84,7 @@ private fun ListeDesTelevisions(service: ServiceTelevisions, avis: AvisDuGeste, 
     ) { service.retirer(it.id) }
     ListeDesAppareils(
         charger = { service.televisions() }, cle = cle, squelette = stringResource(R.string.squelette_television_nom), avis = avis,
-        vide = {
-            Text(
-                stringResource(R.string.televisions_vide), Modifier.testTag(ReperesTelevisions.VIDE),
-                style = MaterialTheme.typography.bodyMedium, color = LocalCouleurs.current.textMuted,
-            )
-        },
+        vide = { Precision(stringResource(R.string.televisions_vide), Modifier.testTag(ReperesTelevisions.VIDE)) },
         retrait = retrait,
     ) { tv, retirer ->
         CarteAppareil(

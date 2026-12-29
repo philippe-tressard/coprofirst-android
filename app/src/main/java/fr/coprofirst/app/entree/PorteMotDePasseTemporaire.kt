@@ -3,14 +3,12 @@
 
 package fr.coprofirst.app.entree
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.GestesDeSortie
@@ -33,7 +31,7 @@ fun PorteMotDePasseTemporaire(session: SessionOuverte, sortie: GestesDeSortie, r
     PorteDeResidence(session, sortie, stringResource(R.string.profil_temporaire_titre), "motDePasse.titre", relire) { porte ->
         if (change) {
             // Le mot de passe temporaire ne vaut plus : rien à ressaisir, seulement la relecture.
-            Note(stringResource(R.string.profil_temporaire_relecture_echouee), Modifier.padding(horizontal = porte.marge))
+            Note(stringResource(R.string.profil_temporaire_relecture_echouee))
         } else {
             // Relu d'abord : le formulaire quitté plus tôt annulerait la relecture. Le drapeau
             // tombé, la porte se lève ; sinon la phrase remplace le formulaire.
