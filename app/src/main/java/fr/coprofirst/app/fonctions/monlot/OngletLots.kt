@@ -8,11 +8,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
@@ -33,6 +31,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import fr.coprofirst.app.commun.RangeeDefilante
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Typo
@@ -116,7 +115,7 @@ private fun ChoixDuLot(lots: List<LotDuCompte>, selection: LotDuCompte?, repere:
     if (lots.size < 2) return
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Libelle(stringResource(R.string.monlot_lot_affiche))
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        RangeeDefilante {
             lots.forEach { lot ->
                 Pastille(lot.designation(), retenue = lot.id == selection?.id, modifier = Modifier.testTag(repere(lot.id))) { choisir(lot.id) }
             }

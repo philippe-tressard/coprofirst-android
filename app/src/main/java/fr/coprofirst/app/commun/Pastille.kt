@@ -48,6 +48,7 @@ fun Pastille(
     val texte = if (retenue) couleurs.surPlein else couleurs.text
     Row(
         modifier
+            .retenueDansLaRangee(retenue)
             .heightIn(min = Mise.cible)
             .clip(CircleShape)
             .background(if (retenue) teinte ?: couleurs.primaryPlein else couleurs.surface)

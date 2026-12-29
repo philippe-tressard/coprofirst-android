@@ -5,7 +5,6 @@ package fr.coprofirst.app.fonctions.affaires
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +21,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,6 +55,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import fr.coprofirst.app.commun.RangeeDefilante
+import fr.coprofirst.app.commun.retenueDansLaRangee
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
@@ -162,15 +162,13 @@ internal fun KanbanAffaires(ctx: ContexteAffaires) {
 @Composable
 private fun Sauts(colonnes: List<ColonneKanban>, visible: String?, etat: EtatAffaires, aller: (Int) -> Unit) {
     val c = LocalCouleurs.current
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Mise.marge, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+    RangeeDefilante(marges = PaddingValues(horizontal = Mise.marge, vertical = 8.dp)) {
         colonnes.forEachIndexed { i, colonne ->
             val nombre = etat.cartes(colonne).size
             val vocal = pluralStringResource(R.plurals.kanban_colonne_vocal, nombre, colonne.libelle, nombre)
             Row(
                 Modifier
+                    .retenueDansLaRangee(visible == colonne.id)
                     .heightIn(min = Mise.cible)
                     .clip(CircleShape)
                     .background(if (visible == colonne.id) c.primaryLight else c.surface)

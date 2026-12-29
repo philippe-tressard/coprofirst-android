@@ -4,13 +4,11 @@
 package fr.coprofirst.app.fonctions.espacecs
 
 import fr.coprofirst.app.commun.miseenpage.OccuperLaColonneDeFiche
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -35,6 +33,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import fr.coprofirst.app.commun.RangeeDefilante
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
@@ -75,7 +74,7 @@ fun OngletReporting(service: ServiceReporting, actualisation: Int, ouvrir: (Dest
     var mode by rememberSaveable { mutableStateOf(modes.first().first) }
     val c = LocalCouleurs.current
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        RangeeDefilante {
             modes.forEach { (code, libelle) ->
                 Pastille(libelle, mode == code, Modifier.testTag(ReperesEspaceCS.reportingMode(code))) { mode = code }
             }

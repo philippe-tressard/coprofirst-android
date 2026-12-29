@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.modeles.AvisListe
 import fr.coprofirst.api.modeles.AvisRead
+import fr.coprofirst.app.commun.RangeeDefilante
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
@@ -108,7 +109,7 @@ private fun Avis(liste: AvisListe, contexte: ContexteOnglet, service: ServiceCom
             color = couleurs.textMuted,
             modifier = Modifier.fillMaxWidth().background(couleurs.infoFond, RoundedCornerShape(Mise.rayon)).padding(12.dp),
         )
-        RangeeFiltres {
+        RangeeDefilante {
             Pastille(stringResource(R.string.avis_toutes), note == null) { note = null }
             (ConstantesDuServeur.NOTE_MAX downTo ConstantesDuServeur.NOTE_MIN).forEach { valeur ->
                 Pastille(stringResource(R.string.avis_filtre_note, valeur), note == valeur) { note = valeur }

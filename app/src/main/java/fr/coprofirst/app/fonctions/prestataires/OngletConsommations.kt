@@ -3,13 +3,10 @@
 
 package fr.coprofirst.app.fonctions.prestataires
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Speed
@@ -31,6 +28,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import fr.coprofirst.app.commun.RangeeDefilante
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
@@ -103,7 +101,7 @@ internal fun OngletConsommations(donnees: DonneesPrestataires, service: ServiceP
 @Composable
 private fun ChoixCompteur(compteurs: List<Compteur>, choisi: String, choisir: (String) -> Unit) {
     val haptique = LocalHapticFeedback.current
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    RangeeDefilante {
         compteurs.forEach { c ->
             Pastille(c.libelle, retenue = c.typeCompteur == choisi, modifier = Modifier.testTag(ReperesPrestataires.compteur(c.typeCompteur))) {
                 if (c.typeCompteur != choisi) {
