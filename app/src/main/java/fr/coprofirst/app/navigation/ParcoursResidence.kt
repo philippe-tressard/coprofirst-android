@@ -13,7 +13,6 @@ import fr.coprofirst.api.routes.NotificationsApi
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.RolesConnus
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 import fr.coprofirst.app.session.audience.MesureAudience
 import fr.coprofirst.app.session.audience.ReponseMesure
 import kotlinx.coroutines.NonCancellable
@@ -30,21 +29,21 @@ interface ServiceCompte {
     suspend fun moi(): UserRead
 
     /**
-     * PATCH /auth/me/opt-out-telemetrie : la réponse à la question de la mesure d'audience (#757), dans les deux sens. `anonyme` :
-     * elle a été donnée au texte qui annonce le comptage sans le nom (#769) ; sinon le champ ne part pas, et un « Non » ne compte rien.
+     * PATCH /auth/me/opt-out-telemetrie : la réponse à la question de la mesure d'audience (#757), dans les deux sens. `anonyme`
+     * part toujours : elle est donnée au texte qui annonce le comptage sans le nom (#769), et sans lui le serveur ne compterait rien d'un « Non ».
      */
-    suspend fun repondreMesure(accepte: Boolean, anonyme: Boolean)
+    suspend fun repondreMesure(accepte: Boolean)
 
     /** POST /auth/question-mesure/fermer : la question fermée sans réponse, que le serveur ne repose plus (coprofirst#4255). */
     suspend fun fermerLaQuestion()
 
-    /** POST /auth/question-mesure/plus-tard (greffée) : ni réponse ni refus, le serveur la repose à la connexion suivante (#769). */
+    /** POST /auth/question-mesure/plus-tard : ni réponse ni refus, le serveur la repose à la connexion suivante (#769). */
     suspend fun reporterLaQuestion()
 
     /** GET /auth/passkeys et GET /auth/identites : ce qui ouvre le compte sans mot de passe (#758). Les deux ou rien : le serveur refuse une réponse partielle. */
     suspend fun moyensDEntree(): List<MoyenDEntree>
 
-    /** POST /auth/moyens-d-entree/revue (greffée) : une réponse par ligne ; le compte relu revient. */
+    /** POST /auth/moyens-d-entree/revue : une réponse par ligne ; le compte relu revient. */
     suspend fun repondreAuxMoyens(motDePasse: String, reponses: Map<MoyenDEntree, Boolean>): UserRead
 
     /** Compté sur GET /notifications : aucune route ne sert ce nombre seul (l'iOS de même). */
@@ -54,8 +53,8 @@ interface ServiceCompte {
 class ServiceCompteApi(private val session: SessionOuverte) : ServiceCompte {
     override suspend fun moi(): UserRead = session.appeler { base, client -> AuthApi(base, client).getAuthMe() }
 
-    override suspend fun repondreMesure(accepte: Boolean, anonyme: Boolean) {
-        val reponse = OptOutTelemetrieBody(!accepte, anonyme = true.takeIf { anonyme })
+    override suspend fun repondreMesure(accepte: Boolean) {
+        val reponse = OptOutTelemetrieBody(!accepte, anonyme = true)
         session.appeler { base, client -> AuthApi(base, client).patchAuthMeOptOutTelemetrie(reponse) }
     }
 
@@ -149,8 +148,11 @@ data class EtatResidence(
     val langueDuCompte: String? = null,
     val langueLue: Boolean = false,
 ) {
-    /** Le compte refuse-t-il la mesure d'audience ? `null` tant qu'il n'est pas lu. */
-    val refusMesure: Boolean? get() = reponseMesure?.refusee
+    /**
+     * Le compte refuse-t-il la mesure d'audience ? `null` tant qu'il n'est pas lu. Un « Non » lu hors ligne a pu être gardé avant que le
+     * serveur distingue celui qui ne compte rien (`telemetrie_muette`, #769) : il coupe l'envoi jusqu'à la relecture (#782).
+     */
+    val refusMesure: Boolean? get() = reponseMesure?.let { it.refusee || compteGarde && it.accepte == false }
 
     /** La question de la mesure s'affiche-t-elle à cette ouverture ? */
     val questionAPoser: Boolean get() = questionServie == true && !questionFermee && !compteGarde
@@ -217,7 +219,7 @@ class ParcoursResidence(
         _etat.update {
             it.copy(
                 droits = DroitsOnglet.depuis(moi), idDuCompte = moi.id, roles = roles,
-                reponseMesure = ReponseMesure.lue(moi, session.installation), compteGarde = garde, questionReposee = moi.telemetrieQuestionReposee == true,
+                reponseMesure = ReponseMesure.lue(moi), compteGarde = garde, questionReposee = moi.telemetrieQuestionReposee == true,
                 questionServie = if (garde) it.questionServie else it.questionServie != false && doitSePoser(moi),
                 saisieAffaire = moi.saisieAffaireEffective, logement = moi.libelleLogement?.takeIf { l -> l.isNotBlank() },
                 motDePasseAChanger = moi.motDePasseAChanger == true,
@@ -230,29 +232,26 @@ class ParcoursResidence(
     }
 
     /**
-     * La réponse à la question de la mesure d'audience (#757) ; `anonyme` : le texte affiché annonçait le comptage sans le nom (#769). Elle se note dès que le serveur l'a prise, sans attendre la
-     * relecture du compte, qui peut manquer : un « Non » vaut aussitôt. Partie, elle va au bout même si l'écran se quitte :
+     * La réponse à la question de la mesure d'audience (#757). Elle se note dès que le serveur l'a prise, sans attendre la relecture
+     * du compte, qui peut manquer : un « Non » vaut aussitôt. Partie, elle va au bout même si l'écran se quitte :
      * le serveur tiendrait sinon un « Non » que l'app ignore.
      */
-    suspend fun repondreMesure(accepte: Boolean, anonyme: Boolean, mesure: MesureAudience?) {
+    suspend fun repondreMesure(accepte: Boolean, mesure: MesureAudience?) {
         val enregistrer = suspend {
-            compte.repondreMesure(accepte, anonyme)
-            _etat.update { it.copy(reponseMesure = ReponseMesure.de(accepte, anonyme), questionServie = false) }
+            compte.repondreMesure(accepte)
+            _etat.update { it.copy(reponseMesure = ReponseMesure.de(accepte), questionServie = false) }
         }
         withContext(NonCancellable) { if (mesure != null) mesure.repondre(enregistrer) else enregistrer() }
         relireDroits()
     }
 
-    /** Le serveur le dit depuis la 4.63.0 ; avant, la question se pose tant que le compte n'y a pas répondu (#757). */
+    /** Le serveur dit quand (coprofirst#4255) : sans réponse ne suffit pas. */
     private fun doitSePoser(moi: UserRead): Boolean =
-        moi.telemetrieQuestionReposee == true || moi.telemetrieADemander == true && (!serveurRetientLaQuestion || moi.telemetrieQuestionAPoser == true)
-
-    private val serveurRetientLaQuestion get() = session.installation.sert(VersionContrat.QUESTION_MESURE)
+        moi.telemetrieQuestionReposee == true || moi.telemetrieADemander == true && moi.telemetrieQuestionAPoser == true
 
     /**
      * La personne ferme la fenêtre sans répondre : le serveur ne repose plus la question (coprofirst#4255), et rien n'est
-     * accepté. Un échec ne se dit pas : elle reviendrait simplement une autre fois. Avant la 4.63.0, elle revient à
-     * l'ouverture suivante.
+     * accepté. Un échec ne se dit pas : elle reviendrait simplement une autre fois.
      */
     fun fermerLaQuestion() = quitterLaQuestion { compte.fermerLaQuestion() }
 
@@ -261,7 +260,6 @@ class ParcoursResidence(
 
     private fun quitterLaQuestion(dire: suspend () -> Unit) {
         remettreLaQuestion()
-        if (!serveurRetientLaQuestion) return
         viewModelScope.launch {
             try {
                 withContext(NonCancellable) { dire() }

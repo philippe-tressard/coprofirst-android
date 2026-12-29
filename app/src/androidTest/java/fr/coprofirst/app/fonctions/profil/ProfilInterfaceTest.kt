@@ -48,10 +48,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Plus › Profil, comme l'iOS (`SuppressionCompteUITests`) : la demande de suppression du
- * compte depuis l'app — ce qui sera effacé dit d'abord, le mot de passe exigé, la phrase
- * du serveur sur un refus, la demande retirable. Contre un serveur local en HTTPS, qui
- * refuse le mot de passe « refuse » comme le ferait le vrai.
+ * Plus › Profil, comme l'iOS, contre un serveur local en HTTPS. Le compte supprimé depuis l'app :
+ * `SuppressionImmediateInterfaceTest` ; ici, la demande déposée avant, encore ouverte.
  */
 @RunWith(AndroidJUnit4::class)
 class ProfilInterfaceTest {
@@ -59,10 +57,9 @@ class ProfilInterfaceTest {
     val ecran = createComposeRule()
     private val serveur = ServeurDeTest()
 
-    /** La demande en cours, côté serveur. */
+    /** Une demande déposée avant l'effacement immédiat, côté serveur. */
     @Volatile
     private var demandeOuverte = false
-    private val motsDePasseRecus = mutableListOf<String>()
     private val saisies = mutableListOf<String>()
 
     /** #177 : le serveur ne répond pas à la déconnexion. */
@@ -110,21 +107,11 @@ class ProfilInterfaceTest {
     }
 
     private fun suppression(request: RecordedRequest): MockResponse = when (request.method) {
-        "POST" -> {
-            val corps = request.body?.utf8().orEmpty()
-            synchronized(motsDePasseRecus) { motsDePasseRecus += corps }
-            if ("\"refuse\"" in corps) {
-                reponseJson(400, FixturesProfil.MOT_DE_PASSE_INCORRECT)
-            } else {
-                demandeOuverte = true
-                reponseJson(201, FixturesProfil.DEMANDE)
-            }
-        }
         "DELETE" -> {
             demandeOuverte = false
             MockResponse.Builder().code(204).build()
         }
-        else -> reponseJson(200, if (demandeOuverte) FixturesProfil.ETAT_AVEC_DEMANDE else FixturesProfil.ETAT_SANS_DEMANDE)
+        else -> reponseJson(200, if (demandeOuverte) FixturesProfil.ETAT_AVEC_DEMANDE else FixturesProfil.ETAT_IMMEDIAT)
     }
 
     @Before
@@ -169,30 +156,15 @@ class ProfilInterfaceTest {
         ecran.attendreTexte("Connectez-vous à votre espace")
     }
 
+    /** Une demande déposée avant l'effacement immédiat (#772), encore ouverte : elle se dit avec son délai, sans autre geste que son retrait. */
     @Test
-    fun laDemandeSeFaitAvecLeMotDePasseEtSeRetire() {
-        ecran.toucherTag(ReperesProfil.SUPPRESSION_DEMANDER)
-
-        // La feuille dit ce qui sera effacé (phrases servies) avant de demander quoi que ce soit.
-        ecran.attendreTexte("Ancien résident")
-        ecran.onNodeWithTag(ReperesProfil.FEUILLE_SUPPRESSION_CONFIRMER).assertIsNotEnabled()
-
-        // Un mot de passe refusé par le serveur : sa phrase, la feuille reste.
-        val motDePasse = ecran.onNodeWithTag(ReperesProfil.FEUILLE_SUPPRESSION_MOT_DE_PASSE)
-        motDePasse.performTextInput("refuse")
-        ecran.toucherTag(ReperesProfil.FEUILLE_SUPPRESSION_CONFIRMER)
-        ecran.attendreTexte("Mot de passe incorrect.")
-
-        // Le bon mot de passe : la demande part, la feuille se ferme, on peut la retirer.
-        motDePasse.performTextClearance()
-        motDePasse.performTextInput("secret")
-        ecran.toucherTag(ReperesProfil.FEUILLE_SUPPRESSION_CONFIRMER)
-        ecran.attendreTexte("Un accusé de réception vous est adressé.")
+    fun uneDemandeEncoreOuverteSeDitEtSeRetire() {
+        ecran.ouvrirLaPageDePlus("a-propos")
+        demandeOuverte = true
+        ecran.ouvrirLaPageDePlus("profil")
         ecran.amenerTag(ReperesProfil.SUPPRESSION_RETIRER)
-        assertTrue(ecran.onAllNodes(hasTestTag(ReperesProfil.SUPPRESSION_DEMANDER)).fetchSemanticsNodes().isEmpty())
-        assertTrue("le mot de passe est parti, au serveur local seul", motsDePasseRecus.size == 2)
-
-        // Retirée : le compte est conservé, le geste revient.
+        ecran.attendreTexte("Demande de suppression envoyée le 12 nov. 2026. L'administration de la résidence la traite sous 30 jours au plus.")
+        ecran.onNodeWithTag(ReperesProfil.SUPPRESSION_DEMANDER).assertDoesNotExist()
         ecran.toucherTag(ReperesProfil.SUPPRESSION_RETIRER)
         ecran.attendreTexte("votre compte est conservé")
         ecran.amenerTag(ReperesProfil.SUPPRESSION_DEMANDER)

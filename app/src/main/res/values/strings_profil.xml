@@ -140,17 +140,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
         <item quantity="many">L\'administration de la résidence la traite sous %1$d jours au plus.</item>
         <item quantity="other">L\'administration de la résidence la traite sous %1$d jours au plus.</item>
     </plurals>
-    <string name="profil_suppression_invitation">Vous pouvez demander la suppression de votre compte</string>
-    <plurals name="profil_invitation_delai">
-        <item quantity="one"> ; l\'administration de la résidence la traite sous %1$d jour au plus.</item>
-        <item quantity="many"> ; l\'administration de la résidence la traite sous %1$d jours au plus.</item>
-        <item quantity="other"> ; l\'administration de la résidence la traite sous %1$d jours au plus.</item>
-    </plurals>
     <string name="profil_retirer_demande">Retirer ma demande</string>
-    <string name="profil_demander_suppression">Demander la suppression de mon compte</string>
-    <string name="profil_confirmer_demande">Confirmer la demande</string>
     <string name="profil_mot_de_passe_confirmer">Votre mot de passe, pour confirmer</string>
-    <string name="profil_motif_facultatif">Motif (facultatif)</string>
     <string name="profil_demande_suppression_envoyee">Demande de suppression envoyée. Un accusé de réception vous est adressé.</string>
     <string name="profil_suppression_immediate">La suppression est prise en compte immédiatement, sans retour arrière.</string>
     <string name="profil_raison_facultative">Raison (facultatif)</string>

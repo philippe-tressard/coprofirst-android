@@ -157,7 +157,7 @@ data class ReferentielsAffaires(
 
         /**
          * S'offre ce que `a_proposer` dit (#779) : `proposable` y tait les états que les apps d'avant ne savaient pas envoyer.
-         * Une installation plus ancienne ne le sert pas, et il se lit alors FAUX partout : c'est `proposable` qui dit.
+         * Une lecture gardée hors ligne d'avant lui ne le porte pas, et il se lit alors FAUX partout : c'est `proposable` qui dit.
          */
         private fun proposes(servis: List<StatutServi>): List<Statut> {
             val dit = servis.any { it.aProposer == true }

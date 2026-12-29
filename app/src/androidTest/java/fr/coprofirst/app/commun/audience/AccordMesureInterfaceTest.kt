@@ -28,7 +28,6 @@ import fr.coprofirst.app.fonctions.profil.FixturesProfil
 import fr.coprofirst.app.navigation.ouvrirLaPageDePlus
 import fr.coprofirst.app.session.SessionsGardees
 import fr.coprofirst.app.session.SessionsGardeesEnMemoire
-import fr.coprofirst.app.session.VersionContrat
 import fr.coprofirst.app.session.audience.AppareilAudience
 import fr.coprofirst.app.session.audience.MesureAudience
 import fr.coprofirst.app.session.audience.ServiceAudienceApi
@@ -59,7 +58,7 @@ class AccordMesureInterfaceTest {
     private val reports = CopyOnWriteArrayList<String>()
 
     @Volatile
-    private var champs = "\"opt_out_telemetrie\": true, \"telemetrie_a_demander\": true"
+    private var champs = "\"opt_out_telemetrie\": true, \"telemetrie_a_demander\": true, \"telemetrie_question_a_poser\": true"
     private val mesure = MesureAudience(
         ServiceAudienceApi { AppareilAudience.TELEPHONE },
         CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
@@ -72,10 +71,10 @@ class AccordMesureInterfaceTest {
 
     private lateinit var parcours: ParcoursEntree
 
-    private fun ouvrir(contrat: String = VERSION_CONTRAT_PLANCHER, gardees: SessionsGardees = SessionsGardees.Indisponibles) {
+    private fun ouvrir(gardees: SessionsGardees = SessionsGardees.Indisponibles) {
         serveur.serveur.dispatcher = repartiteur { methode, chemin, corps ->
             when {
-                chemin.endsWith("/config") -> 200 to """{"site_nom": "Les Glycines", "version_contrat": "$contrat"}"""
+                chemin.endsWith("/config") -> 200 to """{"site_nom": "Les Glycines", "version_contrat": "$VERSION_CONTRAT_PLANCHER"}"""
                 chemin.endsWith("/auth/login") -> 200 to "{}"
                 chemin.endsWith("/auth/me/opt-out-telemetrie") && methode == "PATCH" -> {
                     reponses += corps.replace(" ", "")
@@ -109,7 +108,6 @@ class AccordMesureInterfaceTest {
         ecran.onNodeWithTag(ReperesMesure.OUI).assertIsNotSelected()
         ecran.onNodeWithTag(ReperesMesure.NON).assertIsNotSelected()
         // À quoi sert un Oui, puis les droits de la personne, sous les deux réponses (coprofirst#4255).
-        assertFalse("cette installation ne sait pas la remettre", existe(ReperesMesure.PLUS_TARD))
         ecran.attendreTexte("Votre accord aide à voir ce qui sert vraiment")
         ecran.attendreTexte("Conformément au RGPD, vous pouvez exercer vos droits")
         ecran.amenerTag(ReperesMesure.POLITIQUE)
@@ -123,17 +121,17 @@ class AccordMesureInterfaceTest {
         ecran.attendreTexte("Camille EXEMPLE")
         ecran.amenerTag(ReperesMesure.OUI).assertIsSelected()
         ecran.toucherTag(ReperesMesure.NON)
-        ecran.attendreTexte("Votre refus est enregistré, et vos données de navigation sont effacées.")
+        ecran.attendreTexte("C’est noté : vos visites sont comptées sans votre nom, et vos données de navigation sont effacées.")
         ecran.amenerTag(ReperesMesure.NON).assertIsSelected()
         ecran.amenerTag(ReperesMesure.OUI).assertIsNotSelected()
-        assertEquals(listOf("""{"opt_out_telemetrie":false}""", """{"opt_out_telemetrie":true}"""), reponses.toList())
+        assertEquals(listOf("""{"opt_out_telemetrie":false,"anonyme":true}""", """{"opt_out_telemetrie":true,"anonyme":true}"""), reponses.toList())
     }
 
     /** #769 : l'ancien « Non » se redemande, en disant pourquoi ; rien n'est coché, et rien ne part avant la réponse. */
     @Test
     fun laQuestionReposeeDitPourquoiPuisCompteSansLeNom() {
         champs = "\"opt_out_telemetrie\": true, \"telemetrie_a_demander\": false, \"telemetrie_muette\": true, \"telemetrie_question_reposee\": true"
-        ouvrir(VersionContrat.MESURE_ANONYME.toString())
+        ouvrir()
         ecran.attendreTexte("La mesure d’audience change : avec « Non », vos visites sont désormais comptées de façon anonyme. Merci de répondre à nouveau.")
         ecran.attendreTexte("vos visites sont seulement comptées, sans votre nom")
         ecran.onNodeWithTag(ReperesMesure.NON).assertIsNotSelected().assertTextEquals("Non, anonyme")
@@ -153,8 +151,7 @@ class AccordMesureInterfaceTest {
     /** #769 : « Plus tard » remet la question, sans rien répondre ; un échec ne se dit pas. */
     @Test
     fun plusTardNEstNiUneReponseNiUneFermeture() {
-        champs += ", \"telemetrie_question_a_poser\": true"
-        ouvrir(VersionContrat.MESURE_ANONYME.toString())
+        ouvrir()
         ecran.attendreTexte(QUESTION)
         assertFalse("la question ne change que pour qui avait répondu", existe(ReperesMesure.REPOSEE))
         ecran.toucherTag(ReperesMesure.PLUS_TARD)
@@ -178,11 +175,10 @@ class AccordMesureInterfaceTest {
         assertTrue(reponses.toString(), reponses.isEmpty())
     }
 
-    /** Depuis la 4.63.0, le serveur retient la fermeture ; un échec ne se dit pas (coprofirst#4255). */
+    /** Le serveur retient la fermeture ; un échec ne se dit pas (coprofirst#4255). */
     @Test
     fun laFenetreFermeeSeDitAuServeur() {
-        champs += ", \"telemetrie_question_a_poser\": true"
-        ouvrir(VersionContrat.QUESTION_MESURE.toString())
+        ouvrir()
         ecran.attendreTexte(QUESTION)
         ecran.toucherTag(ReperesMesure.FERMER)
         ecran.attendreDisparition(hasText(QUESTION))
@@ -195,7 +191,8 @@ class AccordMesureInterfaceTest {
     /** À la première venue, le serveur ne la fait pas poser : la résidence s'ouvre seule, et le choix reste au Profil. */
     @Test
     fun aLaPremiereVenueLaQuestionNeSePosePas() {
-        ouvrir(VersionContrat.QUESTION_MESURE.toString())
+        champs = "\"opt_out_telemetrie\": true, \"telemetrie_a_demander\": true"
+        ouvrir()
         ecran.ouvrirLaPageDePlus("profil")
         ecran.attendreTexte("Camille EXEMPLE")
         assertFalse(existe(ReperesMesure.FERMER))

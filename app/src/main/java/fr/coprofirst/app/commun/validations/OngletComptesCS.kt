@@ -62,13 +62,13 @@ import kotlinx.coroutines.launch
 fun OngletComptesCS(contexte: ContexteOnglet) {
     val service = remember(contexte.session) { ServiceValidationsApi(contexte.session) }
     val arrivees = remember(contexte.session) { ServiceArriveesApi(contexte.session) }
-    val lotsDuNom = remember(contexte.session) { ServiceLotsDuNomApi.pour(contexte.session) }
+    val lotsDuNom = remember(contexte.session) { ServiceLotsDuNomApi(contexte.session) }
     OngletComptesCS(service, arrivees, lotsDuNom, contexte.avis, contexte.actualisation)
 }
 
 /** La même file, sur un service donné. */
 @Composable
-fun OngletComptesCS(service: ServiceValidations, arrivees: ServiceArrivees, lotsDuNom: ServiceLotsDuNom?, avis: AvisDuGeste, actualisation: Int) {
+fun OngletComptesCS(service: ServiceValidations, arrivees: ServiceArrivees, lotsDuNom: ServiceLotsDuNom, avis: AvisDuGeste, actualisation: Int) {
     Chargement(charger = { service.file() }, cle = actualisation, squelette = { SqueletteFile() }) { file, _ ->
         val etat = remember(file) { EtatValidations(service, file) }
         FileValidations(etat, avis, arrivees, lotsDuNom)
@@ -84,7 +84,7 @@ private sealed interface Demande {
 }
 
 @Composable
-private fun FileValidations(etat: EtatValidations, avis: AvisDuGeste, arrivees: ServiceArrivees, lotsDuNom: ServiceLotsDuNom?) {
+private fun FileValidations(etat: EtatValidations, avis: AvisDuGeste, arrivees: ServiceArrivees, lotsDuNom: ServiceLotsDuNom) {
     val portee = rememberCoroutineScope()
     val ressources = LocalResources.current
     var demande by remember { mutableStateOf<Demande?>(null) }

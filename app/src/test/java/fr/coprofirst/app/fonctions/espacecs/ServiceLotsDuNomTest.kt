@@ -11,7 +11,6 @@ import fr.coprofirst.app.commun.arrivee.LotsDuNomSimules
 import fr.coprofirst.app.commun.arrivee.ServiceLotsDuNomApi
 import fr.coprofirst.app.commun.validations.ServiceValidationsApi
 import fr.coprofirst.app.session.ErreurService
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -20,9 +19,9 @@ import org.junit.Test
 
 /** Les lots que le nom ne suffit pas à attribuer (#771), par le client GÉNÉRÉ : ce que le conseil lit, et ce qui part au serveur. */
 class ServiceLotsDuNomTest {
-    private val banc = ServeurCS(VersionContrat.LOTS_DU_NOM.toString())
+    private val banc = ServeurCS()
     private val residence = banc.residence
-    private val service = checkNotNull(ServiceLotsDuNomApi.pour(banc.session))
+    private val service = ServiceLotsDuNomApi(banc.session)
     private val chargeur = Chargeur<LotsAuNom>()
     private val lots = LotsDuNomDuCompte(service, 31, chargeur)
 
@@ -30,12 +29,6 @@ class ServiceLotsDuNomTest {
 
     @After
     fun arreter() = banc.close()
-
-    @Test
-    fun uneInstallationPlusAncienneNeLesSertPas() {
-        ServeurCS("4.32.0").use { assertNull(ServiceLotsDuNomApi.pour(it.session)) }
-        ServeurCS().use { assertNull(ServiceLotsDuNomApi.pour(it.session)) }
-    }
 
     /** Pas lus : rien ne part, et l'annonce le dira. Lus et aucun coché : une liste vide, qui dit « aucun n'est à elle ». */
     @Test

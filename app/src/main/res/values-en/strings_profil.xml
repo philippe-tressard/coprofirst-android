@@ -112,16 +112,8 @@ La traduction anglaise de values/strings_profil.xml (#470) : mêmes noms, même 
         <item quantity="one">The residence\'s administration handles it within %1$d day at most.</item>
         <item quantity="other">The residence\'s administration handles it within %1$d days at most.</item>
     </plurals>
-    <string name="profil_suppression_invitation">You can request the deletion of your account</string>
-    <plurals name="profil_invitation_delai">
-        <item quantity="one">; the residence\'s administration handles it within %1$d day at most.</item>
-        <item quantity="other">; the residence\'s administration handles it within %1$d days at most.</item>
-    </plurals>
     <string name="profil_retirer_demande">Withdraw my request</string>
-    <string name="profil_demander_suppression">Request the deletion of my account</string>
-    <string name="profil_confirmer_demande">Confirm the request</string>
     <string name="profil_mot_de_passe_confirmer">Your password, to confirm</string>
-    <string name="profil_motif_facultatif">Reason (optional)</string>
     <string name="profil_demande_suppression_envoyee">Deletion request sent. An acknowledgement of receipt is on its way to you.</string>
     <string name="profil_suppression_immediate">Deletion takes effect immediately and cannot be undone.</string>
     <string name="profil_raison_facultative">Reason (optional)</string>

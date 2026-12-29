@@ -11,13 +11,13 @@ import org.junit.Test
 
 /** Ce qui part au serveur quand on répond à la question de la mesure, ou qu'on la remet (#769), par le client GÉNÉRÉ. */
 class ReponseEnvoyeeTest {
-    /** `anonyme` ne part que sous le nouveau texte : sans lui, le serveur ne compte rien d'un « Non », ce que l'ancien texte promet. */
+    /** `anonyme` part dans les deux sens : sans lui, le serveur ne compterait rien d'un « Non », quand le texte affiché dit qu'il compte. */
     @Test
-    fun anonymeNePartQueSousLeNouveauTexte() = runTest {
+    fun laReponseDitToujoursSousQuelTexteElleEstDonnee() = runTest {
         ServeurCS().use { banc ->
             val service = ServiceCompteApi(banc.session)
             // Le banc ne connaît pas ces routes : seule la requête compte.
-            for (geste in listOf<suspend () -> Unit>({ service.repondreMesure(false, anonyme = true) }, { service.repondreMesure(false, anonyme = false) }, service::reporterLaQuestion)) {
+            for (geste in listOf<suspend () -> Unit>({ service.repondreMesure(false) }, { service.repondreMesure(true) }, service::reporterLaQuestion)) {
                 try {
                     geste()
                 } catch (_: ErreurService) {
@@ -26,7 +26,7 @@ class ReponseEnvoyeeTest {
             assertEquals(
                 listOf(
                     """PATCH /api/auth/me/opt-out-telemetrie {"opt_out_telemetrie":true,"anonyme":true}""",
-                    """PATCH /api/auth/me/opt-out-telemetrie {"opt_out_telemetrie":true}""",
+                    """PATCH /api/auth/me/opt-out-telemetrie {"opt_out_telemetrie":false,"anonyme":true}""",
                     "POST /api/auth/question-mesure/plus-tard",
                 ),
                 banc.residence.recues.toList(),

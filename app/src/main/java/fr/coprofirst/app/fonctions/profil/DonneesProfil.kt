@@ -84,25 +84,20 @@ data class DemandeSuppressionCompte(val creeLe: Instant, val delaiJours: Int?, v
 
 /**
  * GET /auth/demande-suppression, comme l'iOS (`EtatSuppressionCompte`) : ma demande
- * OUVERTE (une demande traitée ou retirée n'en est plus une), le délai annoncé et ce qui
- * sera effacé — SERVIS : l'app ne les écrit nulle part. `immediat` (#772) : l'installation efface
- * aussitôt, à qui l'annonce ; tout l'écran en dépend — ses textes, les raisons proposées, ce qui part.
+ * OUVERTE — déposée avant l'effacement immédiat (#772), par une version d'avant de l'app ; traitée ou retirée, elle
+ * n'en est plus une —, ce qui sera effacé et les raisons proposées, SERVIS : l'app ne les écrit nulle part.
  */
 data class EtatSuppressionCompte(
     val demande: DemandeSuppressionCompte?,
-    val delaiJours: Int?,
     val consequences: List<String>,
-    val immediat: Boolean = false,
     /** Les raisons servies, dans la langue de l'interface ; un code que l'app ne connaît pas (#424) ne se renverrait pas. */
     val raisons: List<ChoixRaison> = emptyList(),
 ) {
     companion object {
-        fun depuis(lu: EtatDemandeSuppression, immediat: Boolean = false) = EtatSuppressionCompte(
+        fun depuis(lu: EtatDemandeSuppression) = EtatSuppressionCompte(
             demande = lu.demande?.takeIf { it.statut == StatutDemandeSuppression.OUVERTE || it.statut == StatutDemandeSuppression.UNKNOWN_DEFAULT_OPEN_API }
                 ?.let(::demande),
-            delaiJours = lu.delaiAnnonceJours,
             consequences = lu.consequences,
-            immediat = immediat,
             raisons = lu.raisons.orEmpty().filter { it.code != RaisonSuppression.UNKNOWN_DEFAULT_OPEN_API },
         )
 
@@ -111,8 +106,8 @@ data class EtatSuppressionCompte(
     }
 }
 
-/** Ce qui part à la suppression ; `raison` et `motif` sont facultatifs, `immediat` : le texte lu disait « sans retour arrière ». */
-data class SaisieSuppression(val motDePasse: String, val motif: String, val raison: RaisonSuppression?, val immediat: Boolean)
+/** Ce qui part à la suppression ; `raison` et `motif` sont facultatifs. */
+data class SaisieSuppression(val motDePasse: String, val motif: String, val raison: RaisonSuppression?)
 
 /** Ce que le serveur en a fait. */
 enum class IssueSuppression {
@@ -122,7 +117,7 @@ enum class IssueSuppression {
     /** La démonstration accepte le geste et garde ses comptes. */
     Conserve,
 
-    /** L'administration traitera la demande. */
+    /** Rien ne dit l'effacement : une demande, à relire — jamais prise pour un compte effacé. */
     Demandee;
 
     companion object {

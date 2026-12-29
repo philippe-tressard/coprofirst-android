@@ -118,16 +118,15 @@ class ProfilTest {
     }
 
     @Test
-    fun laDemandeDeSuppressionSeLitSeFaitEtSeRetire() = runTest {
-        serveur.repondre(200, FixturesProfil.ETAT_SANS_DEMANDE)
+    fun laSuppressionSeLitSeFaitEtUneDemandeOuverteSeRetire() = runTest {
+        serveur.repondre(200, FixturesProfil.ETAT_IMMEDIAT)
         val etat = service.etatSuppression()
         assertNull(etat.demande)
-        assertEquals(30, etat.delaiJours)
-        assertTrue("ce qui reste est dit", etat.consequences.any { "Ancien résident" in it })
+        assertTrue("ce qui reste est dit", etat.consequences.any { "Les badges d'accès restent" in it })
 
         serveur.repondre(400, FixturesProfil.MOT_DE_PASSE_INCORRECT)
         val refus = try {
-            service.demanderSuppression(SaisieSuppression("refuse", "", null, immediat = false))
+            service.demanderSuppression(SaisieSuppression("refuse", "", null))
             null
         } catch (e: ErreurService) {
             e
@@ -137,7 +136,7 @@ class ProfilTest {
         serveur.takeRequest()
 
         serveur.repondre(201, FixturesProfil.DEMANDE)
-        service.demanderSuppression(SaisieSuppression("secret", "  ", null, immediat = false))
+        service.demanderSuppression(SaisieSuppression("secret", "  ", null))
         val envoye = corps()
         assertEquals("secret", envoye["mot_de_passe"]!!.jsonPrimitive.content)
         assertTrue("un motif vide part à null", nul(envoye, "motif"))

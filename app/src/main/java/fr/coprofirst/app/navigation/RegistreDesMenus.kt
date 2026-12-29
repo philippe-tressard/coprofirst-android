@@ -43,7 +43,7 @@ data class ContexteDeMenu(
     /** L'onglet sur lequel la porte ouvre la page (`Destination.Page.onglet`, #657) ; `null` : le premier. */
     val ongletVise: OngletVise? = null,
     /** La question de la mesure d'audience (#757), pour le Profil ; non branchée, y répondre échoue au lieu de se dire enregistré. */
-    val questionMesure: QuestionMesure = QuestionMesure(reponse = null) { error("questionMesure n'est pas branchée") },
+    val questionMesure: QuestionMesure = QuestionMesure(reponse = null, reposee = false, plusTard = {}) { error("questionMesure n'est pas branchée") },
 )
 
 /** L'écran d'une page de menu. */

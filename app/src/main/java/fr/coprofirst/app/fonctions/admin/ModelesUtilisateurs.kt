@@ -77,7 +77,7 @@ enum class GesteRole { Ajouter, Retirer }
 
 /**
  * Un geste de rôle offert sur un compte (`gestes_roles` du serveur) : le rôle et ce qu'on peut en faire. `sousPreuve` : le
- * donner redemande le mot de passe de qui agit (`gestes_roles.sous_preuve`, #758) ; une installation plus ancienne ne le sert pas.
+ * donner redemande le mot de passe de qui agit (`gestes_roles.sous_preuve`, #758).
  */
 data class GesteDeRole(val role: String, val geste: GesteRole, val sousPreuve: Boolean = false)
 

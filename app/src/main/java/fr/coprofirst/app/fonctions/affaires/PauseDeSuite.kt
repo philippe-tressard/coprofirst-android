@@ -4,8 +4,6 @@
 package fr.coprofirst.app.fonctions.affaires
 
 import fr.coprofirst.app.commun.formats.FormatsDuSite
-import fr.coprofirst.app.session.Installation
-import fr.coprofirst.app.session.VersionContrat
 import java.time.LocalDate
 
 /**
@@ -17,8 +15,8 @@ import java.time.LocalDate
 data class PauseDeSuite(val actuelle: LocalDate?, val cochee: Boolean = actuelle != null, val reprise: LocalDate? = actuelle) {
     companion object {
         /** Offerte au conseil syndical, hors d'une actualité, par une installation qui la connaît. */
-        fun offerte(affaire: DetailAffaire, conseil: Boolean, installation: Installation): PauseDeSuite? =
-            PauseDeSuite(affaire.standBy).takeIf { conseil && !affaire.estActualite && installation.sert(VersionContrat.STAND_BY) }
+        fun offerte(affaire: DetailAffaire, conseil: Boolean): PauseDeSuite? =
+            PauseDeSuite(affaire.standBy).takeIf { conseil && !affaire.estActualite }
 
         /** Le premier jour de reprise possible : demain, à Paris — le serveur refuse le jour même. */
         fun premierJour(): LocalDate = LocalDate.now(FormatsDuSite.PARIS).plusDays(1)

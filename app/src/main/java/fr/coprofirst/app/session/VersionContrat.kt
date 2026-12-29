@@ -37,7 +37,8 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * télécommandes (3.14.0, coprofirst#3702), depuis v3.158.1 (#603) ; du reclassement
          * d'un dossier (3.17.0) au plan des lots (4.12.0) et à « Ma fiche » (4.14.0), depuis v4.38.0 (#639) ;
          * de l'alerte détaillée (4.17.0) à l'arrivée déclarée (4.28.0), depuis v4.52.1 (#724) ;
-         * les départs (4.30.0) et l'accord à la mesure d'audience (4.32.0), depuis v4.60.1 (#747).
+         * les départs (4.30.0) et l'accord à la mesure d'audience (4.32.0), depuis v4.60.1 (#747) ;
+         * des lots du nom (4.33.0) au stand-by d'un dossier (4.40.0) et à « À confirmer » (4.41.0), depuis v4.69.3 (#782).
          * Une nouveauté que le contrat ne date pas
          * (un fichier du site) a sa porte LOGICIELLE (`Installation.sertLeLogiciel`, #485), qui se lit
          * comme celles-ci : trois nombres ; elle ne meurt PAS quand `PLANCHER` l'atteint (il se mesure sur le
@@ -46,36 +47,5 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * aucune porte logicielle ne reste.
          */
         val PLANCHER: VersionContrat = requireNotNull(lire(VERSION_CONTRAT_PLANCHER))
-
-        /**
-         * Les lots que le nom d'une personne ne suffit pas à lui attribuer (coprofirst#4231, #771) : servis depuis v4.61.0. Avant,
-         * le serveur rattachait seul au nom de famille, et n'a rien à faire confirmer.
-         */
-        val LOTS_DU_NOM = VersionContrat(4, 33, 0)
-
-        /**
-         * Le serveur dit quand poser la question de la mesure d'audience, une seule fois et pas à la première venue, et retient
-         * qu'on l'a fermée (coprofirst#4255) : servi depuis v4.63.0. Avant, elle se pose à chaque ouverture tant qu'elle est sans réponse —
-         * `telemetrie_question_a_poser` absent se lit faux, et ne le dit pas.
-         */
-        val QUESTION_MESURE = VersionContrat(4, 37, 0)
-
-        /**
-         * « Non » compte sans le nom, la question se repose à qui avait répondu, et « Plus tard » la remet (coprofirst#4287, #769).
-         * Avant, un « Non » arrête toute mesure : le texte et la réponse restent ceux d'alors.
-         */
-        val MESURE_ANONYME = VersionContrat(4, 38, 0)
-
-        /**
-         * Le compte s'efface aussitôt, à qui l'annonce (`effacement_immediat`, coprofirst#4291, #772). Avant, la suppression se
-         * demande et l'administration la traite : l'écran reste celui d'alors, et rien n'annonce l'effacement au serveur.
-         */
-        val SUPPRESSION_IMMEDIATE = VersionContrat(4, 39, 0)
-
-        /**
-         * Un dossier se met en stand-by depuis une Suite (`stand_by`, coprofirst#4298, #778). Avant, le serveur ignorerait la
-         * coche sans le dire : elle ne s'offre pas.
-         */
-        val STAND_BY = VersionContrat(4, 40, 0)
     }
 }
