@@ -51,6 +51,6 @@ object ServiceMontresApi : ServiceMontres {
     }
 
     override suspend fun refusMesure(session: SessionOuverte) = session.appeler { base, client ->
-        ReponseMesure.lue(AuthApi(base, client).getAuthMe(), session.installation)?.refusee
+        ReponseMesure.lue(AuthApi(base, client).getAuthMe())?.refusee
     }
 }

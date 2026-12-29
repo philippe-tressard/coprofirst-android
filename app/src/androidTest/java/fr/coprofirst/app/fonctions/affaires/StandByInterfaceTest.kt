@@ -11,7 +11,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.AvisEphemere
@@ -23,7 +22,6 @@ import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
-import fr.coprofirst.app.session.VersionContrat
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -36,11 +34,11 @@ class StandByInterfaceTest {
     @get:Rule
     val ecran = createComposeRule()
 
-    private fun ouvrirLaSuite(standBy: LocalDate? = null, conseil: Boolean = true, contrat: String = VersionContrat.STAND_BY.toString()): AffairesSimulees {
+    private fun ouvrirLaSuite(standBy: LocalDate? = null, conseil: Boolean = true): AffairesSimulees {
         val service = AffairesSimulees()
         service.affaires = service.affaires.map { if (it.id == 1) it.copy(standBy = standBy) else it }
         val avis = AvisDuGeste()
-        val session = SessionOuverte(residenceSimulee(contrat = contrat), SessionsParHote())
+        val session = SessionOuverte(residenceSimulee(), SessionsParHote())
         val fiche = ContexteFiche(service, session, conseil, avis, null) { "https://residence.exemple.test/tickets/$it" }
         ecran.setContent { ThemeCoproFirst { AvisEphemere(avis) { FicheAffaire(1, fiche) } } }
         if (standBy != null) ecran.attendreTexte("Stand-by jusqu’au", useUnmergedTree = true)
@@ -84,12 +82,6 @@ class StandByInterfaceTest {
     @Test
     fun unResidentNeLaVoitPas() {
         ouvrirLaSuite(conseil = false)
-        coche().assertDoesNotExist()
-    }
-
-    @Test
-    fun uneInstallationPlusAncienneNeLaProposePas() {
-        ouvrirLaSuite(contrat = VERSION_CONTRAT_PLANCHER)
         coche().assertDoesNotExist()
     }
 }

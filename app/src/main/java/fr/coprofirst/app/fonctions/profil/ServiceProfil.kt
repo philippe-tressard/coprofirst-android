@@ -15,7 +15,6 @@ import fr.coprofirst.app.commun.apercu.ServiceNoms
 import fr.coprofirst.app.commun.apercu.ServiceNomsApi
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.commun.texte.nulSiVide
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.serialization.json.Json
 
 /**
@@ -60,8 +59,8 @@ interface ServiceProfil : ServiceNoms {
     suspend fun batiments(): List<BatimentPublic>
 
     /**
-     * GET /auth/demande-suppression : ma demande ouverte, le délai et ce qui sera effacé, SERVIS — ce que dit
-     * l'effacement immédiat, si l'installation le sert (`VersionContrat.SUPPRESSION_IMMEDIATE`, #772).
+     * GET /auth/demande-suppression : ma demande ouverte, le délai et ce qui sera effacé, SERVIS — ceux de
+     * l'effacement immédiat, que l'app annonce toujours (#772).
      */
     suspend fun etatSuppression(): EtatSuppressionCompte
 
@@ -110,17 +109,14 @@ class ServiceProfilApi(private val session: SessionOuverte) : ServiceProfil, Ser
 
     override suspend fun batiments(): List<BatimentPublic> = auth { getAuthBatiments() }
 
-    override suspend fun etatSuppression(): EtatSuppressionCompte {
-        val immediat = session.installation.sert(VersionContrat.SUPPRESSION_IMMEDIATE)
-        return EtatSuppressionCompte.depuis(auth { getAuthDemandeSuppression(effacementImmediat = true.takeIf { immediat }) }, immediat)
-    }
+    override suspend fun etatSuppression() = EtatSuppressionCompte.depuis(auth { getAuthDemandeSuppression(effacementImmediat = true) })
 
     override suspend fun demanderSuppression(saisie: SaisieSuppression): IssueSuppression {
         val corps = DemandeSuppressionCreate(
             motDePasse = saisie.motDePasse,
             motif = saisie.motif.nulSiVide(),
             raison = saisie.raison,
-            effacementImmediat = true.takeIf { saisie.immediat },
+            effacementImmediat = true,
         )
         return IssueSuppression.de(auth { postAuthDemandeSuppression(corps) })
     }

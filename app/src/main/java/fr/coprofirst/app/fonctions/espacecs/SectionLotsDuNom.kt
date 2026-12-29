@@ -24,12 +24,12 @@ internal class LotsDuNomSurFiche(val lots: LotsDuNomDuCompte, val envoi: Envoi, 
     val aLire: Boolean get() = lots.chargeur.etat is EtatChargement.EnCours
 }
 
-/** `null` : une installation plus ancienne, une autre fiche, ou un compte fermé ou en attente, dont le serveur refuse les lots. `relire` : la fiche, dont les lots ont changé. */
+/** `null` : une autre fiche, ou un compte fermé ou en attente, dont le serveur refuse les lots. `relire` : la fiche, dont les lots ont changé. */
 @Composable
 internal fun rememberLotsDuNomSurFiche(contexte: ContexteOnglet, lue: FicheLue?, relire: () -> Unit): LotsDuNomSurFiche? {
     val compte = (lue as? FicheLue.Personne)?.donnees?.compte?.takeIf { it.actif } ?: return null
-    val service = remember(contexte.session) { ServiceLotsDuNomApi.pour(contexte.session) }
-    val lots = rememberLotsDuNom(service, compte.id, contexte.actualisation) ?: return null
+    val service = remember(contexte.session) { ServiceLotsDuNomApi(contexte.session) }
+    val lots = rememberLotsDuNom(service, compte.id, contexte.actualisation)
     val envoi = rememberEnvoi()
     val faire = gesteDeFiche(contexte, envoi)
     return LotsDuNomSurFiche(lots, envoi) {

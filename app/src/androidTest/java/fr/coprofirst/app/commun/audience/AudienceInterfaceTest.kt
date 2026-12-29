@@ -38,8 +38,8 @@ import org.junit.runner.RunWith
 
 /**
  * La mesure d'audience branchée (#144), comme l'iOS : deux pages ouvertes, l'app passe en
- * arrière-plan, et le lot part au serveur local avec le canal `android` ; refusée au Profil,
- * rien ne part.
+ * arrière-plan, et le lot part au serveur local avec le canal `android` ; refusée par un « Non »
+ * d'avant « Non, anonyme » (#769), rien ne part.
  */
 @RunWith(AndroidJUnit4::class)
 class AudienceInterfaceTest {
@@ -61,7 +61,7 @@ class AudienceInterfaceTest {
                 chemin.endsWith("/config") -> reponseJson(200, """{"site_nom": "Les Glycines", "version_contrat": "$VERSION_CONTRAT_PLANCHER"}""")
                 chemin.endsWith("/auth/login") -> reponseJson(200, "{}")
                 chemin.endsWith("/auth/me") ->
-                    reponseJson(200, FixturesProfil.MOI.replace("\"opt_out_telemetrie\": false", "\"opt_out_telemetrie\": $refus"))
+                    reponseJson(200, FixturesProfil.MOI.replace("\"opt_out_telemetrie\": false", "\"opt_out_telemetrie\": $refus, \"telemetrie_muette\": $refus"))
                 chemin.endsWith("/telemetry/collect") -> {
                     lots += request.body?.utf8().orEmpty()
                     MockResponse.Builder().code(204).build()
@@ -105,7 +105,7 @@ class AudienceInterfaceTest {
     }
 
     @Test
-    fun refuseeAuProfilRienNePart() {
+    fun refuseeAvantLeNonAnonymeRienNePart() {
         deuxPagesPuisArrierePlan(refus = true)
         // Le même délai que le cas précédent : un envoi aurait eu le temps de partir.
         Thread.sleep(ATTENTE_MS)

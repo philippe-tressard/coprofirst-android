@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "4.32.0"
+  "version": "4.41.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -257,13 +257,52 @@
    }
   },
   "/auth/verifier-email": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Confirmer Email",
+    "description": "Le même lien, servi par un GESTE de la page : le bouton que presse son destinataire\n(#4235) — la règle du lien de secours d'une passkey.",
+    "operationId": "post_auth_verifier_email",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LienDeVerification"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
    "get": {
     "tags": [
      "auth"
     ],
     "summary": "Verify Email",
-    "description": "Vérifie l'adresse email via le token reçu par mail.\n\n🔴 Cette route **éprouve un secret** — un jeton passé en clair dans l'URL —\net n'avait aucune limitation de débit jusqu'au 19/09/2026 (#1027) : les\njetons étaient énumérables au rythme que le réseau permettait.\n\n🔴 Un lien DÉJÀ SERVI, pour une adresse vérifiée, répond « déjà vérifiée »\n— et non « invalide » (29/09/2026). Les messageries analysent les liens\nreçus dans un vrai navigateur, qui exécute la page : le 29/09, le scanner\nde Microsoft avait consommé le jeton une minute avant que le destinataire\nclique, et celui-ci lisait en rouge l'échec d'une vérification réussie.\nRépondre ainsi ne livre rien : seul le porteur du lien connaît le jeton.\n\nDepuis le 02/10/2026 (#1549), le même lien confirme aussi une NOUVELLE\nadresse : la réponse porte alors `changement_adresse`, et l'écran le dit.",
+    "description": "Vérifie l'adresse email via le token reçu par mail. Dépréciée : la page appelle le\n`POST` ci-dessus ; gardée pour le contrat des apps en circulation, aucun courriel n'y mène.\n\n🔴 Cette route **éprouve un secret** — un jeton passé en clair dans l'URL —\net n'avait aucune limitation de débit jusqu'au 19/09/2026 (#1027) : les\njetons étaient énumérables au rythme que le réseau permettait.\n\n🔴 Un lien DÉJÀ SERVI, pour une adresse vérifiée, répond « déjà vérifiée »\n— et non « invalide » (29/09/2026). Les messageries analysent les liens\nreçus dans un vrai navigateur, qui exécute la page : le 29/09, le scanner\nde Microsoft avait consommé le jeton une minute avant que le destinataire\nclique, et celui-ci lisait en rouge l'échec d'une vérification réussie.\nRépondre ainsi ne livre rien : seul le porteur du lien connaît le jeton.\n\nDepuis le 02/10/2026 (#1549), le même lien confirme aussi une NOUVELLE\nadresse : la réponse porte alors `changement_adresse`, et l'écran le dit.",
     "operationId": "get_auth_verifier_email",
+    "deprecated": true,
     "parameters": [
      {
       "name": "token",
@@ -471,6 +510,82 @@
     }
    }
   },
+  "/auth/moyens-d-entree/revue": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Repondre A La Revue",
+    "description": "Une réponse par moyen d'entrer du compte ; ce qui est retiré ferme les autres sessions.",
+    "operationId": "post_auth_moyens_d_entree_revue",
+    "parameters": [
+     {
+      "name": "refresh_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Refresh Token"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Revue"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/auth/passkeys": {
    "get": {
     "tags": [
@@ -532,6 +647,22 @@
     "description": "Garde la passkey que l'appareil vient de créer pour le défi tiré, et prévient\nla personne par courriel — si ce n'est pas elle, elle le saura.",
     "operationId": "post_auth_passkeys",
     "parameters": [
+     {
+      "name": "refresh_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Refresh Token"
+      }
+     },
      {
       "name": "access_token",
       "in": "cookie",
@@ -1781,6 +1912,92 @@
       }
      }
     },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/question-mesure/fermer": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Fermer Question Mesure",
+    "description": "Fermer la question sans y répondre (#4255) : elle ne revient plus, rien n'est accepté.\n\nLes pages vues restent comptées sans le compte ; le choix reste ouvert au profil.",
+    "operationId": "post_auth_question_mesure_fermer",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/question-mesure/plus-tard": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Reporter Question Mesure",
+    "description": "« Plus tard » (#4287) : la question revient à la connexion suivante, rien ne change.",
+    "operationId": "post_auth_question_mesure_plus_tard",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
     "responses": {
      "204": {
       "description": "Successful Response"
@@ -7961,6 +8178,134 @@
     }
    }
   },
+  "/admin/utilisateurs/{utilisateur_id}/lots-du-nom": {
+   "get": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Lire Lots Du Nom",
+    "description": "Les lots que le nom de cette personne ne suffit pas à lui attribuer, et qui d'autre le\nporte : à confirmer.",
+    "operationId": "get_admin_utilisateurs_utilisateur_id_lots_du_nom",
+    "parameters": [
+     {
+      "name": "utilisateur_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Utilisateur Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LotsDuNom"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/utilisateurs/{utilisateur_id}/lots-du-nom/confirmer": {
+   "post": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Confirmer Lots Du Nom",
+    "description": "Ces lots sont bien ceux de cette personne. Rend ceux qui restent proposés.",
+    "operationId": "post_admin_utilisateurs_utilisateur_id_lots_du_nom_confirmer",
+    "parameters": [
+     {
+      "name": "utilisateur_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Utilisateur Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LotsDuNomConfirmes"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LotsDuNom"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/admin/utilisateurs/{user_id}/auto-match": {
    "post": {
     "tags": [
@@ -8114,7 +8459,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/RoleAction"
+        "$ref": "#/components/schemas/RoleDonne"
        }
       }
      }
@@ -8149,7 +8494,7 @@
      "admin"
     ],
     "summary": "Retirer Role",
-    "description": "Retirer un rôle d'un utilisateur (le rôle 'résident' ne peut pas être retiré).\n\nÀ soi-même compris : Admin et Opérateur se quittent, sauf par leur dernier\ntitulaire actif (`_exiger_un_autre_titulaire`).",
+    "description": "Retirer un rôle d'un utilisateur (le rôle 'résident' ne peut pas être retiré).\n\nÀ soi-même compris : Admin et Opérateur se quittent, sauf par leur dernier\ntitulaire actif (`gestes_roles.exiger_un_autre_titulaire`).",
     "operationId": "post_admin_utilisateurs_user_id_retirer_role",
     "parameters": [
      {
@@ -12009,7 +12354,7 @@
      "admin"
     ],
     "summary": "Supprimer User Lot",
-    "description": "Supprime une association user-lot incorrecte.\nNettoie aussi utilisateurs_json dans les LotImport correspondants pour\néviter que l'auto-match recrée le lien au prochain passage.",
+    "description": "Supprime une association user-lot incorrecte.\nNettoie aussi utilisateurs_json dans les LotImport correspondants pour\néviter que l'auto-match recrée le lien au prochain passage. Ses baux en cours sur ce lot\nn'ont plus de bailleur, ou reviennent au seul copropriétaire inscrit.",
     "operationId": "delete_admin_user_lots_user_lot_id",
     "parameters": [
      {
@@ -14302,7 +14647,7 @@
      "televisions"
     ],
     "summary": "Appairer Television",
-    "description": "La personne saisit le code court affiché par sa TV, et la nomme. La TV lira ensuite\nce que ce compte voit — la cloche, le Fil, la Communauté —, sans rien écrire.",
+    "description": "La personne saisit le code court affiché par sa TV, et la nomme. La TV lira ensuite\nce que ce compte voit — la cloche, le Fil, la Communauté —, sans rien écrire. Un courriel le\nlui dit : si ce n'est pas elle, elle le saura.",
     "operationId": "post_televisions",
     "parameters": [
      {
@@ -22385,6 +22730,16 @@
     "operationId": "get_auth_demande_suppression",
     "parameters": [
      {
+      "name": "effacement_immediat",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Effacement Immediat"
+      }
+     },
+     {
       "name": "access_token",
       "in": "cookie",
       "required": false,
@@ -22429,7 +22784,7 @@
      "auth"
     ],
     "summary": "Demander Suppression",
-    "description": "Demande la suppression de mon compte. 400 : mot de passe faux ; 409 : une demande est déjà en cours.",
+    "description": "Supprime mon compte (aussitôt avec `effacement_immediat`, sinon sur demande). 400 : mot de passe faux ; 409 : une demande est déjà en cours.",
     "operationId": "post_auth_demande_suppression",
     "parameters": [
      {
@@ -29064,6 +29419,106 @@
     }
    }
   },
+  "/mesure-audience/reponses": {
+   "get": {
+    "tags": [
+     "mesure-audience"
+    ],
+    "summary": "Reponses",
+    "description": "Qui accepte et qui refuse la mesure d'audience — quelle que soit la portée consultée.",
+    "operationId": "get_mesure_audience_reponses",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReponsesMesure"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/mesure-audience/anonymes": {
+   "get": {
+    "tags": [
+     "mesure-audience"
+    ],
+    "summary": "Anonymes",
+    "description": "Les visites comptées sans nom depuis 30 jours, sous le seuil d'affichage.",
+    "operationId": "get_mesure_audience_anonymes",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ComptageAnonyme"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/telemetry/collect": {
    "post": {
     "tags": [
@@ -34466,6 +34921,11 @@
        }
       ],
       "title": "Mot De Passe Actuel"
+     },
+     "nom_confirme": {
+      "type": "boolean",
+      "title": "Nom Confirme",
+      "default": false
      }
     },
     "type": "object",
@@ -37054,7 +37514,7 @@
      },
      "lignes_de_la_societe": {
       "items": {
-       "$ref": "#/components/schemas/LigneDeSociete"
+       "$ref": "#/components/schemas/LigneProposee"
       },
       "type": "array",
       "title": "Lignes De La Societe",
@@ -39227,7 +39687,7 @@
      "total"
     ],
     "title": "Baton",
-    "description": "Un bâton du graphique ; `uniques` est absent du graphique par année."
+    "description": "Un bâton du graphique ; `uniques` est nul par année, et pour un mois dont les\npersonnes n'ont pas été comptées (`utils/telemetrie_presence`)."
    },
    "BattementTache": {
     "properties": {
@@ -40609,6 +41069,23 @@
     ],
     "title": "ChoixParcelles"
    },
+   "ChoixRaison": {
+    "properties": {
+     "code": {
+      "$ref": "#/components/schemas/RaisonSuppression"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "libelle"
+    ],
+    "title": "ChoixRaison"
+   },
    "CirculationDuNiveau": {
     "properties": {
      "id": {
@@ -41319,6 +41796,65 @@
     "title": "CompositionConseil",
     "description": "`GET /admin/annuaire/cs` : le conseil dans l'ordre fixé par l'administration."
    },
+   "ComptageAnonyme": {
+    "properties": {
+     "assez": {
+      "type": "boolean",
+      "title": "Assez"
+     },
+     "seuil": {
+      "type": "integer",
+      "title": "Seuil"
+     },
+     "pages": {
+      "items": {
+       "$ref": "#/components/schemas/LigneAnonyme"
+      },
+      "type": "array",
+      "title": "Pages"
+     },
+     "profils": {
+      "items": {
+       "$ref": "#/components/schemas/LigneAnonyme"
+      },
+      "type": "array",
+      "title": "Profils"
+     },
+     "batiments": {
+      "items": {
+       "$ref": "#/components/schemas/LigneAnonyme"
+      },
+      "type": "array",
+      "title": "Batiments"
+     },
+     "acces": {
+      "items": {
+       "$ref": "#/components/schemas/LigneAnonyme"
+      },
+      "type": "array",
+      "title": "Acces"
+     },
+     "appareils": {
+      "items": {
+       "$ref": "#/components/schemas/LigneAnonyme"
+      },
+      "type": "array",
+      "title": "Appareils"
+     }
+    },
+    "type": "object",
+    "required": [
+     "assez",
+     "seuil",
+     "pages",
+     "profils",
+     "batiments",
+     "acces",
+     "appareils"
+    ],
+    "title": "ComptageAnonyme",
+    "description": "`GET /mesure-audience/anonymes` — les visites sans nom des 30 derniers jours (#4287)."
+   },
    "CompteAction": {
     "properties": {
      "action": {
@@ -41337,6 +41873,21 @@
        }
       ],
       "title": "Motif"
+     },
+     "import_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array",
+        "maxItems": 100
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Import Ids"
      }
     },
     "type": "object",
@@ -45499,6 +46050,21 @@
       "minLength": 1,
       "title": "Mot De Passe"
      },
+     "effacement_immediat": {
+      "type": "boolean",
+      "title": "Effacement Immediat",
+      "default": false
+     },
+     "raison": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RaisonSuppression"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "motif": {
       "anyOf": [
        {
@@ -45548,6 +46114,11 @@
       "type": "integer",
       "title": "Delai Annonce Jours",
       "default": 30
+     },
+     "compte_efface": {
+      "type": "boolean",
+      "title": "Compte Efface",
+      "default": false
      },
      "utilisateur_id": {
       "type": "integer",
@@ -45621,6 +46192,11 @@
       "type": "integer",
       "title": "Delai Annonce Jours",
       "default": 30
+     },
+     "compte_efface": {
+      "type": "boolean",
+      "title": "Compte Efface",
+      "default": false
      }
     },
     "type": "object",
@@ -47308,6 +47884,14 @@
       },
       "type": "array",
       "title": "Consequences"
+     },
+     "raisons": {
+      "items": {
+       "$ref": "#/components/schemas/ChoixRaison"
+      },
+      "type": "array",
+      "title": "Raisons",
+      "default": []
      }
     },
     "type": "object",
@@ -49149,6 +49733,17 @@
        }
       ],
       "title": "Operateur"
+     },
+     "sous_preuve": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Sous Preuve",
+      "default": [
+       "admin",
+       "operateur"
+      ]
      }
     },
     "type": "object",
@@ -50305,6 +50900,20 @@
     ],
     "title": "LienDeSecours"
    },
+   "LienDeVerification": {
+    "properties": {
+     "token": {
+      "type": "string",
+      "maxLength": 500,
+      "title": "Token"
+     }
+    },
+    "type": "object",
+    "required": [
+     "token"
+    ],
+    "title": "LienDeVerification"
+   },
    "LienRead": {
     "properties": {
      "etat": {
@@ -50485,6 +51094,24 @@
     ],
     "title": "LigneAdoption"
    },
+   "LigneAnonyme": {
+    "properties": {
+     "libelle": {
+      "type": "string",
+      "title": "Libelle"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "libelle",
+     "total"
+    ],
+    "title": "LigneAnonyme"
+   },
    "LigneDeCle": {
     "properties": {
      "cle": {
@@ -50564,30 +51191,6 @@
     ],
     "title": "LigneDeCle",
     "description": "Une clé de charges : sa définition, et ma part lot par lot."
-   },
-   "LigneDeSociete": {
-    "properties": {
-     "import_id": {
-      "type": "integer",
-      "title": "Import Id"
-     },
-     "nom_du_fichier": {
-      "type": "string",
-      "title": "Nom Du Fichier"
-     },
-     "nom_du_lot": {
-      "type": "string",
-      "title": "Nom Du Lot"
-     }
-    },
-    "type": "object",
-    "required": [
-     "import_id",
-     "nom_du_fichier",
-     "nom_du_lot"
-    ],
-    "title": "LigneDeSociete",
-    "description": "Une ligne du fichier des lots au nom de la société déclarée : proposée, jamais appliquée."
    },
    "LigneLue": {
     "properties": {
@@ -50707,6 +51310,30 @@
      "lot"
     ],
     "title": "LigneLue"
+   },
+   "LigneProposee": {
+    "properties": {
+     "import_id": {
+      "type": "integer",
+      "title": "Import Id"
+     },
+     "nom_du_fichier": {
+      "type": "string",
+      "title": "Nom Du Fichier"
+     },
+     "nom_du_lot": {
+      "type": "string",
+      "title": "Nom Du Lot"
+     }
+    },
+    "type": "object",
+    "required": [
+     "import_id",
+     "nom_du_fichier",
+     "nom_du_lot"
+    ],
+    "title": "LigneProposee",
+    "description": "Une ligne du fichier des lots, au nom de la société déclarée ou au seul nom de famille :\nproposée au conseil, jamais appliquée."
    },
    "LigneRecherche": {
     "properties": {
@@ -52249,6 +52876,49 @@
     ],
     "title": "LotSuggere"
    },
+   "LotsDuNom": {
+    "properties": {
+     "lignes": {
+      "items": {
+       "$ref": "#/components/schemas/LigneProposee"
+      },
+      "type": "array",
+      "title": "Lignes"
+     },
+     "porteurs": {
+      "items": {
+       "$ref": "#/components/schemas/PorteurDuNom"
+      },
+      "type": "array",
+      "title": "Porteurs"
+     }
+    },
+    "type": "object",
+    "required": [
+     "lignes",
+     "porteurs"
+    ],
+    "title": "LotsDuNom",
+    "description": "Les lots que le nom ne suffit pas à attribuer, et qui d'autre le porte."
+   },
+   "LotsDuNomConfirmes": {
+    "properties": {
+     "import_ids": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Import Ids"
+     }
+    },
+    "type": "object",
+    "required": [
+     "import_ids"
+    ],
+    "title": "LotsDuNomConfirmes"
+   },
    "MaFiche": {
     "properties": {
      "compte": {
@@ -53555,6 +54225,28 @@
     ],
     "title": "MotifRetour",
     "description": "Pourquoi le locataire rend un lot (#4055)."
+   },
+   "MoyenDesigne": {
+    "properties": {
+     "genre": {
+      "type": "string",
+      "enum": [
+       "passkey",
+       "identite"
+      ],
+      "title": "Genre"
+     },
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "genre",
+     "id"
+    ],
+    "title": "MoyenDesigne"
    },
    "MoyenRead": {
     "properties": {
@@ -54947,6 +55639,11 @@
      "opt_out_telemetrie": {
       "type": "boolean",
       "title": "Opt Out Telemetrie"
+     },
+     "anonyme": {
+      "type": "boolean",
+      "title": "Anonyme",
+      "default": false
      }
     },
     "type": "object",
@@ -57102,6 +57799,33 @@
     "title": "PorteProposee",
     "description": "Une porte que les lots justifient, et la raison qui se lit à l'écran."
    },
+   "PorteurDuNom": {
+    "properties": {
+     "nom_affiche": {
+      "type": "string",
+      "title": "Nom Affiche"
+     },
+     "lots": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Lots"
+     },
+     "identique": {
+      "type": "boolean",
+      "title": "Identique"
+     }
+    },
+    "type": "object",
+    "required": [
+     "nom_affiche",
+     "lots",
+     "identique"
+    ],
+    "title": "PorteurDuNom",
+    "description": "Une autre personne du même nom de famille, et ses lots : de quoi arbitrer."
+   },
    "Portion": {
     "properties": {
      "batiment_id": {
@@ -58516,6 +59240,15 @@
     ],
     "title": "QuotePart"
    },
+   "RaisonSuppression": {
+    "type": "string",
+    "enum": [
+     "vente",
+     "depart_locataire",
+     "autre"
+    ],
+    "title": "RaisonSuppression"
+   },
    "Rapport": {
     "properties": {
      "version_contrat": {
@@ -59520,6 +60253,31 @@
     ],
     "title": "RenvoiVerificationRequest"
    },
+   "Repondant": {
+    "properties": {
+     "user_id": {
+      "type": "integer",
+      "title": "User Id"
+     },
+     "nom": {
+      "type": "string",
+      "title": "Nom"
+     },
+     "repondu_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Repondu Le"
+     }
+    },
+    "type": "object",
+    "required": [
+     "user_id",
+     "nom",
+     "repondu_le"
+    ],
+    "title": "Repondant",
+    "description": "Un compte qui a répondu à la question de la mesure d'audience, et quand."
+   },
    "ReponseAcces": {
     "properties": {
      "lien_id": {
@@ -59824,6 +60582,36 @@
     "type": "object",
     "title": "ReponseSignalement",
     "description": "Ce que le relais rend — sans rien répéter de la demande."
+   },
+   "ReponsesMesure": {
+    "properties": {
+     "acceptent": {
+      "items": {
+       "$ref": "#/components/schemas/Repondant"
+      },
+      "type": "array",
+      "title": "Acceptent"
+     },
+     "refusent": {
+      "items": {
+       "$ref": "#/components/schemas/Repondant"
+      },
+      "type": "array",
+      "title": "Refusent"
+     },
+     "sans_reponse": {
+      "type": "integer",
+      "title": "Sans Reponse"
+     }
+    },
+    "type": "object",
+    "required": [
+     "acceptent",
+     "refusent",
+     "sans_reponse"
+    ],
+    "title": "ReponsesMesure",
+    "description": "`GET /mesure-audience/reponses` — qui accepte et qui refuse la mesure (#4257)."
    },
    "RepriseRead": {
     "properties": {
@@ -60544,6 +61332,38 @@
     "type": "object",
     "title": "RetraitLot"
    },
+   "Revue": {
+    "properties": {
+     "mot_de_passe": {
+      "type": "string",
+      "maxLength": 100000,
+      "title": "Mot De Passe"
+     },
+     "garder": {
+      "items": {
+       "$ref": "#/components/schemas/MoyenDesigne"
+      },
+      "type": "array",
+      "maxItems": 50,
+      "title": "Garder"
+     },
+     "retirer": {
+      "items": {
+       "$ref": "#/components/schemas/MoyenDesigne"
+      },
+      "type": "array",
+      "maxItems": 50,
+      "title": "Retirer"
+     }
+    },
+    "type": "object",
+    "required": [
+     "mot_de_passe",
+     "garder",
+     "retirer"
+    ],
+    "title": "Revue"
+   },
    "RoleAction": {
     "properties": {
      "role": {
@@ -60557,6 +61377,32 @@
      "role"
     ],
     "title": "RoleAction"
+   },
+   "RoleDonne": {
+    "properties": {
+     "role": {
+      "type": "string",
+      "maxLength": 100000,
+      "title": "Role"
+     },
+     "mot_de_passe_actuel": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mot De Passe Actuel"
+     }
+    },
+    "type": "object",
+    "required": [
+     "role"
+    ],
+    "title": "RoleDonne"
    },
    "RoleUtilisateur": {
     "type": "string",
@@ -61691,6 +62537,11 @@
      "proposable": {
       "type": "boolean",
       "title": "Proposable"
+     },
+     "a_proposer": {
+      "type": "boolean",
+      "title": "A Proposer",
+      "default": false
      }
     },
     "type": "object",
@@ -61709,6 +62560,7 @@
      "en_ag",
      "en_cours",
      "chez_prestataire",
+     "a_confirmer",
      "résolu",
      "annulé",
      "publie"
@@ -63169,6 +64021,41 @@
        }
       ]
      },
+     "stand_by": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stand By"
+     },
+     "stand_by_reprise": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stand By Reprise"
+     },
+     "date_fin": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Fin"
+     },
      "fusionner": {
       "anyOf": [
        {
@@ -63807,6 +64694,30 @@
       "type": "boolean",
       "title": "Agenda Propose",
       "default": false
+     },
+     "stand_by_reprise": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stand By Reprise"
+     },
+     "a_confirmer_le": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "A Confirmer Le"
      },
      "prestataire_id": {
       "anyOf": [
@@ -64528,6 +65439,18 @@
         "type": "null"
        }
       ]
+     },
+     "date_fin": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Fin"
      },
      "fusionner": {
       "anyOf": [
@@ -65351,6 +66274,11 @@
       "title": "Sans Mot De Passe",
       "default": false
      },
+     "moyens_a_revoir": {
+      "type": "boolean",
+      "title": "Moyens A Revoir",
+      "default": false
+     },
      "onboarding_complete": {
       "type": "boolean",
       "title": "Onboarding Complete"
@@ -65512,6 +66440,21 @@
      "telemetrie_a_demander": {
       "type": "boolean",
       "title": "Telemetrie A Demander",
+      "default": false
+     },
+     "telemetrie_question_a_poser": {
+      "type": "boolean",
+      "title": "Telemetrie Question A Poser",
+      "default": false
+     },
+     "telemetrie_question_reposee": {
+      "type": "boolean",
+      "title": "Telemetrie Question Reposee",
+      "default": false
+     },
+     "telemetrie_muette": {
+      "type": "boolean",
+      "title": "Telemetrie Muette",
       "default": false
      },
      "communaute_interdit": {
@@ -65739,6 +66682,11 @@
       "title": "Sans Mot De Passe",
       "default": false
      },
+     "moyens_a_revoir": {
+      "type": "boolean",
+      "title": "Moyens A Revoir",
+      "default": false
+     },
      "onboarding_complete": {
       "type": "boolean",
       "title": "Onboarding Complete"
@@ -65902,6 +66850,21 @@
       "title": "Telemetrie A Demander",
       "default": false
      },
+     "telemetrie_question_a_poser": {
+      "type": "boolean",
+      "title": "Telemetrie Question A Poser",
+      "default": false
+     },
+     "telemetrie_question_reposee": {
+      "type": "boolean",
+      "title": "Telemetrie Question Reposee",
+      "default": false
+     },
+     "telemetrie_muette": {
+      "type": "boolean",
+      "title": "Telemetrie Muette",
+      "default": false
+     },
      "communaute_interdit": {
       "type": "boolean",
       "title": "Communaute Interdit",
@@ -66023,6 +66986,17 @@
      },
      "gestes_roles": {
       "$ref": "#/components/schemas/GestesRoles"
+     },
+     "ancien_nom": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ancien Nom"
      },
      "nom_affiche": {
       "type": "string",

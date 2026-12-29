@@ -11,7 +11,6 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.LangueAppliquee
 import fr.coprofirst.app.commun.LangueDeLInterface
@@ -30,7 +29,6 @@ import fr.coprofirst.app.fonctions.espacecs.EcranEspaceCS
 import fr.coprofirst.app.fonctions.espacecs.ReperesFiches
 import fr.coprofirst.app.fonctions.espacecs.ResidenceSimuleeCS
 import fr.coprofirst.app.fonctions.espacecs.contexteEspaceCS
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -48,8 +46,8 @@ class LotsDuNomInterfaceTest {
     @After
     fun fermer() = serveur.close()
 
-    private fun espaceCS(contrat: String = VersionContrat.LOTS_DU_NOM.toString(), langue: String = LangueDeLInterface.FRANCAIS) {
-        val contexte = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat)))
+    private fun espaceCS(langue: String = LangueDeLInterface.FRANCAIS) {
+        val contexte = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines")))
         val android = LangueAppliquee.envelopper(InstrumentationRegistry.getInstrumentation().targetContext, langue)
         ecran.setContent { CompositionLocalProvider(LocalContext provides android) { ThemeCoproFirst { EcranEspaceCS(contexte) } } }
     }
@@ -57,8 +55,6 @@ class LotsDuNomInterfaceTest {
     private fun approuver() = ecran.toucherTag("${ReperesValidations.compte(501)}.approuver")
 
     private fun recue(requete: String) = ecran.attendreQue("« $requete » reçu", contexte = { residence.recues.joinToString("\n") }) { requete in residence.recues }
-
-    private fun jamaisLus() = assertTrue(residence.recues.toString(), residence.recues.none { "lots-du-nom" in it })
 
     @Test
     fun leConseilCocheLesLotsEnValidantLeCompte() {
@@ -97,18 +93,6 @@ class LotsDuNomInterfaceTest {
         ecran.attendreTag(ReperesArrivee.NOM_ILLISIBLE)
         ecran.toucherTag(ReperesValidations.VALIDATION_ENREGISTRER)
         recue("POST /api/admin/comptes/501/traiter {\"action\":\"valider\"}")
-    }
-
-    /** Une installation plus ancienne : aucun appel de plus, la même validation. */
-    @Test
-    fun uneInstallationPlusAncienneGardeSonEcran() {
-        residence.lotsDuNom.poser(501, LotsDuNomSimules.FAMILLE)
-        espaceCS(VERSION_CONTRAT_PLANCHER)
-        approuver()
-        ecran.attendreTag(ReperesArrivee.COMPLETER)
-        ecran.toucherTag(ReperesValidations.VALIDATION_ENREGISTRER)
-        recue("POST /api/admin/comptes/501/traiter {\"action\":\"valider\"}")
-        jamaisLus()
     }
 
     private fun fiche() {
@@ -160,14 +144,5 @@ class LotsDuNomInterfaceTest {
         ecran.amenerTag(ReperesArrivee.lotDuNom(73))
         ecran.attendreTexte("Another person has the same surname and first name.")
         ecran.attendreTexte("Also have this surname:")
-    }
-
-    @Test
-    fun laFicheDUneInstallationPlusAncienneNeChangePas() {
-        residence.lotsDuNom.poser(31, LotsDuNomSimules.FAMILLE)
-        espaceCS(VERSION_CONTRAT_PLANCHER)
-        fiche()
-        ecran.amenerTag(ReperesFiches.section("arrivee"))
-        jamaisLus()
     }
 }

@@ -222,13 +222,13 @@ class ServiceUtilisateursApiTest {
     }
 
     /**
-     * #758 : le mot de passe de qui agit part avec les rôles que le serveur nomme (`sous_preuve`), à l'ajout seulement. Un serveur
-     * plus ancien ne les nomme pas : rien n'est demandé, et le corps reste celui d'avant.
+     * #758 : le mot de passe de qui agit part avec les rôles que le serveur nomme (`sous_preuve`), à l'ajout seulement. Le serveur
+     * ne les nomme pas : rien n'est demandé, et le corps part sans lui.
      */
     @Test
     fun leMotDePasseNePartQuAvecLesRolesSousPreuve() = runTest {
         serveur.repondre(200, "[${FixturesUtilisateurs.CAMILLE}]")
-        assertEquals("un serveur plus ancien ne redemande rien", emptyList<GesteDeRole>(), service.utilisateurs().single().gestesRoles.filter { it.sousPreuve })
+        assertEquals("rien de nommé : rien ne se redemande", emptyList<GesteDeRole>(), service.utilisateurs().single().gestesRoles.filter { it.sousPreuve })
         requete()
         serveur.repondre(200, "[${FixturesUtilisateurs.NOM_CHANGE}]")
         val gestes = service.utilisateurs().single().gestesRoles

@@ -27,7 +27,6 @@ import fr.coprofirst.app.commun.relireSiRefuse
 import fr.coprofirst.app.commun.rememberChargement
 import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 
 /** Les lots que le nom de la personne ne suffit pas à lui attribuer, et qui d'autre porte ce nom (`LotsDuNom`, coprofirst#4231). */
 data class LotsAuNom(val lots: List<LotPropose>, val porteurs: List<PorteurDuNom> = emptyList()) {
@@ -47,17 +46,11 @@ interface ServiceLotsDuNom {
     suspend fun confirmer(compte: Int, lots: Collection<Int>): LotsAuNom
 }
 
-class ServiceLotsDuNomApi private constructor(private val session: SessionOuverte) : ServiceLotsDuNom {
+class ServiceLotsDuNomApi(private val session: SessionOuverte) : ServiceLotsDuNom {
     override suspend fun lire(compte: Int) = session.appeler { b, c -> AdminApi(b, c).getAdminUtilisateursUtilisateurIdLotsDuNom(compte).lus() }
 
     override suspend fun confirmer(compte: Int, lots: Collection<Int>) = session.appeler { b, c ->
         AdminApi(b, c).postAdminUtilisateursUtilisateurIdLotsDuNomConfirmer(compte, LotsDuNomConfirmes(lots.sorted())).lus()
-    }
-
-    companion object {
-        /** `null` : cette installation ne les sert pas, et l'écran reste celui d'avant. */
-        fun pour(session: SessionOuverte): ServiceLotsDuNom? =
-            ServiceLotsDuNomApi(session).takeIf { session.installation.sert(VersionContrat.LOTS_DU_NOM) }
     }
 }
 
@@ -90,10 +83,8 @@ class LotsDuNomDuCompte(private val service: ServiceLotsDuNom, val compte: Int, 
     suspend fun <T> relireSiRefuse(geste: suspend () -> T): T = chargeur.relireSiRefuse({ service.lire(compte) }, geste)
 }
 
-/** `null` : l'installation ne sert pas ces lots (`service` absent). */
 @Composable
-fun rememberLotsDuNom(service: ServiceLotsDuNom?, compte: Int, cle: Any? = Unit): LotsDuNomDuCompte? {
-    if (service == null) return null
+fun rememberLotsDuNom(service: ServiceLotsDuNom, compte: Int, cle: Any? = Unit): LotsDuNomDuCompte {
     val chargeur = rememberChargement({ service.lire(compte) }, compte to cle)
     return remember(chargeur) { LotsDuNomDuCompte(service, compte, chargeur) }
 }

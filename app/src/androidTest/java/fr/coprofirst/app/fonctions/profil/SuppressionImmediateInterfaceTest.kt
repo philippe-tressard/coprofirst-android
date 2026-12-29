@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
@@ -22,7 +23,6 @@ import fr.coprofirst.app.entree.REPERE_AVIS_SORTIE
 import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.entree.entrerDansLaResidence
 import fr.coprofirst.app.navigation.ouvrirLaPageDePlus
-import fr.coprofirst.app.session.VersionContrat
 import java.util.concurrent.CopyOnWriteArrayList
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
@@ -36,8 +36,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Plus › Profil › Supprimer mon compte, là où l'installation efface aussitôt (#772) : l'écran le dit d'abord, le mot de passe
- * est exigé, et le compte effacé ramène à la connexion. L'écran d'une installation plus ancienne : `ProfilInterfaceTest`.
+ * Plus › Profil › Supprimer mon compte (#772) : l'écran le dit d'abord, le mot de passe
+ * est exigé, et le compte effacé ramène à la connexion. Une demande déposée avant : `ProfilInterfaceTest`.
  */
 @RunWith(AndroidJUnit4::class)
 class SuppressionImmediateInterfaceTest {
@@ -57,7 +57,7 @@ class SuppressionImmediateInterfaceTest {
         override fun dispatch(request: RecordedRequest): MockResponse {
             val chemin = request.url.encodedPath
             return when {
-                chemin.endsWith("/config") -> reponseJson(200, """{"site_nom": "Les Glycines", "version_contrat": "${VersionContrat.SUPPRESSION_IMMEDIATE}"}""")
+                chemin.endsWith("/config") -> reponseJson(200, """{"site_nom": "Les Glycines", "version_contrat": "$VERSION_CONTRAT_PLANCHER"}""")
                 efface -> reponseJson(401, "{}")
                 chemin.endsWith("/auth/login") -> reponseJson(200, "{}")
                 chemin.endsWith("/auth/me") -> reponseJson(200, FixturesProfil.MOI)
@@ -123,7 +123,7 @@ class SuppressionImmediateInterfaceTest {
         champ(REPERE_AVIS_SORTIE).assertTextContains("Votre compte a été supprimé.")
         assertTrue("la session n'a pas expiré", ecran.onAllNodes(hasText("expiré", substring = true)).fetchSemanticsNodes().isEmpty())
         assertEquals(
-            """{"mot_de_passe":"secret","motif":"Je déménage","effacement_immediat":true,"raison":"depart_locataire"}""",
+            """{"mot_de_passe":"secret","effacement_immediat":true,"raison":"depart_locataire","motif":"Je déménage"}""",
             envois.last().replace(Regex("\\s*([:,{}])\\s*"), "$1"),
         )
     }

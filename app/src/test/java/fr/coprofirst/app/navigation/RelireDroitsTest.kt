@@ -48,11 +48,9 @@ class RelireDroitsTest {
         override suspend fun nonLues() = 0
         val reponses = mutableListOf<Boolean>()
         var refuseLaReponse = false
-        val anonymes = mutableListOf<Boolean>()
-        override suspend fun repondreMesure(accepte: Boolean, anonyme: Boolean) {
+        override suspend fun repondreMesure(accepte: Boolean) {
             if (refuseLaReponse) throw ErreurService.Injoignable
             reponses += accepte
-            anonymes += anonyme
         }
         var fermetures = 0
         var refuseLaFermeture = false
@@ -71,8 +69,8 @@ class RelireDroitsTest {
         override suspend fun repondreAuxMoyens(motDePasse: String, reponses: Map<MoyenDEntree, Boolean>) = moi()
     }
 
-    private fun parcours(compte: ServiceCompte, lu: UserRead? = null, contrat: String? = null) = ParcoursResidence(
-        SessionOuverte(Installation("https://residence.test", "Les Glycines", versionContrat = contrat), SessionsParHote(OkHttpClient()), Dispatchers.Unconfined),
+    private fun parcours(compte: ServiceCompte, lu: UserRead? = null) = ParcoursResidence(
+        SessionOuverte(Installation("https://residence.test", "Les Glycines"), SessionsParHote(OkHttpClient()), Dispatchers.Unconfined),
         compte,
         CompteurNonLues(),
         lu,
@@ -90,7 +88,7 @@ class RelireDroitsTest {
     /** Le refus de la mesure d'audience se relit avec les droits : un geste au Profil vaut aussitôt (#144). */
     @Test
     fun leRefusDeLaMesureSeRelit() = runTest {
-        val parcours = parcours(Compte(moi("""["résident"]"""), moi("""["résident"]""", refus = true)))
+        val parcours = parcours(Compte(moi("""["résident"]"""), moi("""["résident"]""", refus = true).copy(telemetrieMuette = true)))
         assertEquals(false, parcours.etat.value.refusMesure)
         parcours.relireDroits()
         assertEquals(true, parcours.etat.value.refusMesure)
@@ -178,43 +176,43 @@ class RelireDroitsTest {
         assertEquals("aucune relecture", 0, serveur.lectures)
     }
 
-    /** Un compte qui n'a pas répondu à la question de la mesure : le serveur sert aussi « refus » (coprofirst#4226). */
-    private val sansReponse = moi("""["résident"]""", refus = true).copy(telemetrieADemander = true)
+    /** Un compte qui n'a pas répondu à la question de la mesure : le serveur sert aussi « refus » (coprofirst#4226), et dit de la poser. */
+    private val sansReponse = moi("""["résident"]""", refus = true).copy(telemetrieADemander = true, telemetrieQuestionAPoser = true)
 
-    /** #757 : sans réponse, les pages partent ; un « Non » vaut aussitôt, même si le compte ne se relit pas. */
+    /** #757 : sans réponse, les pages partent ; un « Non, anonyme » vaut aussitôt, même si le compte ne se relit pas, et elles partent encore (#769). */
     @Test
     fun laReponseALaMesureVautSansAttendreLaRelecture() = runTest {
         val serveur = Compte(sansReponse, null)
         val parcours = parcours(serveur)
         assertEquals("pas encore répondu n'est pas un refus", false, parcours.etat.value.refusMesure)
         assertTrue(parcours.etat.value.questionAPoser)
-        parcours.repondreMesure(accepte = false, anonyme = false, mesure = null)
+        parcours.repondreMesure(accepte = false, mesure = null)
         assertEquals(listOf(false), serveur.reponses)
         assertEquals("la relecture a été tentée", 2, serveur.lectures)
-        assertEquals(true, parcours.etat.value.refusMesure)
+        assertEquals(ReponseMesure.ANONYME, parcours.etat.value.reponseMesure)
+        assertEquals(false, parcours.etat.value.refusMesure)
         assertFalse(parcours.etat.value.questionAPoser)
     }
 
     private fun questionServie(aPoser: Boolean) = sansReponse.copy(telemetrieQuestionAPoser = aPoser)
 
-    /** coprofirst#4255 : le serveur dit quand poser la question ; sans réponse ne suffit plus. Avant la 4.63.0, cela suffit. */
+    /** coprofirst#4255 : le serveur dit quand poser la question ; sans réponse ne suffit pas. */
     @Test
     fun laQuestionSePoseQuandLeServeurLeDit() = runTest {
-        fun posee(contrat: String, aPoser: Boolean) = parcours(Compte(questionServie(aPoser)), contrat = contrat).etat.value.questionAPoser
-        assertFalse("la première venue", posee("4.37.0", aPoser = false))
-        assertTrue("un autre jour", posee("4.37.0", aPoser = true))
-        assertTrue("un serveur qui ne sert pas encore le champ", posee("4.36.0", aPoser = false))
+        fun posee(aPoser: Boolean) = parcours(Compte(questionServie(aPoser))).etat.value.questionAPoser
+        assertFalse("la première venue", posee(aPoser = false))
+        assertTrue("un autre jour", posee(aPoser = true))
         val repondu = moi("""["résident"]""").copy(telemetrieADemander = false, telemetrieQuestionAPoser = true)
-        assertFalse("une réponse donnée l'emporte", parcours(Compte(repondu), contrat = "4.37.0").etat.value.questionAPoser)
+        assertFalse("une réponse donnée l'emporte", parcours(Compte(repondu)).etat.value.questionAPoser)
     }
 
     /** coprofirst#4255 : jugée à l'ouverture — une relecture en cours d'usage la retire, elle ne la fait pas surgir. */
     @Test
     fun uneRelectureNeFaitPasSurgirLaQuestion() = runTest {
-        val surgie = parcours(Compte(questionServie(false), questionServie(true)), contrat = "4.37.0")
+        val surgie = parcours(Compte(questionServie(false), questionServie(true)))
         surgie.relireDroits()
         assertFalse(surgie.etat.value.questionAPoser)
-        val retiree = parcours(Compte(questionServie(true), questionServie(false)), contrat = "4.37.0")
+        val retiree = parcours(Compte(questionServie(true), questionServie(false)))
         retiree.relireDroits()
         assertFalse("fermée sur le site", retiree.etat.value.questionAPoser)
     }
@@ -223,7 +221,7 @@ class RelireDroitsTest {
     @Test
     fun laQuestionFermeeSeDitAuServeurQuiLaRetient() = runTest {
         val serveur = Compte(questionServie(true)).apply { refuseLaFermeture = true }
-        val parcours = parcours(serveur, contrat = "4.37.0")
+        val parcours = parcours(serveur)
         parcours.remettreLaQuestion()
         assertFalse(parcours.etat.value.questionAPoser)
         assertEquals("un lien passe devant : personne n'a fermé", 0, serveur.fermetures)
@@ -231,9 +229,6 @@ class RelireDroitsTest {
         assertEquals(1, serveur.fermetures)
         assertFalse(parcours.etat.value.questionAPoser)
         assertTrue("fermer n'est pas répondre", serveur.reponses.isEmpty())
-        val ancien = Compte(sansReponse)
-        parcours(ancien, contrat = "4.36.0").fermerLaQuestion()
-        assertEquals("la route n'existe pas encore", 0, ancien.fermetures)
     }
 
     /** #769 : qui avait répondu — oui ou non — se voit reposer la question ; sa réponse la retire, même si le compte ne se relit pas. */
@@ -242,12 +237,12 @@ class RelireDroitsTest {
         for (refus in listOf(false, true)) {
             val avant = moi("""["résident"]""", refus = refus).copy(telemetrieADemander = false, telemetrieMuette = refus, telemetrieQuestionReposee = true)
             val serveur = Compte(avant, null)
-            val parcours = parcours(serveur, contrat = "4.38.0")
+            val parcours = parcours(serveur)
             assertTrue(parcours.etat.value.questionAPoser)
             assertTrue(parcours.etat.value.questionReposee)
             assertEquals("un « Non » à l'ancien texte ne mesure rien ; un « Oui » continue", refus, parcours.etat.value.refusMesure)
-            parcours.repondreMesure(accepte = false, anonyme = true, mesure = null)
-            assertEquals(listOf(true), serveur.anonymes)
+            parcours.repondreMesure(accepte = false, mesure = null)
+            assertEquals(listOf(false), serveur.reponses)
             assertEquals("« Non, anonyme » : les pages partent", false, parcours.etat.value.refusMesure)
             assertFalse(parcours.etat.value.questionAPoser)
         }
@@ -257,14 +252,14 @@ class RelireDroitsTest {
     @Test
     fun plusTardRemetLaQuestion() = runTest {
         val serveur = Compte(questionServie(true)).apply { refuseLaFermeture = true }
-        val parcours = parcours(serveur, contrat = "4.38.0")
+        val parcours = parcours(serveur)
         parcours.reporterLaQuestion()
         assertFalse(parcours.etat.value.questionAPoser)
         assertEquals(1 to 0, serveur.reports to serveur.fermetures)
         assertTrue(serveur.reponses.isEmpty())
     }
 
-    /** #757, avant la 4.63.0 : fermer n'est pas répondre — rien ne part, et la question revient à une autre ouverture. */
+    /** #757 : fermer n'est pas répondre — aucune réponse ne part ; que le serveur la repose encore, et elle revient à une autre ouverture. */
     @Test
     fun fermerLaQuestionNEstPasRepondre() = runTest {
         val serveur = Compte(sansReponse)
@@ -296,11 +291,32 @@ class RelireDroitsTest {
         assertEquals("rien à relire de plus", 3, serveur.lectures)
     }
 
+    /**
+     * #782 : un « Non » lu hors ligne a pu être gardé avant `telemetrie_muette` (contrat 4.38.0), qui se lit alors faux : c'est peut-être celui qui
+     * promettait de ne plus rien compter. Rien ne part avant la relecture, qui tranche ; un « Oui » gardé, ou sans réponse, ne change pas.
+     */
+    @Test
+    fun unNonGardeHorsLigneCoupeLEnvoiJusquALaRelecture() = runTest {
+        val garde = moi("""["résident"]""", refus = true)
+        for ((relu, refuse) in listOf(garde to false, garde.copy(telemetrieMuette = true) to true)) {
+            val parcours = parcours(Compte(garde, null, relu))
+            parcours.consulter(horsLigne = true)
+            assertEquals(true, parcours.etat.value.refusMesure)
+            parcours.consulter(horsLigne = false)
+            assertEquals("la relecture a échoué : toujours rien", true, parcours.etat.value.refusMesure)
+            parcours.relireDroits()
+            assertEquals(refuse, parcours.etat.value.refusMesure)
+        }
+        for (autre in listOf(moi("""["résident"]"""), sansReponse)) {
+            assertEquals(false, parcours(Compte(autre)).also { it.consulter(horsLigne = true) }.etat.value.refusMesure)
+        }
+    }
+
     /** #757 : une réponse que le serveur n'a pas prise laisse la question posée. */
     @Test
     fun uneReponseNonEnregistreeLaisseLaQuestion() = runTest {
         val parcours = parcours(Compte(sansReponse).apply { refuseLaReponse = true })
-        val echec = runCatching { parcours.repondreMesure(accepte = true, anonyme = false, mesure = null) }.exceptionOrNull()
+        val echec = runCatching { parcours.repondreMesure(accepte = true, mesure = null) }.exceptionOrNull()
         assertTrue("$echec", echec is ErreurService.Injoignable)
         assertTrue(parcours.etat.value.questionAPoser)
     }

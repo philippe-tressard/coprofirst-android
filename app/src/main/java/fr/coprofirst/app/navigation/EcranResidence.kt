@@ -77,7 +77,6 @@ import fr.coprofirst.app.entree.PortePasskeyAEnregistrer
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.audience.CheminDuSite
 import fr.coprofirst.app.session.audience.ResidenceMesuree
-import fr.coprofirst.app.session.audience.mesureAnonyme
 
 /**
  * La résidence ouverte, comme `OngletsView` de l'iOS : la barre du bas (les 4 premières
@@ -148,11 +147,7 @@ fun EcranResidence(
 @Composable
 private fun questionMesure(parcours: ParcoursResidence, etat: EtatResidence): QuestionMesure {
     val mesure = LocalMesureAudience.current
-    // Le texte affiché et ce qui part avec la réponse se jugent ensemble (#769).
-    val anonyme = parcours.session.installation.mesureAnonyme
-    return QuestionMesure(
-        etat.reponseMesure, anonyme, etat.questionReposee, plusTard = if (anonyme) parcours::reporterLaQuestion else null,
-    ) { accepte -> parcours.repondreMesure(accepte, anonyme, mesure) }
+    return QuestionMesure(etat.reponseMesure, etat.questionReposee, parcours::reporterLaQuestion) { accepte -> parcours.repondreMesure(accepte, mesure) }
 }
 
 /** Ce qui tient la résidence fermée, d'après GET /auth/me. */

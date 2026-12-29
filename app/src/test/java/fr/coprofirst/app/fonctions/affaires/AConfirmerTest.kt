@@ -56,10 +56,10 @@ class AConfirmerTest {
     )
 
     @Test
-    fun lEtatSOffreSiLInstallationLeDitSinonCeQuElleProposaitDeja() = runTest {
+    fun lEtatSOffreSiLeServeurLeDitSinonCeQuUneLectureGardeeProposait() = runTest {
         val neuve = fiche(servis(aProposer = true), "ouvert")
         assertEquals(listOf("ouvert", "a_confirmer", "résolu"), SaisieSuite.etats(neuve).map { it.code })
-        assertEquals("sans le dire, `a_proposer` se lit faux partout : rien ne doit disparaître",
+        assertEquals("gardée hors ligne d'avant `a_proposer`, elle se lit faux partout : rien ne doit disparaître",
             listOf("ouvert", "résolu"), SaisieSuite.etats(fiche(servis(aProposer = false), "ouvert")).map { it.code })
         assertEquals("une carte glissée au conseil s'ouvre", "ouvert", neuve.referentiels.statutPourColonne("cs")?.code)
     }

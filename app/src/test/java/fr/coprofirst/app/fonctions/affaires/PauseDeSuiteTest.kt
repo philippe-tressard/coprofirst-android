@@ -9,7 +9,6 @@ import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
-import fr.coprofirst.app.session.VersionContrat
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -32,16 +31,12 @@ class PauseDeSuiteTest {
         id = 4, numero = "A-4", titre = "T", description = "", categorie = categorie, statut = "ouvert", creeLe = Instant.EPOCH, standBy = standBy,
     )
 
-    private fun residence(contrat: String) = Installation("https://residence.exemple.test", "Les Glycines", versionContrat = contrat)
-    private val alheure = residence(VersionContrat.STAND_BY.toString())
-
     @Test
-    fun laCocheNeSOffreQuAuConseilSurUnDossierDUneInstallationQuiLaConnait() {
-        assertNotNull(PauseDeSuite.offerte(fiche(), conseil = true, alheure))
-        assertNull("un résident", PauseDeSuite.offerte(fiche(), conseil = false, alheure))
-        assertNull("une actualité", PauseDeSuite.offerte(fiche("actualite"), conseil = true, alheure))
-        assertNull("un serveur plus ancien l'ignorerait sans le dire", PauseDeSuite.offerte(fiche(), conseil = true, residence(VERSION_CONTRAT_PLANCHER)))
-        assertEquals(PauseDeSuite(JOUR, cochee = true, reprise = JOUR), PauseDeSuite.offerte(fiche(standBy = JOUR), conseil = true, alheure))
+    fun laCocheNeSOffreQuAuConseilSurUnDossier() {
+        assertNotNull(PauseDeSuite.offerte(fiche(), conseil = true))
+        assertNull("un résident", PauseDeSuite.offerte(fiche(), conseil = false))
+        assertNull("une actualité", PauseDeSuite.offerte(fiche("actualite"), conseil = true))
+        assertEquals(PauseDeSuite(JOUR, cochee = true, reprise = JOUR), PauseDeSuite.offerte(fiche(standBy = JOUR), conseil = true))
     }
 
     @Test
@@ -95,7 +90,8 @@ class PauseDeSuiteTest {
     fun laPausePartEtSeLitParLeContrat() = runTest {
         val serveur = MockWebServer().apply { start() }
         try {
-            val session = SessionOuverte(alheure, SessionsParHote(OkHttpClient()), Dispatchers.Unconfined, { _: AdresseInstallation -> serveur.url("/api").toString() })
+            val residence = Installation("https://residence.exemple.test", "Les Glycines", versionContrat = VERSION_CONTRAT_PLANCHER)
+            val session = SessionOuverte(residence, SessionsParHote(OkHttpClient()), Dispatchers.Unconfined, { _: AdresseInstallation -> serveur.url("/api").toString() })
             val service = ServiceAffairesApi(session)
             val pause = SaisieSuite("ouvert", contenu = "Devis attendu", pause = PauseDeSuite(null, true, JOUR))
             val envois = listOf(pause, pause.copy(pause = PauseDeSuite(JOUR, false)), pause.copy(pause = null)).map {

@@ -56,7 +56,7 @@ class ServiceMontresApiTest {
         assertEquals("DELETE /api/montres/7", serveur.takeRequest().let { "${it.method} ${it.url.encodedPath}" })
     }
 
-    /** #757 : la montre mesure tant que le compte n'a pas dit « Non » — le serveur sert « refus » à qui n'a pas répondu. */
+    /** #757 : la montre mesure sauf sur un « Non » d'avant « Non, anonyme » (#769) — le serveur sert « refus » à qui n'a pas répondu. */
     @Test
     fun pasEncoreReponduNEstPasUnRefus() = runTest {
         suspend fun lu(champs: String): Boolean? {
@@ -64,7 +64,8 @@ class ServiceMontresApiTest {
             return ServiceMontresApi.refusMesure(session)
         }
         assertEquals(false, lu("\"opt_out_telemetrie\": true, \"telemetrie_a_demander\": true"))
-        assertEquals(true, lu("\"opt_out_telemetrie\": true, \"telemetrie_a_demander\": false"))
+        assertEquals(false, lu("\"opt_out_telemetrie\": true, \"telemetrie_a_demander\": false"))
+        assertEquals(true, lu("\"opt_out_telemetrie\": true, \"telemetrie_a_demander\": false, \"telemetrie_muette\": true"))
         assertEquals(false, lu("\"opt_out_telemetrie\": false"))
     }
 }

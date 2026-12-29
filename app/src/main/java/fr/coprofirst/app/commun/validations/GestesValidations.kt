@@ -102,7 +102,7 @@ internal fun AccepterCommande(fermer: () -> Unit, accepter: (String) -> Unit) {
  * Approuver un compte (`ValidationCompte.svelte`), comme l'iOS (`ValidationCompteFeuille`) :
  * la case « Nouvel Arrivant », qui ouvre deux champs et déclenche l'accueil ; puis
  * « Approuver ». `arrivees` : ce que la personne a dit de son arrivée ou de son achat s'y lit et s'y complète (#737).
- * `lotsDuNom` : les lots que son nom ne suffit pas à lui attribuer s'y cochent (#771) ; `null`, l'installation ne les sert pas.
+ * `lotsDuNom` : les lots que son nom ne suffit pas à lui attribuer s'y cochent (#771).
  * Sur un succès, la feuille se ferme et `fait` reçoit l'annonce du serveur ;
  * sur un refus, elle reste ouverte et dit la phrase du serveur.
  */
@@ -111,7 +111,7 @@ internal fun AccepterCommande(fermer: () -> Unit, accepter: (String) -> Unit) {
 internal fun FeuilleValidationCompte(
     compte: CompteEnAttente,
     arrivees: ServiceArrivees,
-    lotsDuNom: ServiceLotsDuNom?,
+    lotsDuNom: ServiceLotsDuNom,
     valider: suspend (AccueilArrivant?, lots: Set<Int>?, rattacher: (suspend () -> PhraseAvis)?) -> PhraseAvis?,
     fermer: () -> Unit,
     fait: (PhraseAvis?) -> Unit,
@@ -138,7 +138,7 @@ internal fun FeuilleValidationCompte(
         envoi.lancer {
             val accueil = if (nouvelArrivant) AccueilArrivant(batiment, ancien) else null
             val rattacher: (suspend () -> PhraseAvis)? = arrivee?.takeIf { it.retenus.isNotEmpty() }?.let { { it.rattacherOuDire(ressources) } }
-            val annonce = if (nom == null) valider(accueil, null, rattacher) else nom.relireSiRefuse { valider(accueil, nom.retenus, rattacher) }
+            val annonce = nom.relireSiRefuse { valider(accueil, nom.retenus, rattacher) }
             fait(annonce)
             etat.hide()
             fermer()
@@ -151,7 +151,7 @@ internal fun FeuilleValidationCompte(
             LotsDeLaSociete(arrivee)
         }
         // Hors du bloc d'arrivée : un mandataire n'a pas de question d'arrivée, et a des lots.
-        nom?.let { LotsDuNom(it) }
+        LotsDuNom(nom)
         Row(
             Modifier
                 .fillMaxWidth()

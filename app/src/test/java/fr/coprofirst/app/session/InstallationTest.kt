@@ -163,14 +163,13 @@ class InstallationTest {
         assertTrue("le plancher ne sert plus l'accord à la mesure : lui remettre une porte et la greffe", plancher >= VersionContrat(4, 32, 0))
     }
 
-    /** coprofirst#4255, #769, #771, #772, #778 : les portes qui restent ne vivent qu'au-dessus du plancher. */
+    /**
+     * #782 : des lots du nom (contrat 4.33.0) à « À confirmer » (4.41.0) — la question de la mesure (4.37.0), « Non, anonyme » (4.38.0),
+     * l'effacement immédiat du compte (4.39.0) et le stand-by (4.40.0) compris —, tout est AU PLANCHER v4.69.3 : aucune porte ne reste.
+     */
     @Test
-    fun lesPortesSontAuDessusDuPlancher() {
-        assertTrue("le plancher sert les lots à confirmer : retirer leur porte", VersionContrat.LOTS_DU_NOM > plancher)
-        assertTrue("le plancher compte sans le nom : retirer sa porte et l'ancien texte", VersionContrat.MESURE_ANONYME > plancher)
-        assertTrue("le plancher sert la question posée par le serveur : retirer sa porte", VersionContrat.QUESTION_MESURE > plancher)
-        assertTrue("le plancher efface aussitôt : retirer sa porte et l'écran de la demande", VersionContrat.SUPPRESSION_IMMEDIATE > plancher)
-        assertTrue("le plancher connaît le stand-by : retirer sa porte", VersionContrat.STAND_BY > plancher)
+    fun desLotsDuNomAAConfirmerToutEstAuPlancher() {
+        assertTrue("le plancher ne sert plus « À confirmer » : lui remettre une porte et la greffe", plancher >= VersionContrat(4, 41, 0))
     }
 
     /** #724 : un contrat gardé sous le plancher se relit ; non dit ou illisible, il ne dit rien de tel. */
