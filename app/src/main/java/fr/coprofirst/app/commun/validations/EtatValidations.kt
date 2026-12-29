@@ -33,7 +33,7 @@ private fun List<PhraseAvis>.reunies(): PhraseAvis? = takeIf { it.isNotEmpty() }
  * (`EtatComptesCS`). Un geste réussi retire l'élément de la file, comme le site ; un refus
  * (une `ErreurService` levée) garde la file, et l'écran dit la phrase du serveur.
  */
-class EtatValidations(private val service: ServiceValidations, file: FileDeTravail) :
+class EtatValidations(private val service: ServiceValidations, file: FileDeTravail, private val compteTraite: () -> Unit = {}) :
     GestesParElement<Int> by gestesParElement() {
     var comptes by mutableStateOf(file.comptes)
         private set
@@ -55,7 +55,7 @@ class EtatValidations(private val service: ServiceValidations, file: FileDeTrava
         rattacher: (suspend () -> PhraseAvis)? = null,
     ): PhraseAvis? = geste(compte.id) {
         val annonce = service.traiterCompte(compte.id, valider = true, lots)
-        comptes = comptes.filterNot { it.id == compte.id }
+        sortir(compte)
         val rattachement = rattacher?.invoke()
         val accueilli = accueil?.let {
             service.accueillir(compte.id, it)
@@ -66,12 +66,18 @@ class EtatValidations(private val service: ServiceValidations, file: FileDeTrava
 
     suspend fun rejeter(compte: CompteEnAttente) = geste(compte.id) {
         service.traiterCompte(compte.id, valider = false)
-        comptes = comptes.filterNot { it.id == compte.id }
+        sortir(compte)
     }
 
     /** Accepter (`codes` : ceux des badges remis, éventuellement aucun) ou refuser (`null`). */
     suspend fun traiter(commande: CommandeEnAttente, codes: List<String>?) = geste(commande.id) {
         service.traiterCommande(commande.id, codes)
         commandes = commandes.filterNot { it.id == commande.id }
+    }
+
+    /** Il a quitté la file, même si la suite de sa validation échoue : ce qui en dépend se relit. */
+    private fun sortir(compte: CompteEnAttente) {
+        comptes = comptes.filterNot { it.id == compte.id }
+        compteTraite()
     }
 }

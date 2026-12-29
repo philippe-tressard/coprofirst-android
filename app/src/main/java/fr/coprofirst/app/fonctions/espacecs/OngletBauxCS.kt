@@ -52,7 +52,7 @@ import kotlinx.coroutines.coroutineScope
  * résidence, une carte par personne, et les gestes du conseil sur les arrivants (#636) — « Nouveau locataire », puis
  * corriger ou terminer un bail sans bailleur, les badges du lot de chaque bail (#664), sous chacun
  * (#667), le message de bienvenue d'une personne, une fois (#670), et ce qui s'est fait sur
- * chaque bail, supprimé compris (#676). Nés dans
+ * chaque bail, supprimé compris (#676), et aux Archives les locataires successifs de chaque lot (#788). Nés dans
  * « Mes lots & accès », l'écran de chacun pour SES lots ; la liste est la même (`ListeDeBaux`), les lots qui nomment un
  * bail sont ceux de la résidence.
  */
@@ -129,7 +129,10 @@ internal fun OngletBauxCS(
                     }
                 }
             }
-            ListeDeBaux(donnees.baux, donnees.lots, service.historiqueDesBaux, avis, gestesDuBail, accueil, vise) { bail ->
+            ListeDeBaux(
+                donnees.baux, donnees.lots, service.historiqueDesBaux, avis, gestesDuBail, accueil, vise,
+                auConseil = { service.locatairesDuLot?.let { LocatairesSuccessifs(it, donnees.baux) } },
+            ) { bail ->
                 // Un copropriétaire inscrit décide seul de ses badges : le conseil les lit (`peutConfier`).
                 BadgesDuBail(bail, donnees.badges, badges.surUnBadge.takeIf { service.decide(bail) })
             }

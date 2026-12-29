@@ -56,21 +56,28 @@ import kotlinx.coroutines.launch
  * Prête à poser dans n'importe quelle page à onglets : « Comptes & accès » (onglet
  * `validations`) de l'Espace CS et « À traiter » du Paramétrage (#26) l'ouvrent toutes
  * deux. Signature STABLE : elle ne dépend que du contexte de l'onglet (session, avis,
- * actualisation), d'aucun état du menu qui la pose.
+ * actualisation), d'aucun état du menu qui la pose. `compteTraite` : un compte vient d'en sortir, validé ou rejeté (#788).
  */
 @Composable
-fun OngletComptesCS(contexte: ContexteOnglet) {
+fun OngletComptesCS(contexte: ContexteOnglet, compteTraite: () -> Unit = {}) {
     val service = remember(contexte.session) { ServiceValidationsApi(contexte.session) }
     val arrivees = remember(contexte.session) { ServiceArriveesApi(contexte.session) }
     val lotsDuNom = remember(contexte.session) { ServiceLotsDuNomApi(contexte.session) }
-    OngletComptesCS(service, arrivees, lotsDuNom, contexte.avis, contexte.actualisation)
+    OngletComptesCS(service, arrivees, lotsDuNom, contexte.avis, contexte.actualisation, compteTraite)
 }
 
 /** La même file, sur un service donné. */
 @Composable
-fun OngletComptesCS(service: ServiceValidations, arrivees: ServiceArrivees, lotsDuNom: ServiceLotsDuNom, avis: AvisDuGeste, actualisation: Int) {
+fun OngletComptesCS(
+    service: ServiceValidations,
+    arrivees: ServiceArrivees,
+    lotsDuNom: ServiceLotsDuNom,
+    avis: AvisDuGeste,
+    actualisation: Int,
+    compteTraite: () -> Unit = {},
+) {
     Chargement(charger = { service.file() }, cle = actualisation, squelette = { SqueletteFile() }) { file, _ ->
-        val etat = remember(file) { EtatValidations(service, file) }
+        val etat = remember(file) { EtatValidations(service, file, compteTraite) }
         FileValidations(etat, avis, arrivees, lotsDuNom)
     }
 }

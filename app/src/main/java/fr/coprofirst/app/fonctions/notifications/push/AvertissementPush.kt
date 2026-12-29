@@ -18,8 +18,9 @@ import fr.coprofirst.app.partage.R as RCommun
 
 /**
  * L'avertissement sur le téléphone (#280) : un canal, « Alertes de la résidence », qui SONNE
- * (importance haute) — seule l'alerte d'une actualité ⚡ urgente du conseil syndical part
- * vers un téléphone (coprofirst v3.120.0, spec push §12). Le relais n'envoie aucun texte
+ * (importance haute) — seules partent vers un téléphone l'alerte d'une actualité ⚡ urgente (coprofirst v3.120.0,
+ * spec push §12) et, chez le conseil syndical et l'administrateur, celle d'un dossier urgent (coprofirst#4325, #790) :
+ * le serveur choisit, l'app montre l'une comme l'autre. Le relais n'envoie aucun texte
  * (coprofirst#3506) : l'app compose la bannière, sa phrase fixe (`CORPS` du serveur) dans la langue
  * appliquée (#501) — rien de l'alerte ; l'icône, le logo de CoproFirst que le système teinte (comme la complication de
  * la montre). Le toucher ouvre l'app avec l'abonnement, et l'app la cloche de sa résidence.

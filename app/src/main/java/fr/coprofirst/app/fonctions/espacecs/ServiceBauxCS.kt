@@ -40,6 +40,9 @@ interface ServiceBauxCS : ServiceAccesBail {
     /** Ce qui s'est fait sur chaque bail de la résidence, et les baux supprimés (#676). */
     val historiqueDesBaux: HistoriqueDesBaux
 
+    /** Les locataires qui se sont suivis sur un lot (#788) ; `null` : l'installation ne les sert pas encore. */
+    val locatairesDuLot: ServiceLocatairesDuLot?
+
     /** GET /lots/admin/tous : les lots de la résidence — nommer le lot d'un bail, choisir ceux d'un arrivant. */
     suspend fun tousLesLots(): List<LotDuCompte>
 
@@ -77,6 +80,7 @@ interface ServiceBauxCS : ServiceAccesBail {
 /** L'onglet « Baux » par le client généré, à travers LA porte de la résidence. */
 class ServiceBauxCSApi(private val session: SessionOuverte) : ServiceBauxCS, ServiceAccesBail by ServiceAccesBailApi(session, QuiConfie.Conseil) {
     override val historiqueDesBaux = HistoriqueDesBaux(session, LecteurDeBaux.Conseil)
+    override val locatairesDuLot = ServiceLocatairesDuLotApi.de(session)
 
     override suspend fun baux(): List<Bail> = session.appeler { b, c ->
         BailleurApi(b, c).getBailleurBauxDuConseil().map { it.lu() }
