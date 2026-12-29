@@ -111,6 +111,8 @@ rédige reste dans sa langue.
   bandeau le dit dès la connexion et sous la barre de chaque page — « Installation
   suspendue — lecture seule. », puis le texte que publie le site ; un geste refusé dit
   pourquoi avec la phrase du serveur, comme un sixième compte refusé en mode limité.
+- **App à mettre à jour** (#791) : sous la version minimale que sert la résidence, un bandeau y invite et ouvre la fiche
+  du magasin ; « Plus tard » le tait 14 jours. Jamais un blocage ; sans version minimale servie, rien.
 - **La résidence ouverte** : la barre du bas, dans l'ordre et avec les libellés réglés
   par l'administration de la résidence, filtrée selon le compte (Espace CS, Prestataires,
   Délégations, Paramétrage ne paraissent qu'à ceux qui y ont droit) ; « Plus » pour les

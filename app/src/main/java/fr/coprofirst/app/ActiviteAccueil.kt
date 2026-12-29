@@ -37,6 +37,8 @@ import fr.coprofirst.app.entree.ParcoursEntree
 import fr.coprofirst.app.entree.vitrine.LocalVitrine
 import fr.coprofirst.app.entree.vitrine.VitrineDuSite
 import fr.coprofirst.app.fonctions.notifications.push.NotificationsPush
+import fr.coprofirst.app.navigation.InvitationMiseAJour
+import fr.coprofirst.app.navigation.LocalInvitationMiseAJour
 import fr.coprofirst.app.navigation.LocalMarquesPages
 import fr.coprofirst.app.navigation.LocalPosture
 import fr.coprofirst.app.navigation.MarquesPages
@@ -79,6 +81,7 @@ class ActiviteAccueil : ComponentActivity() {
         val pliable = MarquesPages.appareilPliable(this)
         val postures = WindowInfoTracker.getOrCreate(this).windowLayoutInfo(this).map { it.posture(pliable) }
         val marques = MarquesPages.de(applicationContext)
+        val miseAJour = InvitationMiseAJour.de(applicationContext)
         setContent {
             val posture by remember { postures }.collectAsStateWithLifecycle(Posture(pliable))
             CompositionLocalProvider(
@@ -87,6 +90,7 @@ class ActiviteAccueil : ComponentActivity() {
                 LocalMarquesPages provides marques,
                 LocalRaccourcisClavier provides raccourcis,
                 LocalNavigateurDeConnexion provides navigateur,
+                LocalInvitationMiseAJour provides miseAJour,
             ) {
                 NavigationEntree(apparence, parcours)
             }

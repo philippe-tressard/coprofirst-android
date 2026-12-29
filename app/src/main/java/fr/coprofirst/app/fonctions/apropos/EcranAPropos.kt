@@ -3,7 +3,6 @@
 
 package fr.coprofirst.app.fonctions.apropos
 
-import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -52,6 +51,7 @@ import fr.coprofirst.app.commun.LogoResidence
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.Section
 import fr.coprofirst.app.commun.cliquable
+import fr.coprofirst.app.commun.versionInstallee
 import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.navigation.Destination
 import fr.coprofirst.app.session.ErreurService
@@ -116,7 +116,7 @@ internal fun EcranAPropos(service: ServiceAPropos, nomResidence: String, residen
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(Modifier.largeurDeLecture().fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            Section(titre = null) { Marque(nomResidence, AProposResidence.mention(lu, Year.now().value, version(ressources)), residence) }
+            Section(titre = null) { Marque(nomResidence, AProposResidence.mention(lu, Year.now().value, versionInstallee(ressources)), residence) }
             AnimatedVisibility(erreur != null) {
                 erreur?.let { MessageErreur(it, Modifier.padding(horizontal = Mise.marge)) { essai++ } }
             }
@@ -216,7 +216,3 @@ private fun Ligne(
 
 @Composable
 private fun Separateur() = HorizontalDivider(color = LocalCouleurs.current.border)
-
-/** La version de l'app (« 0.8.13 »), déduite au build. */
-private fun version(contexte: Context): String? =
-    runCatching { contexte.packageManager.getPackageInfo(contexte.packageName, 0).versionName }.getOrNull()

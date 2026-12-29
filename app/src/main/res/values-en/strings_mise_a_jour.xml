@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/strings_mise_a_jour.xml (#470) : mêmes noms, même ordre.
+-->
+<resources>
+    <string name="mise_a_jour_disponible">A new version of the app is available.</string>
+    <string name="mise_a_jour_plus_tard">Later</string>
+    <string name="mise_a_jour_ouvrir">Update</string>
+</resources>
