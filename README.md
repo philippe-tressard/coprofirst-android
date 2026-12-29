@@ -169,7 +169,8 @@ rédige reste dans sa langue.
   lu, vers la gauche supprime. Tirer la liste la relit. La cloche, en haut de chaque page
   de la résidence, ouvre la liste en feuille ; un point y dit qu'une alerte attend (le
   nombre, au lecteur d'écran). Les notifications sur le téléphone (#280) : l'offre « Être averti sur ce
-  téléphone » en tête de la cloche, puis l'alerte d'une actualité ⚡ urgente du conseil syndical sonne.
+  téléphone » en tête de la cloche, puis l'alerte d'une actualité ⚡ urgente sonne
+  et, chez le conseil syndical et l'administrateur, celle d'un dossier urgent (coprofirst#4325, #790).
   L'app la lit ensuite auprès de la résidence (#701) et l'affiche, sans resonner : son titre, ses pastilles et le
   début de son texte ; la toucher ouvre ce dont elle parle. Google n'en voit rien, et un écran verrouillé qui masque les contenus
   n'en montre rien. Si la lecture n'aboutit pas, la phrase fixe reste, qui ouvre la cloche. Allumées depuis le 20/12/2026
@@ -282,7 +283,7 @@ rédige reste dans sa langue.
   **Comptes & accès** — la file de travail du conseil : les comptes à valider, puis les
   demandes de badges et de télécommandes, chacune approuvée (un nouvel arrivant, les codes
   remis) ou rejetée ; ce que la personne a dit de son arrivée ou de son achat s'y lit et s'y complète, « J'emménage »
-  coche l'accueil, et les lots que le fichier du syndic met à sa société se rattachent d'une case (#737) ; « Départs », sous la file, ouvre la page du site (#740). **Badges & télécommandes** — qui détient quoi, en consultation : en
+  coche l'accueil, et les lots que le fichier du syndic met à sa société se rattachent d'une case (#737) ; « Départs », sous la file, ouvre la page du site (#740) ; entre les deux, deux locataires sur un même lot (coprofirst#4323, #788) — l'hypothèse du serveur, que le conseil confirme (« Même foyer »), ou le départ de celui qui est parti, ses lots rendus nommés avant de confirmer. **Badges & télécommandes** — qui détient quoi, en consultation : en
   tête, les écarts des badges à leurs lots et ceux des télécommandes à leurs accès fixes,
   repliés sur leur nombre de constats, dépliés d'un toucher, chacun avec les lots qu'il cite et
   les badges ou télécommandes sans lot ; puis la recherche par code, porteur ou lot, et le type. Un accès dit s'il est détenu par
@@ -300,7 +301,7 @@ rédige reste dans sa langue.
   lots, dont le bail en cours se termine — puis corriger ou terminer un bail sans bailleur, et
   annuler une sortie enregistrée d'avance (#734) ;
   les badges du lot de chaque bail (coprofirst#3934, #664), que le conseil
-  remet ou reprend tant qu'aucun copropriétaire n'y est inscrit, avec l'historique des remises ; l'historique de chaque bail, supprimé compris (#676) — sous chaque bail aussi, d'un
+  remet ou reprend tant qu'aucun copropriétaire n'y est inscrit, avec l'historique des remises ; aux Archives, les locataires successifs de chaque lot (#788) ; l'historique de chaque bail, supprimé compris (#676) — sous chaque bail aussi, d'un
   toucher, et avec une date d'entrée facultative (coprofirst#3955, coprofirst#3956, #667) ; et, une
   fois par personne, le message de bienvenue d'un locataire, au fil et, si on le coche, au groupe WhatsApp (coprofirst#3935, #670), tant que le serveur ne juge pas son arrivée ancienne (coprofirst#3973, #679). **Fiches** — la
   recherche d'une personne ou d'un lot (coprofirst#3780, #661), à filtres

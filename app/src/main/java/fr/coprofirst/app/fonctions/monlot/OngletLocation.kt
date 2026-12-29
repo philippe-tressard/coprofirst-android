@@ -92,6 +92,7 @@ fun OngletLocation(donnees: DonneesMonLot, service: ServiceMonLot, avis: AvisDuG
  * qui en a, `badges` ceux de son lot, `accueil` sous l'en-tête de la personne ceux qui la visent, elle ; `lots` nomme le lot d'un
  * bail (ceux du compte, ou ceux de la résidence pour le conseil) ; `historique`, ce qui s'est fait sur chacun, et aux Archives
  * les baux supprimés (#676) et les lots rendus sans bail (#716) ; `avis` dit le commentaire ajouté à un bail.
+ * `auConseil` : ce que les Archives rangent pour lui seul (#788).
  * `vise` : l'alerte d'un lot rendu ouvre la liste sur ses Archives, où le motif se lit (#770).
  */
 @Composable
@@ -103,6 +104,7 @@ fun ListeDeBaux(
     gestes: (@Composable (Bail) -> Unit)? = null,
     accueil: (@Composable (Bail) -> Unit)? = null,
     vise: OngletVise? = null,
+    auConseil: @Composable () -> Unit = {},
     badges: @Composable (Bail) -> Unit = {},
 ) {
     var archives by rememberSaveable(vise) { mutableStateOf(vise?.sous == SOUS_ONGLET_ARCHIVES) }
@@ -136,6 +138,7 @@ fun ListeDeBaux(
     if (archives) {
         BauxSupprimes(historique, baux)
         LotsRendus(historique, baux)
+        auConseil()
     }
 }
 

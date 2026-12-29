@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+La traduction anglaise de values/textes_locataires.xml (#470) : mêmes noms, même ordre.
+-->
+<resources>
+    <string name="locataires_seconds">Two tenants in the same unit</string>
+    <string name="locataires_seconds_explication">One family, or a new tenant whose predecessor is still recorded: say which it is.</string>
+    <string name="locataires_rien_a_confirmer">Nothing to confirm.</string>
+    <string name="locataires_memes_foyers">Same households (%1$d)</string>
+    <string name="locataires_meme_foyer">Same household</string>
+    <string name="locataires_remplacement_probable">Likely replacement</string>
+    <string name="locataires_a_confirmer">To be confirmed</string>
+    <string name="locataires_arrivee_le">moved in on %1$s</string>
+    <string name="locataires_compte_cree_le">account created on %1$s</string>
+    <string name="locataires_sans_compte">no account</string>
+    <string name="locataires_compte_a_valider">account to be approved</string>
+    <string name="locataires_proprietaire">Owner: %1$s</string>
+    <string name="locataires_confirme_par">confirmed on %1$s by %2$s</string>
+    <string name="locataires_conseil_syndical">Co-owners\' council</string>
+    <string name="locataires_valider_d_abord">Approve their account first, above.</string>
+    <string name="locataires_meme_foyer_enregistre">Same household recorded</string>
+    <string name="locataires_enregistrer_un_depart">Record a departure</string>
+    <string name="locataires_enregistrer_le_depart">Record the departure</string>
+    <string name="locataires_depart_enregistre">Departure recorded</string>
+    <string name="locataires_qui_est_parti">Who has left?</string>
+    <string name="locataires_date_du_depart">Date of departure</string>
+    <string name="locataires_lots_rendus">Units handed back: %1$s. The access fobs for these units go to the other tenant. If the person who left has an account and no unit left, they move to Departures.</string>
+    <string name="locataires_successifs">👥 Successive tenants, by unit (%1$d)</string>
+    <string name="locataires_successifs_illisibles">Unable to load the successive tenants</string>
+    <string name="locataires_en_place">current tenant</string>
+    <string name="locataires_du_au">from %1$s to %2$s</string>
+    <string name="locataires_jusqu_au">until %1$s</string>
+    <string name="locataires_parti_date_inconnue">left, date unknown</string>
+</resources>

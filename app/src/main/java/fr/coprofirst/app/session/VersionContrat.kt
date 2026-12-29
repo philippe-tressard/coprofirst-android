@@ -47,5 +47,8 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * aucune porte logicielle ne reste.
          */
         val PLANCHER: VersionContrat = requireNotNull(lire(VERSION_CONTRAT_PLANCHER))
+
+        /** Deux locataires sur un même lot et les locataires successifs, lus par le conseil (coprofirst#4323, #788). */
+        val LOCATAIRES_DU_LOT = VersionContrat(4, 42, 0)
     }
 }

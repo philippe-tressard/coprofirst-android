@@ -34,6 +34,9 @@ class ResidenceSimuleeCS {
     /** Les lots au seul nom de famille, à confirmer par le conseil (#771). */
     val lotsDuNom = LotsDuNomSimules()
 
+    /** Deux locataires sur un même lot (#788) : aucun d'abord. */
+    val locataires = LocatairesSimules()
+
     /** Le statut de la personne 31, dont la fiche se lit (#737 : un locataire se voit proposer un bail). */
     var statutDeLaPersonne = "copropriétaire_bailleur"
 
@@ -65,6 +68,7 @@ class ResidenceSimuleeCS {
         annuaire.repondre(methode, route, corps)?.let { return it }
         arrivees.repondre(methode, route, corps)?.let { return it }
         lotsDuNom.repondre(route, corps)?.let { return it }
+        locataires.repondre(methode, route, corps)?.let { return it }
         if (aucunEtageDessine && route == "/plan/niveaux") return 200 to "[]"
         FixturesPlan.repondre(methode, route)?.let { (code, plan) ->
             return code to if (planPlusRecent) plan.replace("\"sortie_parking\"", "\"signe_a_venir\"").replace("\"escalier\"", "\"teinte_a_venir\"") else plan
@@ -120,6 +124,7 @@ class ResidenceSimuleeCS {
         if (comptes.none { it.id() == id }) return 409 to """{"detail": "Compte déjà traité"}"""
         comptes.removeAll { it.id() == id }
         val valider = Json.parseToJsonElement(corps).jsonObject["action"]?.jsonPrimitive?.content == "valider"
+        if (valider) locataires.compteValide()
         return 200 to FixturesEspaceCS.traite(id, valider)
     }
 
