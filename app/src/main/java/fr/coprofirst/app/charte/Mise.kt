@@ -45,9 +45,12 @@ object Mise {
     /** Le côté de la vignette d'une carte du fil (`VignettePieces`). */
     val vignette = 56.dp
 
+    /** La largeur d'un liseré à gauche d'une carte (`--lisere-carte` du site). */
+    val lisere = 4.dp
+
     /**
-     * La largeur du liseré rouge d'une urgence, à gauche d'une carte (`LisereUrgence`) : deux fois
-     * celle d'un autre liseré, pour attirer l'attention (arbitrage d'interface n° 128 du site).
+     * Celle du liseré rouge d'une urgence, au Fil et dans la liste des dossiers : le double, pour
+     * attirer l'attention (arbitrage d'interface n° 128 du site).
      */
     val lisereUrgence = 8.dp
 

@@ -70,6 +70,7 @@ internal fun CarteTouchable(
     modifier: Modifier = Modifier,
     rayon: Dp = Mise.rayon,
     gestes: (() -> Unit)? = null,
+    lisere: Dp = Mise.lisereUrgence,
     contenu: @Composable () -> Unit,
 ) {
     val libelleGestes = stringResource(R.string.affaires_gestes)
@@ -78,7 +79,7 @@ internal fun CarteTouchable(
             .clip(RoundedCornerShape(rayon))
             .combinedClickable(onLongClickLabel = gestes?.let { libelleGestes }, onLongClick = gestes, onClick = ouvrir)
             .desaturee(archive)
-            .lisereUrgence(urgente && !archive)
+            .lisereUrgence(urgente && !archive, lisere)
             .semantics(mergeDescendants = true) { contentDescription = vocal },
     ) { contenu() }
 }
