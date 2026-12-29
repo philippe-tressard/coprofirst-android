@@ -46,6 +46,12 @@ object Mise {
     val vignette = 56.dp
 
     /**
+     * La largeur du liseré rouge d'une urgence, à gauche d'une carte (`LisereUrgence`) : deux fois
+     * celle d'un autre liseré, pour attirer l'attention (arbitrage d'interface n° 128 du site).
+     */
+    val lisereUrgence = 8.dp
+
+    /**
      * La largeur de lecture d'un texte, d'une fiche, d'une page de réglages (`Mise.lecture` de
      * l'iOS, #69, coprofirst-ios#223) : sur une tablette en paysage, une ligne ne s'étire pas
      * sur toute la fenêtre. Se pose par `largeurDeLecture()`, jamais par un `widthIn` à la main.

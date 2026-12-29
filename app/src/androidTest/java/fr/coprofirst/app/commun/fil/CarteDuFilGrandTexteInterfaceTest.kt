@@ -40,8 +40,8 @@ class CarteDuFilGrandTexteInterfaceTest {
                     val mesure = rememberTextMeasurer()
                     val d = LocalDensity.current
                     mot = with(d) { mesure.measure(MOT, MaterialTheme.typography.titleMedium).size.width.toDp().value }
-                    // La carte : 16 dp de marge de chaque côté, le liseré d'une urgence (4 dp).
-                    val texte = LARGEUR - 2 * 16f - 4f
+                    // La carte : 16 dp de marge de chaque côté, le liseré d'une urgence.
+                    val texte = LARGEUR - 2 * 16f - Mise.lisereUrgence.value
                     // En ligne : la gouttière (36), les pièces (Mise.vignette), le chevron (24), trois écarts (12).
                     enLigne = texte - 36f - Mise.vignette.value - 24f - 3 * 12f
                     empile = texte

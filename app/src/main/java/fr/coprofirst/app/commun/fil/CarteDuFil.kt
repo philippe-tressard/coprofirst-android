@@ -25,8 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -47,10 +45,12 @@ import fr.coprofirst.app.commun.PastilleSuites
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.desaturee
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.lisereUrgence
 import fr.coprofirst.app.commun.lecture.EtiquetteLieu
 import fr.coprofirst.app.commun.lecture.Lecture
 import fr.coprofirst.app.commun.lecture.PastilleLecture
 import fr.coprofirst.app.commun.pieces.VignettePieces
+import fr.coprofirst.app.commun.retraitUrgence
 import fr.coprofirst.app.commun.texte.TexteDuSite
 import fr.coprofirst.app.session.SessionOuverte
 import java.time.Instant
@@ -78,7 +78,6 @@ fun CarteDuFil(
 ) {
     val couleurs = LocalCouleurs.current
     val vocal = TextesFil.carte(element)
-    val rouge = couleurs.danger
     val lisere = element.lisere
     Carte(
         modifier
@@ -87,14 +86,11 @@ fun CarteDuFil(
             .clip(RoundedCornerShape(Mise.rayon))
             // Un bug s'efface au fil (#647) : l'allure d'une affaire archivée, la teinte, pas le texte.
             .desaturee(element.discret)
-            .drawWithContent {
-                drawContent()
-                if (lisere) drawRect(rouge, size = Size(LISERE.toPx(), size.height))
-            },
+            .lisereUrgence(lisere),
         ouvrir = ouvrir,
         action = action,
     ) {
-        val disposition = Modifier.fillMaxWidth().padding(start = if (lisere) LISERE else 0.dp).clearAndSetSemantics { contentDescription = vocal }
+        val disposition = Modifier.fillMaxWidth().padding(start = retraitUrgence(lisere)).clearAndSetSemantics { contentDescription = vocal }
         // Au très grand texte, la carte s'EMPILE (#295, comme l'iOS #266) : la gouttière, les
         // pièces et le chevron sur une rangée, puis le texte sur toute la largeur. En ligne,
         // ils lui laissaient une colonne où « Urgent » se coupait en syllabes.
@@ -224,9 +220,6 @@ fun VignetteEcheance(echeance: EcheanceDuFil, teinte: Color, maintenant: Instant
         Text(echeance.dates(maintenant), style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = CHIFFRES), color = couleurs.textMuted)
     }
 }
-
-/** Le liseré d'une urgence. */
-private val LISERE = 4.dp
 
 /** L'écart entre la gouttière, le texte et les ornements. */
 private val ESPACE = 12.dp

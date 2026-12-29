@@ -23,8 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -44,9 +42,11 @@ import fr.coprofirst.app.commun.PastilleStatut
 import fr.coprofirst.app.commun.PastilleSuites
 import fr.coprofirst.app.commun.desaturee
 import fr.coprofirst.app.commun.mainEnClair
+import fr.coprofirst.app.commun.retraitUrgence
 import fr.coprofirst.app.commun.standByEnClair
 import fr.coprofirst.app.commun.suitesEnClair
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.lisereUrgence
 import fr.coprofirst.app.commun.lecture.EtiquetteLieu
 import fr.coprofirst.app.commun.lecture.Lecture
 import fr.coprofirst.app.commun.lecture.PastilleLecture
@@ -72,20 +72,13 @@ internal fun CarteTouchable(
     gestes: (() -> Unit)? = null,
     contenu: @Composable () -> Unit,
 ) {
-    val danger = LocalCouleurs.current.danger
     val libelleGestes = stringResource(R.string.affaires_gestes)
     Box(
         modifier
             .clip(RoundedCornerShape(rayon))
             .combinedClickable(onLongClickLabel = gestes?.let { libelleGestes }, onLongClick = gestes, onClick = ouvrir)
             .desaturee(archive)
-            .drawWithCache {
-                val largeur = 4.dp.toPx()
-                onDrawWithContent {
-                    drawContent()
-                    if (urgente && !archive) drawRect(danger, size = Size(largeur, size.height))
-                }
-            }
+            .lisereUrgence(urgente && !archive)
             .semantics(mergeDescendants = true) { contentDescription = vocal },
     ) { contenu() }
 }
@@ -112,7 +105,7 @@ internal fun CarteAffaire(affaire: Affaire, archive: Boolean, ouvrir: () -> Unit
     // En fenêtre large, la carte dont la fiche est ouverte à côté se souligne (#69).
     CarteTouchable(affaire.urgente, archive, vocal, ouvrir, modifier.rangeeChoisie(NATURE_AFFAIRE, affaire.id.toString()), gestes = gestes) {
         Carte {
-            Column(Modifier.padding(start = if (affaire.urgente && !archive) 4.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.padding(start = retraitUrgence(affaire.urgente && !archive)), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     // La ligne de la date : la gouttière du site au téléphone — le nombre de suites s'y couche
                     // (coprofirst#3853), et passe dessous plutôt que de pousser le numéro hors de la carte.
