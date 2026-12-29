@@ -6,6 +6,10 @@ package fr.coprofirst.app.fonctions.espacecs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.acces.TypeAcces
@@ -32,8 +36,10 @@ val PageEspaceCS = PageAOnglets(
     "espace-cs",
     mapOf<String, @Composable (ContexteOnglet) -> Unit>(
         "validations" to { onglet ->
+            var traites by remember { mutableIntStateOf(0) }
             Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                OngletComptesCS(onglet)
+                OngletComptesCS(onglet) { traites++ }
+                SectionSecondsLocataires(onglet, traites)
                 DepartsAuSite(onglet.session.installation)
             }
         },

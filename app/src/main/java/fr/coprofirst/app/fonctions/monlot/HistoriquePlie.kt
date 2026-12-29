@@ -92,10 +92,7 @@ fun LotsRendus(historique: HistoriqueDesBaux, cle: Any?) = HistoriquesRanges(
     R.string.monlot_lots_rendus, R.string.monlot_lots_rendus_illisibles, ReperesMonLot.LOTS_RENDUS, cle, { historique.lotsRendus() },
 ) { rendu -> rendu.locataire?.let { "👤 $it" } }
 
-/**
- * Des historiques qui n'ont plus de carte où se lire (`HistoriquesRanges.svelte`) : une carte par objet, ses gestes
- * dessous. Se tait quand il n'y en a aucun ; un échec se dit. `precision` : ce qui situe l'objet, à droite de son nom.
- */
+/** Des historiques rangés : sous chaque objet, ses gestes. */
 @Composable
 private fun <T : HistoriqueRange> HistoriquesRanges(
     titre: Int,
@@ -104,6 +101,22 @@ private fun <T : HistoriqueRange> HistoriquesRanges(
     cle: Any?,
     charger: suspend () -> List<T>,
     precision: @Composable (T) -> String?,
+) = ObjetsRanges(titre, echec, repere, cle, charger, { it.lot }, precision) { range -> range.historique.forEach { UnGeste(it) } }
+
+/**
+ * Ce qui n'a plus de carte où se lire (`HistoriquesRanges.svelte`) : une carte par objet, `contenu` dessous. Se tait quand il
+ * n'y en a aucun ; un échec se dit. `precision` : ce qui situe l'objet, à droite du nom de son lot.
+ */
+@Composable
+internal fun <T> ObjetsRanges(
+    titre: Int,
+    echec: Int,
+    repere: String,
+    cle: Any?,
+    charger: suspend () -> List<T>,
+    lot: (T) -> String,
+    precision: @Composable (T) -> String? = { null },
+    contenu: @Composable (T) -> Unit,
 ) {
     val lecture = rememberChargement(charger, cle)
     when (val etat = lecture.etat) {
@@ -118,8 +131,8 @@ private fun <T : HistoriqueRange> HistoriquesRanges(
                     etat.valeur.forEach { range ->
                         Carte {
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                TeteDeCarte(range.lot) { precision(range)?.let { Discret(it) } }
-                                range.historique.forEach { UnGeste(it) }
+                                TeteDeCarte(lot(range)) { precision(range)?.let { Discret(it) } }
+                                contenu(range)
                             }
                         }
                     }

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+Deux locataires sur un même lot, et les locataires successifs (Espace CS, #788) : les textes du site
+(SecondsLocataires.svelte, LocatairesSuccessifs.svelte).
+-->
+<resources>
+    <string name="locataires_seconds">Deux locataires sur un même lot</string>
+    <string name="locataires_seconds_explication">Une même famille, ou un nouveau locataire dont le prédécesseur est resté enregistré : dites lequel des deux.</string>
+    <string name="locataires_rien_a_confirmer">Rien à confirmer.</string>
+    <string name="locataires_memes_foyers">Mêmes foyers (%1$d)</string>
+    <!-- L'hypothèse du serveur -->
+    <string name="locataires_meme_foyer">Même foyer</string>
+    <string name="locataires_remplacement_probable">Remplacement probable</string>
+    <string name="locataires_a_confirmer">À confirmer</string>
+    <!-- Ce qui situe les deux locataires -->
+    <string name="locataires_arrivee_le">arrivée le %1$s</string>
+    <string name="locataires_compte_cree_le">compte créé le %1$s</string>
+    <string name="locataires_sans_compte">sans compte</string>
+    <string name="locataires_compte_a_valider">compte à valider</string>
+    <string name="locataires_proprietaire">Propriétaire : %1$s</string>
+    <string name="locataires_confirme_par">confirmé le %1$s par %2$s</string>
+    <string name="locataires_conseil_syndical">Conseil syndical</string>
+    <string name="locataires_valider_d_abord">Validez d’abord son compte, plus haut.</string>
+    <!-- Les gestes du conseil -->
+    <string name="locataires_meme_foyer_enregistre">Même foyer enregistré</string>
+    <string name="locataires_enregistrer_un_depart">Enregistrer un départ</string>
+    <string name="locataires_enregistrer_le_depart">Enregistrer le départ</string>
+    <string name="locataires_depart_enregistre">Départ enregistré</string>
+    <string name="locataires_qui_est_parti">Qui est parti ?</string>
+    <string name="locataires_date_du_depart">Date du départ</string>
+    <string name="locataires_lots_rendus">Lots rendus : %1$s. Les badges de ces lots passent à l’autre locataire. Si la personne partie a un compte et plus aucun lot, elle passe dans les Départs.</string>
+    <!-- Espace CS › Baux › Archives -->
+    <string name="locataires_successifs">👥 Locataires successifs, par lot (%1$d)</string>
+    <string name="locataires_successifs_illisibles">Impossible de lire les locataires successifs</string>
+    <string name="locataires_en_place">en place</string>
+    <string name="locataires_du_au">du %1$s au %2$s</string>
+    <string name="locataires_jusqu_au">jusqu’au %1$s</string>
+    <string name="locataires_parti_date_inconnue">parti, date inconnue</string>
+</resources>

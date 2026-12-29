@@ -5,6 +5,7 @@ package fr.coprofirst.app.fonctions.monlot
 
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.plan.FixturesPlan
+import fr.coprofirst.app.fonctions.espacecs.LocatairesSimules
 import java.time.LocalDate
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -68,6 +69,9 @@ class ResidenceSimulee(
     /** Les lots à rendre, les locataires sans bail et les commentaires (#716). */
     val retours = RetoursSimules(this)
 
+    /** Les locataires qui se sont suivis sur un lot (#788), aux Archives du conseil : aucun d'abord. */
+    val locataires = LocatairesSimules()
+
     internal fun lue(servie: String?) = servie?.let { 200 to it } ?: (500 to """{"detail": "Erreur interne"}""")
 
     /** Les requêtes reçues : « MÉTHODE /chemin corps ». */
@@ -85,6 +89,7 @@ class ResidenceSimulee(
             return 200 to FixturesMonLot.PERDU
         }
         retours.repondre(methode, route, corps)?.let { return it }
+        locataires.repondre(methode, route, corps)?.let { return it }
         if (historiqueDuBail.matches(route)) return lue(gestesDuBail)
         if (supprimes.matches(route)) return lue(bauxSupprimes)
         bienvenue.matchEntire(route)?.let { m -> return accueillir(m.groupValues[1].toInt(), corps) }

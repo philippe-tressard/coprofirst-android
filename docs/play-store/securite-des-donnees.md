@@ -262,6 +262,8 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `postAdminUtilisateursUserIdAjouterRole` | `Autres infos` |
 | `postAdminUtilisateursUserIdRetirerRole` | `Autres infos` |
 | `postAdminUtilisateursUserIdAutoMatch` | — |
+| `postAdminSecondsLocatairesDepart` | — |
+| `postAdminSecondsLocatairesMemeFoyer` | — |
 | `postAdminUtilisateursUserIdAccueilArrivant` | `Contenu utilisateur` |
 | `putAdminUtilisateursUtilisateurIdArrivee` | `Nom` `Autres infos` |
 | `postAdminUtilisateursUtilisateurIdArriveeTraiter` | — |
