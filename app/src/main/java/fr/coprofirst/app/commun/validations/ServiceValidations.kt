@@ -3,7 +3,7 @@
 
 package fr.coprofirst.app.commun.validations
 
-import fr.coprofirst.api.modeles.AccueilArrivantBody
+import fr.coprofirst.api.modeles.AccueilParLeConseil
 import fr.coprofirst.api.modeles.CommandeAccesEnAttente
 import fr.coprofirst.api.modeles.CommandeAction
 import fr.coprofirst.api.modeles.CompteAction
@@ -11,8 +11,10 @@ import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.api.routes.AdminApi
 import fr.coprofirst.app.commun.PhraseAvis
 import fr.coprofirst.app.commun.TonAvis
+import fr.coprofirst.app.commun.arrivee.IssueDuGroupe
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.session.SessionOuverte
+import fr.coprofirst.app.session.VersionContrat
 import java.time.Instant
 
 /**
@@ -36,8 +38,14 @@ interface ServiceValidations {
      */
     suspend fun traiterCompte(id: Int, valider: Boolean, lots: Set<Int>? = null): PhraseAvis?
 
-    /** POST /admin/utilisateurs/{id}/accueil-arrivant : l'accueil d'un résident qui emménage. */
-    suspend fun accueillir(id: Int, accueil: AccueilArrivant)
+    /** L'installation sait envoyer le message de bienvenue au groupe (#795) ; sinon la case ne paraît pas. */
+    val groupeOffert: Boolean
+
+    /**
+     * POST /admin/utilisateurs/{id}/accueil-arrivant : l'accueil d'un résident qui emménage. Rend ce qu'il est advenu du
+     * message au groupe ; `null`, rien à en dire.
+     */
+    suspend fun accueillir(id: Int, accueil: AccueilArrivant): IssueDuGroupe?
 
     /**
      * POST /admin/commandes-acces/{id}/traiter — accepter (avec les codes remis, s'il y en
@@ -59,12 +67,16 @@ class ServiceValidationsApi(private val session: SessionOuverte) : ServiceValida
         AdminApi(b, c).postAdminComptesUserIdTraiter(id, action).annonce?.let { PhraseAvis(it.texte, TonAvis.depuis(it.ton.value)) }
     }
 
-    override suspend fun accueillir(id: Int, accueil: AccueilArrivant) {
-        val corps = AccueilArrivantBody(
+    override val groupeOffert get() = session.installation.sert(VersionContrat.BIENVENUE_AU_GROUPE)
+
+    override suspend fun accueillir(id: Int, accueil: AccueilArrivant): IssueDuGroupe? {
+        val corps = AccueilParLeConseil(
             batiment = accueil.batiment.trim().ifEmpty { null },
             ancienResident = accueil.ancienResident.trim().ifEmpty { null },
+            // Sous la porte, le champ ne part pas : le corps d'avant.
+            partagerWhatsapp = accueil.auGroupe.takeIf { groupeOffert },
         )
-        session.appeler { b, c -> AdminApi(b, c).postAdminUtilisateursUserIdAccueilArrivant(id, corps) }
+        return IssueDuGroupe.de(session.appeler { b, c -> AdminApi(b, c).postAdminUtilisateursUserIdAccueilArrivant(id, corps) }.groupe)
     }
 
     override suspend fun traiterCommande(id: Int, codes: List<String>?) {
@@ -106,8 +118,8 @@ data class CommandeEnAttente(
     val creeLe: Instant? = null,
 )
 
-/** Ce que la case « Nouvel Arrivant » envoie (`AccueilArrivantBody`). */
-data class AccueilArrivant(val batiment: String = "", val ancienResident: String = "")
+/** Ce que la case « Nouvel Arrivant » envoie (`AccueilParLeConseil`). `auGroupe` : la case du groupe, telle que l'écran la montre. */
+data class AccueilArrivant(val batiment: String = "", val ancienResident: String = "", val auGroupe: Boolean = false)
 
 /**
  * La saisie des codes remis, découpée comme le site (`accepterCommandeAcces`) : virgules,

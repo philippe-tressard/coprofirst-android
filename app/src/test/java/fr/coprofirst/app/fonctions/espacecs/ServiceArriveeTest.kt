@@ -141,7 +141,7 @@ class ServiceArriveeTest {
     fun leRattachementSuitLaValidationSansLArreter() = runTest {
         val validations = ServiceValidationsApi(banc.session)
         val etat = EtatValidations(validations, validations.file())
-        val annonce = etat.valider(etat.comptes.first(), AccueilArrivant("", ""), "Accueil envoyé.") {
+        val annonce = etat.valider(etat.comptes.first(), AccueilArrivant("", ""), { "Accueil envoyé." }) {
             assertTrue(residence.recues.none { it.contains("accueil-arrivant") })
             PhraseAvis("Lots non rattachés.", TonAvis.Avertissement)
         }

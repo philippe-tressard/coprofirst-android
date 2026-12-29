@@ -23,6 +23,7 @@ import fr.coprofirst.app.fonctions.monlot.ServiceAccesBail
 import fr.coprofirst.app.fonctions.monlot.ServiceAccesBailApi
 import fr.coprofirst.app.fonctions.monlot.lu
 import fr.coprofirst.app.session.SessionOuverte
+import fr.coprofirst.app.session.VersionContrat
 import java.time.LocalDate
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -66,6 +67,9 @@ interface ServiceBauxCS : ServiceAccesBail {
      * la case cochée n'est pas l'envoi, la diffusion peut être éteinte. Une fois par personne : le serveur refuse le second.
      */
     suspend fun publierBienvenue(bail: Int, auGroupe: Boolean): Boolean
+
+    /** La case du groupe s'ouvre cochée (#795) : l'installation l'annonce ainsi à ses résidents. */
+    val groupeDAvance: Boolean
 
     /**
      * POST /bailleur/arrivants/{id}/terminer : terminer un bail (sortie réelle : aujourd'hui côté serveur si absente) ; rend le
@@ -132,6 +136,8 @@ class ServiceBauxCSApi(private val session: SessionOuverte) : ServiceBauxCS, Ser
         }
         session.appeler { b, c -> BailleurApi(b, NulsExplicites(c, champs)).patchBailleurArrivantsBailId(bail, identite.propre()) }
     }
+
+    override val groupeDAvance get() = session.installation.sert(VersionContrat.BIENVENUE_AU_GROUPE)
 
     override suspend fun publierBienvenue(bail: Int, auGroupe: Boolean): Boolean =
         session.appeler { b, c -> BailleurApi(b, c).postBailleurArrivantsBailIdBienvenue(bail, BienvenueIn(partagerWhatsapp = auGroupe)).whatsapp }

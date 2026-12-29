@@ -87,6 +87,8 @@ class EspaceCSInterfaceTest {
         ecran.toucherTag("${ReperesValidations.compte(501)}.approuver")
         ecran.toucherTag(ReperesValidations.NOUVEL_ARRIVANT)
         ecran.attendreTexte("Ancien résident")
+        // Une installation sous la porte du groupe (#795) : l'accueil d'avant, sans la case.
+        ecran.attendreDisparitionTag(ReperesValidations.GROUPE)
         ecran.toucherTag(ReperesValidations.VALIDATION_ENREGISTRER)
         ecran.attendreDisparitionTag(ReperesValidations.compte(501))
         ecran.attendreTexte("Compte activé — 1 lot rattaché.")

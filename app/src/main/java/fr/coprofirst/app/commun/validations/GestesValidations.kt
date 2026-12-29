@@ -48,6 +48,7 @@ import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.FeuilleDeSaisie
 import fr.coprofirst.app.commun.PhraseAvis
 import fr.coprofirst.app.commun.TitreDeBloc
+import fr.coprofirst.app.commun.arrivee.BienvenueAuGroupe
 import fr.coprofirst.app.commun.arrivee.LotsDeLaSociete
 import fr.coprofirst.app.commun.arrivee.LotsDuNom
 import fr.coprofirst.app.commun.arrivee.ReponsesDuCompte
@@ -101,7 +102,7 @@ internal fun AccepterCommande(fermer: () -> Unit, accepter: (String) -> Unit) {
 /**
  * Approuver un compte (`ValidationCompte.svelte`), comme l'iOS (`ValidationCompteFeuille`) :
  * la case « Nouvel Arrivant », qui ouvre deux champs et déclenche l'accueil ; puis
- * « Approuver ». `arrivees` : ce que la personne a dit de son arrivée ou de son achat s'y lit et s'y complète (#737).
+ * « Approuver ». `groupeOffert` : l'accueil propose aussi le message au groupe, coché d'avance (#795). `arrivees` : ce que la personne a dit de son arrivée ou de son achat s'y lit et s'y complète (#737).
  * `lotsDuNom` : les lots que son nom ne suffit pas à lui attribuer s'y cochent (#771).
  * Sur un succès, la feuille se ferme et `fait` reçoit l'annonce du serveur ;
  * sur un refus, elle reste ouverte et dit la phrase du serveur.
@@ -112,6 +113,7 @@ internal fun FeuilleValidationCompte(
     compte: CompteEnAttente,
     arrivees: ServiceArrivees,
     lotsDuNom: ServiceLotsDuNom,
+    groupeOffert: Boolean,
     valider: suspend (AccueilArrivant?, lots: Set<Int>?, rattacher: (suspend () -> PhraseAvis)?) -> PhraseAvis?,
     fermer: () -> Unit,
     fait: (PhraseAvis?) -> Unit,
@@ -120,6 +122,7 @@ internal fun FeuilleValidationCompte(
     var nouvelArrivant by rememberSaveable { mutableStateOf(false) }
     var batiment by rememberSaveable { mutableStateOf("") }
     var ancien by rememberSaveable { mutableStateOf("") }
+    var auGroupe by rememberSaveable { mutableStateOf(true) }
     val ressources = LocalResources.current
     val arrivee = rememberArriveeDuCompte(arrivees, compte.id, compte.statut)
     val nom = rememberLotsDuNom(lotsDuNom, compte.id)
@@ -136,7 +139,7 @@ internal fun FeuilleValidationCompte(
     val etat = rememberEtatDeFeuille(envoi.enCours)
     val envoyer: () -> Unit = {
         envoi.lancer {
-            val accueil = if (nouvelArrivant) AccueilArrivant(batiment, ancien) else null
+            val accueil = if (nouvelArrivant) AccueilArrivant(batiment, ancien, auGroupe) else null
             val rattacher: (suspend () -> PhraseAvis)? = arrivee?.takeIf { it.retenus.isNotEmpty() }?.let { { it.rattacherOuDire(ressources) } }
             val annonce = nom.relireSiRefuse { valider(accueil, nom.retenus, rattacher) }
             fait(annonce)
@@ -180,6 +183,7 @@ internal fun FeuilleValidationCompte(
             Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
                 Champ(batiment, { batiment = it }, R.string.espacecs_batiment_logement, R.string.espacecs_batiment_indication)
                 Champ(ancien, { ancien = it }, R.string.espacecs_ancien_resident, R.string.espacecs_ancien_resident_indication)
+                if (groupeOffert) BienvenueAuGroupe(auGroupe, dAvance = true, ReperesValidations.GROUPE) { auGroupe = it }
             }
         }
         BoutonsFeuille(

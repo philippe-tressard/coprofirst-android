@@ -134,7 +134,8 @@ private fun FileValidations(etat: EtatValidations, avis: AvisDuGeste, arrivees: 
             d.compte,
             arrivees,
             lotsDuNom,
-            valider = { accueil, lots, rattacher -> etat.valider(d.compte, accueil, ressources.getString(R.string.espacecs_accueil_envoye), lots, rattacher) },
+            groupeOffert = etat.groupeOffert,
+            valider = { accueil, lots, rattacher -> etat.valider(d.compte, accueil, ressources::getString, lots, rattacher) },
             fermer = {
                 demande = null
                 avis.feuilleFermee()
@@ -244,5 +245,6 @@ object ReperesValidations {
     const val COMMANDE_CODES = "cs.commande.codes"
     const val COMMANDE_ACCEPTER = "cs.commande.accepter"
     const val NOUVEL_ARRIVANT = "cs.validation.nouvel-arrivant"
+    const val GROUPE = "cs.validation.groupe"
     const val VALIDATION_ENREGISTRER = "cs.validation.enregistrer"
 }

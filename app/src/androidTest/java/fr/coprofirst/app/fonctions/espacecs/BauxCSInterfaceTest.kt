@@ -225,7 +225,7 @@ class BauxCSInterfaceTest {
         ecran.attendreDisparitionTag(ReperesMonLot.BAIL_TOUT_RECUPERER)
     }
 
-    /** Le message de bienvenue : jamais au groupe d'office, et le bouton disparaît une fois publié (#670). */
+    /** Le message de bienvenue : jamais au groupe d'office sous la porte du groupe (#795), et le bouton disparaît une fois publié (#670). */
     @Test
     fun leMessageDeBienvenueSePublieUneFois() {
         ouvrirAvecBadges()

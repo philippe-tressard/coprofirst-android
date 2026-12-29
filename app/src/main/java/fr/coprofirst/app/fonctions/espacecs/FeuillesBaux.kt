@@ -26,6 +26,7 @@ import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.ChampDate
 import fr.coprofirst.app.commun.LigneACocher
+import fr.coprofirst.app.commun.arrivee.BienvenueAuGroupe
 import fr.coprofirst.app.commun.LigneFiche
 import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.commun.formats.FormatsDuSite
@@ -155,12 +156,13 @@ fun FeuilleTerminerBail(bail: Bail, service: ServiceBauxCS, fermer: () -> Unit, 
 
 /**
  * « Message de bienvenue » (`BienvenueLocataire.svelte`, coprofirst#3935, #670) : au fil d'actualité, et au groupe WhatsApp
- * si la case est cochée — jamais d'office, toute la résidence le lit. La feuille dit ce qu'il annonce et qu'il ne se publie
+ * si la case reste cochée. Elle l'est d'avance (coprofirst#4342, #795), sauf sur une installation plus ancienne
+ * (`ServiceBauxCS.groupeDAvance`), où elle part décochée comme avant. La feuille dit ce qu'il annonce et qu'il ne se publie
  * qu'une fois ; `fait` reçoit l'avis, qui dit quand la diffusion au groupe est éteinte.
  */
 @Composable
 fun FeuilleBienvenue(bail: Bail, service: ServiceBauxCS, fermer: () -> Unit, fait: (Int, TonAvis) -> Unit) {
-    var auGroupe by remember { mutableStateOf(false) }
+    var auGroupe by remember { mutableStateOf(service.groupeDAvance) }
     Feuille(R.string.bauxcs_bienvenue_titre, fermer, libelle = R.string.bauxcs_publier, envoyer = {
         val parti = service.publierBienvenue(bail.id, auGroupe)
         if (auGroupe && !parti) fait(R.string.bauxcs_bienvenue_sans_groupe, TonAvis.Info) else fait(R.string.bauxcs_bienvenue_publiee, TonAvis.Succes)
@@ -171,8 +173,7 @@ fun FeuilleBienvenue(bail: Bail, service: ServiceBauxCS, fermer: () -> Unit, fai
             style = MaterialTheme.typography.bodyLarge, color = couleurs.text,
         )
         Text(stringResource(R.string.bauxcs_bienvenue_annonce), style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted)
-        LigneACocher(stringResource(R.string.bauxcs_partager_au_groupe), auGroupe, Modifier.testTag(ReperesEspaceCS.BIENVENUE_AU_GROUPE)) { auGroupe = it }
-        Text(stringResource(R.string.bauxcs_partager_au_groupe_aide), style = MaterialTheme.typography.bodySmall, color = couleurs.textMuted)
+        BienvenueAuGroupe(auGroupe, service.groupeDAvance, ReperesEspaceCS.BIENVENUE_AU_GROUPE) { auGroupe = it }
     }
 }
 
