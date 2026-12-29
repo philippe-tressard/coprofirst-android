@@ -44,7 +44,10 @@ import kotlin.math.roundToInt
  *
  * La pastille retenue ([retenueDansLaRangee], que `Pastille` pose d'elle-même) revient à l'écran quand elle change, quand la
  * rangée change de largeur et au retour sur la page ; entre-temps, qui fait défiler la rangée la laisse où il veut.
+ * Deux retenues dans une rangée (le type et l'état d'un compte) : elle montre la dernière choisie.
  * `marges` : l'espace autour des pastilles, DANS la rangée, pour qu'elle défile jusqu'au bord de l'écran.
+ *
+ * ⚠️ Divergence déclarée (d'étape, coprofirst-ios#888) : l'iOS n'efface aucun bord, et n'y ramène que l'onglet ouvert.
  */
 @Composable
 fun RangeeDefilante(
@@ -98,20 +101,34 @@ fun RangeeDefilante(
     }
 }
 
-/** L'élément retenu d'une [RangeeDefilante], celui qu'elle ramène à l'écran ; ailleurs, rien. */
+/**
+ * L'élément retenu d'une [RangeeDefilante], celui qu'elle ramène à l'écran ; ailleurs, rien. `choix` : ce qu'il retient,
+ * quand il peut en changer en restant retenu (une pastille déroulante) — un autre choix le ramène de nouveau.
+ */
 @Composable
-fun Modifier.retenueDansLaRangee(retenue: Boolean): Modifier {
+fun Modifier.retenueDansLaRangee(retenue: Boolean, choix: Any? = null): Modifier {
     val suivi = LocalSuiviDeLaRetenue.current
-    return if (suivi == null || !retenue) this else onPlaced(suivi::placer)
+    return if (suivi == null || !retenue) {
+        this
+    } else {
+        val rang = remember(suivi, choix) { suivi.rangSuivant() }
+        onPlaced { suivi.placer(rang, it) }
+    }
 }
 
-/** Où est la pastille retenue dans la rangée, défilement non compris : `debut` et `fin`, en pixels. */
+/** Où est la dernière pastille retenue dans la rangée, défilement non compris : `debut` et `fin`, en pixels. */
 private class SuiviDeLaRetenue {
+    private var rangs = 0
+    private var suivie = 0
     var rangee: LayoutCoordinates? = null
     var place by mutableStateOf<Pair<Int, Int>?>(null)
         private set
 
-    fun placer(pastille: LayoutCoordinates) {
+    fun rangSuivant() = ++rangs
+
+    fun placer(rang: Int, pastille: LayoutCoordinates) {
+        if (rang < suivie) return
+        suivie = rang
         val debut = rangee?.takeIf { it.isAttached }?.localPositionOf(pastille, Offset.Zero)?.x?.roundToInt() ?: return
         place = debut to debut + pastille.size.width
     }

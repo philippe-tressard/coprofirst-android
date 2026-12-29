@@ -45,6 +45,7 @@ class RangeeDefilanteInterfaceTest {
     private var retenue by mutableStateOf(0)
     private var largeur by mutableStateOf(300.dp)
     private var ailleurs by mutableStateOf(false)
+    private var type by mutableStateOf<String?>(null)
 
     /** Des pastilles sans interstice au bord : ce que montre le bord est une pastille, ou son effacement. */
     private fun ouvrir(nombre: Int) {
@@ -56,6 +57,7 @@ class RangeeDefilanteInterfaceTest {
                     pages.SaveableStateProvider("liste") {
                         Box(Modifier.width(largeur).background(couleurs.bg)) {
                             RangeeDefilante(Modifier.testTag(RANGEE)) {
+                                type?.let { Pastille(it, true, Modifier.testTag("type")) {} }
                                 repeat(nombre) { i -> Pastille(LONG, i == retenue, Modifier.testTag("p$i")) { retenue = i } }
                             }
                         }
@@ -115,6 +117,23 @@ class RangeeDefilanteInterfaceTest {
         ecran.runOnIdle { retenue = 1 }
         ecran.runOnIdle { largeur = 220.dp }
         ecran.onNodeWithTag("p1").assertIsDisplayed()
+    }
+
+    /** Le type et l'état d'un compte se retiennent dans la même rangée : choisir l'un ne la ramène pas à l'autre. */
+    @Test
+    fun deDeuxRetenuesLaDerniereChoisieSeMontre() {
+        type = "Tous"
+        retenue = 5
+        ouvrir(6)
+        ecran.onNodeWithTag("p5").assertIsDisplayed()
+
+        ecran.onNodeWithTag(RANGEE).performTouchInput { repeat(6) { swipeRight() } }
+        ecran.runOnIdle { type = "Copropriétaire" }
+        ecran.onNodeWithTag("type").assertIsDisplayed()
+        ecran.onNodeWithTag("p5").assertIsNotDisplayed()
+
+        ecran.runOnIdle { retenue = 4 }
+        ecran.onNodeWithTag("p4").assertIsDisplayed()
     }
 
     private companion object {
