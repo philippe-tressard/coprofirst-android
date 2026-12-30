@@ -61,14 +61,20 @@ class ServiceLocatairesDuLotTest {
         assertEquals("compte:62", sansLot.parti("compte:62")?.ref)
     }
 
+    /** Le compte du NOUVEAU seul ferme les gestes (#806), comme le site et le serveur : celui de l'ancien n'empêche rien. */
     @Test
-    fun aucunGesteTantQuUnCompteEstAValider() = runTest {
+    fun aucunGesteTantQueLeCompteDuNouveauEstAValider() = runTest {
         val cas = lire(LocatairesSimules.A_VALIDER)
         assertTrue(cas.compteAValider)
         assertFalse(cas.foyerAConfirmer)
         assertEquals(emptyList<LocataireDuLot>(), cas.partants)
-        val lAncien = cas.copy(ancien = cas.ancien.copy(aValider = true), nouveau = cas.nouveau.copy(aValider = false))
-        assertFalse("l'un ou l'autre", lAncien.foyerAConfirmer || lAncien.partants.isNotEmpty())
+        val lesDeux = cas.copy(ancien = cas.ancien.copy(aValider = true))
+        assertTrue(lesDeux.compteAValider)
+        assertFalse("les deux en attente", lesDeux.foyerAConfirmer || lesDeux.partants.isNotEmpty())
+        val lAncien = lesDeux.copy(nouveau = cas.nouveau.copy(aValider = false))
+        assertFalse("l'ancien en attente ne ferme rien", lAncien.compteAValider)
+        assertTrue(lAncien.foyerAConfirmer)
+        assertEquals(listOf("bail:41"), lAncien.partants.map { it.ref })
         val valide = cas.copy(nouveau = cas.nouveau.copy(aValider = false))
         assertTrue(valide.foyerAConfirmer)
         assertEquals("celui qui ne quitterait rien n'est pas proposé", listOf("bail:41"), valide.partants.map { it.ref })
