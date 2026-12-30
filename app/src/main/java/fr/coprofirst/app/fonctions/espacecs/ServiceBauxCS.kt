@@ -50,8 +50,8 @@ interface ServiceBauxCS : ServiceAccesBail {
     /** Le bail d'un locataire inscrit, repris de ce qu'il a déclaré (#737) : son compte, son entrée, son lot. */
     suspend fun preparer(bail: BailAPreparer): SaisieArrivant
 
-    /** POST /bailleur/arrivants : le locataire qui emménage ; le serveur termine le bail en cours du lot. */
-    suspend fun enregistrerArrivant(saisie: SaisieArrivant)
+    /** POST /bailleur/arrivants : le locataire qui emménage ; le serveur termine le bail en cours du lot. Rend les baux créés. */
+    suspend fun enregistrerArrivant(saisie: SaisieArrivant): List<Bail>
 
     /** PATCH /bailleur/arrivants/{id} : corriger un bail, qu'il ait un bailleur ou non. */
     suspend fun corrigerBail(bail: Int, correction: CorrectionBail)
@@ -103,17 +103,15 @@ class ServiceBauxCSApi(private val session: SessionOuverte) : ServiceBauxCS, Ser
         )
     }
 
-    override suspend fun enregistrerArrivant(saisie: SaisieArrivant) {
-        session.appeler { b, c ->
-            BailleurApi(b, c).postBailleurArrivants(
-                saisie.locataire.pour { nom, prenom, courriel, telephone ->
-                    ArrivantCreate(
-                        lotIds = saisie.lotIds.sorted(), locataireId = saisie.compte?.id, locataireNom = nom, locatairePrenom = prenom, locataireEmail = courriel, locataireTelephone = telephone,
-                        dateEntree = saisie.dateEntree, dateSortiePrevue = saisie.dateSortiePrevue, notes = saisie.notes.nulSiVide(),
-                    )
-                },
-            )
-        }
+    override suspend fun enregistrerArrivant(saisie: SaisieArrivant): List<Bail> = session.appeler { b, c ->
+        BailleurApi(b, c).postBailleurArrivants(
+            saisie.locataire.pour { nom, prenom, courriel, telephone ->
+                ArrivantCreate(
+                    lotIds = saisie.lotIds.sorted(), locataireId = saisie.compte?.id, locataireNom = nom, locatairePrenom = prenom, locataireEmail = courriel, locataireTelephone = telephone,
+                    dateEntree = saisie.dateEntree, dateSortiePrevue = saisie.dateSortiePrevue, notes = saisie.notes.nulSiVide(),
+                )
+            },
+        ).map { it.lu() }
     }
 
     override suspend fun corrigerBail(bail: Int, correction: CorrectionBail) {

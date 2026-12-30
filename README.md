@@ -196,7 +196,8 @@ rédige reste dans sa langue.
   conseil (coprofirst#3849, coprofirst#3850) ;
   ce que le bailleur a confié au locataire, et, au bailleur, la vue par locataire avec
   « Tout récupérer » ; la gestion locative (baux actifs, archives, inventaire ; les badges de chaque bail, #667, que
-  le bailleur remet à son locataire et reprend, un par un, au choix ou d'un « Auto », #681 ; et son historique, bail supprimé compris, #676), au bailleur pour SES lots — un membre du conseil qui loue le sien compris ; ceux de la résidence sont en Espace CS › Baux (#656), sans lien d'ici (coprofirst#4032, #697).
+  le bailleur remet à son locataire et reprend, un par un, au choix ou d'un « Auto », #681 ; et son historique, bail supprimé compris, #676), au bailleur pour SES lots — un membre du conseil qui loue le sien compris ; ceux de la résidence sont en Espace CS › Baux (#656), sans lien d'ici (coprofirst#4032, #697). La liste se plie par
+  personne puis par lot, un seul ouvert à chaque étage (coprofirst#4364, #810).
   Le locataire lit de même tous ses baux, une carte par propriétaire, terminés et supprimés compris (#676).
   Il rend à son propriétaire un lot, avec un motif et un
   commentaire, ou lit pourquoi il ne le peut pas ; le bailleur voit et retire un locataire rattaché sans bail ; les deux et le
@@ -300,7 +301,8 @@ rédige reste dans sa langue.
   du syndic, à corriger, ajouter, retirer (et, pour le syndic, ordonner). **Courriels
   dossiers** — ce que la relève a fait de chaque message reçu à l'adresse des dossiers, et
   pourquoi ; « Dossier #… » ouvre le dossier rejoint. **Baux** — tous les baux de la résidence,
-  actifs et archives, une carte par personne (coprofirst#3936, #664), avec leur inventaire (coprofirst#3918, #656) ; « Nouveau locataire » (#636) — le locataire qui emménage sur un ou plusieurs
+  actifs et archives, une section pliable par personne (coprofirst#3936, coprofirst#4364, #664, #810), avec leur inventaire (coprofirst#3918, #656), qu'on cherche par
+  locataire, bailleur, lot, e-mail ou téléphone ; « Nouveau locataire » (#636) — le locataire qui emménage sur un ou plusieurs
   lots, dont le bail en cours se termine — puis corriger ou terminer un bail sans bailleur, et
   annuler une sortie enregistrée d'avance (#734) ;
   les badges du lot de chaque bail (coprofirst#3934, #664), que le conseil

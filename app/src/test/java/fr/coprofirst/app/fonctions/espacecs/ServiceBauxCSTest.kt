@@ -61,6 +61,18 @@ class ServiceBauxCSTest {
         assertTrue(residence.recues.none { it.contains("mes-baux") })
     }
 
+    /** coprofirst#4364 : le bailleur se lit tel que servi — vide, personne ne le connaît ; absent (installation plus ancienne), rien. */
+    @Test
+    fun leNomDuBailleurSeLit() = runTest {
+        assertTrue("la résidence d'essai par défaut ne le sert pas", service.baux().all { it.bailleurNom == null })
+    }
+
+    @Test
+    fun leNomDuBailleurServiEtInconnuSeDistinguent() = avecBadges { service, _ ->
+        val parId = service.baux().associate { it.id to it.bailleurNom }
+        assertEquals(mapOf(6 to "Dominique FICTIF", 7 to "Dominique FICTIF", 8 to "Marc FICTIF", 9 to ""), parId)
+    }
+
     /** L'onglet lit les baux et les lots de la résidence ; des lots illisibles ne taisent que le nom d'un lot. */
     @Test
     fun lesDonneesDeLOngletPortentLesLotsDeLaResidence() = runTest {

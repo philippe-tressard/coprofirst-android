@@ -196,4 +196,13 @@ La traduction anglaise de values/textes_mon_lot.xml (#470) : mêmes noms, même 
     <string name="monlot_commentaire_ajoute">Comment added</string>
     <string name="monlot_lots_rendus">📁 Units returned or withdrawn, without a lease (%1$d)</string>
     <string name="monlot_lots_rendus_illisibles">Unable to load the returned units</string>
+    <string name="monlot_rechercher_bail">Tenant, landlord, unit, email, phone</string>
+    <string name="monlot_aucun_bail_trouve">No lease matches this search.</string>
+    <string name="monlot_bailleur_nomme">Landlord: %1$s</string>
+    <string name="monlot_bailleurs_nommes">Landlords: %1$s</string>
+    <string name="monlot_bailleur_non_renseigne">Landlord not recorded</string>
+    <plurals name="monlot_nombre_de_lots">
+        <item quantity="one">%1$d unit</item>
+        <item quantity="other">%1$d units</item>
+    </plurals>
 </resources>

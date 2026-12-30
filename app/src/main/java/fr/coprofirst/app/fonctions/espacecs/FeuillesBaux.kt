@@ -52,7 +52,7 @@ private const val LOTS_MONTRES = 40
  * `depart` : ce que la fiche d'un locataire a déjà repris de sa déclaration (#737) — son lot s'y montre en tête.
  */
 @Composable
-fun FeuilleArrivant(service: ServiceBauxCS, depart: SaisieArrivant, fermer: () -> Unit, fait: () -> Unit) {
+fun FeuilleArrivant(service: ServiceBauxCS, depart: SaisieArrivant, fermer: () -> Unit, fait: (List<Bail>) -> Unit) {
     var saisie by remember { mutableStateOf(depart) }
     var lots by remember { mutableStateOf<List<LotDuCompte>?>(null) }
     var lotsEnErreur by remember { mutableStateOf<ErreurService?>(null) }
@@ -65,8 +65,7 @@ fun FeuilleArrivant(service: ServiceBauxCS, depart: SaisieArrivant, fermer: () -
         }
     }
     Feuille(R.string.monlot_nouvel_arrivant, fermer, actif = saisie.complete, envoyer = {
-        service.enregistrerArrivant(saisie)
-        fait()
+        fait(service.enregistrerArrivant(saisie))
     }) {
         Libelle(stringResource(R.string.monlot_arrivant_lots))
         OutlinedTextField(

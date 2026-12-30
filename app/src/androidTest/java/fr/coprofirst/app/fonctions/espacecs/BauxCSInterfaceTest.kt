@@ -29,18 +29,23 @@ import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.AvisEphemere
 import fr.coprofirst.app.commun.amenerTag
+import fr.coprofirst.app.commun.attendre
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.repartiteur
 import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucher
+import fr.coprofirst.app.commun.toucherDescription
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.fonctions.monlot.FixturesBauxCS
 import fr.coprofirst.app.fonctions.monlot.FixturesHistorique
 import fr.coprofirst.app.fonctions.monlot.ReperesMonLot
+import fr.coprofirst.app.fonctions.monlot.depliee
+import fr.coprofirst.app.fonctions.monlot.deplier
+import fr.coprofirst.app.fonctions.monlot.ouvrirLeBail
 import fr.coprofirst.app.fonctions.monlot.ResidenceSimulee
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -89,7 +94,7 @@ class BauxCSInterfaceTest {
     fun leConseilEnregistreUnArrivantSurDeuxLots() {
         ouvrir()
         // La liste du conseil montre tous les baux, dont le bail sans bailleur, et dit qu'il n'a pas de bailleur inscrit.
-        ecran.attendreTexte("Camille EXEMPLE")
+        ecran.deplier(ReperesMonLot.personneDuBail(6))
         ecran.attendreTexte("Sans bailleur inscrit")
         ecran.toucherTag(ReperesEspaceCS.NOUVEL_ARRIVANT)
         ecran.attendreTag(ReperesEspaceCS.ARRIVANT_LOTS)
@@ -104,8 +109,10 @@ class BauxCSInterfaceTest {
         ecran.onNodeWithTag(ReperesEspaceCS.ARRIVANT_NOM).performTextInput("Essai")
         ecran.toucherTag(ReperesMonLot.ENREGISTRER)
         ecran.attendreTexte("Locataire enregistré")
-        // La liste est relue : le locataire arrive sur ses deux lots, et le bail du lot 15 qu'il remplace est terminé.
+        // La liste est relue : le locataire arrive sur ses deux lots, et le bail du lot 15 qu'il remplace est terminé. Sa section,
+        // et elle seule, est ouverte.
         ecran.attendreTexte("Essai")
+        ecran.attendre(hasText("Essai", substring = true) and depliee())
         ecran.waitUntil(DELAI_MS) {
             residence.recues.any { it.startsWith("POST /api/bailleur/arrivants ") && it.contains("\"lot_ids\":[15,450]") }
         }
@@ -114,7 +121,7 @@ class BauxCSInterfaceTest {
     @Test
     fun leConseilCorrigePuisTermineUnBailSansBailleur() {
         ouvrir()
-        ecran.attendreTexte("Camille EXEMPLE")
+        ecran.ouvrirLeBail(6)
         ecran.toucherTag(ReperesEspaceCS.corriger(6))
         ecran.attendreTexte("Corriger le bail")
         ecran.toucherTag(ReperesEspaceCS.ARRIVANT_NOM)
@@ -132,6 +139,7 @@ class BauxCSInterfaceTest {
     @Test
     fun leConseilAnnuleUneSortieEnregistree() {
         ouvrir(ResidenceSimulee(bauxDuConseil = FixturesBauxCS.AVEC_UNE_SORTIE))
+        ecran.ouvrirLeBail(6)
         ecran.attendreTexte("31/03/2099 inclus")
         ecran.attendreTexte("Sortie enregistrée :")
         ecran.attendreDisparitionTag(ReperesEspaceCS.annulerSortie(7))
@@ -145,8 +153,10 @@ class BauxCSInterfaceTest {
     fun unePersonneSurDeuxLotsSeCorrigeEnUneFois() {
         ouvrirAvecBadges()
         // Une seule carte pour ses baux : son nom ne paraît qu'une fois.
-        ecran.attendreTag(ReperesEspaceCS.corriger(7))
+        ecran.deplier(ReperesMonLot.personneDuBail(6))
+        ecran.attendreTag(ReperesMonLot.lotDuBail(7))
         assertEquals(1, ecran.onAllNodes(hasText("Camille EXEMPLE")).fetchSemanticsNodes().size)
+        ecran.ouvrirLeBail(6)
         ecran.toucherTag(ReperesEspaceCS.corriger(6))
         ecran.attendreTexte("Son nom et ses coordonnées seront corrigés aussi sur ses autres baux en cours.")
         ecran.toucherTag(ReperesEspaceCS.ARRIVANT_NOM)
@@ -162,6 +172,7 @@ class BauxCSInterfaceTest {
     fun uneCorrectionArreteeEnRouteRelitLaListe() {
         ouvrirAvecBadges()
         residence.correctionEnEchec = 7
+        ecran.ouvrirLeBail(6)
         ecran.toucherTag(ReperesEspaceCS.corriger(6))
         ecran.toucherTag(ReperesMonLot.ENREGISTRER)
         ecran.attendreTexte("Bail en cours de modification")
@@ -174,6 +185,7 @@ class BauxCSInterfaceTest {
     @Test
     fun leConseilRemetLeBadgeRecommandeDuLot() {
         ouvrirAvecBadges()
+        ecran.ouvrirLeBail(6)
         ecran.toucherTag(ReperesMonLot.accesDuBail(6))
         // Le recommandé est coché d'avance ; la télécommande du même numéro ne l'est pas ; le perdu ne se choisit pas.
         ecran.attendreTag(ReperesMonLot.badgeDuBail("vigik.5"))
@@ -191,6 +203,7 @@ class BauxCSInterfaceTest {
     @Test
     fun toutRecupererSeConfirme() {
         ouvrirAvecBadges()
+        ecran.ouvrirLeBail(6)
         ecran.toucherTag(ReperesMonLot.accesDuBail(6))
         ecran.attendreTag(ReperesMonLot.BAIL_TOUT_RECUPERER)
         ecran.toucherTag(ReperesMonLot.BAIL_TOUT_RECUPERER)
@@ -205,6 +218,7 @@ class BauxCSInterfaceTest {
     @Test
     fun unBadgeReprisNeRepartPas() {
         ouvrirAvecBadges()
+        ecran.ouvrirLeBail(6)
         ecran.toucherTag(ReperesMonLot.accesDuBail(6))
         ecran.attendreTag(ReperesMonLot.badgeDuBail("telecommande.5"))
         ecran.toucherTag(ReperesMonLot.badgeDuBail("telecommande.5"))
@@ -219,6 +233,7 @@ class BauxCSInterfaceTest {
     @Test
     fun toutRecupererManqueQuandCeBailNeDetientRien() {
         ouvrirAvecBadges()
+        ecran.ouvrirLeBail(6, lot = 7)
         ecran.toucherTag(ReperesMonLot.accesDuBail(7))
         ecran.attendreTag(ReperesMonLot.badgeDuBail("telecommande.5"))
         ecran.attendreTag(ReperesMonLot.BAIL_TRANSFERER)
@@ -229,14 +244,18 @@ class BauxCSInterfaceTest {
     @Test
     fun leMessageDeBienvenueSePublieUneFois() {
         ouvrirAvecBadges()
-        ecran.attendreTag(ReperesEspaceCS.bienvenue(6))
         // Le locataire du bail 9 a déjà le sien.
+        ecran.deplier(ReperesMonLot.personneDuBail(9))
+        ecran.attendreTag(ReperesMonLot.lotDuBail(9))
         ecran.attendreDisparitionTag(ReperesEspaceCS.bienvenue(9))
+        ecran.deplier(ReperesMonLot.personneDuBail(6))
+        ecran.attendreTag(ReperesEspaceCS.bienvenue(6))
         ecran.toucherTag(ReperesEspaceCS.bienvenue(6))
         ecran.attendreTexte("Il ne se publie qu'une fois.")
         ecran.amenerTag(ReperesEspaceCS.BIENVENUE_AU_GROUPE).assertIsOff()
         ecran.toucherTag(ReperesMonLot.ENREGISTRER)
         ecran.attendreTexte("Message de bienvenue publié")
+        ecran.ouvrirLeBail(6)
         ecran.attendreTag(ReperesMonLot.accesDuBail(6))
         ecran.attendreDisparitionTag(ReperesEspaceCS.bienvenue(6))
         assertTrue(residence.recues.any { it.startsWith("POST /api/bailleur/arrivants/6/bienvenue") && it.contains("false") })
@@ -246,6 +265,7 @@ class BauxCSInterfaceTest {
     @Test
     fun leGroupeEteintSeDit() {
         ouvrir(ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX).apply { diffusionAuGroupe = false })
+        ecran.deplier(ReperesMonLot.personneDuBail(6))
         ecran.toucherTag(ReperesEspaceCS.bienvenue(6))
         ecran.toucherTag(ReperesEspaceCS.BIENVENUE_AU_GROUPE)
         ecran.toucherTag(ReperesMonLot.ENREGISTRER)
@@ -256,6 +276,7 @@ class BauxCSInterfaceTest {
     @Test
     fun autoAffecteLesBadgesRecommandes() {
         ouvrirAvecBadges()
+        ecran.ouvrirLeBail(6)
         ecran.toucherTag(ReperesMonLot.accesAuto(6))
         ecran.attendreTexte("1 accès affecté automatiquement")
         ecran.toucherTag(ReperesMonLot.accesAuto(6))
@@ -267,7 +288,10 @@ class BauxCSInterfaceTest {
     @Test
     fun unCoproprietaireInscritDecideSeul() {
         ouvrirAvecBadges()
+        ecran.ouvrirLeBail(6)
         ecran.attendreTag(ReperesMonLot.accesAuto(6))
+        ecran.ouvrirLeBail(9)
+        ecran.attendreTag(ReperesMonLot.accesDuBail(9))
         ecran.attendreDisparitionTag(ReperesMonLot.accesAuto(9))
         ecran.toucherTag(ReperesMonLot.accesDuBail(9))
         ecran.attendreTexte("Un copropriétaire est inscrit sur ce lot : il décide seul de ses badges.")
@@ -281,6 +305,7 @@ class BauxCSInterfaceTest {
     @Test
     fun unBadgeSeRemetPuisSeRendSousSonBail() {
         ouvrirAvecBadges()
+        ecran.ouvrirLeBail(6)
         ecran.toucherTag(ReperesMonLot.remettreBadge(6, "vigik.5"))
         ecran.attendreTexte("A4F21C15 remis au locataire")
         ecran.attendreDisparitionTag(ReperesMonLot.remettreBadge(6, "vigik.5"))
@@ -289,18 +314,20 @@ class BauxCSInterfaceTest {
         ecran.attendreTag(ReperesMonLot.remettreBadge(6, "vigik.5"))
         val gestes = residence.recues.filter { it.startsWith("POST") }.map { it.substringBefore(" {") }
         assertEquals(listOf("POST /api/bailleur/arrivants/6/remettre-acces", "POST /api/bailleur/arrivants/6/rendre-acces"), gestes)
-        // Chez un copropriétaire inscrit, le conseil lit le badge, sans geste ; le badge perdu ne part pas.
+        // Le badge perdu ne part pas ; chez un copropriétaire inscrit, le conseil lit le badge, sans geste.
+        ecran.attendreDisparitionTag(ReperesMonLot.remettreBadge(6, "vigik.8"))
+        ecran.ouvrirLeBail(9)
         ecran.amenerTag(ReperesMonLot.badgesDuBail(9))
         ecran.attendreDisparitionTag(ReperesMonLot.remettreBadge(9, "vigik.14"))
-        ecran.attendreDisparitionTag(ReperesMonLot.remettreBadge(6, "vigik.8"))
     }
 
     /** « Je n'ai pas pu lire » n'est pas « aucun badge », et les baux restent. */
     @Test
     fun desBadgesIllisiblesSeDisentSousLeBail() {
         ouvrir(ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX).apply { badgesIllisibles = true })
+        ecran.ouvrirLeBail(6)
         ecran.attendreTag(ReperesEspaceCS.corriger(6))
-        assertEquals(4, ecran.onAllNodes(hasText("Impossible de lire les badges de ce lot.")).fetchSemanticsNodes().size)
+        assertEquals("sous le lot ouvert, et lui seul", 1, ecran.onAllNodes(hasText("Impossible de lire les badges de ce lot.")).fetchSemanticsNodes().size)
         assertTrue(ecran.onAllNodes(hasText("Aucun Vigik ni télécommande rattaché à ce lot.")).fetchSemanticsNodes().isEmpty())
     }
 
@@ -308,6 +335,7 @@ class BauxCSInterfaceTest {
     @Test
     fun uneEntreeInconnueSeDitEtNePartPas() {
         ouvrirAvecBadges()
+        ecran.ouvrirLeBail(6, lot = 8)
         ecran.attendreTag(ReperesEspaceCS.corriger(8))
         ecran.onNode(hasText("non renseignée", substring = true)).assertExists()
         ecran.toucherTag(ReperesEspaceCS.corriger(8))
@@ -316,6 +344,93 @@ class BauxCSInterfaceTest {
         ecran.toucherTag(ReperesMonLot.ENREGISTRER)
         ecran.attendreTexte("Bail corrigé")
         assertTrue(residence.recues.single { it.startsWith("PATCH") }.let { "date_entree" !in it })
+    }
+
+    /** coprofirst#4364 : repliée à l'arrivée ; une seule section, un seul lot ; un lot unique est ouvert d'avance. */
+    @Test
+    fun uneSeuleSectionEtUnSeulLotOuverts() {
+        ouvrirAvecBadges()
+        ecran.attendreTag(ReperesMonLot.personneDuBail(6))
+        ecran.attendreDisparitionTag(ReperesMonLot.lotDuBail(6))
+        ecran.attendreTexte("3 lots")
+        ecran.toucherTag(ReperesMonLot.personneDuBail(9))
+        // Un seul lot : ouvert sans geste.
+        ecran.attendreTag(ReperesMonLot.accesDuBail(9))
+        ecran.toucherTag(ReperesMonLot.personneDuBail(6))
+        ecran.attendreDisparitionTag(ReperesMonLot.lotDuBail(9))
+        ecran.attendreTag(ReperesMonLot.lotDuBail(6))
+        ecran.attendreDisparitionTag(ReperesMonLot.accesDuBail(6))
+        ecran.toucherTag(ReperesMonLot.lotDuBail(6))
+        ecran.attendreTag(ReperesMonLot.accesDuBail(6))
+        ecran.toucherTag(ReperesMonLot.lotDuBail(7))
+        ecran.attendreTag(ReperesMonLot.accesDuBail(7))
+        ecran.attendreDisparitionTag(ReperesMonLot.accesDuBail(6))
+        // Recliquer replie, et ne laisse rien d'ouvert.
+        ecran.toucherTag(ReperesMonLot.personneDuBail(6))
+        ecran.attendreDisparitionTag(ReperesMonLot.lotDuBail(6))
+        ecran.attendreDisparitionTag(ReperesMonLot.lotDuBail(9))
+    }
+
+    /** Replié n'est pas détruit : le lot ouvert et ce qu'on y avait déplié sont là quand on rouvre la section. */
+    @Test
+    fun ceQuOnAvaitDeplieResteApresLeRepli() {
+        ouvrirAvecBadges()
+        ecran.ouvrirLeBail(6, lot = 7)
+        ecran.toucherTag(ReperesMonLot.historiqueDuBail(7))
+        ecran.attendre(hasTestTag(ReperesMonLot.historiqueDuBail(7)) and depliee())
+        ecran.toucherTag(ReperesMonLot.personneDuBail(6))
+        ecran.attendreDisparitionTag(ReperesMonLot.lotDuBail(7))
+        ecran.toucherTag(ReperesMonLot.personneDuBail(6))
+        ecran.attendre(hasTestTag(ReperesMonLot.lotDuBail(7)) and depliee())
+        ecran.attendre(hasTestTag(ReperesMonLot.historiqueDuBail(7)) and depliee())
+    }
+
+    /** La recherche garde tous les lots de la personne trouvée, ouvre la seule, et dit qu'elle n'a rien trouvé. */
+    @Test
+    fun laRechercheTrouveEtOuvreLaSeule() {
+        ouvrirAvecBadges()
+        saisirLaRecherche("sacha modele")
+        ecran.attendreDisparitionTag(ReperesMonLot.personneDuBail(6))
+        ecran.attendreTag(ReperesMonLot.accesDuBail(9))
+        ecran.toucherDescription("Effacer la recherche")
+        saisirLaRecherche("homonyme@exemple")
+        ecran.attendreTag(ReperesMonLot.lotDuBail(6))
+        ecran.attendreTag(ReperesMonLot.lotDuBail(8))
+        ecran.toucherDescription("Effacer la recherche")
+        saisirLaRecherche("introuvable")
+        ecran.attendreTexte("Aucun bail ne correspond à cette recherche.")
+        ecran.attendreDisparitionTag(ReperesMonLot.personneDuBail(6))
+    }
+
+    /** Les trois cas du bailleur : nommé (plusieurs : chaque lot dit le sien), inconnu, ou non servi — alors rien. */
+    @Test
+    fun leBailleurSeNommeSurLaSectionEtSurChaqueLot() {
+        ouvrirAvecBadges()
+        ecran.attendreTexte("Bailleurs : Dominique FICTIF, Marc FICTIF")
+        ecran.attendreTexte("Bailleur non renseigné")
+        ecran.deplier(ReperesMonLot.personneDuBail(6))
+        ecran.attendre(hasTestTag(ReperesMonLot.lotDuBail(8)) and hasText("Bailleur : Marc FICTIF", substring = true))
+    }
+
+    @Test
+    fun unServeurPlusAncienNeDitRienDuBailleur() {
+        ouvrir()
+        ecran.attendreTag(ReperesMonLot.personneDuBail(6))
+        assertTrue(ecran.onAllNodes(hasText("Bailleur", substring = true)).fetchSemanticsNodes().isEmpty())
+    }
+
+    /** Le nom du bailleur se cherche : les autres sections s'effacent, celle qui reste s'ouvre seule. */
+    @Test
+    fun leBailleurEstCherchable() {
+        ouvrirAvecBadges()
+        saisirLaRecherche("marc fictif")
+        ecran.attendreDisparitionTag(ReperesMonLot.personneDuBail(9))
+        ecran.attendreTag(ReperesMonLot.lotDuBail(7))
+    }
+
+    private fun saisirLaRecherche(texte: String) {
+        ecran.toucherTag(ReperesMonLot.RECHERCHE_DES_BAUX)
+        ecran.onNodeWithTag(ReperesMonLot.RECHERCHE_DES_BAUX).performTextInput(texte)
     }
 
     private companion object {
@@ -327,6 +442,7 @@ class BauxCSInterfaceTest {
     fun leConseilLitLHistoriqueDUnBail() {
         val servie = ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX).apply { bauxSupprimes = FixturesHistorique.SUPPRIMES }
         ouvrir(servie)
+        ecran.ouvrirLeBail(6)
         ecran.attendreTag(ReperesMonLot.historiqueDuBail(6))
         ecran.toucherTag(ReperesMonLot.historiqueDuBail(6))
         ecran.attendreTexte("Vigik A4F21C15 rendu à la fin du bail")

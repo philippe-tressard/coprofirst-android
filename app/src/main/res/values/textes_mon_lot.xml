@@ -209,4 +209,13 @@ OngletGestionLocative, InventaireBail), repris de l'iOS (TextesAcces).
     <string name="monlot_commentaire_ajoute">Commentaire ajouté</string>
     <string name="monlot_lots_rendus">📁 Lots rendus ou retirés, sans bail (%1$d)</string>
     <string name="monlot_lots_rendus_illisibles">Impossible de lire les lots rendus</string>
+    <string name="monlot_rechercher_bail">Locataire, bailleur, lot, e-mail, téléphone</string>
+    <string name="monlot_aucun_bail_trouve">Aucun bail ne correspond à cette recherche.</string>
+    <string name="monlot_bailleur_nomme">Bailleur : %1$s</string>
+    <string name="monlot_bailleurs_nommes">Bailleurs : %1$s</string>
+    <string name="monlot_bailleur_non_renseigne">Bailleur non renseigné</string>
+    <plurals name="monlot_nombre_de_lots">
+        <item quantity="one">%1$d lot</item>
+        <item quantity="other">%1$d lots</item>
+    </plurals>
 </resources>

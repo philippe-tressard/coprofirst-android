@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "4.45.0"
+  "version": "4.46.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -38770,6 +38770,17 @@
       "type": "string",
       "title": "Locataire Cle"
      },
+     "bailleur_nom_affiche": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bailleur Nom Affiche"
+     },
      "acces_par_le_conseil": {
       "type": "boolean",
       "title": "Acces Par Le Conseil",
@@ -39164,6 +39175,17 @@
      "locataire_cle": {
       "type": "string",
       "title": "Locataire Cle"
+     },
+     "bailleur_nom_affiche": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bailleur Nom Affiche"
      },
      "acces_par_le_conseil": {
       "type": "boolean",

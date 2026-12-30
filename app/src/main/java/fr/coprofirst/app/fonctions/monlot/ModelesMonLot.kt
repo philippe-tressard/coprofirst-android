@@ -154,6 +154,11 @@ data class Bail(
     val arriveeAncienne: Boolean = false,
     /** Faux : personne ne connaît la date d'entrée, et `dateEntree` porte le jour de la SAISIE (`date_entree_connue`, coprofirst#3956, #667). */
     val entreeConnue: Boolean = true,
+    /**
+     * `bailleur_nom_affiche`, au conseil seul (coprofirst#4364) : `""`, personne ne le connaît ; `null`, le serveur ne le dit pas
+     * (installation plus ancienne, ou route qui ne le sert pas), et l'écran se tait.
+     */
+    val bailleurNom: String? = null,
 ) {
     /**
      * `bailEnCours`, `front/src/lib/bail.ts`. Un statut que l'app ne connaît pas (#424) reste avec
@@ -262,7 +267,9 @@ fun BailArrivantOut.lu() = BailServi(
     id, lotId, statut.value, locataireId, locatairePrenom, locataireNom, locataireEmail, locataireTelephone,
     dateEntree, dateSortiePrevue, dateSortieReelle, notes, objets.orEmpty(), locataireNomAffiche, sansBailleur = bailleurId == null,
     personne = locataireCle, accesParLeConseil = accesParLeConseil == true, entreeConnue = dateEntreeConnue != false,
-).lu().copy(bienvenuePubliee = bienvenuePubliee == true, arriveeAncienne = arriveeAncienne == true)
+).lu().copy(
+    bienvenuePubliee = bienvenuePubliee == true, arriveeAncienne = arriveeAncienne == true, bailleurNom = bailleurNomAffiche,
+)
 
 /** Ce que `BailOut` et `BailArrivantOut` disent pareil : un seul branchement vers `Bail`. */
 private class BailServi(
