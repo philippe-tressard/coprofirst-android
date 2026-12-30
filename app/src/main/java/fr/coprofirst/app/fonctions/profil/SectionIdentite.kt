@@ -30,12 +30,21 @@ import fr.coprofirst.app.session.SessionOuverte
 
 /**
  * « Informations personnelles » : la photo (ou les initiales), le nom et l'adresse, puis « Changer la photo »
- * — que la photo elle-même ouvre aussi (#798) —, les coordonnées et leur modification.
+ * — que la photo elle-même ouvre aussi (#798) — et « Retirer la photo », les coordonnées et leur modification.
+ * `retirerPhoto` : `null` sous une installation qui ne sait pas la retirer ; le geste ne paraît que s'il y a une photo.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun SectionIdentite(compte: UserRead, session: SessionOuverte?, choisirPhoto: () -> Unit, modifier: () -> Unit) {
+internal fun SectionIdentite(
+    compte: UserRead,
+    session: SessionOuverte?,
+    choisirPhoto: () -> Unit,
+    retirerPhoto: (() -> Unit)?,
+    retraitEnCours: Boolean,
+    modifier: () -> Unit,
+) {
     val geste = gesteEnLigne()
+    val gestePhoto = gesteEnLigne(!retraitEnCours)
     val changer = stringResource(if (compte.photoUrl == null) R.string.profil_photo_ajouter else R.string.profil_photo_changer)
     val dite = stringResource(if (compte.photoUrl == null) R.string.profil_sans_photo else R.string.profil_photo)
     Section(stringResource(R.string.profil_informations), note = stringResource(R.string.profil_etage_au_site)) {
@@ -47,8 +56,8 @@ internal fun SectionIdentite(compte: UserRead, session: SessionOuverte?, choisir
         ) {
             Avatar(
                 compte.photoUrl, initiales(compte.prenom, compte.nom), session,
-                geste.modifier.testTag(ReperesProfil.PHOTO).semantics { contentDescription = dite }
-                    .then(if (geste.actif) Modifier.cliquable(changer, choisirPhoto) else Modifier),
+                gestePhoto.modifier.testTag(ReperesProfil.PHOTO).semantics { contentDescription = dite }
+                    .then(if (gestePhoto.actif) Modifier.cliquable(changer, choisirPhoto) else Modifier),
                 Mise.avatarDuProfil,
             )
             Column(Modifier.semantics(mergeDescendants = true) {}) {
@@ -56,7 +65,10 @@ internal fun SectionIdentite(compte: UserRead, session: SessionOuverte?, choisir
                 Precision(compte.email)
             }
         }
-        LigneAction(changer, ReperesProfil.PHOTO_CHANGER, actif = geste.actif, modifier = geste.modifier, onClick = choisirPhoto)
+        LigneAction(changer, ReperesProfil.PHOTO_CHANGER, actif = gestePhoto.actif, modifier = gestePhoto.modifier, onClick = choisirPhoto)
+        if (retirerPhoto != null && compte.photoUrl != null) {
+            LigneAction(stringResource(R.string.profil_photo_retirer), ReperesProfil.PHOTO_RETIRER, actif = gestePhoto.actif, modifier = gestePhoto.modifier, onClick = retirerPhoto)
+        }
         compte.telephone?.let { LigneValeur(stringResource(R.string.profil_telephone), it) }
         compte.societe?.let { LigneValeur(stringResource(R.string.profil_societe), it) }
         compte.fonction?.let { LigneValeur(stringResource(R.string.profil_fonction), it) }

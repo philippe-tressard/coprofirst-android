@@ -24,17 +24,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import fr.coprofirst.api.modeles.UserRead
-import fr.coprofirst.app.commun.arrivee.ServiceMonArrivee
-import fr.coprofirst.app.commun.arrivee.ServiceMonArriveeApi
-import fr.coprofirst.app.commun.audience.QuestionMesure
-import fr.coprofirst.app.commun.masquages.ReperesMasquage
-import fr.coprofirst.app.commun.masquages.ServiceMasquages
-import fr.coprofirst.app.commun.masquages.ServiceMasquagesApi
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
@@ -52,11 +47,19 @@ import fr.coprofirst.app.commun.Roles
 import fr.coprofirst.app.commun.Section
 import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.commun.acces.LigneSousLeBadge
+import fr.coprofirst.app.commun.arrivee.ServiceMonArrivee
+import fr.coprofirst.app.commun.arrivee.ServiceMonArriveeApi
+import fr.coprofirst.app.commun.audience.QuestionMesure
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.masquages.ReperesMasquage
+import fr.coprofirst.app.commun.masquages.ServiceMasquages
+import fr.coprofirst.app.commun.masquages.ServiceMasquagesApi
 import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
+import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
+import fr.coprofirst.app.session.VersionContrat
 import fr.coprofirst.app.session.audience.CheminDuSite
 
 /** Plus › Profil : l'écran du registre (`RegistreDesMenus`). */
@@ -111,8 +114,10 @@ fun EcranProfil(
     var feuille by rememberSaveable { mutableStateOf<Feuille?>(null) }
     var phrase by remember { mutableStateOf<Phrase?>(null) }
     val avis = remember { AvisDuGeste() }
-    val sansSelecteur = stringResource(R.string.pieces_aucune_app)
+    val sansSelecteur = stringResource(R.string.profil_photo_aucune_app)
     val photo = rememberChoixDePhoto { avis.dire(sansSelecteur, TonAvis.Erreur) }
+    val retrait = rememberEnvoi()
+    val ressources = LocalResources.current
     AvisEphemere(avis, Modifier.fillMaxSize()) {
         // La largeur de lecture sur une tablette (#69) : chaque rangée centrée, la page entière défile.
         LazyColumn(
@@ -128,7 +133,12 @@ fun EcranProfil(
                         Column(verticalArrangement = Arrangement.spacedBy(Mise.groupe)) {
                             SectionResidence(installation, compte) { feuille = Feuille.DemandeModification }
                             if (arrivee != null) SectionArrivee(arrivee, compte.statut) { phrase = Phrase.Texte(it) }
-                            SectionIdentite(compte, session, photo.ouvrir) { feuille = Feuille.Identite }
+                            SectionIdentite(
+                                compte, session, photo.ouvrir,
+                                retirerPhoto = { retrait.retirerLaPhoto(service, avis, ressources) { compte = compte.copy(photoUrl = null) } }
+                                    .takeIf { installation.sert(VersionContrat.RETRAIT_DE_PHOTO) },
+                                retraitEnCours = retrait.enCours,
+                            ) { feuille = Feuille.Identite }
                             SectionSecurite(installation) { feuille = Feuille.MotDePasse }
                             SectionSaisieAffaire(compte, service, relireDroits) { compte = it }
                             SectionLangue(compte, service, relireDroits) { compte = it }
@@ -275,6 +285,7 @@ object ReperesProfil {
     const val PHOTO_AUTRE = "profil.photo.autre"
     const val PHOTO_CHANGER = "profil.photo.changer"
     const val PHOTO_ENREGISTRER = "profil.photo.enregistrer"
+    const val PHOTO_RETIRER = "profil.photo.retirer"
     const val OUBLIER_TOUT = "profil.oublierTout"
     const val FEUILLE_SUPPRESSION_CONFIRMER = "suppression.confirmer"
     const val SUPPRESSION_DEMANDER = "profil.suppression.demander"

@@ -6,9 +6,11 @@
 // généré n'est versionné ; une route absente est un ticket dans coprofirst.
 
 import greffe.corpsGreffe
+import greffe.coupee
 import greffe.ecarter
 import greffe.memeSchema
 import greffe.memeSchemaHorsGreffes
+import greffe.methodeGreffee
 import greffe.parametreGreffe
 import greffe.parametres
 import greffe.valeursGreffees
@@ -35,6 +37,7 @@ val genere = layout.buildDirectory.dir("generated/openapi")
 // Un champ de CHAMPS requis au-dessus du plancher s'y déclare de même (#664).
 // CORPS (#758) : une route du plancher dont le corps prend au-dessus un schéma neuf, celui du plancher plus des champs
 // facultatifs (`corpsGreffe`).
+// METHODES (#798) : une méthode qu'une route du plancher gagne au-dessus, écrite `/route:methode` (`methodeGreffee`).
 // PARAMETRES (#772) : un paramètre de requête facultatif qu'une route du plancher prend au-dessus (`parametreGreffe`).
 // VALEURS (#779) : une valeur qu'une énumération du plancher gagne au-dessus (`valeursGreffees`).
 // ECARTEES (#747) : les routes dépréciées du plancher que l'app n'appelle pas, laissées hors du client (`ecarter`).
@@ -53,6 +56,7 @@ val greffer by tasks.registering {
         val champs = cles["CHAMPS"].orEmpty().split(' ').filter { it.isNotBlank() }
         val facultatifs = cles["FACULTATIFS"].orEmpty().split(' ').filter { it.isNotBlank() }
         val corps = cles["CORPS"].orEmpty().split(' ').filter { it.isNotBlank() }
+        val methodes = cles["METHODES"].orEmpty().split(' ').filter { it.isNotBlank() }
         val aAjouter = cles["PARAMETRES"].orEmpty().split(' ').filter { it.isNotBlank() }
         val valeurs = cles["VALEURS"].orEmpty().split(' ').filter { it.isNotBlank() }
         val lecteur = groovy.json.JsonSlurper()
@@ -60,10 +64,10 @@ val greffer by tasks.registering {
         val contrat = lecteur.parse(plancher) as MutableMap<String, Any?>
         @Suppress("UNCHECKED_CAST")
         ecarter(cles["ECARTEES"].orEmpty().split(' ').filter { it.isNotBlank() }, contrat["paths"] as MutableMap<String, Any?>)
-        if (chemins.isEmpty() && champs.isEmpty() && corps.isEmpty() && aAjouter.isEmpty() && valeurs.isEmpty()) {
-            require(!auDessus.exists()) { "contrat/au-dessus/ sans GREFFES, CHAMPS, CORPS, PARAMETRES ni VALEURS : la greffe est morte, retirer le dossier" }
+        if (chemins.isEmpty() && champs.isEmpty() && corps.isEmpty() && methodes.isEmpty() && aAjouter.isEmpty() && valeurs.isEmpty()) {
+            require(!auDessus.exists()) { "contrat/au-dessus/ sans GREFFES, CHAMPS, CORPS, METHODES, PARAMETRES ni VALEURS : la greffe est morte, retirer le dossier" }
         } else {
-            require(auDessus.exists()) { "GREFFES, CHAMPS, CORPS, PARAMETRES ou VALEURS sans contrat/au-dessus/openapi.json : bash scripts/importer-contrat.sh" }
+            require(auDessus.exists()) { "GREFFES, CHAMPS, CORPS, METHODES, PARAMETRES ou VALEURS sans contrat/au-dessus/openapi.json : bash scripts/importer-contrat.sh" }
             @Suppress("UNCHECKED_CAST")
             val haut = lecteur.parse(auDessus) as Map<String, Any?>
             @Suppress("UNCHECKED_CAST")
@@ -120,6 +124,12 @@ val greffer by tasks.registering {
                 val change = corpsGreffe(chemin, route, (haut["paths"] as Map<*, *>)[chemin] as? Map<*, *>, schemas, schemasHaut)
                 route!![change.methode] = (route[change.methode] as Map<*, *>) + ("requestBody" to change.corps)
                 aGreffer += change.schema
+            }
+            methodes.forEach { cite ->
+                val operation = methodeGreffee(cite, routes, haut["paths"] as Map<*, *>)
+                val (chemin, methode) = coupee(cite)
+                routes[chemin] = (routes[chemin] as Map<*, *>) + (methode to operation)
+                aGreffer += cites(operation)
             }
             aAjouter.forEach { cite ->
                 val ajoute = parametreGreffe(cite, routes, haut["paths"] as Map<*, *>)

@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.profil
 
 import android.content.ActivityNotFoundException
+import android.content.res.Resources
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -51,6 +52,8 @@ import fr.coprofirst.app.commun.Envoi
 import fr.coprofirst.app.commun.FeuilleDeSaisie
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.Precision
+import fr.coprofirst.app.commun.TonAvis
+import fr.coprofirst.app.commun.phrase
 import fr.coprofirst.app.commun.pieces.PhotoAEnvoyer
 import fr.coprofirst.app.commun.pieces.PhotoPrete
 import fr.coprofirst.app.commun.pieces.PhotosEnMemoire
@@ -140,6 +143,19 @@ fun PhotoAEnregistrer(
         }
     }
 }
+
+/**
+ * Retirer sa photo, sans confirmation, comme le site (coprofirst#4351) : la remettre est aussi simple. Elle ne quitte
+ * l'écran qu'une fois retirée par la résidence ; un échec la laisse, le dit, et le geste se refait.
+ *
+ * ⚠️ Divergence déclarée (d'étape, coprofirst-ios#893) : l'iOS ne la retire pas encore.
+ */
+fun Envoi.retirerLaPhoto(service: ServiceProfil, avis: AvisDuGeste, ressources: Resources, retiree: () -> Unit) =
+    lancer(echec = { avis.dire(it.phrase(ressources), TonAvis.Erreur) }) {
+        service.retirerPhoto()
+        retiree()
+        avis.dire(ressources.getString(R.string.profil_photo_retiree))
+    }
 
 /** Où en est la photo choisie, avant de partir. */
 private sealed interface Preparation {

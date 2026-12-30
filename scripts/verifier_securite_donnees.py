@@ -50,16 +50,20 @@ def ecritures_du_contrat(contrat: dict) -> set[str]:
 
 
 def greffees(racine: pathlib.Path) -> dict:
-    """Les chemins greffés au-dessus du plancher (#282, `GREFFES` de contrat/plancher.env), pris
+    """Les chemins (#282, `GREFFES`) et les méthodes (#798, `METHODES`) greffés au-dessus du plancher, pris
     dans contrat/au-dessus/openapi.json : le client généré les porte, leurs écritures se
     déclarent comme les autres. Aucune greffe : un contrat vide."""
     env = (racine / "contrat/plancher.env").read_text(encoding="utf-8")
-    m = re.search(r'^GREFFES="([^"]*)"', env, flags=re.M)
-    chemins = m.group(1).split() if m else []
-    if not chemins:
+    cles = dict(re.findall(r'^(GREFFES|METHODES)="([^"]*)"', env, flags=re.M))
+    chemins = cles.get("GREFFES", "").split()
+    methodes = [cite.rsplit(":", 1) for cite in cles.get("METHODES", "").split()]
+    if not chemins and not methodes:
         return {"paths": {}}
     haut = json.loads((racine / "contrat/au-dessus/openapi.json").read_text(encoding="utf-8"))
-    return {"paths": {c: haut["paths"][c] for c in chemins}}
+    greffes = {c: haut["paths"][c] for c in chemins}
+    for chemin, methode in methodes:
+        greffes.setdefault(chemin, {})[methode] = haut["paths"][chemin][methode]
+    return {"paths": greffes}
 
 
 def appelees(ecritures: set[str], source: str) -> set[str]:

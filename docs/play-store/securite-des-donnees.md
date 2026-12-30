@@ -177,6 +177,7 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `postAuthMoyensDEntreeRevue` | `Autres infos` |
 | `patchAuthMe` | `Nom` `E-mail` `Téléphone` `Autres infos` |
 | `postUploadsAvatar` | `Photos` |
+| `deleteUploadsAvatar` | — |
 | `putAuthMonArrivee` | `Nom` `Autres infos` |
 | `postAuthMeDemandeModification` | `Autres infos` |
 | `postAuthDemandeSuppression` | `Autres infos` |

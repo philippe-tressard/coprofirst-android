@@ -152,17 +152,19 @@ def cites(noeud) -> list[str]:
 def greffer(schemas: dict, env: dict[str, str], au_dessus: pathlib.Path) -> dict:
     """Les schémas du plancher, plus les champs de `CHAMPS` lus au contrat d'au-dessus, et les schémas
     neufs qu'ils citent (#632 : `personne_exterieure` cite `PersonneExterieureOut`) — comme ceux des routes de
-    `GREFFES` (#636) —, comme la greffe du build ; un schéma du plancher n'est jamais remplacé. Un champ de
+    `GREFFES` (#636) et des méthodes de `METHODES` (#798) —, comme la greffe du build ; un schéma du plancher n'est jamais remplacé. Un champ de
     `FACULTATIFS` (#661) n'y est plus requis : l'installation que la porte ouvre peut ne pas le servir."""
     champs = env.get("CHAMPS", "").split()
     routes = env.get("GREFFES", "").split()
-    if not champs and not routes:
+    methodes = [cite.rsplit(":", 1) for cite in env.get("METHODES", "").split()]
+    if not champs and not routes and not methodes:
         return schemas
     haut = json.loads(au_dessus.read_text(encoding="utf-8"))
     hauts = haut["components"]["schemas"]
     greffes = json.loads(json.dumps(schemas))
     # Une route greffée sert ses schémas (#636 : `BailArrivantOut`) : ceux qu'elle cite, et ce qu'ils citent.
     a_greffer: list[str] = [nom for route in routes for nom in cites(haut["paths"][route])]
+    a_greffer += [nom for route, methode in methodes for nom in cites(haut["paths"][route][methode])]
     for nom, champ in (c.split(".", 1) for c in champs):
         greffes[nom].setdefault("properties", {})[champ] = hauts[nom]["properties"][champ]
         a_greffer += cites(hauts[nom]["properties"][champ])
