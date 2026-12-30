@@ -29,9 +29,9 @@ import kotlin.math.abs
 class PhotoAEnvoyerTest {
     private val contexte = InstrumentationRegistry.getInstrumentation().targetContext
 
-    private fun lectures(photo: Uri): Map<String, PhotoPrete?> = mapOf(
-        "Android 9 et plus" to runBlocking { PhotoAEnvoyer.preparer(contexte.contentResolver, photo) },
-        "Android 8" to runBlocking { PhotoAEnvoyer.preparer(contexte.contentResolver, photo, commeAndroid8 = true) },
+    private fun lectures(photo: Uri, cote: Int = PhotoAEnvoyer.COTE_PROFIL): Map<String, PhotoPrete?> = mapOf(
+        "Android 9 et plus" to runBlocking { PhotoAEnvoyer.preparer(contexte.contentResolver, photo, cote) },
+        "Android 8" to runBlocking { PhotoAEnvoyer.preparer(contexte.contentResolver, photo, cote, commeAndroid8 = true) },
     )
 
     private fun envoyees(fichier: File, verifier: (String, PhotoPrete, Bitmap) -> Unit) =
@@ -93,6 +93,15 @@ class PhotoAEnvoyerTest {
         envoyees(fichier) { lecture, _, image ->
             assertEquals(lecture, 60 to 40, image.width to image.height)
             proche(lecture, Color.WHITE, image.getPixel(30, 20))
+        }
+    }
+
+    /** La photo d'une clé ou d'un matériel (#814) garde de quoi lire une étiquette. */
+    @Test
+    fun unePieceGardePlusDeDetails() {
+        val fichier = PhotoFictive.ecrire(contexte, "piece.jpg", 2400, 1200, haut = Color.RED, bas = Color.BLUE)
+        lectures(PhotoFictive.adresse(fichier), PhotoAEnvoyer.COTE_PIECE).forEach { (lecture, prete) ->
+            assertEquals(lecture, 1600 to 800, prete!!.image.width to prete.image.height)
         }
     }
 

@@ -55,6 +55,7 @@ import fr.coprofirst.app.commun.masquages.ReperesMasquage
 import fr.coprofirst.app.commun.masquages.ServiceMasquages
 import fr.coprofirst.app.commun.masquages.ServiceMasquagesApi
 import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
+import fr.coprofirst.app.commun.pieces.rememberChoixDePhoto
 import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.session.Installation

@@ -3,12 +3,8 @@
 
 package fr.coprofirst.app.fonctions.profil
 
-import android.content.ActivityNotFoundException
 import android.content.res.Resources
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -21,15 +17,11 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,6 +46,7 @@ import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.Precision
 import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.commun.phrase
+import fr.coprofirst.app.commun.pieces.ChoixDePhoto
 import fr.coprofirst.app.commun.pieces.PhotoAEnvoyer
 import fr.coprofirst.app.commun.pieces.PhotoPrete
 import fr.coprofirst.app.commun.pieces.PhotosEnMemoire
@@ -62,36 +55,6 @@ import fr.coprofirst.app.commun.rememberEtatDeFeuille
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
 import kotlinx.coroutines.launch
-
-/** La photo choisie sur l'appareil et pas encore envoyée ; elle survit à une rotation. */
-@Stable
-class ChoixDePhoto internal constructor(private val choix: MutableState<Uri?>, val ouvrir: () -> Unit) {
-    val photo: Uri? get() = choix.value
-
-    fun oublier() {
-        choix.value = null
-    }
-}
-
-/**
- * Le sélecteur de photos du SYSTÈME (#798) : l'app ne reçoit que l'image choisie, sans permission, et ne
- * voit pas les autres. Le fermer sans choisir ne change rien. `sansSelecteur` : l'appareil n'en a aucun.
- */
-@Composable
-fun rememberChoixDePhoto(sansSelecteur: () -> Unit): ChoixDePhoto {
-    val sans by rememberUpdatedState(sansSelecteur)
-    val choix = rememberSaveable { mutableStateOf<Uri?>(null) }
-    val selecteur = rememberLauncherForActivityResult(PickVisualMedia()) { photo -> if (photo != null) choix.value = photo }
-    return remember(choix, selecteur) {
-        ChoixDePhoto(choix) {
-            try {
-                selecteur.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
-            } catch (_: ActivityNotFoundException) {
-                sans()
-            }
-        }
-    }
-}
 
 /**
  * La photo choisie, dans sa feuille, jusqu'à ce que la résidence l'ait gardée (#798). Le Profil garde l'ancienne
@@ -168,7 +131,7 @@ private sealed interface Preparation {
 private fun FeuillePhoto(photo: Uri, envoi: Envoi, choisirUneAutre: () -> Unit, fermer: () -> Unit, enregistrer: (PhotoPrete) -> Unit) {
     val contenu = LocalContext.current.contentResolver
     var preparation by remember(photo) { mutableStateOf<Preparation>(Preparation.EnCours) }
-    LaunchedEffect(photo) { preparation = PhotoAEnvoyer.preparer(contenu, photo)?.let(Preparation::Prete) ?: Preparation.Illisible }
+    LaunchedEffect(photo) { preparation = PhotoAEnvoyer.preparer(contenu, photo, PhotoAEnvoyer.COTE_PROFIL)?.let(Preparation::Prete) ?: Preparation.Illisible }
     val prete = (preparation as? Preparation.Prete)?.photo
     val envoyer = { prete?.let(enregistrer) ?: Unit }
 

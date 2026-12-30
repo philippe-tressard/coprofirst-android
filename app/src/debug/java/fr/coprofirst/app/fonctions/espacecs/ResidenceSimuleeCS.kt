@@ -37,6 +37,9 @@ class ResidenceSimuleeCS {
     /** Deux locataires sur un même lot (#788) : aucun d'abord. */
     val locataires = LocatairesSimules()
 
+    /** Les clés et le matériel de la copropriété (#814). */
+    val materiel = MaterielSimule()
+
     /** Le statut de la personne 31, dont la fiche se lit (#737 : un locataire se voit proposer un bail). */
     var statutDeLaPersonne = "copropriétaire_bailleur"
 
@@ -61,10 +64,15 @@ class ResidenceSimuleeCS {
     /** Une installation plus récente sert une teinte et un signe nés après cette version (#660). */
     var planPlusRecent: Boolean = false
 
-    @Synchronized
     fun repondre(methode: String, chemin: String, corps: String): Pair<Int, String> {
-        recues += "$methode $chemin $corps".trim()
+        synchronized(this) { recues += "$methode $chemin $corps".trim() }
         val route = chemin.substringBefore('?').removePrefix("/api")
+        // Hors du verrou : une photo peut être retenue en route sans arrêter le reste.
+        return materiel.repondre(methode, route, corps) ?: servir(methode, chemin, route, corps)
+    }
+
+    @Synchronized
+    private fun servir(methode: String, chemin: String, route: String, corps: String): Pair<Int, String> {
         compteTraite.matchEntire(route)?.let { m -> return traiterCompte(m.groupValues[1].toInt(), corps) }
         commandeTraitee.matchEntire(route)?.let { m -> return traiterCommande(m.groupValues[1].toInt(), corps) }
         if (methode == "POST" && accueil.matches(route)) return 200 to FixturesEspaceCS.accueil(issueDuGroupe(corps))

@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -28,7 +27,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
+import fr.coprofirst.app.commun.ConfirmationDAbandon
 import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.LocalSaisieAffaire
 import fr.coprofirst.app.commun.MessageErreur
@@ -82,16 +81,18 @@ internal fun FeuilleNouvelleAffaire(
     erreurReferentiels: ErreurService?,
     service: ServiceAffaires,
     fermer: () -> Unit,
+    /** Ce qu'un autre écran en sait déjà : la catégorie d'une panne (#814). */
+    depart: SaisieAffaire = SaisieAffaire(),
     creee: (Affaire) -> Unit,
 ) {
-    var saisie by remember { mutableStateOf(SaisieAffaire()) }
+    var saisie by remember { mutableStateOf(depart) }
     var abandon by remember { mutableStateOf(false) }
     val categories = referentiels?.permises
     FeuilleAffaire(
         R.string.nouvelle_titre, R.string.nouvelle_envoyer, ReperesNouvelle.ENVOYER,
         prete = categories != null && saisie.complete, fermer = fermer,
         envoyer = { creee(service.creer(saisie)) },
-        retenue = saisie.entamee, demanderAbandon = { abandon = true },
+        retenue = saisie.entamee(depart), demanderAbandon = { abandon = true },
     ) {
         when {
             categories != null -> {
@@ -113,18 +114,7 @@ internal fun FeuilleNouvelleAffaire(
         }
         DepuisLeSite(referentiels?.poseLesReservees ?: false)
     }
-    if (abandon) {
-        AlertDialog(
-            onDismissRequest = { abandon = false },
-            title = { Text(stringResource(R.string.nouvelle_abandonner_titre)) },
-            confirmButton = {
-                TextButton(onClick = { abandon = false; fermer() }, modifier = Modifier.testTag(ReperesNouvelle.ABANDONNER)) {
-                    Text(stringResource(R.string.nouvelle_abandonner), color = LocalCouleurs.current.danger)
-                }
-            },
-            dismissButton = { TextButton(onClick = { abandon = false }) { Text(stringResource(R.string.nouvelle_continuer)) } },
-        )
-    }
+    if (abandon) ConfirmationDAbandon(stringResource(R.string.nouvelle_abandonner_titre), ReperesNouvelle.ABANDONNER, { abandon = false }, fermer)
 }
 
 /** Ce que cette feuille ne pose pas, selon ce que le serveur permet à qui la remplit. */

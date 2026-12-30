@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.commun
 
+import androidx.annotation.StringRes
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
@@ -34,6 +35,7 @@ fun ConfirmationDeGeste(
     fermer: () -> Unit,
     danger: Boolean = true,
     auServeur: Boolean = true,
+    @StringRes renoncer: Int = R.string.annuler,
     confirmer: () -> Unit,
 ) {
     val geste = if (auServeur) gesteEnLigne() else GesteEnLigne(true, Modifier)
@@ -53,6 +55,12 @@ fun ConfirmationDeGeste(
                 colors = couleurs,
             ) { Text(libelle) }
         },
-        dismissButton = { TextButton(onClick = fermer) { Text(stringResource(R.string.annuler)) } },
+        dismissButton = { TextButton(onClick = fermer) { Text(stringResource(renoncer)) } },
     )
 }
+
+/** Quitter une saisie entamée se confirme : l'abandonner, ou la continuer. `titre` nomme ce qu'on perd. */
+@Composable
+fun ConfirmationDAbandon(titre: String, repere: String, fermer: () -> Unit, abandonner: () -> Unit) = ConfirmationDeGeste(
+    titre, texte = null, stringResource(R.string.nouvelle_abandonner), repere, fermer, auServeur = false, renoncer = R.string.nouvelle_continuer, confirmer = abandonner,
+)

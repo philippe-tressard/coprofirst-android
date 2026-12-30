@@ -5,13 +5,9 @@ package fr.coprofirst.app.fonctions.monlot
 
 import android.content.res.Resources
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
@@ -46,20 +42,17 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
-import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.BoutonPlein
 import fr.coprofirst.app.commun.BoutonPleinDestructif
 import fr.coprofirst.app.commun.FeuilleDeSaisie
 import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.LigneDeChoix
 import fr.coprofirst.app.commun.MessageErreur
-import fr.coprofirst.app.commun.Pastille
-import fr.coprofirst.app.commun.acces.PersonneExterieure
+import fr.coprofirst.app.commun.acces.ChampsPersonneExterieure
 import fr.coprofirst.app.commun.acces.TypeAcces
+import fr.coprofirst.app.commun.acces.rememberSaisieDePersonne
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.commun.rememberEtatDeFeuille
@@ -136,15 +129,6 @@ fun FeuilleDeclarer(service: ServiceMonLot, fermer: () -> Unit, fait: (importRes
     }
 }
 
-/** Des fonctions proposées à la saisie (`FONCTIONS_SUGGEREES` du site) — une aide, jamais une liste fermée. */
-private val FONCTIONS_SUGGEREES = listOf(
-    R.string.monlot_fonction_infirmier,
-    R.string.monlot_fonction_aide_domicile,
-    R.string.monlot_fonction_auxiliaire,
-    R.string.monlot_fonction_proche,
-    R.string.monlot_fonction_artisan,
-)
-
 /**
  * « Confier » ou « Modifier la personne » (`ConfierBadge.svelte`, coprofirst#3777) : la fonction et
  * le nom, requis — « Enregistrer » reste éteint sans eux, comme le site ; un téléphone et un
@@ -153,60 +137,18 @@ private val FONCTIONS_SUGGEREES = listOf(
  */
 @Composable
 fun FeuilleConfier(acces: AccesDetenu, service: ServiceMonLot, fermer: () -> Unit, fait: () -> Unit) {
-    val servie = acces.personneExterieure?.aCorriger
-    var fonction by rememberSaveable { mutableStateOf(servie?.fonction.orEmpty()) }
-    var nom by rememberSaveable { mutableStateOf(servie?.nom.orEmpty()) }
-    var telephone by rememberSaveable { mutableStateOf(servie?.telephone.orEmpty()) }
-    var courriel by rememberSaveable { mutableStateOf(servie?.courriel.orEmpty()) }
-    val personne = PersonneExterieure(fonction, nom, telephone, courriel)
+    var personne by rememberSaisieDePersonne(acces.personneExterieure?.aCorriger)
     Feuille(acces.gesteConfier, fermer, actif = !personne.incomplete, envoyer = {
         service.confier(acces, personne)
         fait()
     }) {
-        val suggestions = FONCTIONS_SUGGEREES.map { stringResource(it) }
-        ChampPersonne(fonction, { fonction = it.take(PersonneExterieure.FONCTION_MAX) }, R.string.monlot_fonction, ReperesMonLot.CONFIER_FONCTION) {
-            Text(stringResource(R.string.monlot_fonction_indication))
-        }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            suggestions.forEach { suggestion -> Pastille(suggestion, retenue = fonction == suggestion) { fonction = suggestion } }
-        }
-        ChampPersonne(nom, { nom = it.take(PersonneExterieure.NOM_MAX) }, R.string.monlot_nom, ReperesMonLot.CONFIER_NOM, KeyboardCapitalization.Words)
-        ChampPersonne(telephone, { telephone = it.take(PersonneExterieure.TELEPHONE_MAX) }, R.string.monlot_telephone, clavier = KeyboardType.Phone)
-        ChampPersonne(courriel, { courriel = it.take(PersonneExterieure.COURRIEL_MAX) }, R.string.monlot_courriel, clavier = KeyboardType.Email)
-        Text(stringResource(R.string.monlot_personne_aide), style = MaterialTheme.typography.bodySmall, color = LocalCouleurs.current.textMuted)
+        ChampsPersonneExterieure(personne, R.string.monlot_personne_aide) { personne = it }
     }
 }
 
 /** Le nom du geste, sur la liste et en titre de sa feuille : « Modifier la personne » s'il y a une fiche à corriger, sinon « Confier ». */
 internal val AccesDetenu.gesteConfier: Int
     get() = if (personneExterieure?.aCorriger == null) R.string.monlot_confier else R.string.monlot_modifier_personne
-
-/** Un champ de la personne extérieure, sur une ligne. */
-@Composable
-internal fun ChampPersonne(
-    valeur: String,
-    changer: (String) -> Unit,
-    libelle: Int,
-    repere: String? = null,
-    majuscules: KeyboardCapitalization = KeyboardCapitalization.Sentences,
-    clavier: KeyboardType = KeyboardType.Text,
-    indication: (@Composable () -> Unit)? = null,
-) {
-    OutlinedTextField(
-        value = valeur,
-        onValueChange = changer,
-        label = { Text(stringResource(libelle)) },
-        placeholder = indication,
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(
-            capitalization = majuscules,
-            keyboardType = clavier,
-            autoCorrectEnabled = clavier == KeyboardType.Text,
-            imeAction = ImeAction.Next,
-        ),
-        modifier = Modifier.fillMaxWidth().then(if (repere != null) Modifier.testTag(repere) else Modifier),
-    )
-}
 
 /**
  * Une feuille de geste : titre, erreur (la phrase du serveur, ou celle de l'écran),

@@ -62,5 +62,8 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * sans que le contrat change de numéro : une v4.79.0 passe la porte et relie par le nom seul. Aucune installation connue ne la sert.
          */
         val INSCRIT_PAR_PRENOM = VersionContrat(4, 47, 0)
+
+        /** Les clés et le matériel de la copropriété, tenus par le conseil (coprofirst#4362, #814). */
+        val MATERIEL_ET_CLES = VersionContrat(4, 47, 0)
     }
 }

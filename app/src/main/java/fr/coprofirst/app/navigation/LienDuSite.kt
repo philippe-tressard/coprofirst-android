@@ -63,9 +63,18 @@ object LienDuSite {
             id != null && CheminDuSite.affaire(id) == "$premiere/$id" -> Destination.Element(NATURE_AFFAIRE, id.toString())
             id != null && CheminDuSite.sondage(id) == "$premiere/$id" -> Destination.Element(NATURE_SONDAGE, id.toString())
             premiere == CheminDuSite.PROFIL -> Destination.Page(PagesDePlus.profil.id)
-            else -> page("/" + segments.joinToString("/")) ?: onglet("/" + segments.joinToString("/")) ?: page(premiere)
+            else -> page("/" + segments.joinToString("/")) ?: onglet("/" + segments.joinToString("/"))?.sur(lien) ?: page(premiere)
         }
     }
+
+    /** L'objet que nomme l'ancre (`#objet-12`, #814) : l'onglet le reçoit à la place d'un sous-onglet, et le retrouve par `objetVise`. */
+    private fun Destination.Page.sur(lien: String): Destination.Page =
+        lien.substringAfter('#', "").takeIf { sous == null && objetVise(it) != null }?.let { copy(sous = it) } ?: this
+
+    /** L'identifiant de l'objet visé dans son onglet ; `null` : `sous` nomme autre chose, ou rien. */
+    fun objetVise(sous: String?): Int? = sous?.let(ANCRE_D_OBJET::matchEntire)?.groupValues?.get(1)?.toIntOrNull()
+
+    private val ANCRE_D_OBJET = Regex("""objet-(\d+)""")
 
     private fun segments(chemin: String): List<String> =
         chemin.substringBefore('#').substringBefore('?').split('/').filter { it.isNotEmpty() }
