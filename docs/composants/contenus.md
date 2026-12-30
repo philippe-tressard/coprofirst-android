@@ -154,6 +154,7 @@ le contrat ne sert que des CODES, les libellés et les teintes viennent du site.
 | `TablesAcces.statutsAcces`, `TablesAcces.typesAcces` | `TablesAcces` | **Générées** (`scripts/generer_tables.py`, `kotlin_acces`) depuis `statutsAcces`, `typesAcces` de `tables-clients.json` (`types-acces.ts`). On les lit par `LibellesAcces`. |
 | `PersonneExterieure` (`fonction`, `nom`, `telephone`, `courriel`, `masquee`, `aCorriger`, `incomplete`, `saisie()`, `FONCTION_MAX`…), `.lue()` du type généré | — | La personne extérieure qui a en main un badge du lot (coprofirst#3777) : ni compte ni fiche du carnet. `masquee` (coprofirst#4181) : le lecteur n'en lit qu'un libellé, `aCorriger` est nul — « Confier », saisie vierge. Les longueurs sont celles du contrat (`PersonneExterieureTest`). |
 | `MentionPersonneExterieure(personne, modifier?)` | `MentionPersonneExterieure` | Qui a le badge en main (`MentionPersonneExterieure.svelte`) : la pastille « Personne extérieure », « fonction — nom », puis courriel et téléphone par `Coordonnees`. Un seul rendu, pour le parc du conseil et pour Mes lots & accès ; repère `ReperesAcces.PERSONNE_EXTERIEURE`. |
+| `rememberSaisieDePersonne(depart?)`, `ChampsPersonneExterieure(personne, aide) { changer }`, `ChampPersonne(…)` | — | La saisie d'une personne sans compte, gardée d'une rotation à l'autre : fonction, nom, téléphone, courriel et qui lit cela (`aide`). Un badge confié (#632), une clé ou un matériel confié (#814) ; le locataire d'un bail emploie `ChampPersonne`. |
 
 ## File des validations — `fr.coprofirst.app.commun.validations`
 

@@ -82,16 +82,18 @@ internal fun FeuilleNouvelleAffaire(
     erreurReferentiels: ErreurService?,
     service: ServiceAffaires,
     fermer: () -> Unit,
+    /** Ce qu'un autre écran en sait déjà : la catégorie d'une panne (#814). */
+    depart: SaisieAffaire = SaisieAffaire(),
     creee: (Affaire) -> Unit,
 ) {
-    var saisie by remember { mutableStateOf(SaisieAffaire()) }
+    var saisie by remember { mutableStateOf(depart) }
     var abandon by remember { mutableStateOf(false) }
     val categories = referentiels?.permises
     FeuilleAffaire(
         R.string.nouvelle_titre, R.string.nouvelle_envoyer, ReperesNouvelle.ENVOYER,
         prete = categories != null && saisie.complete, fermer = fermer,
         envoyer = { creee(service.creer(saisie)) },
-        retenue = saisie.entamee, demanderAbandon = { abandon = true },
+        retenue = saisie.entamee(depart), demanderAbandon = { abandon = true },
     ) {
         when {
             categories != null -> {

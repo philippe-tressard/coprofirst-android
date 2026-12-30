@@ -146,3 +146,29 @@ fun BoutonContour(
         }
     }
 }
+
+/**
+ * Un geste d'une carte, à la largeur de son libellé : plein s'il est LE geste attendu (`principal`, un seul par carte), bordé
+ * sinon. `enCours` : l'attente du principal, là où l'on vient de toucher.
+ */
+@Composable
+fun BoutonDeCarte(
+    @StringRes libelle: Int,
+    modifier: Modifier = Modifier,
+    principal: Boolean = false,
+    actif: Boolean = true,
+    enCours: Boolean = false,
+    onClick: () -> Unit,
+) {
+    val texte = stringResource(libelle)
+    if (principal) {
+        Plein(texte, LocalCouleurs.current.primaryPlein, modifier.heightIn(min = Mise.cible), actif, enCours, icone = null, onClick)
+        return
+    }
+    OutlinedButton(onClick = onClick, enabled = actif && !enCours, modifier = modifier.heightIn(min = Mise.cible)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (enCours) MarqueAttente(LocalCouleurs.current.primary)
+            Text(texte)
+        }
+    }
+}

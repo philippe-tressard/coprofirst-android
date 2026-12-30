@@ -61,10 +61,11 @@ fun PiecesJointesVue(
     session: SessionOuverte,
     modifier: Modifier = Modifier,
     format: FormatPieces = FormatPieces.Grand,
+    /** Celle de l'écran, quand il pose sa `Visionneuse` : ses pièces s'ouvrent alors dans l'app. */
+    ouverture: Ouverture = rememberOuverture(session),
 ) {
     if (pieces.vide) return
     val couleurs = LocalCouleurs.current
-    val ouverture = rememberOuverture(session)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (format == FormatPieces.Grand) {
             Libelle(stringResource(R.string.pieces_titre, pieces.nombre), Modifier.semantics { heading() })

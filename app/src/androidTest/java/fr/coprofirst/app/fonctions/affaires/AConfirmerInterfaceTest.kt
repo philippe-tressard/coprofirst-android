@@ -5,6 +5,7 @@ package fr.coprofirst.app.fonctions.affaires
 
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -21,6 +22,7 @@ import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.DroitsOnglet
+import fr.coprofirst.app.navigation.OngletVise
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.SessionsParHote
 import java.time.Instant
@@ -79,6 +81,17 @@ class AConfirmerInterfaceTest {
         ecran.attendreDisparitionTag(ReperesAffaires.carte("A-0003"), useUnmergedTree = true)
         ecran.attendreTag(ReperesAffaires.carte("A-0002"), useUnmergedTree = true)
         ecran.onNodeWithTag(ReperesAffaires.carte("A-0001"), useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    /** #814 : un matériel en panne ouvre « Nouveau dossier », la panne déjà choisie ; ne rien écrire ne se confirme pas. */
+    @Test
+    fun unMaterielEnPanneOuvreUnDossierPrepare() {
+        val vise = nouvelleAffaire("panne").let { OngletVise(requireNotNull(it.onglet), it.sous) }
+        ecran.setContent { ThemeCoproFirst { EcranAffaires(AffairesSimulees(), BarreDuHaut(), DroitsOnglet(cs = true, proprioOuCS = true), { null }, vise) {} } }
+        ecran.attendreTag(ReperesChamps.NOUVELLE.categorie("panne"), useUnmergedTree = true)
+        ecran.onNodeWithTag(ReperesChamps.NOUVELLE.categorie("panne"), useUnmergedTree = true).assertIsSelected()
+        ecran.toucherTexte("Annuler")
+        ecran.attendreDisparitionTag(ReperesNouvelle.ENVOYER)
     }
 
     @Test

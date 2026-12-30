@@ -24,8 +24,8 @@ data class SaisieAffaire(
     /** Prête à partir : une catégorie, un titre et une description (sections requises du site). */
     val complete: Boolean get() = categorie.isNotEmpty() && titre.isNotBlank() && description.isNotBlank()
 
-    /** Commencée : l'abandonner se confirme. */
-    val entamee: Boolean get() = categorie.isNotEmpty() || titre.isNotEmpty() || description.isNotEmpty()
+    /** Commencée depuis `depart` : l'abandonner se confirme. */
+    fun entamee(depart: SaisieAffaire): Boolean = categorie != depart.categorie || titre.isNotEmpty() || description.isNotEmpty()
 
     /** Ce qui part : le lieu d'un bogue ne part pas. */
     val aEnvoyer: SaisieAffaire get() = if (estBogue) copy(perimetre = null, urgente = false) else this

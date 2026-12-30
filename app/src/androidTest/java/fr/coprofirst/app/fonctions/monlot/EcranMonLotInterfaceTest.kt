@@ -20,6 +20,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.LangueAppliquee
 import fr.coprofirst.app.commun.LangueDeLInterface
+import fr.coprofirst.app.commun.acces.ReperesAcces
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendre
 import fr.coprofirst.app.commun.attendreDisparition
@@ -154,8 +155,8 @@ class EcranMonLotInterfaceTest {
         ecran.toucherTag(ReperesMonLot.confier(12))
         ecran.toucherTexte("Proche")
         ecran.onNodeWithTag(ReperesMonLot.ENREGISTRER).assertIsNotEnabled()
-        ecran.toucherTag(ReperesMonLot.CONFIER_NOM)
-        ecran.onNodeWithTag(ReperesMonLot.CONFIER_NOM).performTextInput("Paul ESSAI")
+        ecran.toucherTag(ReperesAcces.CONFIER_NOM)
+        ecran.onNodeWithTag(ReperesAcces.CONFIER_NOM).performTextInput("Paul ESSAI")
         ecran.toucherTag(ReperesMonLot.ENREGISTRER)
         ecran.attendreTexte("Badge confié")
         ecran.attendreTexte("Paul ESSAI", useUnmergedTree = true) // la liste est relue
