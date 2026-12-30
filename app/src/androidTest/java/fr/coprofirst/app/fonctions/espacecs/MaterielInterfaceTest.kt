@@ -17,6 +17,8 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.core.app.ActivityOptionsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -39,14 +41,14 @@ import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.navigation.Destination
 import fr.coprofirst.app.navigation.OngletVise
 import fr.coprofirst.app.session.VersionContrat
+import java.io.File
+import java.util.concurrent.CountDownLatch
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
-import java.util.concurrent.CountDownLatch
 
 /** « Matériel & clés » (coprofirst#4362, #814), à l'écran, par le vrai client : ajouter, prendre, confier, rendre, et ce qui l'arrête. */
 @RunWith(AndroidJUnit4::class)
@@ -261,6 +263,34 @@ class MaterielInterfaceTest {
         ecran.toucherTag(ReperesMateriel.FICHE_ABANDONNER)
         ecran.attendreDisparitionTag(ReperesMateriel.FICHE_ENREGISTRER)
         assertEquals(0, recues("POST /api/materiel"))
+    }
+
+    /** Le même balayage ferme une fiche vide et laisse une fiche commencée : sa saisie ne part pas d'un geste. */
+    @Test
+    fun balayerNeFermePasUneFicheEntamee() {
+        fun balayer() = ecran.amenerTag(ReperesMateriel.FICHE_NOM).performTouchInput { swipeDown(startY = centerY, endY = centerY + 2_000f) }
+        ouvrir()
+        ecran.toucherTag(ReperesMateriel.AJOUTER)
+        balayer()
+        ecran.attendreDisparitionTag(ReperesMateriel.FICHE_ENREGISTRER)
+        ecran.toucherTag(ReperesMateriel.AJOUTER)
+        saisir(ReperesMateriel.FICHE_NOM, "Portail")
+        balayer()
+        ecran.waitForIdle()
+        ecran.amenerTag(ReperesMateriel.FICHE_NOM).assertTextContains("Portail")
+    }
+
+    /** Une photo ajoutée à une fiche qui existe est déjà gardée : il n'y a rien à abandonner. */
+    @Test
+    fun unePhotoDejaGardeeNeRetientPasLaFiche() {
+        ouvrir()
+        ecran.toucherTag(ReperesMateriel.carte(1))
+        ecran.toucherTag(geste("corriger", 1))
+        ecran.toucherTag(ReperesMateriel.FICHE_GALERIE)
+        ecran.attendreTag(ReperesMateriel.ficheRetirerPhoto(0))
+        ecran.toucherTexte("Annuler")
+        ecran.attendreDisparitionTag(ReperesMateriel.FICHE_ENREGISTRER)
+        assertEquals(1, recues("POST /api/materiel/1/photos"))
     }
 
     @Test
