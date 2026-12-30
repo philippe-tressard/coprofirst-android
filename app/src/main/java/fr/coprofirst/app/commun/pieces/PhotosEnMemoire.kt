@@ -23,7 +23,8 @@ import java.nio.ByteBuffer
  * `ImageDecoder` (Android 9 et plus) redresse la photo selon son orientation EXIF et lit
  * HEIF (AVIF dès Android 12). ⚠️ Divergence déclarée : sous Android 8, `BitmapFactory`
  * n'applique pas l'orientation — une photo prise de côté s'y montre de côté (l'iOS la
- * redresse toujours) ; lire l'EXIF demanderait une bibliothèque de plus.
+ * redresse toujours) ; les photos que l'app envoie partent, elles, déjà droites
+ * (`PhotoAEnvoyer`, #798).
  */
 object PhotosEnMemoire {
     /** Un huitième de la mémoire de l'app, au plus 48 Mo. */
@@ -55,6 +56,12 @@ object PhotosEnMemoire {
         cache.garder(cle(session, chemin, cote), image)
         return image
     }
+
+    /**
+     * Une photo que l'app vient d'envoyer, gardée sous l'adresse que le serveur lui donne : elle se montre
+     * aussitôt, à la place de l'ancienne, sans la relire du réseau (#798).
+     */
+    fun garder(session: SessionOuverte, chemin: String, cote: Int, image: Bitmap) = cache.garder(cle(session, chemin, cote), image)
 
     /** À la déconnexion : la photo d'un compte ne se montre pas au suivant. */
     fun vider() = cache.vider()

@@ -184,7 +184,7 @@ autotest_motif "routes en dur" "$REQUETE_MAIN" 'val u = "https://" + hote + "/ap
 #   rejoue la requête que le client généré a construite, sans route ni hôte à lui
 #   (client-api/src/main/kotlin/fr/coprofirst/api/NulsExplicites.kt).
 DISPENSES_REQUETE='^(app/src/main/java/fr/coprofirst/app/(session/PreuveHote|commun/pieces/FichierProtege|entree/vitrine/VitrineDuSite)'
-DISPENSES_REQUETE+='|client-api/src/main/kotlin/fr/coprofirst/api/NulsExplicites)\.kt$'
+DISPENSES_REQUETE+='|client-api/src/main/kotlin/fr/coprofirst/api/(NulsExplicites|AppelsACouper))\.kt$'
 interdire "$REQUETE_MAIN" "requête ou route écrite à la main — passer par le client généré (client-api)" "$DISPENSES_REQUETE"
 
 # Les motifs des composants communs de l'interface, puis ceux des tests d'interface : chaque famille

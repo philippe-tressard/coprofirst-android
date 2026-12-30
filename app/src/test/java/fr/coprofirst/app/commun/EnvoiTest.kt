@@ -71,6 +71,26 @@ class EnvoiTest {
         assertNull(envoi.erreur)
     }
 
+    /** #798 : l'arrêt n'est pas un échec, et ne rend la main qu'une fois l'envoi vraiment fini. */
+    @Test
+    fun interrompreArreteSansErreurEtAttendLaFin() = runTest {
+        val envoi = Envoi(this)
+        var fini = false
+        envoi.interrompre()
+        envoi.lancer {
+            try {
+                CompletableDeferred<Unit>().await()
+            } finally {
+                fini = true
+            }
+        }
+        runCurrent()
+        envoi.interrompre()
+        assertTrue(fini)
+        assertFalse("le drapeau est rendu", envoi.enCours)
+        assertNull(envoi.erreur)
+    }
+
     @Test
     fun effacerRetireLErreurDesLeDepart() = runTest {
         val envoi = Envoi(this)

@@ -50,7 +50,7 @@ data class Annuaire(
                 return listOfNotNull(genre, lu).map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" ")
             }
 
-        val initiales: String get() = listOfNotNull(prenom, nom).mapNotNull { it.trim().firstOrNull() }.joinToString("").uppercase()
+        val initiales: String get() = initiales(prenom, nom)
     }
 
     /**
@@ -63,6 +63,10 @@ data class Annuaire(
             return groupes.filter { it.first != null } + groupes.filter { it.first == null }
         }
 }
+
+/** Les initiales d'une personne sans photo, de son prénom puis de son nom. */
+fun initiales(prenom: String?, nom: String?): String =
+    listOfNotNull(prenom, nom).mapNotNull { it.trim().firstOrNull() }.joinToString("").uppercase()
 
 private fun String?.nonVide(): String? = this?.trim()?.takeIf { it.isNotEmpty() }
 

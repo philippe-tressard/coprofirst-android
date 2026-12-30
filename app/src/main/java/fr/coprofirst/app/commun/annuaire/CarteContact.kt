@@ -6,16 +6,13 @@ package fr.coprofirst.app.commun.annuaire
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Apartment
@@ -41,7 +38,6 @@ import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.cliquable
-import fr.coprofirst.app.commun.pieces.PhotoProtegee
 import fr.coprofirst.app.session.SessionOuverte
 
 /** Un rôle mis en avant sur une carte (« Président du Conseil Syndical »). */
@@ -83,7 +79,7 @@ fun CarteContact(
             .padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Avatar(personne, session)
+        Avatar(personne.photoUrl, personne.initiales, session, Modifier.clearAndSetSemantics {})
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(personne.nomComplet, style = MaterialTheme.typography.titleMedium, color = couleurs.text)
             medaillons.forEach { medaille ->
@@ -93,23 +89,6 @@ fun CarteContact(
                 }
             }
             detail()
-        }
-    }
-}
-
-/** La photo de la personne, ou ses initiales ; décorative. */
-@Composable
-private fun Avatar(personne: Annuaire.Membre, session: SessionOuverte?) {
-    val couleurs = LocalCouleurs.current
-    Box(
-        Modifier.size(48.dp).clip(CircleShape).background(couleurs.primaryLight).clearAndSetSemantics {},
-        contentAlignment = Alignment.Center,
-    ) {
-        val photo = personne.photoUrl
-        if (photo != null && session != null) {
-            PhotoProtegee(photo, session, Modifier.fillMaxSize())
-        } else {
-            Text(personne.initiales, style = MaterialTheme.typography.titleMedium, color = couleurs.primary)
         }
     }
 }

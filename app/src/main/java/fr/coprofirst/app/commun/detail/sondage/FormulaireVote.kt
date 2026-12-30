@@ -79,7 +79,7 @@ internal fun FormulaireVote(sondage: DetailSondage, vote: VoteSondage, changer: 
         CaseCharte(vote.charteAcceptee) { changer(vote.copy(charteAcceptee = it)) }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             BoutonPlein(
-                if (envoi) R.string.sondage_envoi else R.string.sondage_voter,
+                if (envoi) R.string.envoi_en_cours else R.string.sondage_voter,
                 Modifier.testTag(ReperesSondage.VOTER),
                 actif = manque == null,
                 enCours = envoi,

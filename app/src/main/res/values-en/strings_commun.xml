@@ -11,6 +11,7 @@ La traduction anglaise de values/strings_commun.xml (#470) : mêmes noms, même 
     <string name="onglets_ouvrir_le_site">Opens the residence website</string>
     <string name="recherche_effacer">Clear search</string>
     <string name="feuille_enregistrer">Save</string>
+    <string name="envoi_en_cours">Sending…</string>
     <string name="feuille_en_cours">Saving…</string>
     <string name="date_aucune">None</string>
     <string name="date_fin">End date</string>

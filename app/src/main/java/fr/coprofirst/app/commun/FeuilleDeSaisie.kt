@@ -39,6 +39,8 @@ import fr.coprofirst.app.charte.Typo
  * feuille, le retour) n'agit pas pendant un envoi (#504) ; `fermer` peut retenir la fermeture
  * (une saisie à abandonner). `actionTitre` : un geste posé à droite du titre. `piedFixe` : ce qui reste visible au bas de la
  * feuille pendant que le reste défile (les réponses d'une question longue sur un petit écran, coprofirst#4255).
+ * `interruptible` (#798) : fermer pendant l'envoi l'arrête au lieu d'attendre — `fermer` s'en charge —, et l'écran dit
+ * lui-même l'échec, près de ce qu'il concerne.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,10 +52,11 @@ fun FeuilleDeSaisie(
     modifier: Modifier = Modifier,
     actionTitre: (@Composable () -> Unit)? = null,
     piedFixe: (@Composable () -> Unit)? = null,
+    interruptible: Boolean = false,
     contenu: @Composable ColumnScope.() -> Unit,
 ) {
     val couleurs = LocalCouleurs.current
-    ModalBottomSheet(onDismissRequest = { if (!envoi.enCours) fermer() }, sheetState = etat, containerColor = couleurs.bg) {
+    ModalBottomSheet(onDismissRequest = { if (interruptible || !envoi.enCours) fermer() }, sheetState = etat, containerColor = couleurs.bg) {
         Column(
             modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Mise.marge).padding(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(Mise.ecart),
@@ -62,7 +65,7 @@ fun FeuilleDeSaisie(
                 Text(titre, Modifier.weight(1f).semantics { heading() }, style = Typo.titre(), color = couleurs.text)
                 actionTitre?.invoke()
             }
-            AnimatedVisibility(visible = envoi.erreur != null) { envoi.erreur?.let { MessageErreur(it) } }
+            if (!interruptible) AnimatedVisibility(visible = envoi.erreur != null) { envoi.erreur?.let { MessageErreur(it) } }
             contenu()
         }
         piedFixe?.let { Box(Modifier.fillMaxWidth().padding(horizontal = Mise.marge).padding(bottom = 16.dp)) { it() } }

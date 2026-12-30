@@ -54,6 +54,15 @@ object Mise {
     /** Le côté de la vignette d'une carte du fil (`VignettePieces`). */
     val vignette = 56.dp
 
+    /** Le côté d'une photo de personne, ronde, dans une liste (`Avatar`). */
+    val avatar = 48.dp
+
+    /** Le même, en tête de son propre profil. */
+    val avatarDuProfil = 72.dp
+
+    /** L'aperçu d'une photo de profil avant l'envoi. */
+    val avatarEnApercu = 160.dp
+
     /** La largeur d'un liseré à gauche d'une carte (`--lisere-carte` du site). */
     val lisere = 4.dp
 

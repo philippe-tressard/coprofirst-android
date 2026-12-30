@@ -77,6 +77,7 @@ l'« Annuaire CS & Syndic » de l'Espace CS.
 |---|---|---|
 | `Annuaire` (`ConseilSyndical`, `Syndic`, `Membre` : `nomComplet`, `initiales`, `telephones`…), `AnnuaireLu.lu()` | `Annuaire` | L'annuaire servi (GET /admin/annuaire), lu du type généré ; `groupesCS` : les membres par bâtiment. |
 | `CarteContact(personne, medaillons, session, principal = false) { détail }` | `CarteContact` | La carte d'une personne : avatar (photo protégée ou initiales), nom servi, médaillons, liseré d'accent pour le principal, puis le détail de la section. |
+| `Avatar(photo, initiales, session, modifier?, cote?)`, `initiales(prenom, nom)` | `Avatar` | La photo ronde d'une personne, ou ses initiales : l'annuaire, son propre Profil (#798). La nouvelle photo paraît en fondu sur l'ancienne. |
 | `medaillonsDuConseil(membre, site)`, `medaillonsDuSyndic(membre)`, `Medaille` | idem | Les rôles mis en avant : gestionnaire du site, président ; interlocuteur principal. |
 | `Coordonnees(personne)`, `Coordonnees(email, telephones, titre?)` | `Coordonnees` | Courriel et numéros touchables (`mailto:`, `tel:`), repères `ReperesContact.COURRIEL`, `.APPELER` — aussi les baux de « Mes lots & accès ». |
 
