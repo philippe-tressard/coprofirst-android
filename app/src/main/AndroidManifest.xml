@@ -132,7 +132,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
         <!-- Les pièces jointes ouvertes « en grand » (commun/pieces/Ouverture.kt) : copiées
              dans le CACHE de l'app (cache/pieces/, et rien d'autre — xml/chemins_pieces),
              confiées à l'app de l'appareil qui sait les montrer, avec le droit de lire CE
-             fichier, le temps de l'ouverture (grantUriPermissions) ; non exporté. Aucune
+             fichier, le temps de l'ouverture (grantUriPermissions) ; l'appareil photo reçoit de même le droit
+             d'ÉCRIRE la seule photo qu'on lui demande (#814). Non exporté. Aucune
              permission de plus. Confidentialité : une pièce ouverte reste sur l'appareil,
              en cache, jusqu'au prochain lancement ou à la déconnexion (effacée alors) ; le
              cache n'est jamais sauvegardé ni transféré. -->

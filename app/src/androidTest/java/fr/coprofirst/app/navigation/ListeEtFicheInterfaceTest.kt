@@ -6,12 +6,8 @@ package fr.coprofirst.app.navigation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
-import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +24,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.charte.Palettes
 import fr.coprofirst.app.commun.GestesDeSortie
+import fr.coprofirst.app.commun.Reconstruction
 import fr.coprofirst.app.commun.attendre
 import fr.coprofirst.app.commun.attendreDisparition
 import fr.coprofirst.app.commun.attendreDisparitionTag
@@ -62,27 +59,7 @@ class ListeEtFicheInterfaceTest {
         override fun oublierTout() = Unit
     }
 
-    /** L'écran affiché ; `false` le temps d'une reconstruction. */
-    private var affiche by mutableStateOf(true)
-
-    /** Ce que l'écran a sauvé (`rememberSaveable`) avant sa reconstruction. */
-    private var sauve: Map<String, List<Any?>>? = null
-    private var registre: SaveableStateRegistry? = null
-
-    /**
-     * La reconstruction de l'écran (rotation, pli, multi-fenêtre), comme Android la fait : l'état
-     * `rememberSaveable` est SAUVÉ, la composition détruite puis recréée depuis lui ; le ViewModel
-     * survit (même `ViewModelStore`). Ce que fait `StateRestorationTester`, expérimental et lié à
-     * l'ancienne règle de test.
-     */
-    private fun reconstruire() {
-        ecran.runOnUiThread {
-            sauve = registre?.performSave()
-            affiche = false
-        }
-        ecran.waitForIdle()
-        ecran.runOnUiThread { affiche = true }
-    }
+    private val reconstruction = Reconstruction(ecran)
 
     /** La taille du cadre : la tablette se tourne sans reconstruire l'écran (multi-fenêtre). */
     private var taille by mutableStateOf(DpSize(LARGE, PAYSAGE))
@@ -92,14 +69,11 @@ class ListeEtFicheInterfaceTest {
         serveur.flux = FilInterfaceTest.fil(Instant.now())
         val session = serveur.session(residenceSimulee("https://residence.exemple.test", "Les Glycines"))
         ecran.setContent {
-            if (affiche) {
-                val actuel = remember { SaveableStateRegistry(sauve) { true }.also { registre = it } }
-                CompositionLocalProvider(LocalSaveableStateRegistry provides actuel) {
-                    ThemeCoproFirst(Palettes.pour(null), sombre = false) {
-                        // Calé en haut à gauche : plus large que l'écran du téléphone, il ne déborde qu'à droite.
-                        Box(Modifier.wrapContentSize(Alignment.TopStart, unbounded = true).requiredSize(taille)) {
-                            EcranResidence(session, sortie, serveur.apparence())
-                        }
+            reconstruction.Contenu {
+                ThemeCoproFirst(Palettes.pour(null), sombre = false) {
+                    // Calé en haut à gauche : plus large que l'écran du téléphone, il ne déborde qu'à droite.
+                    Box(Modifier.wrapContentSize(Alignment.TopStart, unbounded = true).requiredSize(taille)) {
+                        EcranResidence(session, sortie, serveur.apparence())
                     }
                 }
             }
@@ -137,7 +111,7 @@ class ListeEtFicheInterfaceTest {
         ouvrir(LARGE)
         ecran.toucherTag(CARTE)
         ecran.attendreDisparition(hasText("Aucune sélection"))
-        reconstruire()
+        reconstruction.reconstruire()
         ecran.attendreTag(CARTE)
         ecran.onNodeWithTag(CARTE).assertIsSelected()
         ecran.attendreDisparition(hasText("Aucune sélection"))
@@ -148,7 +122,7 @@ class ListeEtFicheInterfaceTest {
         ouvrir(ETROITE)
         ecran.toucherTag(CARTE)
         ecran.attendre(hasContentDescription("Retour"))
-        reconstruire()
+        reconstruction.reconstruire()
         ecran.attendre(hasContentDescription("Retour"))
         ecran.attendreDisparitionTag(CARTE)
     }

@@ -57,15 +57,24 @@ import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
 
 /**
- * La photo qui part (#814), une à la fois : réduite, déposée, puis ajoutée à la fiche. Elle se garde d'une rotation à l'autre — l'envoi
- * repart alors —, et l'image prise par l'appareil photo s'efface dès qu'elle est arrivée ou qu'on y renonce. Un échec la garde, pour réessayer.
+ * La photo qui part (#814), une à la fois : réduite, déposée, puis ajoutée à la fiche. Elle se garde quand l'écran se reconstruit
+ * (rotation, thème, taille du texte, pli) : l'envoi reprend où il en était, et la même adresse repart, que le serveur ne double pas. Un
+ * échec la garde et attend « Réessayer ». L'image prise par l'appareil photo s'efface dès qu'elle est arrivée ou qu'on y renonce.
  */
 @Stable
-internal class DepotDePhoto(private val contexte: Context, private val choisie: MutableState<Uri?>) {
+internal class DepotDePhoto(
+    private val contexte: Context,
+    private val choisie: MutableState<Uri?>,
+    private val adresse: MutableState<String?>,
+    private val arret: MutableState<String?>,
+) {
     val photo: Uri? get() = choisie.value
 
+    /** Son adresse au serveur, une fois déposée. */
+    internal var deposee: String? by adresse
+
     /** Ce qui l'a arrêtée, en une phrase. */
-    var echec by mutableStateOf<String?>(null)
+    var echec: String? by arret
         internal set
     internal var essai by mutableIntStateOf(0)
         private set
@@ -76,6 +85,7 @@ internal class DepotDePhoto(private val contexte: Context, private val choisie: 
     fun envoyer(photo: Uri) {
         oublier()
         choisie.value = photo
+        essai++ // la même photo, choisie de nouveau après un échec, repart aussi
     }
 
     fun reessayer() {
@@ -86,28 +96,34 @@ internal class DepotDePhoto(private val contexte: Context, private val choisie: 
     fun oublier() {
         photo?.let { PhotosPrises.effacer(contexte, it) }
         choisie.value = null
+        deposee = null
         echec = null
     }
 }
 
-/** `deposer` rend l'adresse de la photo, `ajouter` la met sur la fiche ; tous deux lèvent une `ErreurService`. */
+/** `deposer` rend l'adresse de la photo, `ajouter` la met sur la fiche — deux fois la même ne compte qu'une ; tous deux lèvent une `ErreurService`. */
 @Composable
 internal fun rememberDepotDePhoto(deposer: suspend (ByteArray) -> String, ajouter: suspend (String) -> Unit): DepotDePhoto {
     val contexte = LocalContext.current
     val ressources = LocalResources.current
     val choisie = rememberSaveable { mutableStateOf<Uri?>(null) }
-    val depot = remember(contexte) { DepotDePhoto(contexte, choisie) }
+    val adresse = rememberSaveable { mutableStateOf<String?>(null) }
+    val arret = rememberSaveable { mutableStateOf<String?>(null) }
+    val depot = remember(contexte) { DepotDePhoto(contexte, choisie, adresse, arret) }
     val surLaFiche by rememberUpdatedState(ajouter)
     LaunchedEffect(depot.photo, depot.essai) {
-        val photo = depot.photo ?: return@LaunchedEffect
-        val prete = PhotoAEnvoyer.preparer(contexte.contentResolver, photo, PhotoAEnvoyer.COTE_PIECE)
-        if (prete == null) {
-            depot.oublier()
-            depot.echec = ressources.getString(R.string.profil_photo_illisible)
-            return@LaunchedEffect
-        }
+        val photo = depot.photo.takeIf { depot.echec == null } ?: return@LaunchedEffect
         try {
-            surLaFiche(deposer(prete.jpeg))
+            if (depot.deposee == null) {
+                val prete = PhotoAEnvoyer.preparer(contexte.contentResolver, photo, PhotoAEnvoyer.COTE_PIECE)
+                if (prete == null) {
+                    depot.oublier()
+                    depot.echec = ressources.getString(R.string.profil_photo_illisible)
+                    return@LaunchedEffect
+                }
+                depot.deposee = deposer(prete.jpeg)
+            }
+            depot.deposee?.let { surLaFiche(it) }
             depot.oublier()
         } catch (e: ErreurService) {
             depot.echec = e.phrase(ressources)

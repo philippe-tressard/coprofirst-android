@@ -87,6 +87,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="materiel_photos_avis">Photograph the bunch of keys or the equipment, never the profile of a key or its manufacturer number: they are enough to copy it.</string>
     <string name="materiel_photo_choisir">Choose a photo</string>
     <string name="materiel_photo_retirer">Remove this photo</string>
+    <string name="materiel_abandonner_titre">Discard this record?</string>
+    <string name="materiel_photo_restee">Photo not saved</string>
+    <string name="materiel_sans_photo">Save without this photo</string>
     <string name="materiel_renseignee">filled in</string>
     <string name="materiel_aucune">none</string>
     <string name="materiel_ajoutee">Record added</string>

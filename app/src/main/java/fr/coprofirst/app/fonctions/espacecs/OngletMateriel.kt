@@ -90,6 +90,8 @@ object ReperesMateriel {
     const val FICHE_PHOTO = "cs.materiel.fiche.photo"
     const val FICHE_GALERIE = "cs.materiel.fiche.galerie"
     const val FICHE_ENREGISTRER = "cs.materiel.fiche.enregistrer"
+    const val FICHE_SANS_PHOTO = "cs.materiel.fiche.sans-photo"
+    const val FICHE_ABANDONNER = "cs.materiel.fiche.abandonner"
     fun ficheNature(code: String) = "cs.materiel.fiche.nature.$code"
     fun ficheRetirerPhoto(rang: Int) = "cs.materiel.fiche.photo.$rang.retirer"
 }
@@ -136,7 +138,7 @@ internal class EtatMateriel(
  *
  * 🔒 Au conseil et à l'administration seulement, le serveur en décide : où se range une clé et ce qu'elle ouvre ne sortent d'ici ni
  * par un partage de la liste, ni par une alerte, qui ne dit que le repère et la date — `/materiel` n'est pas une lecture gardée hors
- * ligne. Le QR code d'une étiquette s'ouvre dans le navigateur (hors de #814).
+ * ligne. Divergence déclarée : le QR code d'une étiquette ne s'ouvre pas encore dans l'app, mais dans le navigateur (#816).
  */
 @Composable
 fun OngletMateriel(contexte: ContexteOnglet) {

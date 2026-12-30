@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.modeles.ObjetRead
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.BoutonsFeuille
+import fr.coprofirst.app.commun.ConfirmationDAbandon
 import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.EnTeteDepliable
 import fr.coprofirst.app.commun.EtatChargement
@@ -48,8 +49,9 @@ import fr.coprofirst.app.commun.texte.Recherche
 
 /**
  * La fiche d'une clé ou d'un matériel (`FormulaireObjet.svelte`), à l'ajout comme à la correction : un nom et un rangement suffisent.
- * Les photos viennent avant ce qui est facultatif : au téléphone, c'est le geste principal. « Enregistrer » attend celle qui part. Sur
- * une fiche qui existe, chaque photo s'ajoute et se retire aussitôt. `faite` : la saisie envoyée et la fiche gardée par le serveur.
+ * Les photos viennent avant ce qui est facultatif : au téléphone, c'est le geste principal. « Enregistrer » attend celle qui part, et
+ * demande avant de se passer de celle qui n'est pas partie ; quitter une fiche entamée se confirme. Sur une fiche qui existe, chaque
+ * photo s'ajoute et se retire aussitôt. `faite` : la saisie envoyée et la fiche gardée par le serveur.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,6 +64,8 @@ internal fun FeuilleObjet(
 ) {
     var saisie by rememberSaveable { mutableStateOf(depart) }
     var aRetirer by rememberSaveable { mutableStateOf<String?>(null) }
+    var abandon by rememberSaveable { mutableStateOf(false) }
+    var sansPhoto by rememberSaveable { mutableStateOf(false) }
     val envoi = rememberEnvoi()
 
     fun retouchee(maj: ObjetRead) {
@@ -75,25 +79,37 @@ internal fun FeuilleObjet(
     }
     val quitter = {
         // Une photo partie peut être arrivée : la liste dira ce que le serveur a gardé.
-        if (depot.enCours && saisie.corrige != null) outils.gestes.relire()
+        if (depot.photo != null && saisie.corrige != null) outils.gestes.relire()
         depot.oublier()
         fermer()
     }
+    val entamee = saisie != depart || depot.photo != null
+    val annuler = { if (entamee) abandon = true else quitter() }
+    val enregistrer = {
+        envoi.lancer(effacer = true) {
+            faite(saisie, outils.gestes.enregistrer(saisie))
+            depot.oublier()
+            fermer()
+        }
+    }
     val titre = stringResource(if (saisie.corrige == null) R.string.materiel_ajouter else R.string.materiel_corriger)
-    FeuilleDeSaisie(envoi, rememberEtatDeFeuille(envoi.enCours), titre, quitter) {
+    FeuilleDeSaisie(envoi, rememberEtatDeFeuille(envoi.enCours, retenue = entamee), titre, annuler) {
         ChampsObligatoires(saisie, objets) { saisie = it }
         PhotosObjet(saisie.photos, depot, outils.session, actif = !envoi.enCours) { url ->
             if (saisie.corrige == null) saisie = saisie.copy(photos = saisie.photos - url) else aRetirer = url
         }
         if (saisie.cle) CeQuElleOuvre(saisie.ouvre, outils.perimetres) { saisie = saisie.copy(ouvre = it) }
         NoteLibre(saisie.note) { saisie = saisie.copy(note = it) }
-        BoutonsFeuille(envoi.enCours, ReperesMateriel.FICHE_ENREGISTRER, quitter, actif = saisie.complete && !depot.enCours) {
-            envoi.lancer(effacer = true) {
-                faite(saisie, outils.gestes.enregistrer(saisie))
-                depot.oublier()
-                fermer()
-            }
+        BoutonsFeuille(envoi.enCours, ReperesMateriel.FICHE_ENREGISTRER, annuler, actif = saisie.complete && !depot.enCours) {
+            if (depot.photo != null) sansPhoto = true else enregistrer()
         }
+    }
+    if (abandon) ConfirmationDAbandon(stringResource(R.string.materiel_abandonner_titre), ReperesMateriel.FICHE_ABANDONNER, { abandon = false }, quitter)
+    if (sansPhoto) {
+        ConfirmationDeGeste(
+            stringResource(R.string.materiel_photo_restee), depot.echec, stringResource(R.string.materiel_sans_photo), ReperesMateriel.FICHE_SANS_PHOTO,
+            fermer = { sansPhoto = false }, confirmer = enregistrer,
+        )
     }
     aRetirer?.let { url ->
         val corrige = saisie.corrige ?: return@let

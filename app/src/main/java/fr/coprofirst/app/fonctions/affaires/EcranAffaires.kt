@@ -108,7 +108,7 @@ fun EcranAffaires(contexte: ContexteDeMenu) {
     val service = remember(contexte.session) { ServiceAffairesApi(contexte.session) }
     val adresse = contexte.session.installation.url
     PageHorsLigne {
-        EcranAffaires(service, contexte.barre, contexte.droits, { id -> lienAffaire(id, adresse) }, contexte.ongletVise) { id ->
+        EcranAffaires(service, contexte.barre, contexte.droits, { id -> lienAffaire(id, adresse) }, contexte.ongletVise, contexte.viseeFaite) { id ->
             contexte.ouvrir(Destination.Element(NATURE_AFFAIRE, id.toString()))
         }
     }
@@ -144,6 +144,7 @@ internal fun EcranAffaires(
     droits: DroitsOnglet,
     lienSite: (Int) -> String?,
     vise: OngletVise? = null,
+    viseeFaite: () -> Unit = {},
     ouvrir: (Int) -> Unit,
 ) {
     val etat = remember(service) { EtatAffaires(service) }
@@ -152,9 +153,15 @@ internal fun EcranAffaires(
     val onglets = remember(droits) { OngletsDuSite.ouverts(PAGE, droits) }
     // Un onglet que la réserve retire ne s'atteint pas (la redirection du site).
     val actif = onglet.takeIf { id -> onglets.any { it.id == id } } ?: ONGLET_LISTE
-    // Un autre écran ouvre un dossier (`nouvelleAffaire`) : sa catégorie est posée ; le « + », lui, part de rien.
-    var nouvelle by rememberSaveable(vise) { mutableStateOf(vise?.onglet == ONGLET_NOUVELLE) }
-    var categorie by rememberSaveable(vise) { mutableStateOf(vise?.sous.takeIf { nouvelle }.orEmpty()) }
+    // Un autre écran ouvre un dossier (`nouvelleAffaire`), une fois : sa catégorie est posée ; le « + », lui, part de rien.
+    var nouvelle by rememberSaveable { mutableStateOf(false) }
+    var categorie by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(vise) {
+        if (vise?.onglet != ONGLET_NOUVELLE) return@LaunchedEffect
+        categorie = vise.sous.orEmpty()
+        nouvelle = true
+        viseeFaite()
+    }
     val contexteOnglet = remember(etat) { ContexteAffaires(etat, lienSite, { nouvelle = true }) { ouvrir(it.id) } }
 
     LaunchedEffect(etat) { etat.charger() }

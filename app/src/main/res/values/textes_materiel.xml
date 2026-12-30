@@ -87,6 +87,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="materiel_photos_avis">Photographiez le trousseau ou le matériel, jamais le profil d’une clé ni son numéro de fabricant : ils suffisent à la refaire.</string>
     <string name="materiel_photo_choisir">Choisir une photo</string>
     <string name="materiel_photo_retirer">Retirer cette photo</string>
+    <string name="materiel_abandonner_titre">Abandonner cette fiche ?</string>
+    <string name="materiel_photo_restee">Photo non enregistrée</string>
+    <string name="materiel_sans_photo">Enregistrer sans cette photo</string>
     <string name="materiel_renseignee">renseignée</string>
     <string name="materiel_aucune">aucune</string>
     <string name="materiel_ajoutee">Fiche ajoutée</string>

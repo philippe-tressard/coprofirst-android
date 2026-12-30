@@ -229,6 +229,40 @@ class MaterielInterfaceTest {
         assertEquals(2, recues("POST /api/materiel/1/photos"))
     }
 
+    /** Une photo qui n'est pas partie ne s'efface pas avec « Enregistrer » sans qu'on l'ait dit. */
+    @Test
+    fun unePhotoRestanteSeDitAvantDEnregistrer() {
+        residence.materiel.depotEnEchec = 413
+        ouvrir()
+        ecran.toucherTag(ReperesMateriel.carte(1))
+        ecran.toucherTag(geste("corriger", 1))
+        ecran.toucherTag(ReperesMateriel.FICHE_GALERIE)
+        ecran.attendreTexte("Le fichier est trop lourd")
+        ecran.toucherTag(ReperesMateriel.FICHE_ENREGISTRER)
+        ecran.attendreTag(ReperesMateriel.FICHE_SANS_PHOTO)
+        assertEquals("rien n'est parti", 0, recues("PATCH /api/materiel/1"))
+        ecran.attendreTexte("Réessayer")
+        ecran.toucherTag(ReperesMateriel.FICHE_SANS_PHOTO)
+        ecran.attendreDisparitionTag(ReperesMateriel.FICHE_ENREGISTRER)
+        assertEquals(1, recues("PATCH /api/materiel/1"))
+    }
+
+    /** Une fiche commencée ne se perd pas d'un geste : l'abandonner se confirme. */
+    @Test
+    fun uneFicheEntameeNeSAbandonnePasSansLeDire() {
+        ouvrir()
+        ecran.toucherTag(ReperesMateriel.AJOUTER)
+        saisir(ReperesMateriel.FICHE_NOM, "Portail")
+        ecran.toucherTexte("Annuler")
+        ecran.attendreTexte("Abandonner cette fiche ?")
+        ecran.toucherTexte("Continuer la saisie")
+        ecran.amenerTag(ReperesMateriel.FICHE_NOM).assertTextContains("Portail")
+        ecran.toucherTexte("Annuler")
+        ecran.toucherTag(ReperesMateriel.FICHE_ABANDONNER)
+        ecran.attendreDisparitionTag(ReperesMateriel.FICHE_ENREGISTRER)
+        assertEquals(0, recues("POST /api/materiel"))
+    }
+
     @Test
     fun lesArchivesSeRestaurentEtLeConseilNeSupprimePas() {
         ouvrir()

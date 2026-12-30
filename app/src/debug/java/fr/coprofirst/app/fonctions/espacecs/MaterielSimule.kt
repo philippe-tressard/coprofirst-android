@@ -102,7 +102,7 @@ class MaterielSimule {
             "DELETE " -> 204 to "".also { supprimeAilleurs(id) }
             "POST /photos" -> rendu(id) { o ->
                 val retirer = envoye.liste("retirer")
-                o.avec("photos_urls", JsonArray(o.liste("photos_urls").filterNot { it in retirer } + envoye.liste("ajouter")))
+                o.avec("photos_urls", JsonArray((o.liste("photos_urls").filterNot { it in retirer } + envoye.liste("ajouter")).distinct()))
             }
             "POST /prendre" -> sortir(objet, envoye) { detention("compte", "Alix DEMO", moi = true, retour = envoye.retour()) }
             "POST /confier" -> sortir(objet, envoye) {

@@ -23,8 +23,12 @@ import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.onglets.ReperesOnglets
 import fr.coprofirst.app.commun.residenceSimulee
+import fr.coprofirst.app.commun.toucherDescription
 import fr.coprofirst.app.commun.toucherTag
+import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.entree.ServeurDeTest
+import fr.coprofirst.app.fonctions.affaires.ReperesNouvelle
+import fr.coprofirst.app.fonctions.affaires.nouvelleAffaire
 import fr.coprofirst.app.fonctions.profil.FixturesProfil
 import org.junit.After
 import org.junit.Assert.assertNull
@@ -105,6 +109,23 @@ class LienInterfaceTest {
         ecran.ouvrirLaPageDePlus("espace-cs")
         ecran.attendreTag(ReperesOnglets.onglet("validations"))
         ecran.onNodeWithTag(ReperesOnglets.onglet("validations")).assertIsSelected()
+    }
+
+    /** #814 : « Ouvrir un dossier » d'un matériel ouvre la feuille UNE fois ; fermée, le retour d'une fiche ne la rouvre pas. */
+    @Test
+    fun leDossierPrepareNeSeRouvrePasAuRetourDUneFiche() {
+        serveur.fixes["/api/tickets"] = "[]"
+        ouvrir()
+        ecran.runOnUiThread { lien = nouvelleAffaire("panne") }
+        ecran.attendreTag(ReperesNouvelle.ENVOYER)
+        ecran.toucherTexte("Annuler")
+        ecran.attendreDisparitionTag(ReperesNouvelle.ENVOYER)
+        ecran.runOnUiThread { lien = Destination.Element("affaire", "12") }
+        ecran.attendreDisparitionTag(ReperesNouvelle.NOUVELLE)
+        ecran.toucherDescription("Retour")
+        ecran.attendreTag(ReperesNouvelle.NOUVELLE)
+        ecran.waitForIdle()
+        ecran.onNodeWithTag(ReperesNouvelle.ENVOYER).assertDoesNotExist()
     }
 
     private companion object {
