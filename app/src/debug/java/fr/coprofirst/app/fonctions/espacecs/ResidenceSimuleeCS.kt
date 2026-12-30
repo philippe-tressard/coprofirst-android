@@ -76,7 +76,7 @@ class ResidenceSimuleeCS {
         compteTraite.matchEntire(route)?.let { m -> return traiterCompte(m.groupValues[1].toInt(), corps) }
         commandeTraitee.matchEntire(route)?.let { m -> return traiterCommande(m.groupValues[1].toInt(), corps) }
         if (methode == "POST" && accueil.matches(route)) return 200 to FixturesEspaceCS.accueil(issueDuGroupe(corps))
-        annuaire.repondre(methode, route, corps)?.let { return it }
+        annuaire.repondre(methode, route, corps, chemin.substringAfter('?', ""))?.let { return it }
         arrivees.repondre(methode, route, corps)?.let { return it }
         lotsDuNom.repondre(route, corps)?.let { return it }
         locataires.repondre(methode, route, corps)?.let { return it }

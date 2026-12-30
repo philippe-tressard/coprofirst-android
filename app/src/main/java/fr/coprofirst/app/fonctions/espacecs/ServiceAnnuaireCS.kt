@@ -35,11 +35,11 @@ interface ServiceAnnuaireCS {
     suspend fun enregistrer(syndic: SyndicCS): SyndicCS
 
     /**
-     * GET /admin/annuaire/rapprochement : ce qu'un nom saisi désigne — l'inscrit de même nom
-     * et, s'il faut le `localiser` (conseil), son logement. La règle est au serveur : le PUT
+     * GET /admin/annuaire/rapprochement : ce qu'une saisie désigne — le seul inscrit de ce
+     * prénom et de ce NOM (coprofirst#4368) et, s'il faut le `localiser` (conseil), le logement du NOM. La règle est au serveur : le PUT
      * l'applique de toute façon, l'écran la DEMANDE pour la montrer à la frappe.
      */
-    suspend fun rapprochement(nom: String, localiser: Boolean): Rapprochement
+    suspend fun rapprochement(question: QuestionRapprochement): Rapprochement
 }
 
 class ServiceAnnuaireCSApi(private val session: SessionOuverte) : ServiceAnnuaireCS {
@@ -63,8 +63,8 @@ class ServiceAnnuaireCSApi(private val session: SessionOuverte) : ServiceAnnuair
         }
     }
 
-    override suspend fun rapprochement(nom: String, localiser: Boolean) = session.appeler { b, c ->
-        AdminApi(b, c).getAdminAnnuaireRapprochement(nom, localiser).let {
+    override suspend fun rapprochement(question: QuestionRapprochement) = session.appeler { b, c ->
+        AdminApi(b, c).getAdminAnnuaireRapprochement(question.nom, localiser = question.localiser, prenom = question.prenom).let {
             Rapprochement(it.userId, it.batimentId, it.batimentNom, it.etage, it.etageLibelle.nonVide())
         }
     }
@@ -166,7 +166,7 @@ data class MembreSyndic(
         )
 }
 
-/** Ce qu'un nom saisi désigne : l'inscrit actif de même nom et, pour le conseil, son logement. */
+/** Ce qu'une saisie désigne : le seul inscrit de ce prénom et de ce NOM et, pour le conseil, le logement du NOM. */
 data class Rapprochement(
     val userId: Int? = null,
     val batimentId: Int? = null,

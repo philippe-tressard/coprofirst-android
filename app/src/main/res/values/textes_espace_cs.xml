@@ -184,6 +184,8 @@ strings_validations.xml.
     <string name="espacecs_modifier">Modifier</string>
     <string name="espacecs_supprimer">Supprimer</string>
     <string name="espacecs_annuaire_inscrit_lie">Inscrit lié</string>
+    <string name="espacecs_annuaire_delier">Délier</string>
+    <string name="espacecs_annuaire_aucun_inscrit">Aucun inscrit lié : il en faut un seul à ce prénom et ce NOM</string>
     <string name="espacecs_annuaire_nouveau_membre_cs">Nouveau membre CS</string>
     <string name="espacecs_annuaire_nouveau_membre_syndic">Nouveau membre Syndic</string>
     <string name="espacecs_annuaire_fiche">Fiche</string>

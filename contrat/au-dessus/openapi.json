@@ -9463,7 +9463,7 @@
      "admin"
     ],
     "summary": "Rapprocher Un Nom",
-    "description": "Le nom qu'on saisit dans une fiche : l'inscrit qu'il désigne, et son logement.\n\nL'écran le montre dès la frappe ; le `PUT` applique la même règle à ce qu'il\nreçoit — l'app iOS n'a rien à rapprocher elle-même (#2522).",
+    "description": "Le nom qu'on saisit dans une fiche : l'inscrit qu'il désigne avec le prénom, et son\nlogement.\n\nL'écran le montre dès la frappe ; le `PUT` applique la même règle à ce qu'il\nreçoit — l'app iOS n'a rien à rapprocher elle-même (#2522).",
     "operationId": "get_admin_annuaire_rapprochement",
     "parameters": [
      {
@@ -9473,6 +9473,22 @@
       "schema": {
        "type": "string",
        "title": "Nom"
+      }
+     },
+     {
+      "name": "prenom",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Prenom"
       }
      },
      {

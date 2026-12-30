@@ -57,6 +57,12 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
         /** Retirer sa photo de profil : DELETE /uploads/avatar (coprofirst#4351, #798). */
         val RETRAIT_DE_PHOTO = VersionContrat(4, 45, 0)
 
+        /**
+         * Une fiche de l'annuaire du conseil reliée à l'inscrit de ce prénom ET de ce nom (coprofirst#4368, #811). Servi depuis la v4.80.0,
+         * sans que le contrat change de numéro : une v4.79.0 passe la porte et relie par le nom seul. Aucune installation connue ne la sert.
+         */
+        val INSCRIT_PAR_PRENOM = VersionContrat(4, 47, 0)
+
         /** Les clés et le matériel de la copropriété, tenus par le conseil (coprofirst#4362, #814). */
         val MATERIEL_ET_CLES = VersionContrat(4, 47, 0)
     }

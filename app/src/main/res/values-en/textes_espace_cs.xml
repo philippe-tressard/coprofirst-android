@@ -155,6 +155,8 @@ La traduction anglaise de values/textes_espace_cs.xml (#470) : mêmes noms, mêm
     <string name="espacecs_modifier">Edit</string>
     <string name="espacecs_supprimer">Delete</string>
     <string name="espacecs_annuaire_inscrit_lie">Linked account</string>
+    <string name="espacecs_annuaire_delier">Unlink</string>
+    <string name="espacecs_annuaire_aucun_inscrit">No linked account: exactly one must have this first name and SURNAME</string>
     <string name="espacecs_annuaire_nouveau_membre_cs">New co-owners\' council member</string>
     <string name="espacecs_annuaire_nouveau_membre_syndic">New managing agent contact</string>
     <string name="espacecs_annuaire_fiche">Record</string>

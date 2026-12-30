@@ -128,6 +128,9 @@ object ReperesEspaceCS {
     const val FEUILLE_NOM = "cs.feuille.nom"
     const val FEUILLE_NOM_AFFICHE = "cs.feuille.nom-affiche"
     const val FEUILLE_LOGEMENT = "cs.feuille.logement"
+    const val FEUILLE_INSCRIT_LIE = "cs.feuille.inscrit-lie"
+    const val FEUILLE_DELIER = "cs.feuille.delier"
+    const val FEUILLE_AUCUN_INSCRIT = "cs.feuille.aucun-inscrit"
 
     // Espace CS › Baux (#656) : les repères de l'iOS, nés dans Mes lots (`acces.…`, #636), gardés tels quels.
     const val NOUVEL_ARRIVANT = "acces.location.arrivant"

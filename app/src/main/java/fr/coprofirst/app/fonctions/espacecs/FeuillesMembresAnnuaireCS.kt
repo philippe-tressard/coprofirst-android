@@ -11,16 +11,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Apartment
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -40,47 +37,43 @@ import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.Pastille
 import fr.coprofirst.app.commun.apercu.NomDeLaSaisie
 import fr.coprofirst.app.commun.apercu.ServiceNomsApi
-import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
-import kotlinx.coroutines.delay
-
-/** Le délai avant de demander au serveur ce qu'un nom saisi désigne (celui de l'iOS). */
-private const val PAUSE_RAPPROCHEMENT_MS = 350L
+import fr.coprofirst.app.session.VersionContrat
 
 /**
  * Un membre du conseil, comme l'iOS (`FeuilleMembreConseil`) : sa civilité, son prénom, son
- * nom — et, dès la frappe du nom, l'inscrit et le logement que le SERVEUR y rapproche, comme
- * le site les montre. Le logement trouvé remplace l'ancien ; un lien déjà posé reste.
+ * nom — et, dès la frappe, l'inscrit de ce prénom et de ce nom et le logement que le SERVEUR y
+ * rapproche, comme le site les montre. Le logement trouvé remplace l'ancien ; un lien déjà
+ * enregistré reste.
  */
 @Composable
 internal fun FeuilleMembreConseil(
     membre: MembreConseil,
-    rapprocher: suspend (String) -> Rapprochement,
+    rapprocher: suspend (QuestionRapprochement) -> Rapprochement,
     session: SessionOuverte,
     fermer: () -> Unit,
     enregistrer: suspend (MembreConseil) -> Unit,
 ) {
     var fiche by remember { mutableStateOf(membre) }
+    var saisie by remember { mutableStateOf(membre.rapprochement(session)) }
     FeuilleAnnuaire(
         stringResource(if (membre.id == null) R.string.espacecs_annuaire_nouveau_membre_cs else R.string.espacecs_annuaire_fiche),
         ReperesEspaceCS.FEUILLE_MEMBRE_CONSEIL,
         fermer,
-        envoyer = { enregistrer(fiche) },
+        envoyer = { enregistrer(fiche.copy(userId = saisie.lien)) },
         complete = AnnuaireCS.nomme(fiche.prenom, fiche.nom),
     ) {
         ChampsIdentite(fiche.genre, fiche.prenom, fiche.nom, Origine(membre.prenom, membre.nom, membre.nomServi), session, { fiche = fiche.copy(genre = it) }) { prenom, nom ->
             fiche = fiche.copy(prenom = prenom, nom = nom, nomServi = null)
+            saisie = saisie.saisir(prenom.orEmpty(), nom.orEmpty())
         }
-        RapprochementServi(fiche.userId != null, fiche.batimentNom)
+        RapprochementServi(saisie, fiche.batimentNom) { saisie = saisie.delier() }
     }
-    Rapprocher(fiche.nom, membre.nom, rapprocher, saisi = { fiche = fiche.copy(userId = null) }) { trouve ->
-        val loge = trouve.batimentId != null || trouve.etage != null
-        val logee = if (loge) {
-            fiche.copy(batimentId = trouve.batimentId, batimentNom = trouve.batimentNom, etage = trouve.etage, etageLibelle = trouve.etageLibelle)
-        } else {
-            fiche
+    Rapprocher(saisie, rapprocher) { trouve ->
+        saisie = saisie.repondre(trouve)
+        if (trouve.batimentId != null || trouve.etage != null) {
+            fiche = fiche.copy(batimentId = trouve.batimentId, batimentNom = trouve.batimentNom, etage = trouve.etage, etageLibelle = trouve.etageLibelle)
         }
-        fiche = logee.copy(userId = fiche.userId ?: trouve.userId)
     }
 }
 
@@ -91,24 +84,26 @@ internal fun FeuilleMembreConseil(
 @Composable
 internal fun FeuilleMembreSyndic(
     membre: MembreSyndic,
-    rapprocher: suspend (String) -> Rapprochement,
+    rapprocher: suspend (QuestionRapprochement) -> Rapprochement,
     session: SessionOuverte,
     fermer: () -> Unit,
     enregistrer: suspend (MembreSyndic) -> Unit,
 ) {
     var fiche by remember { mutableStateOf(membre) }
+    var saisie by remember { mutableStateOf(membre.rapprochement(session)) }
     val telephones = remember { mutableStateListOf(*AnnuaireCS.champsTelephone(membre.telephones).toTypedArray()) }
     FeuilleAnnuaire(
         stringResource(if (membre.id == null) R.string.espacecs_annuaire_nouveau_membre_syndic else R.string.espacecs_annuaire_fiche),
         ReperesEspaceCS.FEUILLE_MEMBRE_SYNDIC,
         fermer,
-        envoyer = { enregistrer(fiche.copy(telephones = telephones.map { it.trim() }.filter { it.isNotEmpty() })) },
+        envoyer = { enregistrer(fiche.copy(userId = saisie.lien, telephones = telephones.map { it.trim() }.filter { it.isNotEmpty() })) },
         complete = AnnuaireCS.nomme(fiche.prenom, fiche.nom),
     ) {
         ChampsIdentite(fiche.genre, fiche.prenom, fiche.nom, Origine(membre.prenom, membre.nom, membre.nomServi), session, { fiche = fiche.copy(genre = it) }) { prenom, nom ->
             fiche = fiche.copy(prenom = prenom, nom = nom, nomServi = null)
+            saisie = saisie.saisir(prenom.orEmpty(), nom.orEmpty())
         }
-        RapprochementServi(fiche.userId != null, null)
+        RapprochementServi(saisie, null) { saisie = saisie.delier() }
         Champ(fiche.fonction.orEmpty(), { fiche = fiche.copy(fonction = it) }, R.string.espacecs_annuaire_fonction, R.string.espacecs_annuaire_fonction_indication)
         Champ(fiche.email.orEmpty(), { fiche = fiche.copy(email = it.trim()) }, R.string.espacecs_annuaire_email, R.string.espacecs_annuaire_email, KeyboardType.Email)
         Libelle(stringResource(if (telephones.size > 1) R.string.espacecs_annuaire_telephones else R.string.espacecs_annuaire_telephone))
@@ -134,10 +129,14 @@ internal fun FeuilleMembreSyndic(
             Text(stringResource(R.string.espacecs_annuaire_ajouter_telephone))
         }
     }
-    Rapprocher(fiche.nom, membre.nom, rapprocher, saisi = { fiche = fiche.copy(userId = null) }) { trouve ->
-        fiche = fiche.copy(userId = fiche.userId ?: trouve.userId)
-    }
+    Rapprocher(saisie, rapprocher) { saisie = saisie.repondre(it) }
 }
+
+/** Le lien d'une fiche à son ouverture : tel qu'enregistré. */
+private fun MembreConseil.rapprochement(session: SessionOuverte) = rapprochement(prenom, nom, userId, session)
+private fun MembreSyndic.rapprochement(session: SessionOuverte) = rapprochement(prenom, nom, userId, session)
+private fun rapprochement(prenom: String?, nom: String?, lien: Int?, session: SessionOuverte) =
+    RapprochementEnSaisie(prenom.orEmpty(), nom.orEmpty(), session.installation.sert(VersionContrat.INSCRIT_PAR_PRENOM), lien)
 
 /** Le prénom et le nom d'une fiche à son ouverture, et le nom affiché que le serveur en a servi. */
 private data class Origine(val prenom: String?, val nom: String?, val nomServi: String?)
@@ -171,46 +170,4 @@ private fun ChampsIdentite(
         prenom, nom, noms, ReperesEspaceCS.FEUILLE_NOM_AFFICHE,
         connu = origine.nomServi.takeIf { prenom == origine.prenom && nom == origine.nom },
     )
-}
-
-/** Ce que le serveur a rapproché du nom : l'inscrit lié, et le logement (conseil). */
-@Composable
-private fun RapprochementServi(lie: Boolean, batiment: String?) {
-    if (lie) InscritLie()
-    batiment?.takeIf { it.isNotBlank() }?.let {
-        val c = LocalCouleurs.current
-        Row(Modifier.testTag(ReperesEspaceCS.FEUILLE_LOGEMENT), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(Icons.Outlined.Apartment, contentDescription = null, tint = c.textMuted, modifier = Modifier.size(16.dp))
-            Text(stringResource(R.string.annuaire_bat, it), style = MaterialTheme.typography.bodySmall, color = c.textMuted)
-        }
-    }
-}
-
-/**
- * Le rapprochement d'un nom SAISI (pas celui de l'ouverture), comme l'iOS : le lien d'avant
- * se défait (`saisi`), puis, après une courte pause, la question au serveur — seule la
- * DERNIÈRE réponse compte (la question d'avant est annulée). Un échec se tait, comme le
- * site : le PUT refait le rapprochement, rien ne se perd.
- */
-@Composable
-private fun Rapprocher(
-    nom: String?,
-    nomOuvert: String?,
-    rapprocher: suspend (String) -> Rapprochement,
-    saisi: () -> Unit,
-    appliquer: (Rapprochement) -> Unit,
-) {
-    LaunchedEffect(nom) {
-        if (nom == nomOuvert) return@LaunchedEffect
-        saisi()
-        val question = nom?.trim().orEmpty()
-        if (question.isEmpty()) return@LaunchedEffect
-        delay(PAUSE_RAPPROCHEMENT_MS)
-        val trouve = try {
-            rapprocher(question)
-        } catch (_: ErreurService) {
-            return@LaunchedEffect
-        }
-        appliquer(trouve)
-    }
 }
