@@ -19,7 +19,7 @@ import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreQue
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
-import fr.coprofirst.app.commun.onglets.ReperesOnglets
+import fr.coprofirst.app.commun.onglets.toucherLOnglet
 import fr.coprofirst.app.commun.repartiteur
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.entree.NavigationEntree
@@ -83,7 +83,7 @@ class GestesProtegesInterfaceTest {
         ecran.setContent { NavigationEntree(serveur.apparence(), serveur.parcours()) }
         ecran.entrerDansLaResidence("residence.exemple.test", "Les Glycines")
         ecran.ouvrirLaPageDePlus(OngletsAdmin.PAGE)
-        ecran.toucherTag(ReperesOnglets.onglet("utilisateurs"))
+        ecran.toucherLOnglet("utilisateurs", "admin")
         ecran.attendreTag(ReperesAdmin.utilisateur(11))
     }
 

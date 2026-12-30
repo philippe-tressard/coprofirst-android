@@ -142,6 +142,7 @@ class OngletsDeLaPage(
 /** Les repères des tests d'interface, ceux de l'iOS. */
 object ReperesOnglets {
     fun onglet(id: String) = "onglet.$id"
+    fun rubrique(nom: String) = "onglets.rubrique.$nom"
     fun surLeSite(id: String) = "site.onglet.$id"
     fun chemin(id: String) = "site.chemin.$id"
     const val RESERVEE = "onglets.reservee"

@@ -21,10 +21,12 @@ import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.amener
 import fr.coprofirst.app.commun.amenerTag
+import fr.coprofirst.app.commun.attendre
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.onglets.ReperesOnglets
+import fr.coprofirst.app.commun.onglets.toucherLOnglet
 import fr.coprofirst.app.commun.repartiteur
 import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.texte.Separateur
@@ -33,6 +35,7 @@ import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.validations.ReperesValidations
 import fr.coprofirst.app.entree.ServeurDeTest
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -72,12 +75,21 @@ class EspaceCSInterfaceTest {
 
     @Test
     fun lesOngletsDuSite() {
-        // « Baux » (#656), « Fiches » (#661) et « Plan des lots » (#660).
-        listOf("validations", "badges", "reporting", "annonces-hall", "annuaire", "courriels", "fiches", "baux", "plan-lots").forEach {
-            ecran.attendreTag(ReperesOnglets.onglet(it))
+        // Les rubriques du site (#809, coprofirst#4363) : une seule montre ses onglets. « Matériel & clés » attend son contrat (#814).
+        val rubriques = mapOf(
+            "À traiter" to listOf("validations", "courriels"),
+            "Lots & occupants" to listOf("fiches", "baux", "plan-lots"),
+            "Accès & matériel" to listOf("badges"),
+            "Conseil" to listOf("reporting", "annonces-hall", "annuaire"),
+        )
+        val tous = rubriques.values.flatten() + listOf("materiel", "ecrans")
+        rubriques.forEach { (rubrique, onglets) ->
+            ecran.toucherTag(ReperesOnglets.rubrique(rubrique))
+            // Toucher une rubrique ouvre son premier onglet, comme le site.
+            ecran.attendre(hasTestTag(ReperesOnglets.onglet(onglets.first())) and isSelected())
+            val montres = tous.filter { ecran.onAllNodes(hasTestTag(ReperesOnglets.onglet(it))).fetchSemanticsNodes().isNotEmpty() }
+            assertEquals(rubrique, onglets.sorted(), montres.sorted())
         }
-        // « Écrans du hall » n'est plus servi (coprofirst#3183, plancher v3.134.0, #454) : ni dans la barre, ni « Bientôt ».
-        assertTrue(ecran.onAllNodes(hasTestTag(ReperesOnglets.onglet("ecrans"))).fetchSemanticsNodes().isEmpty())
     }
 
     @Test
@@ -125,7 +137,7 @@ class EspaceCSInterfaceTest {
 
     @Test
     fun chercherUnBadge() {
-        ecran.toucherTag(ReperesOnglets.onglet("badges"))
+        ecran.toucherLOnglet("badges")
         // Les écarts du parc précèdent la liste (coprofirst#3702) : sur un petit écran, le premier badge
         // n'est composé qu'une fois amené.
         ecran.amenerTag(ReperesEspaceCS.badge("vigik-1"))
@@ -144,14 +156,14 @@ class EspaceCSInterfaceTest {
     @Test
     fun lePorteurSansCompteSeDitEnPastille() {
         val sansCompte = hasTestTag(ReperesEspaceCS.badge("vigik-6")) and hasAnyDescendant(hasText("Sans compte"))
-        ecran.toucherTag(ReperesOnglets.onglet("badges"))
+        ecran.toucherLOnglet("badges")
         ecran.amener(sansCompte).assertIsDisplayed()
     }
 
     /** #632 (coprofirst#3777) : la personne extérieure à qui le lot a confié l'accès se dit dans sa carte. */
     @Test
     fun laPersonneExterieureSeDit() {
-        ecran.toucherTag(ReperesOnglets.onglet("badges"))
+        ecran.toucherLOnglet("badges")
         val carte = hasTestTag(ReperesEspaceCS.badge("telecommande-5"))
         ecran.amener(carte and hasAnyDescendant(hasText("Personne extérieure"))).assertIsDisplayed()
         ecran.amener(carte and hasAnyDescendant(hasText("Firmin FICTIF", substring = true))).assertIsDisplayed()
@@ -164,7 +176,7 @@ class EspaceCSInterfaceTest {
      */
     @Test
     fun lExceptionLeCommentaireEtLePrestataireSeDisent() {
-        ecran.toucherTag(ReperesOnglets.onglet("badges"))
+        ecran.toucherLOnglet("badges")
         val badge = hasTestTag(ReperesEspaceCS.badge("vigik-1"))
         ecran.amener(badge and hasAnyDescendant(hasText("Exception CS"))).assertIsDisplayed()
         ecran.amener(badge and hasAnyDescendant(hasText("Ouvre aussi le bât. B : décision du conseil du 12 mars."))).assertIsDisplayed()
@@ -185,7 +197,7 @@ class EspaceCSInterfaceTest {
      */
     @Test
     fun lesEcartsDesTelecommandesSeDisent() {
-        ecran.toucherTag(ReperesOnglets.onglet("badges"))
+        ecran.toucherLOnglet("badges")
         val encart = hasTestTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Telecommande))
         ecran.amener(encart and hasAnyDescendant(hasText("2 constats"))).assertIsDisplayed()
         ecran.toucherTag(ReperesEspaceCS.badgesEcartsEntete(TypeAcces.Telecommande))
@@ -199,7 +211,7 @@ class EspaceCSInterfaceTest {
      */
     @Test
     fun lesEcartsNeCachentPasLeParc() {
-        ecran.toucherTag(ReperesOnglets.onglet("badges"))
+        ecran.toucherLOnglet("badges")
         ecran.attendreTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Telecommande))
         // Le premier badge du parc, rangé par porteur : « 417D5927 », de Basile Fictif.
         ecran.attendreTag(ReperesEspaceCS.badge("vigik-2"))
@@ -210,7 +222,7 @@ class EspaceCSInterfaceTest {
     @Test
     fun unConstatIllisibleSeTait() {
         residence.constatsEnEchec = 500
-        ecran.toucherTag(ReperesOnglets.onglet("badges"))
+        ecran.toucherLOnglet("badges")
         ecran.attendreTag(ReperesEspaceCS.badge("vigik-1"))
         assertTrue("aucun encart", ecran.onAllNodesWithTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Vigik)).fetchSemanticsNodes().isEmpty())
     }
@@ -222,7 +234,7 @@ class EspaceCSInterfaceTest {
     @Test
     fun leParcSeComposeALaDemande() {
         residence.grandParc = 200
-        ecran.toucherTag(ReperesOnglets.onglet("badges"))
+        ecran.toucherLOnglet("badges")
         ecran.amenerTag(ReperesEspaceCS.badge("vigik-${FixturesEspaceCS.PREMIER_DU_GRAND_PARC}"))
         val dernier = ReperesEspaceCS.badge("vigik-${FixturesEspaceCS.PREMIER_DU_GRAND_PARC + 199}")
         assertTrue("le dernier badge est composé avant d'être amené", ecran.onAllNodesWithTag(dernier).fetchSemanticsNodes().isEmpty())
@@ -231,7 +243,7 @@ class EspaceCSInterfaceTest {
 
     @Test
     fun unCourrielSeDeplie() {
-        ecran.toucherTag(ReperesOnglets.onglet("courriels"))
+        ecran.toucherLOnglet("courriels")
         ecran.attendreTexte("Les 50 derniers messages")
         ecran.toucherTag(ReperesEspaceCS.courriel(40))
         ecran.attendreTexte("Aucun dossier ne porte le numéro TK-E000066")
@@ -243,7 +255,7 @@ class EspaceCSInterfaceTest {
 
     @Test
     fun creerPuisArchiverUneAnnonce() {
-        ecran.toucherTag(ReperesOnglets.onglet("annonces-hall"))
+        ecran.toucherLOnglet("annonces-hall")
         // Le format et le périmètre AVANT toute frappe (#112). toucher() amène A5 à l'écran
         // à travers la page PUIS la rangée des formats, et attend qu'il soit immobile (#119).
         retenir(ReperesEspaceCS.nouvelleFormat("a5"))
@@ -272,7 +284,7 @@ class EspaceCSInterfaceTest {
 
     @Test
     fun leReportingEtSesModes() {
-        ecran.toucherTag(ReperesOnglets.onglet("reporting"))
+        ecran.toucherLOnglet("reporting")
         ecran.attendreTag(ReperesEspaceCS.REPORTING_TOTAL)
         ecran.attendreTexte("dossiers non fermés")
         ecran.attendreTag(ReperesEspaceCS.reportingAffaire(12))
@@ -289,7 +301,7 @@ class EspaceCSInterfaceTest {
     /** Annuaire CS & Syndic : les fiches, l'en-tête du conseil en feuille, puis un interlocuteur monté d'un rang. */
     @Test
     fun lAnnuaireDuConseilEtDuSyndic() {
-        ecran.toucherTag(ReperesOnglets.onglet("annuaire"))
+        ecran.toucherLOnglet("annuaire")
         ecran.attendreTag(ReperesEspaceCS.annuaireConseil(0))
         ecran.attendreTexte("Camille EXEMPLE")
         ecran.toucherTag(ReperesEspaceCS.ANNUAIRE_CONSEIL_MODIFIER)

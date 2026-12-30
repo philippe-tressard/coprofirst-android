@@ -19,7 +19,7 @@ import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreQue
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
-import fr.coprofirst.app.commun.onglets.ReperesOnglets
+import fr.coprofirst.app.commun.onglets.toucherLOnglet
 import fr.coprofirst.app.commun.repartiteur
 import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucherTag
@@ -96,7 +96,7 @@ class LotsDuNomInterfaceTest {
     }
 
     private fun fiche() {
-        ecran.toucherTag(ReperesOnglets.onglet("fiches"))
+        ecran.toucherLOnglet("fiches")
         ecran.toucherTag(ReperesFiches.trouvee(0))
         ecran.attendreTag(ReperesFiches.RETOUR)
     }

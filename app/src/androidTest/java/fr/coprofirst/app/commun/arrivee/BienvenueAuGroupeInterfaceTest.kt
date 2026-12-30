@@ -12,7 +12,7 @@ import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTexte
-import fr.coprofirst.app.commun.onglets.ReperesOnglets
+import fr.coprofirst.app.commun.onglets.toucherLOnglet
 import fr.coprofirst.app.commun.repartiteur
 import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucherTag
@@ -104,7 +104,7 @@ class BienvenueAuGroupeInterfaceTest {
     @Test
     fun dansLesBauxElleSOuvreCochee() {
         ouvrir("programme")
-        ecran.toucherTag(ReperesOnglets.onglet("baux"))
+        ecran.toucherLOnglet("baux")
         ecran.deplier(ReperesMonLot.personneDuBail(6))
         ecran.toucherTag(ReperesEspaceCS.bienvenue(6))
         ecran.amenerTag(ReperesEspaceCS.BIENVENUE_AU_GROUPE).assertIsOn()

@@ -13,6 +13,7 @@ import fr.coprofirst.app.commun.onglets.PageAOnglets
 import fr.coprofirst.app.commun.onglets.RenvoiAuSite
 import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.navigation.Destination
+import fr.coprofirst.app.session.VersionContrat
 import fr.coprofirst.app.navigation.OngletsDuSite
 
 /**
@@ -63,6 +64,8 @@ object OngletsAdmin {
         renvoieAuSite = true,
         enListe = setOf("utilisateurs"),
         chemins = CHEMINS,
+        // Sur un site plus ancien, l'adresse de ce réglage ouvrirait un autre onglet.
+        depuis = mapOf("badges" to VersionContrat.DEMANDES_DE_BADGE),
     )
 }
 

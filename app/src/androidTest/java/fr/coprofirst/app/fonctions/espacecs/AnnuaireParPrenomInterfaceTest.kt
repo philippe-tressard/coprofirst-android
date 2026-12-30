@@ -6,7 +6,6 @@ package fr.coprofirst.app.fonctions.espacecs
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreDisparitionTag
@@ -82,10 +81,10 @@ class AnnuaireParPrenomInterfaceTest {
         assertTrue(residence.recues.last { it.startsWith("PUT /api/admin/annuaire/cs") }.let { !it.contains("\"user_id\":21") })
     }
 
-    /** Une résidence d'avant la porte : le prénom ne part pas, et l'écran n'en dit rien. */
+    /** Au contrat 4.47.0, une v4.79.0 ignorerait le prénom et relierait par le nom seul : il ne part pas, et l'écran n'en dit rien. */
     @Test
     fun avantLaPorteLePrenomNePartPas() {
-        ouvrir(VERSION_CONTRAT_PLANCHER)
+        ouvrir("4.47.0")
         ecran.toucherTag(ReperesEspaceCS.ANNUAIRE_SYNDIC_AJOUTER)
         saisir(ReperesEspaceCS.FEUILLE_PRENOM, "Sacha")
         saisir(ReperesEspaceCS.FEUILLE_NOM, "Inventé")

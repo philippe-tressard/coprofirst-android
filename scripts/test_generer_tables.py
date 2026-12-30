@@ -35,7 +35,8 @@ class Tables(unittest.TestCase):
             {"id": "residence", "href": "/residence", "navLabel": "Résidence", "titre": "Ma résidence", "icone": "building-2",
              "acces": "tous", "onglets": [{"id": "fiche", "label": "📋 Fiche"}, {"id": "carnet", "label": "Carnet", "reserve": "proprioOuCS"}]},
             {"id": "admin", "href": "/admin", "navLabel": "Admin", "titre": "Paramétrage", "icone": "sliders",
-             "acces": "admin", "reserveeAdmin": True, "onglets": [{"id": "telemetry", "label": "Télémétrie", "ouvertOperateur": True}]},
+             "acces": "admin", "reserveeAdmin": True,
+             "onglets": [{"id": "telemetry", "label": "Télémétrie", "groupe": "👥 Fiche", "ouvertOperateur": True}]},
             {"id": "profil", "href": None, "navLabel": "Profil", "titre": "Profil", "icone": "user"},
         ]), "test.json")
         # Le public de chaque page du menu (#333) ; hors du menu, aucun.
@@ -47,7 +48,8 @@ class Tables(unittest.TestCase):
         self.assertIn('PageDeNavigation("profil", "", "Profil", "Profil", "user"),', hors_menu)
         self.assertIn('OngletDuSite("fiche", "Fiche", null, false),', texte)
         self.assertIn('OngletDuSite("carnet", "Carnet", ReserveOnglet.ProprioOuCS, false),', texte)
-        self.assertIn('OngletDuSite("telemetry", "Télémétrie", null, true),', texte)
+        # La rubrique (#809), sans l'émoji du site, comme les onglets.
+        self.assertIn('OngletDuSite("telemetry", "Télémétrie", null, true, "Fiche"),', texte)
         self.assertIn('val pagesReserveesAdmin: Set<String> = setOf("admin")', texte)
         self.assertIn('val TITRE_DU_FIL: String get() = "Fil d\'activité"', texte)
 
@@ -85,7 +87,7 @@ class Tables(unittest.TestCase):
                                    "onglets": [{"id": "o", "label": "O", "reserve": "nouvelleReserve"}]}]), "t")
         with self.assertRaises(g.TableInattendue):
             g.kotlin({"pages": t([]), "titreFil": t(""), "catalogueAnglais": RECOPIE, **DROITS}, "t")
-        for cle in ("route", "descriptif"):
+        for cle in ("route", "descriptif", "groupe"):
             with self.assertRaises(g.TableInattendue, msg=cle):
                 g.kotlin(self.tables([{"id": "x", "href": "/x", "navLabel": "X", "titre": "X", "icone": "i",
                                        "onglets": [{"id": "o", "label": "O", cle: 3}]}]), "t")

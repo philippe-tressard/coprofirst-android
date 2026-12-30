@@ -6,7 +6,6 @@ package fr.coprofirst.app.fonctions.admin
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
-import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -18,10 +17,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.printToString
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.api.modeles.IndicateursTelemetrie
 import fr.coprofirst.app.ThemeCoproFirst
@@ -38,6 +35,7 @@ import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.onglets.CadreAOnglets
 import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
 import fr.coprofirst.app.commun.onglets.ReperesOnglets
+import fr.coprofirst.app.commun.onglets.toucherLOnglet
 import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucher
 import fr.coprofirst.app.commun.toucherTag
@@ -107,10 +105,11 @@ class AdminInterfaceTest {
     @Test
     fun lAdministrateurLitLExportPasLaSante() {
         ouvrir(administrateur)
-        for (id in listOf("telemetry", "maintenance", OngletsSurLeSite.ID)) {
-            ecran.onNodeWithTag(ReperesOnglets.onglet(id)).assertExists()
+        for (rubrique in listOf("Personnes", "Exploitation", "Sur le site")) {
+            ecran.onNodeWithTag(ReperesOnglets.rubrique(rubrique)).assertExists()
         }
-        ecran.onNodeWithTag(ReperesOnglets.onglet("maintenance")).toucher()
+        ecran.onNodeWithTag(ReperesOnglets.onglet("telemetry")).assertExists()
+        ecran.toucherLOnglet("maintenance", "admin")
         ecran.waitUntil(DELAI_MS) { service.lectures.contains("export") }
         ecran.onNodeWithTag(ReperesAdmin.EXPORT).performScrollTo().assertIsDisplayed()
         ecran.onNodeWithTag(ReperesAdmin.tache("backup")).assertDoesNotExist()
@@ -118,7 +117,7 @@ class AdminInterfaceTest {
         ecran.onNodeWithTag(ReperesAdmin.surLeSite("maintenance")).performScrollTo().assertIsDisplayed()
 
         // Ce que l'app ne porte pas : « Sur le site », avec son lien.
-        ecran.onNodeWithTag(ReperesOnglets.onglet(OngletsSurLeSite.ID)).toucher()
+        ecran.toucherLOnglet(OngletsSurLeSite.ID, "admin")
         ecran.onNodeWithTag(ReperesOnglets.surLeSite("imports")).performScrollTo().assertIsDisplayed()
     }
 
@@ -132,7 +131,7 @@ class AdminInterfaceTest {
         val pages = mutableListOf<String>()
         var dansLApp = true
         ouvrir(administrateur, porte = { demandees += it; dansLApp }, site = pages::add)
-        ecran.toucherTag(ReperesOnglets.onglet(OngletsSurLeSite.ID))
+        ecran.toucherLOnglet(OngletsSurLeSite.ID, "admin")
         ecran.toucherTag(ReperesOnglets.chemin("audit_lots"))
         ecran.runOnIdle {
             assertEquals(listOf<Destination>(Destination.Page("espace-cs", "baux")), demandees)
@@ -158,7 +157,7 @@ class AdminInterfaceTest {
     @Test
     fun laTelemetrieChangeDeVue() {
         ouvrir(administrateur)
-        ecran.onNodeWithTag(ReperesOnglets.onglet("telemetry")).toucher()
+        ecran.toucherLOnglet("telemetry", "admin")
         // La page bouge à l'arrivée du tableau (filtre, graphe) : on ne touche qu'une fois
         // le graphe affiché, puis jusqu'à voir la pastille retenue, essais bornés (#112).
         ecran.attendreQue("le premier tableau", contexte = vuesDemandees) { existe(ReperesAdmin.GRAPHE) }
@@ -177,7 +176,7 @@ class AdminInterfaceTest {
     @Test
     fun laTelemetrieDitLAccesSiteOuApplication() {
         ouvrir(administrateur)
-        ecran.onNodeWithTag(ReperesOnglets.onglet("telemetry")).toucher()
+        ecran.toucherLOnglet("telemetry", "admin")
         ecran.attendreQue("le premier tableau", contexte = vuesDemandees) { existe(ReperesAdmin.GRAPHE) }
         ecran.amenerTag(ReperesAdmin.acces("android")).assert(hasText("36 vues ·\u00A025 %", substring = true))
         ecran.amenerTag(ReperesAdmin.acces("web")).assert(hasText("18 utilisateurs", substring = true))
@@ -187,7 +186,7 @@ class AdminInterfaceTest {
     @Test
     fun lesUtilisateursEtLaFiche() {
         ouvrir(administrateur)
-        ecran.onNodeWithTag(ReperesOnglets.onglet("utilisateurs")).toucher()
+        ecran.toucherLOnglet("utilisateurs", "admin")
         ecran.waitUntil(DELAI_MS) { service.lectures.contains("utilisateurs") }
         ecran.onNodeWithTag(ReperesAdmin.utilisateur(11)).assertExists()
         ecran.onNodeWithTag(ReperesAdmin.RECHERCHE).performTextInput("dominique")
@@ -210,7 +209,7 @@ class AdminInterfaceTest {
     fun laListeDesComptesSeComposeALaDemande() {
         service.supplementaires = 200
         ouvrir(administrateur)
-        ecran.onNodeWithTag(ReperesOnglets.onglet("utilisateurs")).toucher()
+        ecran.toucherLOnglet("utilisateurs", "admin")
         ecran.waitUntil(DELAI_MS) { service.lectures.contains("utilisateurs") }
         ecran.attendreTag(ReperesAdmin.utilisateur(11))
         val dernier = ReperesAdmin.utilisateur(ServiceSimule.PREMIER_SUPPLEMENTAIRE + 199)
@@ -225,7 +224,7 @@ class AdminInterfaceTest {
     @Test
     fun laFicheAttendLaFinDeSonGeste() {
         ouvrir(administrateur)
-        ecran.onNodeWithTag(ReperesOnglets.onglet("utilisateurs")).toucher()
+        ecran.toucherLOnglet("utilisateurs", "admin")
         ecran.waitUntil(DELAI_MS) { service.lectures.contains("utilisateurs") }
         ecran.onNodeWithTag(ReperesAdmin.utilisateur(12)).toucher()
         val reponse = CompletableDeferred<Unit>().also { service.retenue = it }
@@ -245,7 +244,7 @@ class AdminInterfaceTest {
     @Test
     fun laConfirmationDitVotreCompte() {
         ouvrir(administrateur)
-        ecran.onNodeWithTag(ReperesOnglets.onglet("utilisateurs")).toucher()
+        ecran.toucherLOnglet("utilisateurs", "admin")
         ecran.waitUntil(DELAI_MS) { service.lectures.contains("utilisateurs") }
         ecran.onNodeWithTag(ReperesAdmin.utilisateur(11)).toucher()
         ecran.onNodeWithTag(ReperesAdmin.role("conseil_syndical")).toucher()
@@ -258,7 +257,7 @@ class AdminInterfaceTest {
     @Test
     fun unGesteInconnuSeDitSansSOffrir() {
         ouvrir(administrateur)
-        ecran.onNodeWithTag(ReperesOnglets.onglet("utilisateurs")).toucher()
+        ecran.toucherLOnglet("utilisateurs", "admin")
         ecran.waitUntil(DELAI_MS) { service.lectures.contains("utilisateurs") }
         ecran.onNodeWithTag(ReperesAdmin.utilisateur(12)).toucher()
         ecran.onNodeWithTag(ReperesAdmin.roleInconnu("operateur")).performScrollTo().assertIsDisplayed()

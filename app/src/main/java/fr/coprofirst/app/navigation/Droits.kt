@@ -6,8 +6,8 @@ package fr.coprofirst.app.navigation
 import fr.coprofirst.api.modeles.StatutUtilisateur
 import fr.coprofirst.api.modeles.UserRead
 
-/** Un onglet d'une page du site (`OngletsDuSite`, générée). */
-data class OngletDuSite(val id: String, val libelle: String, val reserve: ReserveOnglet?, val ouvertOperateur: Boolean)
+/** Un onglet d'une page du site (`OngletsDuSite`, générée) ; `rubrique` : le groupe où le site le range, s'il en a un (#809). */
+data class OngletDuSite(val id: String, val libelle: String, val reserve: ReserveOnglet?, val ouvertOperateur: Boolean, val rubrique: String? = null)
 
 /** Les réserves d'un onglet, celles du site (`reserveAdmise`). */
 enum class ReserveOnglet { ProprioOuCS, NonLocataire, Operateur, NonGestionnaire }
