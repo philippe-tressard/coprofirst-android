@@ -55,9 +55,11 @@ import java.time.LocalDate
  * une installation qui ne les sert pas. Dans l'Espace CS seulement, comme le site. `traites` : les comptes traités dans la file
  * au-dessus — valider le sien ouvre les gestes d'une carte, qui se relit.
  *
- * ⚠️ Divergence déclarée : quand l'ancien n'a aucun lot à rendre, l'iOS retient d'office le nouveau dans « Enregistrer un départ » ;
- * ici personne, le conseil désigne lui-même celui qui est parti ([SecondLocataire.parti]). Un refus de « Même foyer » s'y lit dans la
- * section ; ici par l'avis, comme les autres gestes d'une carte, car la liste relue peut être vide et emporter la section.
+ * ⚠️ Divergence déclarée : un refus de « Même foyer » se lit dans la section sur l'iOS ; ici par l'avis, comme les autres gestes d'une
+ * carte, car la liste relue peut être vide et emporter la section.
+ *
+ * ⚠️ Divergence déclarée (d'étape, coprofirst-android#806) : l'iOS et le site ferment les gestes quand le compte du NOUVEAU attend sa
+ * validation ; ici, celui de l'un ou de l'autre.
  */
 @Composable
 internal fun SectionSecondsLocataires(contexte: ContexteOnglet, traites: Int) {

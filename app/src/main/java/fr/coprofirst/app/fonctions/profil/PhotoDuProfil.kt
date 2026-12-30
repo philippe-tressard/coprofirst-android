@@ -147,8 +147,6 @@ fun PhotoAEnregistrer(
 /**
  * Retirer sa photo, sans confirmation, comme le site (coprofirst#4351) : la remettre est aussi simple. Elle ne quitte
  * l'écran qu'une fois retirée par la résidence ; un échec la laisse, le dit, et le geste se refait.
- *
- * ⚠️ Divergence déclarée (d'étape, coprofirst-ios#893) : l'iOS ne la retire pas encore.
  */
 fun Envoi.retirerLaPhoto(service: ServiceProfil, avis: AvisDuGeste, ressources: Resources, retiree: () -> Unit) =
     lancer(echec = { avis.dire(it.phrase(ressources), TonAvis.Erreur) }) {
