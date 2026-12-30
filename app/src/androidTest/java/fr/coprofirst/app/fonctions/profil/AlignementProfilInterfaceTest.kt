@@ -5,6 +5,7 @@ package fr.coprofirst.app.fonctions.profil
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -16,11 +17,13 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.api.infrastructure.Serializer
 import fr.coprofirst.api.modeles.UserRead
+import fr.coprofirst.app.R
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.ChampDate
 import fr.coprofirst.app.commun.GestesDeSortie
@@ -132,16 +135,23 @@ class AlignementProfilInterfaceTest {
     /** « Date de l'achat » se lisait sur trois lignes, un mot coupé, à côté du jour et d'« Effacer ». */
     @Test
     fun uneDatePasseSousSonLibelleQuandLaPlaceManque() {
-        ecran.setContent {
-            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
-                ThemeCoproFirst {
-                    Box(Modifier.width(320.dp)) { ChampDate(LIBELLE, LocalDate.of(2026, 12, 1), LIGNE, effacer = {}) {} }
-                }
-            }
-        }
+        poserDate(320.dp) { ChampDate(LIBELLE, LocalDate.of(2026, 12, 1), LIGNE, effacer = {}) {} }
         val jour = bords(ecran.onNodeWithTag(LIGNE))
         assertTrue("le jour se lit dessous", jour.top >= texte(LIBELLE).bottom)
         assertEquals("« Effacer » au bord droit", 320f, bords(ecran.onNodeWithTag("$LIGNE.effacer")).right.value, TOLERANCE)
+    }
+
+    /** « non renseignée » se pliait sur deux lignes à côté de « Date d'entrée » (les baux, à 200 %). */
+    @Test
+    fun uneDateAbsenteNeSePliePasACoteDeSonLibelle() {
+        poserDate(LARGEUR) { ChampDate("Date d'entrée", null, LIGNE, vide = R.string.monlot_entree_non_renseignee) {} }
+        assertTrue("elle se lit dessous", bords(ecran.onNodeWithTag(LIGNE)).top >= texte("Date d'entrée").bottom)
+    }
+
+    private fun poserDate(largeur: Dp, champ: @Composable () -> Unit) = ecran.setContent {
+        CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+            ThemeCoproFirst { Box(Modifier.width(largeur)) { champ() } }
+        }
     }
 
     @Test
