@@ -74,7 +74,7 @@ class CadreAOngletsInterfaceTest {
         ecran.onNodeWithTag(ReperesOnglets.onglet("validations")).assertIsSelected()
         ecran.onNodeWithText("Écran des comptes", substring = true).assertIsDisplayed()
 
-        ecran.toucherTag(ReperesOnglets.onglet("badges"))
+        ecran.toucherLOnglet("badges")
         ecran.waitForIdle()
         ecran.onNodeWithTag(ReperesOnglets.onglet("badges")).assertIsSelected()
         ecran.onNodeWithText("Écran des badges").assertIsDisplayed()
@@ -82,7 +82,7 @@ class CadreAOngletsInterfaceTest {
 
         // Un onglet du site que l'app ne porte pas : « Bientôt ».
         val absent = onglets.first { it.id !in page.ecrans.keys }
-        ecran.toucherTag(ReperesOnglets.onglet(absent.id))
+        ecran.toucherLOnglet(absent.id)
         ecran.waitForIdle()
         ecran.onNodeWithText("Bientôt").assertIsDisplayed()
         ecran.onNodeWithText("Écran des badges").assertDoesNotExist()
@@ -95,7 +95,7 @@ class CadreAOngletsInterfaceTest {
 
         ecran.onNodeWithTag(ReperesOnglets.onglet("badges")).assertIsSelected()
         ecran.onNodeWithText("Écran des badges").assertIsDisplayed()
-        ecran.toucherTag(ReperesOnglets.onglet("validations"))
+        ecran.toucherLOnglet("validations")
         ecran.waitForIdle()
         ecran.onNodeWithTag(ReperesOnglets.onglet("validations")).assertIsSelected()
     }

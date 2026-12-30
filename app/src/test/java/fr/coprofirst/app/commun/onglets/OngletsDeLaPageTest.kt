@@ -32,13 +32,13 @@ class OngletsDeLaPageTest {
     /**
      * L'Espace CS sert ces onglets, dans cet ordre : « Écrans du hall » n'en est plus depuis la
      * coupure des écrans de hall (coprofirst#3183, plancher v3.134.0, #454), comme sur l'iPhone
-     * (coprofirst-ios#464) — la TV s'appaire depuis Profil › Mes TV. « Fiches », « Baux » et « Plan des
-     * lots » viennent des tables 1.47.0 (#656).
+     * (coprofirst-ios#464) — la TV s'appaire depuis Profil › Mes TV. L'ordre est celui des rubriques
+     * (tables de la v4.81.0, #809).
      */
     @Test
     fun lEspaceCSNeSertPlusLesEcransDuHall() {
         assertEquals(
-            listOf("validations", "badges", "materiel", "reporting", "annonces-hall", "annuaire", "courriels", "fiches", "baux", "plan-lots"),
+            listOf("validations", "courriels", "fiches", "baux", "plan-lots", "badges", "materiel", "reporting", "annonces-hall", "annuaire"),
             OngletsDuSite.ouverts("espace-cs", conseil).map { it.id },
         )
     }
@@ -66,6 +66,19 @@ class OngletsDeLaPageTest {
         fun absents(contrat: String) = PageEspaceCS.absents(Installation("https://residence.example.test", "Résidence", versionContrat = contrat))
         assertEquals(setOf("materiel"), absents("4.46.9"))
         assertEquals(emptySet<String>(), absents("4.47.0"))
+    }
+
+    /** Le réglage « Badges et télécommandes », resté au site : avant le contrat 4.48.0, son adresse y ouvrirait « À traiter » (#809). */
+    @Test
+    fun leReglageDesBadgesAttendSonContrat() {
+        fun ailleurs(contrat: String): List<String> {
+            val page = OngletsAdmin.page(ServiceAbsent)
+            val absents = page.absents(Installation("https://residence.example.test", "Résidence", versionContrat = contrat))
+            return OngletsDeLaPage(page.id, page.ecrans.keys, page.renvoieAuSite, admin, surLeSite, absents).ailleurs.map { it.id }
+        }
+        assertFalse("badges" in ailleurs("4.47.0"))
+        assertTrue("lots" in ailleurs("4.47.0"))
+        assertTrue("badges" in ailleurs("4.48.0"))
     }
 
     @Test

@@ -25,7 +25,7 @@ import fr.coprofirst.app.commun.attendre
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
-import fr.coprofirst.app.commun.onglets.ReperesOnglets
+import fr.coprofirst.app.commun.onglets.toucherLOnglet
 import fr.coprofirst.app.commun.plan.ReperesPlan
 import fr.coprofirst.app.commun.repartiteur
 import fr.coprofirst.app.commun.residenceSimulee
@@ -50,7 +50,7 @@ class PlanDesLotsInterfaceTest {
     private fun ouvrir(onglet: String = "plan-lots") {
         val contexte = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines")))
         ecran.setContent { ThemeCoproFirst { EcranEspaceCS(contexte) } }
-        ecran.toucherTag(ReperesOnglets.onglet(onglet))
+        ecran.toucherLOnglet(onglet)
     }
 
     @After

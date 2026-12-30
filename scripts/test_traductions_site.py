@@ -43,6 +43,7 @@ TABLES = "contrat/tables-clients.json"
 #: Nom de ressource → contexte de sa clé au catalogue : le texte porte la notion minoritaire du mot.
 CONTEXTES: dict[str, str] = {
     "espacecs_annonces_titre": "rubrique",   # le titre d'une affiche de hall (FormulaireAnnonceHall.svelte)
+    "materiel_note": "fiche",   # le texte libre d'une fiche, pas la note d'une évaluation (coprofirst#4379)
 }
 
 # Toutes définitives : le titre d'une affaire ou d'une contribution (#492) dit ce que dit le site depuis
@@ -54,8 +55,6 @@ DIVERGENCES: dict[str, str] = {
                            "RubriqueDocuments.svelte ne passe pas son abrégé par la traduction",
     "repondre_votre_reponse": "la réponse écrite dans un dossier (« Your reply ») : au site, « Votre réponse » nomme depuis "
                               "v4.60.1 les deux réponses à la question de la mesure d'audience (« Your answer »)",
-    "materiel_note": "le texte libre d'une fiche (« Note ») : le catalogue n'a que la note d'une évaluation (« Rating »), "
-                     "que le site affiche ici aussi, à tort",
 }
 
 

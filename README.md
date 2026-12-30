@@ -283,7 +283,8 @@ rédige reste dans sa langue.
   syndical ; chaque contenu dit qui le lit et où. « Masquer ce que publie… » l'auteur d'une annonce, d'une réponse ou d'un commentaire de
   sondage (un résident nommé,
   hors du conseil) ; ce qu'il publie ne se voit plus, et se rétablit au Profil.
-- **Espace CS** (conseil syndical) : les onglets que le serveur ouvre au compte.
+- **Espace CS** (conseil syndical) : les onglets que le serveur ouvre au compte, rangés dans les
+  rubriques du site (À traiter, Lots & occupants, Accès & matériel, Conseil), comme ceux du Paramétrage (#809).
   **Comptes & accès** — la file de travail du conseil : les comptes à valider, puis les
   demandes de badges et de télécommandes, chacune approuvée (un nouvel arrivant, les codes
   remis) ou rejetée ; ce que la personne a dit de son arrivée ou de son achat s'y lit et s'y complète, « J'emménage »

@@ -231,8 +231,12 @@ def kotlin(tables: dict, source: str) -> str:
             if not isinstance(o.get("label"), str):
                 raise TableInattendue(f"onglet {p['id']}/{o.get('id')} : label manquant")
             nom = libelle(o["label"], f"onglet {p['id']}/{o['id']}", sans_picto)
+            groupe = o.get("groupe")
+            if groupe is not None and not (isinstance(groupe, str) and sans_picto(groupe)):
+                raise TableInattendue(f"onglet {p['id']}/{o.get('id')} : groupe inattendu")
+            rubrique = ", " + libelle(groupe, f"rubrique de {p['id']}/{o['id']}", sans_picto) if groupe else ""
             l.append(f"            OngletDuSite({chaine(o['id'])}, {nom}, {reserve}, "
-                     f"{'true' if o.get('ouvertOperateur') else 'false'}),")
+                     f"{'true' if o.get('ouvertOperateur') else 'false'}{rubrique}),")
         l.append("        ),")
         descriptifs.append("        ),")
         routes.append("        ),")
