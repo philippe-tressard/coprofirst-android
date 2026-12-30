@@ -47,6 +47,7 @@ import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.charte.Typo
 import fr.coprofirst.app.charte.largeurDeLecture
+import fr.coprofirst.app.commun.AuxDeuxBords
 import fr.coprofirst.app.commun.LogoResidence
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.Section
@@ -203,8 +204,10 @@ private fun Ligne(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         icone?.let { Icon(it, contentDescription = null, tint = if (actif) couleurs.primary else couleurs.textMuted) }
-        Text(libelle, color = teinte, modifier = Modifier.weight(1f))
-        valeur?.let { Text(it, color = couleurs.textMuted, style = MaterialTheme.typography.bodyMedium) }
+        AuxDeuxBords(Modifier.weight(1f).padding(vertical = Mise.serre)) {
+            Text(libelle, color = teinte, modifier = Modifier.padding(end = Mise.ecart))
+            valeur?.let { Text(it, color = couleurs.textMuted, style = MaterialTheme.typography.bodyMedium) }
+        }
         Icon(
             if (externe) Icons.AutoMirrored.Outlined.OpenInNew else Icons.Filled.ChevronRight,
             contentDescription = null,

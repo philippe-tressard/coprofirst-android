@@ -6,10 +6,12 @@ package fr.coprofirst.app.commun.audience
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.commun.amenerTag
@@ -111,6 +113,11 @@ class AccordMesureInterfaceTest {
         ecran.attendreTexte("Votre accord aide à voir ce qui sert vraiment")
         ecran.attendreTexte("Conformément au RGPD, vous pouvez exercer vos droits")
         ecran.amenerTag(ReperesMesure.POLITIQUE)
+        assertEquals(
+            "le lien au bord du texte qui le précède (#799)",
+            ecran.onNodeWithText("Vos droits (RGPD)").getUnclippedBoundsInRoot().left.value,
+            ecran.onNodeWithText("Politique de confidentialité", useUnmergedTree = true).getUnclippedBoundsInRoot().left.value, 0.6f,
+        )
         assertTrue("une page vue avant la réponse attend dans la file", mesure.file.isNotEmpty())
         ecran.toucherTag(ReperesMesure.OUI)
         ecran.attendreTexte("Votre accord est enregistré.")

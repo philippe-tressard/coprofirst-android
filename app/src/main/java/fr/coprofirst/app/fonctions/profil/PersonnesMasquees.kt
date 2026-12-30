@@ -5,8 +5,6 @@ package fr.coprofirst.app.fonctions.profil
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -21,7 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
@@ -30,9 +27,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
+import fr.coprofirst.app.commun.AuxDeuxBords
 import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.AvisEphemere
 import fr.coprofirst.app.commun.Chargement
+import fr.coprofirst.app.commun.Envoi
 import fr.coprofirst.app.commun.EtatVide
 import fr.coprofirst.app.commun.FeuillePleine
 import fr.coprofirst.app.commun.Nom
@@ -44,7 +43,6 @@ import fr.coprofirst.app.commun.masquages.Masquage
 import fr.coprofirst.app.commun.masquages.ReperesMasquage
 import fr.coprofirst.app.commun.masquages.ServiceMasquages
 import fr.coprofirst.app.commun.phrase
-import fr.coprofirst.app.commun.Envoi
 import fr.coprofirst.app.commun.rememberEnvoi
 import java.time.Instant
 
@@ -92,16 +90,10 @@ private fun ListeDesMasques(masques: List<Masquage>, service: ServiceMasquages, 
 }
 
 /** Le nom, depuis quand, puis « Ne plus masquer » — dessous quand la place manque, comme l'iOS (`RangeeAGeste`) : un nom ne se coupe pas (#797). */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LigneMasque(masque: Masquage, service: ServiceMasquages, avis: AvisDuGeste, envoi: Envoi, retire: () -> Unit) {
     val ressources = LocalResources.current
-    FlowRow(
-        Modifier.fillMaxWidth().testTag(ReperesMasquage.masque(masque.auteurId)),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalArrangement = Arrangement.spacedBy(Mise.proche),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
+    AuxDeuxBords(Modifier.testTag(ReperesMasquage.masque(masque.auteurId)), ecart = Mise.proche) {
         Column(Modifier.padding(end = Mise.ecart)) {
             Nom(masque.auteur)
             Note(stringResource(R.string.masquage_depuis, FormatsDuSite.date(masque.creeLe)))

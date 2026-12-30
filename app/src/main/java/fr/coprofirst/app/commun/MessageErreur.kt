@@ -6,10 +6,13 @@ package fr.coprofirst.app.commun
 import android.content.res.Resources
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
@@ -20,6 +23,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -30,6 +34,9 @@ import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.session.ErreurService
+
+/** La largeur, en cadratins, que la phrase et sa pastille gardent à côté de « Réessayer ». */
+private const val CADRATINS = 10
 
 /** La phrase d'une erreur : celle du serveur s'il en a donné une, sinon celle de l'app. */
 @Composable
@@ -49,22 +56,32 @@ fun MessageErreur(erreur: ErreurService, modifier: Modifier = Modifier, reessaye
 /**
  * Une phrase composée par l'écran (`MessageErreur(texte:)` de l'iOS) — « 500 notifications
  * sur 1200 ont été supprimées ; les 700 autres sont toujours là. », puis la raison : pastille
- * d'erreur sur `dangerFond`, annoncée au lecteur d'écran, « Réessayer » si `reessayer`.
+ * d'erreur sur `dangerFond`, annoncée au lecteur d'écran, « Réessayer » si `reessayer` — à côté de
+ * la phrase tant qu'elle garde de quoi se lire, dessous sinon (grand texte, colonne étroite : #799).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MessageErreur(texte: String, modifier: Modifier = Modifier, reessayer: (() -> Unit)? = null) {
     val couleurs = LocalCouleurs.current
-    Row(
+    // En cadratins : à la taille du texte choisie, pas en points fixes.
+    val lisible = with(LocalDensity.current) { MaterialTheme.typography.bodyMedium.fontSize.toDp() } * CADRATINS
+    FlowRow(
         modifier = modifier
             .fillMaxWidth()
             .background(couleurs.dangerFond, RoundedCornerShape(Mise.rayon))
             .padding(horizontal = 14.dp, vertical = 10.dp)
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Filled.Error, contentDescription = null, tint = couleurs.danger)
-        Text(texte, style = MaterialTheme.typography.bodyMedium, color = couleurs.text, modifier = Modifier.weight(1f))
+        Row(
+            Modifier.weight(1f).widthIn(min = lisible),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Filled.Error, contentDescription = null, tint = couleurs.danger)
+            Text(texte, style = MaterialTheme.typography.bodyMedium, color = couleurs.text, modifier = Modifier.weight(1f))
+        }
         if (reessayer != null) {
             TextButton(onClick = reessayer, modifier = Modifier.heightIn(min = Mise.cible)) {
                 Text(stringResource(R.string.reessayer), fontWeight = FontWeight.SemiBold)
