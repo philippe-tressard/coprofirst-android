@@ -100,17 +100,17 @@ fun RowScope.ActionsDeclarees(barre: BarreDuHaut) {
 /**
  * Le titre d'une barre (en serif, annoncé comme titre) et, dessous, le sous-titre déclaré
  * (`SousTitreDeBarre`), plus petit et sourd — la barre de la résidence et celle d'une
- * feuille pleine.
+ * feuille pleine. `lignes` : une dans une barre, dont la hauteur est fixe ; deux dans une feuille.
  */
 @Composable
-fun EnTeteDeBarre(titre: String, sousTitre: String?, modifier: Modifier = Modifier) {
+fun EnTeteDeBarre(titre: String, sousTitre: String?, modifier: Modifier = Modifier, lignes: Int = 1) {
     val couleurs = LocalCouleurs.current
     Column(modifier) {
         Text(
             titre,
             style = Typo.titre(),
             color = couleurs.text,
-            maxLines = 1,
+            maxLines = lignes,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.semantics { heading() },
         )

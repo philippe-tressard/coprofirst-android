@@ -10,10 +10,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.TextStyle
 import fr.coprofirst.app.LocalCouleurs
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,6 +22,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -138,16 +137,18 @@ private fun LigneDuChoix(option: OptionDuCompte, retenue: Boolean, actif: Boolea
             .testTag(repere).semantics { contentDescription = option.enClair },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.weight(1f)) { LibelleDuChoix(option, MaterialTheme.typography.bodyLarge) }
+        Box(Modifier.weight(1f)) {
+            CompositionLocalProvider(LocalContentColor provides LocalCouleurs.current.text) { LibelleDuChoix(option) }
+        }
         if (retenue) Icon(Icons.Filled.Check, contentDescription = null, tint = LocalCouleurs.current.primary)
     }
 }
 
 /** Le signe à part, sans sémantique : le nœud ne lit que le nom (« Français »), le drapeau décore. */
 @Composable
-private fun LibelleDuChoix(option: OptionDuCompte, style: TextStyle = LocalTextStyle.current) {
+private fun LibelleDuChoix(option: OptionDuCompte) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        option.signe?.let { Text("$it ", style = style, maxLines = 1, modifier = Modifier.clearAndSetSemantics {}) }
-        Text(option.libelle, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        option.signe?.let { Text("$it ", maxLines = 1, modifier = Modifier.clearAndSetSemantics {}) }
+        Text(option.libelle, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

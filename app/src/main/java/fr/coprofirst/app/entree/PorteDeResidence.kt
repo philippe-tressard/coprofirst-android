@@ -3,15 +3,9 @@
 
 package fr.coprofirst.app.entree
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -27,16 +21,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
-import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.Actualisable
 import fr.coprofirst.app.commun.ConfirmationDeSortie
 import fr.coprofirst.app.commun.GesteDeSortie
 import fr.coprofirst.app.commun.GestesDeSortie
-import fr.coprofirst.app.fonctions.profil.EnTeteDeFormulaire
+import fr.coprofirst.app.fonctions.profil.CorpsDeFormulaire
 import fr.coprofirst.app.session.SessionOuverte
 import kotlinx.coroutines.launch
 
@@ -46,8 +37,8 @@ object ReperesPorte {
     const val PLUS_TARD = "residence.plusTard"
 }
 
-/** Ce qu'une porte donne à son contenu : la marge des notes et la relecture du compte. */
-class InterieurDePorte(val marge: Dp, val relireLeCompte: suspend () -> Unit)
+/** Ce qu'une porte donne à son contenu : la relecture du compte. La marge, `CorpsDeFormulaire` la tient (#797). */
+class InterieurDePorte(val relireLeCompte: suspend () -> Unit)
 
 /**
  * Une PORTE de la résidence ouverte : tant que GET /auth/me sert un drapeau qui la ferme, la
@@ -56,7 +47,7 @@ class InterieurDePorte(val marge: Dp, val relireLeCompte: suspend () -> Unit)
  * le drapeau tombé lève la porte. Tirer vers le bas relit aussi le compte.
  * `plusTard` : la porte que le serveur ne tient pas (la revue des moyens d'entrer, #758) se remet à la connexion suivante ;
  * « Plus tard » y tient la place de « Se déconnecter », comme au site (`PassageOblige.svelte`, `remettable`).
- * Le titre est dans le contenu (`EnTeteDeFormulaire`), comme l'iOS et le site (#413, coprofirst-ios#411) : dans la barre,
+ * Le titre est dans le contenu (`CorpsDeFormulaire`), comme l'iOS et le site (#413, coprofirst-ios#411) : dans la barre,
  * à côté de « Se déconnecter », il était coupé ; ici il passe à la ligne au plus grand texte.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -74,9 +65,8 @@ fun PorteDeResidence(
     val portee = rememberCoroutineScope()
     var relecture by remember { mutableStateOf(false) }
     var sortir by remember { mutableStateOf<GesteDeSortie?>(null) }
-    // La marge des notes du Profil (DemandeModification).
     val interieur = remember(relire) {
-        InterieurDePorte(Mise.marge + 4.dp) {
+        InterieurDePorte {
             relecture = true
             relire()
             relecture = false
@@ -102,13 +92,7 @@ fun PorteDeResidence(
         },
     ) { marges ->
         Actualisable(relecture, { portee.launch { interieur.relireLeCompte() } }, Modifier.padding(marges).fillMaxSize()) {
-            Column(
-                Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).background(couleurs.bg).padding(vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
-            ) {
-                EnTeteDeFormulaire(titre, repereTitre)
-                contenu(interieur)
-            }
+            CorpsDeFormulaire(titre, repereTitre) { contenu(interieur) }
         }
     }
     ConfirmationDeSortie(sortir, sortie) { sortir = null }

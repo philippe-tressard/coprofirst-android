@@ -5,8 +5,6 @@ package fr.coprofirst.app.fonctions.profil
 
 import android.content.Intent
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,15 +15,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import fr.coprofirst.api.modeles.UserRead
-import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.Note
 import fr.coprofirst.app.commun.Section
+import fr.coprofirst.app.commun.TitreDeBloc
 import fr.coprofirst.app.commun.audience.QuestionMesure
 import fr.coprofirst.app.commun.audience.TexteDesDroits
 import fr.coprofirst.app.commun.audience.TexteEtReponses
@@ -52,7 +48,6 @@ fun SectionDroits(
     service: ServiceProfil,
     question: QuestionMesure,
 ) {
-    val couleurs = LocalCouleurs.current
     val contexte = LocalContext.current
     val liens = LocalUriHandler.current
     val portee = rememberCoroutineScope()
@@ -75,11 +70,7 @@ fun SectionDroits(
         LigneAction(stringResource(R.string.profil_politique), ReperesProfil.DROITS_POLITIQUE) {
             liens.openUri(CheminDuSite.politique(installation))
         }
-        Text(
-            stringResource(R.string.mesure_titre),
-            Modifier.padding(top = Mise.ecart).semantics { heading() },
-            style = MaterialTheme.typography.titleMedium, color = couleurs.text,
-        )
+        TitreDeBloc(stringResource(R.string.mesure_titre), Modifier.padding(top = Mise.ecart))
         // Pas encore lue par la résidence : le compte que le Profil vient de lire la dit.
         TexteEtReponses(question.reponse ?: ReponseMesure.lue(compte), actif = !accord.enCours, Modifier.padding(vertical = Mise.ecart)) { accepte ->
             accord.lancer(echec = { phrase = Phrase.Erreur(it) }) {

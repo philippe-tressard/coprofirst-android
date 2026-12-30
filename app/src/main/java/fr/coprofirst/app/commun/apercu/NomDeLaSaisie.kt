@@ -3,21 +3,15 @@
 
 package fr.coprofirst.app.commun.apercu
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import fr.coprofirst.api.modeles.NomSaisi
 import fr.coprofirst.api.routes.NomsApi
-import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
+import fr.coprofirst.app.commun.LigneValeur
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.session.SessionOuverte
 
@@ -53,13 +47,6 @@ fun NomDeLaSaisie(
     // prénom changé ne doit pas garder l'ancien nom (relevé par l'Espace CS, #123).
     val origine = remember { saisie }
     ApercuServi(saisie, demander = { (p, n) -> service.nomAffiche(p, n) }, modifier, connue = connu?.let { origine to it }) { servi ->
-        val couleurs = LocalCouleurs.current
-        Row(
-            Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.testTag(repere),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(stringResource(R.string.apercu_nom_affiche), style = MaterialTheme.typography.bodyMedium, color = couleurs.text)
-            Text(servi?.takeIf { it.isNotBlank() } ?: FormatsDuSite.TIRET, style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted)
-        }
+        LigneValeur(stringResource(R.string.apercu_nom_affiche), servi?.takeIf { it.isNotBlank() } ?: FormatsDuSite.TIRET, Modifier.testTag(repere))
     }
 }

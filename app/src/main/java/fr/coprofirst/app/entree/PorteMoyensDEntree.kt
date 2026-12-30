@@ -6,7 +6,6 @@ package fr.coprofirst.app.entree
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -66,14 +65,13 @@ fun PorteMoyensDEntree(session: SessionOuverte, sortie: GestesDeSortie, parcours
     PorteDeResidence(
         session, sortie, stringResource(R.string.moyens_titre), ReperesMoyens.TITRE,
         relire = { parcours.relireDroits() != null }, plusTard = { if (!envoi.enCours) parcours.remettreLesMoyens() },
-    ) { porte ->
+    ) {
         Text(
             stringResource(R.string.moyens_aide),
             style = MaterialTheme.typography.bodyMedium,
             color = LocalCouleurs.current.text,
-            modifier = Modifier.padding(horizontal = porte.marge),
         )
-        Chargement(parcours::moyensDEntree, squelette = { Moyens(SQUELETTE, emptyMap(), actif = false) { _, _ -> } }) { moyens, relire ->
+        Chargement(parcours::moyensDEntree, squelette = { Moyens(SQUELETTE, emptyMap(), actif = false) { _, _ -> } }, enRetrait = false) { moyens, relire ->
             val enregistrer = {
                 envoi.lancer(effacer = true, echec = { relire() }) {
                     parcours.repondreAuxMoyens(motDePasse, moyens.associateWith { reponses.getValue(it.cle) })
@@ -81,17 +79,19 @@ fun PorteMoyensDEntree(session: SessionOuverte, sortie: GestesDeSortie, parcours
                 }
             }
             val complet = motDePasse.isNotEmpty() && moyens.all { it.cle in reponses }
-            Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                Moyens(moyens, reponses, actif = !envoi.enCours) { moyen, garder -> reponses = reponses + (moyen.cle to garder) }
-                Note(stringResource(R.string.moyens_consequence), Modifier.padding(horizontal = porte.marge))
+            Column(verticalArrangement = Arrangement.spacedBy(Mise.groupe)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Mise.proche)) {
+                    Moyens(moyens, reponses, actif = !envoi.enCours) { moyen, garder -> reponses = reponses + (moyen.cle to garder) }
+                    Note(stringResource(R.string.moyens_consequence))
+                }
                 ChampSecret(
                     motDePasse, stringResource(R.string.moyens_mot_de_passe), ReperesMoyens.MOT_DE_PASSE,
-                    Modifier.padding(horizontal = Mise.marge), actif = !envoi.enCours, valider = { if (complet) enregistrer() },
+                    actif = !envoi.enCours, valider = { if (complet) enregistrer() },
                 ) { motDePasse = it }
-                envoi.erreur?.let { MessageErreur(it, Modifier.padding(horizontal = Mise.marge)) }
+                envoi.erreur?.let { MessageErreur(it) }
                 BoutonPlein(
                     R.string.feuille_enregistrer,
-                    Modifier.padding(horizontal = Mise.marge).testTag(ReperesMoyens.ENREGISTRER),
+                    Modifier.testTag(ReperesMoyens.ENREGISTRER),
                     actif = complet,
                     enCours = envoi.enCours,
                 ) { enregistrer() }
@@ -102,7 +102,7 @@ fun PorteMoyensDEntree(session: SessionOuverte, sortie: GestesDeSortie, parcours
 
 @Composable
 private fun Moyens(moyens: List<MoyenDEntree>, reponses: Map<String, Boolean>, actif: Boolean, repondre: (MoyenDEntree, Boolean) -> Unit) {
-    Column(Modifier.padding(horizontal = Mise.marge), verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
         moyens.forEach { moyen -> Carte { Moyen(moyen, reponses[moyen.cle]) { if (actif) repondre(moyen, it) } } }
     }
 }

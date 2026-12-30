@@ -30,10 +30,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
@@ -42,6 +40,8 @@ import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.Chargement
 import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.MessageErreur
+import fr.coprofirst.app.commun.Nom
+import fr.coprofirst.app.commun.Note
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.texte.Separateur
@@ -136,14 +136,11 @@ internal fun CarteAppareil(
     val lu = vuLe?.let { stringResource(R.string.televisions_derniere_lecture, FormatsDuSite.dateHeure(it)) }
         ?: stringResource(R.string.televisions_aucune_lecture)
     Carte(Modifier.testTag(repere)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("📺 $nom", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = c.text)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), content = pastilles)
-                Text(
-                    lu + Separateur.point + stringResource(appaireLe, FormatsDuSite.dateCourte(creeLe)),
-                    style = MaterialTheme.typography.bodySmall, color = c.textMuted,
-                )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Mise.proche)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Mise.serre)) {
+                Nom("📺 $nom")
+                Row(horizontalArrangement = Arrangement.spacedBy(Mise.proche), content = pastilles)
+                Note(lu + Separateur.point + stringResource(appaireLe, FormatsDuSite.dateCourte(creeLe)))
             }
             val geste = gesteEnLigne()
             val libelle = stringResource(retirerLibelle, nom)
@@ -174,7 +171,7 @@ internal fun <T> ListeDesAppareils(
     val portee = rememberCoroutineScope()
     var erreur by remember { mutableStateOf<ErreurService?>(null) }
     var aRetirer by remember { mutableStateOf<T?>(null) }
-    Chargement(charger = charger, cle = cle, squelette = { SqueletteAppareils(squelette) }) { appareils, recharger ->
+    Chargement(charger = charger, cle = cle, squelette = { SqueletteAppareils(squelette) }, enRetrait = false) { appareils, recharger ->
         Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
             erreur?.let { MessageErreur(it) }
             if (appareils.isEmpty()) vide()
@@ -213,8 +210,8 @@ private fun SqueletteAppareils(nom: String) {
     Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
         repeat(2) {
             Carte {
-                Text("📺 $nom", style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.televisions_derniere_lecture, FormatsDuSite.dateHeure(EXEMPLE_LECTURE)), style = MaterialTheme.typography.bodySmall)
+                Nom("📺 $nom")
+                Note(stringResource(R.string.televisions_derniere_lecture, FormatsDuSite.dateHeure(EXEMPLE_LECTURE)))
             }
         }
     }

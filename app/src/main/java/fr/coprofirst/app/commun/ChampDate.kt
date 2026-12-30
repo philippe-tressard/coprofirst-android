@@ -3,7 +3,13 @@
 
 package fr.coprofirst.app.commun
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,8 +36,11 @@ import java.time.ZoneOffset
 /**
  * Une date : son libellé, puis le jour (`vide` sans date) qui s'ouvre dans le calendrier. `minimum`
  * et `maximum` : le premier et le dernier jour permis.
- * `effacer`, à une date facultative : « Effacer » la retire, tant qu'il y en a une.
+ * `effacer`, à une date facultative : « Effacer » la retire, tant qu'il y en a une. Le jour passe sous
+ * son libellé quand la place manque : au plus grand texte, un mot du libellé se coupait (#797) ; `IntrinsicSize.Max` : le jour demande sa ligne
+ * entière, « non renseignée » passe dessous plutôt que de se plier à côté.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ChampDate(
     libelle: String,
@@ -44,13 +53,15 @@ fun ChampDate(
     choisir: (LocalDate) -> Unit,
 ) {
     var calendrier by remember { mutableStateOf(false) }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(libelle, color = LocalCouleurs.current.text, modifier = Modifier.weight(1f))
-        TextButton(onClick = { calendrier = true }, modifier = Modifier.testTag(repere)) {
-            Text(date?.let { FormatsDuSite.dateCourte(it.toString()) } ?: stringResource(vide))
-        }
-        if (effacer != null && date != null) {
-            TextButton(onClick = effacer, modifier = Modifier.testTag("$repere.effacer")) { Text(stringResource(R.string.effacer)) }
+    FlowRow(Modifier.fillMaxWidth(), itemVerticalAlignment = Alignment.CenterVertically) {
+        Text(libelle, color = LocalCouleurs.current.text)
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End) {
+            TextButton(onClick = { calendrier = true }, modifier = Modifier.width(IntrinsicSize.Max).testTag(repere)) {
+                Text(date?.let { FormatsDuSite.dateCourte(it.toString()) } ?: stringResource(vide))
+            }
+            if (effacer != null && date != null) {
+                TextButton(onClick = effacer, modifier = Modifier.testTag("$repere.effacer")) { Text(stringResource(R.string.effacer)) }
+            }
         }
     }
     if (calendrier) CalendrierDeSaisie(date, minimum, maximum, choisir) { calendrier = false }

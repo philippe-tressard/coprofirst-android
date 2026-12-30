@@ -36,6 +36,15 @@ object Mise {
     /** L'espace entre deux cartes d'une liste. */
     val ecart = 12.dp
 
+    /** Au-dessus et au-dessous d'une ligne qui se replie : assez pour la séparer de sa voisine. */
+    val serre = 4.dp
+
+    /** L'espace entre ce qui va ensemble : un champ et sa note, une carte et son titre (#797). */
+    val proche = 8.dp
+
+    /** L'espace entre deux groupes d'un écran : deux sections, deux blocs d'un formulaire (#797). */
+    val groupe = 24.dp
+
     /** La hauteur de la mosaïque des photos d'un élément ouvert (`MosaiquePhotos`). */
     val mosaique = 220.dp
 

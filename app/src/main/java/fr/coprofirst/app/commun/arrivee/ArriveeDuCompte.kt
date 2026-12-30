@@ -24,6 +24,7 @@ import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.Chargeur
 import fr.coprofirst.app.commun.EtatChargement
 import fr.coprofirst.app.commun.LigneFiche
+import fr.coprofirst.app.commun.LigneValeur
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.Note
 import fr.coprofirst.app.commun.PhraseAvis
@@ -130,11 +131,13 @@ fun ReponsesDuCompte(arrivee: ArriveeDuCompte, modifiable: Boolean = true, enreg
     }
 }
 
-/** Les réponses relues (`RecapArrivee.svelte`), une ligne chacune. */
+/** Les réponses relues (`RecapArrivee.svelte`), une ligne chacune, de la forme de son écran : la fiche au conseil, le Profil chez soi (#797). */
 @Composable
 fun LignesDArrivee(lue: ArriveeDeclaree, questions: QuestionsDArrivee, pourLeConseil: Boolean) {
     val ressources = LocalResources.current
-    lue.lignes(questions, pourLeConseil) { ressources.getString(it) }.forEach { LigneFiche(stringResource(it.libelle), it.valeur) }
+    lue.lignes(questions, pourLeConseil) { ressources.getString(it) }.forEach {
+        if (pourLeConseil) LigneFiche(stringResource(it.libelle), it.valeur) else LigneValeur(stringResource(it.libelle), it.valeur)
+    }
 }
 
 /** Les lots que le fichier du syndic met au nom de la société déclarée (`LignesDeSociete.svelte`). */

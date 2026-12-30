@@ -9,18 +9,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,12 +25,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.app.commun.arrivee.ServiceMonArrivee
 import fr.coprofirst.app.commun.arrivee.ServiceMonArriveeApi
@@ -51,10 +43,13 @@ import fr.coprofirst.app.commun.Apparence
 import fr.coprofirst.app.commun.Chargement
 import fr.coprofirst.app.commun.GestesDeSortie
 import fr.coprofirst.app.commun.LigneValeur
+import fr.coprofirst.app.commun.Nom
 import fr.coprofirst.app.commun.PageHorsLigne
 import fr.coprofirst.app.commun.PastilleTeinte
+import fr.coprofirst.app.commun.Precision
 import fr.coprofirst.app.commun.Roles
 import fr.coprofirst.app.commun.Section
+import fr.coprofirst.app.commun.acces.LigneSousLeBadge
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
@@ -115,14 +110,14 @@ fun EcranProfil(
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(vertical = Mise.marge),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
+        verticalArrangement = Arrangement.spacedBy(Mise.groupe),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         item(key = "compte") {
             Box(Modifier.largeurDeLecture().fillMaxWidth()) {
                 Chargement(charger = { service.moi() }, squelette = { SqueletteProfil(installation) }) { lu, recharger ->
                     var compte by remember(lu) { mutableStateOf(lu) }
-                    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Mise.groupe)) {
                         SectionResidence(installation, compte) { feuille = Feuille.DemandeModification }
                         if (arrivee != null) SectionArrivee(arrivee, compte.statut) { phrase = Phrase.Texte(it) }
                         SectionIdentite(compte) { feuille = Feuille.Identite }
@@ -170,12 +165,10 @@ fun EcranProfil(
 /** La place de l'écran pendant le chargement : la carte de la résidence, estompée par `Chargement`. */
 @Composable
 private fun SqueletteProfil(installation: Installation) {
-    Column(Modifier.padding(vertical = Mise.marge)) {
-        Section(stringResource(R.string.profil_residence)) {
-            Text(installation.nom, style = MaterialTheme.typography.titleMedium)
-            LigneValeur(stringResource(R.string.profil_profil_utilisateur), "—")
-            LigneValeur(stringResource(R.string.profil_batiment), "—")
-        }
+    Section(stringResource(R.string.profil_residence)) {
+        Nom(installation.nom)
+        LigneValeur(stringResource(R.string.profil_profil_utilisateur), "—")
+        LigneValeur(stringResource(R.string.profil_batiment), "—")
     }
 }
 
@@ -185,21 +178,18 @@ private fun SqueletteProfil(installation: Installation) {
 private fun SectionResidence(installation: Installation, compte: UserRead, demander: () -> Unit) {
     val couleurs = LocalCouleurs.current
     Section(stringResource(R.string.profil_residence)) {
-        Column(Modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(installation.nom, style = MaterialTheme.typography.titleMedium, color = couleurs.text)
+        Column(Modifier.padding(bottom = Mise.ecart), verticalArrangement = Arrangement.spacedBy(Mise.proche)) {
+            Nom(installation.nom)
             compte.libelleLogement?.takeIf { it.isNotBlank() }?.let { logement ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(Icons.Filled.Place, contentDescription = null, tint = couleurs.textMuted, modifier = Modifier.size(16.dp))
-                    Text(logement, style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted)
-                }
+                LigneSousLeBadge(Icons.Filled.Place, logement, couleurs.textMuted)
             }
             // Le statut, puis les rôles mis en avant, comme l'iOS (`rolesAffiches`).
             val roles = Roles.affiches(compte.statut.value, compte.roles.orEmpty() + compte.role.value)
             if (roles.isNotEmpty()) {
                 val annonce = stringResource(R.string.profil_roles, roles.joinToString(", ") { it.libelle })
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Mise.proche),
+                    verticalArrangement = Arrangement.spacedBy(Mise.proche),
                     modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = annonce },
                 ) {
                     roles.forEach { PastilleTeinte(it) }
@@ -223,16 +213,10 @@ private fun SectionResidence(installation: Installation, compte: UserRead, deman
 
 @Composable
 private fun SectionIdentite(compte: UserRead, modifier: () -> Unit) {
-    val couleurs = LocalCouleurs.current
     Section(stringResource(R.string.profil_informations), note = stringResource(R.string.profil_photo_au_site)) {
-        Column(Modifier.padding(vertical = 2.dp).semantics(mergeDescendants = true) {}) {
-            Text(
-                FormatsDuSite.nomServi(compte.nomAffiche),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = couleurs.text,
-            )
-            Text(compte.email, style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted)
+        Column(Modifier.semantics(mergeDescendants = true) {}) {
+            Nom(FormatsDuSite.nomServi(compte.nomAffiche))
+            Precision(compte.email)
         }
         compte.telephone?.let { LigneValeur(stringResource(R.string.profil_telephone), it) }
         compte.societe?.let { LigneValeur(stringResource(R.string.profil_societe), it) }

@@ -65,7 +65,7 @@ fun FeuillePleine(
     ModalBottomSheet(onDismissRequest = fermable, sheetState = etat, containerColor = couleurs.bg) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(start = Mise.marge, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                EnTeteDeBarre(titre, sousTitre, Modifier.weight(1f))
+                EnTeteDeBarre(titre, sousTitre, Modifier.weight(1f), lignes = 2)
                 actions()
                 TextButton(
                     onClick = { portee.launch { etat.hide() }.invokeOnCompletion { fermer() } },

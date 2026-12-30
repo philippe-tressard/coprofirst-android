@@ -3,17 +3,12 @@
 
 package fr.coprofirst.app.fonctions.profil
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.modeles.StatutUtilisateur
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.ConfirmationDeGeste
@@ -90,9 +85,7 @@ internal fun SectionArrivee(service: ServiceMonArrivee, statut: StatutUtilisateu
 /** Les réponses données, ou l'invitation à répondre. */
 @Composable
 private fun MesReponses(lue: ArriveeDeclaree, questions: QuestionsDArrivee) {
-    Column(Modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (!lue.renseignee) return@Column Note(stringResource(R.string.arrivee_invitation))
-        LignesDArrivee(lue, questions, pourLeConseil = false)
-        if (lue.traitee) Note(stringResource(R.string.arrivee_traitee))
-    }
+    if (!lue.renseignee) return Note(stringResource(R.string.arrivee_invitation))
+    LignesDArrivee(lue, questions, pourLeConseil = false)
+    if (lue.traitee) Note(stringResource(R.string.arrivee_traitee))
 }
