@@ -57,9 +57,6 @@ import java.time.LocalDate
  *
  * ⚠️ Divergence déclarée : un refus de « Même foyer » se lit dans la section sur l'iOS ; ici par l'avis, comme les autres gestes d'une
  * carte, car la liste relue peut être vide et emporter la section.
- *
- * ⚠️ Divergence déclarée (d'étape, coprofirst-android#806) : l'iOS et le site ferment les gestes quand le compte du NOUVEAU attend sa
- * validation ; ici, celui de l'un ou de l'autre.
  */
 @Composable
 internal fun SectionSecondsLocataires(contexte: ContexteOnglet, traites: Int) {

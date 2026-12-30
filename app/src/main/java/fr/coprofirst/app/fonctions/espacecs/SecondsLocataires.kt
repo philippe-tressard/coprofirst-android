@@ -48,8 +48,8 @@ data class SecondLocataire(
 ) {
     val locataires: List<LocataireDuLot> get() = listOf(ancien, nouveau)
 
-    /** Un compte encore à valider : aucun geste avant, le serveur les refuserait. */
-    val compteAValider: Boolean get() = locataires.any { it.aValider }
+    /** Le compte du nouveau est encore à valider : aucun geste avant, le serveur les refuserait. Celui de l'ancien n'en ferme aucun. */
+    val compteAValider: Boolean get() = nouveau.aValider
 
     /** Un foyer déjà confirmé ne se confirme pas deux fois ; son départ, lui, reste possible. */
     val foyerAConfirmer: Boolean get() = aDecider && !compteAValider
