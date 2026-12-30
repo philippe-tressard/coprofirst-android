@@ -25,7 +25,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.ObjectInputStream
+import java.io.ObjectOutputStream
 import java.time.LocalDate
 
 /** « Matériel & clés » (coprofirst#4362, #814), par le client GÉNÉRÉ : ce qui se lit, ce que la carte en fait, et ce qui part au serveur. */
@@ -39,6 +42,19 @@ class ServiceMaterielTest {
 
     @After
     fun arreter() = banc.close()
+
+    /** L'app peut être tuée pendant que l'appareil photo est devant : ce qui est ouvert et saisi se garde en entier, imbriqué compris. */
+    @Test
+    fun ceQuiEstSaisiSurvitALAppareilPhoto() = runTest {
+        val cle = objet(1)
+        val saisie = SaisieObjet.de(cle).let { it.copy(ouvre = it.ouvre + "bat:1", photos = it.photos + "/uploads/materiel/nouvelle.jpg") }
+        val garde = listOf(
+            saisie, saisie.suivante(), FiltresMateriel("toit", ObjetRead.Nature.CLE, SuiviObjet.EnMain), RetourSaisi.propose(LocalDate.of(2026, 12, 30)),
+            FeuilleMateriel.Ajouter, FeuilleMateriel.Corriger(4), FeuilleMateriel.Confier(4, null), FeuilleMateriel.ChangerDate(4, 9),
+        )
+        val octets = ByteArrayOutputStream().also { flux -> ObjectOutputStream(flux).use { sortie -> garde.forEach(sortie::writeObject) } }.toByteArray()
+        assertEquals(garde, ObjectInputStream(octets.inputStream()).use { lu -> garde.map { lu.readObject() } })
+    }
 
     @Test
     fun laRechercheEtLesFiltresSeCumulent() = runTest {
