@@ -31,6 +31,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="profil_photo_qui_la_voit">Toute personne qui a un compte dans la résidence peut voir cette photo.</string>
     <string name="profil_photo_illisible">Impossible de lire l\'image.</string>
     <string name="profil_photo_mise_a_jour">Photo de profil mise à jour</string>
+    <string name="profil_photo_retirer">Retirer la photo</string>
+    <string name="profil_photo_retiree">Photo de profil retirée</string>
+    <string name="profil_photo_aucune_app">Aucune app de cet appareil ne permet de choisir une photo.</string>
     <string name="profil_telephone">Téléphone</string>
     <string name="profil_societe">Société</string>
     <string name="profil_fonction">Fonction</string>

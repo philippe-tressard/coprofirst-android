@@ -23,8 +23,6 @@ import fr.coprofirst.app.commun.TonAvis
  * gestes où le conseil accueille un arrivant, la validation d'un compte et les Baux. `dAvance` : elle s'ouvre cochée, et
  * le conseil confirme en validant ou la décoche ; l'aide dit alors ce que le groupe lit. Une installation sous
  * `VersionContrat.BIENVENUE_AU_GROUPE` ne le sert pas ainsi : rien n'y change.
- *
- * ⚠️ Divergence déclarée (d'étape, coprofirst-ios#892) : l'iOS ne la porte pas encore.
  */
 @Composable
 fun BienvenueAuGroupe(cochee: Boolean, dAvance: Boolean, repere: String, changer: (Boolean) -> Unit) {

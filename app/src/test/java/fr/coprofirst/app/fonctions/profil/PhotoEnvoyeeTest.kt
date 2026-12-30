@@ -99,6 +99,16 @@ class PhotoEnvoyeeTest {
         rienNeReste()
     }
 
+    /** Le retrait (coprofirst#4351) : une seule requête, sans corps ; la réponse, vide, suffit. */
+    @Test
+    fun laPhotoSeRetire() = runBlocking {
+        serveur.repondre(204, "")
+        service.retirerPhoto()
+        val requete = recue()
+        assertEquals("DELETE /api/uploads/avatar", requete.method + " " + requete.url.encodedPath)
+        assertEquals(0, requete.body?.size ?: 0)
+    }
+
     /** Arrêté, l'envoi se coupe tout de suite, ne se rejoue pas, et ne se dit pas « injoignable ». */
     @Test
     fun lArretCoupeLEnvoiSansAttendreNiRejouer() = runBlocking {

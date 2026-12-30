@@ -45,6 +45,9 @@ interface ServiceProfil : ServiceNoms {
      */
     suspend fun changerPhoto(jpeg: ByteArray): String?
 
+    /** DELETE /uploads/avatar, derrière `VersionContrat.RETRAIT_DE_PHOTO` ; sans photo, le serveur répond de même. */
+    suspend fun retirerPhoto()
+
     /** POST /auth/change-password : un refus porte la phrase du serveur. */
     suspend fun changerMotDePasse(actuel: String, nouveau: String)
 
@@ -126,6 +129,8 @@ class ServiceProfilApi(
             fichier.delete()
         }
     }
+
+    override suspend fun retirerPhoto() = session.appeler { base, client -> UploadsApi(base, client).deleteUploadsAvatar() }
 
     override suspend fun changerMotDePasse(actuel: String, nouveau: String) =
         auth { postAuthChangePassword(ChangePasswordBody(motDePasseActuel = actuel, nouveauMotDePasse = nouveau)) }

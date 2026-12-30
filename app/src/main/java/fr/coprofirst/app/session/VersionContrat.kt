@@ -53,5 +53,8 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
 
         /** Le message de bienvenue d'un compte au groupe, coché d'avance pour le conseil (coprofirst#4342, #795). */
         val BIENVENUE_AU_GROUPE = VersionContrat(4, 43, 0)
+
+        /** Retirer sa photo de profil : DELETE /uploads/avatar (coprofirst#4351, #798). */
+        val RETRAIT_DE_PHOTO = VersionContrat(4, 45, 0)
     }
 }

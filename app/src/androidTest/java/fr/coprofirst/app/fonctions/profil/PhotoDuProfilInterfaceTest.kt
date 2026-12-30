@@ -19,10 +19,12 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityOptionsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -43,12 +45,14 @@ import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.entree.ServeurDeTest
+import fr.coprofirst.app.session.VersionContrat
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.RecordedRequest
 import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -57,6 +61,7 @@ import org.junit.runner.RunWith
 import java.io.File
 import java.time.Instant
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 
@@ -81,6 +86,8 @@ class PhotoDuProfilInterfaceTest {
     /** La réponse de l'envoi ; elle peut garder la photo AVANT de répondre. */
     @Volatile
     private var envoi: () -> MockResponse = ::garder
+    @Volatile
+    private var retrait: () -> MockResponse = { reponseJson(204, "") }
     private val recues = CopyOnWriteArrayList<String>()
 
     private fun garder(): MockResponse {
@@ -98,7 +105,7 @@ class PhotoDuProfilInterfaceTest {
                 recues += request.method + " " + chemin
                 return when {
                     chemin == ANCIENNE -> MockResponse.Builder().code(200).body(Buffer().write(ancienne)).build()
-                    chemin == "/api/uploads/avatar" -> envoi()
+                    chemin == "/api/uploads/avatar" -> if (request.method == "DELETE") retrait() else envoi()
                     chemin == "/api/auth/me" -> reponseJson(200, moi())
                     else -> reponseJson(404)
                 }
@@ -121,8 +128,8 @@ class PhotoDuProfilInterfaceTest {
         }
     }
 
-    private fun ouvrir(consultation: Instant? = null) {
-        val session = serveur.session(residenceSimulee())
+    private fun ouvrir(consultation: Instant? = null, contrat: String = VersionContrat.RETRAIT_DE_PHOTO.toString()) {
+        val session = serveur.session(residenceSimulee(contrat = contrat))
         val sortie = object : GestesDeSortie {
             override fun deconnecter() = Unit
             override fun oublierTout() = Unit
@@ -154,6 +161,8 @@ class PhotoDuProfilInterfaceTest {
 
     private fun laPhotoDevient(couleur: Int, repere: String = ReperesProfil.PHOTO) =
         ecran.attendreQue("la photo attendue dans $repere", contexte = { recues.toString() }) { proche(couleur, centre(repere)) }
+
+    private fun retirees() = recues.count { it == "DELETE /api/uploads/avatar" }
 
     private fun envoyees() = recues.count { it == "POST /api/uploads/avatar" }
 
@@ -203,7 +212,7 @@ class PhotoDuProfilInterfaceTest {
         sansSelecteur = true
         ouvrir()
         ecran.toucherTag(ReperesProfil.PHOTO_CHANGER)
-        ecran.attendreTexte("Aucune app de cet appareil")
+        ecran.attendreTexte("Aucune app de cet appareil ne permet de choisir une photo.")
     }
 
     /** Le refus se lit dans la feuille, la photo choisie reste, l'ancienne aussi ; « Réessayer » renvoie. */
@@ -290,11 +299,72 @@ class PhotoDuProfilInterfaceTest {
         assertEquals(0, ecran.onAllNodes(hasText("Impossible de lire l'image.")).fetchSemanticsNodes().size)
     }
 
-    /** En consultation hors ligne, les deux gestes gardent leur place, éteints. */
+    /** Retirer : sans confirmation ; les initiales reviennent, « Changer » redevient « Ajouter », et le geste s'en va. */
+    @Test
+    fun laPhotoSeRetireSansConfirmation() {
+        ouvrir()
+        ecran.toucherTag(ReperesProfil.PHOTO_RETIRER)
+        ecran.attendreTexte("Photo de profil retirée")
+        ecran.attendreDisparitionTag(ReperesProfil.PHOTO_RETIRER)
+        ecran.onNodeWithText("Ajouter une photo").assertExists()
+        assertFalse("la photo a quitté l'écran", proche(Color.RED, centre(ReperesProfil.PHOTO)))
+        assertEquals(1, retirees())
+    }
+
+    /** Pendant le retrait, aucun autre geste sur la photo ; un échec la laisse, le dit, et le geste se refait. */
+    @Test
+    fun unRetraitRefuseLaisseLaPhotoEtSeRefait() {
+        val reponse = CountDownLatch(1)
+        retrait = {
+            reponse.await(20, TimeUnit.SECONDS)
+            reponseJson(400, """{"detail": "Le retrait n'est pas possible"}""")
+        }
+        ouvrir()
+        ecran.toucherTag(ReperesProfil.PHOTO_RETIRER)
+        ecran.attendreQue("le retrait parti") { retirees() == 1 }
+        listOf(ReperesProfil.PHOTO_RETIRER, ReperesProfil.PHOTO_CHANGER).forEach { ecran.onNodeWithTag(it).assertIsNotEnabled() }
+        reponse.countDown()
+        ecran.attendreTexte("Le retrait n'est pas possible")
+        assertTrue("la photo reste", proche(Color.RED, centre(ReperesProfil.PHOTO)))
+        retrait = { reponseJson(204, "") }
+        ecran.toucherTag(ReperesProfil.PHOTO_RETIRER)
+        ecran.attendreDisparitionTag(ReperesProfil.PHOTO_RETIRER)
+        assertEquals(2, retirees())
+    }
+
+    /** Rien à retirer sans photo ; et une installation d'avant ne sait pas la retirer. */
+    @Test
+    fun sansPhotoRienARetirer() {
+        servie = null
+        ouvrir()
+        ecran.onNodeWithTag(ReperesProfil.PHOTO_CHANGER).assertExists()
+        ecran.onNodeWithTag(ReperesProfil.PHOTO_RETIRER).assertDoesNotExist()
+    }
+
+    @Test
+    fun uneInstallationDAvantNeProposePasLeRetrait() {
+        ouvrir(contrat = "4.44.0")
+        ecran.onNodeWithText("Changer la photo").assertExists()
+        ecran.onNodeWithTag(ReperesProfil.PHOTO_RETIRER).assertDoesNotExist()
+    }
+
+    /** Deux gestes voisins, l'un sous l'autre : chacun sa cible, sans se recouvrir. */
+    @Test
+    fun changerEtRetirerGardentChacunLeurCible() {
+        ouvrir()
+        ecran.amenerTag(ReperesProfil.PHOTO_RETIRER)
+        val (changer, retirer) = listOf(ReperesProfil.PHOTO_CHANGER, ReperesProfil.PHOTO_RETIRER).map { ecran.onNodeWithTag(it).getUnclippedBoundsInRoot() }
+        listOf(changer, retirer).forEach { assertTrue("$it", it.bottom - it.top >= 48.dp) }
+        assertTrue("$changer puis $retirer", retirer.top >= changer.bottom)
+        assertEquals(changer.left, retirer.left)
+    }
+
+    /** En consultation hors ligne, les gestes gardent leur place, éteints. */
     @Test
     fun horsLigneLaPhotoNeSeChangePas() {
         ouvrir(consultation = Instant.now())
         ecran.onNodeWithTag(ReperesProfil.PHOTO_CHANGER).assertIsNotEnabled()
+        ecran.onNodeWithTag(ReperesProfil.PHOTO_RETIRER).assertIsNotEnabled()
         ecran.onNodeWithTag(ReperesProfil.PHOTO).assertHasNoClickAction()
     }
 

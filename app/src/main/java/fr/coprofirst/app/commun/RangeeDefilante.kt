@@ -47,7 +47,8 @@ import kotlin.math.roundToInt
  * Deux retenues dans une rangée (le type et l'état d'un compte) : elle montre la dernière choisie.
  * `marges` : l'espace autour des pastilles, DANS la rangée, pour qu'elle défile jusqu'au bord de l'écran.
  *
- * ⚠️ Divergence déclarée (d'étape, coprofirst-ios#888) : l'iOS n'efface aucun bord, et n'y ramène que l'onglet ouvert.
+ * ⚠️ Divergence déclarée : aux Utilisateurs de l'administration, l'iOS n'a que l'effacement et n'y ramène pas la retenue, pour ne pas
+ * pousser le menu du type hors de l'écran ; ici la rangée la ramène partout, et ne bouge que si la retenue n'est pas déjà visible.
  */
 @Composable
 fun RangeeDefilante(

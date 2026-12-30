@@ -50,7 +50,8 @@ import java.time.Instant
  * Jamais un blocage : « Plus tard » la tait [REPORT], et l'app reste utilisable. Une clé vide, absente ou illisible ne
  * dit rien. La comparaison se fait ici : la version installée ne quitte pas l'appareil.
  *
- * ⚠️ Divergence déclarée (d'étape, coprofirst-ios#890) : l'iOS ne la porte pas encore.
+ * ⚠️ Divergence déclarée : l'iOS la ferme par une croix (« Fermer ») et la redit au lancement suivant ; ici « Plus tard » la tait
+ * [REPORT], le même silence que l'offre des notifications.
  */
 class InvitationMiseAJour(
     private val installee: String?,

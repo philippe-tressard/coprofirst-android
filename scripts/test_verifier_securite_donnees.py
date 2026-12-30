@@ -90,11 +90,12 @@ class SecuriteDesDonnees(unittest.TestCase):
         with tempfile.TemporaryDirectory() as dossier:
             racine = pathlib.Path(dossier)
             (racine / "contrat/au-dessus").mkdir(parents=True)
-            (racine / "contrat/plancher.env").write_text('AU_DESSUS=v9.9.9\nGREFFES="/masquages"\n', encoding="utf-8")
+            (racine / "contrat/plancher.env").write_text('AU_DESSUS=v9.9.9\nGREFFES="/masquages"\nMETHODES="/photo:delete"\n', encoding="utf-8")
             haut = {"paths": {"/masquages": {"get": {"operationId": "get_masquages"}, "post": {"operationId": "post_masquages"}},
+                              "/photo": {"post": {"operationId": "post_photo"}, "delete": {"operationId": "delete_photo"}},
                               "/autre": {"post": {"operationId": "post_autre"}}}}
             (racine / "contrat/au-dessus/openapi.json").write_text(json.dumps(haut), encoding="utf-8")
-            self.assertEqual(v.ecritures_du_contrat(v.greffees(racine)), {"postMasquages"})
+            self.assertEqual(v.ecritures_du_contrat(v.greffees(racine)), {"postMasquages", "deletePhoto"})
 
     def test_les_masquages_sont_au_plancher(self):
         # #311 : /masquages est au plancher (v3.121.2) ; ses écritures se déclarent comme les autres.
