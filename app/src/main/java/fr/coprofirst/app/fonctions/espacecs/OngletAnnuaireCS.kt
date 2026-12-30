@@ -75,7 +75,6 @@ fun OngletAnnuaireCS(contexte: ContexteOnglet) {
     }
 }
 
-
 /** Le rendu factice d'une section, le temps de la lire. */
 @Composable
 internal fun SqueletteSection() {
@@ -116,13 +115,8 @@ internal fun LienSortant(libelle: String, adresse: String?) {
 
 /** « Inscrit lié » : la fiche est rattachée à un compte de la résidence. */
 @Composable
-internal fun InscritLie() {
-    val c = LocalCouleurs.current
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Icon(Icons.Outlined.Link, contentDescription = null, tint = c.textMuted, modifier = Modifier.size(16.dp))
-        Text(stringResource(R.string.espacecs_annuaire_inscrit_lie), style = MaterialTheme.typography.bodySmall, color = c.textMuted)
-    }
-}
+internal fun InscritLie(modifier: Modifier = Modifier) =
+    LigneDeFiche(Icons.Outlined.Link, stringResource(R.string.espacecs_annuaire_inscrit_lie), modifier)
 
 /** « Nouveau membre… » : le bouton d'ajout d'une section. */
 @Composable

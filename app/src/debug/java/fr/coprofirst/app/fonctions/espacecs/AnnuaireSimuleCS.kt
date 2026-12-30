@@ -20,8 +20,8 @@ import kotlinx.serialization.json.put
 /**
  * L'« Annuaire CS & Syndic » côté SERVEUR, pour les tests : GET et PUT de /admin/annuaire/cs
  * et /syndic, comme le serveur — le PUT rend la composition ENREGISTRÉE (les fiches neuves
- * reçoivent leur numéro, les noms leur forme servie « Prénom NOM ») —, le rapprochement d'un
- * nom et le nom affiché d'une saisie. Des personnes inventées. Débogage seulement.
+ * reçoivent leur numéro, les noms leur forme servie « Prénom NOM ») —, le rapprochement d'une
+ * saisie et le nom affiché qu'elle donne. Des personnes inventées. Débogage seulement.
  */
 class AnnuaireSimuleCS {
     private var prochainId = 100
@@ -29,12 +29,12 @@ class AnnuaireSimuleCS {
     private var syndic: JsonObject = Json.parseToJsonElement(SYNDIC).jsonObject
 
     /** La réponse d'une route de l'annuaire, ou `null` si la route n'est pas la sienne. */
-    fun repondre(methode: String, route: String, corps: String): Pair<Int, String>? = when ("$methode $route") {
+    fun repondre(methode: String, route: String, corps: String, requete: String = ""): Pair<Int, String>? = when ("$methode $route") {
         "GET /admin/annuaire/cs" -> 200 to conseil.toString()
         "GET /admin/annuaire/syndic" -> 200 to syndic.toString()
         "PUT /admin/annuaire/cs" -> 200 to enregistrerConseil(Json.parseToJsonElement(corps).jsonObject).toString()
         "PUT /admin/annuaire/syndic" -> 200 to enregistrerSyndic(Json.parseToJsonElement(corps).jsonObject).toString()
-        "GET /admin/annuaire/rapprochement" -> 200 to RAPPROCHEMENT
+        "GET /admin/annuaire/rapprochement" -> 200 to rapprochement(requete.split('&'))
         "POST /noms/affiche" -> Json.parseToJsonElement(corps).jsonObject.let {
             200 to """{"nom_affiche": "${nomAffiche(it.texte("prenom"), it.texte("nom"))}"}"""
         }
@@ -121,7 +121,18 @@ class AnnuaireSimuleCS {
              ]}
         """
 
-        /** GET /admin/annuaire/rapprochement → `Rapprochement` : un inscrit, logé au bâtiment A. */
-        const val RAPPROCHEMENT = """{"user_id": 31, "batiment_id": 1, "batiment_nom": "A", "etage": 3, "etage_libelle": "3ème étage"}"""
+        /**
+         * GET /admin/annuaire/rapprochement → `Rapprochement` : l'inscrit 31, Alix INVENTÉ, relié par son
+         * prénom ET son nom (coprofirst#4368) ; le nom seul loge la fiche au bâtiment A.
+         */
+        fun rapprochement(requete: List<String>): String {
+            val inscrit = "31".takeIf { "prenom=Alix" in requete }
+            val logement = if ("localiser=true" in requete) {
+                """"batiment_id": 1, "batiment_nom": "A", "etage": 3, "etage_libelle": "3ème étage""""
+            } else {
+                """"batiment_id": null, "batiment_nom": null, "etage": null, "etage_libelle": """""
+            }
+            return """{"user_id": $inscrit, $logement}"""
+        }
     }
 }

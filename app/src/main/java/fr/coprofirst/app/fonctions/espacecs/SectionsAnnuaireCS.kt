@@ -154,7 +154,7 @@ internal fun SectionConseilCS(gestes: GestesAnnuaire, actualisation: Int) = Sect
     feuilleFiche = { membre, fermer, enregistrer ->
         FeuilleMembreConseil(
             membre ?: MembreConseil(),
-            rapprocher = { gestes.service.rapprochement(it, localiser = true) },
+            rapprocher = gestes.service::rapprochement,
             session = gestes.session,
             fermer = fermer,
             enregistrer,
@@ -203,7 +203,7 @@ internal fun SectionSyndicCS(gestes: GestesAnnuaire, actualisation: Int) = Secti
     feuilleFiche = { membre, fermer, enregistrer ->
         FeuilleMembreSyndic(
             membre ?: MembreSyndic(),
-            rapprocher = { gestes.service.rapprochement(it, localiser = false) },
+            rapprocher = { gestes.service.rapprochement(it.copy(localiser = false)) },
             session = gestes.session,
             fermer = fermer,
             enregistrer,

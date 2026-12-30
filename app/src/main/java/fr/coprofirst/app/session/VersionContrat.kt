@@ -56,5 +56,8 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
 
         /** Retirer sa photo de profil : DELETE /uploads/avatar (coprofirst#4351, #798). */
         val RETRAIT_DE_PHOTO = VersionContrat(4, 45, 0)
+
+        /** Une fiche de l'annuaire du conseil reliée à l'inscrit de ce prénom ET de ce nom (coprofirst#4368, #811). */
+        val INSCRIT_PAR_PRENOM = VersionContrat(4, 47, 0)
     }
 }

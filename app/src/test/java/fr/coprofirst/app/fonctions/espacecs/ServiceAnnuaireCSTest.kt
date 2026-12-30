@@ -62,10 +62,20 @@ class ServiceAnnuaireCSTest {
 
     @Test
     fun leRapprochementSeLit() = runTest {
-        val trouve = service.rapprochement("Exemple", localiser = true)
+        val trouve = service.rapprochement(QuestionRapprochement("Alix", "Inventé", localiser = true))
         assertEquals(31, trouve.userId)
         assertEquals("A", trouve.batimentNom)
-        assertTrue(banc.residence.recues.any { it.startsWith("GET /api/admin/annuaire/rapprochement?") && it.contains("localiser=true") })
+        val autre = service.rapprochement(QuestionRapprochement("Sacha", "Inventé", localiser = false))
+        assertNull("un autre prénom du même nom", autre.userId)
+        assertNull("sans `localiser`, aucun logement", autre.batimentId)
+    }
+
+    /** Sans prénom, il ne part pas : la question d'avant, au nom seul. */
+    @Test
+    fun sansPrenomLaQuestionResteCelleDuNom() = runTest {
+        service.rapprochement(QuestionRapprochement(null, "Exemple", localiser = true))
+        val question = banc.residence.recues.single { it.startsWith("GET /api/admin/annuaire/rapprochement?") }
+        assertFalse(question, question.contains("prenom"))
     }
 
     @Test
