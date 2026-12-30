@@ -14,6 +14,7 @@ ceux de l'iOS (`OngletSurLeSite`, `TextesFeuille`, `ChampRecherche`, `feuilleNot
     <string name="recherche_effacer">Effacer la recherche</string>
 
     <string name="feuille_enregistrer">Enregistrer</string>
+    <string name="envoi_en_cours">Envoi…</string>
     <string name="feuille_en_cours">Enregistrement…</string>
 
     <string name="date_aucune">Aucune</string>

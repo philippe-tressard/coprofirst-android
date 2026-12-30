@@ -143,7 +143,8 @@ rédige reste dans sa langue.
   obligatoire). Tirer la liste la relit ; un fil vide le dit.
 - **Profil** (Plus › Profil) : la résidence, le statut et les rôles du compte ; les
   personnes masquées et « Ne plus masquer » ; les
-  informations personnelles (le nom tel qu'il sera affiché se lit sous la saisie ; une
+  informations personnelles (sa photo, choisie dans le sélecteur du système, vue avant l'envoi et remplacée d'un
+  toucher, #798 ; le nom tel qu'il sera affiché se lit sous la saisie ; une
   nouvelle adresse demande le mot de passe et ne vaut qu'une fois confirmée) ; le mot de passe ; une demande de changement de profil ou de
   bâtiment au conseil syndical ; votre arrivée ou votre achat (coprofirst#4130, #737) — des questions
   facultatives selon le profil, relues, corrigées ou effacées ; vos droits RGPD (le texte du site, politique de confidentialité, réponse à la

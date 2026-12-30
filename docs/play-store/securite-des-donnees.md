@@ -141,12 +141,13 @@ sauf `ID appareil`, partagé avec Google pour l'acheminement des notifications e
 | `Téléphone` | Informations personnelles › Numéro de téléphone | le téléphone du profil ; celui d'un annuaire ou d'une personne extérieure (#632) | facultatif | Fonctionnement de l'app |
 | `ID utilisateur` | Informations personnelles › ID utilisateur | le compte et sa session (cookies posés par la résidence) | obligatoire | Fonctionnement de l'app, Gestion du compte |
 | `Autres infos` | Informations personnelles › Autres informations | mot de passe, preuve d'une passkey (signée par l'appareil, sans la clé, #638 ; ou le code à usage unique que le navigateur rapporte, #698), société, fonction (celle d'une personne extérieure à qui un badge est confié, #632), statut et bâtiment demandés, réglages du compte, rôles donnés par un administrateur, réponses facultatives sur une arrivée ou un achat (date, biens, achat à plusieurs, #737) | obligatoire | Fonctionnement de l'app, Gestion du compte, Analyses |
+| `Photos` | Photos et vidéos › Photos | la photo de profil que la personne choisit elle-même dans le sélecteur du système, seule image que l'app reçoit (aucune permission) ; réduite et réécrite sur l'appareil avant de partir, sans lieu, date ni modèle ; toute personne qui a un compte dans la résidence peut la voir (#798) | facultatif | Fonctionnement de l'app, Gestion du compte |
 | `Messages` | Messages › Autres messages dans l'application | les messages d'une affaire | facultatif | Fonctionnement de l'app, Analyses |
 | `Contenu utilisateur` | Activité dans les applications › Autre contenu généré par l'utilisateur | affaires, annonces, idées, avis, votes, commentaires, questions, demandes de badge | facultatif | Fonctionnement de l'app, Analyses |
 | `Interactions` | Activité dans les applications › Interactions avec l'application | les écrans vus, sous le chemin de la page équivalente du site, le canal « android » et la classe de l'appareil (téléphone, tablette, TV, montre, voiture, ordinateur ; ni modèle, ni version du système, ni identifiant, #77) : la mesure d'audience de la résidence, rattachée au compte s'il répond « Oui, avec mon nom » ; comptée par jour sans lui s'il répond « Non, anonyme » (#769) ; **jamais** s'il a refusé avant ce texte | facultatif | Analyses |
 | `ID appareil` | Identifiants de l'appareil ou autres | le jeton d'appareil des notifications (FCM), l'identifiant d'installation Firebase et l'abonnement (#280), seulement après « Activer », relais allumé (`RelaisPush.ACTIF`) ; le jeton de la montre Wear OS reliée et son identifiant (#207), seulement si une montre porte l'app (liaison allumée, `LiaisonMontre.ACTIF`) ; **partagés avec Google** (Firebase Cloud Messaging, Data Layer de Wear OS), pour l'acheminement seulement, sans contenu | facultatif | Fonctionnement de l'app |
 
-**Non cochées** : localisation, informations financières, santé, photos et vidéos,
+**Non cochées** : localisation, informations financières, santé, vidéos,
 fichiers, agenda, contacts, historique de navigation, applications installées, journaux de
 plantage, diagnostics. L'app n'en lit ni n'en envoie. Le terme d'une recherche part à la
 résidence pour y répondre, qui ne le garde pas : pas d'« Historique des recherches dans
@@ -175,6 +176,7 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `postAuthMotDePasseOublie` | `E-mail` |
 | `postAuthMoyensDEntreeRevue` | `Autres infos` |
 | `patchAuthMe` | `Nom` `E-mail` `Téléphone` `Autres infos` |
+| `postUploadsAvatar` | `Photos` |
 | `putAuthMonArrivee` | `Nom` `Autres infos` |
 | `postAuthMeDemandeModification` | `Autres infos` |
 | `postAuthDemandeSuppression` | `Autres infos` |
@@ -287,7 +289,7 @@ Les libellés peuvent avoir changé.
 | Votre application collecte-t-elle ou partage-t-elle des types de données requis ? | **Oui** |
 | Toutes les données sont-elles chiffrées en transit ? | **Oui** |
 | Proposez-vous aux utilisateurs un moyen de demander la suppression de leurs données ? | **Oui** (dans l'app, Profil ; et le lien de la politique) |
-| Les types de données | les huit premiers du §3 et `ID appareil` (la liaison de la montre, #207, et le relais des notifications, #280, tous deux allumés), aucun autre |
+| Les types de données | les neuf premiers du §3 et `ID appareil` (la liaison de la montre, #207, et le relais des notifications, #280, tous deux allumés), aucun autre |
 | Pour chacun : collectée / partagée | **collectée** ; **non partagée** (§1), sauf `ID appareil` : **partagé** avec Google, pour l'acheminement |
 | Traitée de façon éphémère ? | **Non** |
 | Obligatoire ou facultative | la colonne du §3 |

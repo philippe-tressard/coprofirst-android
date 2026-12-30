@@ -21,6 +21,7 @@ import fr.coprofirst.app.R
  * site) : le verbe de soumission (« Enregistrer » par défaut) en `BoutonPlein`, remplacé
  * par « Enregistrement… » pendant l'`envoi`, puis « Annuler ». `actif` : faux tant que le
  * formulaire n'est pas assez rempli pour partir ; `repere` : celui du bouton, pour les tests.
+ * `interruptible` (#798) : « Annuler » reste actif pendant l'envoi, qu'il arrête ; `enCours` : le libellé de l'attente.
  *
  * ⚠️ Divergence déclarée : l'iOS les pose dans la barre de la feuille (Annuler à gauche,
  * le verbe à droite) ; une feuille d'Android n'a pas de barre — ils ferment la feuille,
@@ -34,20 +35,22 @@ fun BoutonsFeuille(
     modifier: Modifier = Modifier,
     @StringRes libelle: Int = R.string.feuille_enregistrer,
     actif: Boolean = true,
+    @StringRes enCours: Int = R.string.feuille_en_cours,
+    interruptible: Boolean = false,
     envoyer: () -> Unit,
 ) {
     // Une soumission part toujours au serveur : grisée en consultation hors ligne (iOS : `.gesteEnLigne()`).
     val geste = gesteEnLigne(actif)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         BoutonPlein(
-            if (envoi) R.string.feuille_en_cours else libelle,
+            if (envoi) enCours else libelle,
             geste.modifier.testTag(repere),
             actif = geste.actif,
             enCours = envoi,
             onClick = envoyer,
         )
         // Grisé pendant l'envoi : la feuille fermée l'annulerait sans rien dire (#504).
-        TextButton(onClick = annuler, modifier = Modifier.fillMaxWidth(), enabled = !envoi) {
+        TextButton(onClick = annuler, modifier = Modifier.fillMaxWidth(), enabled = interruptible || !envoi) {
             Text(stringResource(R.string.annuler))
         }
     }

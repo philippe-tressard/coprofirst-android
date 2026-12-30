@@ -17,6 +17,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import fr.coprofirst.app.session.ErreurService
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 
 /**
@@ -34,6 +36,8 @@ import kotlinx.coroutines.launch
  */
 @Stable
 class Envoi(private val portee: CoroutineScope) {
+    private var tache: Job? = null
+
     /** Un envoi est parti et n'a pas encore répondu. */
     var enCours by mutableStateOf(false)
         private set
@@ -52,7 +56,7 @@ class Envoi(private val portee: CoroutineScope) {
         if (enCours) return
         enCours = true
         if (effacer) erreur = null
-        portee.launch {
+        tache = portee.launch {
             try {
                 action()
                 erreur = null
@@ -63,6 +67,14 @@ class Envoi(private val portee: CoroutineScope) {
                 enCours = false
             }
         }
+    }
+
+    /**
+     * Arrêter l'envoi parti (#798), sans erreur à dire, et attendre qu'il soit VRAIMENT fini. `action` doit
+     * savoir s'arrêter (`appelerInterruptible`), sinon l'attente dure la réponse.
+     */
+    suspend fun interrompre() {
+        tache?.cancelAndJoin()
     }
 }
 

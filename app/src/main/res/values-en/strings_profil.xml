@@ -19,7 +19,15 @@ La traduction anglaise de values/strings_profil.xml (#470) : mêmes noms, même 
     <string name="profil_derniere_connexion">Last sign-in</string>
     <string name="profil_demander_modification">Request a change (profile / block)</string>
     <string name="profil_informations">Personal information</string>
-    <string name="profil_photo_au_site">Your profile photo and the floor of your home are set on the site.</string>
+    <string name="profil_etage_au_site">The floor of your home is set on the site.</string>
+    <string name="profil_photo">Profile photo</string>
+    <string name="profil_sans_photo">User without a photo</string>
+    <string name="profil_photo_changer">Change photo</string>
+    <string name="profil_photo_ajouter">Add a photo</string>
+    <string name="profil_photo_autre">Choose another photo</string>
+    <string name="profil_photo_qui_la_voit">Anyone with an account in the residence can see this photo.</string>
+    <string name="profil_photo_illisible">Could not read the image.</string>
+    <string name="profil_photo_mise_a_jour">Profile photo updated</string>
     <string name="profil_telephone">Phone</string>
     <string name="profil_societe">Company</string>
     <string name="profil_fonction">Job title</string>

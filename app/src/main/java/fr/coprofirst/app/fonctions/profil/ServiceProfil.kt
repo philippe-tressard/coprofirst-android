@@ -11,11 +11,20 @@ import fr.coprofirst.api.modeles.DemandeSuppressionCreate
 import fr.coprofirst.api.modeles.MeUpdate
 import fr.coprofirst.api.modeles.UserRead
 import fr.coprofirst.api.routes.AuthApi
+import fr.coprofirst.api.routes.UploadsApi
 import fr.coprofirst.app.commun.apercu.ServiceNoms
 import fr.coprofirst.app.commun.apercu.ServiceNomsApi
+import fr.coprofirst.app.commun.pieces.PiecesLocales
 import fr.coprofirst.app.session.SessionOuverte
+import fr.coprofirst.app.session.appelerInterruptible
 import fr.coprofirst.app.commun.texte.nulSiVide
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import java.io.File
 
 /**
  * Ce que l'écran Profil demande à la résidence ouverte, comme l'iOS (`ServiceProfil`,
@@ -29,6 +38,12 @@ interface ServiceProfil : ServiceNoms {
 
     /** PATCH /auth/me : l'identité ; `true` si un lien de confirmation est parti à une nouvelle adresse. */
     suspend fun modifierIdentite(saisie: SaisieIdentite, ancienne: String): Boolean
+
+    /**
+     * POST /uploads/avatar : la photo de profil, qui remplace l'ancienne ; rend l'adresse de la nouvelle. S'arrête
+     * dès que sa coroutine s'annule (#798).
+     */
+    suspend fun changerPhoto(jpeg: ByteArray): String?
 
     /** POST /auth/change-password : un refus porte la phrase du serveur. */
     suspend fun changerMotDePasse(actuel: String, nouveau: String)
@@ -72,7 +87,11 @@ interface ServiceProfil : ServiceNoms {
 }
 
 /** Le Profil par le client GÉNÉRÉ, à travers la porte de la session ouverte. */
-class ServiceProfilApi(private val session: SessionOuverte) : ServiceProfil, ServiceNoms by ServiceNomsApi(session) {
+class ServiceProfilApi(
+    private val session: SessionOuverte,
+    /** Le fichier d'un envoi y passe, le temps de partir : le cache de l'app, vidé au lancement (`PiecesLocales`). */
+    private val passage: File = File(System.getProperty("java.io.tmpdir").orEmpty(), PiecesLocales.DOSSIER),
+) : ServiceProfil, ServiceNoms by ServiceNomsApi(session) {
     private suspend fun <R> auth(requete: AuthApi.() -> R): R = session.appeler { base, client -> AuthApi(base, client).requete() }
 
     override suspend fun moi(): UserRead = auth { getAuthMe() }
@@ -92,6 +111,20 @@ class ServiceProfilApi(private val session: SessionOuverte) : ServiceProfil, Ser
     override suspend fun modifierIdentite(saisie: SaisieIdentite, ancienne: String): Boolean {
         auth { patchAuthMe(saisie.versMeUpdate(ancienne)) }
         return saisie.changeAdresse(ancienne)
+    }
+
+    override suspend fun changerPhoto(jpeg: ByteArray): String? {
+        val fichier = withContext(Dispatchers.IO) {
+            passage.mkdirs()
+            // Un nom neutre : celui de la photo dans l'appareil ne part pas.
+            File.createTempFile("photo", ".jpg", passage).apply { writeBytes(jpeg) }
+        }
+        try {
+            val reponse = session.appelerInterruptible { base, client -> UploadsApi(base, client).postUploadsAvatar(fichier) }
+            return ((reponse as? JsonObject)?.get("url") as? JsonPrimitive)?.contentOrNull ?: moi().photoUrl
+        } finally {
+            fichier.delete()
+        }
     }
 
     override suspend fun changerMotDePasse(actuel: String, nouveau: String) =

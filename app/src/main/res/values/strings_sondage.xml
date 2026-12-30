@@ -29,7 +29,6 @@ reprend la fiche du site (`sondages/[id]/+page.svelte`, `ResultatsSondage.svelte
     <string name="sondage_charte">Je m\'engage à rester respectueux envers tous les membres de la résidence. Tout propos irrespectueux pourra entraîner la suppression du commentaire et la suspension de mon compte.</string>
     <string name="sondage_charte_manque">Vous devez accepter la charte de respect</string>
     <string name="sondage_voter">Voter</string>
-    <string name="sondage_envoi">Envoi…</string>
     <string name="sondage_vote_enregistre">Vote enregistré</string>
     <string name="sondage_mon_vote">Mon vote ✓</string>
     <string name="sondage_resultats_provisoires">Résultats provisoires : le sondage est encore ouvert.</string>

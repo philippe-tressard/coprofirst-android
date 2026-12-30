@@ -67,6 +67,19 @@ class SecuriteDesDonnees(unittest.TestCase):
         retiree = '<uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove" />'
         self.assertEqual(v.verifier(DECLARATION, ECRITURES, SOURCE, MANIFESTE + retiree), [])
 
+    def test_la_photo_de_profil_est_declaree_et_ne_passerait_pas_sans_l_etre(self):
+        # #798 : la première image que l'app envoie. Le document réel, privé de sa ligne ou de sa donnée, est refusé.
+        texte = (RACINE / v.DECLARATION).read_text(encoding="utf-8")
+        contrat = json.loads((RACINE / "contrat/openapi.json").read_text(encoding="utf-8"))
+        source = "UploadsApi(b, c).postUploadsAvatar(f)"
+
+        def fautes(lu):
+            return [e for e in v.verifier(lu, v.ecritures_du_contrat(contrat), source, "") if e.startswith("postUploadsAvatar")]
+
+        self.assertEqual(fautes(texte), [])
+        self.assertTrue(fautes(texte.replace("| `postUploadsAvatar` | `Photos` |\n", "")), "un envoi non classé")
+        self.assertTrue(fautes(texte.replace("| `Photos` | Photos et vidéos", "| `Autre` | Photos et vidéos")), "une donnée hors du §3")
+
     def test_un_tableau_absent_rend_inconnu(self):
         with self.assertRaises(v.Inconnu):
             v.verifier(DECLARATION.replace("<!-- table:envois -->", ""), ECRITURES, SOURCE, MANIFESTE)

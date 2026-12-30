@@ -40,21 +40,22 @@ import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.charte.largeurDeLecture
 import fr.coprofirst.app.commun.Apparence
+import fr.coprofirst.app.commun.AvisDuGeste
+import fr.coprofirst.app.commun.AvisEphemere
 import fr.coprofirst.app.commun.Chargement
 import fr.coprofirst.app.commun.GestesDeSortie
 import fr.coprofirst.app.commun.LigneValeur
 import fr.coprofirst.app.commun.Nom
 import fr.coprofirst.app.commun.PageHorsLigne
 import fr.coprofirst.app.commun.PastilleTeinte
-import fr.coprofirst.app.commun.Precision
 import fr.coprofirst.app.commun.Roles
 import fr.coprofirst.app.commun.Section
 import fr.coprofirst.app.commun.acces.LigneSousLeBadge
 import fr.coprofirst.app.commun.formats.FormatsDuSite
-import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
 import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.session.Installation
+import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.audience.CheminDuSite
 
 /** Plus › Profil : l'écran du registre (`RegistreDesMenus`). */
@@ -71,7 +72,7 @@ fun EcranProfil(contexte: ContexteDeMenu) {
     }
     val arrivee = remember(contexte.session) { ServiceMonArriveeApi(contexte.session) }
     PageHorsLigne {
-        EcranProfil(service, contexte.session.installation, contexte.sortie, contexte.apparence, { contexte.relireDroits() }, masquages, televisions, arrivee, contexte.questionMesure)
+        EcranProfil(service, contexte.session.installation, contexte.sortie, contexte.apparence, { contexte.relireDroits() }, masquages, televisions, arrivee, contexte.questionMesure, contexte.session)
     }
 }
 
@@ -103,61 +104,68 @@ fun EcranProfil(
     arrivee: ServiceMonArrivee? = null,
     /** La question de la mesure d'audience (#757). */
     question: QuestionMesure,
+    /** La session qui lit la photo de profil (#798) ; `null` : les initiales. */
+    session: SessionOuverte? = null,
 ) {
     var feuille by rememberSaveable { mutableStateOf<Feuille?>(null) }
     var phrase by remember { mutableStateOf<Phrase?>(null) }
-    // La largeur de lecture sur une tablette (#69) : chaque rangée centrée, la page entière défile.
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(vertical = Mise.marge),
-        verticalArrangement = Arrangement.spacedBy(Mise.groupe),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        item(key = "compte") {
-            Box(Modifier.largeurDeLecture().fillMaxWidth()) {
-                Chargement(charger = { service.moi() }, squelette = { SqueletteProfil(installation) }) { lu, recharger ->
-                    var compte by remember(lu) { mutableStateOf(lu) }
-                    Column(verticalArrangement = Arrangement.spacedBy(Mise.groupe)) {
-                        SectionResidence(installation, compte) { feuille = Feuille.DemandeModification }
-                        if (arrivee != null) SectionArrivee(arrivee, compte.statut) { phrase = Phrase.Texte(it) }
-                        SectionIdentite(compte) { feuille = Feuille.Identite }
-                        SectionSecurite(installation) { feuille = Feuille.MotDePasse }
-                        SectionSaisieAffaire(compte, service, relireDroits) { compte = it }
-                        SectionLangue(compte, service, relireDroits) { compte = it }
-                        SectionApparence(apparence)
-                        Section(null) {
-                            LigneAction(stringResource(R.string.profil_preferences), ReperesPreferences.OUVRIR) { feuille = Feuille.Preferences }
-                            // Ce que je ne veux plus voir (#282), comme l'iOS.
-                            if (masquages != null) {
-                                LigneAction(stringResource(R.string.masquage_titre_liste), ReperesMasquage.PROFIL) { feuille = Feuille.Masquees }
+    val photo = rememberChoixDePhoto()
+    val avis = remember { AvisDuGeste() }
+    AvisEphemere(avis, Modifier.fillMaxSize()) {
+        // La largeur de lecture sur une tablette (#69) : chaque rangée centrée, la page entière défile.
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(vertical = Mise.marge),
+            verticalArrangement = Arrangement.spacedBy(Mise.groupe),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            item(key = "compte") {
+                Box(Modifier.largeurDeLecture().fillMaxWidth()) {
+                    Chargement(charger = { service.moi() }, squelette = { SqueletteProfil(installation) }) { lu, recharger ->
+                        var compte by remember(lu) { mutableStateOf(lu) }
+                        Column(verticalArrangement = Arrangement.spacedBy(Mise.groupe)) {
+                            SectionResidence(installation, compte) { feuille = Feuille.DemandeModification }
+                            if (arrivee != null) SectionArrivee(arrivee, compte.statut) { phrase = Phrase.Texte(it) }
+                            SectionIdentite(compte, session, photo.ouvrir) { feuille = Feuille.Identite }
+                            SectionSecurite(installation) { feuille = Feuille.MotDePasse }
+                            SectionSaisieAffaire(compte, service, relireDroits) { compte = it }
+                            SectionLangue(compte, service, relireDroits) { compte = it }
+                            SectionApparence(apparence)
+                            Section(null) {
+                                LigneAction(stringResource(R.string.profil_preferences), ReperesPreferences.OUVRIR) { feuille = Feuille.Preferences }
+                                // Ce que je ne veux plus voir (#282), comme l'iOS.
+                                if (masquages != null) {
+                                    LigneAction(stringResource(R.string.masquage_titre_liste), ReperesMasquage.PROFIL) { feuille = Feuille.Masquees }
+                                }
                             }
-                        }
-                        // Mes appareils › Mes TV (#431), comme l'iOS.
-                        if (televisions != null) {
-                            Section(stringResource(R.string.televisions_section)) {
-                                LigneAction(stringResource(R.string.televisions_titre), ReperesTelevisions.PROFIL) { feuille = Feuille.Televisions }
+                            // Mes appareils › Mes TV (#431), comme l'iOS.
+                            if (televisions != null) {
+                                Section(stringResource(R.string.televisions_section)) {
+                                    LigneAction(stringResource(R.string.televisions_titre), ReperesTelevisions.PROFIL) { feuille = Feuille.Televisions }
+                                }
                             }
+                            SectionDroits(compte, installation, service, question)
+                            SectionSuppressionCompte(service, sortie::compteSupprime)
                         }
-                        SectionDroits(compte, installation, service, question)
-                        SectionSuppressionCompte(service, sortie::compteSupprime)
-                    }
-                    when (feuille) {
-                        Feuille.Identite -> FormulaireIdentite(compte, service, fermer = { feuille = null }) { message ->
-                            phrase = message
-                            recharger()
+                        when (feuille) {
+                            Feuille.Identite -> FormulaireIdentite(compte, service, fermer = { feuille = null }) { message ->
+                                phrase = message
+                                recharger()
+                            }
+                            Feuille.MotDePasse -> FormulaireMotDePasse(service) { feuille = null }
+                            Feuille.DemandeModification -> FeuilleDemandeModification(service) { feuille = null }
+                            Feuille.Preferences -> FeuillePreferences(compte, service, fermer = { feuille = null }) { compte = it }
+                            Feuille.Masquees -> masquages?.let { FeuillePersonnesMasquees(it) { feuille = null } }
+                            Feuille.Televisions -> televisions?.let { FeuilleMesTelevisions(it) { feuille = null } }
+                            null -> Unit
                         }
-                        Feuille.MotDePasse -> FormulaireMotDePasse(service) { feuille = null }
-                        Feuille.DemandeModification -> FeuilleDemandeModification(service) { feuille = null }
-                        Feuille.Preferences -> FeuillePreferences(compte, service, fermer = { feuille = null }) { compte = it }
-                        Feuille.Masquees -> masquages?.let { FeuillePersonnesMasquees(it) { feuille = null } }
-                        Feuille.Televisions -> televisions?.let { FeuilleMesTelevisions(it) { feuille = null } }
-                        null -> Unit
+                        PhotoAEnregistrer(photo, compte, service, session, avis) { compte = it }
                     }
                 }
             }
+            // Toujours là, même si le compte ne se lit pas : on doit pouvoir sortir (iOS : hors du `if let compte`).
+            item(key = "sortie") { Box(Modifier.largeurDeLecture().fillMaxWidth()) { SectionSortie(installation.nom, sortie) } }
         }
-        // Toujours là, même si le compte ne se lit pas : on doit pouvoir sortir (iOS : hors du `if let compte`).
-        item(key = "sortie") { Box(Modifier.largeurDeLecture().fillMaxWidth()) { SectionSortie(installation.nom, sortie) } }
     }
     AvisProfil(phrase) { phrase = null }
 }
@@ -211,21 +219,6 @@ private fun SectionResidence(installation: Installation, compte: UserRead, deman
     }
 }
 
-@Composable
-private fun SectionIdentite(compte: UserRead, modifier: () -> Unit) {
-    Section(stringResource(R.string.profil_informations), note = stringResource(R.string.profil_photo_au_site)) {
-        Column(Modifier.semantics(mergeDescendants = true) {}) {
-            Nom(FormatsDuSite.nomServi(compte.nomAffiche))
-            Precision(compte.email)
-        }
-        compte.telephone?.let { LigneValeur(stringResource(R.string.profil_telephone), it) }
-        compte.societe?.let { LigneValeur(stringResource(R.string.profil_societe), it) }
-        compte.fonction?.let { LigneValeur(stringResource(R.string.profil_fonction), it) }
-        val geste = gesteEnLigne()
-        LigneAction(stringResource(R.string.profil_modifier_informations), ReperesProfil.MODIFIER_IDENTITE, actif = geste.actif, modifier = geste.modifier, onClick = modifier)
-    }
-}
-
 /**
  * Le mot de passe, puis « Passkeys » (#707), comme l'iOS, là où la résidence les offre : l'app n'en crée
  * pas, la ligne ouvre le Profil du site au navigateur — le seul endroit où Android laisse en créer une.
@@ -275,6 +268,11 @@ object ReperesProfil {
     const val MOT_DE_PASSE_CONFIRMATION = "profil.motDePasse.confirmation"
     const val MOT_DE_PASSE_NOUVEAU = "profil.motDePasse.nouveau"
     const val PASSKEYS = "profil.passkeys"
+    const val PHOTO = "profil.photo"
+    const val PHOTO_APERCU = "profil.photo.apercu"
+    const val PHOTO_AUTRE = "profil.photo.autre"
+    const val PHOTO_CHANGER = "profil.photo.changer"
+    const val PHOTO_ENREGISTRER = "profil.photo.enregistrer"
     const val OUBLIER_TOUT = "profil.oublierTout"
     const val FEUILLE_SUPPRESSION_CONFIRMER = "suppression.confirmer"
     const val SUPPRESSION_DEMANDER = "profil.suppression.demander"

@@ -22,7 +22,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
 
     <!-- Informations personnelles -->
     <string name="profil_informations">Informations personnelles</string>
-    <string name="profil_photo_au_site">La photo de profil et l\'étage de votre logement se règlent sur le site.</string>
+    <string name="profil_etage_au_site">L\'étage de votre logement se règle sur le site.</string>
+    <string name="profil_photo">Photo de profil</string>
+    <string name="profil_sans_photo">Utilisateur sans photo</string>
+    <string name="profil_photo_changer">Changer la photo</string>
+    <string name="profil_photo_ajouter">Ajouter une photo</string>
+    <string name="profil_photo_autre">Choisir une autre photo</string>
+    <string name="profil_photo_qui_la_voit">Toute personne qui a un compte dans la résidence peut voir cette photo.</string>
+    <string name="profil_photo_illisible">Impossible de lire l\'image.</string>
+    <string name="profil_photo_mise_a_jour">Photo de profil mise à jour</string>
     <string name="profil_telephone">Téléphone</string>
     <string name="profil_societe">Société</string>
     <string name="profil_fonction">Fonction</string>
