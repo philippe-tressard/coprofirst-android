@@ -6,7 +6,6 @@ package fr.coprofirst.app.commun.apercu
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -62,7 +61,7 @@ class ServiceLecturesApi(private val session: SessionOuverte) : ServiceLectures 
 @Composable
 fun QuiLaLira(saisie: SaisieLecture?, service: ServiceLectures, repere: String) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Libelle(stringResource(R.string.apercu_qui_la_lira), Modifier.padding(start = 4.dp).semantics { heading() })
+        Libelle(stringResource(R.string.apercu_qui_la_lira), Modifier.semantics { heading() })
         Carte(Modifier.testTag(repere).semantics(mergeDescendants = true) {}) {
             if (saisie == null) {
                 LectureDeLaSaisie(null)

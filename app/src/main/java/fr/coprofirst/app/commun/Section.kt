@@ -21,6 +21,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.charte.Mise
 
@@ -70,16 +72,25 @@ fun TexteCourant(texte: String, modifier: Modifier = Modifier) =
  * Une valeur et son libellé (`LabeledContent` de l'iOS) : le libellé au bord gauche, la valeur au bord
  * droit ; la valeur passe dessous, à gauche, quand la place manque — jamais un mot coupé en lettres (#797).
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LigneValeur(libelle: String, valeur: String, modifier: Modifier = Modifier) {
-    FlowRow(
-        modifier.fillMaxWidth().heightIn(min = Mise.cible).semantics(mergeDescendants = true) {}.padding(vertical = Mise.serre),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalArrangement = Arrangement.Center,
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
+    AuxDeuxBords(modifier.heightIn(min = Mise.cible).semantics(mergeDescendants = true) {}.padding(vertical = Mise.serre)) {
         TexteCourant(libelle, Modifier.padding(end = Mise.ecart))
         SelectionContainer { Text(valeur, style = MaterialTheme.typography.bodyLarge, color = LocalCouleurs.current.textMuted) }
     }
+}
+
+/**
+ * Deux éléments, l'un au bord gauche, l'autre au bord droit ; le second passe dessous, à gauche, quand la
+ * place manque (#797, #799). `ecart` : ce qui les sépare quand ils sont l'un sous l'autre.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun AuxDeuxBords(modifier: Modifier = Modifier, ecart: Dp = 0.dp, contenu: @Composable () -> Unit) {
+    FlowRow(
+        modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(ecart, Alignment.CenterVertically),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) { contenu() }
 }
