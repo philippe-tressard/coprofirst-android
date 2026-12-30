@@ -23,7 +23,7 @@ class SaisieAffaireTest {
         assertFalse(SaisieAffaire(titre = "Fuite", description = "Au local").complete)
         assertFalse(SaisieAffaire(categorie = "panne", titre = "  ", description = "Au local").complete)
         assertTrue(SaisieAffaire(categorie = "panne", titre = "Fuite", description = "Au local").complete)
-        assertTrue(SaisieAffaire(titre = "F").entamee)
+        assertTrue(SaisieAffaire(titre = "F").entamee(SaisieAffaire()))
     }
 
     @Test

@@ -26,6 +26,7 @@ import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.ChampDate
 import fr.coprofirst.app.commun.LigneACocher
+import fr.coprofirst.app.commun.acces.ChampPersonne
 import fr.coprofirst.app.commun.arrivee.BienvenueAuGroupe
 import fr.coprofirst.app.commun.LigneFiche
 import fr.coprofirst.app.commun.TonAvis
@@ -33,7 +34,6 @@ import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.texte.Recherche
 import fr.coprofirst.app.commun.texte.phraseEnGras
 import fr.coprofirst.app.fonctions.monlot.Bail
-import fr.coprofirst.app.fonctions.monlot.ChampPersonne
 import fr.coprofirst.app.fonctions.monlot.Feuille
 import fr.coprofirst.app.fonctions.monlot.LotDuCompte
 import fr.coprofirst.app.fonctions.monlot.designation

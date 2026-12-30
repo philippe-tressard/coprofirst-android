@@ -103,7 +103,7 @@ lecture l'emporte, ce fichier et la saisie changent ensemble.
 | Permission (`AndroidManifest.xml`) | À quoi elle sert |
 |---|---|
 | `android.permission.INTERNET` | parler au site de la résidence, en HTTPS seulement (le clair est refusé par le manifeste) |
-| `android.permission.CAMERA` | lire, sur l'appareil, le QR code de la fiche d'arrivée ; l'image ne quitte pas l'appareil |
+| `android.permission.CAMERA` | lire, sur l'appareil, le QR code de la fiche d'arrivée ; cette image ne quitte pas l'appareil. Au conseil syndical et à l'administrateur, photographier une clé ou un matériel de la copropriété (#814) : la photo part à la résidence seule |
 | `android.permission.USE_BIOMETRIC` | rouvrir la session gardée au Keystore ; l'app ne reçoit que la réponse du système |
 | `android.permission.ACCESS_NETWORK_STATE` | savoir si le réseau est là, pour la consultation hors ligne ; rien ne quitte l'appareil |
 | `android.permission.POST_NOTIFICATIONS` | avertir le téléphone de l'alerte d'une actualité urgente (#280) ou, au conseil syndical et à l'administrateur, d'un dossier urgent (#790) ; demandée après « Activer » dans la cloche, jamais au lancement |
@@ -136,14 +136,14 @@ sauf `ID appareil`, partagé avec Google pour l'acheminement des notifications e
 
 | Code (§4) | Case de la Play Console | Ce que c'est | Obligatoire ? | Finalités |
 |---|---|---|---|---|
-| `Nom` | Informations personnelles › Nom | nom et prénom du profil ; noms d'un annuaire tenu par le conseil ; nom de la personne extérieure à qui un badge du lot est confié (#632) ; ancien copropriétaire et nom de l'interphone d'une arrivée déclarée (#737, facultatifs) | obligatoire | Fonctionnement de l'app, Gestion du compte |
-| `E-mail` | Informations personnelles › Adresse e-mail | le courriel de connexion ; celui d'un annuaire ou d'une personne extérieure (#632, facultatif) | obligatoire | Fonctionnement de l'app, Gestion du compte |
-| `Téléphone` | Informations personnelles › Numéro de téléphone | le téléphone du profil ; celui d'un annuaire ou d'une personne extérieure (#632) | facultatif | Fonctionnement de l'app |
+| `Nom` | Informations personnelles › Nom | nom et prénom du profil ; noms d'un annuaire tenu par le conseil ; nom de la personne extérieure à qui un badge du lot (#632), une clé ou un matériel de la copropriété (#814) est confié ; ancien copropriétaire et nom de l'interphone d'une arrivée déclarée (#737, facultatifs) | obligatoire | Fonctionnement de l'app, Gestion du compte |
+| `E-mail` | Informations personnelles › Adresse e-mail | le courriel de connexion ; celui d'un annuaire ou d'une personne extérieure (#632, #814, facultatif) | obligatoire | Fonctionnement de l'app, Gestion du compte |
+| `Téléphone` | Informations personnelles › Numéro de téléphone | le téléphone du profil ; celui d'un annuaire ou d'une personne extérieure (#632, #814) | facultatif | Fonctionnement de l'app |
 | `ID utilisateur` | Informations personnelles › ID utilisateur | le compte et sa session (cookies posés par la résidence) | obligatoire | Fonctionnement de l'app, Gestion du compte |
-| `Autres infos` | Informations personnelles › Autres informations | mot de passe, preuve d'une passkey (signée par l'appareil, sans la clé, #638 ; ou le code à usage unique que le navigateur rapporte, #698), société, fonction (celle d'une personne extérieure à qui un badge est confié, #632), statut et bâtiment demandés, réglages du compte, rôles donnés par un administrateur, réponses facultatives sur une arrivée ou un achat (date, biens, achat à plusieurs, #737) | obligatoire | Fonctionnement de l'app, Gestion du compte, Analyses |
-| `Photos` | Photos et vidéos › Photos | la photo de profil que la personne choisit elle-même dans le sélecteur du système, seule image que l'app reçoit (aucune permission) ; réduite et réécrite sur l'appareil avant de partir, sans lieu, date ni modèle ; toute personne qui a un compte dans la résidence peut la voir (#798) | facultatif | Fonctionnement de l'app, Gestion du compte |
+| `Autres infos` | Informations personnelles › Autres informations | mot de passe, preuve d'une passkey (signée par l'appareil, sans la clé, #638 ; ou le code à usage unique que le navigateur rapporte, #698), société, fonction (celle d'une personne extérieure à qui un badge, une clé ou un matériel est confié, #632, #814), statut et bâtiment demandés, réglages du compte, rôles donnés par un administrateur, réponses facultatives sur une arrivée ou un achat (date, biens, achat à plusieurs, #737) | obligatoire | Fonctionnement de l'app, Gestion du compte, Analyses |
+| `Photos` | Photos et vidéos › Photos | la photo de profil que la personne choisit elle-même dans le sélecteur du système (aucune permission) ; toute personne qui a un compte dans la résidence peut la voir (#798). Celles d'une clé ou d'un matériel de la copropriété, que le conseil syndical ou l'administrateur prend ou choisit, lues par eux seuls (#814). L'app ne reçoit aucune autre image ; chacune est réduite et réécrite sur l'appareil avant de partir, sans lieu, date ni modèle | facultatif | Fonctionnement de l'app, Gestion du compte |
 | `Messages` | Messages › Autres messages dans l'application | les messages d'une affaire | facultatif | Fonctionnement de l'app, Analyses |
-| `Contenu utilisateur` | Activité dans les applications › Autre contenu généré par l'utilisateur | affaires, annonces, idées, avis, votes, commentaires, questions, demandes de badge | facultatif | Fonctionnement de l'app, Analyses |
+| `Contenu utilisateur` | Activité dans les applications › Autre contenu généré par l'utilisateur | affaires, annonces, idées, avis, votes, commentaires, questions, demandes de badge, fiches des clés et du matériel de la copropriété (#814) | facultatif | Fonctionnement de l'app, Analyses |
 | `Interactions` | Activité dans les applications › Interactions avec l'application | les écrans vus, sous le chemin de la page équivalente du site, le canal « android » et la classe de l'appareil (téléphone, tablette, TV, montre, voiture, ordinateur ; ni modèle, ni version du système, ni identifiant, #77) : la mesure d'audience de la résidence, rattachée au compte s'il répond « Oui, avec mon nom » ; comptée par jour sans lui s'il répond « Non, anonyme » (#769) ; **jamais** s'il a refusé avant ce texte | facultatif | Analyses |
 | `ID appareil` | Identifiants de l'appareil ou autres | le jeton d'appareil des notifications (FCM), l'identifiant d'installation Firebase et l'abonnement (#280), seulement après « Activer », relais allumé (`RelaisPush.ACTIF`) ; le jeton de la montre Wear OS reliée et son identifiant (#207), seulement si une montre porte l'app (liaison allumée, `LiaisonMontre.ACTIF`) ; **partagés avec Google** (Firebase Cloud Messaging, Data Layer de Wear OS), pour l'acheminement seulement, sans contenu | facultatif | Fonctionnement de l'app |
 
@@ -249,6 +249,19 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `postBailleurArrivantsBailIdRendreAcces` | — |
 | `postBailleurArrivantsBailIdBienvenue` | — |
 | `putAccesTypeCleObjetIdPersonneExterieure` | `Nom` `E-mail` `Téléphone` `Autres infos` |
+| `postMateriel` | `Contenu utilisateur` |
+| `patchMaterielObjetId` | `Contenu utilisateur` |
+| `patchMaterielObjetIdArchivage` | — |
+| `deleteMaterielObjetId` | — |
+| `postMaterielObjetIdPhotos` | `Photos` |
+| `postMaterielObjetIdPrendre` | — |
+| `postMaterielObjetIdConfier` | `Nom` `E-mail` `Téléphone` `Autres infos` |
+| `patchMaterielPretsDetentionId` | — |
+| `postMaterielPretsDetentionIdRendre` | — |
+| `postMaterielObjetIdVu` | — |
+| `postMaterielObjetIdPerdre` | — |
+| `postMaterielObjetIdRetrouver` | — |
+| `postUploadsFichier` | `Photos` |
 | `deleteAccesTypeCleObjetIdPersonneExterieure` | — |
 | `postDelegations` | `Contenu utilisateur` |
 | `postDelegationsDelegationIdAccepter` | — |

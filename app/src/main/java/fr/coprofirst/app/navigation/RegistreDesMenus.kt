@@ -42,6 +42,11 @@ data class ContexteDeMenu(
     val idDuCompte: Int? = null,
     /** L'onglet sur lequel la porte ouvre la page (`Destination.Page.onglet`, #657) ; `null` : le premier. */
     val ongletVise: OngletVise? = null,
+    /**
+     * Ce que la porte visait est ouvert, et ne doit pas se rouvrir (#814) : une feuille s'ouvre une fois, alors que la page, elle,
+     * se recompose à chaque retour d'une fiche. Un onglet visé ne le dit pas : revenir le retrouve.
+     */
+    val viseeFaite: () -> Unit = {},
     /** La question de la mesure d'audience (#757), pour le Profil ; non branchée, y répondre échoue au lieu de se dire enregistré. */
     val questionMesure: QuestionMesure = QuestionMesure(reponse = null, reposee = false, plusTard = {}) { error("questionMesure n'est pas branchée") },
 )

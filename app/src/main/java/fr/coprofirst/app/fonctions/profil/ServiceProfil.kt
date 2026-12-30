@@ -14,12 +14,10 @@ import fr.coprofirst.api.routes.AuthApi
 import fr.coprofirst.api.routes.UploadsApi
 import fr.coprofirst.app.commun.apercu.ServiceNoms
 import fr.coprofirst.app.commun.apercu.ServiceNomsApi
-import fr.coprofirst.app.commun.pieces.PiecesLocales
+import fr.coprofirst.app.commun.pieces.PASSAGE_DES_PHOTOS
+import fr.coprofirst.app.commun.pieces.envoyerLaPhoto
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.appelerInterruptible
 import fr.coprofirst.app.commun.texte.nulSiVide
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -93,7 +91,7 @@ interface ServiceProfil : ServiceNoms {
 class ServiceProfilApi(
     private val session: SessionOuverte,
     /** Le fichier d'un envoi y passe, le temps de partir : le cache de l'app, vidé au lancement (`PiecesLocales`). */
-    private val passage: File = File(System.getProperty("java.io.tmpdir").orEmpty(), PiecesLocales.DOSSIER),
+    private val passage: File = PASSAGE_DES_PHOTOS,
 ) : ServiceProfil, ServiceNoms by ServiceNomsApi(session) {
     private suspend fun <R> auth(requete: AuthApi.() -> R): R = session.appeler { base, client -> AuthApi(base, client).requete() }
 
@@ -117,17 +115,8 @@ class ServiceProfilApi(
     }
 
     override suspend fun changerPhoto(jpeg: ByteArray): String? {
-        val fichier = withContext(Dispatchers.IO) {
-            passage.mkdirs()
-            // Un nom neutre : celui de la photo dans l'appareil ne part pas.
-            File.createTempFile("photo", ".jpg", passage).apply { writeBytes(jpeg) }
-        }
-        try {
-            val reponse = session.appelerInterruptible { base, client -> UploadsApi(base, client).postUploadsAvatar(fichier) }
-            return ((reponse as? JsonObject)?.get("url") as? JsonPrimitive)?.contentOrNull ?: moi().photoUrl
-        } finally {
-            fichier.delete()
-        }
+        val reponse = session.envoyerLaPhoto(jpeg, passage) { base, client, fichier -> UploadsApi(base, client).postUploadsAvatar(fichier) }
+        return ((reponse as? JsonObject)?.get("url") as? JsonPrimitive)?.contentOrNull ?: moi().photoUrl
     }
 
     override suspend fun retirerPhoto() = session.appeler { base, client -> UploadsApi(base, client).deleteUploadsAvatar() }

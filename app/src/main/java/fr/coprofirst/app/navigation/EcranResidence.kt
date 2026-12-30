@@ -364,7 +364,7 @@ private fun ResidenceOuverte(
                 },
             ) {
                 val id = ficheId
-                fun contexteDePage(page: PageDeNavigation) = contexteDe(page, barreDuHaut).copy(ongletVise = ongletVise)
+                fun contexteDePage(page: PageDeNavigation) = contexteDe(page, barreDuHaut).copy(ongletVise = ongletVise, viseeFaite = { ongletVise = null })
                 val contexteDeFiche: (BarreDuHaut) -> ContexteDeMenu? = { barreFiche ->
                     // La fiche reçoit une page à son titre : elle n'est pas une page de la barre.
                     titreFiche?.let {

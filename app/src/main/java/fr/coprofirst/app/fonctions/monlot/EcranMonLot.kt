@@ -113,8 +113,6 @@ object ReperesMonLot {
     fun note(id: Int) = "acces.note.$id"
     fun modifieLe(id: Int) = "acces.modifieLe.$id"
     fun chezLocataire(id: Int) = "acces.chezLocataire.$id"
-    const val CONFIER_FONCTION = "acces.confier.fonction"
-    const val CONFIER_NOM = "acces.confier.nom"
     const val REPRENDRE_CONFIRMER = "acces.reprendre.confirmer"
 
     // « Exporter en PDF », en tête de « Ma fiche » (#696).

@@ -56,5 +56,8 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
 
         /** Retirer sa photo de profil : DELETE /uploads/avatar (coprofirst#4351, #798). */
         val RETRAIT_DE_PHOTO = VersionContrat(4, 45, 0)
+
+        /** Les clés et le matériel de la copropriété, tenus par le conseil (coprofirst#4362, #814). */
+        val MATERIEL_ET_CLES = VersionContrat(4, 47, 0)
     }
 }

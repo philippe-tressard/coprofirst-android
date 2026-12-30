@@ -92,4 +92,6 @@ fun MentionPersonneExterieure(personne: PersonneExterieure, modifier: Modifier =
 /** Les repères d'un accès communs aux deux écrans. */
 object ReperesAcces {
     const val PERSONNE_EXTERIEURE = "acces.personneExterieure"
+    const val CONFIER_FONCTION = "acces.confier.fonction"
+    const val CONFIER_NOM = "acces.confier.nom"
 }

@@ -6,8 +6,6 @@ package fr.coprofirst.app.fonctions.monlot
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,15 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -33,11 +27,10 @@ import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.Carte
-import fr.coprofirst.app.commun.EnTeteDepliable
+import fr.coprofirst.app.commun.EnTeteQuiSeMontre
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.annuaire.Coordonnees
 import fr.coprofirst.app.commun.texte.Separateur
-import kotlinx.coroutines.launch
 
 /**
  * Un locataire dans la liste des baux (`SectionPersonneBaux.svelte`, coprofirst#4364) : le bandeau qui plie sa section — son nom, son
@@ -136,30 +129,4 @@ private fun phraseDesBailleurs(noms: List<String>): String = when (noms.size) {
     0 -> stringResource(R.string.monlot_bailleur_non_renseigne)
     1 -> stringResource(R.string.monlot_bailleur_nomme, noms.first())
     else -> stringResource(R.string.monlot_bailleurs_nommes, noms.joinToString(", "))
-}
-
-/**
- * L'en-tête d'un bloc de l'accordéon (`EnTeteDepliable`) : l'ouvrir replie le voisin, et tout remonte — le haut du bloc qu'on vient de
- * toucher revient à l'écran s'il en est sorti (`enVueApresRendu`). Le contenu se montre sans animation : le repli du voisin, animé,
- * déplacerait le bloc pendant qu'on le ramène.
- */
-@Composable
-private fun EnTeteQuiSeMontre(ouvert: Boolean, action: String, basculer: () -> Unit, repere: String, contenu: @Composable () -> Unit) {
-    val ancre = remember { BringIntoViewRequester() }
-    val portee = rememberCoroutineScope()
-    EnTeteDepliable(
-        ouvert, action,
-        {
-            basculer()
-            if (!ouvert) {
-                portee.launch {
-                    withFrameNanos { }
-                    ancre.bringIntoView()
-                }
-            }
-        },
-        Modifier.bringIntoViewRequester(ancre).testTag(repere),
-    ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { contenu() }
-    }
 }

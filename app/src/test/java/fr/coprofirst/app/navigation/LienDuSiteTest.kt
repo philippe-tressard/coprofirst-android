@@ -62,11 +62,20 @@ class LienDuSiteTest {
             "/residence/reglement#question-reglement-3" to Destination.Page("residence", "reglement"),
             "/espace-cs" to Destination.Page("espace-cs"),
             "/espace-cs/reporting#point-cs-8" to Destination.Page("espace-cs", "reporting"),
+            // Le rappel d'un retour attendu (#814) : l'onglet reçoit l'objet que l'ancre nomme.
+            "/espace-cs/materiel#objet-12" to Destination.Page("espace-cs", "materiel", "objet-12"),
+            "/espace-cs/materiel" to Destination.Page("espace-cs", "materiel"),
             "/espace-cs/courriels" to Destination.Page("espace-cs", "courriels"),
             "/admin?onglet=a_traiter" to Destination.Page("admin"),
             "/profil" to Destination.Page("profil"),
         )
         assertEquals(attendues, attendues.mapValues { (lien, _) -> LienDuSite.deLAlerte(lien) })
+    }
+
+    @Test
+    fun lObjetViseSeLitDansSonAncreSeule() {
+        assertEquals(12, LienDuSite.objetVise("objet-12"))
+        listOf(null, "", "archives", "objet-", "objet-12-3", "objet-99999999999").forEach { assertNull(it, LienDuSite.objetVise(it)) }
     }
 
     /** Sans écran dans l'app, ou hors de la résidence : rien ne s'ouvre, et rien ne revient au fil. */

@@ -51,7 +51,7 @@ interdire 'ModalBottomSheet\(' "feuille écrite à la main — passer par Feuill
 # La confirmation d'un geste s'écrit une fois, `ConfirmationDeGeste` (#531) : un seul « Annuler », le verbe
 # grisé hors ligne. Dispensées : les boîtes de saisie, l'abandon d'un brouillon, une proposition, un avis sans geste.
 BOITES_A_PART='commun/(ConfirmationDeGeste|SignalementAuConseil|validations/GestesValidations)'
-BOITES_A_PART+='|fonctions/(admin/(OngletATraiter|QuestionDeRole)|affaires/(FeuilleNouvelleAffaire|GestesHistorique)|profil/(ElementsProfil|FormulairesProfil))'
+BOITES_A_PART+='|fonctions/(admin/(OngletATraiter|QuestionDeRole)|affaires/GestesHistorique|profil/(ElementsProfil|FormulairesProfil))'
 autotest_motif "confirmation écrite à la main" 'AlertDialog\(' '    AlertDialog(onDismissRequest = f,' \
   '    ConfirmationDeGeste(titre, null, verbe, repere, fermer) { agir() }'
 interdire 'AlertDialog\(' "confirmation écrite à la main — passer par ConfirmationDeGeste (commun/ConfirmationDeGeste.kt)" \

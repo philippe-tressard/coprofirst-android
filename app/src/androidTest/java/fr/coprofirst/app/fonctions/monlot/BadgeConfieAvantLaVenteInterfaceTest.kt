@@ -81,10 +81,10 @@ class BadgeConfieAvantLaVenteInterfaceTest {
 
         ecran.toucherTag(ReperesMonLot.confier(BADGE))
         ecran.attendre(hasText(mots.confier) and isHeading())
-        assertEquals("la saisie est vierge", listOf("", ""), listOf(saisi(ReperesMonLot.CONFIER_FONCTION), saisi(ReperesMonLot.CONFIER_NOM)))
+        assertEquals("la saisie est vierge", listOf("", ""), listOf(saisi(ReperesAcces.CONFIER_FONCTION), saisi(ReperesAcces.CONFIER_NOM)))
         ecran.onNodeWithTag(ReperesMonLot.ENREGISTRER).assertIsNotEnabled()
-        ecran.amenerTag(ReperesMonLot.CONFIER_FONCTION).performTextInput("Voisin")
-        ecran.amenerTag(ReperesMonLot.CONFIER_NOM).performTextInput("Paul ESSAI")
+        ecran.amenerTag(ReperesAcces.CONFIER_FONCTION).performTextInput("Voisin")
+        ecran.amenerTag(ReperesAcces.CONFIER_NOM).performTextInput("Paul ESSAI")
         ecran.toucherTag(ReperesMonLot.ENREGISTRER)
         ecran.attendreTexte(enUneLigne("Voisin", "Paul ESSAI"), useUnmergedTree = true) // la liste est relue
         assertEquals(
@@ -103,7 +103,7 @@ class BadgeConfieAvantLaVenteInterfaceTest {
         ecran.attendreTag(ReperesMonLot.confier(BADGE), mots.modifier)
         ecran.toucherTag(ReperesMonLot.confier(BADGE))
         ecran.attendre(hasText(mots.modifier) and isHeading())
-        assertEquals(listOf("Infirmière", "Lucie EXEMPLE"), listOf(saisi(ReperesMonLot.CONFIER_FONCTION), saisi(ReperesMonLot.CONFIER_NOM)))
+        assertEquals(listOf("Infirmière", "Lucie EXEMPLE"), listOf(saisi(ReperesAcces.CONFIER_FONCTION), saisi(ReperesAcces.CONFIER_NOM)))
     }
 
     @Test

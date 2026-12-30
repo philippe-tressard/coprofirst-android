@@ -43,6 +43,7 @@ import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.navigation.Destination
 import fr.coprofirst.app.navigation.DroitsOnglet
+import fr.coprofirst.app.navigation.OngletVise
 import fr.coprofirst.app.navigation.OngletsDuSite
 import fr.coprofirst.app.navigation.ouverts
 import fr.coprofirst.app.session.ErreurService
@@ -107,7 +108,7 @@ fun EcranAffaires(contexte: ContexteDeMenu) {
     val service = remember(contexte.session) { ServiceAffairesApi(contexte.session) }
     val adresse = contexte.session.installation.url
     PageHorsLigne {
-        EcranAffaires(service, contexte.barre, contexte.droits, { id -> lienAffaire(id, adresse) }) { id ->
+        EcranAffaires(service, contexte.barre, contexte.droits, { id -> lienAffaire(id, adresse) }, contexte.ongletVise, contexte.viseeFaite) { id ->
             contexte.ouvrir(Destination.Element(NATURE_AFFAIRE, id.toString()))
         }
     }
@@ -142,6 +143,8 @@ internal fun EcranAffaires(
     barre: BarreDuHaut,
     droits: DroitsOnglet,
     lienSite: (Int) -> String?,
+    vise: OngletVise? = null,
+    viseeFaite: () -> Unit = {},
     ouvrir: (Int) -> Unit,
 ) {
     val etat = remember(service) { EtatAffaires(service) }
@@ -150,7 +153,15 @@ internal fun EcranAffaires(
     val onglets = remember(droits) { OngletsDuSite.ouverts(PAGE, droits) }
     // Un onglet que la réserve retire ne s'atteint pas (la redirection du site).
     val actif = onglet.takeIf { id -> onglets.any { it.id == id } } ?: ONGLET_LISTE
+    // Un autre écran ouvre un dossier (`nouvelleAffaire`), une fois : sa catégorie est posée ; le « + », lui, part de rien.
     var nouvelle by rememberSaveable { mutableStateOf(false) }
+    var categorie by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(vise) {
+        if (vise?.onglet != ONGLET_NOUVELLE) return@LaunchedEffect
+        categorie = vise.sous.orEmpty()
+        nouvelle = true
+        viseeFaite()
+    }
     val contexteOnglet = remember(etat) { ContexteAffaires(etat, lienSite, { nouvelle = true }) { ouvrir(it.id) } }
 
     LaunchedEffect(etat) { etat.charger() }
@@ -174,7 +185,7 @@ internal fun EcranAffaires(
         }
     }
     if (nouvelle) {
-        FeuilleNouvelleAffaire(etat.referentiels, etat.erreurReferentiels, service, fermer = { nouvelle = false }) { creee ->
+        FeuilleNouvelleAffaire(etat.referentiels, etat.erreurReferentiels, service, fermer = { nouvelle = false; categorie = "" }, SaisieAffaire(categorie)) { creee ->
             etat.ajouter(creee)
             onglet = ONGLET_LISTE
         }
@@ -202,5 +213,12 @@ const val NATURE_AFFAIRE = "affaire"
 /** La page du site que porte ce menu (`pages.ts`) et ses onglets. */
 internal const val PAGE = "mes-demandes"
 internal const val ONGLET_LISTE = "liste"
+
+/** Ce n'est pas un onglet : la porte y ouvre « Nouveau dossier », sur une catégorie. */
+private const val ONGLET_NOUVELLE = "nouvelle"
+
+/** « Nouveau dossier » depuis un autre écran, sa catégorie choisie (`lienNouvelleAffaire` du site) : une panne, depuis un matériel (#814). */
+fun nouvelleAffaire(categorie: String) = Destination.Page(PAGE, ONGLET_NOUVELLE, categorie)
+
 internal const val ONGLET_KANBAN = "kanban"
 internal const val ONGLET_ARCHIVES = "archives"

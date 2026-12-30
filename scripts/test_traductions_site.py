@@ -54,6 +54,8 @@ DIVERGENCES: dict[str, str] = {
                            "RubriqueDocuments.svelte ne passe pas son abrégé par la traduction",
     "repondre_votre_reponse": "la réponse écrite dans un dossier (« Your reply ») : au site, « Votre réponse » nomme depuis "
                               "v4.60.1 les deux réponses à la question de la mesure d'audience (« Your answer »)",
+    "materiel_note": "le texte libre d'une fiche (« Note ») : le catalogue n'a que la note d'une évaluation (« Rating »), "
+                     "que le site affiche ici aussi, à tort",
 }
 
 
