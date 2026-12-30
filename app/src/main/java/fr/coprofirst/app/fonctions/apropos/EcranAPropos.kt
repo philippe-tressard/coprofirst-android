@@ -205,7 +205,7 @@ private fun Ligne(
     ) {
         icone?.let { Icon(it, contentDescription = null, tint = if (actif) couleurs.primary else couleurs.textMuted) }
         AuxDeuxBords(Modifier.weight(1f).padding(vertical = Mise.serre)) {
-            Text(libelle, color = teinte)
+            Text(libelle, color = teinte, modifier = Modifier.padding(end = Mise.ecart))
             valeur?.let { Text(it, color = couleurs.textMuted, style = MaterialTheme.typography.bodyMedium) }
         }
         Icon(

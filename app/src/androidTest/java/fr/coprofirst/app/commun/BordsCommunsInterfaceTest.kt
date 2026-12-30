@@ -53,9 +53,10 @@ class BordsCommunsInterfaceTest {
         assertTrue("la phrase prend la largeur", texte(PHRASE).run { right - left } > LARGEUR * 0.6f)
     }
 
+    /** Dans une carte d'un téléphone de 360 dp, le plus étroit des courants : la mise en page d'avant #799 n'y change pas. */
     @Test
     fun auTexteCourantReessayerResteACoteDUnePhraseDePlusieursLignes() {
-        poser { MessageErreur(PHRASE) {} }
+        poser(largeur = 288.dp) { MessageErreur(PHRASE) {} }
         val phrase = texte(PHRASE)
         val geste = texte("Réessayer")
         assertTrue("à droite", geste.left >= phrase.right)

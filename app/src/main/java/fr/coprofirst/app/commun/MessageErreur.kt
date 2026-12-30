@@ -36,7 +36,7 @@ import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.session.ErreurService
 
 /** La largeur, en cadratins, que la phrase et sa pastille gardent à côté de « Réessayer ». */
-private const val CADRATINS = 12
+private const val CADRATINS = 10
 
 /** La phrase d'une erreur : celle du serveur s'il en a donné une, sinon celle de l'app. */
 @Composable
@@ -63,7 +63,7 @@ fun MessageErreur(erreur: ErreurService, modifier: Modifier = Modifier, reessaye
 @Composable
 fun MessageErreur(texte: String, modifier: Modifier = Modifier, reessayer: (() -> Unit)? = null) {
     val couleurs = LocalCouleurs.current
-    // Une dizaine de cadratins : à la taille du texte choisie, pas en points fixes.
+    // En cadratins : à la taille du texte choisie, pas en points fixes.
     val lisible = with(LocalDensity.current) { MaterialTheme.typography.bodyMedium.fontSize.toDp() } * CADRATINS
     FlowRow(
         modifier = modifier
