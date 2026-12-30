@@ -91,6 +91,7 @@ class OngletLocationInterfaceTest {
     @Test
     fun leBailleurRemetPuisReprendUnBadge() {
         ouvrir()
+        ecran.ouvrirLeBail(3)
         ecran.attendreTag(ReperesMonLot.badgesDuBail(3))
         // Le Vigik perdu, chez le locataire : il se lit d'un bloc, il revient, mais ne se remet pas.
         ecran.amener(hasTestTag(ReperesMonLot.badgesDuBail(3)) and hasAnyDescendant(hasText("9B0E33D1") and hasText("Chez locataire")))
@@ -114,6 +115,7 @@ class OngletLocationInterfaceTest {
     @Test
     fun leBailleurChoisitParmiSesLots() {
         ouvrir()
+        ecran.ouvrirLeBail(3)
         ecran.toucherTag(ReperesMonLot.accesDuBail(3))
         ecran.attendreTag(ReperesMonLot.badgeDuBail("vigik.12"))
         ecran.amenerTag(ReperesMonLot.badgeDuBail("vigik.12")).assertIsOn()
@@ -134,6 +136,7 @@ class OngletLocationInterfaceTest {
     fun leRefusDuServeurSAfficheTelQuel() {
         residence.refusAuBailleur = "Ce bail est terminé : ses badges ne se remettent plus."
         ouvrir()
+        ecran.ouvrirLeBail(3)
         ecran.toucherTag(ReperesMonLot.remettreBadge(3, "vigik.12"))
         ecran.attendreTexte("Ce bail est terminé : ses badges ne se remettent plus.")
         ecran.attendreTag(ReperesMonLot.remettreBadge(3, "vigik.12"))
@@ -153,6 +156,7 @@ class OngletLocationInterfaceTest {
             }
         }
         ecran.toucherTag(ReperesMonLot.onglet("location"))
+        ecran.ouvrirLeBail(3)
         ecran.attendreTag(ReperesMonLot.rendreBadge(3, "vigik.13"))
         ecran.toucherTag(ReperesMonLot.onglet("badges"))
         ecran.toucherTexte("Tout récupérer", substring = true)
@@ -160,6 +164,7 @@ class OngletLocationInterfaceTest {
         ecran.attendreTexte("Accès récupérés")
         assertEquals(listOf("POST /api/bailleur/baux/3/recuperer-acces"), gestes())
         ecran.toucherTag(ReperesMonLot.onglet("location"))
+        ecran.ouvrirLeBail(3)
         ecran.attendreTag(ReperesMonLot.badgesDuBail(3))
         ecran.attendreDisparitionTag(ReperesMonLot.rendreBadge(3, "vigik.13"))
     }
@@ -168,6 +173,7 @@ class OngletLocationInterfaceTest {
     @Test
     fun leBailleurLitCeQuiSEstFaitSurSonBail() {
         ouvrir()
+        ecran.ouvrirLeBail(3)
         ecran.attendreTag(ReperesMonLot.historiqueDuBail(3))
         assertTrue("replié, il ne se demande pas", residence.recues.none { it.contains("/historique") })
         ecran.toucherTag(ReperesMonLot.historiqueDuBail(3))

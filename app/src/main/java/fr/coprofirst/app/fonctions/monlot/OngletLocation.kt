@@ -36,6 +36,7 @@ import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.Carte
+import fr.coprofirst.app.commun.ChampRecherche
 import fr.coprofirst.app.commun.EnTeteDepliable
 import fr.coprofirst.app.commun.LigneFiche
 import fr.coprofirst.app.commun.NoteEnCarte
@@ -86,14 +87,14 @@ fun OngletLocation(donnees: DonneesMonLot, service: ServiceMonLot, avis: AvisDuG
 }
 
 /**
- * Les baux, actifs ou archives (les deux sous-onglets du site, `bauxParEtat`), une carte par personne et
+ * Les baux, actifs ou archives (les deux sous-onglets du site, `bauxParEtat`), une section pliable par personne (`SectionsDeBaux.kt`) et
  * l'inventaire de chaque bail : la liste commune à « Gestion locative » et à Espace CS › Baux (#656), comme
  * `OngletGestionLocative` du site, que ses deux écrans emploient. `gestes` pose sous un bail ceux de l'écran
  * qui en a, `badges` ceux de son lot, `accueil` sous l'en-tête de la personne ceux qui la visent, elle ; `lots` nomme le lot d'un
  * bail (ceux du compte, ou ceux de la résidence pour le conseil) ; `historique`, ce qui s'est fait sur chacun, et aux Archives
  * les baux supprimés (#676) et les lots rendus sans bail (#716) ; `avis` dit le commentaire ajouté à un bail.
- * `auConseil` : ce que les Archives rangent pour lui seul (#788).
- * `vise` : l'alerte d'un lot rendu ouvre la liste sur ses Archives, où le motif se lit (#770).
+ * `auConseil` : non nul, la liste est celle du conseil (coprofirst#4364) — elle se cherche, nomme le bailleur, et ses Archives rangent
+ * pour lui seul les locataires successifs (#788). `vise` : l'alerte d'un lot rendu ouvre la liste sur ses Archives, où le motif se lit (#770).
  */
 @Composable
 fun ListeDeBaux(
@@ -104,10 +105,11 @@ fun ListeDeBaux(
     gestes: (@Composable (Bail) -> Unit)? = null,
     accueil: (@Composable (Bail) -> Unit)? = null,
     vise: OngletVise? = null,
-    auConseil: @Composable () -> Unit = {},
+    auConseil: (@Composable () -> Unit)? = null,
+    etat: EtatDesBaux = rememberEtatDesBaux(vise),
     badges: @Composable (Bail) -> Unit = {},
 ) {
-    var archives by rememberSaveable(vise) { mutableStateOf(vise?.sous == SOUS_ONGLET_ARCHIVES) }
+    val archives = etat.archives
     val actifs = baux.filter { it.enCours }
     val termines = baux.filter { it.termine }
     val groupes = GroupesDeBaux.parLocataire(if (archives) termines else actifs)
@@ -118,32 +120,48 @@ fun ListeDeBaux(
         ).forEachIndexed { rang, (valeur, libelle) ->
             SegmentedButton(
                 selected = archives == valeur,
-                onClick = { archives = valeur },
+                onClick = { etat.voir(valeur) },
                 shape = SegmentedButtonDefaults.itemShape(rang, 2),
             ) { Text(libelle) }
         }
     }
-    if (groupes.isEmpty()) {
-        NoteEnCarte(stringResource(if (archives) R.string.monlot_aucun_bail_termine else R.string.monlot_aucun_bail_actif_point))
+    val conseil = auConseil != null
+    if (conseil) {
+        ChampRecherche(etat.recherche, etat::chercher, stringResource(R.string.monlot_rechercher_bail), ReperesMonLot.RECHERCHE_DES_BAUX)
+    }
+    // Le nom de chaque lot, lu une fois : la recherche le trouve et le bloc le montre.
+    val lieux = lots.associate { it.id to it.designation() }
+    val trouves = if (conseil) BauxEnListe.chercher(groupes, lieux, etat.recherche) else groupes
+    if (trouves.isEmpty()) {
+        NoteEnCarte(
+            stringResource(
+                when {
+                    groupes.isNotEmpty() -> R.string.monlot_aucun_bail_trouve
+                    archives -> R.string.monlot_aucun_bail_termine
+                    else -> R.string.monlot_aucun_bail_actif_point
+                },
+            ),
+        )
     } else {
         val pose = SurChaqueBail(historique, avis, gestes, badges)
-        groupes.forEach { groupe ->
+        val ouverte = etat.ouverte(trouves)
+        trouves.forEach { groupe ->
             val premier = groupe.baux.first()
-            CarteDeBaux(
-                PersonneDuBail(premier.nomLocataire, premier.locataireEmail, premier.locataireTelephone),
-                groupe.baux, { bail -> lots.firstOrNull { it.id == bail.lotId } }, pose,
-            ) { accueil?.invoke(premier) }
+            val estOuverte = ouverte?.cle == groupe.cle
+            key(groupe.cle) {
+                SectionDeBaux(
+                    groupe, estOuverte, { etat.basculer(groupe, estOuverte) }, { bail -> lots.firstOrNull { it.id == bail.lotId } },
+                    pose, conseil,
+                ) { accueil?.invoke(premier) }
+            }
         }
     }
     if (archives) {
         BauxSupprimes(historique, baux)
         LotsRendus(historique, baux)
-        auConseil()
+        auConseil?.invoke()
     }
 }
-
-/** Le sous-onglet « Archives » des baux, tel que le site le nomme (`OngletsDuSite.sousOnglets`). */
-private const val SOUS_ONGLET_ARCHIVES = "archives"
 
 /** La phrase qui suit la liste : où se font les gestes qu'elle n'offre pas. */
 @Composable
@@ -195,13 +213,27 @@ fun CarteDeBaux(personne: PersonneDuBail, baux: List<Bail>, lot: (Bail) -> LotDu
 @Composable
 private fun UnBail(bail: Bail, lot: LotDuCompte?, plusieurs: Boolean, pose: SurChaqueBail) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-            if (lot != null) {
-                Text(lot.designation(), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold))
-            }
-            if (plusieurs) PastilleTeinte(LibellesMonLot.statutBail(bail.statut), compacte = true)
-            if (bail.sansBailleur) PastilleTeinte(stringResource(R.string.monlot_sans_bailleur), "badge-gray", compacte = true)
+        TeteDuBail(bail, lot?.designation(), plusieurs)
+        CorpsDuBail(bail, pose)
+    }
+}
+
+/** La ligne du lot d'un bail : son nom, son état quand la personne en a plusieurs, l'absence de bailleur inscrit. */
+@Composable
+internal fun TeteDuBail(bail: Bail, designation: String?, plusieurs: Boolean) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+        if (designation != null) {
+            Text(designation, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = LocalCouleurs.current.text)
         }
+        if (plusieurs) PastilleTeinte(LibellesMonLot.statutBail(bail.statut), compacte = true)
+        if (bail.sansBailleur) PastilleTeinte(stringResource(R.string.monlot_sans_bailleur), "badge-gray", compacte = true)
+    }
+}
+
+/** Ce qui se lit sous le nom du lot : les dates, les notes, les badges, l'inventaire, l'historique et les gestes. */
+@Composable
+internal fun CorpsDuBail(bail: Bail, pose: SurChaqueBail) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         LigneFiche(stringResource(R.string.monlot_entree_le), entreeLue(bail.dateEntree, bail.entreeConnue))
         LigneFiche(stringResource(R.string.monlot_sortie_prevue_le), FormatsDuSite.dateCourte(bail.dateSortiePrevue))
         val enregistree = bail.sortieEnregistree

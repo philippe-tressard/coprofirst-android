@@ -75,6 +75,11 @@ object ReperesMonLot {
     const val ENREGISTRER = "acces.feuille.enregistrer"
     const val SOUS_ONGLET_LOCATION = "acces.location.sousOnglet"
 
+    // La liste des baux (coprofirst#4364) : sa recherche, la section d'une personne (à son premier bail), le bloc d'un lot.
+    const val RECHERCHE_DES_BAUX = "acces.location.recherche"
+    fun personneDuBail(premierBail: Int) = "acces.location.personne.$premierBail"
+    fun lotDuBail(bail: Int) = "acces.location.lot.$bail"
+
     // Les badges sous un bail, en Gestion locative et en Espace CS › Baux (#667).
     fun badgesDuBail(bail: Int) = "acces.location.badges.$bail"
     fun remettreBadge(bail: Int, cle: String) = "acces.location.remettre.$bail.$cle"

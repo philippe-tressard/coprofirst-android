@@ -42,6 +42,7 @@ import fr.coprofirst.app.fonctions.monlot.LotDuCompte
 import fr.coprofirst.app.fonctions.monlot.NoteDeBaux
 import fr.coprofirst.app.fonctions.monlot.SqueletteFiche
 import fr.coprofirst.app.fonctions.monlot.gestesDesBadges
+import fr.coprofirst.app.fonctions.monlot.rememberEtatDesBaux
 import fr.coprofirst.app.navigation.OngletVise
 import fr.coprofirst.app.session.ErreurService
 import kotlinx.coroutines.async
@@ -54,7 +55,7 @@ import kotlinx.coroutines.coroutineScope
  * (#667), le message de bienvenue d'une personne, une fois (#670), et ce qui s'est fait sur
  * chaque bail, supprimé compris (#676), et aux Archives les locataires successifs de chaque lot (#788). Nés dans
  * « Mes lots & accès », l'écran de chacun pour SES lots ; la liste est la même (`ListeDeBaux`), les lots qui nomment un
- * bail sont ceux de la résidence.
+ * bail sont ceux de la résidence. Au conseil, elle se cherche et nomme le bailleur (coprofirst#4364).
  */
 @Composable
 fun OngletBauxCS(contexte: ContexteOnglet) {
@@ -97,6 +98,8 @@ internal fun OngletBauxCS(
     var geste by remember { mutableStateOf<GesteBail?>(null) }
     // La liste se relit APRÈS la fermeture de la feuille : relire dessous la retirerait de l'écran avant son envoi fini.
     var aRelire by remember { mutableStateOf(false) }
+    // Au-dessus du chargement : la recherche et la section ouverte survivent à une relecture.
+    val liste = rememberEtatDesBaux(vise)
     val ressources = LocalResources.current
     val envoi = rememberEnvoi()
     LaunchedEffect(aPreparer) {
@@ -131,7 +134,7 @@ internal fun OngletBauxCS(
             }
             ListeDeBaux(
                 donnees.baux, donnees.lots, service.historiqueDesBaux, avis, gestesDuBail, accueil, vise,
-                auConseil = { service.locatairesDuLot?.let { LocatairesSuccessifs(it, donnees.baux) } },
+                auConseil = { service.locatairesDuLot?.let { LocatairesSuccessifs(it, donnees.baux) } }, etat = liste,
             ) { bail ->
                 // Un copropriétaire inscrit décide seul de ses badges : le conseil les lit (`peutConfier`).
                 BadgesDuBail(bail, donnees.badges, badges.surUnBadge.takeIf { service.decide(bail) })
@@ -149,7 +152,10 @@ internal fun OngletBauxCS(
             }
             val apres: (Int) -> Unit = { texte -> avis.direApresFermeture(ressources.getString(texte)); aRelire = true }
             when (ouvert) {
-                is GesteBail.Arrivant -> FeuilleArrivant(service, ouvert.depart, fermer) { apres(R.string.monlot_arrivant_enregistre) }
+                is GesteBail.Arrivant -> FeuilleArrivant(service, ouvert.depart, fermer) { crees ->
+                    crees.firstOrNull()?.let(liste::montrer)
+                    apres(R.string.monlot_arrivant_enregistre)
+                }
                 is GesteBail.Corriger -> FeuilleCorrigerBail(
                     ouvert.bail, autresBauxDeLaPersonne(donnees.baux, ouvert.bail), service, fermer, ecrit = { aRelire = true },
                 ) { apres(R.string.monlot_bail_corrige) }

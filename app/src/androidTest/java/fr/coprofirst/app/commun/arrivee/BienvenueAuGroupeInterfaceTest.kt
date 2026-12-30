@@ -25,6 +25,7 @@ import fr.coprofirst.app.fonctions.espacecs.contexteEspaceCS
 import fr.coprofirst.app.fonctions.monlot.FixturesBauxCS
 import fr.coprofirst.app.fonctions.monlot.ReperesMonLot
 import fr.coprofirst.app.fonctions.monlot.ResidenceSimulee
+import fr.coprofirst.app.fonctions.monlot.deplier
 import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -104,6 +105,7 @@ class BienvenueAuGroupeInterfaceTest {
     fun dansLesBauxElleSOuvreCochee() {
         ouvrir("programme")
         ecran.toucherTag(ReperesOnglets.onglet("baux"))
+        ecran.deplier(ReperesMonLot.personneDuBail(6))
         ecran.toucherTag(ReperesEspaceCS.bienvenue(6))
         ecran.amenerTag(ReperesEspaceCS.BIENVENUE_AU_GROUPE).assertIsOn()
         ecran.attendreTexte("Décochez si la personne ne veut pas y être annoncée.")
