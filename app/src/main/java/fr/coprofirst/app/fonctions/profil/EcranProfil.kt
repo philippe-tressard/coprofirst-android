@@ -50,6 +50,7 @@ import fr.coprofirst.app.commun.PageHorsLigne
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.Roles
 import fr.coprofirst.app.commun.Section
+import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.commun.acces.LigneSousLeBadge
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
@@ -109,8 +110,9 @@ fun EcranProfil(
 ) {
     var feuille by rememberSaveable { mutableStateOf<Feuille?>(null) }
     var phrase by remember { mutableStateOf<Phrase?>(null) }
-    val photo = rememberChoixDePhoto()
     val avis = remember { AvisDuGeste() }
+    val sansSelecteur = stringResource(R.string.pieces_aucune_app)
+    val photo = rememberChoixDePhoto { avis.dire(sansSelecteur, TonAvis.Erreur) }
     AvisEphemere(avis, Modifier.fillMaxSize()) {
         // La largeur de lecture sur une tablette (#69) : chaque rangée centrée, la page entière défile.
         LazyColumn(

@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.profil
 
+import android.content.ActivityNotFoundException
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -26,6 +27,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -70,13 +72,22 @@ class ChoixDePhoto internal constructor(private val choix: MutableState<Uri?>, v
 
 /**
  * Le sélecteur de photos du SYSTÈME (#798) : l'app ne reçoit que l'image choisie, sans permission, et ne
- * voit pas les autres. Le fermer sans choisir ne change rien.
+ * voit pas les autres. Le fermer sans choisir ne change rien. `sansSelecteur` : l'appareil n'en a aucun.
  */
 @Composable
-fun rememberChoixDePhoto(): ChoixDePhoto {
+fun rememberChoixDePhoto(sansSelecteur: () -> Unit): ChoixDePhoto {
+    val sans by rememberUpdatedState(sansSelecteur)
     val choix = rememberSaveable { mutableStateOf<Uri?>(null) }
     val selecteur = rememberLauncherForActivityResult(PickVisualMedia()) { photo -> if (photo != null) choix.value = photo }
-    return remember(choix, selecteur) { ChoixDePhoto(choix) { selecteur.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) } }
+    return remember(choix, selecteur) {
+        ChoixDePhoto(choix) {
+            try {
+                selecteur.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
+            } catch (_: ActivityNotFoundException) {
+                sans()
+            }
+        }
+    }
 }
 
 /**

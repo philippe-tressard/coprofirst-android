@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.profil
 
+import android.content.ActivityNotFoundException
 import android.graphics.Color
 import android.net.Uri
 import androidx.activity.compose.LocalActivityResultRegistryOwner
@@ -71,6 +72,7 @@ class PhotoDuProfilInterfaceTest {
     /** Ce que rend le sélecteur du système, et ce qu'on lui a demandé. */
     private var choisie: Uri? = null
     private val demandes = mutableListOf<Any?>()
+    private var sansSelecteur = false
 
     /** L'adresse de la photo du compte, au serveur. */
     @Volatile
@@ -113,6 +115,7 @@ class PhotoDuProfilInterfaceTest {
         override val activityResultRegistry = object : ActivityResultRegistry() {
             override fun <I, O> onLaunch(requestCode: Int, contract: ActivityResultContract<I, O>, input: I, options: ActivityOptionsCompat?) {
                 demandes += contract
+                if (sansSelecteur) throw ActivityNotFoundException()
                 dispatchResult(requestCode, choisie)
             }
         }
@@ -193,6 +196,14 @@ class PhotoDuProfilInterfaceTest {
         assertEquals(1, demandes.size)
         assertEquals(0, ecran.onAllNodesWithTag(ReperesProfil.PHOTO_APERCU).fetchSemanticsNodes().size)
         assertEquals(0, envoyees())
+    }
+
+    @Test
+    fun unAppareilSansSelecteurLeDit() {
+        sansSelecteur = true
+        ouvrir()
+        ecran.toucherTag(ReperesProfil.PHOTO_CHANGER)
+        ecran.attendreTexte("Aucune app de cet appareil")
     }
 
     /** Le refus se lit dans la feuille, la photo choisie reste, l'ancienne aussi ; « Réessayer » renvoie. */
