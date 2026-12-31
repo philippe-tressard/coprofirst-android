@@ -152,7 +152,7 @@ class ResidenceSimuleeCS {
     }
 
     private fun avecCles(servis: String): String = if (!clesDePorteur) servis else JsonArray(
-        lire(servis).map { JsonObject(it + ("porteur_cle" to JsonPrimitive("cle-${it.getValue("porteur_id")}-${it["prestataire_id"]}-${it["porteur_sans_compte"]}"))) },
+        lire(servis).map { it.jsonObject }.map { JsonObject(it + ("porteur_cle" to JsonPrimitive("cle-${it.getValue("porteur_id")}-${it["prestataire_id"]}-${it["porteur_sans_compte"]}"))) },
     ).toString()
 
     private fun issueDuGroupe(corps: String): String? =
