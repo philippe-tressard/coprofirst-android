@@ -139,7 +139,7 @@ internal fun EcranFaq(service: ServiceFaq, liens: LiensFaq, ouvrirAffaires: () -
                 Chargement(
                     charger = { ReglesFaq.lire(service, general) },
                     cle = relecture,
-                    squelette = { ListeFaq(squelette(), liens, "", {}) { false } },
+                    squelette = { ListeFaq(squelette(), liens, "", chercher = null) { false } },
                 ) { lue, _ -> ListeFaq(lue, liens, recherche, { recherche = it }, ouvrirAffaires) }
             }
         }
@@ -147,12 +147,13 @@ internal fun EcranFaq(service: ServiceFaq, liens: LiensFaq, ouvrirAffaires: () -
 }
 
 @Composable
-private fun ListeFaq(lue: FaqLue, liens: LiensFaq, recherche: String, chercher: (String) -> Unit, ouvrirAffaires: () -> Boolean) {
+private fun ListeFaq(lue: FaqLue, liens: LiensFaq, recherche: String, chercher: ((String) -> Unit)?, ouvrirAffaires: () -> Boolean) {
     var ouverte by rememberSaveable { mutableStateOf<Int?>(null) }
     val trouvees = remember(lue, recherche) { ReglesFaq.chercher(lue.categories, recherche) }
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         if (lue.categories.isEmpty()) EtatVide(stringResource(R.string.faq_vide), icone = Icons.AutoMirrored.Outlined.HelpOutline)
-        else LaRecherche(recherche, chercher, trouvees.sumOf { it.questions.size })
+        // Pas de champ au squelette : ce qu'on y taperait se perdrait.
+        else if (chercher != null) LaRecherche(recherche, chercher, trouvees.sumOf { it.questions.size })
         trouvees.forEach { categorie ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Libelle(categorie.nom)
