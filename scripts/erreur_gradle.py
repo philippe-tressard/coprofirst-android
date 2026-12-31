@@ -10,17 +10,19 @@ Le dépôt est public : ni adresse, ni suite de caractères qui pourrait être u
 La lecture ne tient jamais le pas : un processus détaché (adb, le démon de Gradle) hérite de la sortie
 et la garde ouverte. On attend la fin de la COMMANDE, puis `RESTE` secondes au plus celle du texte (#315).
 Une `borne` la coupe, elle et tout ce qu'elle a lancé (#844) : Gradle laisse des JVM derrière lui, la commande
-a donc sa propre session, et c'est le groupe qu'on arrête. Le code rendu est alors `COUPEE`, celui de `timeout`.
+a donc sa propre session, et c'est le groupe qu'on arrête — aussi quand le lanceur est interrompu. Le code rendu est alors `COUPEE`, celui de `timeout`.
 """
 
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import signal
 import subprocess
 import sys
 import threading
+from collections.abc import Iterator
 
 DEBUT, FIN = "* What went wrong:", "* Try:"
 RESTE = 5
@@ -62,6 +64,22 @@ def couper(processus: subprocess.Popen) -> None:
             pass
 
 
+@contextlib.contextmanager
+def arret_leve() -> Iterator[None]:
+    """SIGTERM tue Python sans passer par aucun `except` : le temps d'attendre, il lève, comme Ctrl-C."""
+    def lever(numero: int, _cadre: object) -> None:
+        raise SystemExit(128 + numero)
+
+    if threading.current_thread() is not threading.main_thread():  # seul le fil principal pose un signal
+        yield
+        return
+    avant = signal.signal(signal.SIGTERM, lever)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGTERM, avant)
+
+
 def jouer(commande: list[str], borne: float | None = None) -> tuple[int, str | None]:
     """(code de la commande, erreur de Gradle résumée) ; la sortie va au journal, ligne à ligne.
     `borne` : en secondes, au-delà desquelles la commande est coupée (`COUPEE`)."""
@@ -83,9 +101,13 @@ def jouer(commande: list[str], borne: float | None = None) -> tuple[int, str | N
     lecteur = threading.Thread(target=lire, args=(processus.stdout,), daemon=True)
     lecteur.start()
     try:
-        code = processus.wait(borne)
+        with arret_leve():
+            code = processus.wait(borne)
     except subprocess.TimeoutExpired:
         couper(processus)
         code = COUPEE
+    except BaseException:  # Ctrl-C ou SIGTERM : dans sa propre session, la commande survivrait au lanceur
+        couper(processus)
+        raise
     lecteur.join(RESTE)
     return code, resumer(list(bloc)) if code else None
