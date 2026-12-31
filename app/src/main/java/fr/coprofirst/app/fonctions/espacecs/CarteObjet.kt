@@ -91,7 +91,7 @@ private fun ApercuObjet(objet: ObjetRead, sur: SurCarte) {
         }
     }
     if (objet.archivee) return
-    val mien = objet.lemien
+    val mien = objet.lemien.takeIf { objet.sePrete }
     if (!objet.aVerifier && mien == null && !objet.aPrendre) return
     FlowCapsules(espace = 8.dp) {
         if (mien != null) {

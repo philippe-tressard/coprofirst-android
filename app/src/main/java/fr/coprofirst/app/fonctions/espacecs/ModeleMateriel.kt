@@ -53,8 +53,14 @@ internal val Objet.tarde: Boolean get() = enMain.any { it.enRetard == true }
 /** Plusieurs exemplaires sous un seul repère : on en dit le compte. */
 internal val Objet.plusieurs: Boolean get() = quantite > 1
 
+/**
+ * Il se prend, se confie, se rend et se perd : une clé, un matériel. Un type né après cette version n'en offre aucun geste — le
+ * serveur les refuse à un stock de consommables (coprofirst#4415, #831) — ; sa fiche, sa tournée et son étiquette servent.
+ */
+internal val Objet.sePrete: Boolean get() = nature == ObjetRead.Nature.CLE || nature == ObjetRead.Nature.MATERIEL
+
 /** Un exemplaire attend à sa place, et il sert : une carte en offre la prise. */
-internal val Objet.aPrendre: Boolean get() = disponibles > 0 && !enPanne
+internal val Objet.aPrendre: Boolean get() = sePrete && disponibles > 0 && !enPanne
 
 /** Celui que JE rends d'un appui, le premier s'il y en a plusieurs. */
 internal val Objet.lemien: DetentionRead? get() = enMain.firstOrNull { it.moi == true }
@@ -115,6 +121,8 @@ internal data class SaisieObjet(
     val note: String = "",
     val photos: List<String> = emptyList(),
     val corrige: Int? = null,
+    /** La quantité à l'ouverture d'une correction : inchangée, elle ne repart pas. */
+    val lue: String? = null,
 ) : Serializable {
     val cle: Boolean get() = nature == ObjetRead.Nature.CLE
 
@@ -122,7 +130,10 @@ internal data class SaisieObjet(
     val complete: Boolean
         get() = libelle.isNotBlank() && rangement.isNotBlank() && nombre != null && (corrige == null || repere.isNotBlank())
 
-    private val nombre: Int? get() = quantite.toIntOrNull()?.takeIf { it in 1..QUANTITE_MAX }
+    /** D'un type né après cette version, les bornes les plus larges : le serveur juge. */
+    val bornes: IntRange get() = if (nature == ObjetRead.Nature.UNKNOWN_DEFAULT_OPEN_API) 0..STOCK_MAX else 1..QUANTITE_MAX
+
+    private val nombre: Int? get() = quantite.toIntOrNull()?.takeIf { it in bornes }
 
     /** La suivante : on vide un tiroir, elle est du même type, au même endroit. */
     fun suivante() = SaisieObjet(nature = nature, rangement = rangement)
@@ -133,9 +144,12 @@ internal data class SaisieObjet(
         perimetreCible = ouvre.sorted().takeIf { cle }, note = note.trim().ifEmpty { null }, photos = photos,
     )
 
-    /** Ce qui s'enregistre d'une fiche corrigée ; ses photos partent une à une, jamais la liste, qui effacerait celle d'un autre. */
+    /**
+     * Ce qui s'enregistre d'une fiche corrigée ; ses photos partent une à une, jamais la liste, qui effacerait celle d'un autre. La
+     * quantité, seulement changée : corriger une note remettrait au stock ce qu'un autre a pris entre-temps.
+     */
     fun aCorriger() = ObjetModifie(
-        libelle = libelle.trim(), rangement = rangement.trim(), repere = repere.trim(), quantite = nombre,
+        libelle = libelle.trim(), rangement = rangement.trim(), repere = repere.trim(), quantite = nombre.takeIf { quantite != lue },
         perimetreCible = ouvre.sorted().takeIf { cle }, note = note.trim().ifEmpty { null },
     )
 
@@ -146,11 +160,12 @@ internal data class SaisieObjet(
         const val REPERE_MAX = 20
         const val NOTE_MAX = 1000
         const val QUANTITE_MAX = 99
+        const val STOCK_MAX = 999
         const val PHOTOS_MAX = 10
 
         fun de(objet: Objet) = SaisieObjet(
             objet.nature, objet.libelle, objet.rangement, objet.quantite.toString(), objet.repere,
-            objet.perimetreCible.orEmpty().toSet(), objet.note.orEmpty(), objet.photosUrls.orEmpty(), corrige = objet.id,
+            objet.perimetreCible.orEmpty().toSet(), objet.note.orEmpty(), objet.photosUrls.orEmpty(), corrige = objet.id, lue = objet.quantite.toString(),
         )
     }
 }

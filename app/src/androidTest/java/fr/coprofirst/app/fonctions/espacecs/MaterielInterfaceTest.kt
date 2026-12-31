@@ -193,6 +193,23 @@ class MaterielInterfaceTest {
         ecran.attendreTexte(phrase)
     }
 
+    /** #831 : une fiche d'un type né après cette version s'affiche avec les autres ; ni prêt, ni historique, et le reste sert. */
+    @Test
+    fun uneFicheDUnTypeInconnuSAffiche() {
+        residence.materiel.poser(FixturesMateriel.AVEC_UN_TYPE_INCONNU)
+        ouvrir()
+        ecran.attendreTag(ReperesMateriel.carte(1))
+        ecran.toucherTag(ReperesMateriel.carte(6))
+        ecran.amenerTag(geste("etiquette", 6))
+        listOf("prendre", "confier", "perdre", "historique", "panne").forEach { nom ->
+            assertTrue(nom, ecran.onAllNodesWithTag(geste(nom, 6)).fetchSemanticsNodes().isEmpty())
+        }
+        ecran.toucherTag(geste("vu", 6))
+        ecran.attendreTexte("S-01 : vu aujourd’hui")
+        ecran.toucherTag(geste("corriger", 6))
+        ecran.amenerTag(ReperesMateriel.FICHE_ENREGISTRER).assertIsEnabled()
+    }
+
     /** Depuis la carte repliée, d'un appui ; et un seul geste plein. */
     @Test
     fun onPrendEtOnRendSansOuvrirLaCarte() {

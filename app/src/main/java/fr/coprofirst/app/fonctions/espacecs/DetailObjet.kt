@@ -53,7 +53,7 @@ internal fun DetailObjet(objet: ObjetRead, sur: SurCarte) {
         Place(objet, sur)
         objet.note?.takeIf { it.isNotBlank() }?.let { TexteCourant(it) }
         PiecesJointesVue(PiecesJointes(objet.photosUrls.orEmpty()), sur.session, format = FormatPieces.Compact, ouverture = sur.ouverture)
-        Historique(objet, sur.service)
+        if (objet.sePrete) Historique(objet, sur.service)
         LaFiche(objet, sur)
     }
 }
@@ -75,7 +75,7 @@ private fun ExemplaireEnMain(objet: ObjetRead, d: DetentionRead, sur: SurCarte) 
         )
         Note(precisions.joinToString(Separateur.point))
     }
-    if (objet.archivee) return
+    if (objet.archivee || !objet.sePrete) return
     FlowCapsules(espace = 8.dp) {
         sur.Geste(if (mien) R.string.materiel_je_rends else R.string.materiel_rendu, "rendre", objet, d, principal = objet.enTete?.id == d.id) {
             sur.gestes.rendre(objet, d, it)
@@ -107,10 +107,13 @@ private fun Place(objet: ObjetRead, sur: SurCarte) {
     }
     if (objet.archivee) return
     FlowCapsules(espace = 8.dp) {
-        if (objet.disponibles > 0) {
+        val aSaPlace = objet.disponibles > 0
+        if (aSaPlace && objet.sePrete) {
             sur.Geste(R.string.materiel_je_prends, "prendre", objet, principal = objet.enTete == null) { sur.gestes.prendre(objet, null, it) }
             sur.Geste(R.string.materiel_confier_a, "confier", objet) { sur.ouvrir(FeuilleMateriel.Confier(objet.id, null)) }
-            sur.Geste(R.string.materiel_vu, "vu", objet) { sur.gestes.vu(objet, it) }
+        }
+        if (aSaPlace) sur.Geste(R.string.materiel_vu, "vu", objet) { sur.gestes.vu(objet, it) }
+        if (aSaPlace && objet.sePrete) {
             sur.Geste(R.string.materiel_introuvable, "perdre", objet) { sur.demander(QuestionMateriel.Perdre(objet, null)) }
         }
         if (objet.perdus > 0) sur.Geste(R.string.materiel_retrouve, "retrouver", objet) { sur.gestes.retrouver(objet, it) }

@@ -87,6 +87,34 @@ class ServiceMaterielTest {
         assertTrue("un état né après cette version se dit sans son code", inconnu is PastilleObjet.Servie && inconnu.badge == PastilleObjet.GRIS)
     }
 
+    /** #831 : un type et un état nés après cette version se lisent, sans les gestes du prêt, que le serveur refuserait. */
+    @Test
+    fun unTypeInconnuSeLitEtNeSePretePas() = runTest {
+        banc.residence.materiel.poser(FixturesMateriel.AVEC_UN_TYPE_INCONNU)
+        assertEquals("les autres fiches se lisent aussi", 6, service.tout().size)
+        val inconnu = objet(6)
+        assertEquals(ObjetRead.Nature.UNKNOWN_DEFAULT_OPEN_API to ObjetRead.Etat.UNKNOWN_DEFAULT_OPEN_API, inconnu.nature to inconnu.etat)
+        assertEquals(200, inconnu.disponibles)
+        assertFalse("ni « Je prends », ni « Confier à… », ni « Introuvable »", inconnu.sePrete)
+        assertFalse(inconnu.aPrendre)
+        assertTrue(objet(1).sePrete && objet(4).sePrete)
+    }
+
+    /** #831 : corriger la note d'un stock n'y remet pas ce qu'un autre a pris entre-temps. */
+    @Test
+    fun laQuantiteNePartQueSiElleAChange() = runTest {
+        banc.residence.materiel.poser(FixturesMateriel.AVEC_UN_TYPE_INCONNU)
+        val depart = SaisieObjet.de(objet(6))
+        assertTrue("deux cents pièces : le serveur en est juge", depart.complete)
+        assertTrue(depart.copy(quantite = "0").complete)
+        service.corriger(6, depart.copy(note = "Culot E27").aCorriger())
+        assertFalse(recue(), "quantite" in recue())
+        service.corriger(6, depart.copy(quantite = "12").aCorriger())
+        assertTrue(recue(), "\"quantite\":12" in recue())
+        val cle = SaisieObjet.de(objet(1))
+        assertFalse("une clé garde ses bornes", cle.copy(quantite = "0").complete || cle.copy(quantite = "100").complete)
+    }
+
     @Test
     fun unSeulGestePleinParCarte() = runTest {
         val trousseau = objet(2)
