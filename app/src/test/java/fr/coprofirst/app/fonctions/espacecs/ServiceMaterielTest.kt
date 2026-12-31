@@ -228,7 +228,7 @@ class ServiceMaterielTest {
 
             val fiche = SaisieObjet.de(range)
             assertNull("inchangé, il ne repart pas", fiche.copy(note = "x").aCorriger().rangementPerimetre)
-            assertEquals("vidé, il s'efface", "", service.corriger(range.id, fiche.copy(lieux = emptySet()).aCorriger()).rangementLieu)
+            assertEquals("une liste vide l'efface", "", service.corriger(range.id, fiche.copy(lieux = emptySet()).aCorriger()).rangementLieu)
             assertTrue(recue(), "\"rangement_perimetre\":[]" in recue())
         }
     }
