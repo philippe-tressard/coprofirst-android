@@ -35,6 +35,7 @@ import fr.coprofirst.app.commun.attendreQue
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.onglets.ReperesOnglets
+import fr.coprofirst.app.commun.perimetres.FixturesPerimetres
 import fr.coprofirst.app.commun.pieces.PhotoFictive
 import fr.coprofirst.app.commun.pieces.PiecesLocales
 import fr.coprofirst.app.commun.repartiteur
@@ -369,6 +370,24 @@ class MaterielInterfaceTest {
         ecran.attendreTexte("Bâtiment A › Toit${Separateur.tiret}Local eau")
         ecran.toucherTag(ReperesMateriel.AJOUTER)
         ecran.attendreTag("${ReperesMateriel.FICHE_PERIMETRE}.lieu", useUnmergedTree = true)
+    }
+
+    /** #838 : corrigé, le nouveau lieu part ; le dernier retiré, c'est « Toute la copropriété », comme le site — jamais une liste vide. */
+    @Test
+    fun corrigerPuisRetirerLePerimetreDuRangement() {
+        residence.materiel.perimetreDuRangement = true
+        ouvrir("cle", contrat = VersionContrat.PERIMETRE_DU_RANGEMENT.toString())
+        ecran.toucherTag(ReperesMateriel.carte(1))
+        fun toucherLeLieu(code: String, envoye: String) {
+            ecran.toucherTag(geste("corriger", 1))
+            ecran.toucherTag(ReperesMateriel.FICHE_PERIMETRE)
+            ecran.toucherTag("${ReperesMateriel.FICHE_PERIMETRE}.choix.$code")
+            ecran.toucherTag(ReperesMateriel.FICHE_ENREGISTRER)
+            ecran.attendreDisparitionTag(ReperesMateriel.FICHE_ENREGISTRER)
+            assertEquals("{\"rangement_perimetre\":[\"$envoye\"]}", residence.materiel.dernierCorps)
+        }
+        toucherLeLieu("bat_a", envoye = "bat_a")
+        toucherLeLieu("bat_a", envoye = FixturesPerimetres.CODE_PAR_DEFAUT)
     }
 
     @Test
