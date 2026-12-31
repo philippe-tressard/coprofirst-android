@@ -434,7 +434,8 @@ le JDK 21 et le SDK.
 
 Les tests d'interface au poste (`bash scripts/tests-interface.sh`, et les captures du magasin,
 `scripts/captures-play.sh`) tournent sur l'émulateur `coprofirst`, un Pixel 8 sous Android 37
-(image `google_apis`, `arm64-v8a` sur un Mac à puce Apple) — à créer une fois :
+(image `google_apis`, `arm64-v8a` sur un Mac à puce Apple). Un émulateur qui ne répond pas arrête
+le script en quelques minutes, sortie 2. L'appareil est à créer une fois :
 
 ```bash
 sdkmanager "emulator" "system-images;android-37.0;google_apis;arm64-v8a"
