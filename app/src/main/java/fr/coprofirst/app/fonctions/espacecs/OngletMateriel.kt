@@ -165,6 +165,7 @@ fun OngletMateriel(contexte: ContexteOnglet) {
     }
 
     Visionneuse(ouverture)
+    AvisOuverture(ouverture, contexte.avis)
     val surCarte = SurCarte(
         gestes, service, contexte.session, ouverture,
         administrateur = contexte.droits.administrateur,
@@ -184,7 +185,6 @@ fun OngletMateriel(contexte: ContexteOnglet) {
                             service.etiquettes(ouverture, ressources.getString(libelle), nature)
                         }
                     }
-                    AvisOuverture(ouverture)
                 }
             }
             blocDOnglet("reglages") { Reglages(etat.filtres) { etat.filtres = it } }

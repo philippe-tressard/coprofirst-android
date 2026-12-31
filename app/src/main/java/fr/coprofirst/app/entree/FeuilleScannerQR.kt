@@ -3,16 +3,14 @@
 
 package fr.coprofirst.app.entree
 
-import android.Manifest
 import android.content.pm.PackageManager
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.NoPhotography
 import androidx.compose.runtime.Composable
@@ -30,8 +28,12 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import fr.coprofirst.app.R
+import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.EtatVide
 import fr.coprofirst.app.commun.FeuillePleine
+import fr.coprofirst.app.commun.MessageErreur
+import fr.coprofirst.app.commun.pieces.reglagesDeLApp
+import fr.coprofirst.app.commun.pieces.rememberDroitDeCamera
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -39,7 +41,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  * « Scanner le QR code », comme l'iOS (`ScannerQRView`) : la caméra, réglée pour les seuls
  * QR codes ; le premier qui porte une adresse referme la feuille et remplit « Votre
  * résidence » — l'adresse passe ensuite TOUJOURS par la garde de l'hôte (`OrigineAdresse.Scan`).
- * Sans caméra, ou sans le droit de s'en servir : « Caméra indisponible », et la saisie reste.
+ * Sans caméra : « Caméra indisponible », et la saisie reste. Le droit refusé se dit, et mène aux réglages où il se rend (#818) —
+ * divergence déclarée : l'iOS dit seulement « Caméra indisponible ».
  *
  * Le droit `CAMERA` se demande à l'ouverture de la feuille, pas avant. L'image est lue sur
  * l'appareil (`LecteurQR`), jamais gardée ni envoyée.
@@ -49,22 +52,17 @@ fun FeuilleScannerQR(fermer: () -> Unit, reconnu: (String) -> Unit) {
     FeuillePleine(titre = stringResource(R.string.scanner_titre), repereOk = Reperes.SCANNER_FERMER, fermer = fermer) {
         val contexte = LocalContext.current
         val camera = remember { contexte.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }
-        var autorisee by remember {
-            mutableStateOf(ContextCompat.checkSelfPermission(contexte, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
-        }
+        val droit = rememberDroitDeCamera()
         var indisponible by remember { mutableStateOf(!camera) }
-        val demande = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { accordee ->
-            autorisee = accordee
-            indisponible = !accordee
-        }
-        LaunchedEffect(Unit) { if (camera && !autorisee) demande.launch(Manifest.permission.CAMERA) }
+        LaunchedEffect(Unit) { if (camera) droit.demander() }
         when {
             indisponible -> EtatVide(
                 titre = stringResource(R.string.scanner_indisponible),
                 icone = Icons.Outlined.NoPhotography,
                 explication = stringResource(R.string.scanner_indisponible_explication),
             )
-            autorisee -> CameraQR(reconnu, indisponible = { indisponible = true })
+            droit.accorde -> CameraQR(reconnu, indisponible = { indisponible = true })
+            droit.refuse -> MessageErreur(stringResource(R.string.camera_refusee), Modifier.padding(Mise.marge), R.string.reglages_ouvrir) { contexte.reglagesDeLApp() }
         }
     }
 }

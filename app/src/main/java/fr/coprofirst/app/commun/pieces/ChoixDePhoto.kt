@@ -3,7 +3,6 @@
 
 package fr.coprofirst.app.commun.pieces
 
-import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.pm.PackageManager
@@ -11,7 +10,6 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
-import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.activity.result.contract.ActivityResultContracts.TakePicture
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -23,7 +21,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.appelerInterruptible
@@ -66,11 +63,11 @@ fun rememberChoixDePhoto(sansSelecteur: () -> Unit): ChoixDePhoto {
 
 /**
  * L'appareil photo de l'appareil (#814) : la photo s'écrit dans le cache de l'app, jamais dans la galerie, et `prise` la reçoit ;
- * l'écran l'efface une fois lue ([PhotosPrises.effacer]). Le droit `CAMERA` se demande au premier toucher, pas avant. `null` :
- * pas de caméra. `indisponible` : le droit refusé, ou aucune app pour photographier.
+ * l'écran l'efface une fois lue ([PhotosPrises.effacer]). Le droit se demande au premier toucher, pas avant. `null` : pas de
+ * caméra. `indisponible` : aucune app pour photographier ; le droit refusé se lit dans [PriseDePhoto.refusee].
  */
 @Composable
-fun rememberPriseDePhoto(indisponible: () -> Unit, prise: (Uri) -> Unit): (() -> Unit)? {
+fun rememberPriseDePhoto(indisponible: () -> Unit, prise: (Uri) -> Unit): PriseDePhoto? {
     val contexte = LocalContext.current
     if (!remember { contexte.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }) return null
     val sans by rememberUpdatedState(indisponible)
@@ -94,15 +91,12 @@ fun rememberPriseDePhoto(indisponible: () -> Unit, prise: (Uri) -> Unit): (() ->
             sans()
         }
     }
-    val droit = rememberLauncherForActivityResult(RequestPermission()) { accorde -> if (accorde) photographier() else sans() }
-    return {
-        if (ContextCompat.checkSelfPermission(contexte, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-            photographier()
-        } else {
-            droit.launch(Manifest.permission.CAMERA)
-        }
-    }
+    val droit = rememberDroitDeCamera(photographier)
+    return PriseDePhoto(droit.refuse, droit.demander)
 }
+
+/** Le geste de photographier, et si le droit en est refusé. */
+class PriseDePhoto internal constructor(val refusee: Boolean, val photographier: () -> Unit)
 
 /** Les photos prises, le temps de les lire : dans le dossier des copies, que l'app vide aussi au lancement et à la déconnexion. */
 object PhotosPrises {

@@ -150,7 +150,7 @@ private fun ChampsObligatoires(saisie: SaisieObjet, objets: List<ObjetRead>, cha
     )
     ChampDeFiche(
         saisie.repere, { changer(saisie.copy(repere = it.take(SaisieObjet.REPERE_MAX))) }, R.string.materiel_repere, ReperesMateriel.FICHE_REPERE,
-        exemple = if (saisie.cle) "C-04" else "M-02",
+        exemple = stringResource(if (saisie.cle) R.string.materiel_repere_cle_exemple else R.string.materiel_repere_materiel_exemple),
         aide = if (creation) R.string.materiel_repere_creation else R.string.materiel_repere_correction,
         majuscules = KeyboardCapitalization.Characters,
     )

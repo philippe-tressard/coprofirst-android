@@ -36,12 +36,16 @@ class Reconstruction(private val ecran: ComposeTestRule) {
         CompositionLocalProvider(LocalSaveableStateRegistry provides actuel, content = contenu)
     }
 
-    fun reconstruire() {
+    /** `entreTemps` : ce qui arrive pendant que l'écran n'existe plus (l'app arrêtée, puis relancée). */
+    fun reconstruire(entreTemps: () -> Unit = {}) {
         ecran.runOnUiThread {
             sauve = registre?.performSave()
             affiche = false
         }
         ecran.waitForIdle()
-        ecran.runOnUiThread { affiche = true }
+        ecran.runOnUiThread {
+            entreTemps()
+            affiche = true
+        }
     }
 }
