@@ -12,8 +12,12 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreDescription
+import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.detail.sondage.ReperesSondage
@@ -21,7 +25,9 @@ import fr.coprofirst.app.commun.fil.TextesFil
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.toucher
 import fr.coprofirst.app.commun.toucherDescription
+import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.commun.toucherTag
+import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.entree.NavigationEntree
 import fr.coprofirst.app.entree.entrerDansLaResidence
 import fr.coprofirst.app.entree.ServeurDeTest
@@ -100,7 +106,40 @@ class FilInterfaceTest {
         ecran.waitUntil(DELAI_MS) { ecran.onAllNodes(hasTestTag(ReperesSondage.QUESTION)).fetchSemanticsNodes().isEmpty() }
     }
 
+    /** #835 : un dossier par ce que le serveur en dit, une autre carte par ce qu'elle montre ; rien trouvé se dit, la croix rend le fil. */
+    @Test
+    fun laRechercheDuFilDitOuLeMotEstTrouve() {
+        serveur.fixes["/api/tickets/recherche"] = TROUVES
+        ecran.amenerTag(REPERE_RECHERCHE_DU_FIL).performTextInput("ascenseur")
+        ecran.attendreTexte("2 éléments trouvés")
+        ecran.attendreDisparitionTag("fil.ticket_ouvert:41")
+        ecran.amenerTag("fil.ticket_mis_a_jour:44")
+        ecran.attendreDescription("Trouvé dans une suite, Suite du 12 nov. 2026${Separateur.point}Conseil syndical, L'ascenseur frotte aussi")
+        ecran.amenerTag("fil.point_conseil:2")
+        serveur.fixes["/api/tickets/recherche"] = "[]"
+        ecran.amenerTag(REPERE_RECHERCHE_DU_FIL).performTextReplacement("girafe")
+        ecran.attendreTexte("Rien pour « girafe »")
+        ecran.toucherDescription("Effacer la recherche")
+        ecran.amenerTag("fil.ticket_ouvert:41")
+    }
+
+    /** Un refus du serveur laisse le fil entier et le dit : jamais « rien trouvé ». */
+    @Test
+    fun uneRechercheRefuseeLaisseLeFilEntier() {
+        ecran.amenerTag(REPERE_RECHERCHE_DU_FIL).performTextInput("ascenseur")
+        serveur.repondre(503)
+        ecran.attendreTexte("La recherche n'a pas abouti")
+        ecran.amenerTag("fil.ticket_ouvert:41")
+        serveur.fixes["/api/tickets/recherche"] = TROUVES
+        ecran.amenerTag(REPERE_RECHERCHE_DU_FIL)
+        ecran.toucherTexte("Réessayer")
+        ecran.attendreTexte("2 éléments trouvés")
+    }
+
     internal companion object {
+        /** GET /tickets/recherche?q=ascenseur : une suite du dossier 44, que sa carte ne montre pas. */
+        const val TROUVES = """[{"ticket_id": 44, "ou": "suite", "date": "2026-11-12T09:00:00Z", "auteur": "Conseil syndical",
+            "extrait": [{"texte": "L'", "surligne": false}, {"texte": "ascenseur", "surligne": true}, {"texte": " frotte aussi", "surligne": false}]}]"""
         const val DELAI_MS = 10_000L
 
         /** GET /sondages/3 à la forme du schéma (`SondageDetail`). */

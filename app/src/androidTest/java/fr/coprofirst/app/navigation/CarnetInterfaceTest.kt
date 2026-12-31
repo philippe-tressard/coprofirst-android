@@ -20,6 +20,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import androidx.compose.ui.unit.dp
@@ -29,6 +30,7 @@ import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.charte.Palettes
 import fr.coprofirst.app.commun.GestesDeSortie
 import fr.coprofirst.app.commun.ReglagesEnMemoire
+import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendre
 import fr.coprofirst.app.commun.attendreDisparition
 import fr.coprofirst.app.commun.attendreDisparitionTag
@@ -37,12 +39,14 @@ import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.miseenpage.REPERE_COLONNE
 import fr.coprofirst.app.commun.residenceSimulee
+import fr.coprofirst.app.commun.toucherDescription
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.fonctions.fil.FilInterfaceTest
 import fr.coprofirst.app.fonctions.fil.REPERE_EPHEMERIDE
 import fr.coprofirst.app.fonctions.fil.REPERE_JOUR
 import fr.coprofirst.app.fonctions.fil.REPERE_LENDEMAIN
+import fr.coprofirst.app.fonctions.fil.REPERE_RECHERCHE_DU_FIL
 import fr.coprofirst.app.fonctions.fil.REPERE_SEMAINE
 import fr.coprofirst.app.fonctions.fil.REPERE_VEILLE
 import java.time.Duration
@@ -181,6 +185,23 @@ class CarnetInterfaceTest {
         ecran.runOnUiThread { affiche = true }
         ecran.attendreTag(AVANT)
         ecran.toucherTag(REPERE_LENDEMAIN)
+        ecran.attendreTag(CARTE)
+        ecran.attendreDisparitionTag(AVANT)
+    }
+
+    /** #835 : une recherche répond en liste, d'un jour à l'autre — ni éphéméride ni pied de page ; effacée, la journée revient. */
+    @Test
+    fun uneRechercheRepondDUnJourALAutre() {
+        serveur.fixes["/api/tickets/recherche"] = "[]"
+        ouvrir(deuxJours(Instant.now()))
+        ecran.attendreTag(REPERE_EPHEMERIDE)
+        ecran.amenerTag(REPERE_RECHERCHE_DU_FIL).performTextInput("voisins")
+        ecran.attendreTag(AVANT)
+        ecran.attendreDisparitionTag(CARTE)
+        ecran.attendreDisparitionTag(REPERE_EPHEMERIDE)
+        ecran.attendreDisparitionTag(REPERE_VEILLE)
+        ecran.toucherDescription("Effacer la recherche")
+        ecran.attendreTag(REPERE_EPHEMERIDE)
         ecran.attendreTag(CARTE)
         ecran.attendreDisparitionTag(AVANT)
     }

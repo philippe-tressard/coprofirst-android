@@ -6,6 +6,7 @@ package fr.coprofirst.app.fonctions.fil
 import fr.coprofirst.app.commun.repondre
 import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.commun.fil.CibleDuFil
+import fr.coprofirst.app.commun.fil.DossierTrouve
 import fr.coprofirst.app.commun.fil.ElementDuFil
 import fr.coprofirst.app.session.AdresseInstallation
 import fr.coprofirst.app.session.ErreurService
@@ -39,6 +40,22 @@ class ServiceFilApiTest {
     @After
     fun arreter() = serveur.close()
 
+    /** #835 : où le mot est trouvé et le passage, un dossier une fois ; un endroit né après cette version garde son passage. */
+    @Test
+    fun laRechercheDuFilLitLesCorrespondances() = runTest {
+        serveur.repondre(200, """[
+            {"ticket_id": 5, "ou": "suite", "date": "2026-12-30T10:00:00", "auteur": "Conseil syndical",
+             "extrait": [{"texte": "Le plombier confirme une ", "surligne": false}, {"texte": "fuite", "surligne": true}]},
+            {"ticket_id": 5, "ou": "titre", "extrait": []},
+            {"ticket_id": 2, "ou": "endroit_a_venir", "auteur": " ", "extrait": [{"texte": "fuite", "surligne": true}]}
+        ]""")
+        val trouves = service.dossiersTrouves("fuite")
+        assertEquals("GET /api/tickets/recherche?q=fuite", serveur.takeRequest().let { "${it.method} ${it.url.encodedPath}?${it.url.encodedQuery}" })
+        assertEquals(listOf(5 to DossierTrouve.Endroit.Suite, 2 to null), trouves.map { it.id to it.ou })
+        assertEquals("Conseil syndical", trouves.first().auteur)
+        assertEquals(listOf(DossierTrouve.Morceau("Le plombier confirme une ", false), DossierTrouve.Morceau("fuite", true)), trouves.first().passage)
+        assertEquals(null to listOf(DossierTrouve.Morceau("fuite", true)), trouves.last().let { it.auteur to it.passage })
+    }
 
     @Test
     fun leFilSeLitDuContrat() = runTest {

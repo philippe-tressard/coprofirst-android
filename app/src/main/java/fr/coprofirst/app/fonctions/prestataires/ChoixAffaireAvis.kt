@@ -34,12 +34,9 @@ import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.ChampRecherche
 import fr.coprofirst.app.commun.Libelle
+import fr.coprofirst.app.commun.RechercheServie
 import fr.coprofirst.app.commun.cliquable
-import fr.coprofirst.app.commun.texte.Recherche
 import fr.coprofirst.app.commun.texte.Separateur
-import fr.coprofirst.app.session.ErreurService
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
 
 /** Les repères de la saisie d'un avis : ceux de l'iOS. */
 object ReperesSaisieAvis {
@@ -66,8 +63,7 @@ object ReperesSaisieAvis {
  * « Affaire concernée » (`ChoixAffaireAvis.svelte`), comme l'iOS : l'affaire retenue et
  * « Changer », ou la recherche et les deux groupes (`ChoixAffaire`). Une frappe filtre
  * aussitôt sur le numéro et le titre, puis, la frappe finie, demande la recherche détaillée
- * de la page Affaires ; une frappe neuve annule la précédente — le seuil du contrat
- * (`RECHERCHE_AFFAIRES_MINIMALE`) et le délai commun (`Recherche.DELAI_DE_FRAPPE_MS`, #223).
+ * de la page Affaires (`RechercheServie`, #223).
  */
 @Composable
 internal fun ChoixAffaireAvis(
@@ -80,29 +76,12 @@ internal fun ChoixAffaireAvis(
     choisir: (Int?) -> Unit,
 ) {
     var recherche by rememberSaveable { mutableStateOf("") }
-    var trouvees by remember { mutableStateOf<List<Int>>(emptyList()) }
-    // Dispensé d'`Envoi` (#324, nommé dans `verifier-depot.sh`) : une recherche à la frappe, qu'une
-    // frappe neuve annule, et dont l'échec se tait — pas un envoi.
-    var enCours by remember { mutableStateOf(false) }
+    val cherche = remember(service) { RechercheServie(service::rechercherAffaires) }
     val terme = ChoixAffaire.terme(recherche)
     val active = terme.length >= RECHERCHE_AFFAIRES_MINIMALE
-    LaunchedEffect(terme) {
-        trouvees = emptyList()
-        if (terme.length < RECHERCHE_AFFAIRES_MINIMALE) {
-            enCours = false
-            return@LaunchedEffect
-        }
-        enCours = true
-        try {
-            delay(Recherche.DELAI_DE_FRAPPE_MS)
-            trouvees = service.rechercherAffaires(terme)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: ErreurService) {
-            // La recherche détaillée échoue : le filtre sur le numéro et le titre reste.
-        }
-        enCours = false
-    }
+    LaunchedEffect(terme) { cherche.chercher(terme) }
+    // La réponse à CE terme seulement ; la recherche détaillée échoue : le filtre sur le numéro et le titre reste.
+    val trouvees = cherche.reponse?.takeIf { it.terme == terme }?.resultats.orEmpty()
     val couleurs = LocalCouleurs.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Libelle(stringResource(R.string.notation_affaire_concernee), Modifier.semantics { heading() })
@@ -126,7 +105,7 @@ internal fun ChoixAffaireAvis(
         ChampRecherche(recherche, { recherche = it }, stringResource(R.string.notation_recherche_affaire), ReperesSaisieAvis.RECHERCHE)
         val (siennes, autres) = ChoixAffaire.groupes(affaires, recherche, trouvees, RECHERCHE_AFFAIRES_MINIMALE)
         val aide = when {
-            enCours -> R.string.notation_recherche_en_cours
+            cherche.enCours -> R.string.notation_recherche_en_cours
             active && siennes.isEmpty() && autres.isEmpty() -> R.string.notation_aucune_affaire
             !active -> R.string.notation_sans_affaire
             else -> null

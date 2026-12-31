@@ -8,7 +8,7 @@ import fr.coprofirst.api.modeles.NotationCreate
 import fr.coprofirst.api.routes.DocumentsApi
 import fr.coprofirst.api.routes.EquipementsApi
 import fr.coprofirst.api.routes.PrestatairesApi
-import fr.coprofirst.api.routes.TicketsApi
+import fr.coprofirst.app.commun.fil.dossiersTrouves
 import fr.coprofirst.app.session.SessionOuverte
 
 /**
@@ -93,8 +93,7 @@ class ServicePrestatairesApi(private val session: SessionOuverte) : ServicePrest
         PrestatairesApi(b, c).getPrestatairesAffairesANoter(prestataire).map { it.lu() }
     }
 
-    override suspend fun rechercherAffaires(terme: String) =
-        session.appeler { b, c -> TicketsApi(b, c).getTicketsRecherche(terme).map { it.ticketId }.distinct() }
+    override suspend fun rechercherAffaires(terme: String) = session.dossiersTrouves(terme).map { it.id }
 
     override suspend fun noter(avis: NotationCreate) {
         session.appeler { b, c -> PrestatairesApi(b, c).postPrestatairesNotations(avis) }

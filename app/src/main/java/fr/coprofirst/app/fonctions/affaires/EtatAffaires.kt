@@ -6,13 +6,10 @@ package fr.coprofirst.app.fonctions.affaires
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import fr.coprofirst.api.RECHERCHE_AFFAIRES_MINIMALE
-import fr.coprofirst.app.commun.texte.Recherche
+import fr.coprofirst.app.commun.RechercheServie
 import fr.coprofirst.app.session.ErreurService
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
 
 /**
  * Les affaires d'une résidence, lues une fois et partagées par les trois onglets (Liste,
@@ -41,10 +38,9 @@ class EtatAffaires(private val service: ServiceAffaires) {
     var avecArchives by mutableStateOf(false)
 
     /** Les identifiants trouvés par le serveur, dans son ordre — `null` sans recherche. */
-    var trouvees by mutableStateOf<List<Int>?>(null)
-        private set
-    var rechercheEnCours by mutableStateOf(false)
-        private set
+    val trouvees: List<Int>? get() = cherche.reponse?.resultats
+    val rechercheEnCours: Boolean get() = cherche.enCours
+    private val cherche = RechercheServie(service::rechercher)
     var offrirMeConcerne by mutableStateOf(false)
         private set
 
@@ -93,28 +89,10 @@ class EtatAffaires(private val service: ServiceAffaires) {
         retomberSurUneOptionPresente()
     }
 
-    /**
-     * Une recherche qui attend la fin de la frappe. Appelée par un `LaunchedEffect(recherche)` :
-     * une frappe neuve ANNULE la précédente, si bien que seule la dernière réponse compte.
-     */
+    /** La recherche à la frappe (`RechercheServie`), appelée par un `LaunchedEffect(recherche)` ; refusée, elle rend la liste et se dit. */
     suspend fun chercher() {
-        val terme = recherche.trim()
-        if (terme.length < RECHERCHE_AFFAIRES_MINIMALE) {
-            trouvees = null
-            rechercheEnCours = false
-            return
-        }
-        rechercheEnCours = true
-        try {
-            delay(Recherche.DELAI_DE_FRAPPE_MS)
-            trouvees = service.rechercher(terme)
-            rechercheEnCours = false
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: ErreurService) {
-            rechercheEnCours = false
-            avis = e
-        }
+        cherche.chercher(recherche)
+        cherche.reponse?.echec?.let { avis = it }
     }
 
     /** 📦 Archiver, et non supprimer : la carte part aux Archives aussitôt, et y revient si le serveur refuse. */
