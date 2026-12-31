@@ -5,7 +5,9 @@ package fr.coprofirst.app.fonctions.monlot
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
@@ -37,6 +39,7 @@ import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.ServiceCompteApi
 import fr.coprofirst.app.navigation.moiOuRien
+import fr.coprofirst.app.session.SessionOuverte
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -198,16 +201,20 @@ class EcranMonLotInterfaceTest {
 /** « Mes lots & accès », sous la barre du haut de la résidence réduite à ses actions : le « + » s'y pose. */
 internal fun ComposeContentTestRule.ouvrirMesLots(serveur: ServeurDeTest, langue: String = LangueDeLInterface.FRANCAIS) {
     val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
-    val barre = BarreDuHaut()
     val contexte = LangueAppliquee.envelopper(InstrumentationRegistry.getInstrumentation().targetContext, langue)
     setContent {
         CompositionLocalProvider(LocalContext provides contexte) {
-            ThemeCoproFirst {
-                Column {
-                    Row { ActionsDeclarees(barre) }
-                    EcranMonLot(ServiceMonLotApi(session), session, barre, DroitsOnglet(), { false }) { ServiceCompteApi(session).moiOuRien() }
-                }
-            }
+            ThemeCoproFirst { MesLotsDEssai(session) }
         }
+    }
+}
+
+/** L'écran sous une barre qui montre ses actions, par les vrais services. */
+@Composable
+internal fun MesLotsDEssai(session: SessionOuverte) {
+    val barre = remember { BarreDuHaut() }
+    Column {
+        Row { ActionsDeclarees(barre) }
+        EcranMonLot(remember { ServiceMonLotApi(session) }, session, barre, DroitsOnglet(), { false }) { ServiceCompteApi(session).moiOuRien() }
     }
 }

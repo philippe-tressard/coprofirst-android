@@ -193,6 +193,7 @@ internal fun EcranMonLot(
                 when (feuille) {
                     FeuilleAcces.Demander -> FeuilleDemander(donnees.lots, service, fermer = fermerFeuille) {
                         annoncerApresFeuille(R.string.monlot_demande_envoyee)
+                        versionAcces++
                     }
                     FeuilleAcces.Declarer -> FeuilleDeclarer(service, fermer = fermerFeuille) { importResolu ->
                         annoncerApresFeuille(if (importResolu) R.string.monlot_acces_enregistre_import else R.string.monlot_acces_enregistre)

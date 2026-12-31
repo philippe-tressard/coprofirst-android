@@ -5,6 +5,7 @@ package fr.coprofirst.app.fonctions.espacecs
 
 import fr.coprofirst.api.modeles.AccesAdminOut
 import fr.coprofirst.api.modeles.AccesFiche
+import fr.coprofirst.api.modeles.StatutAcces
 import fr.coprofirst.api.routes.AccesApi
 import fr.coprofirst.app.commun.acces.PersonneExterieure
 import fr.coprofirst.app.commun.acces.TypeAcces
@@ -99,6 +100,8 @@ data class AccesDuParc(
     val libelleType: String? = null,
     /** La note que le conseil adresse à l'occupant (`note_occupant`), dite dans SA fiche (#696) ; la fiche du conseil n'en dit rien. */
     val noteOccupant: String? = null,
+    /** Libre, au conseil (`lot_id`, `porteur_id` et `prestataire_id` vides, en service) : il compte dans le stock (`BadgesCopropriete.svelte`, #812). */
+    val enStock: Boolean = false,
 ) {
     /** Le type à montrer. */
     val typeLu: String get() = libelleType?.takeIf { it.isNotBlank() } ?: type.libelle
@@ -111,11 +114,11 @@ data class AccesDuParc(
 }
 
 /**
- * La liste montrée : le type retenu (`null` : tous), la recherche sur ce que la ligne
+ * La liste montrée : le type retenu (`null` : tous), le stock seul si on l'a demandé, la recherche sur ce que la ligne
  * affiche (code, porteur, lot), puis l'ordre « par porteur » du site — le rang servi, seul.
  */
-fun List<AccesDuParc>.filtrer(type: TypeAcces?, recherche: String): List<AccesDuParc> =
-    filter { (type == null || it.type == type) && Recherche.contientTousLesMots(listOf(it.code, it.porteurNom, it.lotLibelle), recherche) }
+fun List<AccesDuParc>.filtrer(type: TypeAcces?, recherche: String, enStock: Boolean = false): List<AccesDuParc> =
+    filter { (!enStock || it.enStock) && (type == null || it.type == type) && Recherche.contientTousLesMots(listOf(it.code, it.porteurNom, it.lotLibelle), recherche) }
         .sortedBy { it.porteurRang }
 
 internal fun AccesAdminOut.lu(type: TypeAcces) = AccesDuParc(
@@ -124,6 +127,7 @@ internal fun AccesAdminOut.lu(type: TypeAcces) = AccesDuParc(
     prestataire = prestataireId != null, exceptionCs = exceptionCs == true, commentaire = commentaire?.nulSiVide(),
     personneExterieure = personneExterieure?.lue(), locataireNom = locataireNom,
     modifieLe = modifieLe?.toString(), modifiePar = modifieParNom?.nulSiVide(),
+    enStock = lotId == null && porteurId == null && prestataireId == null && statut == StatutAcces.ACTIF,
 )
 
 /**

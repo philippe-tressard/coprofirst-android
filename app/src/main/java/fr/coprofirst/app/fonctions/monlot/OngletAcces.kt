@@ -71,7 +71,7 @@ fun OngletAcces(type: TypeAcces, donnees: DonneesMonLot, service: ServiceMonLot,
         cle = "${type.code}-$version",
         squelette = { SqueletteAcces() },
     ) { lues, recharger ->
-        ContenuAcces(type, lues, donnees, service, avis, relireLaPage, recharger)
+        ContenuAcces(type, lues, donnees, service, version, avis, relireLaPage, recharger)
     }
 }
 
@@ -81,6 +81,7 @@ private fun ContenuAcces(
     lues: DonneesAcces,
     donnees: DonneesMonLot,
     service: ServiceMonLot,
+    version: Int,
     avis: AvisDuGeste,
     relireLaPage: () -> Unit,
     recharger: () -> Unit,
@@ -114,6 +115,7 @@ private fun ContenuAcces(
                 }
             }
         }
+        MesDemandes(service.demandes, version, avis)
         if (droits.locataire) AccesConfies(acces.recus)
         if (droits.bailleur) donnees.erreurBaux?.let { LectureImpossible(R.string.monlot_erreur_baux, it) }
         if (droits.bailleur && donnees.baux.isNotEmpty()) {

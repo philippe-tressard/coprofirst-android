@@ -22,6 +22,7 @@ import fr.coprofirst.app.commun.plan.ServicePlanApi
 import fr.coprofirst.app.commun.plan.niveauxDe
 import fr.coprofirst.app.commun.rememberChargement
 import fr.coprofirst.app.fonctions.monlot.SqueletteFiche
+import fr.coprofirst.app.navigation.LienDuSite
 
 /**
  * Espace CS › Fiches (onglet `fiches`, `OngletFiches.svelte`, coprofirst#3780, #661), en LECTURE : la recherche à
@@ -77,6 +78,7 @@ private fun UneFiche(contexte: ContexteOnglet, service: ServiceFiches, visee: Fi
         ouvrir = contexte.ouvrir,
         adresse = contexte.session.installation.url,
         plans = plans,
+        traiter = { demande -> contexte.visiter("badges", LienDuSite.ancreDeDemande(demande)) },
     )
     val arrivee = rememberArriveeSurFiche(contexte, (chargeur.etat as? EtatChargement.Pret)?.valeur)
     val duNom = rememberLotsDuNomSurFiche(contexte, (chargeur.etat as? EtatChargement.Pret)?.valeur, chargeur::relire)
@@ -116,6 +118,9 @@ object ReperesFiches {
 
     /** Une carte d'une section, à son rang : `fiche.carte.lots.0`. */
     fun carte(code: String, rang: Int) = "fiche.carte.$code.$rang"
+
+    /** « Traiter » une de ses demandes de badge (#812). */
+    fun traiter(demande: Int) = "fiche.demande.$demande.traiter"
 
     /** Le lien, dans une fiche, vers une autre : `fiche.lien.lot.34`. */
     fun vers(fiche: FicheVisee) = "fiche.lien.${fiche.cle}"

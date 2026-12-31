@@ -65,6 +65,8 @@ class LienDuSiteTest {
             // Le rappel d'un retour attendu (#814) : l'onglet reçoit l'objet que l'ancre nomme.
             "/espace-cs/materiel#objet-12" to Destination.Page("espace-cs", "materiel", "objet-12"),
             "/espace-cs/materiel" to Destination.Page("espace-cs", "materiel"),
+            // Une demande de badge à traiter (#812) : la cloche du conseil l'ouvre elle-même.
+            "/espace-cs/badges#demande-acces-7" to Destination.Page("espace-cs", "badges", "demande-acces-7"),
             "/espace-cs/courriels" to Destination.Page("espace-cs", "courriels"),
             "/admin?onglet=a_traiter" to Destination.Page("admin"),
             "/profil" to Destination.Page("profil"),
@@ -75,7 +77,9 @@ class LienDuSiteTest {
     @Test
     fun lObjetViseSeLitDansSonAncreSeule() {
         assertEquals(12, LienDuSite.objetVise("objet-12"))
-        listOf(null, "", "archives", "objet-", "objet-12-3", "objet-99999999999").forEach { assertNull(it, LienDuSite.objetVise(it)) }
+        listOf(null, "", "archives", "objet-", "objet-12-3", "objet-99999999999", "demande-acces-7").forEach { assertNull(it, LienDuSite.objetVise(it)) }
+        assertEquals(7, LienDuSite.demandeVisee(LienDuSite.ancreDeDemande(7)))
+        listOf(null, "", "objet-12", "demande-acces-", "demande-acces-x").forEach { assertNull(it, LienDuSite.demandeVisee(it)) }
     }
 
     /** Sans écran dans l'app, ou hors de la résidence : rien ne s'ouvre, et rien ne revient au fil. */

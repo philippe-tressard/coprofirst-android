@@ -55,6 +55,8 @@ internal class LiensDeFiche(
     val adresse: String,
     /** Où sont ses lots (#660). */
     val plans: PlansDeFiche,
+    /** Où traiter sa demande de badge (#812) ; `null` : « Ma fiche », qui ne traite rien. */
+    val traiter: ((Int) -> Unit)? = null,
 ) {
     /** Le geste qui ouvre `visee` ; `null` : rien à ouvrir, ou la fiche qu'on lit déjà — un nom ne renvoie pas à lui-même. */
     fun vers(visee: FicheVisee?): (() -> Unit)? = visee?.takeIf { it != courante }?.let { { fiche(it) } }

@@ -194,3 +194,9 @@ AvisOuverture(ouverture)
 | `FeuillePleine(titre, repereOk, fermer, actions?, sousTitre?) { contenu }` | feuille `.large` | Une feuille pleine hauteur qui porte un écran : titre et `sousTitre` (`EnTeteDeBarre`), `actions` (sa barre), « OK » (`repereOk`) ; le contenu défile seul. Les notifications de la cloche et la fiche d'un sondage. |
 | `ErreurService.phrase(ressources)` | `.phrase` | La phrase d'une erreur hors composition (l'avis d'un geste échoué). |
 
+## Aperçu d'un envoi, champ requis — `fr.coprofirst.app.commun`
+
+| API | Pendant iOS | Usage |
+|---|---|---|
+| `FeuilleApercu(chargeur, envoi, sansEnvoi, repere, fermer, envoyer)` | — | Voir ce qui partira avant de confirmer (`ApercuDiffusion.svelte`, #812) : chaque courriel servi, ses destinataires, ce qui ne partira pas. Rien ne se confirme tant que l'aperçu n'est pas lu ; repères `ReperesApercu`. |
+| `EnteteRequis(texte, vide)` | — | L'en-tête d'un choix requis : son nom et l'astérisque, en rouge tant que rien n'est choisi. |

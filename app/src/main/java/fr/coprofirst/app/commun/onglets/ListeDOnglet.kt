@@ -112,11 +112,16 @@ fun LazyListScope.blocDOnglet(cle: String, contenu: @Composable () -> Unit) =
 fun <T> LazyListScope.lignesDOnglet(liste: List<T>, cle: (T) -> Any, ligne: @Composable (T) -> Unit) =
     items(liste, key = cle) { element -> DansLesMarges(Modifier.animateItem()) { ligne(element) } }
 
-/** Un chargement en éléments de liste : le squelette estompé, l'erreur et « Réessayer », puis le contenu. */
-fun <T> LazyListScope.chargementDOnglet(chargeur: Chargeur<T>, squelette: @Composable () -> Unit, contenu: LazyListScope.(T) -> Unit) {
+/** Un chargement en éléments de liste : le squelette estompé, l'erreur et « Réessayer », puis le contenu. `cle` : quand l'onglet en a plusieurs. */
+fun <T> LazyListScope.chargementDOnglet(
+    chargeur: Chargeur<T>,
+    squelette: @Composable () -> Unit,
+    cle: String = "",
+    contenu: LazyListScope.(T) -> Unit,
+) {
     when (val etat = chargeur.etat) {
-        EtatChargement.EnCours -> blocDOnglet("chargement") { SqueletteEstompe(squelette) }
-        is EtatChargement.Echec -> blocDOnglet("erreur") { MessageErreur(etat.erreur, reessayer = chargeur::reessayer) }
+        EtatChargement.EnCours -> blocDOnglet("chargement$cle") { SqueletteEstompe(squelette) }
+        is EtatChargement.Echec -> blocDOnglet("erreur$cle") { MessageErreur(etat.erreur, reessayer = chargeur::reessayer) }
         is EtatChargement.Pret -> contenu(etat.valeur)
     }
 }

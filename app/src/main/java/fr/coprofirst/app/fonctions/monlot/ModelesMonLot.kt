@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.monlot
 
+import fr.coprofirst.api.modeles.CommandeAccesCreate
 import fr.coprofirst.api.modeles.AccesOut
 import fr.coprofirst.api.modeles.AccesPorteur
 import fr.coprofirst.api.modeles.BailArrivantOut
@@ -229,7 +230,10 @@ data class DemandeAcces(
     val type: TypeAcces = TypeAcces.Vigik,
     val lotId: Int? = null,
     val quantite: Int = 1,
+    /** Le commentaire du demandeur ; avant les motifs à choisir (#812), son motif écrit. */
     val motif: String = "",
+    /** Pourquoi, choisi parmi trois ; `null` : l'installation ne le demande pas encore. */
+    val raison: CommandeAccesCreate.Raison? = null,
 )
 
 // ── Lus des types générés : le MÊME branchement pour le service réel et les tests ──
