@@ -115,7 +115,7 @@ def bilan(dossier: pathlib.Path, delai_ms: int | None = None) -> str:
                 echecs.append(f"- `{nom}` — {message[0][:600] if message else '(sans message)'}{suite}")
     lignes = ["### Tests d'interface en échec"]
     if not lus:
-        lignes.append("❓ INCONNU : aucun rapport lu (le job a échoué avant les tests ?)")
+        lignes.append("❓ INCONNU : aucun rapport lu (le job a échoué avant les tests, ou la suite a été coupée ?)")
         return "\n".join(lignes) + "\n"
     if not echecs:
         lignes.append("Aucun test en échec dans les rapports.")
