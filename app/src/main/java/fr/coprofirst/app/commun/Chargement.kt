@@ -40,7 +40,8 @@ sealed interface EtatChargement<out T> {
  *
  * Le squelette est un rendu factice du contenu, estompé : il réserve la place, ne
  * répond pas au toucher, et le lecteur d'écran l'annonce « Chargement ». `enRetrait = false` : dans une
- * page qui tient déjà la marge, l'erreur s'aligne sur elle (#797).
+ * page qui tient déjà la marge, l'erreur s'aligne sur elle (#797). `hauteurAnimee = false` : le contenu prend sa hauteur
+ * d'un coup ; animée, elle bornait le défilement pendant qu'un lien y cherchait sa cible, qui restait hors de l'écran (#840).
  */
 @Composable
 fun <T> Chargement(
@@ -49,12 +50,13 @@ fun <T> Chargement(
     cle: Any? = Unit,
     squelette: @Composable () -> Unit,
     enRetrait: Boolean = true,
+    hauteurAnimee: Boolean = true,
     contenu: @Composable (valeur: T, recharger: () -> Unit) -> Unit,
 ) {
     val chargeur = rememberChargement(charger, cle)
     AnimatedContent(
         targetState = chargeur.etat,
-        transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(120)) },
+        transitionSpec = { (fadeIn(tween(200)) togetherWith fadeOut(tween(120))).let { if (hauteurAnimee) it else it using null } },
         contentKey = { it::class },
         modifier = modifier,
         label = "chargement",

@@ -209,6 +209,7 @@ internal fun EcranMaResidence(
                         is PageDuSommaire.Rubrique -> Chargement(
                             charger = { service.fiche() },
                             cle = relecture,
+                            hauteurAnimee = false,
                             squelette = { RubriqueDeLaFiche(choisie.rubrique, ApercuResidence.fiche, null, OuvrirFiche()) },
                         ) { contenu, _ ->
                             SuivreLaCible(contenu, ouvrir) { pageDuCarnet.value = PageDuSommaire.Rubrique(it).cle }
@@ -239,6 +240,7 @@ internal fun EcranMaResidence(
             else -> Chargement(
                 charger = { service.fiche() },
                 cle = relecture,
+                hauteurAnimee = false,
                 squelette = { OngletFiche(ApercuResidence.fiche, null, droits.locataire, OuvrirFiche(), remember { EtatAccordeon() }) },
             ) { contenu, _ ->
                 OngletFiche(contenu, session, droits.locataire, ouvrir, plis)
