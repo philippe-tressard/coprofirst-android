@@ -7,7 +7,10 @@ from __future__ import annotations
 
 import contextlib
 import io
+import os
 import pathlib
+import signal
+import subprocess
 import sys
 import time
 
@@ -38,6 +41,21 @@ def jouer(programme: str) -> tuple[int, str | None, str]:
     return code, erreur, journal.getvalue()
 
 
+def survit(sig: signal.Signals) -> bool:
+    """Le lanceur reçoit `sig` : la commande, qui a sa propre session, lui survit-elle ?"""
+    fige = "import os, time; print(os.getpid(), flush=True); time.sleep(60)"
+    lanceur = subprocess.Popen([sys.executable, "-c", f"import erreur_gradle, sys; erreur_gradle.jouer([sys.executable, '-c', {fige!r}])"],
+                               cwd=pathlib.Path(__file__).parent, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    commande = int(lanceur.stdout.readline())
+    lanceur.send_signal(sig)
+    lanceur.wait(20)
+    try:
+        os.kill(commande, signal.SIGKILL)
+    except ProcessLookupError:
+        return False
+    return True
+
+
 def main() -> int:
     code, erreur, journal = jouer(f"import sys; sys.stdout.write({REFUS_DE_MAVEN!r}); raise SystemExit(1)")
     assert code == 1 and journal == REFUS_DE_MAVEN, "le code ou le journal de la commande est perdu"
@@ -61,6 +79,8 @@ def main() -> int:
     debut = time.monotonic()
     code, _, _ = jouer("import subprocess, sys; subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(20)']); raise SystemExit(1)")
     assert code == 1 and time.monotonic() - debut < 15, "une sortie tenue par un autre processus bloque le pas"
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        assert not survit(sig), f"interrompue par {sig.name}, la commande continue seule (#844)"
     print("✅ erreur de Gradle : dite à l'annotation, sans adresse ni jeton")
     return 0
 
