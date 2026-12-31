@@ -42,6 +42,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="residence_comptes_rendus_vide">Aucun compte-rendu ajouté.</string>
     <string name="residence_diagnostics">🔍 Diagnostics et Contrôles Réglementaires</string>
     <string name="residence_diagnostics_vide">Aucun diagnostic réglementaire disponible.</string>
+    <string name="residence_chargement_impossible">Chargement impossible</string>
     <string name="residence_ouvrir_rapport">Ouvre le rapport</string>
     <string name="residence_synthese">💡 Synthèse</string>
     <string name="residence_annexes">Annexes</string>
@@ -60,6 +61,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <!-- Carnet d'entretien -->
     <string name="carnet_aide">Ce que la copropriété a fait entretenir, réparer et contrôler. Il est constitué automatiquement à partir des contrats, des entretiens terminés et des dossiers résolus du bâti, rangés sous l\'équipement que le conseil syndical désigne — rien n\'y est saisi à la main. Une question ou une nuisance n\'y figure pas.</string>
     <string name="carnet_sans_equipement">Sans équipement rattaché</string>
+    <string name="carnet_plus_recent">Le plus récent : %1$s</string>
+    <plurals name="carnet_visites_attendues">
+        <item quantity="one">%1$d visite attendue</item>
+        <item quantity="many">%1$d visites attendues</item>
+        <item quantity="other">%1$d visites attendues</item>
+    </plurals>
     <string name="carnet_vide">Aucun contrat, aucune intervention terminée ni aucun ticket résolu pour ce périmètre.</string>
     <string name="carnet_perimetre">Périmètre</string>
     <string name="carnet_tous">Toute la résidence</string>

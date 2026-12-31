@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.residence
 
+import fr.coprofirst.app.commun.EtatAccordeon
 import fr.coprofirst.app.commun.miseenpage.rangeeChoisie
 import fr.coprofirst.app.commun.EncartAvertissement
 import androidx.compose.foundation.background
@@ -75,6 +76,7 @@ fun OngletCarnet(
     cs: Boolean,
     adresse: String,
     porte: (Destination) -> Boolean,
+    plis: EtatAccordeon,
     choisir: (String?) -> Unit,
 ) {
     val couleurs = LocalCouleurs.current
@@ -89,11 +91,26 @@ fun OngletCarnet(
         }
         if (carnet.enAlerte.isNotEmpty()) EncartAlerte(carnet.enAlerte)
         if (carnet.entrees.isEmpty()) RubriqueVide(stringResource(R.string.carnet_vide))
-        carnet.groupes.forEach { groupe ->
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                EnTeteRubrique(groupe.titre ?: stringResource(R.string.carnet_sans_equipement), compte = groupe.entrees.size)
-                groupe.entrees.forEach { CarteEntree(it, adresse, porte) }
-            }
+        Equipements(carnet.groupes, plis) { CarteEntree(it, adresse, porte) }
+    }
+}
+
+/**
+ * Un bandeau par équipement (#840), pliés à l'arrivée, un seul ouvert à la fois ; le seul affiché s'ouvre sans geste. Plié, chacun
+ * dit combien d'entrées il range, la date de la dernière et ses visites en retard : ce que personne n'entretient plus se voit.
+ */
+@Composable
+private fun Equipements(groupes: List<GroupeCarnet>, plis: EtatAccordeon, carte: @Composable (EntreeCarnet) -> Unit) {
+    val ouvert = plis.ouvert(groupes, GroupeCarnet::cle)
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        groupes.forEach { groupe ->
+            val deplie = groupe == ouvert
+            RubriquePliable(
+                groupe.titre ?: stringResource(R.string.carnet_sans_equipement), groupe.entrees.size, deplie, { plis.basculer(groupe.cle, deplie) },
+                ReperesResidence.equipement(groupe.cle),
+                precision = groupe.plusRecent?.let { stringResource(R.string.carnet_plus_recent, FormatsDuSite.date(it)) },
+                alerte = groupe.visitesAttendues.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.carnet_visites_attendues, it, it) },
+            ) { groupe.entrees.forEach { carte(it) } }
         }
     }
 }
@@ -203,6 +220,3 @@ private fun LienEntree(libelle: Int, icone: ImageVector, lien: String?, dansLApp
 
 /** La nature d'une affaire pour la porte (`Destination.Element`), celle du fil. */
 private const val NATURE_AFFAIRE = "affaire"
-
-/** La classe d'alerte du site. */
-private const val BADGE_ALERTE = "badge-orange"

@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.residence
 
+import fr.coprofirst.app.commun.amenerSiVise
 import fr.coprofirst.app.commun.pieces.Ouverture
 import fr.coprofirst.app.commun.pieces.documentChoisi
 import androidx.annotation.StringRes
@@ -57,7 +58,6 @@ fun RubriqueRegles(contenu: ContenuFiche, ouvrir: (DocumentResidence) -> Unit) {
     val haptique = LocalHapticFeedback.current
     var ouverte by rememberSaveable { mutableStateOf<Int?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        EnTeteRubrique(stringResource(R.string.residence_regles))
         if (contenu.regles.isEmpty()) RubriqueVide(stringResource(R.string.residence_regles_vide))
         contenu.regles.forEach { regle ->
             val annexes = contenu.annexesDeRegle(regle.id)
@@ -98,22 +98,24 @@ fun RubriqueRegles(contenu: ContenuFiche, ouvrir: (DocumentResidence) -> Unit) {
 /** Une rubrique de documents (plans, règlement, comptes-rendus d'AG) ; un toucher ouvre le document. */
 @Composable
 fun RubriqueDocuments(
-    @StringRes titre: Int,
     @StringRes vide: Int,
     documents: List<DocumentResidence>,
     contenu: ContenuFiche,
     nature: Nature,
-    ouvrir: (DocumentResidence) -> Unit,
+    ouvrir: OuvrirFiche,
 ) {
     val couleurs = LocalCouleurs.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        EnTeteRubrique(stringResource(titre))
         if (documents.isEmpty()) RubriqueVide(stringResource(vide))
         documents.forEach { document ->
             // La date montrée est celle de l'acte, jamais celle du dépôt ; un plan n'en a pas.
-            CarteAGouttiere(nature, Modifier.documentChoisi(Ouverture.cleDocument(document.id)), date = if (nature == Nature.Plan) null else document.date) {
+            CarteAGouttiere(
+                nature,
+                Modifier.documentChoisi(Ouverture.cleDocument(document.id)).amenerSiVise(ouvrir.cible == CibleDeLaFiche.Document(document.id), ouvrir.vu),
+                date = if (nature == Nature.Plan) null else document.date,
+            ) {
                 Column(
-                    Modifier.fillMaxWidth().cliquable(stringResource(R.string.residence_ouvrir_document)) { ouvrir(document) },
+                    Modifier.fillMaxWidth().cliquable(stringResource(R.string.residence_ouvrir_document)) { ouvrir.document(document) },
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Row(verticalAlignment = Alignment.Top) {
@@ -131,7 +133,7 @@ fun RubriqueDocuments(
                         else -> Unit
                     }
                 }
-                ListeAnnexes(contenu.annexesDeDocument(document.id), ouvrir)
+                ListeAnnexes(contenu.annexesDeDocument(document.id), ouvrir.document)
             }
         }
     }
@@ -154,7 +156,6 @@ fun RubriqueDiagnostics(contenu: ContenuFiche, ouvrir: OuvrirFiche) {
     var synthese by rememberSaveable { mutableStateOf<Int?>(null) }
     val applicables = contenu.diagnosticsApplicables
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        EnTeteRubrique(stringResource(R.string.residence_diagnostics))
         if (applicables.isEmpty()) RubriqueVide(stringResource(R.string.residence_diagnostics_vide))
         applicables.forEach { type ->
             CarteAGouttiere(Nature.Diagnostic, Modifier.animateContentSize(), date = type.rapports.mapNotNull { it.date }.maxOrNull()) {
@@ -178,6 +179,7 @@ private fun LigneRapport(rapport: RapportDiagnostic, ouvrir: OuvrirFiche, ouvert
         Row(
             Modifier.fillMaxWidth().heightIn(min = Mise.cible)
                 .documentChoisi(Ouverture.cleFichier(RAPPORTS, rapport.id.toString()))
+                .amenerSiVise(ouvrir.cible == CibleDeLaFiche.Rapport(rapport.id), ouvrir.vu)
                 .cliquable(stringResource(R.string.residence_ouvrir_rapport)) { ouvrir.rapport(rapport) },
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
