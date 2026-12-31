@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.ThemeCoproFirst
+import fr.coprofirst.app.commun.Reconstruction
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
@@ -35,6 +36,7 @@ import org.junit.runner.RunWith
 class StockInterfaceTest {
     @get:Rule
     val ecran = createComposeRule()
+    private val reconstruction = Reconstruction(ecran)
     private val residence = ResidenceSimuleeCS()
     private val serveur = ServeurDeTest().apply { serveur.dispatcher = repartiteur(requete = true, repondre = residence::repondre) }
 
@@ -49,7 +51,7 @@ class StockInterfaceTest {
     private fun ouvrirTelQuel(contrat: VersionContrat, sous: String? = null) {
         val contexte = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat.toString())))
             .copy(ongletVise = OngletVise("materiel", sous))
-        ecran.setContent { ThemeCoproFirst { EcranEspaceCS(contexte) } }
+        ecran.setContent { ThemeCoproFirst { reconstruction.Contenu { EcranEspaceCS(contexte) } } }
     }
 
     private fun geste(nom: String) = ReperesMateriel.geste(nom, STOCK)
@@ -104,6 +106,17 @@ class StockInterfaceTest {
         ecran.toucherTag(geste("corriger"))
         ecran.amenerTag(ReperesMateriel.FICHE_QUANTITE)
         ecran.attendreTexte("Recomptez d’abord : ce total remplace le stock.")
+    }
+
+    /** Le bandeau ouvert et la carte qu'on lisait se retrouvent : la liste pliée ne les cache pas au retour. */
+    @Test
+    fun leBandeauEtLaFicheOuvertsSurviventALaReconstruction() {
+        ouvrir()
+        deplier("consommable")
+        ecran.toucherTag(ReperesMateriel.carte(STOCK))
+        ecran.amenerTag(geste("reapprovisionner"))
+        reconstruction.reconstruire()
+        ecran.amenerTag(geste("reapprovisionner")).assertIsDisplayed()
     }
 
     @Test
