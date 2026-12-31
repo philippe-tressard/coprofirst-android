@@ -123,7 +123,7 @@ class StockInterfaceTest {
     fun leSuiviIsoleCeQuiManque() {
         ouvrir(reste = 0)
         ecran.toucherTag(ReperesMateriel.suivi("Epuise"))
-        ecran.attendreTag(ReperesMateriel.carte(STOCK))
+        ecran.amenerTag(ReperesMateriel.carte(STOCK))
         sans(ReperesMateriel.bandeau("cle"), ReperesMateriel.bandeau("materiel"))
     }
 
@@ -177,16 +177,16 @@ class StockInterfaceTest {
     @Test
     fun unSeulBandeauOuvertALaFois() {
         ouvrir()
-        ecran.attendreTag(ReperesMateriel.bandeau("consommable"))
+        ecran.amenerTag(ReperesMateriel.bandeau("consommable"))
         sans(ReperesMateriel.carte(1), ReperesMateriel.carte(3), ReperesMateriel.carte(STOCK))
         deplier("cle")
-        ecran.attendreTag(ReperesMateriel.carte(1))
+        ecran.amenerTag(ReperesMateriel.carte(1))
         deplier("materiel")
-        ecran.attendreTag(ReperesMateriel.carte(3))
         ecran.attendreDisparitionTag(ReperesMateriel.carte(1))
         ecran.onNodeWithTag(ReperesMateriel.bandeau("materiel")).assertIsDisplayed()
+        ecran.amenerTag(ReperesMateriel.carte(3))
         ecran.toucherTag(ReperesMateriel.ARCHIVES)
-        ecran.attendreTag(ReperesMateriel.carte(5))
+        ecran.amenerTag(ReperesMateriel.carte(5))
         ecran.attendreDisparitionTag(ReperesMateriel.carte(3))
         ecran.toucherTag(ReperesMateriel.ARCHIVES)
         ecran.attendreDisparitionTag(ReperesMateriel.carte(5))
@@ -200,8 +200,8 @@ class StockInterfaceTest {
         deplier("cle")
         ecran.attendreDisparitionTag(ReperesMateriel.carte(1))
         ecran.toucherTag(ReperesMateriel.nature("consommable"))
-        ecran.attendreTag(ReperesMateriel.carte(STOCK))
         ecran.attendreTexte("Étiquettes des consommables (PDF)")
+        ecran.amenerTag(ReperesMateriel.carte(STOCK))
     }
 
     /** L'étiquette d'un stock, ou son lien : son bandeau et sa carte s'ouvrent, la carte à l'écran. */

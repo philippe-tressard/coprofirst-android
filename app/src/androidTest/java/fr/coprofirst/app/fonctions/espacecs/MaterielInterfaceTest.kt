@@ -407,7 +407,7 @@ class MaterielInterfaceTest {
     fun laRechercheEtLesFiltres() {
         ouvrir()
         saisir(ReperesMateriel.RECHERCHE, "echelle")
-        ecran.attendreTag(ReperesMateriel.carte(4))
+        ecran.amenerTag(ReperesMateriel.carte(4))
         ecran.attendreDisparitionTag(ReperesMateriel.carte(1))
         saisir(ReperesMateriel.RECHERCHE, "ancienne")
         ecran.attendreTexte("Rien ne correspond hors des Archives")
