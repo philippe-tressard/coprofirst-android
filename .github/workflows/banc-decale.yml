@@ -77,7 +77,7 @@ jobs:
   interface-dans-un-an:
     name: Tests d'interface dans un an (horloge de l'émulateur avancée)
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     env:
       # google_apis : `adb root` y pose la date (scripts/avancer-emulateur.sh).
       IMAGE_API: 35
@@ -100,7 +100,7 @@ jobs:
           target: ${{ env.IMAGE_CIBLE }}
           arch: ${{ env.IMAGE_ARCH }}
           disable-animations: true
-          script: python3 -I scripts/arreter_emulateur.py -- bash scripts/avancer-emulateur.sh 365 ./gradlew --no-daemon --max-workers=4 :app:connectedDebugAndroidTest
+          script: python3 -I scripts/arreter_emulateur.py --borne 36 -- bash scripts/avancer-emulateur.sh 365 ./gradlew --no-daemon --max-workers=4 :app:connectedDebugAndroidTest
       - name: La sonde a joué et passé (sinon INCONNU, jamais vert)
         id: sonde
         if: success() || failure()

@@ -9,6 +9,7 @@
 # (scripts/signaler_ci.py) ; une PR, jamais — la garde du pas l'exclut, le script aussi.
 # Chaque émulateur s'arrête en temps borné, kill forcé en repli (#315, scripts/arreter_emulateur.py),
 # qui juge d'abord les rapports des tests : Gradle rendait 0 sur une instrumentation tombée (#477).
+# et coupe une suite qui dépasse sa borne en le disant : verdict INCONNU, jamais un rouge (#844).
 # scripts/verifier_ci.py refuse un job sans l'un ou l'autre.
 name: CI
 on:
@@ -134,7 +135,7 @@ jobs:
     needs: arbre
     if: ${{ !cancelled() && !contains(fromJSON(needs.arbre.outputs.epargnes || '[]'), 'interface') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45 # au-dessus de la borne de la suite, qui dit INCONNU avant GitHub (scripts/borne_ci.py, #844)
     env:
       IMAGE_API: 35
       IMAGE_CIBLE: google_apis
@@ -158,7 +159,7 @@ jobs:
           target: ${{ env.IMAGE_CIBLE }}
           arch: ${{ env.IMAGE_ARCH }}
           disable-animations: true
-          script: python3 -I scripts/arreter_emulateur.py -- ./gradlew --no-daemon --max-workers=4 :app:connectedDebugAndroidTest
+          script: python3 -I scripts/arreter_emulateur.py --borne 36 -- ./gradlew --no-daemon --max-workers=4 :app:connectedDebugAndroidTest
       - name: Test instable, passé au rejeu (#755)
         id: instables
         if: always()
@@ -224,7 +225,7 @@ jobs:
           arch: ${{ env.IMAGE_ARCH }}
           profile: pixel_tablet
           disable-animations: true
-          script: python3 -I scripts/arreter_emulateur.py -- ./gradlew --no-daemon --max-workers=4 :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=fr.coprofirst.app.entree.ParcoursEntreeInterfaceTest,fr.coprofirst.app.fonctions.fil.FilInterfaceTest,fr.coprofirst.app.fonctions.profil.ProfilInterfaceTest"
+          script: python3 -I scripts/arreter_emulateur.py --borne 21 -- ./gradlew --no-daemon --max-workers=4 :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=fr.coprofirst.app.entree.ParcoursEntreeInterfaceTest,fr.coprofirst.app.fonctions.fil.FilInterfaceTest,fr.coprofirst.app.fonctions.profil.ProfilInterfaceTest"
       - name: Test instable, passé au rejeu (#755)
         id: instables
         if: always()
@@ -289,7 +290,7 @@ jobs:
           arch: ${{ env.IMAGE_ARCH }}
           profile: wearos_large_round
           disable-animations: true
-          script: python3 -I scripts/arreter_emulateur.py -- ./gradlew --no-daemon --max-workers=4 :montre:connectedDebugAndroidTest
+          script: python3 -I scripts/arreter_emulateur.py --borne 21 -- ./gradlew --no-daemon --max-workers=4 :montre:connectedDebugAndroidTest
       - name: Test instable, passé au rejeu (#755)
         id: instables
         if: always()

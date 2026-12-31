@@ -39,6 +39,7 @@ ne protège que les jobs qui l'appellent, et que l'image qu'on lui nomme. Ce jug
   l'émulateur sans délai, un arrêt qui pend tenait le job jusqu'à son `timeout-minutes` ;
   ou dont le script ne nomme aucune tâche `:<module>:connected…AndroidTest` (`TACHE_TESTS`) :
   `ARRET` en juge les rapports (#477), une instrumentation tombée rendait Gradle vert ;
+  ou dont la suite n'a pas sa borne sous la limite du job (`borne_ci.py`, #844) ;
 - un job épargné à la fusion autrement que par `deja_juge.py` (#755), ou sans passage de nuit ;
 - un cache de build ouvert (`--build-cache`, `org.gradle.caching=true`) dans un workflow, l'action
   commune ou `gradle.properties` : il reste FERMÉ, décision de #537 (`CACHE_FERME`).
@@ -54,6 +55,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import borne_ci  # noqa: E402
 import build_ci  # noqa: E402  (le job « Build » joué et réduit, #562)
 import deja_juge  # noqa: E402  (ce qu'une fusion ne rejoue pas, #755)
 
@@ -68,7 +70,7 @@ CI = ".github/workflows/ci.yml"
 SIGNALER = "python3 -I scripts/signaler_ci.py --signaler"
 GARDE_ALERTE = "(failure() || cancelled()) && github.event_name != 'pull_request'"
 # Le script de chaque émulateur : la commande, puis l'arrêt borné de l'émulateur (#315).
-ARRET = "python3 -I scripts/arreter_emulateur.py --"
+ARRET = "python3 -I scripts/arreter_emulateur.py"
 # La tâche dont `ARRET` juge les rapports (#477) — la même écriture que son `TACHE`.
 TACHE_TESTS = re.compile(r"(?:^|\s):[\w-]+:connected\w*AndroidTest(?:\s|$)")
 PIPELINE = "scripts/pipeline.sh"
@@ -166,6 +168,8 @@ def juger_workflow(chemin: str, texte: str) -> list[str]:
         elif not TACHE_TESTS.search(script.group(1)):
             fautes.append(f"{chemin} : job « {nom} » : le script de l'émulateur ne nomme aucune tâche :<module>:connected…AndroidTest"
                           " — le juge des rapports n'aurait rien à lire (#477)")
+        elif borne := borne_ci.faute(bloc, script.group(1)):
+            fautes.append(f"{chemin} : job « {nom} » : {borne}")
         for parametre, variable in IMAGE.items():
             m = re.search(rf"^\s+{parametre}: (.+?)\s*$", emulateur, re.M)
             if not m or m.group(1) != "${{ env.%s }}" % variable:
@@ -308,6 +312,7 @@ jobs:
       - run: ./gradlew :app:assembleDebug
         id: gradle
 """ + ALERTE_BONNE + """  interface:
+    timeout-minutes: 45
     env:
       IMAGE_API: 35
       IMAGE_CIBLE: google_apis
@@ -322,7 +327,7 @@ jobs:
           api-level: ${{ env.IMAGE_API }}
           target: ${{ env.IMAGE_CIBLE }}
           arch: ${{ env.IMAGE_ARCH }}
-          script: python3 -I scripts/arreter_emulateur.py -- ./gradlew :app:connectedDebugAndroidTest
+          script: python3 -I scripts/arreter_emulateur.py --borne 36 -- ./gradlew :app:connectedDebugAndroidTest
 """ + ALERTE_BONNE
 PIPELINE_BON = """bash scripts/verifier-depot.sh
 bash scripts/reuse-au-poste.sh
@@ -359,10 +364,13 @@ def autotest() -> bool:
         "matrice sans variante": BON.replace("  build:\n    steps:", "  build:\n    strategy:\n      matrix: {}\n    steps:"),
         "sans issues: write": BON.replace("  issues: write # pour l'alerte\n", ""),
         # #315 : un émulateur dont le script ne passe pas par l'arrêt borné.
-        "émulateur sans arrêt borné": BON.replace("script: python3 -I scripts/arreter_emulateur.py -- ./gradlew",
+        "émulateur sans arrêt borné": BON.replace("script: python3 -I scripts/arreter_emulateur.py --borne 36 -- ./gradlew",
                                                   "script: ./gradlew"),
         # #477 : un script dont le juge des rapports ne trouverait pas la tâche.
         "émulateur sans tâche de tests": BON.replace(":app:connectedDebugAndroidTest", ":app:installDebug"),
+        # #844 : une suite sans borne, ou que la limite du job couperait avant elle.
+        "suite sans borne": BON.replace(" --borne 36 --", " --"),
+        "limite sous la borne": BON.replace("minutes: 45\n", "minutes: 44\n"), "suite sans limite": BON.replace("    timeout-minutes: 45\n", ""),
         # #537 : le cache de build reste fermé.
         "cache de build ouvert": BON.replace("      - run: ./gradlew :app:assembleDebug", "      - run: ./gradlew --build-cache :app:assembleDebug"),
         "cache de build en propriété": BON.replace("      - run: ./gradlew :app:assembleDebug",
