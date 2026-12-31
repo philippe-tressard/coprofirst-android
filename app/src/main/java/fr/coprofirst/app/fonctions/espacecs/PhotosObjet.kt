@@ -50,8 +50,8 @@ import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.phrase
 import fr.coprofirst.app.commun.pieces.PhotoAEnvoyer
 import fr.coprofirst.app.commun.pieces.PhotoProtegee
+import fr.coprofirst.app.commun.pieces.CameraRefusee
 import fr.coprofirst.app.commun.pieces.PhotosPrises
-import fr.coprofirst.app.commun.pieces.reglagesDeLApp
 import fr.coprofirst.app.commun.pieces.rememberChoixDePhoto
 import fr.coprofirst.app.commun.pieces.rememberPriseDePhoto
 import fr.coprofirst.app.session.ErreurService
@@ -136,7 +136,6 @@ internal fun rememberDepotDePhoto(deposer: suspend (ByteArray) -> String, ajoute
 /** Les photos de la fiche (`PhotosObjet.svelte`) : l'avis, celles qu'elle a, puis l'appareil photo et la galerie. */
 @Composable
 internal fun PhotosObjet(photos: List<String>, depot: DepotDePhoto, session: SessionOuverte, actif: Boolean, retirer: (String) -> Unit) {
-    val contexte = LocalContext.current
     val ressources = LocalResources.current
     val sansApp = { depot.echec = ressources.getString(R.string.profil_photo_aucune_app) }
     val galerie = rememberChoixDePhoto(sansApp)
@@ -158,7 +157,7 @@ internal fun PhotosObjet(photos: List<String>, depot: DepotDePhoto, session: Ses
         }
         depot.echec?.let { phrase -> MessageErreur(phrase, reessayer = depot::reessayer.takeIf { depot.photo != null }) }
         if (photos.size >= SaisieObjet.PHOTOS_MAX) return@Column
-        if (appareil?.refusee == true) MessageErreur(stringResource(R.string.camera_refusee), geste = R.string.reglages_ouvrir) { contexte.reglagesDeLApp() }
+        if (appareil?.refusee == true) CameraRefusee()
         val geste = gesteEnLigne(actif && !depot.enCours)
         // Sans appareil photo, la galerie reste, sous le nom du geste.
         appareil?.let { BoutonContour(R.string.profil_photo_ajouter, geste.modifier.testTag(ReperesMateriel.FICHE_PHOTO), actif = geste.actif, onClick = it.photographier) }

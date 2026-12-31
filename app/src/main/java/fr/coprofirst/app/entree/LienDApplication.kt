@@ -16,7 +16,7 @@ import java.net.URI
  * Les chemins que l'app ouvre sont ceux du manifeste (`AndroidManifest.xml`), repris de
  * l'`apple-app-site-association` des installations ; les deux liens à jeton
  * (`/auth/verifier-email`, `/auth/reinitialisation-mdp`) n'y sont pas — ils restent au
- * navigateur. ⚠️ Divergence déclarée : l'iOS les ouvre dans Safari, au-dessus de l'app.
+ * navigateur ; le QR code d'une étiquette (`/espace-cs/materiel`, #816) s'y ajoute. ⚠️ Divergence déclarée : l'iOS les ouvre dans Safari, au-dessus de l'app.
  */
 object LienDApplication {
     /** L'adresse de la résidence du lien, ou `null` s'il n'en désigne pas une. */
@@ -28,6 +28,9 @@ object LienDApplication {
         return AdresseInstallation.normaliser(hote + port)
     }
 
-    /** Le chemin du lien (`/tickets/12`), que la porte lit (`LienDuSite`) ; vide s'il n'en a pas. */
-    fun chemin(lien: String): String = runCatching { URI(lien.trim()).path }.getOrNull().orEmpty()
+    /** Le chemin du lien et son ancre (`/espace-cs/materiel#objet-12`, #816), que la porte lit (`LienDuSite`) ; vide s'il n'en a pas. */
+    fun chemin(lien: String): String {
+        val uri = runCatching { URI(lien.trim()) }.getOrNull() ?: return ""
+        return uri.path.orEmpty() + uri.fragment?.let { "#$it" }.orEmpty()
+    }
 }

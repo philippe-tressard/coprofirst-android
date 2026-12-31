@@ -101,6 +101,8 @@ data class EtatResidence(
     val onglet: String,
     /** Les droits du compte ; avant la lecture du profil, aucun outil réservé. */
     val droits: DroitsOnglet = DroitsOnglet(),
+    /** Le compte a répondu, ou n'a pas pu se lire : avant, on ne sait pas encore ce que ses droits ouvrent (#816). */
+    val droitsConnus: Boolean = false,
     /** Ce que le compte a répondu à la mesure d'audience ; `null` tant que ce n'est pas lu. */
     val reponseMesure: ReponseMesure? = null,
     /**
@@ -185,7 +187,10 @@ class ParcoursResidence(
             appliquer(lu)
             _etat.update { it.copy(moyensARevoir = lu.moyensARevoir == true) }
         } else {
-            viewModelScope.launch { relireDroits() }
+            viewModelScope.launch {
+                relireDroits()
+                _etat.update { it.copy(droitsConnus = true) }
+            }
         }
     }
 
@@ -218,7 +223,7 @@ class ParcoursResidence(
         val roles = RolesConnus(moi.statut.value, (moi.roles.orEmpty() + moi.role.value).distinct())
         _etat.update {
             it.copy(
-                droits = DroitsOnglet.depuis(moi), idDuCompte = moi.id, roles = roles,
+                droits = DroitsOnglet.depuis(moi), droitsConnus = true, idDuCompte = moi.id, roles = roles,
                 reponseMesure = ReponseMesure.lue(moi), compteGarde = garde, questionReposee = moi.telemetrieQuestionReposee == true,
                 questionServie = if (garde) it.questionServie else it.questionServie != false && doitSePoser(moi),
                 saisieAffaire = moi.saisieAffaireEffective, logement = moi.libelleLogement?.takeIf { l -> l.isNotBlank() },

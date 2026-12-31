@@ -75,7 +75,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
             <!-- Les liens d'application (#7) : les hôtes de l'iOS (associated domains,
                  project.yml de coprofirst-ios) et les chemins de l'apple-app-site-association
                  des installations, SAUF les deux liens à jeton (/auth/verifier-email,
-                 /auth/reinitialisation-mdp), laissés au navigateur. La vérification lit
+                 /auth/reinitialisation-mdp), laissés au navigateur, ET l'adresse du QR code d'une étiquette de
+                 « Matériel & clés » (#816), que l'iOS n'ouvre pas. La vérification lit
                  /.well-known/assetlinks.json sur chaque hôte (coprofirst#2788). Un lien n'est
                  qu'une adresse : elle se découvre, puis se confirme (OrigineAdresse.Lien). -->
             <intent-filter android:autoVerify="true">
@@ -91,6 +92,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
                 <data android:path="/actualites" />
                 <data android:pathPrefix="/actualites/" />
                 <data android:path="/auth/connexion" />
+                <data android:path="/espace-cs/materiel" />
             </intent-filter>
             <!-- Le retour de la connexion par le navigateur (#698) : son PROPRE filtre — dans un même filtre, hôtes et
                  chemins se croisent. `coprofirst.fr` déclare cette app seule (assetlinks.json, constaté servi le

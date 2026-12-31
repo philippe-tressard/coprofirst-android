@@ -85,6 +85,17 @@ class RelireDroitsTest {
         assertEquals("le compte relu est rendu, son identifiant gardé (#538)", relu?.id, parcours.etat.value.idDuCompte)
     }
 
+    /** #816 : un lien attend les droits du compte — connus dès qu'il est lu, et tenus pour connus s'il ne se lit pas, sinon il attendrait toujours. */
+    @Test
+    fun unCompteIllisibleNeRetientPasLeLien() = runTest {
+        assertTrue("lu", parcours(Compte(moi("""["résident"]"""))).etat.value.droitsConnus)
+        assertTrue("lu avant d'ouvrir", parcours(Compte(), lu = moi("""["résident"]""")).etat.value.droitsConnus)
+        assertTrue("refusé", parcours(Compte(null)).etat.value.droitsConnus)
+        assertFalse("la réponse n'est pas venue", parcours(object : ServiceCompte by Compte() {
+            override suspend fun moi(): UserRead = kotlinx.coroutines.awaitCancellation()
+        }).etat.value.droitsConnus)
+    }
+
     /** Le refus de la mesure d'audience se relit avec les droits : un geste au Profil vaut aussitôt (#144). */
     @Test
     fun leRefusDeLaMesureSeRelit() = runTest {

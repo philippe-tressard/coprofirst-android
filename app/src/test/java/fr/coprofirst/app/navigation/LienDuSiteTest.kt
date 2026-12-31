@@ -32,6 +32,14 @@ class LienDuSiteTest {
         assertEquals(Destination.Page("faq"), LienDuSite.destination("/faq/"))
     }
 
+    /** #816 : l'étiquette d'une clé mène à son onglet, et à l'objet que l'ancre nomme. */
+    @Test
+    fun lEtiquetteOuvreSonObjetDansSonOnglet() {
+        assertEquals(Destination.Page("espace-cs", "materiel", "objet-12"), LienDuSite.destination("/espace-cs/materiel#objet-12"))
+        assertEquals(Destination.Page("espace-cs", "materiel"), LienDuSite.destination("/espace-cs/materiel#autre-12"))
+        assertEquals(LienDuSite.FIL, LienDuSite.destination("/espace-cs/inconnu#objet-12"))
+    }
+
     @Test
     fun laConnexionEstLAffaireDeLEntree() {
         assertNull(LienDuSite.destination("/auth/connexion"))

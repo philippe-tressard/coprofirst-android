@@ -17,6 +17,7 @@ import fr.coprofirst.app.session.audience.CheminDuSite
  * | `/actualites[/…]` | la page des affaires (« les actualités sont des affaires », coprofirst) |
  * | `/auth/connexion` | `null` : la connexion, que l'entrée montre |
  * | la route d'une page du menu | cette page (table GÉNÉRÉE `PagesParDefaut`, jamais une liste écrite ici) |
+ * | la route d'un onglet (`/espace-cs/materiel#objet-12`, le QR code d'une étiquette, #816) | cet onglet, et ce que nomme l'ancre |
  * | tout autre chemin | le fil |
  *
  * ⚠️ Divergence déclarée : l'iOS ouvre un chemin inconnu dans le navigateur (`.navigateur`) ;
@@ -40,7 +41,7 @@ object LienDuSite {
                 segments[1].toIntOrNull()?.let { Destination.Element(NATURE_AFFAIRE, it.toString()) } ?: FIL
             segments.first() == "actualites" -> affaires?.let(::page) ?: FIL
             segments == listOf("auth", "connexion") -> null
-            else -> page("/" + segments.joinToString("/")) ?: FIL
+            else -> pageOuOnglet(segments, chemin) ?: FIL
         }
     }
 
@@ -63,9 +64,13 @@ object LienDuSite {
             id != null && CheminDuSite.affaire(id) == "$premiere/$id" -> Destination.Element(NATURE_AFFAIRE, id.toString())
             id != null && CheminDuSite.sondage(id) == "$premiere/$id" -> Destination.Element(NATURE_SONDAGE, id.toString())
             premiere == CheminDuSite.PROFIL -> Destination.Page(PagesDePlus.profil.id)
-            else -> page("/" + segments.joinToString("/")) ?: onglet("/" + segments.joinToString("/"))?.sur(lien) ?: page(premiere)
+            else -> pageOuOnglet(segments, lien) ?: page(premiere)
         }
     }
+
+    /** La page du menu à cette adresse, sinon l'onglet qui la porte, et ce que `lien` y nomme. */
+    private fun pageOuOnglet(segments: List<String>, lien: String): Destination.Page? =
+        ("/" + segments.joinToString("/")).let { page(it) ?: onglet(it)?.sur(lien) }
 
     /**
      * Ce que nomme l'ancre (`#objet-12`, #814 ; `#demande-acces-7`, #812) : l'onglet le reçoit à la place d'un sous-onglet, et le
