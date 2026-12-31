@@ -123,7 +123,10 @@ rédige reste dans sa langue.
   avec ses rôles, qu'un toucher ouvre sans se déconnecter d'ici ; « Une autre résidence ».
 - **Fil d'activité** (la première page) : en tête, son logement, qui ouvre « Mes lots &
   accès » ; puis ce qui se passe dans la résidence, jour par
-  jour (« Aujourd'hui », « Hier », puis la date), le plus récent en tête. Chaque carte
+  jour (« Aujourd'hui », « Hier », puis la date), le plus récent en tête. Une recherche s'y fait comme
+  sur le site : un dossier ou une actualité par la recherche de la résidence (suites, messages et pièces
+  jointes compris), et sa carte dit où le mot est trouvé et montre le passage ; toute autre carte par ce qu'elle
+  montre ; une recherche refusée se dit et laisse le fil entier. Chaque carte
   dit sa rubrique dans sa teinte, l'heure, la nature d'un dossier, le délai et les dates
   d'un dossier daté, puis le nombre de ses suites (« 3 suites », rien sans suite — compté
   par la résidence pour ce compte), le titre et le début du texte, qui la lit et son lieu, ses pièces

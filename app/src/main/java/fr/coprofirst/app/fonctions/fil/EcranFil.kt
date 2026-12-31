@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -50,6 +51,7 @@ import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.PageHorsLigne
 import fr.coprofirst.app.commun.animationsCoupees
 import fr.coprofirst.app.commun.fil.CarteDuFil
+import fr.coprofirst.app.commun.fil.Chronologie
 import fr.coprofirst.app.commun.fil.CibleDuFil
 import fr.coprofirst.app.commun.fil.ElementDuFil
 import fr.coprofirst.app.commun.fil.JourDuFil
@@ -78,7 +80,10 @@ import java.time.LocalDate
  *
  * En tête, le logement de l'utilisateur, qui ouvre « Mes lots & accès » (`LogementDuFil`).
  *
- * Dans le carnet d'un pliable déplié (#242), une journée par double page (`FilEnCarnet.kt`).
+ * Dessous, la recherche (`RechercheDuFil`, #835) : les cartes trouvées restent rangées par jour, urgences comprises.
+ *
+ * Dans le carnet d'un pliable déplié (#242), une journée par double page (`FilEnCarnet.kt`) ; une recherche y répond en
+ * liste, d'un jour à l'autre.
  */
 @Composable
 fun EcranFil(contexte: ContexteDeMenu) {
@@ -116,7 +121,12 @@ fun EcranFil(parcours: ParcoursFil, session: SessionOuverte, ouvrir: (Destinatio
 @Composable
 private fun ListeFil(parcours: ParcoursFil, session: SessionOuverte, ouvrir: (Destination) -> Boolean, fermerLaFiche: () -> Unit) {
     val etat by parcours.etat.collectAsStateWithLifecycle()
-    val jours = remember(etat.elements) { etat.jours }
+    var essai by remember { mutableIntStateOf(0) }
+    // Un fil relu se cherche à neuf : un dossier né depuis la réponse y est.
+    LaunchedEffect(parcours.recherche, etat.elements, essai) { parcours.cherche.chercher(parcours.recherche) }
+    val reponse = parcours.cherche.reponse
+    val urgent = stringResource(R.string.fil_urgent)
+    val jours = remember(etat.elements, reponse, urgent) { Chronologie.parJour(RechercheDuFil.trouvees(etat.elements, reponse, urgent)) }
     val horloge = LocalHorlogeDuFil.current
     val maintenant = remember(etat.elements) { horloge() }
     var resume by rememberSaveable { mutableStateOf<String?>(null) }
@@ -176,16 +186,16 @@ private fun ListeFil(parcours: ParcoursFil, session: SessionOuverte, ouvrir: (De
                 },
             )
         } else {
-            PageDuFil(etat, parcours, jours, maintenant, carnet?.let { j ->
+            PageDuFil(etat, parcours, jours, maintenant, carnet?.takeIf { reponse?.resultats == null }?.let { j ->
                 FeuilletsDuFil.jour(jours, j.value)?.let { f ->
                     Feuillet(f, j, jours, voirLaSemaine = {
                         fermerLaFiche()
                         semaine = SemaineDuFil.lundi(LocalDate.parse(f.jour)).toString()
                     })
                 }
-            }, ouverture, fige) { element, modifier ->
+            }, ouverture, fige, rechercher = { essai++ }) { element, modifier ->
                 val (action, geste) = gesteDe(element)
-                CarteDuFil(element, session, modifier, maintenant = maintenant, action = action, ouvrir = geste)
+                CarteDuFil(element, session, modifier, maintenant, action, RechercheDuFil.pour(element, reponse), geste)
             }
         }
     }
@@ -209,6 +219,7 @@ private fun PageDuFil(
     feuillet: Feuillet?,
     ouverture: Ouverture,
     fige: Boolean,
+    rechercher: () -> Unit,
     carte: @Composable (ElementDuFil, Modifier) -> Unit,
 ) {
     val affiches = if (feuillet == null) jours else listOf(feuillet.jour)
@@ -239,6 +250,9 @@ private fun PageDuFil(
                         )
                     }
                 }
+                val reponse = parcours.cherche.reponse
+                if (etat.elements.isNotEmpty()) item(key = "recherche") { EnTeteDeRecherche(parcours, jours.sumOf { it.elements.size }, rechercher) }
+                if (reponse?.resultats != null && jours.isEmpty()) item(key = "rien") { RienDeTrouve(reponse.terme) }
                 affiches.forEach { jour ->
                     if (feuillet != null) {
                         item(key = "ephemeride") { Ephemeride(jour, maintenant, feuillet.voirLaSemaine) }

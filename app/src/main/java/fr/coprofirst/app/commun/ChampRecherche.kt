@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
@@ -53,7 +54,8 @@ fun ChampRecherche(
     OutlinedTextField(
         value = texte,
         onValueChange = changer,
-        placeholder = { Text(indication) },
+        // Deux lignes au plus : sur la page étroite d'un carnet, l'indication poussait la liste hors de l'écran (#835).
+        placeholder = { Text(indication, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = couleurs.textMuted) },
         trailingIcon = if (texte.isEmpty()) null else {
             {

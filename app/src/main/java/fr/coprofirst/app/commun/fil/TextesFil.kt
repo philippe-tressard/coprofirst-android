@@ -54,9 +54,9 @@ object TextesFil {
         return listOfNotNull(echeance.libelle, quand).joinToString(", ")
     }
 
-    /** Toute la carte en une phrase, pour le lecteur d'écran : rubrique, titre, nature, heure, échéance, suites, qui a la main, lecture, lieu, pause, texte, pièces. */
+    /** Toute la carte en une phrase, pour le lecteur d'écran : rubrique, titre, nature, heure, échéance, suites, qui a la main, lecture, lieu, pause, texte, pièces, puis ce qui l'a fait trouver. */
     @Composable
-    fun carte(element: ElementDuFil): String {
+    fun carte(element: ElementDuFil, trouve: DossierTrouve? = null): String {
         val morceaux = mutableListOf(rubrique(element), element.titre)
         // « Bug » remplace la rubrique : ce que la carte raconte (« Dossier mis à jour ») ne se perd pas,
         // et un bug urgent, rubrique « Urgent », se dit quand même bug.
@@ -71,6 +71,7 @@ object TextesFil {
         standByEnClair(element.meta.standBy)?.let { morceaux += it }
         element.detail?.let(TexteDuSite::apercu)?.takeIf { it.isNotEmpty() }?.let { morceaux += it }
         element.pieces.enClair?.let { morceaux += it }
+        trouve?.let { enClair(it) }?.let { morceaux += it }
         return morceaux.joinToString(", ")
     }
 }

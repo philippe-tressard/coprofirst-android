@@ -34,4 +34,27 @@ Les textes du fil d'activité, écrits une fois — ceux de l'iOS (`FilView`, `C
     <string name="carnet_semaine_suivante">Semaine suivante</string>
     <string name="carnet_voir_la_semaine">Voir la semaine</string>
     <string name="carnet_ouvrir_ce_jour">Ouvrir ce jour</string>
+    <!-- La recherche dans le fil (#835), les mots du site (coprofirst#4429). -->
+    <string name="fil_rechercher">Un mot, un nom, un n° de dossier…</string>
+    <string name="fil_recherche_refusee">La recherche n\'a pas abouti : %1$s</string>
+    <plurals name="fil_recherche_compte">
+        <item quantity="one">%1$d élément trouvé</item>
+        <item quantity="many">%1$d éléments trouvés</item>
+        <item quantity="other">%1$d éléments trouvés</item>
+    </plurals>
+    <string name="fil_recherche_vide">Rien pour « %1$s »</string>
+    <string name="fil_recherche_vide_aide">Essayez un autre mot, ou un mot de moins.</string>
+    <string name="fil_trouve_numero">Trouvé dans le numéro</string>
+    <string name="fil_trouve_titre">Trouvé dans le titre</string>
+    <string name="fil_trouve_categorie">Trouvé dans la catégorie</string>
+    <string name="fil_trouve_lieu">Trouvé dans le lieu</string>
+    <string name="fil_trouve_personne">Trouvé dans le nom de l’auteur</string>
+    <string name="fil_trouve_prestataire">Trouvé dans le prestataire</string>
+    <string name="fil_trouve_equipement">Trouvé dans l’équipement</string>
+    <string name="fil_trouve_description">Trouvé dans la description</string>
+    <string name="fil_trouve_suite">Trouvé dans une suite</string>
+    <string name="fil_trouve_message">Trouvé dans un message</string>
+    <string name="fil_trouve_piece_jointe">Trouvé dans une pièce jointe</string>
+    <string name="fil_trouve_suite_du">Suite du %1$s</string>
+    <string name="fil_trouve_message_du">Message du %1$s</string>
 </resources>
