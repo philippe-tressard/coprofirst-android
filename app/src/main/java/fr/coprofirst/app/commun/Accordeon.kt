@@ -4,6 +4,10 @@
 package fr.coprofirst.app.commun
 
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 
 /**
  * L'élément ouvert d'un accordéon (`ouvertOuSeul`, `accordeon.ts`) : celui qu'on a choisi, sinon le SEUL de sa liste, qui s'ouvre sans
@@ -13,6 +17,28 @@ import androidx.compose.foundation.lazy.LazyListState
 fun <E, C : Any> ouvertOuSeul(liste: List<E>, choix: C?, replie: Boolean, est: (E, C) -> Boolean): E? {
     if (replie) return null
     return choix?.let { retenu -> liste.firstOrNull { est(it, retenu) } } ?: liste.singleOrNull()
+}
+
+/** Ce qu'un accordéon retient : la clé choisie, une à la fois, et « replié à la main », qui vaut pour la liste qu'on regardait. */
+@Stable
+class EtatAccordeon(choisi: String? = null, replie: Boolean = false) {
+    var choisi by mutableStateOf(choisi)
+        private set
+    var replie by mutableStateOf(replie)
+        private set
+
+    fun <E> ouvert(liste: List<E>, cle: (E) -> String): E? = ouvertOuSeul(liste, choisi, replie) { element, choix -> cle(element) == choix }
+
+    /** Déplie cet élément et replie l'autre, ou le replie s'il était ouvert. */
+    fun basculer(cle: String, ouvert: Boolean) {
+        replie = ouvert
+        choisi = cle.takeIf { !ouvert }
+    }
+
+    /** Une autre recherche, un autre filtre : le seul à répondre s'ouvre de nouveau. */
+    fun autreListe() {
+        replie = false
+    }
 }
 
 /**

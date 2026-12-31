@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "4.49.0"
+  "version": "4.54.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -9463,7 +9463,7 @@
      "admin"
     ],
     "summary": "Rapprocher Un Nom",
-    "description": "Le nom qu'on saisit dans une fiche : l'inscrit qu'il désigne avec le prénom, et son\nlogement.\n\nL'écran le montre dès la frappe ; le `PUT` applique la même règle à ce qu'il\nreçoit — l'app iOS n'a rien à rapprocher elle-même (#2522).",
+    "description": "Le nom qu'on saisit dans une fiche : l'inscrit qu'il désigne avec le prénom, et son\nlogement. `user_id` : l'inscrit auquel la fiche est déjà liée.\n\nL'écran le montre dès la frappe ; le `PUT` applique la même règle à ce qu'il\nreçoit — l'app iOS n'a rien à rapprocher elle-même (#2522).",
     "operationId": "get_admin_annuaire_rapprochement",
     "parameters": [
      {
@@ -9499,6 +9499,22 @@
        "type": "boolean",
        "default": true,
        "title": "Localiser"
+      }
+     },
+     {
+      "name": "user_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "User Id"
       }
      },
      {
@@ -12206,7 +12222,7 @@
      "admin"
     ],
     "summary": "Traiter Commande",
-    "description": "Accepter ou refuser d'un seul geste — ce qu'appellent les apps publiées.\n\nLe site traite la demande étape par étape (`routers/acces/demandes`, #4370). Les deux passent\npar les mêmes gestes : un badge accepté se pose sur le lot, et sort du stock s'il y était. Une\ndemande dont une étape est faite se termine sur le site : 409.",
+    "description": "Accepter ou refuser d'un seul geste — ce qu'appellent les apps publiées.\n\nLe site traite la demande étape par étape (`routers/acces/demandes`, #4370). Les deux passent\npar les mêmes gestes : un badge accepté se pose sur le lot, et sort du stock s'il y était. Une\ndemande dont une étape est faite se termine sur le site : 409. Celle d'une personne sans compte\ns'y traite en entier : les apps ne la montrent pas, elles ne la règlent pas non plus.",
     "operationId": "post_admin_commandes_acces_cmd_id_traiter",
     "parameters": [
      {
@@ -15969,6 +15985,64 @@
       }
      }
     }
+   },
+   "post": {
+    "tags": [
+     "acces"
+    ],
+    "summary": "Saisir",
+    "description": "Une demande reçue de vive voix ou par courriel : elle est au résident, qui l'apprend s'il\na un compte.",
+    "operationId": "post_acces_demandes",
+    "parameters": [
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DemandeSaisieIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DemandeDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
    }
   },
   "/acces/demandes/{demande_id}": {
@@ -16012,6 +16086,175 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/DemandeDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "acces"
+    ],
+    "summary": "Supprimer",
+    "description": "La demande d'une personne sans compte, effacée parce qu'elle le demande (#4404).",
+    "operationId": "delete_acces_demandes_demande_id",
+    "parameters": [
+     {
+      "name": "demande_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Demande Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/acces/demandes/demandeurs/{compte_id}": {
+   "get": {
+    "tags": [
+     "acces"
+    ],
+    "summary": "Lire Le Demandeur",
+    "description": "Ses lots, et ce qu'un badge coûtera pour chacun.",
+    "operationId": "get_acces_demandes_demandeurs_compte_id",
+    "parameters": [
+     {
+      "name": "compte_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Compte Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DemandeurOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/acces/demandes/demandeurs-sans-compte/{reference}": {
+   "get": {
+    "tags": [
+     "acces"
+    ],
+    "summary": "Lire Le Demandeur Sans Compte",
+    "description": "Les lots qu'un bail ou le fichier des lots donne à cette personne.",
+    "operationId": "get_acces_demandes_demandeurs_sans_compte_reference",
+    "parameters": [
+     {
+      "name": "reference",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^(bail|fichier)-[0-9]{1,9}$",
+       "title": "Reference"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DemandeurOut"
         }
        }
       }
@@ -16430,7 +16673,7 @@
      "acces"
     ],
     "summary": "Apercu Recap",
-    "description": "Le récap tel qu'il partira au demandeur.",
+    "description": "Le récap tel qu'il partira au demandeur — à son bailleur, s'il n'a pas de compte.",
     "operationId": "get_acces_demandes_demande_id_recap_apercu",
     "parameters": [
      {
@@ -28286,7 +28529,7 @@
      "materiel"
     ],
     "summary": "Lister",
-    "description": "Les clés et le matériel en service, avec qui les a.",
+    "description": "Les clés, le matériel et les consommables en service, avec qui les a.",
     "operationId": "get_materiel",
     "parameters": [
      {
@@ -28462,7 +28705,8 @@
         {
          "enum": [
           "cle",
-          "materiel"
+          "materiel",
+          "consommable"
          ],
          "type": "string"
         },
@@ -29074,6 +29318,134 @@
       "application/json": {
        "schema": {
         "$ref": "#/components/schemas/RetourPrevu"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ObjetRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/materiel/{objet_id}/consommer": {
+   "post": {
+    "tags": [
+     "materiel"
+    ],
+    "summary": "Consommer",
+    "description": "« J'en prends » : un de moins en stock, sans retour attendu.",
+    "operationId": "post_materiel_objet_id_consommer",
+    "parameters": [
+     {
+      "name": "objet_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Objet Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ObjetRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/materiel/{objet_id}/reapprovisionner": {
+   "post": {
+    "tags": [
+     "materiel"
+    ],
+    "summary": "Reapprovisionner",
+    "description": "Ce qu'on ajoute au stock.",
+    "operationId": "post_materiel_objet_id_reapprovisionner",
+    "parameters": [
+     {
+      "name": "objet_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Objet Id"
+      }
+     },
+     {
+      "name": "access_token",
+      "in": "cookie",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Access Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Reapprovisionnement"
        }
       }
      }
@@ -44617,6 +44989,11 @@
       "type": "boolean",
       "title": "A Verifier",
       "default": false
+     },
+     "saisie_par_conseil": {
+      "type": "boolean",
+      "title": "Saisie Par Conseil",
+      "default": false
      }
     },
     "type": "object",
@@ -48717,6 +49094,11 @@
       "type": "string",
       "title": "Demandeur Nom"
      },
+     "sans_compte": {
+      "type": "boolean",
+      "title": "Sans Compte",
+      "default": false
+     },
      "lot": {
       "type": "string",
       "title": "Lot"
@@ -48783,6 +49165,29 @@
       ],
       "title": "Commentaire Cs"
      },
+     "saisie_le": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Saisie Le"
+     },
+     "saisie_par": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Saisie Par"
+     },
      "motif_refus": {
       "anyOf": [
        {
@@ -48815,6 +49220,10 @@
      "peut_refuser": {
       "type": "boolean",
       "title": "Peut Refuser"
+     },
+     "peut_effacer": {
+      "type": "boolean",
+      "title": "Peut Effacer"
      },
      "badges": {
       "items": {
@@ -48891,6 +49300,17 @@
      "site": {
       "type": "string",
       "title": "Site"
+     },
+     "site_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Site Url"
      },
      "locataire": {
       "type": "boolean",
@@ -49014,6 +49434,7 @@
      "lot_id",
      "etapes",
      "peut_refuser",
+     "peut_effacer",
      "badges",
      "remplacables",
      "disponibles",
@@ -49176,6 +49597,11 @@
      "demandeur_nom": {
       "type": "string",
       "title": "Demandeur Nom"
+     },
+     "sans_compte": {
+      "type": "boolean",
+      "title": "Sans Compte",
+      "default": false
      },
      "lot": {
       "type": "string",
@@ -49578,6 +50004,79 @@
     "title": "DemandeProfilTraitee",
     "description": "`POST /admin/demandes-profil/{id}/traiter` : le nouvel état, et la phrase à afficher.\n\n`annonce` est composée ICI et lue par le site ET l'app iOS (#2618), comme celle\nd'un compte traité (`CompteTraiteResult`, #2522)."
    },
+   "DemandeSaisieIn": {
+    "properties": {
+     "lot_id": {
+      "type": "integer",
+      "title": "Lot Id"
+     },
+     "type": {
+      "type": "string",
+      "maxLength": 100000,
+      "title": "Type"
+     },
+     "quantite": {
+      "type": "integer",
+      "maximum": 5.0,
+      "minimum": 1.0,
+      "title": "Quantite",
+      "default": 1
+     },
+     "raison": {
+      "type": "string",
+      "enum": [
+       "perte",
+       "vol",
+       "supplementaire"
+      ],
+      "title": "Raison"
+     },
+     "user_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "User Id"
+     },
+     "fiche_sans_compte": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100000,
+        "pattern": "^(bail|fichier)-[0-9]{1,9}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fiche Sans Compte"
+     },
+     "commentaire_cs": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Commentaire Cs"
+     }
+    },
+    "type": "object",
+    "required": [
+     "lot_id",
+     "type",
+     "raison"
+    ],
+    "title": "DemandeSaisieIn",
+    "description": "Le conseil la saisit au nom de celui qui a besoin du badge : son compte, ou la référence\nde sa fiche s'il n'en a pas — l'un des deux."
+   },
    "DemandeServices": {
     "properties": {
      "services": {
@@ -49826,6 +50325,31 @@
      "modele"
     ],
     "title": "DemandeTarif"
+   },
+   "DemandeurOut": {
+    "properties": {
+     "prix": {
+      "items": {
+       "$ref": "#/components/schemas/PrixType"
+      },
+      "type": "array",
+      "title": "Prix"
+     },
+     "lots": {
+      "items": {
+       "$ref": "#/components/schemas/LotDemandeur"
+      },
+      "type": "array",
+      "title": "Lots"
+     }
+    },
+    "type": "object",
+    "required": [
+     "prix",
+     "lots"
+    ],
+    "title": "DemandeurOut",
+    "description": "Pour qui le conseil saisit une demande : ses lots, et ce qu'un badge coûtera."
    },
    "DepartDeLocataire": {
     "properties": {
@@ -55294,6 +55818,16 @@
       ],
       "title": "Fiche Sans Compte"
      },
+     "compte_ouvert": {
+      "type": "boolean",
+      "title": "Compte Ouvert",
+      "default": false
+     },
+     "attend_son_entree": {
+      "type": "boolean",
+      "title": "Attend Son Entree",
+      "default": false
+     },
      "nb_a_verifier": {
       "type": "integer",
       "title": "Nb A Verifier",
@@ -56340,6 +56874,40 @@
      "nature"
     ],
     "title": "LotDeZone"
+   },
+   "LotDemandeur": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "nom_du_lot": {
+      "type": "string",
+      "title": "Nom Du Lot"
+     },
+     "batiment_situation": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Batiment Situation"
+     },
+     "facture_au_bailleur": {
+      "type": "boolean",
+      "title": "Facture Au Bailleur"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "nom_du_lot",
+     "facture_au_bailleur"
+    ],
+    "title": "LotDemandeur"
    },
    "LotDuDecoupage": {
     "properties": {
@@ -57435,6 +58003,22 @@
    },
    "MembreCSIn": {
     "properties": {
+     "user_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "User Id"
+     },
+     "lien_retire": {
+      "type": "boolean",
+      "title": "Lien Retire",
+      "default": false
+     },
      "id": {
       "anyOf": [
        {
@@ -57487,17 +58071,6 @@
       "type": "boolean",
       "title": "Est President",
       "default": false
-     },
-     "user_id": {
-      "anyOf": [
-       {
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "User Id"
      }
     },
     "type": "object",
@@ -57600,6 +58173,22 @@
        }
       ],
       "title": "User Id"
+     },
+     "inscrit_nom_affiche": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Inscrit Nom Affiche"
+     },
+     "lien_a_revoir": {
+      "type": "boolean",
+      "title": "Lien A Revoir",
+      "default": false
      }
     },
     "type": "object",
@@ -57841,6 +58430,22 @@
        }
       ],
       "title": "User Id"
+     },
+     "inscrit_nom_affiche": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Inscrit Nom Affiche"
+     },
+     "lien_a_revoir": {
+      "type": "boolean",
+      "title": "Lien A Revoir",
+      "default": false
      }
     },
     "type": "object",
@@ -57858,6 +58463,22 @@
    },
    "MembreSyndicIn": {
     "properties": {
+     "user_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "User Id"
+     },
+     "lien_retire": {
+      "type": "boolean",
+      "title": "Lien Retire",
+      "default": false
+     },
      "id": {
       "anyOf": [
        {
@@ -57924,17 +58545,6 @@
       "type": "boolean",
       "title": "Est Principal",
       "default": false
-     },
-     "user_id": {
-      "anyOf": [
-       {
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "User Id"
      }
     },
     "type": "object",
@@ -59486,7 +60096,8 @@
       "type": "string",
       "enum": [
        "cle",
-       "materiel"
+       "materiel",
+       "consommable"
       ],
       "title": "Nature"
      },
@@ -59516,8 +60127,8 @@
      },
      "quantite": {
       "type": "integer",
-      "maximum": 99.0,
-      "minimum": 1.0,
+      "maximum": 999.0,
+      "minimum": 0.0,
       "title": "Quantite",
       "default": 1
      },
@@ -59604,8 +60215,8 @@
       "anyOf": [
        {
         "type": "integer",
-        "maximum": 99.0,
-        "minimum": 1.0
+        "maximum": 999.0,
+        "minimum": 0.0
        },
        {
         "type": "null"
@@ -59760,7 +60371,8 @@
       "type": "string",
       "enum": [
        "cle",
-       "materiel"
+       "materiel",
+       "consommable"
       ],
       "title": "Nature"
      },
@@ -59787,6 +60399,7 @@
      "etat": {
       "type": "string",
       "enum": [
+       "epuise",
        "introuvable",
        "en_panne",
        "sorti",
@@ -64016,6 +64629,22 @@
       ],
       "title": "User Id"
      },
+     "inscrit_nom_affiche": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Inscrit Nom Affiche"
+     },
+     "lien_a_revoir": {
+      "type": "boolean",
+      "title": "Lien A Revoir",
+      "default": false
+     },
      "batiment_id": {
       "anyOf": [
        {
@@ -64109,6 +64738,22 @@
      "lot_ids"
     ],
     "title": "RattachementLocation"
+   },
+   "Reapprovisionnement": {
+    "properties": {
+     "nombre": {
+      "type": "integer",
+      "maximum": 999.0,
+      "minimum": 1.0,
+      "title": "Nombre"
+     }
+    },
+    "type": "object",
+    "required": [
+     "nombre"
+    ],
+    "title": "Reapprovisionnement",
+    "description": "« Réapprovisionner » : ce qu'on ajoute au stock, jamais le nouveau total — deux membres\ndu conseil qui rangent chacun une boîte s'additionnent."
    },
    "Record": {
     "properties": {
@@ -64345,13 +64990,13 @@
      },
      "site_vigik": {
       "type": "string",
-      "maxLength": 60,
+      "maxLength": 200,
       "title": "Site Vigik",
       "default": ""
      },
      "site_telecommande": {
       "type": "string",
-      "maxLength": 60,
+      "maxLength": 200,
       "title": "Site Telecommande",
       "default": ""
      },

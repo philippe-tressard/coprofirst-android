@@ -50,7 +50,7 @@ internal class SurCarte(
 )
 
 /**
- * Une clé ou un matériel (`CarteObjet.svelte`) : « C-04 — Toit », son état et ce qu'elle ouvre ; repliée, où elle est, qui l'a, et le
+ * Une clé, un matériel ou un consommable (`CarteObjet.svelte`) : « C-04 — Toit », son état et ce qu'elle ouvre ; repliée, où elle est, qui l'a, et le
  * geste qu'on vient y faire. Ouverte, elle se tait et laisse la place au détail.
  */
 @Composable
@@ -72,6 +72,7 @@ internal fun CarteObjet(objet: ObjetRead, ouverte: Boolean, sur: SurCarte, bascu
 private fun PastilleObjet.dite(): String = when (this) {
     is PastilleObjet.Etat -> stringResource(libelle)
     is PastilleObjet.Place -> stringResource(R.string.materiel_place, FormatsDuSite.nombre(reste), FormatsDuSite.nombre(total))
+    is PastilleObjet.Stock -> stringResource(R.string.materiel_en_stock, FormatsDuSite.nombre(reste))
     is PastilleObjet.Servie -> texte
 }
 
@@ -96,6 +97,8 @@ private fun ApercuObjet(objet: ObjetRead, sur: SurCarte) {
     FlowCapsules(espace = 8.dp) {
         if (mien != null) {
             sur.Geste(R.string.materiel_je_rends, "rendre", objet, mien, principal = true) { sur.gestes.rendre(objet, mien, it) }
+        } else if (objet.aPrendre && objet.stock) {
+            sur.Geste(R.string.materiel_jen_prends, "consommer", objet, principal = true) { sur.gestes.consommer(objet, it) }
         } else if (objet.aPrendre) {
             sur.Geste(R.string.materiel_je_prends, "prendre", objet, principal = true) { sur.gestes.prendre(objet, null, it) }
         }

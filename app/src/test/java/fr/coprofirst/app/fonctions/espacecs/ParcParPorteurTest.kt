@@ -62,14 +62,14 @@ class ParcParPorteurTest {
         val etat = EtatDuParc()
         val (celeste, alix) = lignes()
         assertNull("toutes repliées à l'arrivée", etat.ouvert(lignes()))
-        etat.basculer(alix, ouvert = false)
+        etat.accordeon.basculer(alix.cle, ouvert = false)
         assertEquals(alix, etat.ouvert(lignes()))
-        etat.basculer(celeste, ouvert = false)
+        etat.accordeon.basculer(celeste.cle, ouvert = false)
         assertEquals(celeste, etat.ouvert(lignes()))
-        etat.basculer(celeste, ouvert = true)
+        etat.accordeon.basculer(celeste.cle, ouvert = true)
         assertNull(etat.ouvert(lignes()))
         // Le porteur que personne ne connaît s'ouvre comme un autre.
-        etat.basculer(lignes().last(), ouvert = false)
+        etat.accordeon.basculer(lignes().last().cle, ouvert = false)
         assertEquals(lignes().last(), etat.ouvert(lignes()))
     }
 
@@ -78,12 +78,12 @@ class ParcParPorteurTest {
         val etat = EtatDuParc()
         etat.filtrer(recherche = "celeste")
         assertEquals("Céleste ESSAI", etat.ouvert(lignes(etat))?.nom)
-        etat.basculer(lignes(etat).single(), ouvert = true)
+        etat.accordeon.basculer(lignes(etat).single().cle, ouvert = true)
         etat.filtrer(recherche = "celeste")
         assertNull("la même recherche ne rouvre rien", etat.ouvert(lignes(etat)))
         etat.filtrer(recherche = "essai")
         assertEquals("Céleste ESSAI", etat.ouvert(lignes(etat))?.nom)
-        etat.basculer(lignes(etat).single(), ouvert = true)
+        etat.accordeon.basculer(lignes(etat).single().cle, ouvert = true)
         etat.filtrer(type = TypeAcces.Vigik)
         assertEquals("un filtre aussi", "Céleste ESSAI", etat.ouvert(lignes(etat))?.nom)
     }
@@ -95,7 +95,7 @@ class ParcParPorteurTest {
             etat.montrerLeStock(TypeAcces.Vigik)
             assertEquals(listOf("En stock" to listOf("vigik-4")), lignes(etat).dits())
             assertEquals("En stock", etat.ouvert(lignes(etat))?.nom)
-            etat.basculer(lignes(etat).single(), ouvert = true)
+            etat.accordeon.basculer(lignes(etat).single().cle, ouvert = true)
         }
     }
 }

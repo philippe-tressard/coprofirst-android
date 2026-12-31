@@ -89,7 +89,11 @@ class MaterielInterfaceTest {
         serveur.close()
     }
 
-    private fun ouvrir(contrat: String = VersionContrat.MATERIEL_ET_CLES.toString(), sous: String? = null, onglet: String = "materiel", administrateur: Boolean = false) {
+    /** `type` : le bandeau à déplier, tous étant pliés à l'arrivée (#831) ; aucun quand le test ajoute une fiche ou en vise une. */
+    private fun ouvrir(
+        type: String? = null, contrat: String = VersionContrat.MATERIEL_ET_CLES.toString(), sous: String? = null, onglet: String = "materiel",
+        administrateur: Boolean = false,
+    ) {
         val base = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat)))
         val contexte = base.copy(
             ongletVise = OngletVise(onglet, sous), ouvrir = { ouvertes += it; true }, droits = base.droits.copy(administrateur = administrateur),
@@ -97,6 +101,7 @@ class MaterielInterfaceTest {
         ecran.setContent {
             CompositionLocalProvider(LocalActivityResultRegistryOwner provides systeme) { ThemeCoproFirst { EcranEspaceCS(contexte) } }
         }
+        type?.let { ecran.toucherTag(ReperesMateriel.bandeau(it)) }
     }
 
     private fun saisir(repere: String, texte: String) = ecran.amenerTag(repere).performTextReplacement(texte).let { }
@@ -155,7 +160,7 @@ class MaterielInterfaceTest {
     @Test
     fun deuxHomonymesSeDistinguentParLeurCourriel() {
         residence.materiel.homonyme = true
-        ouvrir()
+        ouvrir("cle")
         ecran.toucherTag(ReperesMateriel.carte(1))
         ecran.toucherTag(geste("confier", 1))
         ecran.toucherTag(ReperesMateriel.CONFIER_COMPTE)
@@ -167,7 +172,7 @@ class MaterielInterfaceTest {
 
     @Test
     fun unNomSeulNeMontrePasSonCourriel() {
-        ouvrir()
+        ouvrir("cle")
         ecran.toucherTag(ReperesMateriel.carte(1))
         ecran.toucherTag(geste("confier", 1))
         ecran.toucherTag(ReperesMateriel.CONFIER_COMPTE)
@@ -179,7 +184,7 @@ class MaterielInterfaceTest {
     @Test
     fun uneEtiquetteEnEchecSeLitSansRemonter() {
         residence.materiel.etiquettesEnEchec = 503
-        ouvrir()
+        ouvrir("materiel")
         ecran.toucherTag(ReperesMateriel.carte(4))
         ecran.toucherTag(geste("etiquette", 4))
         // Le corps du refus d'un PDF ne se lit pas (`FichierProtege`) : la phrase est celle du statut.
@@ -197,8 +202,9 @@ class MaterielInterfaceTest {
     @Test
     fun uneFicheDUnTypeInconnuSAffiche() {
         residence.materiel.poser(FixturesMateriel.AVEC_UN_TYPE_INCONNU)
-        ouvrir()
-        ecran.attendreTag(ReperesMateriel.carte(1))
+        ouvrir("cle")
+        ecran.amenerTag(ReperesMateriel.carte(1))
+        ecran.toucherTag(ReperesMateriel.bandeau("inconnu"))
         ecran.toucherTag(ReperesMateriel.carte(6))
         ecran.amenerTag(geste("etiquette", 6))
         listOf("prendre", "confier", "perdre", "historique", "panne").forEach { nom ->
@@ -213,7 +219,7 @@ class MaterielInterfaceTest {
     /** Depuis la carte repliée, d'un appui ; et un seul geste plein. */
     @Test
     fun onPrendEtOnRendSansOuvrirLaCarte() {
-        ouvrir()
+        ouvrir("cle")
         ecran.toucherTag(geste("prendre", 1))
         ecran.attendreTexte("👤 Vous l’avez depuis le")
         ecran.toucherTag(geste("rendre", 1, 100))
@@ -224,7 +230,7 @@ class MaterielInterfaceTest {
     /** L'écran est en retard : la phrase du serveur se dit, et la liste relue montre qui l'a. */
     @Test
     fun unExemplairePrisAilleursSeDitEtLaListeSeRelit() {
-        ouvrir()
+        ouvrir("cle")
         ecran.amenerTag(geste("prendre", 1))
         residence.materiel.prisAilleurs(1)
         ecran.toucherTag(geste("prendre", 1))
@@ -280,7 +286,7 @@ class MaterielInterfaceTest {
     @Test
     fun unePhotoRefuseeSeReessaie() {
         residence.materiel.depotEnEchec = 413
-        ouvrir()
+        ouvrir("cle")
         ecran.toucherTag(ReperesMateriel.carte(1))
         ecran.toucherTag(geste("corriger", 1))
         ecran.toucherTag(ReperesMateriel.FICHE_GALERIE)
@@ -300,7 +306,7 @@ class MaterielInterfaceTest {
     @Test
     fun unePhotoRestanteSeDitAvantDEnregistrer() {
         residence.materiel.depotEnEchec = 413
-        ouvrir()
+        ouvrir("cle")
         ecran.toucherTag(ReperesMateriel.carte(1))
         ecran.toucherTag(geste("corriger", 1))
         ecran.toucherTag(ReperesMateriel.FICHE_GALERIE)
@@ -348,7 +354,7 @@ class MaterielInterfaceTest {
     /** Une photo ajoutée à une fiche qui existe est déjà gardée : il n'y a rien à abandonner. */
     @Test
     fun unePhotoDejaGardeeNeRetientPasLaFiche() {
-        ouvrir()
+        ouvrir("cle")
         ecran.toucherTag(ReperesMateriel.carte(1))
         ecran.toucherTag(geste("corriger", 1))
         ecran.toucherTag(ReperesMateriel.FICHE_GALERIE)
@@ -360,7 +366,7 @@ class MaterielInterfaceTest {
 
     @Test
     fun lesArchivesSeRestaurentEtLeConseilNeSupprimePas() {
-        ouvrir()
+        ouvrir("cle")
         ecran.toucherTag(ReperesMateriel.carte(1))
         ecran.toucherTag(geste("archiver", 1))
         ecran.attendreTexte("C-04 rejoindra les Archives.")
@@ -387,12 +393,13 @@ class MaterielInterfaceTest {
 
     @Test
     fun laPerteSeConfirmeEtLaPanneOuvreUnDossier() {
-        ouvrir()
+        ouvrir("cle")
         ecran.toucherTag(ReperesMateriel.carte(2))
         ecran.toucherTag(geste("perdre", 2, 51))
         ecran.attendreTexte("Ascenseurs du Parc (fictif) a perdu C-05 ? L’exemplaire ne compte plus parmi ceux qui restent.")
         ecran.toucherTag(ReperesMateriel.CONFIRMER)
         ecran.attendreTexte("1 exemplaire perdu")
+        ecran.toucherTag(ReperesMateriel.bandeau("materiel"))
         ecran.toucherTag(ReperesMateriel.carte(3))
         ecran.toucherTag(geste("dossier", 3))
         ecran.attendreQue("un dossier s'ouvre, la panne choisie") { ouvertes == listOf(Destination.Page("mes-demandes", "nouvelle", "panne")) }
@@ -402,7 +409,7 @@ class MaterielInterfaceTest {
     fun laRechercheEtLesFiltres() {
         ouvrir()
         saisir(ReperesMateriel.RECHERCHE, "echelle")
-        ecran.attendreTag(ReperesMateriel.carte(4))
+        ecran.amenerTag(ReperesMateriel.carte(4))
         ecran.attendreDisparitionTag(ReperesMateriel.carte(1))
         saisir(ReperesMateriel.RECHERCHE, "ancienne")
         ecran.attendreTexte("Rien ne correspond hors des Archives")

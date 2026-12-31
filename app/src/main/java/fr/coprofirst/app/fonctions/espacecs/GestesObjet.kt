@@ -31,6 +31,7 @@ internal sealed interface FeuilleMateriel : Serializable {
     data class Corriger(val objet: Int) : FeuilleMateriel
     data class Confier(val objet: Int, val de: Int?) : FeuilleMateriel
     data class ChangerDate(val objet: Int, val detention: Int) : FeuilleMateriel
+    data class Reapprovisionner(val objet: Int) : FeuilleMateriel
 }
 
 /** Ce qui se confirme avant de partir. */
@@ -85,6 +86,12 @@ internal class GestesObjet(
     private fun retour(objet: ObjetRead, jour: LocalDate?) =
         if (jour == null) r.getString(R.string.materiel_fait_permanent, objet.repere) else r.getString(R.string.materiel_fait_pris, objet.repere, jour.dite())
 
+    /** « J'en prends » : un de moins, sans retour attendu. Épuisé entre-temps, le serveur le dit et la liste se relit. */
+    fun consommer(objet: ObjetRead, repere: String) = surObjet(
+        repere,
+        { if (it.quantite > 0) r.getString(R.string.materiel_fait_reste, it.repere, FormatsDuSite.nombre(it.quantite)) else r.getString(R.string.materiel_fait_epuise, it.repere) },
+    ) { service.consommer(objet.id) }
+
     fun rendre(objet: ObjetRead, detention: DetentionRead, repere: String) =
         surObjet(repere, { r.getString(R.string.materiel_fait_rendu, it.repere, it.rangement) }) { service.rendre(detention.id) }
 
@@ -127,6 +134,10 @@ internal class GestesObjet(
     suspend fun confier(objet: Int, remise: Remise) = depuisUneFeuille { service.confier(objet, remise) to { maj -> r.getString(R.string.materiel_fait_confie, maj.repere) } }
 
     suspend fun changerDate(detention: Int, jour: LocalDate?) = depuisUneFeuille { service.changerRetour(detention, jour) to { maj -> retour(maj, jour) } }
+
+    /** `nombre` : ce qu'on ajoute au stock. */
+    suspend fun reapprovisionner(objet: Int, nombre: Int) =
+        depuisUneFeuille { service.reapprovisionner(objet, nombre) to { maj -> r.getString(R.string.materiel_fait_stock, maj.repere, FormatsDuSite.nombre(maj.quantite)) } }
 
     private suspend fun depuisUneFeuille(geste: suspend () -> Pair<ObjetRead, (ObjetRead) -> String>) {
         val (maj, phrase) = tenter(geste)

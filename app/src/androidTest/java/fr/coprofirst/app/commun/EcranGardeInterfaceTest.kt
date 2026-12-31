@@ -158,6 +158,7 @@ class EcranGardeInterfaceTest {
     @Test
     fun jePrendsPendantQueLeTexteGrandit() {
         ouvrirLeMateriel()
+        ecran.toucherTag(ReperesMateriel.bandeau("cle"))
         val prendre = ReperesMateriel.geste("prendre", 1)
         retenir()
         ecran.toucherTag(prendre)
@@ -192,6 +193,7 @@ class EcranGardeInterfaceTest {
         ouvrirLaResidence()
         ecran.ouvrirLaPageDePlus("espace-cs")
         ecran.toucherLOnglet("materiel")
+        ecran.toucherTag(ReperesMateriel.bandeau("cle"))
         ecran.toucherTag(ReperesMateriel.carte(1))
         ecran.toucherTag(ReperesMateriel.geste("confier", 1))
         ecran.toucherTag(ReperesMateriel.confierGenre("Personne"))

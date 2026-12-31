@@ -10,6 +10,7 @@ import fr.coprofirst.api.modeles.ObjetCree
 import fr.coprofirst.api.modeles.ObjetModifie
 import fr.coprofirst.api.modeles.ObjetRead
 import fr.coprofirst.api.modeles.Perte
+import fr.coprofirst.api.modeles.Reapprovisionnement
 import fr.coprofirst.api.modeles.Remise
 import fr.coprofirst.api.modeles.RetoucheObjet
 import fr.coprofirst.api.modeles.RetourPrevu
@@ -60,6 +61,10 @@ internal interface ServiceMateriel {
     /** `null` : une garde permanente. */
     suspend fun changerRetour(detention: Int, jour: LocalDate?): ObjetRead
     suspend fun vu(objet: Int): ObjetRead
+
+    /** Le stock d'un consommable (contrat 4.54.0) : un de moins, ou `nombre` de plus. */
+    suspend fun consommer(objet: Int): ObjetRead
+    suspend fun reapprovisionner(objet: Int, nombre: Int): ObjetRead
     suspend fun perdre(objet: Int, detention: Int?): ObjetRead
     suspend fun retrouver(objet: Int): ObjetRead
     suspend fun panne(objet: Int, enPanne: Boolean): ObjetRead
@@ -116,6 +121,10 @@ internal class ServiceMaterielApi(private val session: SessionOuverte) : Service
     }
 
     override suspend fun vu(objet: Int) = route { postMaterielObjetIdVu(objet) }
+
+    override suspend fun consommer(objet: Int) = route { postMaterielObjetIdConsommer(objet) }
+
+    override suspend fun reapprovisionner(objet: Int, nombre: Int) = route { postMaterielObjetIdReapprovisionner(objet, Reapprovisionnement(nombre)) }
 
     override suspend fun perdre(objet: Int, detention: Int?) = route { postMaterielObjetIdPerdre(objet, Perte(detention)) }
 

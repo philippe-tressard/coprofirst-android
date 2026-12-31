@@ -153,6 +153,7 @@ RETIREES_HORS_NOTION: dict[str, str] = {}
 #: Texte anglais → raison : une même traduction pour deux sources françaises (#491), comme
 #: `HOMONYMES_ADMIS` du serveur. La liste ne fait que BAISSER.
 HOMONYMES_ADMIS: dict[str, str] = {
+    "%1$s: %2$s left": "l'anglais du site pour chacun : ce qui reste d'un type de badge (`{stock}`) et d'un consommable (`{repere}`), que nos paramètres ne distinguent pas (#831)",
     "All": "synonymes (« Tous », « Toutes »), comme le serveur",
     "All types": "synonymes (« Tous types », « Toutes les natures »)",
     "Archive": "le nom et le verbe d'un même geste (« Archives », « Archiver »), comme le serveur",

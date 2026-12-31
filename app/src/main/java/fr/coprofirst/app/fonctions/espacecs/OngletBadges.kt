@@ -67,13 +67,13 @@ import fr.coprofirst.app.commun.cliquable
 import fr.coprofirst.app.commun.constats.ConstatServi
 import fr.coprofirst.app.commun.constats.ListeDeConstats
 import fr.coprofirst.app.commun.formats.FormatsDuSite
-import fr.coprofirst.app.commun.garderSousLeDoigt
+import fr.coprofirst.app.commun.onglets.BlocPliable
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
 import fr.coprofirst.app.commun.onglets.ListeDOnglet
 import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
+import fr.coprofirst.app.commun.onglets.accordeonDOnglet
 import fr.coprofirst.app.commun.onglets.blocDOnglet
 import fr.coprofirst.app.commun.onglets.chargementDOnglet
-import fr.coprofirst.app.commun.onglets.lignesDOnglet
 import fr.coprofirst.app.commun.rememberChargement
 import fr.coprofirst.app.fonctions.espacecs.demandes.FeuillesDesDemandes
 import fr.coprofirst.app.fonctions.espacecs.demandes.SurDemande
@@ -226,18 +226,10 @@ private fun LazyListScope.parc(
  * un élément de la liste paresseuse, et le stock d'une résidence, tout entier sous « En stock », s'y composerait d'un bloc (#539).
  */
 private fun LazyListScope.lesPorteurs(porteurs: List<PorteurDuParc>, etat: EtatDuParc, liste: LazyListState) {
-    val ouvert = etat.ouvert(porteurs)
-    porteurs.forEachIndexed { rang, porteur ->
-        val deplie = porteur === ouvert
-        val cle = "porteur-${porteur.cle}"
-        blocDOnglet(cle) {
-            LigneDePorteur(porteur, deplie) {
-                if (!deplie) liste.garderSousLeDoigt(cle, retires = ouvert?.acces?.size?.takeIf { porteurs.indexOf(ouvert) < rang } ?: 0)
-                etat.basculer(porteur, deplie)
-            }
-        }
-        if (deplie) lignesDOnglet(porteur.acces, { it.id }) { Box(Modifier.padding(start = RETRAIT)) { CarteAccesDuParc(it) } }
+    val blocs = porteurs.map { porteur ->
+        BlocPliable(porteur.cle, porteur.acces) { ouvert, basculer -> LigneDePorteur(porteur, ouvert, basculer) }
     }
+    accordeonDOnglet(blocs, etat.ouvert(porteurs)?.cle, etat.accordeon, liste, { it.id }) { Box(Modifier.padding(start = RETRAIT)) { CarteAccesDuParc(it) } }
 }
 
 /** Le retrait des accès sous leur porteur. */

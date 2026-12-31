@@ -66,7 +66,7 @@ internal fun FeuilleDuMateriel(feuille: FeuilleMateriel, objets: List<ObjetRead>
     if (feuille == FeuilleMateriel.Ajouter) {
         FeuilleObjet(etat.prochaine, objets, outils, fermer) { saisie, cree ->
             etat.prochaine = saisie.suivante()
-            etat.montrer(cree.id)
+            etat.montrer(cree)
         }
         return
     }
@@ -75,6 +75,7 @@ internal fun FeuilleDuMateriel(feuille: FeuilleMateriel, objets: List<ObjetRead>
         is FeuilleMateriel.Corriger -> feuille.objet
         is FeuilleMateriel.Confier -> feuille.objet
         is FeuilleMateriel.ChangerDate -> feuille.objet
+        is FeuilleMateriel.Reapprovisionner -> feuille.objet
         FeuilleMateriel.Ajouter -> return
     }
     objets.firstOrNull { it.id == id }?.let { connue.objet = it }
@@ -83,6 +84,7 @@ internal fun FeuilleDuMateriel(feuille: FeuilleMateriel, objets: List<ObjetRead>
         is FeuilleMateriel.Corriger -> FeuilleObjet(SaisieObjet.de(objet), objets, outils, fermer) { _, _ -> }
         is FeuilleMateriel.Confier -> FeuilleConfierObjet(objet, connue.detention(objet, feuille.de), outils, fermer)
         is FeuilleMateriel.ChangerDate -> connue.detention(objet, feuille.detention)?.let { FeuilleAutreDate(objet, it, outils, fermer) }
+        is FeuilleMateriel.Reapprovisionner -> FeuilleStock(objet, outils.gestes, fermer)
         FeuilleMateriel.Ajouter -> Unit
     }
 }
