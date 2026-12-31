@@ -23,6 +23,7 @@ import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.ReperesApercu
 import fr.coprofirst.app.commun.Reconstruction
 import fr.coprofirst.app.commun.acces.DemandesSimulees
+import fr.coprofirst.app.commun.amener
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendre
 import fr.coprofirst.app.commun.attendreDisparitionTag
@@ -245,7 +246,8 @@ class DemandesInterfaceTest {
         conseil.stockDansLeParc = true
         ouvrir()
         ecran.toucherTag(ReperesDemandes.stockLigne("vigik-tous"))
-        ecran.attendreTexte("3 badges sur 9")
+        // Le décompte est au pied des filtres : sous le bas d'un petit écran (320 dp en CI), il s'amène.
+        ecran.amener(hasText("3 badges sur 9", substring = true))
     }
 
     /** L'écran reconstruit en pleine étape garde la carte dépliée, l'étape reprise et ce qui est saisi. */
