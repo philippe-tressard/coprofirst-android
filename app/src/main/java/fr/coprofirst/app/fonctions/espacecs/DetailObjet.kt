@@ -91,7 +91,7 @@ private fun ExemplaireEnMain(objet: ObjetRead, d: DetentionRead, sur: SurCarte) 
 @Composable
 private fun Place(objet: ObjetRead, sur: SurCarte) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        LieuDeRangement(objet.rangement)
+        LieuDeRangement(objet.ouSeRange)
         if (objet.stock) Precision(stringResource(R.string.materiel_en_stock, FormatsDuSite.nombre(objet.quantite)))
         if (objet.plusieurs) Precision(stringResource(R.string.materiel_place, FormatsDuSite.nombre(objet.disponibles), FormatsDuSite.nombre(objet.quantite)))
         val vu = objet.vuLe?.let { FormatsDuSite.dateCourte(it.toInstant()) }

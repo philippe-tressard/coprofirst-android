@@ -93,7 +93,7 @@ internal class GestesObjet(
     ) { service.consommer(objet.id) }
 
     fun rendre(objet: ObjetRead, detention: DetentionRead, repere: String) =
-        surObjet(repere, { r.getString(R.string.materiel_fait_rendu, it.repere, it.rangement) }) { service.rendre(detention.id) }
+        surObjet(repere, { r.getString(R.string.materiel_fait_rendu, it.repere, it.ouSeRange) }) { service.rendre(detention.id) }
 
     fun vu(objet: ObjetRead, repere: String) = surObjet(repere, { r.getString(R.string.materiel_fait_vu, it.repere) }) { service.vu(objet.id) }
 

@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
+import fr.coprofirst.app.commun.perimetres.FixturesPerimetres
 import fr.coprofirst.app.fonctions.admin.FixturesUtilisateurs
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -209,8 +210,22 @@ class MaterielSimule {
     private fun JsonObject.disponibles() = (entier("quantite") ?: 1) - (entier("perdus") ?: 0) - sorties().size
 
     /** L'objet tel que l'API le rend : `disponibles` et `etat` y sont calculés. */
+    /** Sert le périmètre du rangement (contrat 4.56.0, #838) ; une installation plus ancienne n'en dit rien. */
+    var perimetreDuRangement = false
+
+    private fun lieu(codes: List<String>) = Json.parseToJsonElement(FixturesPerimetres.libelle(codes)).jsonObject.getValue("badge")
+
+    private fun JsonObject.rangementServi(): Map<String, JsonElement> {
+        if (!perimetreDuRangement) return emptyMap()
+        val codes = liste("rangement_perimetre")
+        return mapOf(
+            "rangement_perimetre" to JsonArray(codes),
+            "rangement_lieu" to if (codes.isEmpty()) JsonPrimitive("") else lieu(codes.map { it.jsonPrimitive.content }),
+        )
+    }
+
     private fun JsonObject.servi() = JsonObject(
-        this + mapOf(
+        this + rangementServi() + mapOf(
             "disponibles" to JsonPrimitive(disponibles()),
             "etat" to JsonPrimitive(
                 when {

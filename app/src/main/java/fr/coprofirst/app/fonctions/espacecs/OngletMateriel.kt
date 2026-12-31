@@ -92,6 +92,7 @@ object ReperesMateriel {
     const val STOCK_AJOUTER = "cs.materiel.stock.ajouter"
 
     const val FICHE_NOM = "cs.materiel.fiche.nom"
+    const val FICHE_PERIMETRE = "cs.materiel.fiche.perimetre"
     const val FICHE_LIEU = "cs.materiel.fiche.lieu"
     const val FICHE_QUANTITE = "cs.materiel.fiche.quantite"
     const val FICHE_REPERE = "cs.materiel.fiche.repere"
