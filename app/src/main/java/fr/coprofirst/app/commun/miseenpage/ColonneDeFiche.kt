@@ -31,8 +31,8 @@ import fr.coprofirst.app.charte.Mise
  */
 class ColonneDeFiche(retenueInitiale: Boolean = false) {
     /**
-     * Une liste occupait la colonne : SAUVÉ avec l'écran (`Sauvegarde`) — la reconstruction (rotation,
-     * pli, multi-fenêtre) recompose la page à côté de la fiche rouverte, et sa liste se redéclare ;
+     * Une liste occupait la colonne : SAUVÉ avec l'écran (`Sauvegarde`) — la reconstruction (langue
+     * changée, app fermée par le système) recompose la page à côté de la fiche rouverte, et sa liste se redéclare ;
      * sans lui, la fiche prendrait toute la largeur. Posé par la liste qui entre, effacé par la
      * dernière qui sort ; la sauvegarde en garde la VALEUR, que la destruction qui suit ne touche pas.
      */

@@ -194,7 +194,7 @@ private fun ResidenceOuverte(
     val barreDuHaut = remember { BarreDuHaut() }
     // La fiche ouverte dans la colonne d'une fenêtre large pose SA barre dans sa colonne (#69).
     val barreDeFiche = remember { BarreDuHaut() }
-    // La colonne se sauve avec l'écran : rotation, pli, multi-fenêtre (#69, la mémoire des sélections).
+    // La colonne se sauve avec l'écran, pour sa reconstruction (#69, la mémoire des sélections).
     val colonne = rememberSaveable(session.installation.url, saver = ColonneDeFiche.Sauvegarde) { ColonneDeFiche() }
     var clocheOuverte by rememberSaveable { mutableStateOf(false) }
     var residencesOuvertes by rememberSaveable { mutableStateOf(false) }

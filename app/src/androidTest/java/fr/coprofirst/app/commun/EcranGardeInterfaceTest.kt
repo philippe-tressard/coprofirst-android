@@ -95,11 +95,12 @@ class EcranGardeInterfaceTest {
     @After
     fun rendre() {
         retenue?.countDown()
-        aRendre.asReversed().forEach { it() }
+        val nonRendus = aRendre.asReversed().mapNotNull { runCatching(it).exceptionOrNull() }
         if (::scenario.isInitialized) scenario.close()
         LangueAppliquee.garder(InstrumentationRegistry.getInstrumentation().targetContext, null)
         LangueDeLInterface.langue = LangueDeLInterface.FRANCAIS
         serveur.close()
+        nonRendus.firstOrNull()?.let { throw it }
     }
 
     private fun ouvrir(contenu: @Composable () -> Unit) {
@@ -245,7 +246,7 @@ class EcranGardeInterfaceTest {
             ThemeCoproFirst {
                 val configuration = LocalConfiguration.current
                 vue = Vue(
-                    LocalDensity.current.fontScale, LocalCouleurs.current.surface.toString(), configuration.screenWidthDp,
+                    LocalDensity.current.fontScale, LocalDensity.current.density, LocalCouleurs.current.surface.toString(), configuration.screenWidthDp,
                     configuration.orientation, stringResource(R.string.profil_langue),
                 )
             }
@@ -259,13 +260,14 @@ class EcranGardeInterfaceTest {
         ecran.attendreQue("les couleurs s'assombrissent", contexte = { "$vue" }) { vue.surface != clair.surface }
         assertEquals(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, orientationVoulue())
         changer(ReglageDeLAppareil.Deplie) { it.smallestScreenWidthDp >= Orientation.GRAND_ECRAN_DP }
-        ecran.attendreQue("l'écran s'élargit", contexte = { "$vue" }) { vue.largeur > clair.largeur }
+        ecran.attendreQue("l'écran s'élargit, à sa densité", contexte = { "$vue" }) { vue.largeur == 900 && vue.densite == DENSITE_DEPLIEE / 160f }
         ecran.attendreQue("déplié, il peut tourner") { orientationVoulue() == ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
 
         tourner()
         ecran.attendreQue("il tourne", contexte = { "$vue" }) { vue.orientation == Configuration.ORIENTATION_LANDSCAPE }
         automate.setRotation(UiAutomation.ROTATION_UNFREEZE)
         shell("wm size reset")
+        shell("wm density reset")
         ecran.attendreQue("replié, il revient au portrait") { orientationVoulue() == ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
         assertEquals("Language", vue.langue)
         scenario.onActivity { assertSame(ouverte, it) }
@@ -285,6 +287,6 @@ class EcranGardeInterfaceTest {
 
     /** Ce que l'interface affichée lit de l'appareil. */
     private data class Vue(
-        val echelle: Float = 0f, val surface: String = "", val largeur: Int = 0, val orientation: Int = 0, val langue: String = "",
+        val echelle: Float = 0f, val densite: Float = 0f, val surface: String = "", val largeur: Int = 0, val orientation: Int = 0, val langue: String = "",
     )
 }
