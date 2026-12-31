@@ -29,6 +29,18 @@ object FixturesMateriel {
        "cree_le": "2026-11-02T09:00:00Z", "ouvre_libelle": "", "sorties": []}
     ]"""
 
+    /** GET /materiel/{id} → `ObjetRead` : deux cents pièces, plus que les quatre-vingt-dix-neuf d'une clé. */
+    private const val EN_NOMBRE = """{"id": 6, "nature": "materiel", "repere": "S-01", "libelle": "Ampoule E27", "rangement": "Local technique",
+       "quantite": 200, "perdus": 0, "disponibles": 200, "etat": "disponible", "a_verifier": true, "en_panne": false, "archivee": false,
+       "cree_le": "2026-12-31T09:00:00Z", "ouvre_libelle": "", "sorties": []}"""
+
+    /**
+     * Les fiches de tous les jours, et une (6) dont cette version ne connaît ni le type ni l'état (#831) : une installation plus récente
+     * les a ajoutés. Hors du contrat d'ici, donc dérivée et non écrite.
+     */
+    val AVEC_UN_TYPE_INCONNU = OBJETS.trimEnd().removeSuffix("]") + ", " +
+        EN_NOMBRE.replace("\"materiel\"", "\"consommable\"").replace("\"disponible\"", "\"epuise\"") + "]"
+
     /** GET /prestataires → `[PrestataireRead]` : le second n'est plus au carnet. */
     const val PRESTATAIRES = """[
       {"id": 21, "nom": "Ascenseurs du Parc (fictif)", "specialite": "ascenseur", "actif": true, "telephones": []},

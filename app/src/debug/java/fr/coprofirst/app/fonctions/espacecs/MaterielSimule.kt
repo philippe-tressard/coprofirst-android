@@ -200,6 +200,8 @@ class MaterielSimule {
             "disponibles" to JsonPrimitive(disponibles()),
             "etat" to JsonPrimitive(
                 when {
+                    // D'un type né après cette version (#831), l'état est celui qu'on a posé.
+                    texte("nature") !in setOf("cle", "materiel") -> texte("etat")
                     bool("en_panne") == true -> "en_panne"
                     disponibles() > 0 -> "disponible"
                     sorties().isNotEmpty() -> "sorti"

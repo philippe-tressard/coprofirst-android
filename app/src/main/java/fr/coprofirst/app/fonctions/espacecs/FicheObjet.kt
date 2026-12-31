@@ -145,7 +145,7 @@ private fun ChampsObligatoires(saisie: SaisieObjet, objets: List<ObjetRead>, cha
         if (connus.isNotEmpty()) FlowCapsules(espace = 8.dp) { connus.forEach { lieu -> Pastille(lieu, retenue = false) { changer(saisie.copy(rangement = lieu)) } } }
     }
     ChampDeFiche(
-        saisie.quantite, { changer(saisie.copy(quantite = it.filter(Char::isDigit).take(2))) }, R.string.monlot_quantite, ReperesMateriel.FICHE_QUANTITE,
+        saisie.quantite, { changer(saisie.copy(quantite = it.filter(Char::isDigit).take(saisie.bornes.last.toString().length))) }, R.string.monlot_quantite, ReperesMateriel.FICHE_QUANTITE,
         aide = R.string.materiel_quantite_aide, clavier = KeyboardType.Number,
     )
     ChampDeFiche(
