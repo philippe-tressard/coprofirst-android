@@ -31,6 +31,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="materiel_jen_prends">J’en prends</string>
     <string name="materiel_reapprovisionner">Réapprovisionner</string>
     <string name="materiel_combien_ajouter">Combien en ajouter</string>
+    <string name="materiel_stock_limite">%1$s au plus : un stock ne dépasse pas %2$s pièces.</string>
     <string name="materiel_confier_a">Confier à…</string>
     <string name="materiel_autre_date">Autre date</string>
     <string name="materiel_rendu">Rendu</string>
