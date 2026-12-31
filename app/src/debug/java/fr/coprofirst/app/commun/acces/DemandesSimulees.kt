@@ -83,7 +83,7 @@ class DemandesSimulees {
     @Synchronized
     fun enStock(): List<JsonElement> = libres[VIGIK].orEmpty().mapIndexed { rang, code ->
         objet(
-            "id" to JsonPrimitive(900 + rang), "code" to texte(code), "porteur_nom" to texte(""), "porteur_rang" to JsonPrimitive(99), "statut" to texte("actif"),
+            "id" to JsonPrimitive(900 + rang), "code" to texte(code), "porteur_nom" to texte("En stock"), "porteur_rang" to JsonPrimitive(99), "statut" to texte("actif"),
             "chez_locataire" to JsonPrimitive(false), "perimetre_cible" to textes(emptyList()), "perimetre_libelle" to texte(""),
             "cree_le" to texte("2026-12-20T09:00:00Z"),
         )

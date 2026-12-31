@@ -35,6 +35,13 @@ strings_validations.xml.
         <item quantity="many">%1$s constats</item>
         <item quantity="other">%1$s constats</item>
     </plurals>
+    <!-- La liste pliée par porteur (coprofirst#4423) : celui que le serveur ne nomme pas, et ce que chacun détient, badges et télécommandes. -->
+    <string name="espacecs_badges_porteur_inconnu">Porteur non renseigné</string>
+    <plurals name="espacecs_badges_du_porteur">
+        <item quantity="one">%1$s accès</item>
+        <item quantity="many">%1$s accès</item>
+        <item quantity="other">%1$s accès</item>
+    </plurals>
     <plurals name="espacecs_badges_compte">
         <item quantity="one">%1$s badge</item>
         <item quantity="many">%1$s badges</item>

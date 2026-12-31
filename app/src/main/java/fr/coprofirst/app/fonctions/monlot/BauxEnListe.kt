@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import fr.coprofirst.app.commun.ouvertOuSeul
 import fr.coprofirst.app.commun.texte.Recherche
 import fr.coprofirst.app.navigation.OngletVise
 
@@ -46,16 +47,6 @@ object BauxEnListe {
 const val REPLIE = 0
 
 /**
- * L'élément ouvert d'un accordéon (`ouvertOuSeul`, `accordeon.ts`) : celui qu'on a choisi, sinon le SEUL de sa liste, qui s'ouvre sans
- * geste. `choix` : `null` tant que personne n'a touché, [REPLIE] quand la personne a replié — on ne rouvre pas ce qu'elle a fermé. Un
- * choix qui n'est plus dans la liste (filtrée, relue) vaut « pas de choix ».
- */
-fun <E> ouvertOuSeul(liste: List<E>, choix: Int?, est: (E, Int) -> Boolean): E? {
-    if (choix == REPLIE) return null
-    return choix?.let { id -> liste.firstOrNull { est(it, id) } } ?: liste.singleOrNull()
-}
-
-/**
  * Ce que la liste des baux retient : le sous-onglet, la recherche et la section ouverte, une à la fois. Il vit au-dessus du chargement,
  * pour survivre à une relecture et laisser « Nouveau locataire » montrer ce qu'il vient de créer. On retient le BAIL ouvert ET la clé de
  * la personne : corriger son nom change la clé, terminer un de ses baux retire le bail — l'autre la retrouve.
@@ -84,7 +75,7 @@ class EtatDesBaux(archives: Boolean, recherche: String = "", choisi: Int? = null
     }
 
     fun ouverte(groupes: List<GroupesDeBaux.Groupe>): GroupesDeBaux.Groupe? =
-        ouvertOuSeul(groupes, choisi) { groupe, bail -> groupe.cle == cle || groupe.baux.any { it.id == bail } }
+        ouvertOuSeul(groupes, choisi, choisi == REPLIE) { groupe, bail -> groupe.cle == cle || groupe.baux.any { it.id == bail } }
 
     fun basculer(groupe: GroupesDeBaux.Groupe, ouverte: Boolean) {
         choisi = if (ouverte) REPLIE else groupe.baux.first().id

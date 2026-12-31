@@ -294,7 +294,8 @@ rédige reste dans sa langue.
   syndic, qui ne part qu'après lecture ; le stock par type et par bâtiment, l'entrée des badges reçus et son envoi au syndic (coprofirst#4370, #812) ; puis qui détient quoi, en consultation (#821) : en
   tête, les écarts des badges à leurs lots et ceux des télécommandes à leurs accès fixes,
   repliés sur leur nombre de constats, dépliés d'un toucher, chacun avec les lots qu'il cite et
-  les badges ou télécommandes sans lot ; puis la recherche par code, porteur ou lot, le type et le stock. Un accès dit s'il est détenu par
+  les badges ou télécommandes sans lot ; puis la recherche par code, porteur ou lot, le type et le stock ; une ligne par porteur, avec ce qu'il
+  détient, dépliée d'un toucher sur ses badges puis ses télécommandes, une à la fois (coprofirst#4423, #832). Un accès dit s'il est détenu par
   un prestataire ou confié par son lot à une personne extérieure (#632), chez quel locataire il est (coprofirst#3958, #668), s'il est une exception décidée par le conseil, quand et par qui il a été modifié, et le commentaire du
   conseil, que le porteur ne voit pas ; enregistrer, corriger ou retirer un accès reste
   au site. **Reporting** — le suivi des dossiers en lecture (chiffres, répartitions
