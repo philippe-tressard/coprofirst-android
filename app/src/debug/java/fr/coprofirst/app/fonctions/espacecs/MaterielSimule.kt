@@ -21,7 +21,8 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Le côté SERVEUR de « Matériel & clés » (coprofirst#4362, #814) pour les tests : il tient les objets et ce qui est en main, et sert
- * lui-même l'état, ce qui reste et ce qui tarde. Un exemplaire déjà rendu, ou plus rien à prendre : 409. Tout est inventé.
+ * lui-même l'état, ce qui reste et ce qui tarde. Un exemplaire déjà rendu, ou plus rien à prendre : 409. Un stock de consommables ne se
+ * prête pas : 422. Tout est inventé.
  */
 class MaterielSimule {
     private var objets: List<JsonObject> = emptyList()
@@ -51,6 +52,10 @@ class MaterielSimule {
     /** Un autre membre du conseil prend un exemplaire entre-temps : l'écran ne le sait pas encore. */
     @Synchronized
     fun prisAilleurs(objet: Int) = changer(objet) { it.avecSortie(detention("compte", "Sacha EXEMPLE", moi = false, retour = JsonPrimitive(RETOUR))) }
+
+    /** Un autre membre du conseil prend la dernière pièce d'un stock. */
+    @Synchronized
+    fun epuiseAilleurs(objet: Int) = changer(objet) { it.avec("quantite", JsonPrimitive(0)) }
 
     /** Un second compte actif porte le même nom que le premier. */
     var homonyme = false
@@ -101,9 +106,18 @@ class MaterielSimule {
 
     private fun surObjet(methode: String, objet: JsonObject, geste: String, envoye: JsonObject): Pair<Int, String> {
         val id = requireNotNull(objet.entier("id"))
+        val reste = objet.entier("quantite") ?: 0
+        if (objet.stock() && geste in PRETS) return 422 to """{"detail": "Un consommable ne se rend pas : prenez-le dans le stock."}"""
         return when ("$methode $geste") {
+            "POST /consommer" ->
+                if (reste == 0) 409 to FixturesMateriel.EPUISE else rendu(id) {
+                    // Prendre dans un stock ne note pas qui.
+                    JsonObject(it + mapOf("quantite" to JsonPrimitive(reste - 1), "vu_le" to JsonPrimitive(INSTANT), "vu_par_nom" to JsonNull))
+                }
+            "POST /reapprovisionner" -> rendu(id) { it.avec("quantite", JsonPrimitive(reste + requireNotNull(envoye.entier("nombre")))) }
             "GET /historique" -> 200 to JsonArray(historique.filter { it.entier("objet") == id }.map { JsonObject(it - "objet") }).toString()
-            "PATCH " -> rendu(id) { JsonObject(it + envoye) }
+            "PATCH " ->
+                if (objet.stock() && envoye.bool("en_panne") == true) 422 to """{"detail": "Un consommable ne tombe pas en panne : corrigez son stock."}""" else rendu(id) { JsonObject(it + envoye) }
             "PATCH /archivage" -> 204 to "".also { changer(id) { JsonObject(it + ("archivee" to envoye.getValue("archivee"))) } }
             "DELETE " -> 204 to "".also { supprimeAilleurs(id) }
             "POST /photos" -> rendu(id) { o ->
@@ -158,10 +172,10 @@ class MaterielSimule {
     }
 
     private fun ajouter(envoye: JsonObject): Pair<Int, String> {
-        val cle = envoye.texte("nature") == "cle"
+        val repere = mapOf("cle" to "C-09", "materiel" to "M-09", "consommable" to "S-09").getValue(requireNotNull(envoye.texte("nature")))
         val neuf = JsonObject(
             envoye - "photos" + mapOf(
-                "id" to JsonPrimitive(suivant++), "repere" to JsonPrimitive(envoye.texte("repere") ?: if (cle) "C-09" else "M-09"),
+                "id" to JsonPrimitive(suivant++), "repere" to JsonPrimitive(envoye.texte("repere") ?: repere),
                 "quantite" to JsonPrimitive(envoye.entier("quantite") ?: 1), "perdus" to JsonPrimitive(0), "a_verifier" to JsonPrimitive(false),
                 "en_panne" to JsonPrimitive(false), "archivee" to JsonPrimitive(false), "cree_le" to JsonPrimitive(INSTANT),
                 "ouvre_libelle" to JsonPrimitive(""), "photos_urls" to JsonArray(envoye.liste("photos")), "sorties" to JsonArray(emptyList()),
@@ -201,8 +215,9 @@ class MaterielSimule {
             "etat" to JsonPrimitive(
                 when {
                     // D'un type né après cette version (#831), l'état est celui qu'on a posé.
-                    texte("nature") !in setOf("cle", "materiel") -> texte("etat")
+                    texte("nature") !in setOf("cle", "materiel", "consommable") -> texte("etat")
                     bool("en_panne") == true -> "en_panne"
+                    stock() && disponibles() == 0 -> "epuise"
                     disponibles() > 0 -> "disponible"
                     sorties().isNotEmpty() -> "sorti"
                     else -> "introuvable"
@@ -211,7 +226,11 @@ class MaterielSimule {
         ),
     )
 
+    private fun JsonObject.stock() = texte("nature") == "consommable"
+
     companion object {
+        /** Les gestes du prêt, qu'un stock n'a pas. */
+        private val PRETS = setOf("/prendre", "/confier", "/perdre", "/retrouver")
         private const val INSTANT = "2026-12-20T09:00:00Z"
 
         /** Ce que le serveur propose quand on prend sans date. */

@@ -50,7 +50,7 @@ class ServiceMaterielTest {
         val saisie = SaisieObjet.de(cle).let { it.copy(ouvre = it.ouvre + "bat:1", photos = it.photos + "/uploads/materiel/nouvelle.jpg") }
         val garde = listOf(
             saisie, saisie.suivante(), FiltresMateriel("toit", ObjetRead.Nature.CLE, SuiviObjet.EnMain), RetourSaisi.propose(LocalDate.of(2026, 12, 30)),
-            FeuilleMateriel.Ajouter, FeuilleMateriel.Corriger(4), FeuilleMateriel.Confier(4, null), FeuilleMateriel.ChangerDate(4, 9),
+            FeuilleMateriel.Ajouter, FeuilleMateriel.Corriger(4), FeuilleMateriel.Confier(4, null), FeuilleMateriel.ChangerDate(4, 9), FeuilleMateriel.Reapprovisionner(6),
         )
         val octets = ByteArrayOutputStream().also { flux -> ObjectOutputStream(flux).use { sortie -> garde.forEach(sortie::writeObject) } }.toByteArray()
         assertEquals(garde, ObjectInputStream(octets.inputStream()).use { lu -> garde.map { lu.readObject() } })
@@ -270,7 +270,7 @@ class ServiceMaterielTest {
         assertEquals(SaisieObjet.RANGEMENT_MAX, borne("rangement", "maxLength"))
         assertEquals(SaisieObjet.REPERE_MAX, borne("repere", "maxLength"))
         assertEquals(SaisieObjet.NOTE_MAX, borne("note", "maxLength"))
-        assertEquals(SaisieObjet.QUANTITE_MAX, borne("quantite", "maximum"))
+        assertEquals("le plus large : celui d'un stock", STOCK_MAX, borne("quantite", "maximum"))
         assertEquals(SaisieObjet.PHOTOS_MAX, borne("photos", "maxItems"))
     }
 }

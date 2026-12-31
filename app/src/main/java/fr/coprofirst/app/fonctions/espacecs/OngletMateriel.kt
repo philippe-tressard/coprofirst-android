@@ -6,16 +6,15 @@ package fr.coprofirst.app.fonctions.espacecs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.VpnKeyOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -40,6 +39,8 @@ import fr.coprofirst.app.commun.Note
 import fr.coprofirst.app.commun.Pastille
 import fr.coprofirst.app.commun.RangeeDefilante
 import fr.coprofirst.app.commun.TonAvis
+import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.garderSousLeDoigt
 import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
 import fr.coprofirst.app.commun.onglets.ListeDOnglet
@@ -52,6 +53,7 @@ import fr.coprofirst.app.commun.pieces.Visionneuse
 import fr.coprofirst.app.commun.pieces.rememberOuverture
 import fr.coprofirst.app.commun.rememberChargement
 import fr.coprofirst.app.commun.rememberEnvoi
+import fr.coprofirst.app.commun.texte.ReplisServis
 import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.fonctions.affaires.nouvelleAffaire
 import fr.coprofirst.app.navigation.LienDuSite
@@ -66,6 +68,9 @@ object ReperesMateriel {
     const val CONFIRMER = "cs.materiel.confirmer"
     fun nature(code: String?) = "cs.materiel.nature.${code ?: "toutes"}"
     fun suivi(code: String?) = "cs.materiel.suivi.${code ?: "tous"}"
+
+    /** Le bandeau d'un type, qui plie ses fiches ; `code` : `SectionObjets.code`. */
+    fun bandeau(code: String) = "cs.materiel.bandeau.$code"
     fun carte(objet: Int) = "cs.materiel.$objet"
 
     /** Un geste de la carte ; `exemplaire` : celui que quelqu'un a en main. */
@@ -80,6 +85,9 @@ object ReperesMateriel {
     const val RETOUR = "cs.materiel.retour"
     const val GARDE = "cs.materiel.garde"
     const val DATE_ENREGISTRER = "cs.materiel.date.enregistrer"
+
+    const val STOCK_NOMBRE = "cs.materiel.stock.nombre"
+    const val STOCK_AJOUTER = "cs.materiel.stock.ajouter"
 
     const val FICHE_NOM = "cs.materiel.fiche.nom"
     const val FICHE_LIEU = "cs.materiel.fiche.lieu"
@@ -96,45 +104,10 @@ object ReperesMateriel {
     fun ficheRetirerPhoto(rang: Int) = "cs.materiel.fiche.photo.$rang.retirer"
 }
 
-/** Ce que la liste retient d'une relecture à l'autre : ses filtres, la carte ouverte, une à la fois, et ses Archives. */
-@Stable
-internal class EtatMateriel(
-    filtres: FiltresMateriel = FiltresMateriel(),
-    ouvert: Int? = null,
-    archives: Boolean = false,
-    /** La prochaine fiche à ajouter : du type et au lieu de la précédente, quand on vide un tiroir. */
-    var prochaine: SaisieObjet = SaisieObjet(),
-) {
-    var filtres by mutableStateOf(filtres)
-    var ouvert by mutableStateOf(ouvert)
-        private set
-    var archives by mutableStateOf(archives)
-
-    /** La carte à amener à l'écran, une fois dessinée. */
-    var aMontrer by mutableStateOf<Int?>(null)
-
-    fun basculer(objet: Int) {
-        ouvert = if (ouvert == objet) null else objet
-    }
-
-    /** Une fiche visée ou qu'on vient d'ajouter : aucun filtre ne la cache, et elle s'ouvre. */
-    fun montrer(objet: Int) {
-        filtres = FiltresMateriel()
-        ouvert = objet
-        aMontrer = objet
-    }
-
-    companion object {
-        val Saver = listSaver<EtatMateriel, Any?>(
-            save = { listOf(it.filtres, it.ouvert, it.archives, it.prochaine) },
-            restore = { EtatMateriel(it[0] as FiltresMateriel, it[1] as Int?, it[2] as Boolean, it[3] as SaisieObjet) },
-        )
-    }
-}
-
 /**
  * Espace CS › Matériel & clés (onglet `materiel`, `OngletMateriel.svelte`, coprofirst#4362, #814) : où est chaque clé et chaque
- * matériel, et qui l'a. On le tient par gestes d'un appui — « Je prends », « Je rends » —, depuis la carte repliée.
+ * matériel, qui l'a, et ce qu'il reste des consommables (#831). On le tient par gestes d'un appui — « Je prends », « Je rends »,
+ * « J'en prends » —, depuis la carte repliée. La liste se range en un bandeau par type (`EtatMateriel`).
  *
  * 🔒 Au conseil et à l'administration seulement, le serveur en décide : où se range une clé et ce qu'elle ouvre ne sortent d'ici ni
  * par un partage de la liste, ni par une alerte, qui ne dit que le repère et la date — `/materiel` n'est pas une lecture gardée hors
@@ -159,9 +132,11 @@ fun OngletMateriel(contexte: ContexteOnglet) {
     MontrerLaFicheVisee(contexte, objets, etat)
     val liste = rememberLazyListState()
     val avantLesCartes = if (contexte.entete == null) BLOCS_DE_TETE else BLOCS_DE_TETE + 1
-    LaunchedEffect(etat.aMontrer, courants) {
-        val rang = courants.indexOfFirst { it.id == etat.aMontrer }.takeIf { it >= 0 } ?: return@LaunchedEffect
-        liste.scrollToItem(avantLesCartes + rang)
+    val sections = remember(courants) { courants.parType() }
+    LaunchedEffect(etat.aMontrer, sections) {
+        // Les bandeaux qui le précèdent, le sien compris : pliés, ils ne comptent chacun que pour un.
+        val bandeau = sections.indexOfFirst { section -> section.objets.any { it.id == etat.aMontrer } }.takeIf { it >= 0 } ?: return@LaunchedEffect
+        liste.scrollToItem(avantLesCartes + bandeau + 1 + sections[bandeau].objets.indexOfFirst { it.id == etat.aMontrer })
         etat.aMontrer = null
     }
 
@@ -181,15 +156,15 @@ fun OngletMateriel(contexte: ContexteOnglet) {
                     BoutonPlein(R.string.materiel_ajouter, enLigne.modifier.testTag(ReperesMateriel.AJOUTER), actif = enLigne.actif) { feuille = FeuilleMateriel.Ajouter }
                     if (tous.any { !it.archivee }) {
                         val nature = etat.filtres.nature
-                        val libelle = libelleDesEtiquettes(nature)
+                        val libelle = TypeDObjet.de(nature)?.etiquettes ?: R.string.materiel_etiquettes_toutes
                         BoutonContour(libelle, enLigne.modifier.testTag(ReperesMateriel.ETIQUETTES), actif = enLigne.actif, enCours = ouverture.enCours != null) {
                             service.etiquettes(ouverture, ressources.getString(libelle), nature)
                         }
                     }
                 }
             }
-            blocDOnglet("reglages") { Reglages(etat.filtres) { etat.filtres = it } }
-            lesCartes(courants, archives, etat, surCarte)
+            blocDOnglet("reglages") { Reglages(etat.filtres, TypeDObjet.offerts(contexte.session.installation, tous), etat::filtrer) }
+            lesBandeaux(sections, archives, etat, liste, surCarte)
         }
     }
 
@@ -220,31 +195,26 @@ private fun MontrerLaFicheVisee(contexte: ContexteOnglet, objets: List<ObjetRead
         when {
             objet == null -> contexte.avis.dire(ressources.getString(R.string.materiel_disparue), TonAvis.Erreur)
             objet.archivee -> contexte.avis.dire(ressources.getString(R.string.materiel_aux_archives, objet.repere), TonAvis.Info)
-            else -> etat.montrer(objet.id)
+            else -> etat.montrer(objet)
         }
     }
 }
 
-private fun libelleDesEtiquettes(nature: ObjetRead.Nature?): Int = when (nature) {
-    ObjetRead.Nature.CLE -> R.string.materiel_etiquettes_cles
-    ObjetRead.Nature.MATERIEL -> R.string.materiel_etiquettes_materiel
-    else -> R.string.materiel_etiquettes_toutes
-}
-
 /** La recherche, puis « Type » et « Suivi », qui se cumulent. */
 @Composable
-private fun Reglages(filtres: FiltresMateriel, changer: (FiltresMateriel) -> Unit) {
+private fun Reglages(filtres: FiltresMateriel, types: List<TypeDObjet>, changer: (FiltresMateriel) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ChampRecherche(filtres.recherche, { changer(filtres.copy(recherche = it)) }, stringResource(R.string.materiel_recherche), ReperesMateriel.RECHERCHE)
         Libelle(stringResource(R.string.espacecs_badges_type))
         RangeeDefilante {
-            NATURES.forEach { (nature, libelle) ->
-                Pastille(stringResource(libelle), filtres.nature == nature, Modifier.testTag(ReperesMateriel.nature(nature?.value))) { changer(filtres.copy(nature = nature)) }
+            (listOf(null) + types).forEach { type ->
+                val libelle = stringResource(type?.pluriel ?: R.string.espacecs_badges_tous)
+                Pastille(libelle, filtres.nature == type?.nature, Modifier.testTag(ReperesMateriel.nature(type?.nature?.value))) { changer(filtres.copy(nature = type?.nature)) }
             }
         }
         Libelle(stringResource(R.string.affaires_suivi))
         RangeeDefilante {
-            (listOf(null) + SuiviObjet.entries).forEach { suivi ->
+            (listOf(null) + SuiviObjet.offerts(types)).forEach { suivi ->
                 Pastille(stringResource(suivi?.libelle ?: R.string.espacecs_badges_tous), filtres.suivi == suivi, Modifier.testTag(ReperesMateriel.suivi(suivi?.name))) {
                     changer(filtres.copy(suivi = suivi))
                 }
@@ -253,13 +223,9 @@ private fun Reglages(filtres: FiltresMateriel, changer: (FiltresMateriel) -> Uni
     }
 }
 
-private val NATURES = listOf(
-    null to R.string.espacecs_badges_tous, ObjetRead.Nature.CLE to R.string.materiel_type_cles, ObjetRead.Nature.MATERIEL to R.string.materiel_type_materiel,
-)
-
-/** Les cartes, ce qu'on dit quand il n'y en a pas, puis les Archives, repliées. */
-private fun LazyListScope.lesCartes(courants: List<ObjetRead>, archives: List<ObjetRead>, etat: EtatMateriel, sur: SurCarte) {
-    if (courants.isEmpty()) {
+/** Un bandeau par type et ses cartes, ce qu'on dit quand il n'y en a pas, puis les Archives : un seul ouvert à la fois. */
+private fun LazyListScope.lesBandeaux(sections: List<SectionObjets>, archives: List<ObjetRead>, etat: EtatMateriel, liste: LazyListState, sur: SurCarte) {
+    if (sections.isEmpty()) {
         blocDOnglet("vide") {
             val filtre = etat.filtres.actifs
             val titre = when {
@@ -272,16 +238,34 @@ private fun LazyListScope.lesCartes(courants: List<ObjetRead>, archives: List<Ob
         }
     }
     val carte: @Composable (ObjetRead) -> Unit = { CarteObjet(it, etat.ouvert == it.id, sur) { etat.basculer(it.id) } }
-    lignesDOnglet(courants, { it.id }, carte)
-    if (archives.isEmpty()) return
-    blocDOnglet("archives") {
-        EnTeteDepliable(
-            etat.archives, stringResource(if (etat.archives) R.string.avis_replier else R.string.avis_deplier), { etat.archives = !etat.archives },
-            Modifier.testTag(ReperesMateriel.ARCHIVES),
-        ) { Libelle(stringResource(R.string.espacecs_annonces_archives) + Separateur.point + archives.size, Modifier.weight(1f)) }
+    val ouverte = etat.ouverte(sections, archives)
+    val rangOuvert = sections.indexOf(ouverte)
+
+    /** `rang` : le sien parmi les bandeaux ; les fiches ouvertes AU-DESSUS de lui s'en vont quand il s'ouvre. */
+    fun bandeau(rang: Int, code: String, repere: String, titre: @Composable () -> String, objets: List<ObjetRead>, ouvert: Boolean) {
+        val cle = "bandeau-$code"
+        blocDOnglet(cle) {
+            Bandeau(titre() + Separateur.point + FormatsDuSite.nombre(objets.size), ouvert, repere) {
+                if (!ouvert) liste.garderSousLeDoigt(cle, retires = ouverte?.objets?.size?.takeIf { rangOuvert < rang } ?: 0)
+                etat.plier(code, ouvert)
+            }
+        }
+        if (ouvert) lignesDOnglet(objets, { it.id }, carte)
     }
-    if (etat.archives) lignesDOnglet(archives, { it.id }, carte)
+    sections.forEachIndexed { rang, section ->
+        val titre = @Composable { section.type?.let { stringResource(it.pluriel) } ?: ReplisServis.TYPE }
+        bandeau(rang, section.code, ReperesMateriel.bandeau(section.code), titre, section.objets, ouvert = section == ouverte)
+    }
+    if (archives.isEmpty()) return
+    val titre = @Composable { stringResource(R.string.espacecs_annonces_archives) }
+    bandeau(sections.size, EtatMateriel.ARCHIVES, ReperesMateriel.ARCHIVES, titre, archives, etat.archivesOuvertes(archives))
 }
+
+/** Le bandeau qui plie un type, ou les Archives : son nom et combien. */
+@Composable
+private fun Bandeau(titre: String, ouvert: Boolean, repere: String, plier: () -> Unit) = EnTeteDepliable(
+    ouvert, stringResource(if (ouvert) R.string.avis_replier else R.string.avis_deplier), plier, Modifier.testTag(repere),
+) { Libelle(titre, Modifier.weight(1f)) }
 
 /** Ce qu'un geste engage, avant de partir. */
 @Composable

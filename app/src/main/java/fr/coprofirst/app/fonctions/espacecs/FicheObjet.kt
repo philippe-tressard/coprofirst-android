@@ -48,7 +48,7 @@ import fr.coprofirst.app.commun.rememberEtatDeFeuille
 import fr.coprofirst.app.commun.texte.Recherche
 
 /**
- * La fiche d'une clé ou d'un matériel (`FormulaireObjet.svelte`), à l'ajout comme à la correction : un nom et un rangement suffisent.
+ * La fiche d'une clé, d'un matériel ou d'un consommable (`FormulaireObjet.svelte`), à l'ajout comme à la correction : un nom et un rangement suffisent.
  * Les photos viennent avant ce qui est facultatif : au téléphone, c'est le geste principal. « Enregistrer » attend celle qui part, et
  * demande avant de se passer de celle qui n'est pas partie ; quitter une fiche entamée se confirme. Sur une fiche qui existe, chaque
  * photo s'ajoute et se retire aussitôt. `faite` : la saisie envoyée et la fiche gardée par le serveur.
@@ -94,7 +94,7 @@ internal fun FeuilleObjet(
     }
     val titre = stringResource(if (saisie.corrige == null) R.string.materiel_ajouter else R.string.materiel_corriger)
     FeuilleDeSaisie(envoi, rememberEtatDeFeuille(envoi.enCours, retenue = entamee), titre, annuler) {
-        ChampsObligatoires(saisie, objets) { saisie = it }
+        ChampsObligatoires(saisie, objets, TypeDObjet.offerts(outils.session.installation, objets)) { saisie = it }
         PhotosObjet(saisie.photos, depot, outils.session, actif = !envoi.enCours) { url ->
             if (saisie.corrige == null) saisie = saisie.copy(photos = saisie.photos - url) else aRetirer = url
         }
@@ -122,19 +122,20 @@ internal fun FeuilleObjet(
 
 /** Le nom, le type — il ne change plus ensuite —, où ça se range, combien, et le repère de l'étiquette. */
 @Composable
-private fun ChampsObligatoires(saisie: SaisieObjet, objets: List<ObjetRead>, changer: (SaisieObjet) -> Unit) {
+private fun ChampsObligatoires(saisie: SaisieObjet, objets: List<ObjetRead>, types: List<TypeDObjet>, changer: (SaisieObjet) -> Unit) {
     val creation = saisie.corrige == null
+    val mots = saisie.type ?: TypeDObjet.Materiel
     if (creation) {
         Libelle(stringResource(R.string.espacecs_badges_type))
         FlowCapsules(espace = 8.dp) {
-            listOf(ObjetRead.Nature.CLE to R.string.materiel_type_cle, ObjetRead.Nature.MATERIEL to R.string.materiel_type_materiel).forEach { (nature, libelle) ->
-                Pastille(stringResource(libelle), saisie.nature == nature, Modifier.testTag(ReperesMateriel.ficheNature(nature.value))) { changer(saisie.copy(nature = nature)) }
+            types.forEach { type ->
+                Pastille(stringResource(type.libelle), saisie.type == type, Modifier.testTag(ReperesMateriel.ficheNature(type.nature.value))) { changer(saisie.de(type)) }
             }
         }
     }
     ChampDeFiche(
         saisie.libelle, { changer(saisie.copy(libelle = it.take(SaisieObjet.LIBELLE_MAX))) }, R.string.monlot_nom, ReperesMateriel.FICHE_NOM,
-        exemple = stringResource(if (saisie.cle) R.string.materiel_nom_cle_exemple else R.string.materiel_nom_materiel_exemple),
+        exemple = stringResource(mots.exemple),
     )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ChampDeFiche(
@@ -145,12 +146,12 @@ private fun ChampsObligatoires(saisie: SaisieObjet, objets: List<ObjetRead>, cha
         if (connus.isNotEmpty()) FlowCapsules(espace = 8.dp) { connus.forEach { lieu -> Pastille(lieu, retenue = false) { changer(saisie.copy(rangement = lieu)) } } }
     }
     ChampDeFiche(
-        saisie.quantite, { changer(saisie.copy(quantite = it.filter(Char::isDigit).take(saisie.bornes.last.toString().length))) }, R.string.monlot_quantite, ReperesMateriel.FICHE_QUANTITE,
-        aide = R.string.materiel_quantite_aide, clavier = KeyboardType.Number,
+        saisie.quantite, { changer(saisie.copy(quantite = it.filter(Char::isDigit).take(saisie.bornes.last.toString().length))) }, mots.quantite, ReperesMateriel.FICHE_QUANTITE,
+        aide = if (creation) mots.quantiteAide else mots.quantiteAideCorrection, clavier = KeyboardType.Number,
     )
     ChampDeFiche(
         saisie.repere, { changer(saisie.copy(repere = it.take(SaisieObjet.REPERE_MAX))) }, R.string.materiel_repere, ReperesMateriel.FICHE_REPERE,
-        exemple = stringResource(if (saisie.cle) R.string.materiel_repere_cle_exemple else R.string.materiel_repere_materiel_exemple),
+        exemple = stringResource(mots.repere),
         aide = if (creation) R.string.materiel_repere_creation else R.string.materiel_repere_correction,
         majuscules = KeyboardCapitalization.Characters,
     )
@@ -159,7 +160,7 @@ private fun ChampsObligatoires(saisie: SaisieObjet, objets: List<ObjetRead>, cha
 private const val LIEUX_PROPOSES = 4
 
 @Composable
-private fun ChampDeFiche(
+internal fun ChampDeFiche(
     valeur: String,
     changer: (String) -> Unit,
     @StringRes libelle: Int,

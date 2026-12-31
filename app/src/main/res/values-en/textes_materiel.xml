@@ -15,6 +15,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="materiel_type_cles">🔑 Keys</string>
     <string name="materiel_type_cle">🔑 Key</string>
     <string name="materiel_type_materiel">🧰 Equipment</string>
+    <string name="materiel_type_consommables">💡 Consumables</string>
+    <string name="materiel_type_consommable">💡 Consumable</string>
     <string name="materiel_a_sa_place">In its place</string>
     <string name="materiel_en_main">In hand</string>
     <string name="materiel_en_panne">Has a fault</string>
@@ -22,9 +24,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="materiel_en_retard">Late</string>
     <string name="materiel_a_regler">Fault or missing</string>
     <string name="materiel_place">%1$s of %2$s in place</string>
+    <string name="materiel_en_stock">%1$s in stock</string>
     <string name="materiel_je_prends">I’m taking it</string>
     <string name="materiel_je_rends">I’m returning it</string>
     <string name="materiel_je_le_prends">I’m taking it over</string>
+    <string name="materiel_jen_prends">I’m taking one</string>
+    <string name="materiel_reapprovisionner">Restock</string>
+    <string name="materiel_combien_ajouter">How many to add</string>
     <string name="materiel_confier_a">Hand over to…</string>
     <string name="materiel_autre_date">Another date</string>
     <string name="materiel_rendu">Returned</string>
@@ -46,6 +52,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="materiel_fait_retrouve">%1$s has been found</string>
     <string name="materiel_fait_panne">%1$s: fault recorded</string>
     <string name="materiel_fait_repare">%1$s is working again</string>
+    <string name="materiel_fait_reste">%1$s: %2$s left</string>
+    <string name="materiel_fait_epuise">%1$s: out of stock</string>
+    <string name="materiel_fait_stock">%1$s: %2$s in stock</string>
     <string name="materiel_vous_depuis">👤 You have had it since %1$s</string>
     <string name="materiel_nom_depuis">👤 %1$s, since %2$s</string>
     <string name="materiel_retour_attendu">due back on %1$s</string>
@@ -74,10 +83,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="materiel_corriger">Correct the record</string>
     <string name="materiel_nom_cle_exemple">Roof of block 2, plant room…</string>
     <string name="materiel_nom_materiel_exemple">Mower, ladder…</string>
+    <string name="materiel_nom_consommable_exemple">E27 bulb, AA battery…</string>
     <string name="materiel_rangement">Storage</string>
     <string name="materiel_lieu">Exact place</string>
     <string name="materiel_lieu_exemple">Key box in the bike room, hook 4</string>
     <string name="materiel_quantite_aide">Identical items, under a single tag.</string>
+    <string name="materiel_stock_aide">How many are left, counted one by one.</string>
+    <string name="materiel_stock_recompter">Count again first: this total replaces the stock. To add some, use “Restock”.</string>
     <string name="materiel_repere">Tag on the label</string>
     <string name="materiel_repere_creation">Leave empty for the next number in the series.</string>
     <string name="materiel_repere_correction">Changing it means printing the label again.</string>
@@ -102,6 +114,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="materiel_etiquettes_toutes">All labels (PDF)</string>
     <string name="materiel_etiquettes_cles">Key labels (PDF)</string>
     <string name="materiel_etiquettes_materiel">Equipment labels (PDF)</string>
+    <string name="materiel_etiquettes_consommables">Consumable labels (PDF)</string>
     <string name="materiel_archiver_question">%1$s will move to the Archives.</string>
     <string name="materiel_supprimer_question">%1$s “%2$s”, its history and its photos\n\nThis action cannot be undone.</string>
     <string name="materiel_photo_retirer_question">This photo\n\nThis action cannot be undone.</string>

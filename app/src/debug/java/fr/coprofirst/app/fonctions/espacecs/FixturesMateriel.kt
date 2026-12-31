@@ -29,8 +29,8 @@ object FixturesMateriel {
        "cree_le": "2026-11-02T09:00:00Z", "ouvre_libelle": "", "sorties": []}
     ]"""
 
-    /** GET /materiel/{id} → `ObjetRead` : deux cents pièces, plus que les quatre-vingt-dix-neuf d'une clé. */
-    private const val EN_NOMBRE = """{"id": 6, "nature": "materiel", "repere": "S-01", "libelle": "Ampoule E27", "rangement": "Local technique",
+    /** GET /materiel/{id} → `ObjetRead` : un stock de deux cents ampoules (6), plus que les quatre-vingt-dix-neuf d'une clé (coprofirst#4415). */
+    private const val AMPOULES = """{"id": 6, "nature": "consommable", "repere": "S-01", "libelle": "Ampoule E27", "rangement": "Local technique",
        "quantite": 200, "perdus": 0, "disponibles": 200, "etat": "disponible", "a_verifier": true, "en_panne": false, "archivee": false,
        "cree_le": "2026-12-31T09:00:00Z", "ouvre_libelle": "", "sorties": []}"""
 
@@ -39,13 +39,19 @@ object FixturesMateriel {
      * les a ajoutés. Hors du contrat d'ici, donc dérivée et non écrite.
      */
     val AVEC_UN_TYPE_INCONNU = OBJETS.trimEnd().removeSuffix("]") + ", " +
-        EN_NOMBRE.replace("\"materiel\"", "\"consommable\"").replace("\"disponible\"", "\"epuise\"") + "]"
+        AMPOULES.replace("\"consommable\"", "\"vehicule\"").replace("\"disponible\"", "\"immobilise\"") + "]"
+
+    /** Les fiches de tous les jours, et un stock (6) dont il reste [reste] pièces. */
+    fun avecUnStock(reste: Int) = OBJETS.trimEnd().removeSuffix("]") + ", " + AMPOULES.replace("200", "$reste") + "]"
 
     /** GET /prestataires → `[PrestataireRead]` : le second n'est plus au carnet. */
     const val PRESTATAIRES = """[
       {"id": 21, "nom": "Ascenseurs du Parc (fictif)", "specialite": "ascenseur", "actif": true, "telephones": []},
       {"id": 22, "nom": "Eaux de la Ville (fictif)", "specialite": "eau", "actif": false, "archivee": true, "telephones": []}
     ]"""
+
+    /** Plus rien à prendre dans un stock (409) → erreur. */
+    const val EPUISE = """{"detail": "Le stock est épuisé : rafraîchissez la page."}"""
 
     /** Une fiche ou un exemplaire que le serveur ne connaît pas (404) → erreur. */
     const val INCONNU = """{"detail": "Clé ou matériel introuvable"}"""
