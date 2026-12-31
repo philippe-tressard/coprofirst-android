@@ -202,7 +202,9 @@ class MaterielInterfaceTest {
     @Test
     fun uneFicheDUnTypeInconnuSAffiche() {
         residence.materiel.poser(FixturesMateriel.AVEC_UN_TYPE_INCONNU)
-        ouvrir("inconnu")
+        ouvrir("cle")
+        ecran.amenerTag(ReperesMateriel.carte(1))
+        ecran.toucherTag(ReperesMateriel.bandeau("inconnu"))
         ecran.toucherTag(ReperesMateriel.carte(6))
         ecran.amenerTag(geste("etiquette", 6))
         listOf("prendre", "confier", "perdre", "historique", "panne").forEach { nom ->

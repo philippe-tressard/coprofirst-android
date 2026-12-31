@@ -3,10 +3,12 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextReplacement
@@ -177,7 +179,7 @@ class StockInterfaceTest {
     @Test
     fun unSeulBandeauOuvertALaFois() {
         ouvrir()
-        ecran.amenerTag(ReperesMateriel.bandeau("consommable"))
+        ecran.amenerTag(ReperesMateriel.bandeau("consommable")).assert(isHeading())
         sans(ReperesMateriel.carte(1), ReperesMateriel.carte(3), ReperesMateriel.carte(STOCK))
         deplier("cle")
         ecran.amenerTag(ReperesMateriel.carte(1))

@@ -130,7 +130,7 @@ internal data class SaisieObjet(
     val photos: List<String> = emptyList(),
     val corrige: Int? = null,
     /** La quantité à l'ouverture d'une correction : inchangée, elle ne repart pas. */
-    val lue: String? = null,
+    val lue: Int? = null,
 ) : Serializable {
     val cle: Boolean get() = nature == ObjetRead.Nature.CLE
 
@@ -162,7 +162,7 @@ internal data class SaisieObjet(
      * quantité, seulement changée : corriger une note remettrait au stock ce qu'un autre a pris entre-temps.
      */
     fun aCorriger() = ObjetModifie(
-        libelle = libelle.trim(), rangement = rangement.trim(), repere = repere.trim(), quantite = nombre.takeIf { quantite != lue },
+        libelle = libelle.trim(), rangement = rangement.trim(), repere = repere.trim(), quantite = nombre.takeIf { it != lue },
         perimetreCible = ouvre.sorted().takeIf { cle }, note = note.trim().ifEmpty { null },
     )
 
@@ -176,7 +176,7 @@ internal data class SaisieObjet(
 
         fun de(objet: Objet) = SaisieObjet(
             objet.nature, objet.libelle, objet.rangement, objet.quantite.toString(), objet.repere,
-            objet.perimetreCible.orEmpty().toSet(), objet.note.orEmpty(), objet.photosUrls.orEmpty(), corrige = objet.id, lue = objet.quantite.toString(),
+            objet.perimetreCible.orEmpty().toSet(), objet.note.orEmpty(), objet.photosUrls.orEmpty(), corrige = objet.id, lue = objet.quantite,
         )
     }
 }

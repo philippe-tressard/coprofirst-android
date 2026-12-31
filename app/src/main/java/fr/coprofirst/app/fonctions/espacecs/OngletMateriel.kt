@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.modeles.ObjetRead
 import fr.coprofirst.app.R
@@ -40,13 +42,13 @@ import fr.coprofirst.app.commun.Pastille
 import fr.coprofirst.app.commun.RangeeDefilante
 import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.commun.formats.FormatsDuSite
-import fr.coprofirst.app.commun.garderSousLeDoigt
 import fr.coprofirst.app.commun.gesteEnLigne
+import fr.coprofirst.app.commun.onglets.BlocPliable
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
 import fr.coprofirst.app.commun.onglets.ListeDOnglet
+import fr.coprofirst.app.commun.onglets.accordeonDOnglet
 import fr.coprofirst.app.commun.onglets.blocDOnglet
 import fr.coprofirst.app.commun.onglets.chargementDOnglet
-import fr.coprofirst.app.commun.onglets.lignesDOnglet
 import fr.coprofirst.app.commun.perimetres.ServicePerimetresApi
 import fr.coprofirst.app.commun.pieces.AvisOuverture
 import fr.coprofirst.app.commun.pieces.Visionneuse
@@ -238,34 +240,22 @@ private fun LazyListScope.lesBandeaux(sections: List<SectionObjets>, archives: L
         }
     }
     val carte: @Composable (ObjetRead) -> Unit = { CarteObjet(it, etat.ouvert == it.id, sur) { etat.basculer(it.id) } }
-    val ouverte = etat.ouverte(sections, archives)
-    val rangOuvert = sections.indexOf(ouverte)
-
-    /** `rang` : le sien parmi les bandeaux ; les fiches ouvertes AU-DESSUS de lui s'en vont quand il s'ouvre. */
-    fun bandeau(rang: Int, code: String, repere: String, titre: @Composable () -> String, objets: List<ObjetRead>, ouvert: Boolean) {
-        val cle = "bandeau-$code"
-        blocDOnglet(cle) {
-            Bandeau(titre() + Separateur.point + FormatsDuSite.nombre(objets.size), ouvert, repere) {
-                if (!ouvert) liste.garderSousLeDoigt(cle, retires = ouverte?.objets?.size?.takeIf { rangOuvert < rang } ?: 0)
-                etat.plier(code, ouvert)
-            }
-        }
-        if (ouvert) lignesDOnglet(objets, { it.id }, carte)
+    val types = sections.map { section ->
+        bandeau(section.code, ReperesMateriel.bandeau(section.code), section.objets) { section.type?.let { stringResource(it.pluriel) } ?: ReplisServis.TYPE }
     }
-    sections.forEachIndexed { rang, section ->
-        val titre = @Composable { section.type?.let { stringResource(it.pluriel) } ?: ReplisServis.TYPE }
-        bandeau(rang, section.code, ReperesMateriel.bandeau(section.code), titre, section.objets, ouvert = section == ouverte)
-    }
-    if (archives.isEmpty()) return
-    val titre = @Composable { stringResource(R.string.espacecs_annonces_archives) }
-    bandeau(sections.size, EtatMateriel.ARCHIVES, ReperesMateriel.ARCHIVES, titre, archives, etat.archivesOuvertes(archives))
+    val rangees = bandeau(EtatMateriel.ARCHIVES, ReperesMateriel.ARCHIVES, archives) { stringResource(R.string.espacecs_annonces_archives) }
+    accordeonDOnglet(types + listOf(rangees).filter { archives.isNotEmpty() }, etat.bandeauOuvert(sections, archives), etat.bandeaux, liste, { it.id }, carte)
 }
 
-/** Le bandeau qui plie un type, ou les Archives : son nom et combien. */
+/** Le bandeau d'un type, ou des Archives : son nom et combien il en a. */
+private fun bandeau(code: String, repere: String, objets: List<ObjetRead>, titre: @Composable () -> String) = BlocPliable(code, objets) { ouvert, basculer ->
+    Bandeau(titre() + Separateur.point + FormatsDuSite.nombre(objets.size), ouvert, repere, basculer)
+}
+
 @Composable
 private fun Bandeau(titre: String, ouvert: Boolean, repere: String, plier: () -> Unit) = EnTeteDepliable(
     ouvert, stringResource(if (ouvert) R.string.avis_replier else R.string.avis_deplier), plier, Modifier.testTag(repere),
-) { Libelle(titre, Modifier.weight(1f)) }
+) { Libelle(titre, Modifier.weight(1f).semantics { heading() }) }
 
 /** Ce qu'un geste engage, avant de partir. */
 @Composable

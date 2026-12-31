@@ -7,6 +7,7 @@ import fr.coprofirst.api.modeles.ObjetCree
 import fr.coprofirst.api.modeles.ObjetRead
 import fr.coprofirst.app.R
 import fr.coprofirst.app.session.ErreurService
+import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -65,6 +66,28 @@ class StockTest {
         assertFalse(SuiviObjet.Epuise in SuiviObjet.offerts(listOf(TypeDObjet.Cle, TypeDObjet.Materiel)))
     }
 
+    /** La porte 4.54.0 ; un consommable déjà servi la prouve ouverte, la version retenue pouvant dater d'avant la mise à jour. */
+    @Test
+    fun leConsommableSeProposeOuLInstallationLeTient() = runTest {
+        val sansStock = service.tout()
+        val avecStock = sansStock + stock(2)
+        fun offerts(contrat: VersionContrat, objets: List<Objet>) =
+            TypeDObjet.offerts(Installation("https://residence.test", "Les Glycines", contrat.toString()), objets)
+        val prets = listOf(TypeDObjet.Cle, TypeDObjet.Materiel)
+        assertEquals("elle sert le contrat", TypeDObjet.entries, offerts(VersionContrat.CONSOMMABLES, sansStock))
+        assertEquals("plus ancienne, elle le refuserait", prets, offerts(VersionContrat.MATERIEL_ET_CLES, sansStock))
+        assertEquals("elle en sert déjà un", TypeDObjet.entries, offerts(VersionContrat.MATERIEL_ET_CLES, avecStock))
+    }
+
+    /** Le stock bouge pendant la correction : la même quantité, même écrite « 012 », ne repart pas. */
+    @Test
+    fun uneQuantiteInchangeeNeRepartPas() = runTest {
+        val saisie = SaisieObjet.de(stock(12))
+        assertNull(saisie.aCorriger().quantite)
+        assertNull(saisie.copy(quantite = "012").aCorriger().quantite)
+        assertEquals(13, saisie.copy(quantite = "13").aCorriger().quantite)
+    }
+
     @Test
     fun laQuantiteSuitLesBornesDuType() {
         val ampoules = SaisieObjet(libelle = "Pile AA", rangement = "Loge").de(TypeDObjet.Consommable).copy(quantite = "0")
@@ -92,19 +115,19 @@ class StockTest {
         val sections = service.tout().filterNot { it.archivee }.parType()
         val archives = service.tout().filter { it.archivee }
         val etat = EtatMateriel()
-        assertNull("tous pliés à l'arrivée", etat.ouverte(sections, archives))
-        assertEquals("un type seul s'ouvre sans geste", sections.take(1).single(), etat.ouverte(sections.take(1), archives))
-        etat.plier("cle", ouvert = false)
-        assertEquals("cle", etat.ouverte(sections, archives)?.code)
-        etat.plier(EtatMateriel.ARCHIVES, ouvert = false)
-        assertTrue(etat.archivesOuvertes(archives))
-        assertNull("les Archives replient le type", etat.ouverte(sections, archives))
-        etat.plier(EtatMateriel.ARCHIVES, ouvert = true)
-        assertNull("replié à la main", etat.ouverte(sections.take(1), archives))
+        assertNull("tous pliés à l'arrivée", etat.bandeauOuvert(sections, archives))
+        assertEquals("un type seul s'ouvre sans geste", "cle", etat.bandeauOuvert(sections.take(1), archives))
+        etat.bandeaux.basculer("cle", ouvert = false)
+        assertEquals("cle", etat.bandeauOuvert(sections, archives))
+        etat.bandeaux.basculer(EtatMateriel.ARCHIVES, ouvert = false)
+        assertEquals("les Archives replient le type", EtatMateriel.ARCHIVES, etat.bandeauOuvert(sections, archives))
+        assertEquals("sans Archives, un type seul s'ouvre", "cle", etat.bandeauOuvert(sections.take(1), emptyList()))
+        etat.bandeaux.basculer(EtatMateriel.ARCHIVES, ouvert = true)
+        assertNull("replié à la main", etat.bandeauOuvert(sections.take(1), archives))
         etat.filtrer(FiltresMateriel("ampoule"))
-        assertEquals("une autre liste", "cle", etat.ouverte(sections.take(1), archives)?.code)
+        assertEquals("une autre liste", "cle", etat.bandeauOuvert(sections.take(1), archives))
         etat.montrer(stock)
-        assertEquals("consommable" to stock.id, etat.ouverte(sections, archives)?.code to etat.ouvert)
+        assertEquals("consommable" to stock.id, etat.bandeauOuvert(sections, archives) to etat.ouvert)
         assertEquals("aucun filtre ne la cache", FiltresMateriel(), etat.filtres)
     }
 }
