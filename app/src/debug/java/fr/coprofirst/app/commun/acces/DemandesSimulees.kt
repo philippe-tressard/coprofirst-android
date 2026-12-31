@@ -227,7 +227,9 @@ class DemandesSimulees {
             ligne(d).filterKeys { it in setOf("id", "type", "type_libelle", "quantite", "statut", "cree_le", "lot", "raison") } + mapOf(
                 "user_id" to JsonPrimitive(3), "lot_id" to JsonPrimitive(1), "suivi" to texte(suivi.first), "suivi_libelle" to texte(suivi.second),
                 "codes" to textes(if ("remise" in d.faites) d.codes else emptyList()), "motif" to texte(d.commentaire), "remis_le" to (d.remise?.get("le") ?: JsonNull),
-                "remise" to texte(if (d.remise == null) "" else "En main propre"), "motif_refus" to texte(d.motifRefus), "a_verifier" to JsonPrimitive(d.listeEnvoyee && !d.listeVerifiee),
+                "remise" to texte(if (d.remise == null) "" else "En main propre"), "motif_refus" to texte(d.motifRefus),
+                // Hors du contrat, servi exprès : le demandeur ne doit jamais le lire.
+                "commentaire_cs" to texte(d.commentaireCs), "a_verifier" to JsonPrimitive(d.listeEnvoyee && !d.listeVerifiee),
             ),
         )
     }

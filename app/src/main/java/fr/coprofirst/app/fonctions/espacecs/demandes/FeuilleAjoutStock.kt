@@ -68,7 +68,7 @@ internal fun FeuilleAjoutStock(stock: StockOut, type: String, gestes: GestesDema
     val ecartes = verification.lues.sumOf { it.ecartes.size }
     val retenus = (ecrits.sumOf { decouperCodes(it.codes.orEmpty()).size } - ecartes).coerceAtLeast(0)
     val annuler = { if (textes.any { it.isNotBlank() }) abandon = true else gestes.fermerAjout() }
-    val envoi = gestes.envoiDeFeuille
+    val envoi = gestes.envoiDAjout
     FeuilleDeSaisie(
         envoi, rememberEtatDeFeuille(envoi.enCours, retenue = textes.any { it.isNotBlank() }),
         stringResource(if (cases.initiale) R.string.stock_initialiser else R.string.stock_ajouter_titre), annuler,

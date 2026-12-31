@@ -117,7 +117,8 @@ private val EtatDeStock.teinte: String
 private fun GestesDuStock(stock: StockOut, gestes: GestesDemandes) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     val enLigne = gesteEnLigne()
     val ajouter = enLigne.modifier.testTag(ReperesDemandes.STOCK_AJOUTER)
-    if (stock.aInitialiser) {
+    // Le titre de la feuille qu'il ouvre : un type que l'app ne sait pas entrer ne compte pas (#424).
+    if (CasesDeStock(stock, "").initiale) {
         BoutonPlein(R.string.stock_initialiser, ajouter, actif = enLigne.actif) { gestes.ouvrirAjout("") }
     } else {
         BoutonContour(R.string.stock_ajouter, ajouter, actif = enLigne.actif) { gestes.ouvrirAjout("") }

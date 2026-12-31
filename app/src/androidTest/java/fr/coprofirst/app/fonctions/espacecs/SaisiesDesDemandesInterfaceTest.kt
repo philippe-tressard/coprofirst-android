@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.espacecs
 
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
@@ -31,6 +33,8 @@ import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.fonctions.espacecs.demandes.ReperesDemandes
 import fr.coprofirst.app.navigation.OngletVise
 import fr.coprofirst.app.session.VersionContrat
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -44,10 +48,30 @@ class SaisiesDesDemandesInterfaceTest {
     val ecran = createComposeRule()
     private val demandes = DemandesSimulees()
     private val conseil = ResidenceSimuleeCS().also { it.demandes = demandes }
-    private val serveur = ServeurDeTest().apply { serveur.dispatcher = repartiteur(requete = true, repondre = conseil::repondre) }
+
+    /** La lecture dont la réponse attend (`MÉTHODE /chemin?requête`, exacte), et ce qui la libère. */
+    @Volatile
+    private var retenue: Pair<String, CountDownLatch>? = null
+    private val serveur = ServeurDeTest().apply {
+        serveur.dispatcher = repartiteur(requete = true) { methode, chemin, corps ->
+            retenue?.takeIf { it.first == "$methode $chemin" }?.second?.await(20, TimeUnit.SECONDS)
+            conseil.repondre(methode, chemin, corps)
+        }
+    }
 
     @After
-    fun fermer() = serveur.close()
+    fun fermer() {
+        lacher()
+        serveur.close()
+    }
+
+    private fun retenir(lecture: String) {
+        retenue = lecture to CountDownLatch(1)
+    }
+
+    private fun lacher() {
+        retenue?.second?.countDown()
+    }
 
     private fun ouvrir(sous: String? = null) {
         val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = VersionContrat.DEMANDES_DE_BADGE.toString()))
@@ -87,6 +111,26 @@ class SaisiesDesDemandesInterfaceTest {
         assertEquals(0, ecran.onAllNodes(hasText("Cette étape est déjà faite")).fetchSemanticsNodes().size)
     }
 
+    /** L'entrée en stock enregistrée, les demandes se relisent encore : l'aperçu ouvert entre-temps se confirme sans les attendre. */
+    @Test
+    fun lApercuNAttendPasLesRelecturesDUneEntreeEnStock() {
+        demandes.suite = listOf("facturation")
+        val id = demandes.demander()
+        ouvrir()
+        ecran.toucherTag(ReperesDemandes.carte(id))
+        ecran.toucherTag(ReperesDemandes.STOCK_AJOUTER)
+        ecran.amenerTag(ReperesDemandes.stockCase("telecommande-tous")).performTextReplacement("417D5927")
+        retenir(LISTE)
+        val avant = lectures()
+        ecran.toucherTag(ReperesDemandes.STOCK_ENREGISTRER)
+        ecran.attendreDisparitionTag(ReperesDemandes.STOCK_ENREGISTRER)
+        ecran.toucherTag(geste("facturation.relire"))
+        ecran.attendreTexte("Votre badge")
+        assertEquals("la relecture attend encore", avant, lectures())
+        ecran.onNodeWithTag(ReperesDemandes.APERCU).assertIsEnabled()
+        lacher()
+    }
+
     /** Tirer la liste relit les demandes, et garde ce qui est commencé : le motif, le commentaire, le code. */
     @Test
     fun actualiserGardeCeQuiEstEcrit() {
@@ -98,7 +142,13 @@ class SaisiesDesDemandesInterfaceTest {
         ecran.amenerTag(geste("code.autre")).performTextReplacement("V-9001")
         ecran.toucherTag(geste("refuser"))
         ecran.amenerTag(geste("refuser.motif")).performTextReplacement("Un badge par occupant.")
+        // La liste revient la première : la demande dépliée se charge encore, ses champs ont quitté l'écran.
+        retenir("GET /api/acces/demandes/$id")
         tirerPourActualiser()
+        ecran.amenerTag(ReperesDemandes.carte(id))
+        ecran.attendreDisparitionTag(geste("commentaire.texte"))
+        ecran.onNodeWithTag(geste("refuser.motif")).assertDoesNotExist()
+        lacher()
         ecran.amenerTag(geste("commentaire.texte")).assertTextContains("Déjà trois badges.")
         ecran.amenerTag(geste("code.autre")).assertTextContains("V-9001")
         ecran.amenerTag(geste("refuser.motif")).assertTextContains("Un badge par occupant.")
@@ -173,6 +223,7 @@ class SaisiesDesDemandesInterfaceTest {
     }
 
     private companion object {
+        const val LISTE = "GET /api/acces/demandes?etat=ouvertes"
         const val PANNE = "La résidence n'a pas pu répondre. Réessayez dans un instant."
     }
 }

@@ -69,7 +69,7 @@ class Envoi(private val portee: CoroutineScope) {
         }
     }
 
-    /** L'échec ne concerne plus ce qui s'affiche : la feuille s'est fermée, et une autre part du même envoi (#812). */
+    /** L'échec ne concerne plus ce qui s'affiche : la feuille s'est fermée, et son envoi, tenu par l'écran, lui survit (#812). Une feuille, un `Envoi`. */
     fun oublier() {
         erreur = null
     }

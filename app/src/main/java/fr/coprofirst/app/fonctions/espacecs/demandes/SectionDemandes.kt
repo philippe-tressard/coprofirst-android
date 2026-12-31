@@ -8,10 +8,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalResources
+import fr.coprofirst.api.infrastructure.Serializer
 import fr.coprofirst.api.modeles.StockOut
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.EtatChargement
@@ -46,10 +49,12 @@ private fun rememberDemandes(service: ServiceDemandes, contexte: ContexteOnglet,
     val lectures by rememberUpdatedState(remember(ouvertes, closes, detail, stock) { LecturesDemandes(ouvertes, closes, detail, stock) })
     val relireLeRegistre by rememberUpdatedState(registre)
     val envoi = rememberEnvoi()
-    val envoiDeFeuille = rememberEnvoi()
+    val envoiDApercu = rememberEnvoi()
+    val envoiDAjout = rememberEnvoi()
+    val portee = rememberCoroutineScope()
     val ressources = LocalResources.current
-    val gestes = remember(service, vue, envoi, envoiDeFeuille, contexte.avis, ressources) {
-        GestesDemandes(service, vue, envoi, envoiDeFeuille, contexte.avis, ressources, { lectures }) { relireLeRegistre() }
+    val gestes = remember(service, vue, envoi, envoiDApercu, envoiDAjout, contexte.avis, ressources, portee) {
+        GestesDemandes(service, vue, envoi, envoiDApercu, envoiDAjout, contexte.avis, ressources, { lectures }, portee) { relireLeRegistre() }
     }
     MontrerLaDemandeVisee(contexte, gestes)
     return gestes
@@ -82,18 +87,25 @@ private fun MontrerLaDemandeVisee(contexte: ContexteOnglet, gestes: GestesDemand
     }
 }
 
+/** Le stock sur lequel la feuille s'est ouverte, d'un écran recréé à l'autre. */
+private val STOCK_GARDE = Saver<StockOut?, String>(
+    save = { stock -> stock?.let { Serializer.kotlinxSerializationJson.encodeToString(StockOut.serializer(), it) } },
+    restore = { Serializer.kotlinxSerializationJson.decodeFromString(StockOut.serializer(), it) },
+)
+
 /** Les deux feuilles qui s'ouvrent d'ici : l'envoi qu'on relit, et l'entrée en stock. */
 @Composable
 internal fun FeuillesDesDemandes(gestes: GestesDemandes) {
     gestes.depart?.let { depart ->
         val canaux = rememberChargement({ gestes.canaux(depart) }, depart)
         val sansEnvoi = if (depart is Depart.Stock) R.string.mesure_fermer else R.string.demandes_terminer
-        FeuilleApercu(canaux, gestes.envoiDeFeuille, sansEnvoi, ReperesDemandes.APERCU, gestes::fermerApercu) { gestes.envoyer(depart, it) }
+        FeuilleApercu(canaux, gestes.envoiDApercu, sansEnvoi, ReperesDemandes.APERCU, gestes::fermerApercu) { gestes.envoyer(depart, it) }
     }
     val ajout = gestes.vue.ajout ?: return
-    // Un stock pas encore lu n'a pas de cases : la feuille s'ouvre avec lui, puis le garde — une relecture n'emporte pas la saisie.
+    // Un stock pas encore lu n'a pas de cases : la feuille s'ouvre avec lui, puis le garde, l'écran recréé
+    // compris : ni une relecture, ni une panne après une rotation n'emportent les codes saisis.
     val stock = gestes.lues.stock.etat
-    var retenu by remember(ajout) { mutableStateOf<StockOut?>(null) }
+    var retenu by rememberSaveable(ajout, stateSaver = STOCK_GARDE) { mutableStateOf(null) }
     LaunchedEffect(ajout, stock) {
         if (retenu == null) when (stock) {
             is EtatChargement.Pret -> retenu = stock.valeur

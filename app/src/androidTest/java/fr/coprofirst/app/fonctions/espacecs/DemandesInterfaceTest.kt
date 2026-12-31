@@ -187,11 +187,11 @@ class DemandesInterfaceTest {
     }
 
     /**
-     * Le commentaire du conseil s'enregistre, et le demandeur lit le motif du refus. Le commentaire, lui, n'arrive pas à son
-     * téléphone : le contrat de ses demandes (`CommandeSuivie`) n'a pas ce champ.
+     * Le commentaire du conseil et le refus : le demandeur lit le motif, jamais le commentaire. Le contrat de ses demandes
+     * (`CommandeSuivie`) n'a pas ce champ ; ce serveur-ci le sert en trop, et l'app ne doit pas le montrer.
      */
     @Test
-    fun leDemandeurLitLeMotifDuRefus() {
+    fun leDemandeurLitLeMotifDuRefusEtJamaisLeCommentaireDuConseil() {
         val id = demandes.demander()
         ouvrir()
         ecran.toucherTag(ReperesDemandes.carte(id))
@@ -206,6 +206,7 @@ class DemandesInterfaceTest {
         ecran.runOnIdle { auConseil = false }
         ecran.toucherTag(ReperesMonLot.onglet("badges"))
         ecran.attendreTexte("Motif du refus : Un badge par occupant.")
+        assertEquals(0, ecran.onAllNodes(hasText("Déjà trois badges.", substring = true)).fetchSemanticsNodes().size)
     }
 
     /** Rien en stock : la demande attend, l'entrée en stock s'ouvre d'elle, et le code reçu s'y propose aussitôt. */

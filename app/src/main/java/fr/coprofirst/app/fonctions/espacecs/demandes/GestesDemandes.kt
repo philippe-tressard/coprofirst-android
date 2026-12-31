@@ -22,8 +22,10 @@ import fr.coprofirst.app.commun.EtatChargement
 import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.commun.phrase
 import fr.coprofirst.app.session.ErreurService
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 /** Ce que l'onglet retient d'une rotation à l'autre : la demande dépliée — une à la fois, ouvertes et closes ensemble — et ses replis. */
 @Stable
@@ -96,11 +98,14 @@ internal class GestesDemandes(
     val vue: VueDemandes,
     /** Un geste de la carte : un seul à la fois. */
     private val envoi: Envoi,
-    /** L'envoi d'une feuille, qui garde son échec à l'écran. */
-    val envoiDeFeuille: Envoi,
+    /** Chaque feuille a le sien, qui garde son échec à l'écran : l'une ne retient ni n'accuse l'autre. */
+    val envoiDApercu: Envoi,
+    val envoiDAjout: Envoi,
     private val avis: AvisDuGeste,
     private val r: Resources,
     private val lectures: () -> LecturesDemandes,
+    /** Ce qui se relit après un geste fini, sans le retenir. */
+    private val portee: CoroutineScope,
     /** La liste des badges a changé : elle se relit. */
     private val registre: () -> Unit,
 ) {
@@ -167,11 +172,11 @@ internal class GestesDemandes(
     fun envoyer(depart: Depart, canaux: List<ApercuCanal>) {
         when (depart) {
             // L'aperçu a dit pourquoi rien ne peut partir : il n'y a rien à envoyer.
-            Depart.Stock -> if (canaux.none { it.actif }) this.depart = null else envoiDeFeuille.lancer(effacer = true) {
+            Depart.Stock -> if (canaux.none { it.actif }) this.depart = null else envoiDApercu.lancer(effacer = true) {
                 lues.stock.etat = EtatChargement.Pret(service.envoyerStock())
                 fermerSur(R.string.stock_envoye)
             }
-            is Depart.Facturation -> envoiDeFeuille.lancer(effacer = true) {
+            is Depart.Facturation -> envoiDApercu.lancer(effacer = true) {
                 recevoir(relireSiEchec(depart.demande) { service.facturer(depart.demande, depart.centimes, depart.sansEnvoi) })
                 fermerSur(R.string.demandes_fait_terminee)
             }
@@ -185,7 +190,7 @@ internal class GestesDemandes(
 
     fun fermerApercu() {
         depart = null
-        envoiDeFeuille.oublier()
+        envoiDApercu.oublier()
         avis.feuilleFermee()
     }
 
@@ -194,8 +199,10 @@ internal class GestesDemandes(
         service.ajouter(entrees).stock?.let { lues.stock.etat = EtatChargement.Pret(it) } ?: lues.stock.relire()
         avis.direApresFermeture(r.getString(R.string.stock_enregistre))
         fermerAjout()
-        vue.ouverte?.let { relireSurPlace(it) } ?: registre()
-        relireLesOuvertes()
+        portee.launch {
+            vue.ouverte?.let { relireSurPlace(it) } ?: registre()
+            relireLesOuvertes()
+        }
     }
 
     /** Ce qui vient d'entrer sert à toutes celles qui l'attendaient, pas à la seule dépliée. */
@@ -209,7 +216,7 @@ internal class GestesDemandes(
 
     fun fermerAjout() {
         vue.ajout = null
-        envoiDeFeuille.oublier()
+        envoiDAjout.oublier()
         avis.feuilleFermee()
     }
 
