@@ -34,6 +34,7 @@ import fr.coprofirst.app.charte.largeurDeLecture
 import fr.coprofirst.app.commun.Actualisable
 import fr.coprofirst.app.commun.Chargement
 import fr.coprofirst.app.commun.CibleSignalement
+import fr.coprofirst.app.commun.EtatAccordeon
 import fr.coprofirst.app.commun.PageHorsLigne
 import fr.coprofirst.app.commun.ServiceSignalementsApi
 import fr.coprofirst.app.commun.miseenpage.FicheOuFeuille
@@ -66,6 +67,8 @@ object ReperesResidence {
     const val POSER = "reglement.poser"
     const val FONDEMENTS = "avis.fondements"
     const val FERMER = "residence.feuille.ok"
+    fun rubrique(rubrique: RubriqueFiche) = "residence.rubrique.${rubrique.id}"
+    fun equipement(cle: String) = "carnet.equipement.$cle"
     fun question(id: Int) = "reglement.question.$id"
     fun fondement(renvoi: String) = "avis.fondement.$renvoi"
     fun section(section: SectionAvis) = "avis.section.${section.name.lowercase()}"
@@ -135,6 +138,9 @@ internal fun EcranMaResidence(
     var accesReglement by remember { mutableStateOf<Boolean?>(null) }
     var relecture by rememberSaveable { mutableIntStateOf(0) }
     var destination by remember { mutableStateOf<PageOuverte?>(null) }
+    // Le bandeau ouvert de la Fiche se garde d'un onglet à l'autre ; un lien vers un document ou un rapport y vise sa rubrique (#840).
+    val plis = rememberSaveable(saver = EtatAccordeon.Saver) { EtatAccordeon() }
+    var cible by rememberSaveable(ongletVise) { mutableStateOf(CibleDeLaFiche.deLAncre(ongletVise?.sous)) }
     // La page tient la colonne de fiche en fenêtre large : l'avis, le syndic, l'affaire du carnet.
     OccuperLaColonneDeFiche()
     LaunchedEffect(droits.proprioOuCS) {
@@ -159,6 +165,9 @@ internal fun EcranMaResidence(
         rapport = { ouverture?.fichier(RAPPORTS, it.id.toString(), it.fichier, "rapport-${it.id}", it.titre, appel = ServiceResidenceApi.rapport(it.id)) },
         rapportEnCours = ouverture?.enCours?.removePrefix("$RAPPORTS-")?.toIntOrNull(),
         syndic = { destination = PageOuverte.Syndic },
+        cible = cible,
+        vu = { cible = null },
+        relire = { relecture++ },
     )
     val fermer = { destination = null }
     val ouvrirAvis: (QuestionReglement) -> Unit = { destination = PageOuverte.Avis(it) }
@@ -188,6 +197,8 @@ internal fun EcranMaResidence(
     val sommaire = PageDuSommaire.sommaire(droits.locataire, ouverts)
     val choisie = pageDuCarnet?.let { PageDuSommaire.choisie(sommaire, it.value) }
     if (pageDuCarnet != null && choisie != null) {
+        // Une rubrique lit la Fiche, qui dira laquelle porte le document visé.
+        LaunchedEffect(cible) { if (cible != null && choisie !is PageDuSommaire.Rubrique) pageDuCarnet.value = PageDuSommaire.Rubrique(RubriqueFiche.Identite).cle }
         Sommaire(sommaire) { pageDuCarnet.value = it.cle }
         // La page choisie se tient dans la colonne de fiche ; ce qu'elle ouvre (un document, une
         // question, le syndic) s'empile au-dessus d'elle, et une affaire du carnet par la porte.
@@ -199,7 +210,10 @@ internal fun EcranMaResidence(
                             charger = { service.fiche() },
                             cle = relecture,
                             squelette = { RubriqueDeLaFiche(choisie.rubrique, ApercuResidence.fiche, null, OuvrirFiche()) },
-                        ) { contenu, _ -> RubriqueDeLaFiche(choisie.rubrique, contenu, session, ouvrir) }
+                        ) { contenu, _ ->
+                            SuivreLaCible(contenu, ouvrir) { pageDuCarnet.value = PageDuSommaire.Rubrique(it).cle }
+                            RubriqueDeLaFiche(choisie.rubrique, contenu, session, ouvrir)
+                        }
                         is PageDuSommaire.Onglet -> when (choisie.onglet.id) {
                             OngletsResidence.CARNET -> carnetDEntretien()
                             // « Voir le règlement dans la Fiche » : la rubrique du règlement, à sa place dans le sommaire.
@@ -218,13 +232,16 @@ internal fun EcranMaResidence(
     corps(true) {
         when (actif) {
             OngletsResidence.CARNET -> carnetDEntretien()
-            OngletsResidence.REGLEMENT -> Reglement(service, droits.cs, relecture, { onglet = OngletsResidence.FICHE }, ouvrirAvis)
+            OngletsResidence.REGLEMENT -> Reglement(service, droits.cs, relecture, {
+                cible = CibleDeLaFiche.Rubrique(RubriqueFiche.Reglement)
+                onglet = OngletsResidence.FICHE
+            }, ouvrirAvis)
             else -> Chargement(
                 charger = { service.fiche() },
                 cle = relecture,
-                squelette = { OngletFiche(ApercuResidence.fiche, null, droits.locataire, OuvrirFiche()) },
+                squelette = { OngletFiche(ApercuResidence.fiche, null, droits.locataire, OuvrirFiche(), remember { EtatAccordeon() }) },
             ) { contenu, _ ->
-                OngletFiche(contenu, session, droits.locataire, ouvrir)
+                OngletFiche(contenu, session, droits.locataire, ouvrir, plis)
             }
         }
     }
@@ -267,6 +284,7 @@ private fun DestinationOuverte(
 private fun Carnet(service: ServiceResidence, cs: Boolean, adresse: String, relecture: Int, porte: (Destination) -> Boolean) {
     var perimetre by rememberSaveable { mutableStateOf<String?>(null) }
     var perimetres by remember { mutableStateOf<List<Perimetre>>(emptyList()) }
+    val plis = rememberSaveable(saver = EtatAccordeon.Saver) { EtatAccordeon() }
     LaunchedEffect(Unit) {
         perimetres = try {
             service.perimetres()
@@ -277,9 +295,12 @@ private fun Carnet(service: ServiceResidence, cs: Boolean, adresse: String, rele
     Chargement(
         charger = { service.carnet(perimetre) },
         cle = relecture to perimetre,
-        squelette = { OngletCarnet(ApercuResidence.carnet, emptyList(), null, false, "", { false }, {}) },
+        squelette = { OngletCarnet(ApercuResidence.carnet, emptyList(), null, false, "", { false }, remember { EtatAccordeon() }, {}) },
     ) { carnet, _ ->
-        OngletCarnet(carnet, perimetres, perimetre, cs, adresse, porte) { perimetre = it }
+        OngletCarnet(carnet, perimetres, perimetre, cs, adresse, porte, plis) {
+            perimetre = it
+            plis.autreListe()
+        }
     }
 }
 

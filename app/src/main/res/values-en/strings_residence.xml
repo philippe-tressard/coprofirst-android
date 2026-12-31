@@ -42,6 +42,7 @@ La traduction anglaise de values/strings_residence.xml (#470) : mêmes noms, mê
     <string name="residence_comptes_rendus_vide">No minutes added.</string>
     <string name="residence_diagnostics">🔍 Property reports and regulatory inspections</string>
     <string name="residence_diagnostics_vide">No regulatory property report available.</string>
+    <string name="residence_chargement_impossible">Unable to load</string>
     <string name="residence_ouvrir_rapport">Opens the report</string>
     <string name="residence_synthese">💡 Summary</string>
     <string name="residence_annexes">Attachments</string>
@@ -56,6 +57,11 @@ La traduction anglaise de values/strings_residence.xml (#470) : mêmes noms, mê
     <string name="residence_nature_autre">OTHER</string>
     <string name="carnet_aide">What the co-owned building has had maintained, repaired and inspected. It is built automatically from the contracts, the completed maintenance visits and the resolved cases about the building, filed under the equipment that the co-owners\' council designates — nothing is entered by hand. A question or a nuisance is not included.</string>
     <string name="carnet_sans_equipement">No linked equipment</string>
+    <string name="carnet_plus_recent">Most recent: %1$s</string>
+    <plurals name="carnet_visites_attendues">
+        <item quantity="one">%1$d expected visit</item>
+        <item quantity="other">%1$d expected visits</item>
+    </plurals>
     <string name="carnet_vide">No contract, completed service visit or resolved case for this scope.</string>
     <string name="carnet_perimetre">Scope</string>
     <string name="carnet_tous">The whole residence</string>
