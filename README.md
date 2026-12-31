@@ -182,7 +182,7 @@ rédige reste dans sa langue.
   n'en montre rien. Si la lecture n'aboutit pas, la phrase fixe reste, qui ouvre la cloche. Allumées depuis le 20/12/2026
   (`RelaisPush`), dans une app construite avec la configuration Firebase (pas la CI), et seulement auprès d'une
   résidence qui dit servir le plancher (`contrat/plancher.env`).
-- **FAQ** : les questions de la résidence par catégorie, une réponse dépliée à la fois ;
+- **FAQ** : les questions de la résidence par catégorie, une réponse dépliée à la fois, et leur recherche (#833) ;
   « Partager le lien » d'une question ; « Créer un dossier » et le Manuel utilisateur, dans la langue de l'interface
   quand la résidence le sert en anglais (v3.147.0), en français sinon. La rédaction reste au site,
   et l'écran ne le dit qu'à qui le serveur l'ouvre.
@@ -309,7 +309,7 @@ rédige reste dans sa langue.
   du syndic, à corriger, ajouter, retirer (et, pour le syndic, ordonner) ; une fiche se relie dès la
   saisie au seul inscrit de ce prénom et de ce nom, « Délier » l'en détache (#811). **Courriels
   dossiers** — ce que la relève a fait de chaque message reçu à l'adresse des dossiers, et
-  pourquoi ; « Dossier #… » ouvre le dossier rejoint. **Baux** — tous les baux de la résidence,
+  pourquoi, avec leur recherche et leur filtre par issue (#833) ; « Dossier #… » ouvre le dossier rejoint. **Baux** — tous les baux de la résidence,
   actifs et archives, une section pliable par personne (coprofirst#3936, coprofirst#4364, #664, #810), avec leur inventaire (coprofirst#3918, #656), qu'on cherche par
   locataire, bailleur, lot, e-mail ou téléphone ; « Nouveau locataire » (#636) — le locataire qui emménage sur un ou plusieurs
   lots, dont le bail en cours se termine — puis corriger ou terminer un bail sans bailleur, et

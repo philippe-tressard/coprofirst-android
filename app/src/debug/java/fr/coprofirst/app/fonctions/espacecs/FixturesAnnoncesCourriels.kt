@@ -3,6 +3,16 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
+import fr.coprofirst.app.commun.texte.Recherche
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.net.URLDecoder
+
 /**
  * Les réponses des Annonces Hall et des Courriels affaires, en JSON, telles que leurs routes
  * les renvoient — comme l'iOS (`FixturesAnnoncesHall`, `ServiceCourrielsCS+Simule`). Des
@@ -23,9 +33,31 @@ object FixturesAnnoncesCourriels {
            "objet": "Planning des visites d'entretien", "decision": "relance",
            "motif": "Sans numéro de dossier : transmis au conseil syndical."},
           {"id": 38, "releve_le": "2026-11-13T06:00:00Z", "expediteur": "Notification automatique",
-           "objet": "", "decision": "ignore", "motif": "Message automatique (réponse d'absence) : ignoré."}
+           "objet": "", "decision": "ignore", "motif": "Message automatique (réponse d'absence) : ignoré."},
+          {"id": 37, "releve_le": "2026-11-12T06:00:00Z", "expediteur": "Cabinet Syndic Exemple",
+           "objet": "Porte du local à vélos", "decision": "a_classer", "motif": "Rattaché au dossier TK-A00012.",
+           "ticket_id": 12, "affaire": "TK-A00012", "a_classer": {"id": 3, "statut": "rattache"}}
         ]}
     """
+
+    /** Au plus ce nombre de lignes pour une recherche — le vrai serveur en rend cent. */
+    const val LIMITE_DE_RECHERCHE = 2
+
+    /** Une fois classé, un message se range avec ceux qui ont eu la même issue. */
+    private val ISSUES = mapOf("rattache" to "accepte", "cree" to "accepte", "ecarte" to "ignore")
+
+    /** Le journal que `parametres` (`q=…&verdict=…`) demande, à la règle du serveur (contrat 4.55.0, coprofirst#4428). */
+    fun journal(parametres: String): String {
+        val demande = parametres.split('&').filter { '=' in it }.associate { it.substringBefore('=') to URLDecoder.decode(it.substringAfter('='), "UTF-8") }
+        if (demande.isEmpty()) return JOURNAL
+        val retenus = Json.parseToJsonElement(JOURNAL).jsonObject.getValue("messages").jsonArray.map { it.jsonObject }.filter { m ->
+            val statut = m["a_classer"]?.jsonObject?.get("statut")?.jsonPrimitive?.content
+            val issue = ISSUES[statut] ?: m.getValue("decision").jsonPrimitive.content
+            Recherche.contientTousLesMots(listOf("objet", "expediteur", "affaire", "motif").map { m[it]?.jsonPrimitive?.content }, demande["q"].orEmpty()) &&
+                (demande["verdict"] ?: issue) == issue
+        }
+        return JsonObject(mapOf("limite" to JsonPrimitive(LIMITE_DE_RECHERCHE), "messages" to JsonArray(retenus.take(LIMITE_DE_RECHERCHE)))).toString()
+    }
 
     private fun annonce(id: Int, titre: String, archivee: Boolean, destinataires: String, extra: String = "") = """
         {"id": $id, "titre": "$titre", "message": "<p>$titre : <strong>merci de votre compréhension</strong>.</p>",

@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -43,7 +44,9 @@ import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.charte.largeurDeLecture
 import fr.coprofirst.app.commun.Actualisable
+import fr.coprofirst.app.commun.BilanRecherche
 import fr.coprofirst.app.commun.Carte
+import fr.coprofirst.app.commun.ChampRecherche
 import fr.coprofirst.app.commun.Chargement
 import fr.coprofirst.app.commun.ConstantesDuServeur
 import fr.coprofirst.app.commun.EnTeteDepliable
@@ -60,6 +63,7 @@ import fr.coprofirst.app.session.Installation
 /** Les repères des tests d'interface : les identifiants d'accessibilité de l'iOS. */
 object ReperesFaq {
     fun question(id: Int) = "faq.$id"
+    const val RECHERCHE = "faq.recherche"
     const val REDACTION = "faq.redaction"
     const val MANUEL = "faq.manuel"
     const val NOUVELLE_AFFAIRE = "faq.nouvelleAffaire"
@@ -125,6 +129,7 @@ fun EcranFaq(contexte: ContexteDeMenu) {
 internal fun EcranFaq(service: ServiceFaq, liens: LiensFaq, ouvrirAffaires: () -> Boolean = { false }) {
     val general = stringResource(R.string.faq_general)
     var relecture by rememberSaveable { mutableIntStateOf(0) }
+    var recherche by rememberSaveable { mutableStateOf("") }
     Actualisable(enCours = false, actualiser = { relecture++ }, modifier = Modifier.fillMaxSize().background(LocalCouleurs.current.bg)) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 32.dp),
@@ -134,19 +139,21 @@ internal fun EcranFaq(service: ServiceFaq, liens: LiensFaq, ouvrirAffaires: () -
                 Chargement(
                     charger = { ReglesFaq.lire(service, general) },
                     cle = relecture,
-                    squelette = { ListeFaq(squelette(), liens) { false } },
-                ) { lue, _ -> ListeFaq(lue, liens, ouvrirAffaires) }
+                    squelette = { ListeFaq(squelette(), liens, "", {}) { false } },
+                ) { lue, _ -> ListeFaq(lue, liens, recherche, { recherche = it }, ouvrirAffaires) }
             }
         }
     }
 }
 
 @Composable
-private fun ListeFaq(lue: FaqLue, liens: LiensFaq, ouvrirAffaires: () -> Boolean) {
+private fun ListeFaq(lue: FaqLue, liens: LiensFaq, recherche: String, chercher: (String) -> Unit, ouvrirAffaires: () -> Boolean) {
     var ouverte by rememberSaveable { mutableStateOf<Int?>(null) }
+    val trouvees = remember(lue, recherche) { ReglesFaq.chercher(lue.categories, recherche) }
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         if (lue.categories.isEmpty()) EtatVide(stringResource(R.string.faq_vide), icone = Icons.AutoMirrored.Outlined.HelpOutline)
-        lue.categories.forEach { categorie ->
+        else LaRecherche(recherche, chercher, trouvees.sumOf { it.questions.size })
+        trouvees.forEach { categorie ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Libelle(categorie.nom)
                 categorie.questions.forEach { question ->
@@ -157,6 +164,15 @@ private fun ListeFaq(lue: FaqLue, liens: LiensFaq, ouvrirAffaires: () -> Boolean
             }
         }
         Aide(lue.peutRediger, liens, ouvrirAffaires)
+    }
+}
+
+/** Le champ, et combien de questions il retient (`RechercheFaq.svelte`) : tout est déjà lu, rien ne part au serveur. */
+@Composable
+private fun LaRecherche(recherche: String, chercher: (String) -> Unit, compte: Int) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    ChampRecherche(recherche, chercher, stringResource(R.string.faq_rechercher), ReperesFaq.RECHERCHE)
+    if (recherche.isNotBlank()) {
+        BilanRecherche(if (compte == 0) stringResource(R.string.faq_recherche_vide) else pluralStringResource(R.plurals.faq_recherche_compte, compte, compte))
     }
 }
 

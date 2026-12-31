@@ -87,6 +87,8 @@ object ReperesEspaceCS {
 
     const val COURRIELS_RAFRAICHIR = "courriels.rafraichir"
     const val COURRIELS_VIDE = "courriels.vide"
+    const val COURRIELS_RECHERCHE = "courriels.recherche"
+    fun courrielsVerdict(code: String) = "courriels.verdict.$code"
     fun courriel(id: Int) = "courriel.$id"
     fun courrielAffaire(id: Int) = "courriel.$id.affaire"
 

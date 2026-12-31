@@ -3,7 +3,6 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
-import fr.coprofirst.app.commun.miseenpage.OccuperLaColonneDeFiche
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +24,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,43 +40,82 @@ import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
+import fr.coprofirst.app.commun.BilanRecherche
 import fr.coprofirst.app.commun.Carte
+import fr.coprofirst.app.commun.ChampRecherche
 import fr.coprofirst.app.commun.Chargement
 import fr.coprofirst.app.commun.EtatVide
+import fr.coprofirst.app.commun.Pastille
 import fr.coprofirst.app.commun.PastilleTeinte
+import fr.coprofirst.app.commun.RangeeDefilante
 import fr.coprofirst.app.commun.cliquable
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.miseenpage.OccuperLaColonneDeFiche
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
+import fr.coprofirst.app.commun.rememberChargement
+import fr.coprofirst.app.commun.retenueDansLaRangee
+import fr.coprofirst.app.commun.texte.Recherche
 import fr.coprofirst.app.navigation.Destination
+import fr.coprofirst.app.session.VersionContrat
+import kotlinx.coroutines.delay
 
 /**
  * « Courriels affaires » (onglet `courriels`, `OngletCourriels.svelte`), comme l'iOS
  * (`OngletCourriels`) : ce que la relève a fait de chaque message reçu à l'adresse des
  * affaires, et pourquoi — une pliure par message, du plus récent au plus ancien.
- * « Affaire #… » ouvre l'affaire rejointe (`lienAffaire`).
+ * « Affaire #… » ouvre l'affaire rejointe (`lienAffaire`). Classer un message se fait sur le site, comme à l'iOS.
+ *
+ * La recherche et le filtre partent au SERVEUR (#833, coprofirst#4428) : l'écran ne reçoit que les derniers messages. La liste
+ * reste pendant qu'on cherche ; une installation qui ne sait pas chercher ne montre ni le champ ni le filtre.
  */
 @Composable
 fun OngletCourriels(contexte: ContexteOnglet) {
     val service = remember(contexte.session) { ServiceCourrielsApi(contexte.session) }
-    OngletCourriels(service, contexte.actualisation, contexte.ouvrir)
+    val cherchable = contexte.session.installation.sert(VersionContrat.RECHERCHE_DES_COURRIELS)
+    var saisie by rememberSaveable { mutableStateOf("") }
+    var verdict by rememberSaveable { mutableStateOf<VerdictCherche?>(null) }
+    val voulue = DemandeCourriels(saisie.trim(), verdict)
+    var demande by remember { mutableStateOf(voulue) }
+    val chargeur = rememberChargement({ demande to service.journal(demande) }, contexte.actualisation)
+    LaunchedEffect(voulue) {
+        if (voulue == demande) return@LaunchedEffect
+        // On attend la fin d'une frappe ; une pastille choisie part tout de suite.
+        if (voulue.mots != demande.mots) delay(Recherche.DELAI_DE_FRAPPE_MS)
+        demande = voulue
+        chargeur.relire()
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
+        if (cherchable) RechercheDesCourriels(saisie, { saisie = it }, verdict) { verdict = it }
+        Chargement(chargeur, squelette = { Journal(DemandeCourriels(), squelette(), cherchable, contexte.ouvrir) {} }) { (jugee, journal), recharger ->
+            Journal(jugee, journal, cherchable, contexte.ouvrir, recharger)
+        }
+    }
 }
 
+/** Le champ, puis un verdict à la fois : le toucher de nouveau le relâche. */
 @Composable
-fun OngletCourriels(service: ServiceCourriels, actualisation: Int, ouvrir: (Destination) -> Boolean = { false }) {
-    Chargement(charger = { service.journal() }, cle = actualisation, squelette = { Journal(squelette(), ouvrir) {} }) { journal, recharger ->
-        Journal(journal, ouvrir, recharger)
+private fun RechercheDesCourriels(saisie: String, saisir: (String) -> Unit, verdict: VerdictCherche?, choisir: (VerdictCherche?) -> Unit) {
+    ChampRecherche(saisie, saisir, stringResource(R.string.fil_rechercher), ReperesEspaceCS.COURRIELS_RECHERCHE)
+    RangeeDefilante {
+        VerdictCherche.entries.forEach { v ->
+            val libelle = TablesEspaceCS.verdicts[v.value]?.libelle ?: return@forEach
+            Pastille(
+                libelle, retenue = v == verdict,
+                modifier = Modifier.retenueDansLaRangee(v == verdict).testTag(ReperesEspaceCS.courrielsVerdict(v.value)),
+            ) { choisir(v.takeIf { it != verdict }) }
+        }
     }
 }
 
 @Composable
-private fun Journal(journal: JournalDeReleve, ouvrir: (Destination) -> Boolean, recharger: () -> Unit) {
+private fun Journal(demande: DemandeCourriels, journal: JournalDeReleve, cherchable: Boolean, ouvrir: (Destination) -> Boolean, recharger: () -> Unit) {
     val c = LocalCouleurs.current
     // En fenêtre large, l'affaire rejointe s'ouvre à côté du journal (#69, coprofirst-ios#279).
     OccuperLaColonneDeFiche()
     Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(R.string.espacecs_courriels_aide, FormatsDuSite.nombre(journal.limite)),
+                if (cherchable) stringResource(R.string.espacecs_courriels_aide) else stringResource(R.string.espacecs_courriels_aide_limite, FormatsDuSite.nombre(journal.limite)),
                 style = MaterialTheme.typography.bodySmall,
                 color = c.textMuted,
                 modifier = Modifier.weight(1f),
@@ -85,8 +124,12 @@ private fun Journal(journal: JournalDeReleve, ouvrir: (Destination) -> Boolean, 
                 Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.espacecs_courriels_rafraichir), tint = c.primary)
             }
         }
+        if (demande.cherche && journal.messages.size >= journal.limite) {
+            BilanRecherche(stringResource(R.string.espacecs_courriels_trop, FormatsDuSite.nombre(journal.limite)))
+        }
         if (journal.messages.isEmpty()) {
-            EtatVide(stringResource(R.string.espacecs_courriels_aucun), Modifier.testTag(ReperesEspaceCS.COURRIELS_VIDE), icone = Icons.Outlined.Inbox)
+            val vide = if (demande.cherche) R.string.espacecs_courriels_introuvable else R.string.espacecs_courriels_aucun
+            EtatVide(stringResource(vide), Modifier.testTag(ReperesEspaceCS.COURRIELS_VIDE), icone = Icons.Outlined.Inbox)
         } else {
             Carte {
                 journal.messages.forEachIndexed { i, message ->

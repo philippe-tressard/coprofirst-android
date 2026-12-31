@@ -27,7 +27,7 @@ class ServiceAnnoncesCourrielsTest {
     fun leJournalSeLitEtSesVerdictsSontCeuxDuSite() = runTest {
         val journal = courriels.journal()
         assertEquals(50, journal.limite)
-        assertEquals(listOf(41, 40, 39, 38), journal.messages.map { it.id })
+        assertEquals(listOf(41, 40, 39, 38, 37), journal.messages.map { it.id })
         assertEquals("TK-A00012", journal.messages[0].affaire)
         assertEquals(12, journal.messages[0].ticketId)
         assertNull(journal.messages[2].envoyeLe)
@@ -36,6 +36,29 @@ class ServiceAnnoncesCourrielsTest {
         assertEquals("badge-orange", journal.messages[1].verdict.badge)
         // Un verdict que l'app ne connaît pas s'affiche brut : un libellé manquant doit se voir.
         assertEquals(ReplisServis.ETAT, journal.messages[0].copy(decision = "nouveau_verdict").verdict.libelle)
+        assertEquals("un message classé dit son issue", "Rattaché", journal.messages[4].verdict.libelle)
+        assertEquals("À classer", journal.messages[4].copy(classement = "a_classer").verdict.libelle)
+        assertEquals(ReplisServis.ETAT, journal.messages[4].copy(classement = "issue_a_venir").verdict.libelle)
+    }
+
+    /** #833 : la recherche et le filtre partent au serveur ; vides, rien ne part — une installation plus ancienne les ignorerait. */
+    @Test
+    fun laRechercheEtLeFiltrePartentAuServeur() = runTest {
+        suspend fun trouves(mots: String = "", verdict: VerdictCherche? = null) = courriels.journal(DemandeCourriels(mots, verdict)).messages.map { it.id }
+        assertEquals("sans demande, la liste entière", 5, trouves().size)
+        assertEquals("GET /api/courriels-affaires", banc.residence.recues.last())
+        assertEquals(listOf(40), trouves("ascenseur devis"))
+        assertEquals("GET /api/courriels-affaires?q=ascenseur%20devis", banc.residence.recues.last())
+        assertEquals("rattaché, il se range avec ceux du fil", listOf(41, 37), trouves(verdict = VerdictCherche.ACCEPTE))
+        assertEquals("GET /api/courriels-affaires?verdict=accepte", banc.residence.recues.last())
+        assertEquals(emptyList<Int>(), trouves("ascenseur", VerdictCherche.IGNORE))
+    }
+
+    /** Chaque verdict que le contrat filtre a son libellé du site : la rangée n'en tait aucun. */
+    @Test
+    fun chaqueVerdictQuiSeFiltreALeLibelleDuSite() {
+        assertEquals(listOf("a_classer", "accepte", "relance", "refuse", "ignore"), VerdictCherche.entries.map { it.value })
+        assertTrue(VerdictCherche.entries.all { it.value in TablesEspaceCS.verdicts })
     }
 
     @Test
