@@ -149,8 +149,14 @@ private fun Historique(objet: ObjetRead, service: ServiceMateriel) {
                 lignes.forEach { d ->
                     Column {
                         TexteCourant(d.nom + d.fonction?.let { Separateur.tiret + it }.orEmpty())
-                        val periode = stringResource(R.string.locataires_du_au, FormatsDuSite.dateCourte(d.prisLe.toInstant()), FormatsDuSite.dateCourte(d.renduLe?.toInstant()))
-                        Note(periode + if (d.perdu == true) Separateur.point + stringResource(R.string.materiel_perdu) else "")
+                        val perdu = d.perdu == true
+                        Note(
+                            listOfNotNull(
+                                stringResource(R.string.locataires_du_au, FormatsDuSite.dateHeure(d.prisLe.toInstant()), FormatsDuSite.dateHeure(d.renduLe?.toInstant())),
+                                if (perdu) stringResource(R.string.materiel_perdu) else null,
+                                d.renduParUnAutre?.let { stringResource(if (perdu) R.string.materiel_note_par else R.string.materiel_retour_par, it) },
+                            ).joinToString(Separateur.point),
+                        )
                     }
                 }
             }

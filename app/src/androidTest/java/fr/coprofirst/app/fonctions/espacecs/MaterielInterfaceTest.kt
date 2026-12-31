@@ -35,6 +35,7 @@ import fr.coprofirst.app.commun.attendreQue
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.onglets.ReperesOnglets
+import fr.coprofirst.app.commun.perimetres.FixturesPerimetres
 import fr.coprofirst.app.commun.pieces.PhotoFictive
 import fr.coprofirst.app.commun.pieces.PiecesLocales
 import fr.coprofirst.app.commun.repartiteur
@@ -154,6 +155,8 @@ class MaterielInterfaceTest {
         ecran.attendreTexte("C-09 est rendu : Tiroir du bureau")
         ecran.toucherTag(geste("historique", NEUVE))
         ecran.attendreTexte("Paul ESSAI")
+        // #839 : l'heure de Paris, et qui a enregistré le retour, puisque ce n'est pas lui.
+        ecran.attendreTexte("du 20 déc. 2026, 10:00 au 21 déc. 2026, 09:12${Separateur.point}retour enregistré par Alix DEMO")
     }
 
     /** Deux comptes du même nom : leur courriel les distingue, dans la liste et une fois choisi ; un nom seul au monde n'en montre pas. */
@@ -369,6 +372,24 @@ class MaterielInterfaceTest {
         ecran.attendreTag("${ReperesMateriel.FICHE_PERIMETRE}.lieu", useUnmergedTree = true)
     }
 
+    /** #838 : corrigé, le nouveau lieu part ; le dernier retiré, c'est « Toute la copropriété », comme le site — jamais une liste vide. */
+    @Test
+    fun corrigerPuisRetirerLePerimetreDuRangement() {
+        residence.materiel.perimetreDuRangement = true
+        ouvrir("cle", contrat = VersionContrat.PERIMETRE_DU_RANGEMENT.toString())
+        ecran.toucherTag(ReperesMateriel.carte(1))
+        fun toucherLeLieu(code: String, envoye: String) {
+            ecran.toucherTag(geste("corriger", 1))
+            ecran.toucherTag(ReperesMateriel.FICHE_PERIMETRE)
+            ecran.toucherTag("${ReperesMateriel.FICHE_PERIMETRE}.choix.$code")
+            ecran.toucherTag(ReperesMateriel.FICHE_ENREGISTRER)
+            ecran.attendreDisparitionTag(ReperesMateriel.FICHE_ENREGISTRER)
+            assertTrue(residence.materiel.dernierCorps, "\"rangement_perimetre\":[\"$envoye\"]" in residence.materiel.dernierCorps)
+        }
+        toucherLeLieu("bat_a", envoye = "bat_a")
+        toucherLeLieu("bat_a", envoye = FixturesPerimetres.CODE_PAR_DEFAUT)
+    }
+
     @Test
     fun uneInstallationPlusAncienneNeProposePasLePerimetreDuRangement() {
         ouvrir()
@@ -425,6 +446,8 @@ class MaterielInterfaceTest {
         ecran.attendreTexte("Ascenseurs du Parc (fictif) a perdu C-05 ? L’exemplaire ne compte plus parmi ceux qui restent.")
         ecran.toucherTag(ReperesMateriel.CONFIRMER)
         ecran.attendreTexte("1 exemplaire perdu")
+        ecran.toucherTag(geste("historique", 2))
+        ecran.attendreTexte("perdu${Separateur.point}noté par Alix DEMO")
         ecran.toucherTag(ReperesMateriel.bandeau("materiel"))
         ecran.toucherTag(ReperesMateriel.carte(3))
         ecran.toucherTag(geste("dossier", 3))

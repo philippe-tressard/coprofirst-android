@@ -21,7 +21,7 @@ import re
 REJEU = 5  # minutes, pour un ou deux tests rejoués seuls (#755)
 MARGE = 9  # minutes : 3 avant la suite, `REJEU`, puis 1 pour l'arrêt de l'émulateur
 SEUIL = 0.85
-OPTION = re.compile(r"^python3 -I scripts/arreter_emulateur\.py --borne (\d+) -- ")
+OPTION = re.compile(r"^python3 -I scripts/arreter_emulateur\.py --borne (\d+(?:\.\d+)?) -- ")
 
 
 def ecrire(chemin: str | None, texte: str) -> None:
@@ -52,7 +52,7 @@ def faute(bloc: str, script: str) -> str | None:
     limite = re.search(r"^    timeout-minutes: (\d+)(?:\s+#.*)?$", bloc, re.M)
     if not limite:
         return "aucun « timeout-minutes » : la borne de la suite ne se compare à rien (#844)"
-    if int(limite.group(1)) < int(borne.group(1)) + MARGE:
+    if int(limite.group(1)) < float(borne.group(1)) + MARGE:
         return (f"limite de {limite.group(1)} min pour une suite bornée à {borne.group(1)} : il en faut {MARGE} de plus, "
                 "sinon GitHub coupe avant elle, sans verdict (#844)")
     return None
