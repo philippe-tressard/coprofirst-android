@@ -5,11 +5,13 @@ package fr.coprofirst.app.fonctions.espacecs
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Comment
@@ -35,6 +37,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -50,6 +53,8 @@ import fr.coprofirst.app.commun.EnTeteDepliable
 import fr.coprofirst.app.commun.EtatChargement
 import fr.coprofirst.app.commun.EtatVide
 import fr.coprofirst.app.commun.Libelle
+import fr.coprofirst.app.commun.Nom
+import fr.coprofirst.app.commun.Note
 import fr.coprofirst.app.commun.Pastille
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.TitreDeBloc
@@ -62,6 +67,7 @@ import fr.coprofirst.app.commun.cliquable
 import fr.coprofirst.app.commun.constats.ConstatServi
 import fr.coprofirst.app.commun.constats.ListeDeConstats
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.garderSousLeDoigt
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
 import fr.coprofirst.app.commun.onglets.ListeDOnglet
 import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
@@ -82,7 +88,7 @@ import kotlinx.coroutines.launch
  * « Badges & télécommandes » (onglet `badges`, `BadgesCopropriete.svelte`), comme l'iOS
  * (`OngletBadgesCS`) : qui détient quoi. Les écarts du parc aux règles de la copropriété en tête
  * (`ConstatsBadges.svelte`), puis la recherche (code, porteur, lot), le type dessous, et le parc,
- * rangé par porteur.
+ * plié par porteur (`PorteurDuParc`, coprofirst#4423) : une ligne chacun, un seul déplié à la fois.
  *
  * Au-dessus, les demandes à traiter et le stock (`fonctions/espacecs/demandes`, #812), que l'iOS n'a pas encore (coprofirst-ios#908).
  *
@@ -103,11 +109,9 @@ fun OngletBadges(contexte: ContexteOnglet) {
     var badgesOuverts by rememberSaveable { mutableStateOf(false) }
     var telecommandesOuvertes by rememberSaveable { mutableStateOf(false) }
     val ouverts = EncartsOuverts(badgesOuverts, telecommandesOuvertes)
-    var recherche by rememberSaveable { mutableStateOf("") }
-    var type by rememberSaveable { mutableStateOf<TypeAcces?>(null) }
-    var enStock by rememberSaveable { mutableStateOf(false) }
+    val etat = rememberSaveable(saver = EtatDuParc.Saver) { EtatDuParc() }
     val charge = (chargeur.etat as? EtatChargement.Pret)?.valeur
-    val filtres = remember(charge, type, recherche, enStock) { charge.orEmpty().filtrer(type, recherche, enStock) }
+    val porteurs = remember(charge, etat.type, etat.recherche, etat.enStock) { charge.orEmpty().filtrer(etat.type, etat.recherche, etat.enStock).parPorteur() }
     val demandes = rememberDemandes(contexte, registre = chargeur::relire)
     val liste = rememberLazyListState()
     val rangs = demandes?.rangs(entete = contexte.entete != null)
@@ -124,9 +128,7 @@ fun OngletBadges(contexte: ContexteOnglet) {
             demandesATraiter(demandes, sur)
             // Une ligne du stock montre les siens dans la liste d'en dessous, seuls (`BadgesCopropriete.svelte`, « voirLeStock »).
             stockDeBadges(demandes) { ligne ->
-                type = TypeAcces.entries.firstOrNull { it.code == ligne.type }
-                enStock = true
-                recherche = ""
+                etat.montrerLeStock(TypeAcces.entries.firstOrNull { it.code == ligne.type })
                 portee.launch { liste.animateScrollToItem(rangs.stock + 1) }
             }
             blocDOnglet("parc") { TitreDeBloc(stringResource(R.string.stock_registre)) }
@@ -141,19 +143,15 @@ fun OngletBadges(contexte: ContexteOnglet) {
                     )
                 }
             } else {
-                val lieu = if (demandes == null) null else FiltreDuStock(enStock) { enStock = it }
                 parc(
-                    parc, constats, ouverts, { badgesOuverts = it.badges; telecommandesOuvertes = it.telecommandes }, filtres, recherche, { recherche = it },
-                    lieu, type,
-                ) { type = it }
+                    parc.size, constats, ouverts, { badgesOuverts = it.badges; telecommandesOuvertes = it.telecommandes },
+                    etat, porteurs, liste, stockTenu = demandes != null,
+                )
             }
         }
     }
     demandes?.let { FeuillesDesDemandes(it) }
 }
-
-/** Le filtre « Où » : partout, ou le stock seul ; `null` sur une installation qui ne le tient pas. */
-private class FiltreDuStock(val enStock: Boolean, val choisir: (Boolean) -> Unit)
 
 /** Les écarts du parc lus, ceux des badges puis ceux des télécommandes. */
 private data class Constats(val badges: List<ConstatServi>, val telecommandes: List<ConstatServi>)
@@ -164,17 +162,16 @@ private data class EncartsOuverts(val badges: Boolean, val telecommandes: Boolea
 /** Ce qui se montre d'une lecture de constats : rien tant qu'elle n'a pas abouti — un échec ne se dit pas « aucun écart ». */
 private fun EtatChargement<List<ConstatServi>>.lus(): List<ConstatServi> = (this as? EtatChargement.Pret)?.valeur.orEmpty()
 
+/** `total` : tout le parc, filtré ou non ; `stockTenu` : l'installation tient un stock, et le filtre « Où » se propose. */
 private fun LazyListScope.parc(
-    parc: List<AccesDuParc>,
+    total: Int,
     constats: Constats,
     ouverts: EncartsOuverts,
     ouvrir: (EncartsOuverts) -> Unit,
-    filtres: List<AccesDuParc>,
-    recherche: String,
-    chercher: (String) -> Unit,
-    lieu: FiltreDuStock?,
-    type: TypeAcces?,
-    choisirType: (TypeAcces?) -> Unit,
+    etat: EtatDuParc,
+    porteurs: List<PorteurDuParc>,
+    liste: LazyListState,
+    stockTenu: Boolean,
 ) {
     if (constats.badges.isNotEmpty()) {
         blocDOnglet("constats-badges") {
@@ -197,28 +194,65 @@ private fun LazyListScope.parc(
         }
     }
     blocDOnglet("recherche") {
-        ChampRecherche(recherche, chercher, stringResource(R.string.espacecs_badges_recherche), ReperesEspaceCS.BADGES_RECHERCHE)
+        ChampRecherche(etat.recherche, { etat.filtrer(recherche = it) }, stringResource(R.string.espacecs_badges_recherche), ReperesEspaceCS.BADGES_RECHERCHE)
     }
-    blocDOnglet("types") { FiltreTypes(type, choisirType) }
-    lieu?.let { blocDOnglet("lieux") { FiltreLieux(it) } }
-    if (filtres.isEmpty()) {
+    blocDOnglet("types") { FiltreTypes(etat.type) { etat.filtrer(type = it) } }
+    if (stockTenu) blocDOnglet("lieux") { FiltreLieux(etat.enStock) { etat.filtrer(enStock = it) } }
+    if (porteurs.isEmpty()) {
         blocDOnglet("aucun") {
             Text(stringResource(R.string.espacecs_badges_aucun_resultat), style = MaterialTheme.typography.bodyMedium, color = LocalCouleurs.current.textMuted)
         }
     }
-    lignesDOnglet(filtres, { it.id }) { CarteAccesDuParc(it) }
+    lesPorteurs(porteurs, etat, liste)
     blocDOnglet("compte") {
-        val n = filtres.size
+        val n = porteurs.sumOf { it.acces.size }
         Text(
-            if (n == parc.size) {
+            if (n == total) {
                 pluralStringResource(R.plurals.espacecs_badges_compte, n, FormatsDuSite.nombre(n))
             } else {
-                pluralStringResource(R.plurals.espacecs_badges_compte_sur, n, FormatsDuSite.nombre(n), FormatsDuSite.nombre(parc.size))
+                pluralStringResource(R.plurals.espacecs_badges_compte_sur, n, FormatsDuSite.nombre(n), FormatsDuSite.nombre(total))
             },
             style = MaterialTheme.typography.bodySmall,
             color = LocalCouleurs.current.textMuted,
             modifier = Modifier.testTag(ReperesEspaceCS.BADGES_COMPTE),
         )
+    }
+}
+
+/**
+ * Une ligne par porteur ; dépliée, ses badges et ses télécommandes d'un coup, sans second pli par type (« pour tout voir »).
+ *
+ * Divergence déclarée : l'iOS met les accès DANS la carte de leur porteur ; ici chacun garde la sienne, en retrait dessous. Une carte est
+ * un élément de la liste paresseuse, et le stock d'une résidence, tout entier sous « En stock », s'y composerait d'un bloc (#539).
+ */
+private fun LazyListScope.lesPorteurs(porteurs: List<PorteurDuParc>, etat: EtatDuParc, liste: LazyListState) {
+    val ouvert = etat.ouvert(porteurs)
+    porteurs.forEachIndexed { rang, porteur ->
+        val deplie = porteur === ouvert
+        val cle = "porteur-${porteur.cle}"
+        blocDOnglet(cle) {
+            LigneDePorteur(porteur, deplie) {
+                if (!deplie) liste.garderSousLeDoigt(cle, retires = ouvert?.acces?.size?.takeIf { porteurs.indexOf(ouvert) < rang } ?: 0)
+                etat.basculer(porteur, deplie)
+            }
+        }
+        if (deplie) lignesDOnglet(porteur.acces, { it.id }) { Box(Modifier.padding(start = RETRAIT)) { CarteAccesDuParc(it) } }
+    }
+}
+
+/** Le retrait des accès sous leur porteur. */
+private val RETRAIT = 12.dp
+
+@Composable
+private fun LigneDePorteur(porteur: PorteurDuParc, ouvert: Boolean, basculer: () -> Unit) {
+    val action = stringResource(if (ouvert) R.string.avis_replier else R.string.avis_deplier)
+    Carte {
+        EnTeteDepliable(ouvert, action, basculer, Modifier.testTag(ReperesEspaceCS.badgesPorteur(porteur.acces.first().id))) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Nom(porteur.nom ?: stringResource(R.string.espacecs_badges_porteur_inconnu), Modifier.semantics { heading() })
+                Note(pluralStringResource(R.plurals.espacecs_badges_du_porteur, porteur.acces.size, FormatsDuSite.nombre(porteur.acces.size)))
+            }
+        }
     }
 }
 
@@ -266,12 +300,12 @@ private fun FiltreTypes(type: TypeAcces?, choisir: (TypeAcces?) -> Unit) {
 
 /** Le filtre « Où » du site : le stock est dans la liste, avec les badges remis. */
 @Composable
-private fun FiltreLieux(lieu: FiltreDuStock) {
+private fun FiltreLieux(enStock: Boolean, choisir: (Boolean) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Libelle(stringResource(R.string.fiches_ou))
         RangeeDefilante {
-            Pastille(stringResource(R.string.stock_partout), retenue = !lieu.enStock) { lieu.choisir(false) }
-            Pastille(stringResource(R.string.stock_en_stock), retenue = lieu.enStock, Modifier.testTag(ReperesEspaceCS.BADGES_EN_STOCK)) { lieu.choisir(!lieu.enStock) }
+            Pastille(stringResource(R.string.stock_partout), retenue = !enStock) { choisir(false) }
+            Pastille(stringResource(R.string.stock_en_stock), retenue = enStock, Modifier.testTag(ReperesEspaceCS.BADGES_EN_STOCK)) { choisir(!enStock) }
         }
     }
 }
@@ -350,5 +384,5 @@ private fun SqueletteParc() {
         TypeAcces.Vigik, 0, "0000", stringResource(R.string.squelette_prenom_nom), 0,
         lotLibelle = stringResource(R.string.squelette_lot), statut = "actif",
     )
-    Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) { repeat(3) { CarteAccesDuParc(exemple) } }
+    Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) { repeat(3) { LigneDePorteur(PorteurDuParc(exemple.porteurNom, listOf(exemple)), ouvert = false) {} } }
 }

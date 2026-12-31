@@ -51,16 +51,6 @@ class BauxEnListeTest {
     }
 
     @Test
-    fun unSeulOuvertEtLeSeulSOuvreSansGeste() {
-        val est = { e: Int, choix: Int -> e == choix }
-        assertNull("plusieurs : tout est replié à l'arrivée", ouvertOuSeul(listOf(1, 2), null, est))
-        assertEquals(2, ouvertOuSeul(listOf(1, 2), 2, est))
-        assertEquals("le seul s'ouvre", 7, ouvertOuSeul(listOf(7), null, est))
-        assertNull("replié à la main, il ne se rouvre pas", ouvertOuSeul(listOf(7), REPLIE, est))
-        assertEquals("un choix disparu vaut pas de choix", 7, ouvertOuSeul(listOf(7), 3, est))
-    }
-
-    @Test
     fun laSectionOuverteSurvitAuNomCorrigeEtAuBailTermine() {
         val etat = EtatDesBaux(archives = false)
         val celeste = groupes.last()

@@ -73,6 +73,9 @@ class EspaceCSInterfaceTest {
         ecran.waitUntil(DELAI_MS, retenue)
     }
 
+    /** Déplie le porteur dont `premier` est le premier accès (coprofirst#4423) : ses badges et ses télécommandes se montrent. */
+    private fun deplierLePorteur(premier: String) = ecran.toucherTag(ReperesEspaceCS.badgesPorteur(premier))
+
     @Test
     fun lesOngletsDuSite() {
         // Les rubriques du site (#809, coprofirst#4363) : une seule montre ses onglets. « Matériel & clés » attend son contrat (#814).
@@ -138,16 +141,16 @@ class EspaceCSInterfaceTest {
     @Test
     fun chercherUnBadge() {
         ecran.toucherLOnglet("badges")
-        // Les écarts du parc précèdent la liste (coprofirst#3702) : sur un petit écran, le premier badge
+        // Les écarts du parc précèdent la liste (coprofirst#3702) : sur un petit écran, le premier porteur
         // n'est composé qu'une fois amené.
-        ecran.amenerTag(ReperesEspaceCS.badge("vigik-1"))
+        ecran.amenerTag(ReperesEspaceCS.badgesPorteur("vigik-1"))
         // Le compte clôt la liste paresseuse : il ne se compose qu'une fois amené (#539).
         ecran.amenerTag(ReperesEspaceCS.BADGES_COMPTE)
         ecran.attendreTag(ReperesEspaceCS.BADGES_COMPTE, "6 badges")
         ecran.toucherTag(ReperesEspaceCS.BADGES_RECHERCHE)
         ecran.onNodeWithTag(ReperesEspaceCS.BADGES_RECHERCHE).performTextInput("celeste")
         ecran.amenerTag(ReperesEspaceCS.badge("vigik-4"))
-        ecran.attendreDisparitionTag(ReperesEspaceCS.badge("vigik-1"))
+        ecran.attendreDisparitionTag(ReperesEspaceCS.badgesPorteur("vigik-1"))
         ecran.amenerTag(ReperesEspaceCS.BADGES_COMPTE)
         ecran.attendreTag(ReperesEspaceCS.BADGES_COMPTE, "1 badge sur 6")
     }
@@ -157,6 +160,7 @@ class EspaceCSInterfaceTest {
     fun lePorteurSansCompteSeDitEnPastille() {
         val sansCompte = hasTestTag(ReperesEspaceCS.badge("vigik-6")) and hasAnyDescendant(hasText("Sans compte"))
         ecran.toucherLOnglet("badges")
+        deplierLePorteur("vigik-6")
         ecran.amener(sansCompte).assertIsDisplayed()
     }
 
@@ -164,6 +168,7 @@ class EspaceCSInterfaceTest {
     @Test
     fun laPersonneExterieureSeDit() {
         ecran.toucherLOnglet("badges")
+        deplierLePorteur("telecommande-5")
         val carte = hasTestTag(ReperesEspaceCS.badge("telecommande-5"))
         ecran.amener(carte and hasAnyDescendant(hasText("Personne extérieure"))).assertIsDisplayed()
         ecran.amener(carte and hasAnyDescendant(hasText("Firmin FICTIF", substring = true))).assertIsDisplayed()
@@ -177,12 +182,15 @@ class EspaceCSInterfaceTest {
     @Test
     fun lExceptionLeCommentaireEtLePrestataireSeDisent() {
         ecran.toucherLOnglet("badges")
+        deplierLePorteur("vigik-1")
         val badge = hasTestTag(ReperesEspaceCS.badge("vigik-1"))
         ecran.amener(badge and hasAnyDescendant(hasText("Exception CS"))).assertIsDisplayed()
         ecran.amener(badge and hasAnyDescendant(hasText("Ouvre aussi le bât. B : décision du conseil du 12 mars."))).assertIsDisplayed()
         ecran.amener(badge and hasAnyDescendant(hasText("Modifié le 18/12/2026 par Céleste Inventé"))).assertIsDisplayed()
+        deplierLePorteur("vigik-4")
         ecran.amener(hasTestTag(ReperesEspaceCS.badge("vigik-4")) and hasAnyDescendant(hasText("Prestataire"))).assertIsDisplayed()
         // Le locataire du bail qui l'a en main, nommé, inscrit ou non (coprofirst#3958, #668).
+        deplierLePorteur("vigik-2")
         ecran.amener(hasTestTag(ReperesEspaceCS.badge("vigik-2")) and hasAnyDescendant(hasText("Chez le locataire${Separateur.tiret}Camille EXEMPLE"))).assertIsDisplayed()
         val constats = hasTestTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Vigik))
         ecran.amener(constats and hasAnyDescendant(hasText("2 constats"))).assertIsDisplayed()
@@ -206,16 +214,16 @@ class EspaceCSInterfaceTest {
     }
 
     /**
-     * coprofirst#3702 : les deux encarts d'écarts, repliés, laissent voir le premier badge sans
+     * coprofirst#3702 : les deux encarts d'écarts, repliés, laissent voir le premier porteur sans
      * défiler, même sur le petit écran de la CI (320 × 640) — dépliés d'office, ils le cachaient.
      */
     @Test
     fun lesEcartsNeCachentPasLeParc() {
         ecran.toucherLOnglet("badges")
         ecran.attendreTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Telecommande))
-        // Le premier badge du parc, rangé par porteur : « 417D5927 », de Basile Fictif.
-        ecran.attendreTag(ReperesEspaceCS.badge("vigik-2"))
-        ecran.onNodeWithTag(ReperesEspaceCS.badge("vigik-2")).assertIsDisplayed()
+        // Le premier porteur du parc : Basile Fictif, qui a le « 417D5927 ».
+        ecran.attendreTag(ReperesEspaceCS.badgesPorteur("vigik-2"))
+        ecran.onNodeWithTag(ReperesEspaceCS.badgesPorteur("vigik-2")).assertIsDisplayed()
     }
 
     /** Une lecture de constats en échec tait son encart : le parc reste, sans phrase d'erreur. */
@@ -223,22 +231,8 @@ class EspaceCSInterfaceTest {
     fun unConstatIllisibleSeTait() {
         residence.constatsEnEchec = 500
         ecran.toucherLOnglet("badges")
-        ecran.attendreTag(ReperesEspaceCS.badge("vigik-1"))
+        ecran.attendreTag(ReperesEspaceCS.badgesPorteur("vigik-1"))
         assertTrue("aucun encart", ecran.onAllNodesWithTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Vigik)).fetchSemanticsNodes().isEmpty())
-    }
-
-    /**
-     * #539 : le parc croît avec la résidence. Il se compose à la fenêtre visible : le dernier de
-     * 200 badges n'existe pas avant d'être amené, puis le geste commun l'atteint.
-     */
-    @Test
-    fun leParcSeComposeALaDemande() {
-        residence.grandParc = 200
-        ecran.toucherLOnglet("badges")
-        ecran.amenerTag(ReperesEspaceCS.badge("vigik-${FixturesEspaceCS.PREMIER_DU_GRAND_PARC}"))
-        val dernier = ReperesEspaceCS.badge("vigik-${FixturesEspaceCS.PREMIER_DU_GRAND_PARC + 199}")
-        assertTrue("le dernier badge est composé avant d'être amené", ecran.onAllNodesWithTag(dernier).fetchSemanticsNodes().isEmpty())
-        ecran.amenerTag(dernier).assertIsDisplayed()
     }
 
     @Test

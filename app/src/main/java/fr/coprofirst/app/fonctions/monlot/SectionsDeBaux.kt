@@ -30,6 +30,7 @@ import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.EnTeteQuiSeMontre
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.annuaire.Coordonnees
+import fr.coprofirst.app.commun.ouvertOuSeul
 import fr.coprofirst.app.commun.texte.Separateur
 
 /**
@@ -88,7 +89,7 @@ internal fun SectionDeBaux(
 @Composable
 private fun UnLotALaFois(baux: List<Bail>, lot: (Bail) -> LotDuCompte?, pose: SurChaqueBail, parLot: Boolean) {
     var choisi by rememberSaveable { mutableStateOf<Int?>(null) }
-    val ouvert = ouvertOuSeul(baux, choisi) { bail, id -> bail.id == id }?.id
+    val ouvert = ouvertOuSeul(baux, choisi, choisi == REPLIE) { bail, id -> bail.id == id }?.id
     val etats = rememberSaveableStateHolder()
     baux.forEach { bail ->
         key(bail.id) {

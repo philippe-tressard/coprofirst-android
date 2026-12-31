@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
@@ -251,6 +252,8 @@ class DemandesInterfaceTest {
         ecran.toucherTag(ReperesDemandes.stockLigne("vigik-tous"))
         // Le décompte est au pied des filtres : sous le bas d'un petit écran (320 dp en CI), il s'amène.
         ecran.amener(hasText("3 badges sur 9", substring = true))
+        // La liste est pliée par porteur (coprofirst#4423) : le stock, seul à répondre, s'y montre déplié.
+        ecran.amenerTag(ReperesEspaceCS.badge("vigik-900")).assertIsDisplayed()
     }
 
     /** L'écran reconstruit en pleine étape garde la carte dépliée, l'étape reprise et ce qui est saisi. */

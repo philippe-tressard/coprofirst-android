@@ -90,7 +90,7 @@ object FixturesEspaceCS {
     """
 
     /**
-     * GET /acces/admin/telecommandes → `[AccesAdminOut]` ; la 5 n'a pas de porteur nommé : son lot l'a
+     * GET /acces/admin/telecommandes → `[AccesAdminOut]` ; la 5 n'a pas de porteur nommé (le serveur sert un tiret) : son lot l'a
      * confiée à une personne extérieure (contrat 3.18.0, coprofirst#3777), ni compte ni fiche du carnet.
      */
     const val TELECOMMANDES = """
@@ -99,7 +99,7 @@ object FixturesEspaceCS {
            "lot_id": 104, "lot_libelle": "Place 104", "perimetre_cible": ["parking"],
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
            "cree_le": "2026-04-18T09:00:00Z", "exception_cs": false, "commentaire": "   "},
-          {"id": 5, "code": "TC-0007", "porteur_id": null, "porteur_nom": "", "porteur_rang": 5,
+          {"id": 5, "code": "TC-0007", "porteur_id": null, "porteur_nom": "—", "porteur_rang": 5,
            "lot_id": 105, "lot_libelle": "Place 105", "perimetre_cible": ["parking"],
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
            "cree_le": "2026-05-09T09:00:00Z", "personne_exterieure": {"id": 2, "fonction": "Aide à domicile",
@@ -140,11 +140,17 @@ object FixturesEspaceCS {
     /** Le premier identifiant des badges d'un grand parc (#539) : `vigik-1000` et suivants. */
     const val PREMIER_DU_GRAND_PARC = 1000
 
-    /** GET /acces/admin/vigiks d'un grand parc : `n` badges actifs, un porteur chacun, au rang de leur ordre (#539). */
-    fun grandParc(n: Int): String = (0 until n).joinToString(",", "[", "]") { i ->
+    /**
+     * GET /acces/admin/vigiks d'un grand parc (#539) : `n` badges actifs sous un même nom, au rang de leur ordre, puis [SUIVANTS]
+     * porteurs d'un badge chacun — de quoi remplir l'écran sous celui qui suit le premier.
+     */
+    fun grandParc(n: Int): String = (0 until n + SUIVANTS).joinToString(",", "[", "]") { i ->
         val id = PREMIER_DU_GRAND_PARC + i
-        """{"id": $id, "code": "G$id", "porteur_id": $id, "porteur_nom": "Alix Exemple", "porteur_rang": $i,
+        val nom = if (i < n) "Alix Exemple" else "Basile Fictif ${i - n + 1}"
+        """{"id": $id, "code": "G$id", "porteur_id": $id, "porteur_nom": "$nom", "porteur_rang": $i,
            "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "", "statut": "actif",
            "chez_locataire": false, "cree_le": "2026-02-10T09:00:00Z"}"""
     }
+
+    private const val SUIVANTS = 20
 }
