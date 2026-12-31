@@ -109,7 +109,7 @@ class ListeEtFicheInterfaceTest {
 
     /**
      * La règle de la mémoire des sélections (`MemoireDesSelections` de l'iOS) : l'élément ouvert
-     * survit à la reconstruction de l'écran — rotation, pli, multi-fenêtre. Sauvé puis restauré,
+     * survit à la reconstruction de l'écran — langue changée, app fermée par le système. Sauvé puis restauré,
      * l'écran rouvre la même fiche, à côté de la même carte.
      */
     @Test

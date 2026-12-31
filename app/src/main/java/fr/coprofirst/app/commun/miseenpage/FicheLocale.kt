@@ -42,6 +42,7 @@ val LocalDansLaColonne = staticCompositionLocalOf { false }
  * Le choix d'une liste, comme `LienDeFiche` de l'iOS : en fenêtre large et en paysage, si la
  * liste occupe la colonne (`OccuperLaColonneDeFiche`), `contenu` s'ouvre À CÔTÉ d'elle ; sinon
  * (téléphone, portrait), il se compose ici — sa feuille, comme avant. La rangée choisie se souligne par `rangeeChoisie(nature, id)`.
+ * ⚠️ Limite (#823) : passer de l'un à l'autre recompose `contenu` ailleurs — un envoi parti d'elle s'annule, sans que son issue se dise.
  */
 @Composable
 fun FicheOuFeuille(nature: String, id: String, fermer: () -> Unit, contenu: @Composable () -> Unit) {

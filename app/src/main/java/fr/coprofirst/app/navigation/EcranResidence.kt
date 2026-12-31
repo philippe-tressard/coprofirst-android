@@ -279,6 +279,7 @@ private fun ResidenceOuverte(
         ficheId = marque.ficheId
         jourDuCarnet.value = marque.jour
         pageDuCarnet.value = marque.page
+        ficheDUneListe = marque.enColonne // sinon, plié puis déplié, elle reviendrait sans sa liste (#817)
         if (marque.enColonne) colonne.retenir()
     }
     // Un lien d'application : l'écran visé ; une page que le compte ne voit pas, l'accueil (l'iOS, #333).
