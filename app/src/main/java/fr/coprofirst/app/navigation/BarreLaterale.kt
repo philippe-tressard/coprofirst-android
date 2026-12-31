@@ -96,11 +96,12 @@ private val LARGEUR = 260.dp
 /**
  * Une fiche dans la colonne d'une fenêtre large (#69) : la page garde la barre du haut (son
  * titre, ses boutons, la cloche) ; la fiche pose dans SA colonne son titre et ce qu'elle
- * mettrait en barre (`barre`), comme `dansLaColonneDeFiche` de l'iOS.
+ * mettrait en barre (`barre`), comme `dansLaColonneDeFiche` de l'iOS. `aCote = false` : la fiche a
+ * tout l'écran, et la barre du haut est la sienne ; son contenu garde sa place (#817).
  */
 @Composable
-internal fun FicheEnColonne(titre: String, barre: BarreDuHaut, contenu: @Composable () -> Unit) {
-    PanneauDeColonne(barre.titre ?: titre, barre.sousTitre, actions = { ActionsDeclarees(barre) }) { contenu() }
+internal fun FicheEnColonne(titre: String, barre: BarreDuHaut, aCote: Boolean, contenu: @Composable () -> Unit) {
+    PanneauDeColonne(barre.titre ?: titre, barre.sousTitre, actions = { ActionsDeclarees(barre) }, entete = aCote) { contenu() }
 }
 
 /** Les repères des pages de la barre latérale et du carnet (#536). */

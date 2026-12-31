@@ -117,7 +117,7 @@ private fun FormulaireQuestion(etat: EtatReglement, cs: Boolean, service: Servic
     val focus = LocalFocusManager.current
     val haptique = LocalHapticFeedback.current
     var question by rememberSaveable { mutableStateOf("") }
-    // Pas gardé à la rotation : la requête en cours ne survit pas à l'écran qui l'a lancée.
+    // Pas gardé quand l'écran se reconstruit : la requête en cours ne survit pas à l'écran qui l'a lancée.
     val envoi = rememberEnvoi()
     val empechement = when {
         !etat.disponible -> if (cs) R.string.reglement_indisponible_cs else R.string.reglement_indisponible

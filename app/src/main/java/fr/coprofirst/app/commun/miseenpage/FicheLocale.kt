@@ -75,7 +75,8 @@ fun ColonneDeFiche.ficheLocale(): (@Composable () -> Unit)? = locale?.let { fich
  * Une fiche posée dans la colonne : SON titre et ses actions en tête de sa colonne, puis son
  * contenu — la page garde la barre du haut, sa pastille et sa cloche, que la fiche ne double pas
  * (coprofirst-ios#279). Ni « OK » ni flèche : une autre rangée la remplace, et le geste « retour »
- * du système la referme (`fermer`, `null` : la résidence s'en charge).
+ * du système la referme (`fermer`, `null` : la résidence s'en charge). `entete = false` : son contenu seul, à la même place dans
+ * l'arbre — la fiche qui prend tout l'écran, dont la barre du haut porte le titre (#817).
  */
 @Composable
 fun PanneauDeColonne(
@@ -83,24 +84,33 @@ fun PanneauDeColonne(
     sousTitre: String? = null,
     fermer: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
+    entete: Boolean = true,
     contenu: @Composable BoxScope.() -> Unit,
 ) {
     if (fermer != null) BackHandler(onBack = fermer)
     // Ce que la fiche ouvre à son tour (signaler, répondre) reste une feuille, par-dessus.
-    CompositionLocalProvider(LocalDansLaColonne provides false) { PanneauAPlat(titre, sousTitre, actions, contenu) }
+    CompositionLocalProvider(LocalDansLaColonne provides false) { PanneauAPlat(titre, sousTitre, actions, entete, contenu) }
 }
 
 @Composable
-private fun PanneauAPlat(titre: String, sousTitre: String?, actions: @Composable RowScope.() -> Unit, contenu: @Composable BoxScope.() -> Unit) {
+private fun PanneauAPlat(
+    titre: String,
+    sousTitre: String?,
+    actions: @Composable RowScope.() -> Unit,
+    entete: Boolean,
+    contenu: @Composable BoxScope.() -> Unit,
+) {
     Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = Mise.cible).padding(start = Mise.marge, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            EnTeteDeBarre(titre, sousTitre, Modifier.weight(1f))
-            actions()
+        if (entete) {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = Mise.cible).padding(start = Mise.marge, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                EnTeteDeBarre(titre, sousTitre, Modifier.weight(1f))
+                actions()
+            }
+            HorizontalDivider(color = LocalCouleurs.current.border)
         }
-        HorizontalDivider(color = LocalCouleurs.current.border)
         Box(Modifier.weight(1f), content = contenu)
     }
 }

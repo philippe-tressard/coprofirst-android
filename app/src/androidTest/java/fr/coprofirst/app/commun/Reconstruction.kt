@@ -14,7 +14,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.ComposeTestRule
 
 /**
- * La reconstruction de l'écran (rotation, pli, multi-fenêtre), comme Android la fait : l'état
+ * La reconstruction de l'écran, comme Android la fait quand la langue change (la rotation, le pli, le thème et la taille du
+ * texte ne la font plus, #817 : `EcranGardeInterfaceTest`) : l'état
  * `rememberSaveable` est SAUVÉ, la composition détruite puis recréée depuis lui ; le ViewModel
  * survit (même `ViewModelStore`). Ce que fait `StateRestorationTester`, expérimental et lié à
  * l'ancienne règle de test. Une feuille ou un dialogue, qui a sa propre fenêtre, se sauve ailleurs :

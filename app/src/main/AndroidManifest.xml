@@ -57,9 +57,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
         android:usesCleartextTraffic="false"
         android:theme="@android:style/Theme.Material.NoActionBar">
         <!-- singleTask : un lien d'application rejoint l'app ouverte (onNewIntent), il n'en
-             empile pas une seconde. -->
+             empile pas une seconde.
+             configChanges (#817) : l'appareil change (rotation, pli, taille de fenêtre, thème, taille ou graisse du
+             texte, taille d'affichage, clavier) sans recréer l'activité, comme l'iPhone. Compose suit seul ; recréée,
+             elle emportait l'envoi parti au serveur, et un second appui refaisait le geste. Ce que la recréation
+             redécidait est dans `ActiviteAccueil.onConfigurationChanged`. La langue n'y est pas : les ressources se
+             relisent d'une activité neuve (`LangueAppliquee`). -->
         <activity
             android:name=".ActiviteAccueil"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|fontScale|fontWeightAdjustment|uiMode|colorMode|keyboard|keyboardHidden|navigation|touchscreen"
             android:exported="true"
             android:launchMode="singleTask">
             <intent-filter>

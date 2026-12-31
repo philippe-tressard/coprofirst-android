@@ -5,6 +5,7 @@ package fr.coprofirst.app
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.KeyboardShortcutGroup
@@ -55,7 +56,7 @@ class ActiviteAccueil : ComponentActivity() {
     /** La langue appliquée, choix du compte sinon appareil (#470, `LangueAppliquee`). */
     override fun attachBaseContext(base: Context) = super.attachBaseContext(LangueAppliquee.envelopper(base))
 
-    /** Le même parcours que celui de `NavigationEntree` : un par activité, gardé à la rotation. */
+    /** Le même parcours que celui de `NavigationEntree` : un par activité, gardé si elle se recrée. */
     private val parcours: ParcoursEntree by lazy { ViewModelProvider(this, FabriqueParcoursEntree)[ParcoursEntree::class.java] }
 
     /** La page de la résidence dans le navigateur (#698) : créé avec l'activité, que le système a pu recréer pour rendre le retour. */
@@ -66,11 +67,8 @@ class ActiviteAccueil : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Portrait au téléphone, libre sur grand écran ; un pliable qu'on déplie recrée
-        // l'activité (changement de taille), et l'orientation se redécide (#69).
-        requestedOrientation = Orientation.voulue(resources.configuration.smallestScreenWidthDp)
-        enableEdgeToEdge()
-        // Un lancement neuf (pas une rotation) : rien ne reste des pièces ouvertes avant.
+        suivreLAppareil(resources.configuration)
+        // Un lancement neuf (pas une activité recréée) : rien ne reste des pièces ouvertes avant.
         if (savedInstanceState == null) PiecesLocales.effacer(applicationContext)
         // Le thème de l'appareil se lit une fois, ici, et se partage (Profil › Apparence).
         val apparence = Apparence(ReglagesPreferences(applicationContext, "appareil").chaine(TablesCommunes.CLE_THEME))
@@ -95,8 +93,23 @@ class ActiviteAccueil : ComponentActivity() {
                 NavigationEntree(apparence, parcours)
             }
         }
-        // Un lien suivi une fois : pas de nouveau après une rotation.
+        // Un lien suivi une fois : pas de nouveau quand l'activité se recrée.
         if (savedInstanceState == null) suivre(intent)
+    }
+
+    /** L'appareil change sans recréer l'activité (`configChanges` du manifeste, #817) : un envoi parti garde son écran. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        suivreLAppareil(newConfig)
+    }
+
+    /**
+     * Ce que l'activité décide de l'appareil, à sa création et à chaque changement : portrait au téléphone, libre sur grand
+     * écran — un pliable qu'on déplie en change (#69) ; les barres du système, claires ou sombres comme lui.
+     */
+    private fun suivreLAppareil(configuration: Configuration) {
+        requestedOrientation = Orientation.voulue(configuration.smallestScreenWidthDp)
+        enableEdgeToEdge()
     }
 
     /** Ctrl+touche que l'écran n'a pas prise (#69) : un raccourci qu'il offre. */

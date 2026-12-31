@@ -372,30 +372,28 @@ private fun ResidenceOuverte(
                         contexteDe(page, barreFiche)
                     }
                 }
-                // Une fiche hors colonne (téléphone, ou page sans liste) : la barre de la page est la sienne.
-                val ficheSeule = contexteDeFiche(barreDuHaut)
+                // La page reste à gauche de la fiche qu'une liste a ouverte, en paysage ou dans le carnet ; sinon la fiche a tout l'écran,
+                // et la barre du haut est la sienne. Chacune garde sa place dans l'arbre d'une présentation à l'autre (#817).
+                val ficheAffichee = fiche != null && id != null
+                val pageAffichee = !ficheAffichee || ouverte != null && aCote && (enColonne || colonne.retenueALaReconstruction || ficheDUneListe)
+                val contexteFiche = contexteDeFiche(if (pageAffichee) barreDeFiche else barreDuHaut)
                 CompositionLocalProvider(
                     LocalColonneDeFiche provides colonne.takeIf { large },
                     LocalFicheParDessus provides !aCote,
                     LocalJourDuCarnet provides jourDuCarnet.takeIf { carnet },
                     LocalPageDuCarnet provides pageDuCarnet.takeIf { carnet },
                 ) {
-                    when {
-                        // Fenêtre large : la page garde sa place ; en paysage, une liste qui l'occupe ouvre la
-                        // colonne de fiche ; en portrait, une fiche ouverte se pousse (la branche suivante).
-                        large && ouverte != null && (fiche == null || aCote && (enColonne || colonne.retenueALaReconstruction || ficheDUneListe)) -> PageEtColonneDeFiche(
-                            enColonne,
-                            page = { RegistreDesMenus.Ecran(contexteDePage(ouverte)) },
-                            fiche = if (fiche != null && id != null) ({
-                                val contexte = contexteDeFiche(barreDeFiche)
-                                if (contexte != null) FicheEnColonne(titreFiche.orEmpty(), barreDeFiche) { fiche.ecran(contexte, id) }
-                            }) else colonne.ficheLocale(),
-                            coupe = if (carnet) posture.coupe() else null,
-                        )
-                        fiche != null && id != null && ficheSeule != null -> fiche.ecran(ficheSeule, id)
-                        ouverte != null -> RegistreDesMenus.Ecran(contexteDePage(ouverte))
-                        else -> ListeDePlus(plus, ouvrir = { pageDePlus = it })
-                    }
+                    PageEtColonneDeFiche(
+                        enColonne && pageAffichee,
+                        page = if (pageAffichee) ({
+                            if (ouverte != null) RegistreDesMenus.Ecran(contexteDePage(ouverte)) else ListeDePlus(plus, ouvrir = { pageDePlus = it })
+                        }) else null,
+                        fiche = if (fiche != null && id != null && contexteFiche != null) ({
+                            FicheEnColonne(titreFiche.orEmpty(), barreDeFiche, aCote = pageAffichee) { fiche.ecran(contexteFiche, id) }
+                        }) else colonne.ficheLocale(),
+                        coupe = if (carnet) posture.coupe() else null,
+                        poussee = ficheAffichee,
+                    )
                 }
                 AvisEphemere(avis, Modifier.fillMaxSize()) {}
             }
