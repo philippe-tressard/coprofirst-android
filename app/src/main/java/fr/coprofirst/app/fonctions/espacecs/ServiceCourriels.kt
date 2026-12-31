@@ -29,6 +29,9 @@ data class DemandeCourriels(val mots: String = "", val verdict: VerdictCherche? 
 /** Les verdicts que le contrat sait filtrer, dans son ordre : ce qui attend un geste d'abord. */
 typealias VerdictCherche = CourrielsAffairesApi.VerdictGetCourrielsAffaires
 
+/** Ceux que le filtre propose : tous, sauf la valeur de repli du client généré, qui ne s'envoie jamais. */
+internal val VERDICTS_CHERCHES = VerdictCherche.entries - VerdictCherche.UNKNOWN_DEFAULT_OPEN_API
+
 class ServiceCourrielsApi(private val session: SessionOuverte) : ServiceCourriels {
     override suspend fun journal(demande: DemandeCourriels) = session.appeler { b, c ->
         CourrielsAffairesApi(b, c).getCourrielsAffaires(q = demande.mots.ifEmpty { null }, verdict = demande.verdict).lu()
