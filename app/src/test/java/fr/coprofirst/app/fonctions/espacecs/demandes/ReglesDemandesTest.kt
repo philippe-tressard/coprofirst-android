@@ -3,7 +3,9 @@
 
 package fr.coprofirst.app.fonctions.espacecs.demandes
 
+import fr.coprofirst.api.modeles.DemandeLigne
 import fr.coprofirst.api.modeles.LigneStockOut
+import fr.coprofirst.api.modeles.StatutCommande
 import fr.coprofirst.api.modeles.StockOut
 import fr.coprofirst.app.commun.texte.lignesDuCourriel
 import org.junit.Assert.assertEquals
@@ -11,6 +13,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.OffsetDateTime
 
 /** Les règles d'écran des demandes et du stock (#812), sans serveur : les codes, les montants, les cases, et le rang d'une carte. */
 class ReglesDemandesTest {
@@ -69,6 +72,32 @@ class ReglesDemandesTest {
         val telecommandes = CasesDeStock(stock, "telecommande")
         assertFalse("ce type est déjà compté", telecommandes.initiale)
         assertEquals(listOf("telecommande-tous"), telecommandes.montrees.map { it.cle })
+    }
+
+    /** Un type né depuis : l'app ne sait pas l'entrer, elle ne propose pas sa case (#424). */
+    @Test
+    fun unTypeInconnuNAPasDeCase() {
+        val stock = StockOut(listOf(ligne("bip_a_venir", compte = false), ligne()), totalVigik = 5, aInitialiser = true)
+        val tout = CasesDeStock(stock, "")
+        assertEquals(listOf("vigik-tous"), tout.montrees.map { it.cle })
+        assertFalse("ce que l'app ne sait pas compter ne fait pas une initialisation", tout.initiale)
+        assertEquals(emptyList<String>(), CasesDeStock(stock, "bip_a_venir").montrees.map { it.cle })
+    }
+
+    private fun demandes(vararg ids: Int) = ids.map {
+        DemandeLigne(it, "vigik", "Badge Vigik", 1, StatutCommande.EN_ATTENTE, OffsetDateTime.parse("2026-12-20T09:00:00Z"), "Camille EXEMPLE", "Lot 1", 1, 5)
+    }
+
+    @Test
+    fun leRangDUneCarteCompteCeQuiLaPrecede() {
+        val rangs = RangsDesDemandes(1, demandes(40, 41), demandes(12, 13), closesVues = true)
+        assertEquals("la barre d'onglets, le titre, puis les cartes", listOf(2, 3), listOf(40, 41).map(rangs::de))
+        assertEquals("après l'en-tête des closes", listOf(5, 6), listOf(12, 13).map(rangs::de))
+        assertNull(rangs.de(99))
+        assertEquals(7, rangs.stock)
+        assertEquals("closes repliées : leur en-tête seul", 5, RangsDesDemandes(1, demandes(40, 41), demandes(12, 13), closesVues = false).stock)
+        assertEquals("une liste vide le dit en un bloc", 3, RangsDesDemandes(0, emptyList(), null, closesVues = false).stock)
+        assertEquals("pas lues : leur bloc, sans les closes", 2, RangsDesDemandes(0, null, null, closesVues = false).stock)
     }
 
     @Test

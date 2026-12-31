@@ -64,8 +64,9 @@ internal fun EtapesDemande(demande: DemandeDetail, gestes: GestesDemandes, sur: 
                 Rang(rang + 1, faite = etape.faitLe != null, ouverte = ouverte)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     TitreDeLEtape(demande, etape, rang + 1, sur.nomIci)
-                    // Un geste fait, un stock qui change : la saisie repart de ce que le serveur vient de rendre.
-                    if (ouverte) key(demande.id, etape.cle, reprise, demande.disponibles, demande.codes) { UneEtape(demande, etape, gestes, sur) }
+                    // Un geste fait, un stock qui change là où l'on y puise : la saisie repart de ce que le serveur vient de rendre.
+                    val puises = demande.disponibles.takeIf { etape.cle.value == Etape.Stock.code }
+                    if (ouverte) key(demande.id, etape.cle, reprise, puises, demande.codes) { UneEtape(demande, etape, gestes, sur) }
                 }
             }
         }
@@ -139,7 +140,7 @@ internal class GesteDEtape(val demande: DemandeDetail, val gestes: GestesDemande
     private val reprise = gestes.vue.reprise != null
 
     fun jouer(repere: String, annonce: Resources.() -> String, geste: suspend ServiceDemandes.() -> DemandeDetail) =
-        gestes.jouer(repere, demande.id, annonce, geste = geste)
+        gestes.jouer(repere, demande.id, annonce, fait = { gestes.vue.reprise = null }, geste = geste)
 
     @Composable
     fun Pied(nom: String, libelle: String, actif: Boolean = true, valider: (String) -> Unit) = PiedDeGeste(

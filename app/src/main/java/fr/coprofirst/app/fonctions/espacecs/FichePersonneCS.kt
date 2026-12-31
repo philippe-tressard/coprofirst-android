@@ -12,6 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.modeles.CommandeFiche
 import fr.coprofirst.api.modeles.CompteFiche
@@ -211,12 +213,14 @@ private fun Compte(fiche: FicheDUnePersonne, liens: LiensDeFiche) = CarteDeFiche
 @Composable
 private fun DemandeEnAttente(demande: CommandeFiche, liens: LiensDeFiche) = FlowCapsules(espace = 8.dp) {
     val etape = demande.etape?.let { etapeDite(demande.rang ?: return@let null, demande.total ?: return@let null) }
+    val objet = listOf(quantite(demande.quantite, demande.typeLibelle), demande.lotNom).filterNot { it.isNullOrBlank() }.joinToString(Separateur.tiret)
     TexteCourant(
-        listOf(quantite(demande.quantite, demande.typeLibelle), demande.lotNom).filterNot { it.isNullOrBlank() }.joinToString(Separateur.tiret) +
-            " (${FormatsDuSite.date(demande.creeLe.toInstant())})" + etape?.let { Separateur.point + it }.orEmpty(),
+        objet + " (${FormatsDuSite.date(demande.creeLe.toInstant())})" + etape?.let { Separateur.point + it }.orEmpty(),
     )
     val traiter = liens.traiter.takeIf { etape != null } ?: return@FlowCapsules
-    BoutonDeCarte(R.string.demandes_traiter, Modifier.testTag(ReperesFiches.traiter(demande.id))) { traiter(demande.id) }
+    // Deux demandes, deux boutons : lu seul, chacun dit la sienne.
+    val dit = stringResource(R.string.demandes_traiter) + Separateur.tiret + objet
+    BoutonDeCarte(R.string.demandes_traiter, Modifier.semantics { contentDescription = dit }.testTag(ReperesFiches.traiter(demande.id))) { traiter(demande.id) }
 }
 
 /** La nature de la fiche d'un sondage, déclarée par la couche commune (`RegistreDesMenus.fiches`). */

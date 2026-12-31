@@ -6,6 +6,7 @@ package fr.coprofirst.app.fonctions.espacecs.demandes
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import fr.coprofirst.api.modeles.DemandeDetail
+import fr.coprofirst.api.modeles.EntreeIn
 import fr.coprofirst.api.modeles.LigneStockOut
 import fr.coprofirst.api.modeles.StockOut
 import java.math.BigDecimal
@@ -59,9 +60,12 @@ internal val LigneStockOut.etatDuStock: EtatDeStock?
         else -> null
     }
 
-/** Les cases d'une entrée en stock (`AjoutStock.svelte`) : à l'initialisation, celles qui restent à compter, seules. */
+/** Le type d'une entrée en stock ; `null` : un type né depuis, que l'app ne sait pas entrer (#424). */
+internal fun typeDEntree(type: String): EntreeIn.Type? = EntreeIn.Type.entries.firstOrNull { it.value == type && it != EntreeIn.Type.UNKNOWN_DEFAULT_OPEN_API }
+
+/** Les cases d'une entrée en stock (`AjoutStock.svelte`), d'un type que l'app sait entrer : à l'initialisation, celles qui restent à compter, seules. */
 internal class CasesDeStock(stock: StockOut, type: String) {
-    private val cases = stock.lignes.filter { !it.sansBatiment && (type.isEmpty() || it.type == type) }
+    private val cases = stock.lignes.filter { !it.sansBatiment && typeDEntree(it.type) != null && (type.isEmpty() || it.type == type) }
     val initiale: Boolean = cases.any { !it.compte }
     val montrees: List<LigneStockOut> = if (initiale) cases.filter { !it.compte } else cases
 }

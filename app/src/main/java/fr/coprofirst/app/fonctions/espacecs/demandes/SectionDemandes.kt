@@ -12,10 +12,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalResources
+import fr.coprofirst.api.modeles.StockOut
 import fr.coprofirst.app.R
+import fr.coprofirst.app.commun.EtatChargement
 import fr.coprofirst.app.commun.FeuilleApercu
 import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
+import fr.coprofirst.app.commun.phrase
 import fr.coprofirst.app.commun.rememberChargement
 import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.navigation.LienDuSite
@@ -60,11 +63,14 @@ private fun MontrerLaDemandeVisee(contexte: ContexteOnglet, gestes: GestesDemand
     val ressources = LocalResources.current
     val ouvertes = gestes.lues.ouvertes.lu()
     val closes = gestes.lues.closes.lu()
-    LaunchedEffect(visee, ouvertes != null, closes != null) {
+    val echec = (gestes.lues.closes.etat as? EtatChargement.Echec)?.erreur
+    LaunchedEffect(visee, ouvertes != null, closes != null, echec) {
         if (montree || ouvertes == null) return@LaunchedEffect
         if (ouvertes.none { it.id == visee }) {
             if (closes == null) {
                 gestes.vue.closesLues = true
+                // Pas « montrée » : relues, elles l'ouvriront.
+                echec?.let { contexte.avis.dire(it.phrase(ressources), TonAvis.Erreur) }
                 return@LaunchedEffect
             }
             montree = true
@@ -84,9 +90,18 @@ internal fun FeuillesDesDemandes(gestes: GestesDemandes) {
         val sansEnvoi = if (depart is Depart.Stock) R.string.mesure_fermer else R.string.demandes_terminer
         FeuilleApercu(canaux, gestes.envoiDeFeuille, sansEnvoi, ReperesDemandes.APERCU, gestes::fermerApercu) { gestes.envoyer(depart, it) }
     }
-    // Un stock pas encore lu n'a pas de cases : la feuille s'ouvre avec lui.
-    val stock = gestes.lues.stock.lu()
-    gestes.vue.ajout?.takeIf { stock != null }?.let { FeuilleAjoutStock(stock ?: return, it, gestes) }
+    val ajout = gestes.vue.ajout ?: return
+    // Un stock pas encore lu n'a pas de cases : la feuille s'ouvre avec lui, puis le garde — une relecture n'emporte pas la saisie.
+    val stock = gestes.lues.stock.etat
+    var retenu by remember(ajout) { mutableStateOf<StockOut?>(null) }
+    LaunchedEffect(ajout, stock) {
+        if (retenu == null) when (stock) {
+            is EtatChargement.Pret -> retenu = stock.valeur
+            is EtatChargement.Echec -> gestes.abandonnerAjout(stock.erreur)
+            EtatChargement.EnCours -> Unit
+        }
+    }
+    retenu?.let { FeuilleAjoutStock(it, ajout, gestes) }
 }
 
 /** Où sont les blocs de l'onglet : `entete`, la barre d'onglets et le descriptif, quand la liste les porte. */

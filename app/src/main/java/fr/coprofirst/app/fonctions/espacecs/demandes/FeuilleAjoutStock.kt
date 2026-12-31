@@ -60,10 +60,10 @@ private data class Verification(val lues: List<EntreeLueOut> = emptyList(), val 
 @Composable
 internal fun FeuilleAjoutStock(stock: StockOut, type: String, gestes: GestesDemandes) {
     val cases = remember(stock, type) { CasesDeStock(stock, type) }
-    // Une valeur par case, dans l'ordre servi : le stock n'est pas relu tant que la feuille est ouverte.
+    // Une valeur par case, dans l'ordre servi : la feuille garde le stock sur lequel elle s'est ouverte.
     var textes by rememberSaveable(type) { mutableStateOf(cases.montrees.map { "" }) }
     var abandon by rememberSaveable { mutableStateOf(false) }
-    val ecrits = cases.montrees.mapIndexedNotNull { rang, ligne -> ligne.entree(textes.getOrElse(rang) { "" }).takeIf { decouperCodes(it.codes.orEmpty()).isNotEmpty() } }
+    val ecrits = cases.montrees.mapIndexedNotNull { rang, ligne -> ligne.entree(textes.getOrElse(rang) { "" })?.takeIf { decouperCodes(it.codes.orEmpty()).isNotEmpty() } }
     val verification = verifier(gestes.service, ecrits)
     val ecartes = verification.lues.sumOf { it.ecartes.size }
     val retenus = (ecrits.sumOf { decouperCodes(it.codes.orEmpty()).size } - ecartes).coerceAtLeast(0)
@@ -90,7 +90,7 @@ internal fun FeuilleAjoutStock(stock: StockOut, type: String, gestes: GestesDema
             }
         }
         BoutonsFeuille(envoi.enCours, ReperesDemandes.STOCK_ENREGISTRER, annuler, actif = retenus > 0 || cases.initiale) {
-            val partent = if (cases.initiale) cases.montrees.mapIndexed { rang, ligne -> ligne.entree(textes.getOrElse(rang) { "" }) } else ecrits
+            val partent = if (cases.initiale) cases.montrees.mapIndexedNotNull { rang, ligne -> ligne.entree(textes.getOrElse(rang) { "" }) } else ecrits
             envoi.lancer(effacer = true) { gestes.ajouter(partent) }
         }
     }
@@ -99,8 +99,8 @@ internal fun FeuilleAjoutStock(stock: StockOut, type: String, gestes: GestesDema
     }
 }
 
-private fun LigneStockOut.entree(codes: String) =
-    EntreeIn(EntreeIn.Type.entries.first { it.value == type }, batimentId, codes)
+/** `null` : un type que l'app ne sait pas entrer ; `CasesDeStock` ne le montre pas. */
+private fun LigneStockOut.entree(codes: String): EntreeIn? = typeDEntree(type)?.let { EntreeIn(it, batimentId, codes) }
 
 /** Demandé après une pause dans la saisie ; un code de plus, et la réponse en route ne compte plus. */
 @Composable

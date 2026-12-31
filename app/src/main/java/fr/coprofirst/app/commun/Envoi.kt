@@ -42,7 +42,7 @@ class Envoi(private val portee: CoroutineScope) {
     var enCours by mutableStateOf(false)
         private set
 
-    /** L'échec du dernier envoi ; un envoi réussi l'efface. */
+    /** L'échec du dernier envoi ; un envoi réussi l'efface, et `oublier`. */
     var erreur by mutableStateOf<ErreurService?>(null)
         private set
 
@@ -67,6 +67,11 @@ class Envoi(private val portee: CoroutineScope) {
                 enCours = false
             }
         }
+    }
+
+    /** L'échec ne concerne plus ce qui s'affiche : la feuille s'est fermée, et une autre part du même envoi (#812). */
+    fun oublier() {
+        erreur = null
     }
 
     /**

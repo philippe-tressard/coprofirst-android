@@ -114,13 +114,12 @@ internal class GestesDemandes(
 
     val lues: LecturesDemandes get() = lectures()
 
-    /** Joue un geste sur la demande, la remplace par celle que le serveur rend, puis le dit. */
+    /** Joue un geste sur la demande, la remplace par celle que le serveur rend, puis le dit. `fait` : ce que ce geste referme, et lui seul. */
     fun jouer(repere: String, demande: Int, annonce: Resources.() -> String, fait: () -> Unit = {}, geste: suspend ServiceDemandes.() -> DemandeDetail) {
         if (envoi.enCours) return
         touche = repere
         envoi.lancer(echec = { avis.dire(it.phrase(r), TonAvis.Erreur) }) {
             recevoir(relireSiEchec(demande) { service.geste() })
-            vue.reprise = null
             fait()
             avis.dire(r.annonce())
         }
@@ -186,19 +185,31 @@ internal class GestesDemandes(
 
     fun fermerApercu() {
         depart = null
+        envoiDeFeuille.oublier()
         avis.feuilleFermee()
     }
 
-    /** L'entrée en stock enregistrée : le stock est servi, la demande dépliée et la liste des badges se relisent. */
+    /** L'entrée en stock enregistrée : le stock est servi, les demandes et la liste des badges se relisent. */
     suspend fun ajouter(entrees: List<EntreeIn>) {
         service.ajouter(entrees).stock?.let { lues.stock.etat = EtatChargement.Pret(it) } ?: lues.stock.relire()
         avis.direApresFermeture(r.getString(R.string.stock_enregistre))
         fermerAjout()
         vue.ouverte?.let { relireSurPlace(it) } ?: registre()
+        relireLesOuvertes()
+    }
+
+    /** Ce qui vient d'entrer sert à toutes celles qui l'attendaient, pas à la seule dépliée. */
+    private suspend fun relireLesOuvertes() {
+        try {
+            lues.ouvertes.etat = EtatChargement.Pret(service.lignes())
+        } catch (_: ErreurService) {
+            // L'entrée est faite ; ce qui était montré reste jusqu'à la prochaine lecture.
+        }
     }
 
     fun fermerAjout() {
         vue.ajout = null
+        envoiDeFeuille.oublier()
         avis.feuilleFermee()
     }
 
@@ -206,6 +217,12 @@ internal class GestesDemandes(
     fun ouvrirAjout(type: String) {
         if (lues.stock.etat is EtatChargement.Echec) lues.stock.reessayer()
         vue.ajout = type
+    }
+
+    /** Le stock ne se lit pas : l'entrée demandée est abandonnée, sinon sa feuille s'ouvrirait seule à une lecture suivante. */
+    fun abandonnerAjout(echec: ErreurService) {
+        vue.ajout = null
+        avis.dire(echec.phrase(r), TonAvis.Erreur)
     }
 }
 

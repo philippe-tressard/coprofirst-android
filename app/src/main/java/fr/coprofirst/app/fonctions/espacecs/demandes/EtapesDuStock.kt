@@ -189,7 +189,7 @@ private fun RienEnStock(geste: GesteDEtape) = EncartAvertissement {
     val titre = if (demande.stockCompte) R.string.demandes_rien_en_stock else R.string.demandes_stock_a_initialiser
     Note(stringResource(titre, demande.stockLibelle), couleur = couleur, fort = true)
     Note(stringResource(R.string.demandes_attend_depuis, FormatsDuSite.date(demande.creeLe.toInstant())), couleur = couleur)
-    BoutonDeCarte(
+    if (typeDEntree(demande.type) != null) BoutonDeCarte(
         if (demande.deVigik) R.string.demandes_recu_vigik else R.string.demandes_recu_telecommandes, Modifier.testTag(ReperesDemandes.geste("recu")),
     ) { geste.gestes.ouvrirAjout(demande.type) }
 }

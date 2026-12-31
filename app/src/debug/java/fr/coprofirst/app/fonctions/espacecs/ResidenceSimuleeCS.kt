@@ -16,6 +16,7 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Le côté SERVEUR de l'Espace CS pour les tests (JVM et d'interface) : chaque route sert sa
@@ -52,7 +53,7 @@ class ResidenceSimuleeCS {
     var statutDeLaPersonne = "copropriétaire_bailleur"
 
     /** Les requêtes reçues : « MÉTHODE /chemin corps ». */
-    val recues = mutableListOf<String>()
+    val recues: MutableList<String> = CopyOnWriteArrayList()
 
     /** Le statut à rendre à la prochaine lecture du parc (`null` : la réponse servie). */
     var parcEnEchec: Int? = null
@@ -73,7 +74,7 @@ class ResidenceSimuleeCS {
     var planPlusRecent: Boolean = false
 
     fun repondre(methode: String, chemin: String, corps: String): Pair<Int, String> {
-        synchronized(this) { recues += "$methode $chemin $corps".trim() }
+        recues += "$methode $chemin $corps".trim()
         val route = chemin.substringBefore('?').removePrefix("/api")
         // Hors du verrou : une photo peut être retenue en route sans arrêter le reste.
         return materiel.repondre(methode, route, corps) ?: servir(methode, chemin, route, corps)

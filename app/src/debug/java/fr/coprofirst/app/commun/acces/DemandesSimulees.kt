@@ -46,6 +46,10 @@ class DemandesSimulees {
     /** Un autre membre du conseil a fait l'étape entre-temps : la prochaine étape est refusée, et déjà faite. */
     var faiteAilleurs = false
 
+    /** La lecture qui échoue (503) : le début de `MÉTHODE /route?requête` ; `null` : aucune. */
+    @Volatile
+    var enPanne: String? = null
+
     /** Le prix d'un badge ; `null` : pas réglé. */
     var prixCentimes: Int? = 2500
 
@@ -102,6 +106,7 @@ class DemandesSimulees {
     /** La réponse d'une de ces routes, ou `null` si la route n'est pas la sienne. `requete` : ce qui suit le `?`. */
     @Synchronized
     fun repondre(methode: String, route: String, requete: String, corps: String): Pair<Int, String>? {
+        if (enPanne?.let { "$methode $route?$requete".startsWith(it) } == true) return 503 to """{"detail": "Serveur en maintenance"}"""
         val envoye = corps.takeIf { it.startsWith("{") }?.let { Json.parseToJsonElement(it).jsonObject } ?: JsonObject(emptyMap())
         verifiee.matchEntire(route)?.let { m ->
             val demande = une(m.groupValues[1].toInt()).apply { listeVerifiee = true }

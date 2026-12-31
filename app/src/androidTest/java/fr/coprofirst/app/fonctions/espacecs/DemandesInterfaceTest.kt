@@ -186,9 +186,12 @@ class DemandesInterfaceTest {
         ecran.attendreTag(geste("affectation.valider"))
     }
 
-    /** Le commentaire du conseil et le refus : le demandeur lit le motif, jamais le commentaire. */
+    /**
+     * Le commentaire du conseil s'enregistre, et le demandeur lit le motif du refus. Le commentaire, lui, n'arrive pas à son
+     * téléphone : le contrat de ses demandes (`CommandeSuivie`) n'a pas ce champ.
+     */
     @Test
-    fun leDemandeurLitLeMotifDuRefusEtJamaisLeCommentaireDuConseil() {
+    fun leDemandeurLitLeMotifDuRefus() {
         val id = demandes.demander()
         ouvrir()
         ecran.toucherTag(ReperesDemandes.carte(id))
@@ -203,7 +206,6 @@ class DemandesInterfaceTest {
         ecran.runOnIdle { auConseil = false }
         ecran.toucherTag(ReperesMonLot.onglet("badges"))
         ecran.attendreTexte("Motif du refus : Un badge par occupant.")
-        assertEquals(0, ecran.onAllNodes(hasText("Déjà trois badges.", substring = true)).fetchSemanticsNodes().size)
     }
 
     /** Rien en stock : la demande attend, l'entrée en stock s'ouvre d'elle, et le code reçu s'y propose aussitôt. */
@@ -351,6 +353,8 @@ class DemandesInterfaceTest {
         ecran.toucherTag(ReperesOnglets.rubrique("À traiter"))
         ecran.attendreTag(ReperesValidations.COMPTEUR_COMMANDES)
         assertTrue(conseil.recues.any { "/admin/commandes-acces" in it })
+        listOf("approuver", "rejeter").forEach { ecran.amenerTag("${ReperesValidations.commande(71)}.$it").assertIsEnabled() }
+        assertEquals(0, ecran.onAllNodesWithTag(ReperesValidations.traiter(71)).fetchSemanticsNodes().size)
     }
 
     private companion object {
