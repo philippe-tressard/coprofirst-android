@@ -415,6 +415,11 @@ def autotest() -> bool:
         if juger(racine) != []:
             print(f"autotest : « --no-build-cache » refusé : {juger(racine)}")
             ok = False
+        # Une borne décimale se lit comme `arreter_emulateur.py` la lit (#844).
+        ci.write_text(BON.replace("--borne 36 ", "--borne 35.5 "), encoding="utf-8")
+        if juger(racine) != []:
+            print(f"autotest : « --borne 35.5 » refusé : {juger(racine)}")
+            ok = False
         ci.write_text(BON, encoding="utf-8")
         (racine / "gradle.properties").write_text("org.gradle.caching=True\n", encoding="utf-8")
         if len(juger(racine)) != 1:
