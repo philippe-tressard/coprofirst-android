@@ -80,6 +80,9 @@ object ReperesEspaceCS {
     fun badgesEcarts(type: TypeAcces) = "cs.badges.ecarts.${type.code}"
     fun badgesEcartsEntete(type: TypeAcces) = "${badgesEcarts(type)}.entete"
     fun badgesType(code: String) = "cs.badges.type.$code"
+
+    /** La ligne d'un porteur, par le premier accès qu'elle montre : un nom ne fait pas un repère. */
+    fun badgesPorteur(premier: String) = "cs.badges.porteur.$premier"
     fun badge(id: String) = "cs.badge.$id"
 
     const val COURRIELS_RAFRAICHIR = "courriels.rafraichir"

@@ -1,0 +1,26 @@
+// SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+// SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+
+package fr.coprofirst.app.commun
+
+import androidx.compose.foundation.lazy.LazyListState
+
+/**
+ * L'élément ouvert d'un accordéon (`ouvertOuSeul`, `accordeon.ts`) : celui qu'on a choisi, sinon le SEUL de sa liste, qui s'ouvre sans
+ * geste. `choix` : `null` tant que personne n'a touché ; `replie` : la personne a replié — on ne rouvre pas ce qu'elle a fermé. Un
+ * choix qui n'est plus dans la liste (filtrée, relue) vaut « pas de choix ».
+ */
+fun <E, C : Any> ouvertOuSeul(liste: List<E>, choix: C?, replie: Boolean, est: (E, C) -> Boolean): E? {
+    if (replie) return null
+    return choix?.let { retenu -> liste.firstOrNull { est(it, retenu) } } ?: liste.singleOrNull()
+}
+
+/**
+ * Dans une liste paresseuse, un bloc déplié est fait de plusieurs éléments : replier le voisin du dessus les retire, et la liste, calée
+ * sur l'un d'eux, sauterait plus bas que l'en-tête qu'on vient de toucher. Il reste sous le doigt — ou revient en haut, s'il dépassait.
+ * À appeler dans le geste, avant le rendu ; `retires` : combien d'éléments quittent la liste AU-DESSUS de lui.
+ */
+fun LazyListState.garderSousLeDoigt(cle: Any, retires: Int) {
+    val entete = layoutInfo.visibleItemsInfo.firstOrNull { it.key == cle } ?: return
+    requestScrollToItem((entete.index - retires).coerceAtLeast(0), -entete.offset.coerceAtLeast(0))
+}
