@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.espacecs.demandes
 
+import androidx.compose.runtime.saveable.SaverScope
 import fr.coprofirst.api.modeles.DemandeLigne
 import fr.coprofirst.api.modeles.LigneStockOut
 import fr.coprofirst.api.modeles.StatutCommande
@@ -82,6 +83,21 @@ class ReglesDemandesTest {
         assertEquals(listOf("vigik-tous"), tout.montrees.map { it.cle })
         assertFalse("ce que l'app ne sait pas compter ne fait pas une initialisation", tout.initiale)
         assertEquals(emptyList<String>(), CasesDeStock(stock, "bip_a_venir").montrees.map { it.cle })
+    }
+
+    /** L'écran recréé après une mise à jour de l'app : ce qu'une autre version a gardé se lit, ou se relit au serveur ; jamais une chute. */
+    @Test
+    fun leStockGardeDUneAutreVersionNeFaitRienTomber() {
+        val cinquante = StockOut(
+            (1..50).flatMap { listOf(ligne(batiment = it), ligne("telecommande", batiment = it)) }, totalVigik = 250, aInitialiser = false,
+            dernierEnvoiLe = OffsetDateTime.parse("2026-12-20T09:00:00Z"),
+        )
+        val garde = with(STOCK_GARDE) { SaverScope { true }.save(cinquante) }!!
+        assertEquals(cinquante, STOCK_GARDE.restore(garde))
+        assertTrue("des compteurs, pas les codes : ${garde.length} caractères pour 50 bâtiments", garde.length < 20_000)
+        assertEquals("un champ né depuis s'ignore", cinquante, STOCK_GARDE.restore(garde.replaceFirst("{", """{"a_venir": 1, """)))
+        assertNull("un champ qui manque", STOCK_GARDE.restore("""{"lignes": []}"""))
+        assertNull("une date illisible", STOCK_GARDE.restore(garde.replace("2026-12-20", "hier")))
     }
 
     private fun demandes(vararg ids: Int) = ids.map {

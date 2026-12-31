@@ -87,10 +87,10 @@ private fun MontrerLaDemandeVisee(contexte: ContexteOnglet, gestes: GestesDemand
     }
 }
 
-/** Le stock sur lequel la feuille s'est ouverte, d'un écran recréé à l'autre. */
-private val STOCK_GARDE = Saver<StockOut?, String>(
+/** Le stock sur lequel la feuille s'est ouverte, d'un écran recréé à l'autre : des compteurs. Illisible (gardé par une autre version de l'app), il se relit. */
+internal val STOCK_GARDE = Saver<StockOut?, String>(
     save = { stock -> stock?.let { Serializer.kotlinxSerializationJson.encodeToString(StockOut.serializer(), it) } },
-    restore = { Serializer.kotlinxSerializationJson.decodeFromString(StockOut.serializer(), it) },
+    restore = { garde -> runCatching { Serializer.kotlinxSerializationJson.decodeFromString(StockOut.serializer(), garde) }.getOrNull() },
 )
 
 /** Les deux feuilles qui s'ouvrent d'ici : l'envoi qu'on relit, et l'entrée en stock. */
