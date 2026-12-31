@@ -91,7 +91,7 @@ private fun ExemplaireEnMain(objet: ObjetRead, d: DetentionRead, sur: SurCarte) 
 @Composable
 private fun Place(objet: ObjetRead, sur: SurCarte) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        LieuDeRangement(objet.rangement)
+        LieuDeRangement(objet.ouSeRange)
         if (objet.stock) Precision(stringResource(R.string.materiel_en_stock, FormatsDuSite.nombre(objet.quantite)))
         if (objet.plusieurs) Precision(stringResource(R.string.materiel_place, FormatsDuSite.nombre(objet.disponibles), FormatsDuSite.nombre(objet.quantite)))
         val vu = objet.vuLe?.let { FormatsDuSite.dateCourte(it.toInstant()) }
@@ -149,8 +149,14 @@ private fun Historique(objet: ObjetRead, service: ServiceMateriel) {
                 lignes.forEach { d ->
                     Column {
                         TexteCourant(d.nom + d.fonction?.let { Separateur.tiret + it }.orEmpty())
-                        val periode = stringResource(R.string.locataires_du_au, FormatsDuSite.dateCourte(d.prisLe.toInstant()), FormatsDuSite.dateCourte(d.renduLe?.toInstant()))
-                        Note(periode + if (d.perdu == true) Separateur.point + stringResource(R.string.materiel_perdu) else "")
+                        val perdu = d.perdu == true
+                        Note(
+                            listOfNotNull(
+                                stringResource(R.string.locataires_du_au, FormatsDuSite.dateHeure(d.prisLe.toInstant()), FormatsDuSite.dateHeure(d.renduLe?.toInstant())),
+                                if (perdu) stringResource(R.string.materiel_perdu) else null,
+                                d.renduParUnAutre?.let { stringResource(if (perdu) R.string.materiel_note_par else R.string.materiel_retour_par, it) },
+                            ).joinToString(Separateur.point),
+                        )
                     }
                 }
             }

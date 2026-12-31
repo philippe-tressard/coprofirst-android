@@ -11,6 +11,9 @@ import fr.coprofirst.api.modeles.ObjetRead
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.texte.Recherche
 import fr.coprofirst.app.commun.texte.ReplisServis
+import fr.coprofirst.app.commun.texte.Separateur
+import fr.coprofirst.app.session.Installation
+import fr.coprofirst.app.session.VersionContrat
 import java.io.Serializable
 
 /**
@@ -48,7 +51,7 @@ internal data class FiltresMateriel(val recherche: String = "", val nature: Obje
 
     fun retient(objet: Objet): Boolean = (nature == null || objet.nature == nature) && suivi?.retient(objet) != false &&
         Recherche.contientTousLesMots(
-            listOf(objet.repere, objet.libelle, objet.rangement, objet.ouvreLibelle, objet.note) + objet.enMain.map { it.nom }, recherche,
+            listOf(objet.repere, objet.libelle, objet.rangement, objet.rangementLieu, objet.ouvreLibelle, objet.note) + objet.enMain.map { it.nom }, recherche,
         )
 }
 
@@ -115,6 +118,19 @@ internal fun Objet.pastilles(): List<PastilleObjet> = buildList {
     if (ouvreLibelle.isNotBlank()) add(PastilleObjet.Servie(ouvreLibelle))
 }
 
+/** Où il se range, en entier : « Bât. 2 › Caves — Local eau », le périmètre tel que le serveur le nomme. */
+internal val Objet.ouSeRange: String get() = listOfNotNull(rangementLieu?.ifBlank { null }, rangement).joinToString(Separateur.tiret)
+
+/**
+ * L'installation tient-elle le périmètre du rangement (#838) ? Le lieu servi, même vide, le prouve aussi : la version retenue d'une
+ * résidence peut dater d'avant sa mise à jour.
+ */
+internal fun List<Objet>.perimetreDuRangement(installation: Installation): Boolean =
+    installation.sert(VersionContrat.PERIMETRE_DU_RANGEMENT) || any { it.rangementLieu != null }
+
+/** Qui a enregistré le retour ou la perte, si c'est un autre que l'emprunteur (#839) : il rend d'ordinaire lui-même, et cela ne se dit pas. */
+internal val DetentionRead.renduParUnAutre: String? get() = renduParNom?.takeIf { it.isNotBlank() && it != nom }
+
 /** Les rangements déjà saisis, pour ne pas les réécrire. */
 internal fun List<Objet>.rangements(): List<String> = map { it.rangement }.distinct().sortedBy(Recherche::replier)
 
@@ -123,6 +139,8 @@ internal data class SaisieObjet(
     val nature: ObjetRead.Nature = ObjetRead.Nature.CLE,
     val libelle: String = "",
     val rangement: String = "",
+    /** Le périmètre où il se range, facultatif : des codes. */
+    val lieux: Set<String> = emptySet(),
     val quantite: String = "1",
     val repere: String = "",
     val ouvre: Set<String> = emptySet(),
@@ -131,6 +149,8 @@ internal data class SaisieObjet(
     val corrige: Int? = null,
     /** La quantité à l'ouverture d'une correction : inchangée, elle ne repart pas. */
     val lue: Int? = null,
+    /** De même le périmètre du rangement, qu'une installation plus ancienne ne connaît pas. */
+    val lieuxLus: Set<String> = emptySet(),
 ) : Serializable {
     val cle: Boolean get() = nature == ObjetRead.Nature.CLE
 
@@ -149,12 +169,13 @@ internal data class SaisieObjet(
     private val nombre: Int? get() = quantite.toIntOrNull()?.takeIf { it in bornes }
 
     /** La suivante : on vide un tiroir, elle est du même type, au même endroit. */
-    fun suivante() = SaisieObjet(nature = nature, rangement = rangement)
+    fun suivante() = SaisieObjet(nature = nature, rangement = rangement, lieux = lieux)
 
     fun aCreer() = ObjetCree(
         nature = ObjetCree.Nature.entries.first { it.value == nature.value },
         libelle = libelle.trim(), rangement = rangement.trim(), repere = repere.trim().ifEmpty { null }, quantite = nombre,
         perimetreCible = ouvre.sorted().takeIf { cle }, note = note.trim().ifEmpty { null }, photos = photos,
+        rangementPerimetre = lieux.sorted().ifEmpty { null },
     )
 
     /**
@@ -164,6 +185,7 @@ internal data class SaisieObjet(
     fun aCorriger() = ObjetModifie(
         libelle = libelle.trim(), rangement = rangement.trim(), repere = repere.trim(), quantite = nombre.takeIf { it != lue },
         perimetreCible = ouvre.sorted().takeIf { cle }, note = note.trim().ifEmpty { null },
+        rangementPerimetre = lieux.sorted().takeIf { lieux != lieuxLus },
     )
 
     companion object {
@@ -175,8 +197,9 @@ internal data class SaisieObjet(
         const val PHOTOS_MAX = 10
 
         fun de(objet: Objet) = SaisieObjet(
-            objet.nature, objet.libelle, objet.rangement, objet.quantite.toString(), objet.repere,
-            objet.perimetreCible.orEmpty().toSet(), objet.note.orEmpty(), objet.photosUrls.orEmpty(), corrige = objet.id, lue = objet.quantite,
+            objet.nature, objet.libelle, objet.rangement, objet.rangementPerimetre.orEmpty().toSet(), objet.quantite.toString(), objet.repere,
+            objet.perimetreCible.orEmpty().toSet(), objet.note.orEmpty(), objet.photosUrls.orEmpty(),
+            corrige = objet.id, lue = objet.quantite, lieuxLus = objet.rangementPerimetre.orEmpty().toSet(),
         )
     }
 }

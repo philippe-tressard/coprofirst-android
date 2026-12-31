@@ -9,7 +9,9 @@ import fr.coprofirst.app.commun.Chargeur
 import fr.coprofirst.app.commun.EtatChargement
 import fr.coprofirst.app.commun.acces.PersonneExterieure
 import fr.coprofirst.app.commun.relireSiRefuse
+import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.session.ErreurService
+import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -139,6 +141,19 @@ class ServiceMaterielTest {
         assertEquals(listOf("Alix DEMO"), service.historique(1).map { it.nom })
     }
 
+    /** #839 : qui a enregistré la fin d'un emprunt ne se dit que si c'est un autre, et si son compte existe encore. */
+    @Test
+    fun leRetourNeNommeQuUnAutreQueLEmprunteur() = runTest {
+        val mien = requireNotNull(service.prendre(1, null).lemien)
+        service.rendre(mien.id)
+        val rendu = service.historique(1).single()
+        assertNull("rendu par l'emprunteur", rendu.renduParUnAutre)
+        assertEquals("rendu par un autre", "Alix DEMO", rendu.copy(nom = "Camille EXEMPLE").renduParUnAutre)
+        assertNull("le compte n'existe plus", rendu.copy(nom = "Camille EXEMPLE", renduParNom = null).renduParUnAutre)
+        service.perdre(2, 51)
+        assertEquals("perdu, noté par un autre", listOf(true to "Alix DEMO"), service.historique(2).map { it.perdu to it.renduParUnAutre })
+    }
+
     @Test
     fun onConfieAUneSeuleDesTrois() = runTest {
         val retour = RetourSaisi(LocalDate.of(2027, 1, 9))
@@ -195,6 +210,40 @@ class ServiceMaterielTest {
         assertEquals("C-09", cree.repere)
         assertEquals("la suivante est du même type, au même endroit", SaisieObjet(rangement = " Tiroir "), saisie.suivante())
         assertNull("un matériel n'ouvre rien", saisie.copy(nature = ObjetRead.Nature.MATERIEL, ouvre = setOf("bat:1")).aCreer().perimetreCible)
+    }
+
+    /** #838 : le périmètre s'ajoute au lieu exact, pour les trois types, et la recherche le lit. */
+    @Test
+    fun leRangementDitSonPerimetre() = runTest {
+        banc.residence.materiel.perimetreDuRangement = true
+        assertEquals("non précisé, le lieu exact seul", "Tiroir", service.ajouter(SaisieObjet(libelle = "Cave", rangement = "Tiroir").aCreer()).ouSeRange)
+        assertFalse(recue(), "rangement_perimetre" in recue())
+        TypeDObjet.entries.forEach { type ->
+            val saisie = SaisieObjet(libelle = "Essai", rangement = "Local eau", lieux = setOf("bat_a/toit")).de(type)
+            val range = service.ajouter(saisie.aCreer())
+            assertTrue(recue(), "\"rangement_perimetre\":[\"bat_a/toit\"]" in recue())
+            assertEquals("Bâtiment A › Toit${Separateur.tiret}Local eau", range.ouSeRange)
+            assertTrue(FiltresMateriel("batiment toit").retient(range))
+            assertEquals("la suivante est au même endroit", setOf("bat_a/toit"), saisie.suivante().lieux)
+
+            val fiche = SaisieObjet.de(range)
+            assertNull("inchangé, il ne repart pas", fiche.copy(note = "x").aCorriger().rangementPerimetre)
+            assertEquals("vidé, il s'efface", "", service.corriger(range.id, fiche.copy(lieux = emptySet()).aCorriger()).rangementLieu)
+            assertTrue(recue(), "\"rangement_perimetre\":[]" in recue())
+        }
+    }
+
+    /** La porte 4.56.0 : une installation plus ancienne ne propose pas le champ, et ne reçoit rien d'elle qui le nomme. */
+    @Test
+    fun lePerimetreDuRangementSeProposeOuLInstallationLeTient() = runTest {
+        fun installation(contrat: VersionContrat) = Installation("https://residence.test", "Les Glycines", contrat.toString())
+        val anciennes = service.tout()
+        assertTrue(anciennes.perimetreDuRangement(installation(VersionContrat.PERIMETRE_DU_RANGEMENT)))
+        assertFalse(anciennes.perimetreDuRangement(installation(VersionContrat.CONSOMMABLES)))
+        service.corriger(1, SaisieObjet.de(objet(1)).copy(note = "x").aCorriger())
+        assertFalse(recue(), "rangement_perimetre" in recue())
+        banc.residence.materiel.perimetreDuRangement = true
+        assertTrue("le lieu servi, même vide, le prouve", service.tout().perimetreDuRangement(installation(VersionContrat.CONSOMMABLES)))
     }
 
     @Test

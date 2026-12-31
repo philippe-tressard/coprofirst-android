@@ -154,6 +154,8 @@ class MaterielInterfaceTest {
         ecran.attendreTexte("C-09 est rendu : Tiroir du bureau")
         ecran.toucherTag(geste("historique", NEUVE))
         ecran.attendreTexte("Paul ESSAI")
+        // #839 : l'heure de Paris, et qui a enregistré le retour, puisque ce n'est pas lui.
+        ecran.attendreTexte("du 20 déc. 2026, 10:00 au 21 déc. 2026, 09:12${Separateur.point}retour enregistré par Alix DEMO")
     }
 
     /** Deux comptes du même nom : leur courriel les distingue, dans la liste et une fois choisi ; un nom seul au monde n'en montre pas. */
@@ -351,6 +353,32 @@ class MaterielInterfaceTest {
         ecran.amenerTag(ReperesMateriel.FICHE_NOM).assertTextContains("Portail")
     }
 
+    /** #838 : le périmètre du rangement se choisit à côté du lieu exact, se lit sur la carte, et passe à la fiche suivante. */
+    @Test
+    fun lePerimetreDuRangementSeSaisitEtSeLitSurLaCarte() {
+        residence.materiel.perimetreDuRangement = true
+        ouvrir(contrat = VersionContrat.PERIMETRE_DU_RANGEMENT.toString())
+        ecran.toucherTag(ReperesMateriel.AJOUTER)
+        saisir(ReperesMateriel.FICHE_NOM, "Portail")
+        saisir(ReperesMateriel.FICHE_LIEU, "Local eau")
+        ecran.toucherTag(ReperesMateriel.FICHE_PERIMETRE)
+        ecran.toucherTag("${ReperesMateriel.FICHE_PERIMETRE}.choix.bat_a")
+        ecran.toucherTag(ReperesMateriel.FICHE_ENREGISTRER)
+        ecran.attendreTexte("Fiche ajoutée")
+        assertTrue(residence.materiel.dernierCorps, "\"rangement_perimetre\":[\"bat_a\"]" in residence.materiel.dernierCorps)
+        ecran.attendreTexte("Bâtiment A › Toit${Separateur.tiret}Local eau")
+        ecran.toucherTag(ReperesMateriel.AJOUTER)
+        ecran.attendreTag("${ReperesMateriel.FICHE_PERIMETRE}.lieu", useUnmergedTree = true)
+    }
+
+    @Test
+    fun uneInstallationPlusAncienneNeProposePasLePerimetreDuRangement() {
+        ouvrir()
+        ecran.toucherTag(ReperesMateriel.AJOUTER)
+        ecran.amenerTag(ReperesMateriel.FICHE_LIEU)
+        ecran.onNodeWithTag(ReperesMateriel.FICHE_PERIMETRE).assertDoesNotExist()
+    }
+
     /** Une photo ajoutée à une fiche qui existe est déjà gardée : il n'y a rien à abandonner. */
     @Test
     fun unePhotoDejaGardeeNeRetientPasLaFiche() {
@@ -399,6 +427,8 @@ class MaterielInterfaceTest {
         ecran.attendreTexte("Ascenseurs du Parc (fictif) a perdu C-05 ? L’exemplaire ne compte plus parmi ceux qui restent.")
         ecran.toucherTag(ReperesMateriel.CONFIRMER)
         ecran.attendreTexte("1 exemplaire perdu")
+        ecran.toucherTag(geste("historique", 2))
+        ecran.attendreTexte("perdu${Separateur.point}noté par Alix DEMO")
         ecran.toucherTag(ReperesMateriel.bandeau("materiel"))
         ecran.toucherTag(ReperesMateriel.carte(3))
         ecran.toucherTag(geste("dossier", 3))
