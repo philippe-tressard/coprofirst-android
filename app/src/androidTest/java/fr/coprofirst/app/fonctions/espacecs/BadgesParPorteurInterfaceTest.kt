@@ -86,6 +86,24 @@ class BadgesParPorteurInterfaceTest {
         ecran.attendreTag(PERSONNE, "Porteur non renseigné")
     }
 
+    /** #841 : la clé servie sépare deux homonymes ; l'un n'emporte ni les accès ni l'ouverture de l'autre. */
+    @Test
+    fun deuxHomonymesOntChacunLeurLigne() {
+        residence.clesDePorteur = true
+        ouvrir()
+        val homonyme = ReperesEspaceCS.badgesPorteur("vigik-9")
+        ecran.attendreTag(ALIX, "2 accès")
+        ecran.attendreTag(homonyme, "1 accès")
+        ecran.toucherTag(homonyme)
+        ecran.amenerTag(ReperesEspaceCS.badge("vigik-9")).assertIsDisplayed()
+        lireSurLaLigne(ALIX, "Replié")
+        aucun("vigik-1", "telecommande-3")
+        ecran.toucherTag(ALIX)
+        ecran.amenerTag(ReperesEspaceCS.badge("telecommande-3")).assertIsDisplayed()
+        lireSurLaLigne(homonyme, "Replié")
+        aucun("vigik-9")
+    }
+
     @Test
     fun unPorteurSeulARepondreSOuvreSansGeste() {
         ouvrir()
