@@ -3,6 +3,10 @@
 
 package fr.coprofirst.app.fonctions.residence
 
+import androidx.compose.runtime.LaunchedEffect
+import fr.coprofirst.app.commun.EtatAccordeon
+import fr.coprofirst.app.commun.MessageErreur
+import fr.coprofirst.app.commun.amenerSiVise
 import fr.coprofirst.app.commun.miseenpage.rangeeChoisie
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -52,8 +56,8 @@ import fr.coprofirst.app.session.SessionOuverte
 import java.time.Instant
 
 /**
- * L'onglet « Fiche », comme l'iOS (`FicheView`) : la résidence, ses règles, ses plans, son
- * règlement, ses comptes-rendus d'AG et ses diagnostics — dans l'ordre du site. En lecture :
+ * L'onglet « Fiche », comme le site : la photo et l'identité de la résidence, puis un bandeau par rubrique (#840) — règles,
+ * plans, règlement, comptes-rendus d'AG, diagnostics —, pliés à l'arrivée, un seul ouvert à la fois (`plis`). En lecture :
  * la fiche, les documents et les rapports se déposent et se corrigent sur le site.
  */
 @Composable
@@ -62,42 +66,71 @@ fun OngletFiche(
     session: SessionOuverte?,
     locataire: Boolean,
     ouvrir: OuvrirFiche,
+    plis: EtatAccordeon,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
-        RubriqueFiche.ouvertes(locataire).forEach { RubriqueDeLaFiche(it, contenu, session, ouvrir) }
+    val rubriques = RubriqueFiche.ouvertes(locataire) - RubriqueFiche.Identite
+    SuivreLaCible(contenu, ouvrir) { if (it in rubriques) plis.ouvrir(it.id) else ouvrir.vu() }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        CorpsDeRubrique(RubriqueFiche.Identite, contenu, session, ouvrir)
+        val ouverte = plis.ouvert(rubriques, RubriqueFiche::id)
+        rubriques.forEach { rubrique ->
+            val depliee = rubrique == ouverte
+            RubriquePliable(
+                stringResource(rubrique.titre), contenu.compte(rubrique), depliee, { plis.basculer(rubrique.id, depliee) }, ReperesResidence.rubrique(rubrique),
+                Modifier.amenerSiVise(depliee && ouvrir.cible == CibleDeLaFiche.Rubrique(rubrique), ouvrir.vu),
+                precision = if (rubrique in contenu.enEchec) stringResource(R.string.residence_chargement_impossible) else null,
+            ) { CorpsDeRubrique(rubrique, contenu, session, ouvrir) }
+        }
     }
 }
 
-/**
- * Une rubrique de la Fiche : dans l'onglet, toutes à la suite ; dans le carnet du pliable, celle
- * que le sommaire ouvre en face de lui (#287). Écrite une fois pour les deux.
- */
+/** Une rubrique de la Fiche en face du sommaire, dans le carnet du pliable (#287) : le sommaire en montre déjà une à la fois, elle ne se plie pas. */
 @Composable
 fun RubriqueDeLaFiche(rubrique: RubriqueFiche, contenu: ContenuFiche, session: SessionOuverte?, ouvrir: OuvrirFiche) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (rubrique != RubriqueFiche.Identite) EnTeteRubrique(stringResource(rubrique.titre))
+        CorpsDeRubrique(rubrique, contenu, session, ouvrir)
+    }
+}
+
+/** Ce qu'un lien vise : sa rubrique, à ouvrir dès que la Fiche est lue ; ce que la Fiche n'a pas s'oublie. */
+@Composable
+fun SuivreLaCible(contenu: ContenuFiche, ouvrir: OuvrirFiche, mener: (RubriqueFiche) -> Unit) {
+    LaunchedEffect(contenu, ouvrir.cible) {
+        val cible = ouvrir.cible ?: return@LaunchedEffect
+        contenu.rubriqueVisee(cible)?.let(mener) ?: ouvrir.vu()
+    }
+}
+
+/** Le contenu d'une rubrique, sans son titre — écrit une fois pour l'onglet et pour le carnet du pliable. */
+@Composable
+private fun CorpsDeRubrique(rubrique: RubriqueFiche, contenu: ContenuFiche, session: SessionOuverte?, ouvrir: OuvrirFiche) {
+    contenu.enEchec[rubrique]?.let { return MessageErreur(it, reessayer = ouvrir.relire) }
     when (rubrique) {
         RubriqueFiche.Identite -> Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             BanniereResidence(contenu.fiche, session)
             CarteFiche(contenu, ouvrir.syndic)
         }
         RubriqueFiche.Regles -> RubriqueRegles(contenu, ouvrir.document)
-        RubriqueFiche.Plans ->
-            RubriqueDocuments(R.string.residence_plans, R.string.residence_plans_vide, contenu.plans, contenu, Nature.Plan, ouvrir.document)
-        RubriqueFiche.Reglement ->
-            RubriqueDocuments(R.string.residence_reglement, R.string.residence_reglement_vide, contenu.reglements, contenu, Nature.Reglement, ouvrir.document)
-        RubriqueFiche.ComptesRendus -> RubriqueDocuments(
-            R.string.residence_comptes_rendus, R.string.residence_comptes_rendus_vide, contenu.comptesRendus, contenu,
-            Nature.Assemblee, ouvrir.document,
-        )
+        RubriqueFiche.Plans -> RubriqueDocuments(R.string.residence_plans_vide, contenu.plans, contenu, Nature.Plan, ouvrir)
+        RubriqueFiche.Reglement -> RubriqueDocuments(R.string.residence_reglement_vide, contenu.reglements, contenu, Nature.Reglement, ouvrir)
+        RubriqueFiche.ComptesRendus -> RubriqueDocuments(R.string.residence_comptes_rendus_vide, contenu.comptesRendus, contenu, Nature.Assemblee, ouvrir)
         RubriqueFiche.Diagnostics -> RubriqueDiagnostics(contenu, ouvrir)
     }
 }
 
-/** Ce que la Fiche ouvre : un document, un rapport (celui qui s'ouvre tourne), l'annuaire du syndic. */
+/**
+ * Ce que la Fiche ouvre : un document, un rapport (celui qui s'ouvre tourne), l'annuaire du syndic. `cible` : ce qu'un lien y vise,
+ * jusqu'à ce qu'on l'ait montré (`vu`) ; `relire` : après une rubrique en échec.
+ */
 class OuvrirFiche(
     val document: (DocumentResidence) -> Unit = {},
     val rapport: (RapportDiagnostic) -> Unit = {},
     val rapportEnCours: Int? = null,
     val syndic: () -> Unit = {},
+    val cible: CibleDeLaFiche? = null,
+    val vu: () -> Unit = {},
+    val relire: () -> Unit = {},
 )
 
 /** La photo de la résidence, au format du site (16/5), et son nom en légende. */

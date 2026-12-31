@@ -6,9 +6,12 @@ package fr.coprofirst.app.fonctions.residence
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -22,6 +25,7 @@ import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.annuaire.ReperesContact
 import fr.coprofirst.app.commun.attendre
 import fr.coprofirst.app.commun.attendreDisparition
+import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.miseenpage.EnFenetreLarge
@@ -29,9 +33,11 @@ import fr.coprofirst.app.commun.miseenpage.LocalPageDuCarnet
 import fr.coprofirst.app.commun.miseenpage.TailleDeLEcran
 import fr.coprofirst.app.commun.toucher
 import fr.coprofirst.app.commun.toucherTag
+import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.fonctions.annuaire.AnnuaireSimule
 import fr.coprofirst.app.fonctions.annuaire.EcranAnnuaire
 import fr.coprofirst.app.navigation.DroitsOnglet
+import fr.coprofirst.app.navigation.OngletVise
 import fr.coprofirst.app.navigation.fermerLaFiche
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -50,9 +56,11 @@ class ResidenceInterfaceTest {
     val ecran = createComposeRule()
     private val residence = ResidenceSimulee()
 
-    private fun ouvrir(droits: DroitsOnglet = DroitsOnglet(proprioOuCS = true, cs = true)) = ecran.setContent {
-        ThemeCoproFirst { EcranMaResidence(residence, AnnuaireSimule(), droits, null) }
+    private fun ouvrir(droits: DroitsOnglet = DroitsOnglet(proprioOuCS = true, cs = true), vise: OngletVise? = null) = ecran.setContent {
+        ThemeCoproFirst { EcranMaResidence(residence, AnnuaireSimule(), droits, null, ongletVise = vise) }
     }
+
+    private fun bandeau(rubrique: RubriqueFiche) = ReperesResidence.rubrique(rubrique)
 
     @Test
     fun lesTroisOngletsDeLaResidence() {
@@ -60,14 +68,82 @@ class ResidenceInterfaceTest {
         ecran.attendreTexte("AA0-000-000") // la Fiche s'ouvre d'abord
 
         ecran.toucherTag("onglet.carnet")
+        ecran.attendreTexte("1 visite attendue dont l'échéance est dépassée :")
+        ecran.toucherTag(ReperesResidence.equipement("chaufferie"))
         ecran.attendreTexte("Révision annuelle de la chaudière")
-        ecran.attendreTexte("1 visite attendue")
         // Un contrat qui n'a pas commencé : « À venir » sous « Contrat », lu avec sa date (#220).
         ecran.attendre(hasContentDescription("À venir", substring = true))
 
         ecran.toucherTag("onglet.reglement")
         ecran.attendreTexte("Puis-je installer une climatisation sur mon balcon ?")
         ecran.amenerTag(ReperesResidence.POSER).assertIsNotEnabled() // question vide : rien à poser
+    }
+
+    /** #840 : la Fiche arrive pliée sous l'identité, chaque bandeau dit son compte, et n'en ouvrir un second replie le premier. */
+    @Test
+    fun laFicheSePlieEtNOuvreQuUneRubrique() {
+        residence.enEchec = setOf(RubriqueFiche.Regles)
+        ouvrir()
+        ecran.attendreTexte("AA0-000-000")
+        ecran.amenerTag(bandeau(RubriqueFiche.Plans)).assertTextContains("2")
+        ecran.onNodeWithText(PLAN).assertDoesNotExist()
+        // Une lecture ratée se lit sur le bandeau, jamais « 0 » ; déplié, il dit la raison.
+        ecran.amenerTag(bandeau(RubriqueFiche.Regles)).assertTextContains("Chargement impossible").assert(!hasText("0"))
+        ecran.toucherTag(bandeau(RubriqueFiche.Regles))
+        ecran.attendreTexte("Le serveur ne répond pas.")
+
+        ecran.toucherTag(bandeau(RubriqueFiche.Plans))
+        ecran.attendreTexte(PLAN)
+        ecran.attendreDisparition(hasText("Le serveur ne répond pas."))
+        ecran.toucherTag(bandeau(RubriqueFiche.Diagnostics))
+        ecran.attendreTexte("DTG — rapport final")
+        ecran.attendreDisparition(hasText(PLAN))
+        ecran.toucherTag(bandeau(RubriqueFiche.Diagnostics))
+        ecran.attendreDisparition(hasText("DTG — rapport final"))
+    }
+
+    /** #840 : un lien vers un document déplie la rubrique qui le porte et l'amène à l'écran ; on peut ensuite la replier. */
+    @Test
+    fun unLienVersUnRapportOuvreSaRubrique() {
+        ouvrir(vise = OngletVise("fiche", "diag-5"))
+        ecran.attendreTexte("DTG — rapport final")
+        ecran.onNodeWithText("DTG — rapport final").assertIsDisplayed()
+        ecran.toucherTag(bandeau(RubriqueFiche.Diagnostics))
+        ecran.attendreDisparition(hasText("DTG — rapport final"))
+        ecran.toucherTag("onglet.carnet")
+        ecran.toucherTag("onglet.fiche")
+        ecran.attendreTexte("AA0-000-000")
+        ecran.onNodeWithText("DTG — rapport final").assertDoesNotExist()
+    }
+
+    /** #840 : « Voir le règlement dans la Fiche » n'arrive pas sur des bandeaux pliés. */
+    @Test
+    fun leRenvoiAuReglementOuvreSaRubrique() {
+        ouvrir()
+        ecran.toucherTag("onglet.reglement")
+        ecran.toucherTexte("Voir le règlement dans la Fiche")
+        ecran.attendreTexte("Version consolidée.")
+        ecran.onNodeWithTag(bandeau(RubriqueFiche.Reglement)).assertIsDisplayed()
+    }
+
+    /** #840 : plié, un équipement dit son dernier fait PASSÉ et ses visites attendues ; filtré, le seul affiché s'ouvre sans geste. */
+    @Test
+    fun leCarnetSePlieParEquipement() {
+        ouvrir()
+        ecran.toucherTag("onglet.carnet")
+        ecran.amenerTag(ReperesResidence.equipement("chaufferie")).assertTextContains("Le plus récent : 28 oct. 2026").assertTextContains("3")
+        ecran.amenerTag(ReperesResidence.equipement("ascenseur")).assertTextContains("⚠️ 1 visite attendue")
+        ecran.onNodeWithText(REVISION).assertDoesNotExist()
+        ecran.toucherTag(ReperesResidence.equipement("chaufferie"))
+        ecran.attendreTexte(REVISION)
+        ecran.toucherTag(ReperesResidence.equipement(""))
+        ecran.attendreTexte("Remplacement d'un luminaire du hall")
+        ecran.attendreDisparition(hasText(REVISION))
+
+        ecran.toucherTag(ReperesResidence.PERIMETRE)
+        ecran.toucherTexte("Bâtiment A")
+        ecran.attendreDisparitionTag(ReperesResidence.equipement("chaufferie"))
+        ecran.attendreTexte("Contrat d'entretien de l'ascenseur")
     }
 
     /**
@@ -125,8 +201,14 @@ class ResidenceInterfaceTest {
         ecran.fermerLaFiche()
         ecran.attendreTexte("AA0-000-000")
 
+        // En face du sommaire, une rubrique ne se plie pas : il en montre déjà une à la fois (#840).
+        ecran.toucherTag("residence.sommaire.rubrique.plans")
+        ecran.attendreTexte(PLAN)
+        ecran.onNodeWithTag(bandeau(RubriqueFiche.Plans)).assertDoesNotExist()
+
         ecran.toucherTag("residence.sommaire.onglet.carnet")
-        ecran.attendreTexte("Révision annuelle de la chaudière")
+        ecran.toucherTag(ReperesResidence.equipement("chaufferie"))
+        ecran.attendreTexte(REVISION)
         ecran.onNodeWithTag("residence.sommaire.onglet.carnet").assertIsSelected()
         assertEquals("onglet.carnet", page.value)
 
@@ -226,6 +308,7 @@ class ResidenceInterfaceTest {
     }
 
     private companion object {
-        const val DELAI_MS = 10_000L
+        const val PLAN = "Plan de masse de la résidence"
+        const val REVISION = "Révision annuelle de la chaudière"
     }
 }
