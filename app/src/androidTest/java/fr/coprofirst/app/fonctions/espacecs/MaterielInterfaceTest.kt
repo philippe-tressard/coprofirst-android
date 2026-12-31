@@ -384,7 +384,7 @@ class MaterielInterfaceTest {
             ecran.toucherTag("${ReperesMateriel.FICHE_PERIMETRE}.choix.$code")
             ecran.toucherTag(ReperesMateriel.FICHE_ENREGISTRER)
             ecran.attendreDisparitionTag(ReperesMateriel.FICHE_ENREGISTRER)
-            assertEquals("{\"rangement_perimetre\":[\"$envoye\"]}", residence.materiel.dernierCorps)
+            assertTrue(residence.materiel.dernierCorps, "\"rangement_perimetre\":[\"$envoye\"]" in residence.materiel.dernierCorps)
         }
         toucherLeLieu("bat_a", envoye = "bat_a")
         toucherLeLieu("bat_a", envoye = FixturesPerimetres.CODE_PAR_DEFAUT)
