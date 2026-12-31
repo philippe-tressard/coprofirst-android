@@ -3,6 +3,7 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
+import fr.coprofirst.app.commun.acces.DemandesSimulees
 import fr.coprofirst.app.commun.arrivee.ArriveesSimulees
 import fr.coprofirst.app.commun.arrivee.LotsDuNomSimules
 import fr.coprofirst.app.commun.perimetres.FixturesPerimetres
@@ -40,6 +41,12 @@ class ResidenceSimuleeCS {
     /** Les clés et le matériel de la copropriété (#814). */
     val materiel = MaterielSimule()
 
+    /** Les demandes de badge et le stock (#812). */
+    var demandes = DemandesSimulees()
+
+    /** La liste de tous les badges sert aussi ceux du stock. */
+    var stockDansLeParc = false
+
     /** Le statut de la personne 31, dont la fiche se lit (#737 : un locataire se voit proposer un bail). */
     var statutDeLaPersonne = "copropriétaire_bailleur"
 
@@ -76,6 +83,7 @@ class ResidenceSimuleeCS {
         compteTraite.matchEntire(route)?.let { m -> return traiterCompte(m.groupValues[1].toInt(), corps) }
         commandeTraitee.matchEntire(route)?.let { m -> return traiterCommande(m.groupValues[1].toInt(), corps) }
         if (methode == "POST" && accueil.matches(route)) return 200 to FixturesEspaceCS.accueil(issueDuGroupe(corps))
+        demandes.repondre(methode, route, chemin.substringAfter('?', ""), corps)?.let { return it }
         annuaire.repondre(methode, route, corps, chemin.substringAfter('?', ""))?.let { return it }
         arrivees.repondre(methode, route, corps)?.let { return it }
         lotsDuNom.repondre(route, corps)?.let { return it }
@@ -89,7 +97,7 @@ class ResidenceSimuleeCS {
             "GET /admin/comptes-en-attente" -> 200 to JsonArray(comptes).toString()
             "GET /admin/commandes-acces" -> 200 to JsonArray(commandes).toString()
             "GET /acces/admin/vigiks" -> parcEnEchec?.let { it to """{"detail": "Accès réservé au conseil syndical"}""" }
-                ?: (200 to if (grandParc > 0) FixturesEspaceCS.grandParc(grandParc) else FixturesEspaceCS.VIGIKS)
+                ?: (200 to if (grandParc > 0) FixturesEspaceCS.grandParc(grandParc) else vigiks())
             "GET /acces/admin/telecommandes" -> 200 to FixturesEspaceCS.TELECOMMANDES
             "GET /acces/admin/constats-badges" -> constats(FixturesEspaceCS.CONSTATS_BADGES)
             "GET /acces/admin/constats-telecommandes" -> constats(FixturesEspaceCS.CONSTATS_TELECOMMANDES)
@@ -121,6 +129,9 @@ class ResidenceSimuleeCS {
             else -> 404 to """{"detail": "Not Found"}"""
         }
     }
+
+    private fun vigiks(): String =
+        if (stockDansLeParc) JsonArray(lire(FixturesEspaceCS.VIGIKS) + demandes.enStock()).toString() else FixturesEspaceCS.VIGIKS
 
     private fun issueDuGroupe(corps: String): String? =
         groupe?.let { if (Json.parseToJsonElement(corps).jsonObject["partager_whatsapp"]?.jsonPrimitive?.content == "true") it else "non_demande" }

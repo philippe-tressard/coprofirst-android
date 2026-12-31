@@ -96,7 +96,6 @@ La traduction anglaise de values/textes_fiches_cs.xml : mêmes noms, même ordre
     <string name="fiches_jamais">Never</string>
     <string name="fiches_adresse_verifiee">Address verified</string>
     <string name="fiches_compte_ferme_le">Account closed on</string>
-    <string name="fiches_commandes_en_attente">Pending orders</string>
     <string name="fiches_changement_de_profil">Profile change</string>
     <string name="fiches_demande_en_attente">A request is waiting for the co-owners\' council</string>
     <string name="fiches_le_bien">The property</string>

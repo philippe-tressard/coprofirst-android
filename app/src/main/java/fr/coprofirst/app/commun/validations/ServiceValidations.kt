@@ -7,7 +7,9 @@ import fr.coprofirst.api.modeles.AccueilParLeConseil
 import fr.coprofirst.api.modeles.CommandeAccesEnAttente
 import fr.coprofirst.api.modeles.CommandeAction
 import fr.coprofirst.api.modeles.CompteAction
+import fr.coprofirst.api.modeles.DemandeLigne
 import fr.coprofirst.api.modeles.UserRead
+import fr.coprofirst.api.routes.AccesApi
 import fr.coprofirst.api.routes.AdminApi
 import fr.coprofirst.app.commun.PhraseAvis
 import fr.coprofirst.app.commun.TonAvis
@@ -30,6 +32,12 @@ interface ServiceValidations {
 
     /** GET /admin/commandes-acces. */
     suspend fun commandesEnAttente(): List<CommandeEnAttente>
+
+    /**
+     * GET /acces/demandes : les mêmes, là où elles se traitent pas à pas (#812) — elles s'ouvrent, et ne s'acceptent plus d'ici.
+     * `null` : l'installation ne le fait pas, et la file garde ses deux gestes.
+     */
+    suspend fun demandesPasAPas(): List<DemandeLigne>? = null
 
     /**
      * POST /admin/comptes/{id}/traiter — `valider` ou `refuser`. Rend l'`annonce` du
@@ -61,6 +69,9 @@ class ServiceValidationsApi(private val session: SessionOuverte) : ServiceValida
 
     override suspend fun commandesEnAttente() =
         session.appeler { b, c -> AdminApi(b, c).getAdminCommandesAcces().map { it.lu() } }
+
+    override suspend fun demandesPasAPas() =
+        if (session.installation.sert(VersionContrat.DEMANDES_DE_BADGE)) session.appeler { b, c -> AccesApi(b, c).getAccesDemandes() } else null
 
     override suspend fun traiterCompte(id: Int, valider: Boolean, lots: Set<Int>?) = session.appeler { b, c ->
         val action = CompteAction(if (valider) "valider" else "refuser", importIds = lots?.sorted())

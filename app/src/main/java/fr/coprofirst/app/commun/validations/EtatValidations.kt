@@ -6,6 +6,7 @@ package fr.coprofirst.app.commun.validations
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import fr.coprofirst.api.modeles.DemandeLigne
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.GestesParElement
 import fr.coprofirst.app.commun.PhraseAvis
@@ -14,14 +15,15 @@ import fr.coprofirst.app.commun.gestesParElement
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 
-/** La file chargée : comptes à valider, demandes d'accès. */
-data class FileDeTravail(val comptes: List<CompteEnAttente>, val commandes: List<CommandeEnAttente>)
+/** La file chargée : comptes à valider, demandes d'accès ; `demandes` : celles qui se traitent pas à pas (#812), à la place des `commandes`. */
+data class FileDeTravail(val comptes: List<CompteEnAttente>, val commandes: List<CommandeEnAttente>, val demandes: List<DemandeLigne>? = null)
 
 /** Les deux lectures de la file, ensemble, comme l'iOS (`async let`). */
 suspend fun ServiceValidations.file(): FileDeTravail = coroutineScope {
     val comptes = async { comptesEnAttente() }
-    val commandes = async { commandesEnAttente() }
-    FileDeTravail(comptes.await(), commandes.await())
+    val demandes = async { demandesPasAPas() }
+    val pasAPas = demandes.await()
+    FileDeTravail(comptes.await(), if (pasAPas == null) commandesEnAttente() else emptyList(), pasAPas)
 }
 
 /** Plusieurs annonces en une phrase : le premier ton qui n'est pas un succès l'emporte. */
@@ -40,6 +42,8 @@ class EtatValidations(private val service: ServiceValidations, file: FileDeTrava
         private set
     var commandes by mutableStateOf(file.commandes)
         private set
+
+    val demandes: List<DemandeLigne>? = file.demandes
 
     val groupeOffert: Boolean get() = service.groupeOffert
 

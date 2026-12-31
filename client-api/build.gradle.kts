@@ -13,6 +13,8 @@ import greffe.memeSchemaHorsGreffes
 import greffe.methodeGreffee
 import greffe.parametreGreffe
 import greffe.parametres
+import greffe.reponseGreffee
+import greffe.schemasCites
 import greffe.valeursGreffees
 
 plugins {
@@ -38,6 +40,7 @@ val genere = layout.buildDirectory.dir("generated/openapi")
 // CORPS (#758) : une route du plancher dont le corps prend au-dessus un schéma neuf, celui du plancher plus des champs
 // facultatifs (`corpsGreffe`).
 // METHODES (#798) : une méthode qu'une route du plancher gagne au-dessus, écrite `/route:methode` (`methodeGreffee`).
+// REPONSES (#812) : la réponse d'une route du plancher sous un schéma neuf, celui du plancher plus des champs, `/route:methode` (`reponseGreffee`).
 // PARAMETRES (#772) : un paramètre de requête facultatif qu'une route du plancher prend au-dessus (`parametreGreffe`).
 // VALEURS (#779) : une valeur qu'une énumération du plancher gagne au-dessus (`valeursGreffees`).
 // ECARTEES (#747) : les routes dépréciées du plancher que l'app n'appelle pas, laissées hors du client (`ecarter`).
@@ -57,6 +60,7 @@ val greffer by tasks.registering {
         val facultatifs = cles["FACULTATIFS"].orEmpty().split(' ').filter { it.isNotBlank() }
         val corps = cles["CORPS"].orEmpty().split(' ').filter { it.isNotBlank() }
         val methodes = cles["METHODES"].orEmpty().split(' ').filter { it.isNotBlank() }
+        val rendues = cles["REPONSES"].orEmpty().split(' ').filter { it.isNotBlank() }
         val aAjouter = cles["PARAMETRES"].orEmpty().split(' ').filter { it.isNotBlank() }
         val valeurs = cles["VALEURS"].orEmpty().split(' ').filter { it.isNotBlank() }
         val lecteur = groovy.json.JsonSlurper()
@@ -64,10 +68,10 @@ val greffer by tasks.registering {
         val contrat = lecteur.parse(plancher) as MutableMap<String, Any?>
         @Suppress("UNCHECKED_CAST")
         ecarter(cles["ECARTEES"].orEmpty().split(' ').filter { it.isNotBlank() }, contrat["paths"] as MutableMap<String, Any?>)
-        if (chemins.isEmpty() && champs.isEmpty() && corps.isEmpty() && methodes.isEmpty() && aAjouter.isEmpty() && valeurs.isEmpty()) {
-            require(!auDessus.exists()) { "contrat/au-dessus/ sans GREFFES, CHAMPS, CORPS, METHODES, PARAMETRES ni VALEURS : la greffe est morte, retirer le dossier" }
+        if (chemins.isEmpty() && champs.isEmpty() && corps.isEmpty() && methodes.isEmpty() && rendues.isEmpty() && aAjouter.isEmpty() && valeurs.isEmpty()) {
+            require(!auDessus.exists()) { "contrat/au-dessus/ sans GREFFES, CHAMPS, CORPS, METHODES, REPONSES, PARAMETRES ni VALEURS : la greffe est morte, retirer le dossier" }
         } else {
-            require(auDessus.exists()) { "GREFFES, CHAMPS, CORPS, METHODES, PARAMETRES ou VALEURS sans contrat/au-dessus/openapi.json : bash scripts/importer-contrat.sh" }
+            require(auDessus.exists()) { "GREFFES, CHAMPS, CORPS, METHODES, REPONSES, PARAMETRES ou VALEURS sans contrat/au-dessus/openapi.json : bash scripts/importer-contrat.sh" }
             @Suppress("UNCHECKED_CAST")
             val haut = lecteur.parse(auDessus) as Map<String, Any?>
             @Suppress("UNCHECKED_CAST")
@@ -75,13 +79,6 @@ val greffer by tasks.registering {
             @Suppress("UNCHECKED_CAST")
             val schemas = (contrat["components"] as MutableMap<String, Any?>)["schemas"] as MutableMap<String, Any?>
             val schemasHaut = (haut["components"] as Map<*, *>)["schemas"] as Map<*, *>
-            fun cites(noeud: Any?): List<String> = when (noeud) {
-                is Map<*, *> -> noeud.entries.flatMap { (cle, valeur) ->
-                    if (cle == "\$ref" && valeur is String) listOf(valeur.substringAfterLast('/')) else cites(valeur)
-                }
-                is List<*> -> noeud.flatMap { cites(it) }
-                else -> emptyList()
-            }
             val aGreffer = ArrayDeque<String>()
             // Avant tout le reste : un schéma cité plus bas se juge contre l'énumération complétée.
             valeurs.groupBy({ it.substringBefore('.') }, { it.substringAfter('.') }).forEach { (nom, neuves) ->
@@ -110,13 +107,13 @@ val greffer by tasks.registering {
                     "schéma $nom changé au-dessus du plancher hors de CHAMPS : la greffe ne réécrit pas le plancher"
                 }
                 noms.forEach { proprietes[it] = hautes[it] }
-                aGreffer += noms.flatMap { cites(hautes[it]) }
+                aGreffer += noms.flatMap { schemasCites(hautes[it]) }
             }
             chemins.forEach { chemin ->
                 require(chemin !in routes) { "greffe morte : $chemin est au plancher — le retirer de GREFFES" }
                 val route = (haut["paths"] as Map<*, *>)[chemin] ?: error("$chemin absent de contrat/au-dessus/openapi.json")
                 routes[chemin] = route
-                aGreffer += cites(route)
+                aGreffer += schemasCites(route)
             }
             corps.forEach { chemin ->
                 @Suppress("UNCHECKED_CAST")
@@ -129,14 +126,21 @@ val greffer by tasks.registering {
                 val operation = methodeGreffee(cite, routes, haut["paths"] as Map<*, *>)
                 val (chemin, methode) = coupee(cite)
                 routes[chemin] = (routes[chemin] as Map<*, *>) + (methode to operation)
-                aGreffer += cites(operation)
+                aGreffer += schemasCites(operation)
+            }
+            rendues.forEach { cite ->
+                val change = reponseGreffee(cite, routes, haut["paths"] as Map<*, *>, schemas, schemasHaut)
+                val (chemin, methode) = coupee(cite)
+                val route = routes[chemin] as Map<*, *>
+                routes[chemin] = route + (methode to (route[methode] as Map<*, *>) + ("responses" to change.reponses))
+                aGreffer += change.schema
             }
             aAjouter.forEach { cite ->
                 val ajoute = parametreGreffe(cite, routes, haut["paths"] as Map<*, *>)
                 @Suppress("UNCHECKED_CAST")
                 val route = routes[cite.substringBefore('?')] as MutableMap<String, Any?>
                 route[ajoute.methode] = (route[ajoute.methode] as Map<*, *>) + ("parameters" to parametres(route, ajoute.methode) + ajoute.parametre)
-                aGreffer += cites(ajoute.parametre)
+                aGreffer += schemasCites(ajoute.parametre)
             }
             while (aGreffer.isNotEmpty()) {
                 val nom = aGreffer.removeFirst()
@@ -147,7 +151,7 @@ val greffer by tasks.registering {
                     require(memeSchema(schemas[nom], haute)) { "schéma $nom changé au-dessus du plancher : la greffe ne réécrit pas le plancher" }
                 } else {
                     schemas[nom] = haute
-                    aGreffer += cites(haute)
+                    aGreffer += schemasCites(haute)
                 }
             }
             val auPlancher = ((lecteur.parse(plancher) as Map<*, *>)["components"] as Map<*, *>)["schemas"] as Map<*, *>
@@ -169,22 +173,25 @@ val greffer by tasks.registering {
         // Un point du plan des lots (#660) est un tuple de nombres (`prefixItems`, OpenAPI 3.1), que le générateur ne sait pas
         // lire : il en faisait des `JsonElement`. La même donnée, dite en liste, se lit `List<Double>` ; de même un tuple dont
         // toutes les places portent le même schéma (#639). Des places différentes arrêtent le build plutôt que de se lire à moitié.
-        fun sansTuples(noeud: Any?): Any? = when (noeud) {
+        // Un booléen à valeur imposée (`const`, #812 : `AncienIn.desactive`) y devenait une énumération de booléens, qui ne se
+        // compile pas : il se lit booléen, et le serveur dit la valeur qu'il refuse.
+        fun lisibles(noeud: Any?): Any? = when (noeud) {
             is Map<*, *> -> {
                 val tuple = noeud["prefixItems"] as? List<*>
                 if (tuple == null) {
-                    noeud.mapValues { sansTuples(it.value) }
+                    val lu = if (noeud["type"] == "boolean") noeud - "const" else noeud
+                    lu.mapValues { lisibles(it.value) }
                 } else {
                     val place = requireNotNull(tuple.distinct().singleOrNull() as? Map<*, *>) { "tuple illisible par le client généré : $noeud" }
-                    noeud - "prefixItems" + ("items" to if (place["type"] == "number") place + ("format" to "double") else sansTuples(place))
+                    noeud - "prefixItems" + ("items" to if (place["type"] == "number") place + ("format" to "double") else lisibles(place))
                 }
             }
-            is List<*> -> noeud.map { sansTuples(it) }
+            is List<*> -> noeud.map { lisibles(it) }
             else -> noeud
         }
         sortie.get().asFile.apply {
             parentFile.mkdirs()
-            writeText(groovy.json.JsonOutput.toJson(sansTuples(contrat)))
+            writeText(groovy.json.JsonOutput.toJson(lisibles(contrat)))
         }
     }
 }

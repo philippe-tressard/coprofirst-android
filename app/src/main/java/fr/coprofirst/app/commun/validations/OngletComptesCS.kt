@@ -51,7 +51,8 @@ import kotlinx.coroutines.launch
  * LA FILE DE TRAVAIL du conseil, comme l'iOS (`Commun/Validations`, `OngletComptesCS`) :
  * deux compteurs, les comptes à valider, puis les demandes de badges et de télécommandes.
  * Chaque ligne s'approuve ou se rejette ; l'approbation d'un compte demande s'il s'agit
- * d'un nouvel arrivant (feuille), celle d'une commande les codes remis.
+ * d'un nouvel arrivant (feuille), celle d'une commande les codes remis — sauf là où une demande se traite pas à pas (#812) :
+ * « Traiter » l'ouvre dans « Badges & télécommandes ».
  *
  * Prête à poser dans n'importe quelle page à onglets : « Comptes & accès » (onglet
  * `validations`) de l'Espace CS et « À traiter » du Paramétrage (#26) l'ouvrent toutes
@@ -63,7 +64,7 @@ fun OngletComptesCS(contexte: ContexteOnglet, compteTraite: () -> Unit = {}) {
     val service = remember(contexte.session) { ServiceValidationsApi(contexte.session) }
     val arrivees = remember(contexte.session) { ServiceArriveesApi(contexte.session) }
     val lotsDuNom = remember(contexte.session) { ServiceLotsDuNomApi(contexte.session) }
-    OngletComptesCS(service, arrivees, lotsDuNom, contexte.avis, contexte.actualisation, compteTraite)
+    OngletComptesCS(service, arrivees, lotsDuNom, contexte.avis, contexte.actualisation, OuTraiter.depuis(contexte), compteTraite)
 }
 
 /** La même file, sur un service donné. */
@@ -74,11 +75,12 @@ fun OngletComptesCS(
     lotsDuNom: ServiceLotsDuNom,
     avis: AvisDuGeste,
     actualisation: Int,
+    ou: OuTraiter,
     compteTraite: () -> Unit = {},
 ) {
     Chargement(charger = { service.file() }, cle = actualisation, squelette = { SqueletteFile() }) { file, _ ->
         val etat = remember(file) { EtatValidations(service, file, compteTraite) }
-        FileValidations(etat, avis, arrivees, lotsDuNom)
+        FileValidations(etat, avis, arrivees, lotsDuNom, ou)
     }
 }
 
@@ -91,7 +93,7 @@ private sealed interface Demande {
 }
 
 @Composable
-private fun FileValidations(etat: EtatValidations, avis: AvisDuGeste, arrivees: ServiceArrivees, lotsDuNom: ServiceLotsDuNom) {
+private fun FileValidations(etat: EtatValidations, avis: AvisDuGeste, arrivees: ServiceArrivees, lotsDuNom: ServiceLotsDuNom, ou: OuTraiter) {
     val portee = rememberCoroutineScope()
     val ressources = LocalResources.current
     var demande by remember { mutableStateOf<Demande?>(null) }
@@ -111,7 +113,7 @@ private fun FileValidations(etat: EtatValidations, avis: AvisDuGeste, arrivees: 
     }
 
     Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        Compteurs(etat.comptes.size, etat.commandes.size)
+        Compteurs(etat.comptes.size, etat.demandes?.size ?: etat.commandes.size)
         echec?.let { MessageErreur(it) }
         Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
             Intertitre(stringResource(R.string.espacecs_titre_comptes), ecartAuDessus = 0.dp)
@@ -122,7 +124,8 @@ private fun FileValidations(etat: EtatValidations, avis: AvisDuGeste, arrivees: 
         }
         Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
             Intertitre(stringResource(R.string.espacecs_titre_commandes), ecartAuDessus = 0.dp)
-            if (etat.commandes.isEmpty()) Vide(R.string.espacecs_aucune_commande)
+            if (etat.demandes.orEmpty().isEmpty() && etat.commandes.isEmpty()) Vide(R.string.espacecs_aucune_commande)
+            etat.demandes.orEmpty().forEach { CarteDemandeEnAttente(it, ou) }
             etat.commandes.forEach { commande ->
                 CarteCommande(commande, etat.enCours == commande.id, { demande = Demande.Accepter(commande) }, { demande = Demande.RejeterCommande(commande) })
             }
@@ -241,6 +244,7 @@ object ReperesValidations {
     const val COMPTEUR_COMMANDES = "cs.compteur.commandes"
     fun compte(id: Int) = "cs.compte.$id"
     fun commande(id: Int) = "cs.commande.$id"
+    fun traiter(id: Int) = "cs.commande.$id.traiter"
     const val REJET_CONFIRMER = "cs.rejet.confirmer"
     const val COMMANDE_CODES = "cs.commande.codes"
     const val COMMANDE_ACCEPTER = "cs.commande.accepter"

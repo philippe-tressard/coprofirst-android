@@ -143,7 +143,7 @@ sauf `ID appareil`, partagé avec Google pour l'acheminement des notifications e
 | `Autres infos` | Informations personnelles › Autres informations | mot de passe, preuve d'une passkey (signée par l'appareil, sans la clé, #638 ; ou le code à usage unique que le navigateur rapporte, #698), société, fonction (celle d'une personne extérieure à qui un badge, une clé ou un matériel est confié, #632, #814), statut et bâtiment demandés, réglages du compte, rôles donnés par un administrateur, réponses facultatives sur une arrivée ou un achat (date, biens, achat à plusieurs, #737) | obligatoire | Fonctionnement de l'app, Gestion du compte, Analyses |
 | `Photos` | Photos et vidéos › Photos | la photo de profil que la personne choisit elle-même dans le sélecteur du système (aucune permission) ; toute personne qui a un compte dans la résidence peut la voir (#798). Celles d'une clé ou d'un matériel de la copropriété, que le conseil syndical ou l'administrateur prend ou choisit, lues par eux seuls (#814). L'app ne reçoit aucune autre image ; chacune est réduite et réécrite sur l'appareil avant de partir, sans lieu, date ni modèle | facultatif | Fonctionnement de l'app, Gestion du compte |
 | `Messages` | Messages › Autres messages dans l'application | les messages d'une affaire | facultatif | Fonctionnement de l'app, Analyses |
-| `Contenu utilisateur` | Activité dans les applications › Autre contenu généré par l'utilisateur | affaires, annonces, idées, avis, votes, commentaires, questions, demandes de badge, fiches des clés et du matériel de la copropriété (#814) | facultatif | Fonctionnement de l'app, Analyses |
+| `Contenu utilisateur` | Activité dans les applications › Autre contenu généré par l'utilisateur | affaires, annonces, idées, avis, votes, commentaires, questions, demandes de badge et leur traitement par le conseil (codes, prix, commentaires, #812), fiches des clés et du matériel de la copropriété (#814) | facultatif | Fonctionnement de l'app, Analyses |
 | `Interactions` | Activité dans les applications › Interactions avec l'application | les écrans vus, sous le chemin de la page équivalente du site, le canal « android » et la classe de l'appareil (téléphone, tablette, TV, montre, voiture, ordinateur ; ni modèle, ni version du système, ni identifiant, #77) : la mesure d'audience de la résidence, rattachée au compte s'il répond « Oui, avec mon nom » ; comptée par jour sans lui s'il répond « Non, anonyme » (#769) ; **jamais** s'il a refusé avant ce texte | facultatif | Analyses |
 | `ID appareil` | Identifiants de l'appareil ou autres | le jeton d'appareil des notifications (FCM), l'identifiant d'installation Firebase et l'abonnement (#280), seulement après « Activer », relais allumé (`RelaisPush.ACTIF`) ; le jeton de la montre Wear OS reliée et son identifiant (#207), seulement si une montre porte l'app (liaison allumée, `LiaisonMontre.ACTIF`) ; **partagés avec Google** (Firebase Cloud Messaging, Data Layer de Wear OS), pour l'acheminement seulement, sans contenu | facultatif | Fonctionnement de l'app |
 
@@ -232,6 +232,18 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `deleteSondagesSondageIdCommentairesCommentaireId` | — |
 | `postAccesCommandes` | `Contenu utilisateur` |
 | `postAccesDeclarerBadge` | `Contenu utilisateur` |
+| `postAccesMesCommandesCommandeIdListeVerifiee` | — |
+| `postAccesDemandesDemandeIdAncien` | — |
+| `postAccesDemandesDemandeIdCodes` | `Contenu utilisateur` |
+| `postAccesDemandesDemandeIdAffectation` | — |
+| `postAccesDemandesDemandeIdSite` | — |
+| `postAccesDemandesDemandeIdRemise` | `Nom` `Contenu utilisateur` |
+| `postAccesDemandesDemandeIdFacturation` | `Contenu utilisateur` |
+| `postAccesDemandesDemandeIdRefus` | `Contenu utilisateur` |
+| `putAccesDemandesDemandeIdCommentaire` | `Contenu utilisateur` |
+| `postAccesDemandesDemandeIdListe` | — |
+| `postAccesStock` | `Contenu utilisateur` |
+| `postAccesStockEnvoi` | — |
 | `patchAccesTelecommandesTcIdPerdu` | — |
 | `patchAccesVigiksVigikIdPerdu` | — |
 | `postBailleurBauxBailIdRecupererAcces` | — |
