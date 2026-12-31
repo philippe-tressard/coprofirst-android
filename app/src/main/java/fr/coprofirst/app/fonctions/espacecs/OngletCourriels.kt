@@ -97,7 +97,7 @@ fun OngletCourriels(contexte: ContexteOnglet) {
 private fun RechercheDesCourriels(saisie: String, saisir: (String) -> Unit, verdict: VerdictCherche?, choisir: (VerdictCherche?) -> Unit) {
     ChampRecherche(saisie, saisir, stringResource(R.string.fil_rechercher), ReperesEspaceCS.COURRIELS_RECHERCHE)
     RangeeDefilante {
-        VerdictCherche.entries.forEach { v ->
+        VERDICTS_CHERCHES.forEach { v ->
             val libelle = TablesEspaceCS.verdicts[v.value]?.libelle ?: return@forEach
             Pastille(
                 libelle, retenue = v == verdict,

@@ -57,8 +57,8 @@ class ServiceAnnoncesCourrielsTest {
     /** Chaque verdict que le contrat filtre a son libellé du site : la rangée n'en tait aucun. */
     @Test
     fun chaqueVerdictQuiSeFiltreALeLibelleDuSite() {
-        assertEquals(listOf("a_classer", "accepte", "relance", "refuse", "ignore"), VerdictCherche.entries.map { it.value })
-        assertTrue(VerdictCherche.entries.all { it.value in TablesEspaceCS.verdicts })
+        assertEquals(listOf("a_classer", "accepte", "relance", "refuse", "ignore"), VERDICTS_CHERCHES.map { it.value })
+        assertTrue(VERDICTS_CHERCHES.all { it.value in TablesEspaceCS.verdicts })
     }
 
     @Test
