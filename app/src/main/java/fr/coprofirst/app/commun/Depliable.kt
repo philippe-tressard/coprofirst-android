@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
@@ -55,6 +56,20 @@ fun EnTeteDepliable(
         contenu()
         Icon(if (ouvert) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null, tint = teinte)
     }
+}
+
+/** L'élément qu'un lien vise s'amène à l'écran dès qu'il paraît, une fois : `vu` le dit à l'écran, qui l'oublie. */
+@Composable
+fun Modifier.amenerSiVise(vise: Boolean, vu: () -> Unit): Modifier {
+    val ancre = remember { BringIntoViewRequester() }
+    LaunchedEffect(vise) {
+        if (vise) {
+            withFrameNanos { }
+            ancre.bringIntoView()
+            vu()
+        }
+    }
+    return bringIntoViewRequester(ancre)
 }
 
 /**

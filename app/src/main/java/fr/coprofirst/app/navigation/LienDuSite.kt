@@ -31,6 +31,10 @@ object LienDuSite {
     private const val NATURE_AFFAIRE = "affaire"
     private const val NATURE_SONDAGE = "sondage"
 
+    /** Où se lisent les documents de la résidence : la page et l'onglet de `pages.ts`. */
+    private const val PAGE_RESIDENCE = "residence"
+    private const val ONGLET_FICHE = "fiche"
+
     fun destination(chemin: String): Destination? {
         val segments = segments(chemin)
         // La route des affaires (`/tickets`, celle d'une affaire `/tickets/<id>`) : la table générée.
@@ -70,7 +74,11 @@ object LienDuSite {
 
     /** La page du menu à cette adresse, sinon l'onglet qui la porte, et ce que `lien` y nomme. */
     private fun pageOuOnglet(segments: List<String>, lien: String): Destination.Page? =
-        ("/" + segments.joinToString("/")).let { page(it) ?: onglet(it)?.sur(lien) }
+        ("/" + segments.joinToString("/")).let { page(it)?.surUnDocument(lien) ?: onglet(it)?.sur(lien) }
+
+    /** `/residence#doc-12`, `#diag-3` (#840) : la Fiche reçoit ce que l'ancre nomme, et ouvre la rubrique qui le porte. */
+    private fun Destination.Page.surUnDocument(lien: String): Destination.Page =
+        lien.substringAfter('#', "").takeIf { id == PAGE_RESIDENCE && (documentVise(it) ?: rapportVise(it)) != null }?.let { copy(onglet = ONGLET_FICHE, sous = it) } ?: this
 
     /**
      * Ce que nomme l'ancre (`#objet-12`, #814 ; `#demande-acces-7`, #812) : l'onglet le reçoit à la place d'un sous-onglet, et le
@@ -81,6 +89,11 @@ object LienDuSite {
 
     /** L'identifiant de l'objet visé dans son onglet ; `null` : `sous` nomme autre chose, ou rien. */
     fun objetVise(sous: String?): Int? = numero(sous, "objet-")
+
+    /** Le document, ou le rapport de diagnostic, visé dans la Fiche de la résidence (#840). */
+    fun documentVise(sous: String?): Int? = numero(sous, "doc-")
+
+    fun rapportVise(sous: String?): Int? = numero(sous, "diag-")
 
     /** Celui de la demande de badge visée (#812). */
     fun demandeVisee(sous: String?): Int? = numero(sous, ANCRE_D_UNE_DEMANDE)
