@@ -282,13 +282,7 @@ private fun ResidenceOuverte(
         ficheDUneListe = marque.enColonne // sinon, plié puis déplié, elle reviendrait sans sa liste (#817)
         if (marque.enColonne) colonne.retenir()
     }
-    // Un lien d'application : l'écran visé ; une page que le compte ne voit pas, l'accueil (l'iOS, #333).
-    LaunchedEffect(lien) {
-        val vise = lien ?: return@LaunchedEffect
-        parcours.remettreLaQuestion()
-        if (!ouvrir(vise)) aller(accueil ?: EtatResidence.PLUS)
-        lienSuivi()
-    }
+    PoserLeLien(lien, etat.droitsConnus, parcours, avis, ouvrir, lienSuivi) { aller(accueil ?: EtatResidence.PLUS) }
     PageVue(
         when {
             fiche != null -> CheminsDeLApp.fiche(ficheNature, ficheId)

@@ -138,7 +138,8 @@ internal class EtatMateriel(
  *
  * 🔒 Au conseil et à l'administration seulement, le serveur en décide : où se range une clé et ce qu'elle ouvre ne sortent d'ici ni
  * par un partage de la liste, ni par une alerte, qui ne dit que le repère et la date — `/materiel` n'est pas une lecture gardée hors
- * ligne. Divergence déclarée : le QR code d'une étiquette ne s'ouvre pas encore dans l'app, mais dans le navigateur (#816).
+ * ligne. Divergence déclarée : le QR code d'une étiquette (`LienDuSite`, #816) ouvre la fiche ici pour les résidences dont
+ * l'adresse est au manifeste ; pour une autre, dans le navigateur — Android ne laisse aucune app réclamer une adresse inconnue.
  */
 @Composable
 fun OngletMateriel(contexte: ContexteOnglet) {
@@ -206,7 +207,7 @@ fun OngletMateriel(contexte: ContexteOnglet) {
 /** Les blocs qui précèdent les cartes : les boutons, puis la recherche et ses filtres. */
 private const val BLOCS_DE_TETE = 2
 
-/** L'alerte d'un retour attendu vise sa fiche (`#objet-12`) : elle s'ouvre, ou l'on dit pourquoi elle ne se montre pas. */
+/** L'alerte d'un retour attendu, ou le QR code d'une étiquette (#816), vise sa fiche (`#objet-12`) : elle s'ouvre, ou l'on dit pourquoi elle ne se montre pas. */
 @Composable
 private fun MontrerLaFicheVisee(contexte: ContexteOnglet, objets: List<ObjetRead>?, etat: EtatMateriel) {
     var montree by rememberSaveable(contexte.vise) { mutableStateOf(false) }

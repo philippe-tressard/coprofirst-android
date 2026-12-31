@@ -31,8 +31,7 @@ import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.EtatVide
 import fr.coprofirst.app.commun.FeuillePleine
-import fr.coprofirst.app.commun.MessageErreur
-import fr.coprofirst.app.commun.pieces.reglagesDeLApp
+import fr.coprofirst.app.commun.pieces.CameraRefusee
 import fr.coprofirst.app.commun.pieces.rememberDroitDeCamera
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -62,7 +61,7 @@ fun FeuilleScannerQR(fermer: () -> Unit, reconnu: (String) -> Unit) {
                 explication = stringResource(R.string.scanner_indisponible_explication),
             )
             droit.accorde -> CameraQR(reconnu, indisponible = { indisponible = true })
-            droit.refuse -> MessageErreur(stringResource(R.string.camera_refusee), Modifier.padding(Mise.marge), R.string.reglages_ouvrir) { contexte.reglagesDeLApp() }
+            droit.refuse -> CameraRefusee(Modifier.padding(Mise.marge))
         }
     }
 }

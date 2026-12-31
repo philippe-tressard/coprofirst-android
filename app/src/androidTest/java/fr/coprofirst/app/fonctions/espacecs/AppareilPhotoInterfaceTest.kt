@@ -140,7 +140,7 @@ class AppareilPhotoInterfaceTest {
     fun leDroitRefuseSeRendDansLesReglages() {
         ouvrir()
         ecran.toucherTag(ReperesMateriel.FICHE_PHOTO)
-        ecran.attendreTexte("dans les réglages de l’appareil")
+        ecran.attendreTexte("CoproFirst n’a pas accès à l’appareil photo. Autorisez-le dans Autorisations › Appareil photo.")
         ecran.amenerTag(ReperesMateriel.FICHE_GALERIE).assertIsEnabled()
         ecran.toucherTexte("Ouvrir les réglages")
         ecran.attendreQue("les réglages de l'app s'ouvrent") {
@@ -160,7 +160,7 @@ class AppareilPhotoInterfaceTest {
         ecran.setContent {
             CompositionLocalProvider(LocalActivityResultRegistryOwner provides systeme) { ThemeCoproFirst { FeuilleScannerQR(fermer = {}) {} } }
         }
-        ecran.attendreTexte("dans les réglages de l’appareil")
+        ecran.attendreTexte("CoproFirst n’a pas accès à l’appareil photo. Autorisez-le dans Autorisations › Appareil photo.")
         ecran.attendreTexte("Ouvrir les réglages")
     }
 

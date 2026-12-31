@@ -18,7 +18,8 @@ class LienDApplicationTest {
 
     @Test
     fun leCheminDUnLienSansSonAncre() {
-        assertEquals("/tickets/12", LienDApplication.chemin("https://residence.exemple.test/tickets/12#msg-4"))
+        assertEquals("/tickets/12#msg-4", LienDApplication.chemin("https://residence.exemple.test/tickets/12#msg-4"))
+        assertEquals("/tickets/12", LienDApplication.chemin("https://residence.exemple.test/tickets/12?de=courriel"))
         assertEquals("", LienDApplication.chemin("https://residence.exemple.test"))
         assertEquals("", LienDApplication.chemin("pas un lien"))
     }

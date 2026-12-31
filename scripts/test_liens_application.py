@@ -12,6 +12,7 @@ table : il s'écrit à la main. Il se confronte donc ici à ce qu'il recopie —
 - la page des affaires qu'il ouvre (`/tickets` et `/tickets/…`) est la route de la page
   `mes-demandes` de la table GÉNÉRÉE (`contrat/tables-clients.json`), celle que lit
   `CheminDuSite.affaires` ;
+- l'adresse du QR code d'une étiquette (#816) est la route de l'onglet `materiel` de cette table ;
 - le retour de la connexion par le navigateur (#698) a son PROPRE filtre — hôtes et chemins d'un même filtre se
   croisent —, qui réclame l'adresse que l'app attend (`DemandeNavigateur`), et rien d'autre.
 
@@ -77,6 +78,14 @@ def route_des_affaires(tables: dict) -> str:
     return route
 
 
+def route_du_materiel(tables: dict) -> str:
+    onglets = [o for p in tables["tables"]["pages"]["valeur"] if p.get("id") == "espace-cs" for o in p.get("onglets", [])]
+    route = next((o.get("route") for o in onglets if o.get("id") == "materiel"), None)
+    if not route:
+        raise AssertionError("INCONNU : l'onglet « Matériel & clés » n'a pas de route dans tables-clients.json")
+    return route
+
+
 def ecarts(hotes: set[str], chemins: set[str], connues: set[str], affaires: str) -> list[str]:
     erreurs = []
     if hotes != connues:
@@ -96,6 +105,7 @@ class LiensApplication(unittest.TestCase):
         connues = installations((RACINE / "contrat/plancher.env").read_text(encoding="utf-8"))
         tables = json.loads((RACINE / "contrat/tables-clients.json").read_text(encoding="utf-8"))
         self.assertEqual([], ecarts(hotes, chemins, connues, route_des_affaires(tables)))
+        self.assertIn(route_du_materiel(tables), chemins, "le QR code d'une étiquette s'ouvrirait dans le navigateur")
 
     def test_refuse_un_hote_ou_une_route_d_un_seul_cote(self):
         manifeste = """<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application><activity>
@@ -117,6 +127,8 @@ class LiensApplication(unittest.TestCase):
             filtre_des_liens(manifeste, "retour.test")
 
     def test_une_lecture_vide_n_est_pas_un_succes(self):
+        with self.assertRaises(AssertionError):
+            route_du_materiel({"tables": {"pages": {"valeur": [{"id": "espace-cs", "onglets": [{"id": "badges", "route": "/x"}]}]}}})
         with self.assertRaises(AssertionError):
             filtre_des_liens('<manifest xmlns:android="http://schemas.android.com/apk/res/android" />')
         with self.assertRaises(AssertionError):

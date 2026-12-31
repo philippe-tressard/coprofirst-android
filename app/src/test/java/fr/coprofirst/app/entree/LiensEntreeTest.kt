@@ -41,6 +41,27 @@ class LiensEntreeTest : BancEntree() {
         assertNull(parcours.etat.value.lien)
     }
 
+    /** #816 : le QR code d'une étiquette porte son ancre jusqu'à l'onglet, scanné une fois ou deux. */
+    @Test
+    fun lEtiquetteDUneCleViseSaFiche() = test {
+        connues.retenir(Installation("https://connue.exemple.test", "Connue"))
+        residence("Connue")
+        val fiche = Destination.Page("espace-cs", "materiel", "objet-12")
+        parcours.suivreLien("https://connue.exemple.test/espace-cs/materiel#objet-12")
+        advanceUntilIdle()
+        assertEquals("connue.exemple.test", parcours.etat.value.saisie)
+        parcours.saisirEmail("a@exemple.test")
+        parcours.saisirMotDePasse("secret")
+        ok()
+        parcours.seConnecter()
+        advanceUntilIdle()
+        assertEquals(EcranEntree.Espace, parcours.etat.value.ecran)
+        assertEquals(fiche, parcours.etat.value.lien?.destination)
+        parcours.lienSuivi()
+        parcours.suivreLien("https://connue.exemple.test/espace-cs/materiel#objet-12")
+        assertEquals(fiche, parcours.etat.value.lien?.destination)
+    }
+
     /** #147 : le lien d'une résidence tombe quand c'est une autre qui s'ouvre. */
     @Test
     fun leLienDUneAutreResidenceTombe() = test {

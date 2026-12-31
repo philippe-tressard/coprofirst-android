@@ -31,7 +31,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="scanner_titre">Scanner le QR code</string>
     <string name="scanner_indisponible">Caméra indisponible</string>
     <string name="scanner_indisponible_explication">Cet appareil ne peut pas lire de QR code. Saisissez l\'adresse du site.</string>
-    <string name="camera_refusee">L’app n’a pas accès à l’appareil photo. Autorisez-la dans les réglages de l’appareil.</string>
+    <string name="camera_refusee">%1$s n’a pas accès à l’appareil photo. Autorisez-le dans Autorisations › Appareil photo.</string>
     <string name="reglages_ouvrir">Ouvrir les réglages</string>
     <string name="connexion_email">Adresse électronique</string>
     <string name="connexion_email_exemple">vous@example.com</string>

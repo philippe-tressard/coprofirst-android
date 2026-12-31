@@ -102,10 +102,10 @@ class PasskeyParNavigateurInterfaceTest {
         fun recoit(adresse: String) = contexte.packageManager.queryIntentActivities(
             Intent(Intent.ACTION_VIEW, adresse.toUri()).addCategory(Intent.CATEGORY_BROWSABLE).setPackage(contexte.packageName), 0,
         ).any { it.activityInfo.name == ActiviteAccueil::class.java.name }
-        for (lien in listOf(DemandeNavigateur.ADRESSE_RETOUR + "#code=a", "https://demo.coprofirst.fr/tickets/12", "https://5hostachy.fr/auth/connexion")) {
+        for (lien in listOf(DemandeNavigateur.ADRESSE_RETOUR + "#code=a", "https://demo.coprofirst.fr/tickets/12", "https://5hostachy.fr/auth/connexion", "https://demo.coprofirst.fr/espace-cs/materiel#objet-12")) {
             assertTrue(lien, recoit(lien))
         }
-        for (autre in listOf("https://coprofirst.fr/", "https://coprofirst.fr/tickets/12", "https://demo.coprofirst.fr/app/retour", "https://5hostachy.fr/auth/connexion-app")) {
+        for (autre in listOf("https://coprofirst.fr/", "https://coprofirst.fr/tickets/12", "https://demo.coprofirst.fr/app/retour", "https://5hostachy.fr/auth/connexion-app", "https://demo.coprofirst.fr/espace-cs", "https://demo.coprofirst.fr/espace-cs/materiel/x")) {
             assertTrue("reste au navigateur : $autre", !recoit(autre))
         }
     }
