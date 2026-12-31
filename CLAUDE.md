@@ -171,7 +171,8 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-andro
   un ticket, une PR jamais, #345) et chaque émulateur s'arrête en temps borné
   (`scripts/arreter_emulateur.py`, #315), après le juge des rapports de ses tests : aucun test joué
   ou une instrumentation tombée rend rouge, aucun rapport rend INCONNU — le code de Gradle ne fait
-  pas foi (#477) — `scripts/verifier_ci.py` refuse un job sans l'un ou l'autre, et un cache de build ouvert : fermé
+  pas foi (#477) ; une suite se coupe à sa propre borne, sous la limite du job, et rend INCONNU en le disant (`scripts/borne_ci.py`,
+  #844) — `scripts/verifier_ci.py` refuse un job sans l'un ou l'autre, et un cache de build ouvert : fermé
   sur la mesure de #537 (`CACHE_FERME`). Ce que « Build » joue est une décision mesurée, `scripts/build_ci.py` (#562) :
   R8 à chaque PR, le lint vital à chaque push sur main (hors PR), le lint des sources de test coupé.
 - **Ni rejeu inutile, ni attente d'une faute déjà visible au poste** (#755, décision de Philippe du 27/12/2026) :
