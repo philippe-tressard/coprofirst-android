@@ -65,7 +65,8 @@ fun repereCarte(element: ElementDuFil) = "fil.${element.id}"
  * une ou deux lignes de texte ; les prestataires qui l'ont en main, qui la lit et son lieu. Ses
  * pièces jointes, une vignette à droite (`VignettePieces`) — lue par la session, absente sans
  * elle (le squelette). Une urgence porte le liseré rouge à gauche (`ElementDuFil.lisere`). `ouvrir` : le toucher et le
- * chevron ; `null`, la carte ne s'ouvre pas (`DestinationDuFil`).
+ * chevron ; `null`, la carte ne s'ouvre pas (`DestinationDuFil`). `trouve` : ce qui l'a fait trouver, dans une recherche
+ * seulement (`ExtraitTrouve`, #835).
  */
 @Composable
 fun CarteDuFil(
@@ -74,10 +75,11 @@ fun CarteDuFil(
     modifier: Modifier = Modifier,
     maintenant: Instant = Instant.now(),
     action: String? = null,
+    trouve: DossierTrouve? = null,
     ouvrir: (() -> Unit)? = null,
 ) {
     val couleurs = LocalCouleurs.current
-    val vocal = TextesFil.carte(element)
+    val vocal = TextesFil.carte(element, trouve)
     val lisere = element.lisere
     Carte(
         modifier
@@ -101,12 +103,12 @@ fun CarteDuFil(
                     Spacer(Modifier.weight(1f))
                     Ornements(element, session, ouvrir != null)
                 }
-                TexteDeCarte(element, maintenant, Modifier.fillMaxWidth())
+                TexteDeCarte(element, trouve, maintenant, Modifier.fillMaxWidth())
             }
         } else {
             Row(disposition, horizontalArrangement = Arrangement.spacedBy(ESPACE)) {
                 VignetteDeNature(element)
-                TexteDeCarte(element, maintenant, Modifier.weight(1f))
+                TexteDeCarte(element, trouve, maintenant, Modifier.weight(1f))
                 // Hors grand texte, rien ne change : les pièces en haut, le chevron au milieu.
                 Ornements(element, session, ouvrir != null, Modifier.align(Alignment.CenterVertically))
             }
@@ -117,9 +119,9 @@ fun CarteDuFil(
 /** La carte s'empile-t-elle à cette échelle du texte ? Aux tailles d'accessibilité (`GRANDE_ECHELLE`). */
 internal fun empilee(echelle: Float): Boolean = echelle >= GRANDE_ECHELLE
 
-/** Rubrique et heure, l'échéance, le titre, l'aperçu, qui la lit et où. */
+/** Rubrique et heure, l'échéance, le titre, l'aperçu, qui la lit et où, puis ce qui l'a fait trouver. */
 @Composable
-private fun TexteDeCarte(element: ElementDuFil, maintenant: Instant, modifier: Modifier) {
+private fun TexteDeCarte(element: ElementDuFil, trouve: DossierTrouve?, maintenant: Instant, modifier: Modifier) {
     val couleurs = LocalCouleurs.current
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         EnTeteCarte(element)
@@ -146,6 +148,7 @@ private fun TexteDeCarte(element: ElementDuFil, maintenant: Instant, modifier: M
                 PastilleStandBy(element.meta.standBy)
             }
         }
+        trouve?.let { ExtraitTrouve(it) }
     }
 }
 

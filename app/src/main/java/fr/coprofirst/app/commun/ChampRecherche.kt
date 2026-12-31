@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -23,7 +24,11 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
@@ -53,7 +58,8 @@ fun ChampRecherche(
     OutlinedTextField(
         value = texte,
         onValueChange = changer,
-        placeholder = { Text(indication) },
+        // Deux lignes au plus : sur la page étroite d'un carnet, l'indication poussait la liste hors de l'écran (#835).
+        placeholder = { Text(indication, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = couleurs.textMuted) },
         trailingIcon = if (texte.isEmpty()) null else {
             {
@@ -74,3 +80,12 @@ fun ChampRecherche(
         modifier = modifier.fillMaxWidth().focusRequester(focus).testTag(repere),
     )
 }
+
+/** La ligne qui suit une recherche : ce qu'elle a trouvé, annoncé au lecteur d'écran quand elle change (`BilanRecherche.svelte`). */
+@Composable
+fun BilanRecherche(texte: String) = Text(
+    texte,
+    style = MaterialTheme.typography.bodySmall,
+    color = LocalCouleurs.current.textMuted,
+    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+)

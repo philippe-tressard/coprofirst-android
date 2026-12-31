@@ -8,6 +8,13 @@ Les textes de la FAQ, écrits une fois — ceux du site (`faq/+page.svelte`) et 
 -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
     <string name="faq_vide">Aucune question pour l\'instant</string>
+    <string name="faq_rechercher">Badge, encombrants, chauffage…</string>
+    <plurals name="faq_recherche_compte">
+        <item quantity="one">%1$d question trouvée</item>
+        <item quantity="many">%1$d questions trouvées</item>
+        <item quantity="other">%1$d questions trouvées</item>
+    </plurals>
+    <string name="faq_recherche_vide">Aucune question ne correspond.</string>
     <string name="faq_general">Général</string>
     <string name="faq_pas_trouve">Vous ne trouvez pas la réponse ?</string>
     <string name="faq_pas_trouve_texte">Créez un dossier via la rubrique Dossiers et le conseil syndical vous répondra dans les meilleurs délais.</string>

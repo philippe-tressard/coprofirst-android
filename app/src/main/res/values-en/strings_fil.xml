@@ -30,4 +30,25 @@ La traduction anglaise de values/strings_fil.xml (#470) : mêmes noms, même ord
     <string name="carnet_semaine_suivante">Next week</string>
     <string name="carnet_voir_la_semaine">View the week</string>
     <string name="carnet_ouvrir_ce_jour">Open this day</string>
+    <string name="fil_rechercher">A word, a name, a case no.…</string>
+    <string name="fil_recherche_refusee">The search failed: %1$s</string>
+    <plurals name="fil_recherche_compte">
+        <item quantity="one">%1$d item found</item>
+        <item quantity="other">%1$d items found</item>
+    </plurals>
+    <string name="fil_recherche_vide">Nothing for “%1$s”</string>
+    <string name="fil_recherche_vide_aide">Try another word, or one word fewer.</string>
+    <string name="fil_trouve_numero">Found in the number</string>
+    <string name="fil_trouve_titre">Found in the title</string>
+    <string name="fil_trouve_categorie">Found in the category</string>
+    <string name="fil_trouve_lieu">Found in the location</string>
+    <string name="fil_trouve_personne">Found in the author’s name</string>
+    <string name="fil_trouve_prestataire">Found in the contractor</string>
+    <string name="fil_trouve_equipement">Found in the equipment</string>
+    <string name="fil_trouve_description">Found in the description</string>
+    <string name="fil_trouve_suite">Found in a follow-up</string>
+    <string name="fil_trouve_message">Found in a message</string>
+    <string name="fil_trouve_piece_jointe">Found in an attachment</string>
+    <string name="fil_trouve_suite_du">Follow-up of %1$s</string>
+    <string name="fil_trouve_message_du">Message of %1$s</string>
 </resources>

@@ -20,6 +20,7 @@ import fr.coprofirst.app.commun.apercu.ServiceLectures
 import fr.coprofirst.app.commun.ServiceSignalements
 import fr.coprofirst.app.commun.ServiceSignalementsApi
 import fr.coprofirst.app.commun.apercu.ServiceLecturesApi
+import fr.coprofirst.app.commun.fil.dossiersTrouves
 import fr.coprofirst.app.commun.masquages.ServiceMasquages
 import fr.coprofirst.app.commun.masquages.ServiceMasquagesApi
 import fr.coprofirst.app.commun.perimetres.ServicePerimetres
@@ -119,7 +120,7 @@ class ServiceAffairesApi(private val session: SessionOuverte) :
         PrestatairesApi(base, client).getPrestataires().filterNot { it.archivee == true }.map { PrestataireAffaire(it.id, it.nom) }
     }
 
-    override suspend fun rechercher(terme: String) = tickets { getTicketsRecherche(terme).map { it.ticketId }.distinct() }
+    override suspend fun rechercher(terme: String) = session.dossiersTrouves(terme).map { it.id }
 
     override suspend fun offrirMeConcerne(): Boolean = try {
         val mes = session.appeler { base, client -> LotsApi(base, client).getLotsMesPerimetres() }

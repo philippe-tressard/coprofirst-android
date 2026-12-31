@@ -3,13 +3,17 @@
 
 package fr.coprofirst.app.fonctions.fil
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.coprofirst.api.modeles.FluxResponse
 import fr.coprofirst.api.routes.FluxApi
-import fr.coprofirst.app.commun.fil.Chronologie
+import fr.coprofirst.app.commun.RechercheServie
+import fr.coprofirst.app.commun.fil.DossierTrouve
 import fr.coprofirst.app.commun.fil.ElementDuFil
-import fr.coprofirst.app.commun.fil.JourDuFil
+import fr.coprofirst.app.commun.fil.dossiersTrouves
 import fr.coprofirst.app.commun.relireEnVue
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
@@ -30,6 +34,9 @@ interface ServiceFil {
      * à son jour servi (`ElementDuFil.jour`) — la semaine du carnet (#286).
      */
     suspend fun periode(du: LocalDate, au: LocalDate): List<ElementDuFil>
+
+    /** GET /tickets/recherche : la recherche de la page Dossiers, que suivent les cartes de dossier (#835). */
+    suspend fun dossiersTrouves(terme: String): List<DossierTrouve>
 }
 
 class ServiceFilApi(private val session: SessionOuverte) : ServiceFil {
@@ -38,6 +45,8 @@ class ServiceFilApi(private val session: SessionOuverte) : ServiceFil {
 
     override suspend fun periode(du: LocalDate, au: LocalDate): List<ElementDuFil> =
         lire(session.appeler { base, client -> FluxApi(base, client).getFlux(du = du, au = au) })
+
+    override suspend fun dossiersTrouves(terme: String) = session.dossiersTrouves(terme)
 
     private fun lire(reponse: FluxResponse): List<ElementDuFil> = reponse.items.orEmpty().map(ElementDuFil::depuis)
 }
@@ -49,9 +58,7 @@ data class EtatFil(
     val echec: ErreurService? = null,
     /** Une relecture tirée du haut de la liste est en cours. */
     val rafraichissement: Boolean = false,
-) {
-    val jours: List<JourDuFil> get() = Chronologie.parJour(elements)
-}
+)
 
 /**
  * Le fil de la résidence ouverte : la première lecture (l'écran attend, une erreur s'y dit
@@ -62,6 +69,10 @@ class ParcoursFil(private val service: ServiceFil) : ViewModel() {
     private val _etat = MutableStateFlow(EtatFil())
     val etat: StateFlow<EtatFil> = _etat.asStateFlow()
     private var lu = false
+
+    /** La recherche du fil : ce qui se frappe, et la réponse — gardés avec le fil, une fiche ouverte puis fermée les retrouve. */
+    var recherche by mutableStateOf("")
+    val cherche = RechercheServie(service::dossiersTrouves)
 
     /** @throws ErreurService si la première lecture échoue. */
     suspend fun charger() {

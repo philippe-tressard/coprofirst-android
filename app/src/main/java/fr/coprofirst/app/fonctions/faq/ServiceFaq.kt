@@ -5,6 +5,8 @@ package fr.coprofirst.app.fonctions.faq
 
 import fr.coprofirst.api.modeles.FaqItemRead
 import fr.coprofirst.api.routes.FaqApi
+import fr.coprofirst.app.commun.texte.Recherche
+import fr.coprofirst.app.commun.texte.TexteDuSite
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
 
@@ -46,6 +48,18 @@ object ReglesFaq {
      */
     fun regrouper(questions: List<QuestionFaq>, general: String): List<CategorieFaq> =
         questions.groupBy { it.categorie.trim().ifEmpty { general } }.map { (nom, liste) -> CategorieFaq(nom, liste) }
+
+    /**
+     * Les questions qui portent tous les mots cherchés, dans la question, la réponse ou la catégorie (#833, coprofirst#4428).
+     * La réponse se lit sans ses balises : « strong » ne trouve rien. Une catégorie vidée disparaît.
+     */
+    fun chercher(categories: List<CategorieFaq>, recherche: String): List<CategorieFaq> = if (recherche.isBlank()) categories else {
+        categories.map { categorie ->
+            categorie.copy(questions = categorie.questions.filter {
+                Recherche.contientTousLesMots(listOf(it.question, TexteDuSite.apercu(it.reponse), categorie.nom), recherche)
+            })
+        }.filter { it.questions.isNotEmpty() }
+    }
 
     /**
      * La FAQ, et le droit de la rédiger. Illisible (route absente, refus, réseau), le droit

@@ -31,7 +31,7 @@ class EtatAffairesTest {
 
         override suspend fun affaires() = affaires
         override suspend fun referentiels() = REFERENTIELS
-        override suspend fun rechercher(terme: String) = listOf(2)
+        override suspend fun rechercher(terme: String) = if (refuser) throw ErreurService.Injoignable else listOf(2)
         override suspend fun offrirMeConcerne() = false
         override suspend fun candidatesALaFusion(id: Int) = 0
         override suspend fun deplacer(id: Int, statut: String) {
@@ -118,6 +118,21 @@ class EtatAffairesTest {
         etat.recherche = "fuite"
         etat.chercher()
         assertEquals(listOf(2), etat.trouvees)
+    }
+
+    /** Refusée, la recherche se dit et rend la liste — jamais les trouvailles d'un autre mot. */
+    @Test
+    fun uneRechercheRefuseeRendLaListeEtLeDit() = runTest {
+        val simule = Simule()
+        val etat = EtatAffaires(simule).apply { charger() }
+        etat.recherche = "fui"
+        etat.chercher()
+        simule.refuser = true
+        etat.recherche = "fuite"
+        etat.chercher()
+        assertNull(etat.trouvees)
+        assertEquals(ErreurService.Injoignable, etat.avis)
+        assertEquals(2, etat.liste.size)
     }
 
     private companion object {

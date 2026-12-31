@@ -13,12 +13,17 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.LangueDeLInterface
 import fr.coprofirst.app.commun.amenerTag
+import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
+import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.residenceSimulee
+import fr.coprofirst.app.commun.toucherDescription
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.session.ErreurService
 import kotlinx.coroutines.delay
@@ -71,6 +76,22 @@ class FaqInterfaceTest {
         ecran.toucherTag(ReperesFaq.question(2))
         ecran.waitUntil(DELAI_MS) { ecran.onAllNodes(hasText("Pas de gravats", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         ecran.amenerTag(ReperesFaq.REDACTION).assertIsDisplayed()
+    }
+
+    /** #833 : la liste suit la frappe, dit combien elle en retient, et la croix la rend entière. */
+    @Test
+    fun laRechercheRetientLesQuestionsQuiPortentTousLesMots() {
+        ouvrir(redige = false)
+        ecran.attendreTag(ReperesFaq.question(1))
+        ecran.amenerTag(ReperesFaq.RECHERCHE).performTextInput("batiment gravats")
+        ecran.attendreTexte("1 question trouvée")
+        ecran.attendreDisparitionTag(ReperesFaq.question(1))
+        ecran.amenerTag(ReperesFaq.question(2)).assertIsDisplayed()
+        ecran.amenerTag(ReperesFaq.RECHERCHE).performTextReplacement("girafe")
+        ecran.attendreTexte("Aucune question ne correspond.")
+        ecran.attendreDisparitionTag(ReperesFaq.question(2))
+        ecran.toucherDescription("Effacer la recherche")
+        ecran.amenerTag(ReperesFaq.question(1))
     }
 
     /** Un droit illisible vaut « non » : la FAQ se lit, sans l'indication de rédaction (#37). */

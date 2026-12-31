@@ -52,8 +52,18 @@ fun <T> Chargement(
     enRetrait: Boolean = true,
     hauteurAnimee: Boolean = true,
     contenu: @Composable (valeur: T, recharger: () -> Unit) -> Unit,
+) = Chargement(rememberChargement(charger, cle), modifier, squelette, enRetrait, hauteurAnimee, contenu)
+
+/** Le même, d'un `chargeur` que l'appelant tient : une recherche servie le relance sans vider la liste (`Chargeur.relire`, #833). */
+@Composable
+fun <T> Chargement(
+    chargeur: Chargeur<T>,
+    modifier: Modifier = Modifier,
+    squelette: @Composable () -> Unit,
+    enRetrait: Boolean = true,
+    hauteurAnimee: Boolean = true,
+    contenu: @Composable (valeur: T, recharger: () -> Unit) -> Unit,
 ) {
-    val chargeur = rememberChargement(charger, cle)
     AnimatedContent(
         targetState = chargeur.etat,
         transitionSpec = { (fadeIn(tween(200)) togetherWith fadeOut(tween(120))).let { if (hauteurAnimee) it else it using null } },

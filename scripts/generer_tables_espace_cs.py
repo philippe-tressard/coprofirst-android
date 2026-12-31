@@ -9,6 +9,7 @@ du site, qui les publie dans `tables-clients.json` :
 
 - `verdictsReleve` (`VERDICTS_RELEVE`, ce que la relève a fait d'un courriel), teinté par
   `teinteDuTon` ;
+- `classesReleve` (`CLASSES_RELEVE`, ce que le conseil a fait d'un courriel à classer), teinté de même ;
 - `formatsAffiche` (`AH_FORMATS`, le format d'une annonce du hall) ;
 - `civilites` (`CIVILITES`, une fiche de l'annuaire) ;
 - `typesLien` (`TYPES_LIEN`, le lien d'un compte à un lot, filtre des fiches) ;
@@ -64,17 +65,17 @@ def liste_de(tables: dict, nom: str) -> list:
     return v
 
 
-def verdicts(tables: dict) -> list[tuple[str, str, str]]:
+def verdicts(tables: dict, nom: str = "verdictsReleve") -> list[tuple[str, str, str]]:
     libelle = libelles(tables)
     tons = table_de(tables, "teinteDuTon")
     sortie = []
-    for code, v in table_de(tables, "verdictsReleve").items():
+    for code, v in table_de(tables, nom).items():
         if not isinstance(v, dict):
-            raise TableInattendue(f"verdictsReleve : {code}")
-        ton = texte(v.get("ton"), "verdictsReleve")
+            raise TableInattendue(f"{nom} : {code}")
+        ton = texte(v.get("ton"), nom)
         if ton not in tons:
-            raise TableInattendue(f"verdictsReleve : ton inconnu {ton}")
-        sortie.append((code, libelle(texte(v.get("libelle"), "verdictsReleve"), "verdictsReleve"), texte(tons[ton], "teinteDuTon")))
+            raise TableInattendue(f"{nom} : ton inconnu {ton}")
+        sortie.append((code, libelle(texte(v.get("libelle"), nom), nom), texte(tons[ton], "teinteDuTon")))
     return sortie
 
 
@@ -121,7 +122,7 @@ def kotlin(tables: dict, source: str) -> str:
 
     l = [
         "// GÉNÉRÉ par scripts/generer_tables_espace_cs.py — NE PAS MODIFIER À LA MAIN.",
-        f"// Source : {source} (verdictsReleve, teinteDuTon, formatsAffiche, civilites, typesLien, teinteAge,",
+        f"// Source : {source} (verdictsReleve, classesReleve, teinteDuTon, formatsAffiche, civilites, typesLien, teinteAge,",
         "// modesSuivi, etatsVisite, motifsEvolution, motifEvolutionParDefaut, tranchesRepartition).",
         f"package {PAQUET}",
         "",
@@ -134,6 +135,7 @@ def kotlin(tables: dict, source: str) -> str:
         "object TablesEspaceCS {",
     ]
     l += teintes("verdicts", verdicts(tables), "Ce que la relève a fait d'un courriel (`VERDICTS_RELEVE`), teinté par son ton.")
+    l += teintes("classements", verdicts(tables, "classesReleve"), "Ce que le conseil a fait d'un courriel à classer (`CLASSES_RELEVE`), une fois classé.")
     l += paires("formatsAffiche", formats, "Les formats qu'on peut demander pour une affiche (`AH_FORMATS`) : code → libellé.")
     l += ["    /** Les civilités d'une fiche de l'annuaire, dans l'ordre du site (`CIVILITES`). */",
           "    val civilites: List<String> = listOf(" + ", ".join(chaine(c) for c in civilites) + ")", ""]

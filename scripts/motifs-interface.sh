@@ -23,7 +23,7 @@ ENVOI_MAIN='^[[:space:]]*(envoi|enCours)[A-Za-z]* = true[[:space:]]*$|var (envoi
 autotest_motif "envoi recopié" "$ENVOI_MAIN" '                envoi = true' '    val envoi = rememberEnvoi()'
 autotest_motif "drapeau d'envoi recopié" "$ENVOI_MAIN" '    var enCours by remember { mutableStateOf(false) }' '            enCours = true,'
 interdire "$ENVOI_MAIN" "machine d'envoi recopiée — passer par Envoi (commun/Envoi.kt)" \
-  '^app/src/main/java/fr/coprofirst/app/(commun/Envoi|fonctions/admin/OngletTelemetrie|fonctions/prestataires/ChoixAffaireAvis)\.kt$'
+  '^app/src/main/java/fr/coprofirst/app/(commun/Envoi|fonctions/admin/OngletTelemetrie|commun/RechercheServie)\.kt$'
 # Le geste tenu PAR ÉLÉMENT (`enCours` = l'identifiant de la carte, #378) s'écrit une fois aussi :
 # `GestesParElement` (commun/Envoi.kt). Quatre files le recopiaient, clé posée puis rendue au
 # `finally`. Ouverture (commun/pieces/Ouverture.kt) en est dispensée nommément : c'est une
