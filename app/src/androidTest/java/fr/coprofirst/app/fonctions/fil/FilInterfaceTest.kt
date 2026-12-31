@@ -68,7 +68,7 @@ class FilInterfaceTest {
         ecran.attendreDescription("Urgent, Fuite d'eau au plafond du parking")
         ecran.attendreDescription("Lieu : Parking")
         ecran.attendreDescription("Niveau -1, place 12.")
-        ecran.onNodeWithTag("fil.point_conseil:2").assertIsDisplayed().assertHasClickAction()
+        ecran.amenerTag("fil.point_conseil:2").assertIsDisplayed().assertHasClickAction()
     }
 
     /** #647 : une affaire de catégorie Bug s'efface — classée « Bug » (la rubrique d'origine reste au lecteur d'écran). */
@@ -82,7 +82,7 @@ class FilInterfaceTest {
     /** Un élément sans écran natif s'ouvre sur son résumé, avec « Voir sur le site ». */
     @Test
     fun leResumeSOuvreDUnToucher() {
-        ecran.attendreTag("fil.point_conseil:2")
+        ecran.amenerTag("fil.point_conseil:2")
         ecran.toucherTag("fil.point_conseil:2")
         ecran.attendreTag(REPERE_RESUME)
         ecran.attendreTexte("Ordre du jour : ascenseur, ravalement.")
@@ -95,7 +95,7 @@ class FilInterfaceTest {
      */
     @Test
     fun leSondageSOuvreSurSaFiche() {
-        ecran.attendreTag("fil.sondage_ouvert:3")
+        ecran.amenerTag("fil.sondage_ouvert:3")
         serveur.fixes["/api/sondages/3"] = SONDAGE
         serveur.repondre(404) // GET /auth/me, lu avec la fiche : sans compte, « Signaler » partout
         ecran.onNodeWithTag("fil.sondage_ouvert:3").assertHasClickAction().toucher()
