@@ -56,7 +56,7 @@ fun FeuillePleine(
     val fermable: () -> Unit = { if (!enCours) fermer() }
     // Dans la colonne d'une fenêtre large (#69), la feuille se pose à plat à côté de sa liste.
     if (LocalDansLaColonne.current) {
-        PanneauDeColonne(titre, sousTitre, fermable, actions, contenu)
+        PanneauDeColonne(titre, sousTitre, fermable, actions, contenu = contenu)
         return
     }
     val etat = rememberEtatDeFeuille(enCours)

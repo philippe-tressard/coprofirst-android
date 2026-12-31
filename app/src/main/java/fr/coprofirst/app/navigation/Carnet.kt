@@ -49,7 +49,7 @@ internal fun Intercalaires(pages: List<PageDeNavigation>, ouverte: String?, choi
 /**
  * Le marque-page de la résidence ouverte (#242) : à la PREMIÈRE ouverture de l'écran, la page où
  * on avait refermé est reprise (`reprendre`) ; ensuite, chaque page ouverte est retenue. Une
- * reconstruction (rotation, pli) ne reprend pas : l'écran a déjà sauvé sa place. Rien hors d'un
+ * reconstruction (langue, app fermée par le système) ne reprend pas : l'écran a déjà sauvé sa place. Rien hors d'un
  * appareil pliable (`MarquesPages` n'y écrit ni n'y lit rien).
  */
 @Composable

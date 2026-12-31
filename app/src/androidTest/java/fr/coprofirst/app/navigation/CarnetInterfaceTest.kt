@@ -29,6 +29,7 @@ import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.charte.Palettes
 import fr.coprofirst.app.commun.GestesDeSortie
 import fr.coprofirst.app.commun.ReglagesEnMemoire
+import fr.coprofirst.app.commun.attendre
 import fr.coprofirst.app.commun.attendreDisparition
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
@@ -80,7 +81,10 @@ class CarnetInterfaceTest {
     /** Le pli, en pixels de la fenêtre : aux 45 % du livre, 16 dp de large. */
     private val gauche = (largeur * 0.45f * densite).toInt()
     private val droite = gauche + (16 * densite).toInt()
-    private val posture = Posture.depuis(true, listOf(Pli(vertical = true, gauche = gauche, droite = droite, aPlat = false)))
+    private val livre = Posture.depuis(true, listOf(Pli(vertical = true, gauche = gauche, droite = droite, aPlat = false)))
+
+    /** Déplié en livre d'abord ; replié, l'écran extérieur n'a plus de pli. */
+    private var posture by mutableStateOf(livre)
 
     private val marques = MarquesPages(ReglagesEnMemoire(), pliable = true)
 
@@ -132,7 +136,7 @@ class CarnetInterfaceTest {
         assertTrue("la fiche commence avant le pli : ${colonne.left} < $droite", colonne.left >= droite - 1)
     }
 
-    /** Refermé sur une fiche, rouvert sans rien de sauvé (l'app arrêtée) : la même fiche. */
+    /** Refermé sur une fiche, rouvert sans rien de sauvé (l'app arrêtée) : la même fiche, et sa liste, l'appareil plié puis déplié compris. */
     @Test
     fun leMarquePageRouvreLaFicheOuIlAvaitReferme() {
         ouvrir()
@@ -145,6 +149,15 @@ class CarnetInterfaceTest {
         ecran.attendreTag(CARTE)
         ecran.attendreDisparition(hasText("Aucune sélection"))
         ecran.onNodeWithTag(CARTE).assertIsSelected()
+        // Replié, la fiche prend l'écran ; déplié, sa liste revient à côté d'elle (#817).
+        ecran.runOnUiThread { posture = Posture.depuis(true, emptyList()) }
+        ecran.attendre(hasContentDescription("Retour"))
+        ecran.attendreDisparitionTag(CARTE)
+        ecran.runOnUiThread { posture = livre }
+        ecran.attendreTag(CARTE)
+        ecran.onNodeWithTag(CARTE).assertIsSelected()
+        ecran.attendreTag(REPERE_COLONNE)
+        ecran.attendreDisparition(hasContentDescription("Retour"))
     }
 
     /**

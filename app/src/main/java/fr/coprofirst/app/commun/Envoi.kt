@@ -132,7 +132,11 @@ fun rememberEtatDeFeuille(enCours: Boolean, retenue: Boolean = false): SheetStat
     return rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { it != SheetValue.Hidden || !bloquee })
 }
 
-/** L'envoi d'un écran, lié à sa composition : il s'annule quand l'écran se quitte. */
+/**
+ * L'envoi d'un écran, lié à sa composition : il s'annule quand l'écran se quitte. Une rotation, un pli, un thème ou une taille de texte
+ * qui change ne le quittent pas (#817) : l'activité ne se recrée pas (`configChanges` du manifeste). La langue, si. ⚠️ Limite (#823) : en fenêtre
+ * large, tourner fait changer de place la fiche qu'une liste tient (`FicheOuFeuille`) et retire la liste d'à côté : leur envoi s'annule.
+ */
 @Composable
 fun rememberEnvoi(): Envoi {
     val portee = rememberCoroutineScope()

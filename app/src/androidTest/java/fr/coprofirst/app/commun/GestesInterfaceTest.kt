@@ -3,7 +3,6 @@
 
 package fr.coprofirst.app.commun
 
-import android.os.ParcelFileDescriptor
 import android.view.View
 import android.view.WindowInsets
 import androidx.compose.foundation.clickable
@@ -275,11 +274,5 @@ class GestesInterfaceTest {
         val lignes = shell("dumpsys window").lines()
         return lignes.map { it.trim() }.filter { it.startsWith("mCurrentFocus=") || it.startsWith("mFocusedApp=") }.distinct()
             .joinToString(" ; ").ifEmpty { "dumpsys window : focus illisible" }
-    }
-
-    /** Une commande du shell de l'appareil, par l'automate de l'instrumentation ; sa sortie. */
-    private fun shell(commande: String): String {
-        val sortie = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(commande)
-        return ParcelFileDescriptor.AutoCloseInputStream(sortie).bufferedReader().use { it.readText() }
     }
 }

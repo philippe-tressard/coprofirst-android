@@ -64,7 +64,12 @@ object LangueAppliquee {
     @SuppressLint("AppBundleLocaleChanges")
     fun envelopper(base: Context, choix: String? = choixGarde(base)): Context {
         LangueDeLInterface.langue = effective(choix, deLAppareil(base.resources.configuration))
-        val configuration = Configuration(base.resources.configuration).apply { setLocale(LangueDeLInterface.locale) }
+        // La langue SEULE : le reste (taille du texte, thème, fenêtre) suit l'appareil, sans recréer l'activité (#817).
+        // `fontScale` à 0 : « non dit ». Une configuration neuve peut le porter à 1, qui figerait la taille du texte.
+        val configuration = Configuration().apply {
+            fontScale = 0f
+            setLocale(LangueDeLInterface.locale)
+        }
         return base.createConfigurationContext(configuration)
     }
 

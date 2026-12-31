@@ -65,6 +65,7 @@ import fr.coprofirst.app.commun.audience.LocalMesureAudience
 import fr.coprofirst.app.commun.audience.PageVue
 import fr.coprofirst.app.commun.audience.QuestionMesure
 import fr.coprofirst.app.commun.miseenpage.ColonneDeFiche
+import fr.coprofirst.app.commun.miseenpage.ListeDeLaFiche
 import fr.coprofirst.app.commun.miseenpage.LocalColonneDeFiche
 import fr.coprofirst.app.commun.miseenpage.LocalFicheParDessus
 import fr.coprofirst.app.commun.miseenpage.LocalJourDuCarnet
@@ -187,6 +188,8 @@ private fun ResidenceOuverte(
     // La fiche s'est ouverte depuis une liste : en paysage, elle se tient à côté d'elle — même
     // poussée en portrait puis la tablette tournée (#69, l'écran reconstruit en garde la trace).
     var ficheDUneListe by rememberSaveable { mutableStateOf(false) }
+    // Sa liste est-elle encore là ? Quittée pour un onglet sans liste, la fiche se tait (#817).
+    var listeDeLaFiche by rememberSaveable { mutableStateOf(ListeDeLaFiche.Attendue) }
     // Le jour du Fil ouvert dans le carnet (#242) : gardé avec la page et dans le marque-page.
     val jourDuCarnet = rememberSaveable { mutableStateOf<String?>(null) }
     // La page de « Ma résidence » en face de son sommaire, dans le carnet (#287) : gardée de même.
@@ -194,7 +197,7 @@ private fun ResidenceOuverte(
     val barreDuHaut = remember { BarreDuHaut() }
     // La fiche ouverte dans la colonne d'une fenêtre large pose SA barre dans sa colonne (#69).
     val barreDeFiche = remember { BarreDuHaut() }
-    // La colonne se sauve avec l'écran : rotation, pli, multi-fenêtre (#69, la mémoire des sélections).
+    // La colonne se sauve avec l'écran, pour sa reconstruction (#69, la mémoire des sélections).
     val colonne = rememberSaveable(session.installation.url, saver = ColonneDeFiche.Sauvegarde) { ColonneDeFiche() }
     var clocheOuverte by rememberSaveable { mutableStateOf(false) }
     var residencesOuvertes by rememberSaveable { mutableStateOf(false) }
@@ -254,6 +257,7 @@ private fun ResidenceOuverte(
             }
             is Aiguillage.Fiche -> {
                 ficheDUneListe = colonne.occupee
+                listeDeLaFiche = ListeDeLaFiche.Attendue
                 ficheNature = aiguillage.element.nature
                 ficheId = aiguillage.element.id
             }
@@ -275,6 +279,7 @@ private fun ResidenceOuverte(
         ficheId = marque.ficheId
         jourDuCarnet.value = marque.jour
         pageDuCarnet.value = marque.page
+        ficheDUneListe = marque.enColonne // sinon, plié puis déplié, elle reviendrait sans sa liste (#817)
         if (marque.enColonne) colonne.retenir()
     }
     // Un lien d'application : l'écran visé ; une page que le compte ne voit pas, l'accueil (l'iOS, #333).
@@ -314,6 +319,13 @@ private fun ResidenceOuverte(
         // Une liste occupe la colonne de fiche : sa page et la fiche qu'elle ouvre côte à côte (#69) ;
         // dans le carnet, la page de gauche et celle de droite, de part et d'autre du pli (#242).
         val enColonne = aCote && colonne.occupee && ouverte != null
+        // La page reste à gauche de la fiche qu'une liste a ouverte, en paysage ou dans le carnet ; sinon la fiche a tout l'écran,
+        // et la barre du haut est la sienne. Chacune garde sa place dans l'arbre d'une présentation à l'autre (#817).
+        val pageAffichee = fiche == null || listeDeLaFiche == ListeDeLaFiche.Partie ||
+            ouverte != null && aCote && (enColonne || colonne.retenueALaReconstruction || ficheDUneListe)
+        val listeSuivie = listeDeLaFiche.suivante(fiche != null, pageAffichee, enColonne)
+        SideEffect { listeDeLaFiche = listeSuivie }
+        val ficheVisible = fiche != null && listeSuivie != ListeDeLaFiche.Partie
         SideEffect { colonne.ouverte = if (enColonne && fiche != null) ficheNature.orEmpty() to ficheId.orEmpty() else null }
         // Une seule fiche dans la colonne : celle du registre (la porte) ou celle qu'une liste tient (#69).
         LaunchedEffect(ficheNature, ficheId) { if (ficheNature != null) colonne.locale?.fermer?.invoke() }
@@ -321,7 +333,7 @@ private fun ResidenceOuverte(
         val retour: (() -> Unit)? = when {
             // Dans la colonne, la fiche se remplace par une autre ; le geste « retour » du système la referme.
             fiche != null && enColonne -> null
-            fiche != null -> ::fermerFiche
+            ficheVisible -> ::fermerFiche
             // Dans la barre latérale, une page de « Plus » est une page comme une autre : pas de retour.
             enPlus != null && presentation == PresentationNavigation.Barre -> ({ aller(EtatResidence.PLUS) })
             else -> null
@@ -330,7 +342,7 @@ private fun ResidenceOuverte(
         // Le mode de saisie d'une affaire du compte, pour « Nouvelle affaire » et « Modifier » (#178).
         CompositionLocalProvider(LocalSaisieAffaire provides etat.saisieAffaire) {
             CadreResidence(
-                titre = barreDuHaut.titre ?: titreFiche?.takeUnless { enColonne } ?: ouverte?.titre ?: stringResource(R.string.plus),
+                titre = barreDuHaut.titre ?: titreFiche?.takeIf { ficheVisible && !enColonne } ?: ouverte?.titre ?: stringResource(R.string.plus),
                 sousTitre = barreDuHaut.sousTitre,
                 retour = retour,
                 barreDuHaut = barreDuHaut,
@@ -372,30 +384,24 @@ private fun ResidenceOuverte(
                         contexteDe(page, barreFiche)
                     }
                 }
-                // Une fiche hors colonne (téléphone, ou page sans liste) : la barre de la page est la sienne.
-                val ficheSeule = contexteDeFiche(barreDuHaut)
+                val contexteFiche = contexteDeFiche(if (pageAffichee) barreDeFiche else barreDuHaut)
                 CompositionLocalProvider(
                     LocalColonneDeFiche provides colonne.takeIf { large },
                     LocalFicheParDessus provides !aCote,
                     LocalJourDuCarnet provides jourDuCarnet.takeIf { carnet },
                     LocalPageDuCarnet provides pageDuCarnet.takeIf { carnet },
                 ) {
-                    when {
-                        // Fenêtre large : la page garde sa place ; en paysage, une liste qui l'occupe ouvre la
-                        // colonne de fiche ; en portrait, une fiche ouverte se pousse (la branche suivante).
-                        large && ouverte != null && (fiche == null || aCote && (enColonne || colonne.retenueALaReconstruction || ficheDUneListe)) -> PageEtColonneDeFiche(
-                            enColonne,
-                            page = { RegistreDesMenus.Ecran(contexteDePage(ouverte)) },
-                            fiche = if (fiche != null && id != null) ({
-                                val contexte = contexteDeFiche(barreDeFiche)
-                                if (contexte != null) FicheEnColonne(titreFiche.orEmpty(), barreDeFiche) { fiche.ecran(contexte, id) }
-                            }) else colonne.ficheLocale(),
-                            coupe = if (carnet) posture.coupe() else null,
-                        )
-                        fiche != null && id != null && ficheSeule != null -> fiche.ecran(ficheSeule, id)
-                        ouverte != null -> RegistreDesMenus.Ecran(contexteDePage(ouverte))
-                        else -> ListeDePlus(plus, ouvrir = { pageDePlus = it })
-                    }
+                    PageEtColonneDeFiche(
+                        enColonne && pageAffichee,
+                        page = if (pageAffichee) ({
+                            if (ouverte != null) RegistreDesMenus.Ecran(contexteDePage(ouverte)) else ListeDePlus(plus, ouvrir = { pageDePlus = it })
+                        }) else null,
+                        fiche = if (fiche != null && id != null && contexteFiche != null) ({
+                            FicheEnColonne(titreFiche.orEmpty(), barreDeFiche, aCote = pageAffichee) { fiche.ecran(contexteFiche, id) }
+                        }) else colonne.ficheLocale(),
+                        coupe = if (carnet) posture.coupe() else null,
+                        poussee = ficheVisible,
+                    )
                 }
                 AvisEphemere(avis, Modifier.fillMaxSize()) {}
             }

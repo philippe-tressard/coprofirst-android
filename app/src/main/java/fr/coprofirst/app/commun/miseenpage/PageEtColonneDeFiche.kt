@@ -40,14 +40,25 @@ import fr.coprofirst.app.R
  *
  * `coupe` : un pliable déplié en livre (#242) — la page de gauche s'arrête au PLI, la fiche
  * commence après lui ; le pli lui-même sépare les deux pages, sans filet.
+ *
+ * `poussee` : la fiche se montre sans qu'une liste occupe la colonne ; sans `page`, elle prend tout l'écran (le téléphone, le
+ * portrait). La page et la fiche ont chacune UNE place, que la fenêtre soit étroite ou large, d'un sens ou de l'autre : ce qui y est
+ * saisi ou envoyé reste quand elle change (#817).
  */
 @Composable
-fun PageEtColonneDeFiche(enColonne: Boolean, page: @Composable () -> Unit, fiche: (@Composable () -> Unit)?, coupe: CoupeDeFenetre? = null) {
+fun PageEtColonneDeFiche(
+    enColonne: Boolean,
+    page: (@Composable () -> Unit)?,
+    fiche: (@Composable () -> Unit)?,
+    coupe: CoupeDeFenetre? = null,
+    poussee: Boolean = false,
+) {
     DoublePage(
         coupe,
         gauche = page,
-        droite = if (enColonne) ({
-            Box(Modifier.fillMaxSize().background(LocalCouleurs.current.bg).testTag(REPERE_COLONNE)) { fiche?.invoke() ?: AucuneSelection() }
+        droite = if (enColonne || poussee) ({
+            val repere = if (page != null) Modifier.testTag(REPERE_COLONNE) else Modifier
+            Box(Modifier.fillMaxSize().background(LocalCouleurs.current.bg).then(repere)) { fiche?.invoke() ?: AucuneSelection() }
         }) else null,
     )
 }
@@ -56,11 +67,11 @@ fun PageEtColonneDeFiche(enColonne: Boolean, page: @Composable () -> Unit, fiche
  * Deux pages côte à côte : `gauche` à la largeur d'une liste (`ColonneDeFiche.largeurDeListe`),
  * `droite` après un filet ; ou, dans le carnet (`coupe`), de part et d'autre du PLI, que le pli
  * lui-même sépare (#242). `droite == null` : `gauche` prend toute la largeur, À LA MÊME PLACE dans
- * l'arbre — passer de l'un à l'autre ne la recrée pas. La colonne de fiche et la semaine du Fil
+ * l'arbre — passer de l'un à l'autre ne la recrée pas ; `gauche == null` : `droite` de même. La colonne de fiche et la semaine du Fil
  * (#286) s'y posent.
  */
 @Composable
-fun DoublePage(coupe: CoupeDeFenetre?, gauche: @Composable () -> Unit, droite: (@Composable () -> Unit)?) {
+fun DoublePage(coupe: CoupeDeFenetre?, gauche: (@Composable () -> Unit)?, droite: (@Composable () -> Unit)?) {
     var origine by remember { mutableFloatStateOf(0f) }
     BoxWithConstraints(Modifier.fillMaxSize().onGloballyPositioned { origine = it.positionInWindow().x }) {
         val densite = LocalDensity.current
@@ -68,9 +79,11 @@ fun DoublePage(coupe: CoupeDeFenetre?, gauche: @Composable () -> Unit, droite: (
             ?: ColonneDeFiche.largeurDeListe(maxWidth)
         val pli = coupe?.let { with(densite) { (it.droite - it.gauche).toDp() } } ?: 0.dp
         Row(Modifier.fillMaxSize()) {
-            Box(if (droite != null) Modifier.width(largeurGauche).fillMaxHeight() else Modifier.weight(1f).fillMaxHeight()) { gauche() }
+            if (gauche != null) Box(if (droite != null) Modifier.width(largeurGauche).fillMaxHeight() else Modifier.weight(1f).fillMaxHeight()) { gauche() }
             if (droite != null) {
-                if (coupe != null) Spacer(Modifier.width(pli)) else VerticalDivider(color = LocalCouleurs.current.border)
+                if (gauche != null) {
+                    if (coupe != null) Spacer(Modifier.width(pli)) else VerticalDivider(color = LocalCouleurs.current.border)
+                }
                 Box(Modifier.weight(1f).fillMaxHeight()) { droite() }
             }
         }

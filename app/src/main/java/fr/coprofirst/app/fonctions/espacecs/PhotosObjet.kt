@@ -58,7 +58,7 @@ import fr.coprofirst.app.session.SessionOuverte
 
 /**
  * La photo qui part (#814), une à la fois : réduite, déposée, puis ajoutée à la fiche. Elle se garde quand l'écran se reconstruit
- * (rotation, thème, taille du texte, pli) : l'envoi reprend où il en était, et la même adresse repart, que le serveur ne double pas. Un
+ * (langue, app reprise après que le système l'a arrêtée) : l'envoi reprend où il en était, et la même adresse repart, que le serveur ne double pas. Un
  * échec la garde et attend « Réessayer ». L'image prise par l'appareil photo s'efface dès qu'elle est arrivée ou qu'on y renonce.
  */
 @Stable
