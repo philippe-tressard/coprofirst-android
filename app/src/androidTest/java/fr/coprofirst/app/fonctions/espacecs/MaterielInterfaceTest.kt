@@ -351,6 +351,32 @@ class MaterielInterfaceTest {
         ecran.amenerTag(ReperesMateriel.FICHE_NOM).assertTextContains("Portail")
     }
 
+    /** #838 : le périmètre du rangement se choisit à côté du lieu exact, se lit sur la carte, et passe à la fiche suivante. */
+    @Test
+    fun lePerimetreDuRangementSeSaisitEtSeLitSurLaCarte() {
+        residence.materiel.perimetreDuRangement = true
+        ouvrir(contrat = VersionContrat.PERIMETRE_DU_RANGEMENT.toString())
+        ecran.toucherTag(ReperesMateriel.AJOUTER)
+        saisir(ReperesMateriel.FICHE_NOM, "Portail")
+        saisir(ReperesMateriel.FICHE_LIEU, "Local eau")
+        ecran.toucherTag(ReperesMateriel.FICHE_PERIMETRE)
+        ecran.toucherTag("${ReperesMateriel.FICHE_PERIMETRE}.choix.bat_a")
+        ecran.toucherTag(ReperesMateriel.FICHE_ENREGISTRER)
+        ecran.attendreTexte("Fiche ajoutée")
+        assertTrue(residence.materiel.dernierCorps, "\"rangement_perimetre\":[\"bat_a\"]" in residence.materiel.dernierCorps)
+        ecran.attendreTexte("Bâtiment A › Toit${Separateur.tiret}Local eau")
+        ecran.toucherTag(ReperesMateriel.AJOUTER)
+        ecran.attendreTag("${ReperesMateriel.FICHE_PERIMETRE}.lieu", useUnmergedTree = true)
+    }
+
+    @Test
+    fun uneInstallationPlusAncienneNeProposePasLePerimetreDuRangement() {
+        ouvrir()
+        ecran.toucherTag(ReperesMateriel.AJOUTER)
+        ecran.amenerTag(ReperesMateriel.FICHE_LIEU)
+        ecran.onNodeWithTag(ReperesMateriel.FICHE_PERIMETRE).assertDoesNotExist()
+    }
+
     /** Une photo ajoutée à une fiche qui existe est déjà gardée : il n'y a rien à abandonner. */
     @Test
     fun unePhotoDejaGardeeNeRetientPasLaFiche() {

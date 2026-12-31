@@ -79,7 +79,7 @@ private fun PastilleObjet.dite(): String = when (this) {
 @Composable
 private fun ApercuObjet(objet: ObjetRead, sur: SurCarte) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (objet.disponibles > 0 || objet.enMain.isEmpty()) LieuDeRangement(objet.rangement)
+        if (objet.disponibles > 0 || objet.enMain.isEmpty()) LieuDeRangement(objet.ouSeRange)
         objet.enMain.forEach { d ->
             val depuis = FormatsDuSite.dateCourte(d.prisLe.toInstant())
             Precision(

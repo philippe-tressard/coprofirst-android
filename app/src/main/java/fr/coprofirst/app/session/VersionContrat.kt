@@ -71,5 +71,8 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
 
         /** Le stock d'un consommable, parmi les clés et le matériel (coprofirst#4415, #831). */
         val CONSOMMABLES = VersionContrat(4, 54, 0)
+
+        /** Le périmètre où se range une clé, un matériel ou un consommable (coprofirst#4435, #838). */
+        val PERIMETRE_DU_RANGEMENT = VersionContrat(4, 56, 0)
     }
 }

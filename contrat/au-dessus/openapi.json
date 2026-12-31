@@ -3,7 +3,7 @@
  "info": {
   "title": "CoproFirst API",
   "description": "API de gestion de copropriétés",
-  "version": "4.54.0"
+  "version": "4.56.0"
  },
  "paths": {
   "/auth/batiments": {
@@ -11853,8 +11853,41 @@
      "admin"
     ],
     "summary": "Emails Historique",
+    "description": "Les derniers envois ; avec un mot ou un statut, ceux de tout l'historique conservé.",
     "operationId": "get_admin_emails_historique",
     "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 200,
+       "default": "",
+       "title": "Q"
+      }
+     },
+     {
+      "name": "statut",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "succes",
+          "erreur",
+          "ignore"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Statut"
+      }
+     },
      {
       "name": "access_token",
       "in": "cookie",
@@ -24102,6 +24135,40 @@
     "description": "Ce que la relève a fait des derniers messages, et pourquoi (#1447).\n\nLes IGNORE y figurent — c'est eux qui étaient muets.",
     "operationId": "get_courriels_affaires",
     "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 200,
+       "default": "",
+       "title": "Q"
+      }
+     },
+     {
+      "name": "verdict",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "a_classer",
+          "accepte",
+          "relance",
+          "refuse",
+          "ignore"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Verdict"
+      }
+     },
      {
       "name": "access_token",
       "in": "cookie",
@@ -36900,6 +36967,10 @@
       "type": "integer",
       "title": "Porteur Rang"
      },
+     "porteur_cle": {
+      "type": "string",
+      "title": "Porteur Cle"
+     },
      "porteur_sans_compte": {
       "type": "boolean",
       "title": "Porteur Sans Compte",
@@ -36970,6 +37041,7 @@
      "cree_le",
      "porteur_nom",
      "porteur_rang",
+     "porteur_cle",
      "perimetre_libelle"
     ],
     "title": "AccesAdminOut",
@@ -37232,6 +37304,10 @@
       "type": "integer",
       "title": "Porteur Rang"
      },
+     "porteur_cle": {
+      "type": "string",
+      "title": "Porteur Cle"
+     },
      "porteur_sans_compte": {
       "type": "boolean",
       "title": "Porteur Sans Compte",
@@ -37324,6 +37400,7 @@
      "cree_le",
      "porteur_nom",
      "porteur_rang",
+     "porteur_cle",
      "type_acces",
      "perimetre_libelle"
     ],
@@ -60113,6 +60190,15 @@
       "minLength": 1,
       "title": "Rangement"
      },
+     "rangement_perimetre": {
+      "items": {
+       "type": "string",
+       "maxLength": 100000
+      },
+      "type": "array",
+      "maxItems": 50,
+      "title": "Rangement Perimetre"
+     },
      "repere": {
       "anyOf": [
        {
@@ -60198,6 +60284,22 @@
        }
       ],
       "title": "Rangement"
+     },
+     "rangement_perimetre": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "maxLength": 100000
+        },
+        "type": "array",
+        "maxItems": 50
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rangement Perimetre"
      },
      "repere": {
       "anyOf": [
@@ -60423,6 +60525,14 @@
       "type": "string",
       "title": "Rangement"
      },
+     "rangement_perimetre": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Rangement Perimetre",
+      "default": []
+     },
      "en_panne": {
       "type": "boolean",
       "title": "En Panne"
@@ -60501,6 +60611,12 @@
       "title": "Ouvre Libelle",
       "description": "« Bât. 2 › Toit » — vide quand on ne sait pas ce que la clé ouvre.",
       "readOnly": true
+     },
+     "rangement_lieu": {
+      "type": "string",
+      "title": "Rangement Lieu",
+      "description": "« Bât. 2 › Caves » — vide quand le périmètre du rangement n'est pas précisé.",
+      "readOnly": true
      }
     },
     "type": "object",
@@ -60518,7 +60634,8 @@
      "en_panne",
      "archivee",
      "cree_le",
-     "ouvre_libelle"
+     "ouvre_libelle",
+     "rangement_lieu"
     ],
     "title": "ObjetRead"
    },
