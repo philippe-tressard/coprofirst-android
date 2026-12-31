@@ -79,6 +79,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="materiel_lieu_exemple">Boîte à clés du local vélos, crochet 4</string>
     <string name="materiel_quantite_aide">Les exemplaires identiques, sous un seul repère.</string>
     <string name="materiel_repere">Repère sur l’étiquette</string>
+    <string name="materiel_repere_cle_exemple" translatable="false">C-04</string>
+    <string name="materiel_repere_materiel_exemple" translatable="false">M-02</string>
     <string name="materiel_repere_creation">Vide, le numéro suivant de la série.</string>
     <string name="materiel_repere_correction">Le changer oblige à réimprimer l’étiquette.</string>
     <string name="materiel_ouvre">Ce qu’elle ouvre</string>

@@ -11,11 +11,15 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.activity.result.contract.ActivityResultContracts.TakePicture
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
@@ -25,6 +29,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.acces.ReperesAcces
 import fr.coprofirst.app.commun.amenerTag
+import fr.coprofirst.app.commun.attendreDisparition
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreQue
 import fr.coprofirst.app.commun.attendreTag
@@ -40,6 +45,7 @@ import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.navigation.Destination
 import fr.coprofirst.app.navigation.OngletVise
+import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.VersionContrat
 import java.io.File
 import java.util.concurrent.CountDownLatch
@@ -143,6 +149,48 @@ class MaterielInterfaceTest {
         ecran.attendreTexte("C-09 est rendu : Tiroir du bureau")
         ecran.toucherTag(geste("historique", NEUVE))
         ecran.attendreTexte("Paul ESSAI")
+    }
+
+    /** Deux comptes du même nom : leur courriel les distingue, dans la liste et une fois choisi ; un nom seul au monde n'en montre pas. */
+    @Test
+    fun deuxHomonymesSeDistinguentParLeurCourriel() {
+        residence.materiel.homonyme = true
+        ouvrir()
+        ecran.toucherTag(ReperesMateriel.carte(1))
+        ecran.toucherTag(geste("confier", 1))
+        ecran.toucherTag(ReperesMateriel.CONFIER_COMPTE)
+        ecran.amenerTag(ReperesMateriel.confierChoix(11)).assertTextContains("camille@", substring = true)
+        ecran.amenerTag(ReperesMateriel.confierChoix(13)).assertTextContains("camille.bis@", substring = true)
+        ecran.toucherTag(ReperesMateriel.confierChoix(13))
+        ecran.amenerTag(ReperesMateriel.CONFIER_COMPTE).assertTextContains("camille.bis@", substring = true)
+    }
+
+    @Test
+    fun unNomSeulNeMontrePasSonCourriel() {
+        ouvrir()
+        ecran.toucherTag(ReperesMateriel.carte(1))
+        ecran.toucherTag(geste("confier", 1))
+        ecran.toucherTag(ReperesMateriel.CONFIER_COMPTE)
+        ecran.attendreTag(ReperesMateriel.confierChoix(11))
+        assertEquals(0, ecran.onAllNodes(hasText("camille@", substring = true)).fetchSemanticsNodes().size)
+    }
+
+    /** L'étiquette d'une carte du bas de la liste ne vient pas : on le lit là où l'on est, pas en tête de liste. */
+    @Test
+    fun uneEtiquetteEnEchecSeLitSansRemonter() {
+        residence.materiel.etiquettesEnEchec = 503
+        ouvrir()
+        ecran.toucherTag(ReperesMateriel.carte(4))
+        ecran.toucherTag(geste("etiquette", 4))
+        // Le corps du refus d'un PDF ne se lit pas (`FichierProtege`) : la phrase est celle du statut.
+        val phrase = InstrumentationRegistry.getInstrumentation().targetContext.getString(ErreurService.Inattendue.phraseRes)
+        ecran.attendreTexte(phrase)
+        ecran.onNodeWithText(phrase).assertIsDisplayed()
+        ecran.onNodeWithTag(geste("etiquette", 4)).assertIsDisplayed()
+        // Le même échec se redit : l'avis précédent s'est effacé.
+        ecran.attendreDisparition(hasText(phrase))
+        ecran.toucherTag(geste("etiquette", 4))
+        ecran.attendreTexte(phrase)
     }
 
     /** Depuis la carte repliée, d'un appui ; et un seul geste plein. */

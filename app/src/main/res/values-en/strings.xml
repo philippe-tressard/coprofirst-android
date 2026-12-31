@@ -29,6 +29,8 @@ La traduction anglaise de values/strings.xml (#470) : mêmes noms, même ordre.
     <string name="scanner_titre">Scan the QR code</string>
     <string name="scanner_indisponible">Camera unavailable</string>
     <string name="scanner_indisponible_explication">This device cannot read QR codes. Enter the site address.</string>
+    <string name="camera_refusee">The app cannot use the camera. Allow it in the device settings.</string>
+    <string name="reglages_ouvrir">Open settings</string>
     <string name="connexion_email">Email address</string>
     <string name="connexion_email_exemple">you@example.com</string>
     <string name="connexion_mot_de_passe">Password</string>

@@ -4,6 +4,7 @@
 package fr.coprofirst.app.commun
 
 import android.content.res.Resources
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -51,17 +52,18 @@ fun ErreurService.phrase(ressources: Resources): String = (this as? ErreurServic
  */
 @Composable
 fun MessageErreur(erreur: ErreurService, modifier: Modifier = Modifier, reessayer: (() -> Unit)? = null) =
-    MessageErreur(erreur.phrase(), modifier, reessayer)
+    MessageErreur(erreur.phrase(), modifier, reessayer = reessayer)
 
 /**
  * Une phrase composée par l'écran (`MessageErreur(texte:)` de l'iOS) — « 500 notifications
  * sur 1200 ont été supprimées ; les 700 autres sont toujours là. », puis la raison : pastille
  * d'erreur sur `dangerFond`, annoncée au lecteur d'écran, « Réessayer » si `reessayer` — à côté de
  * la phrase tant qu'elle garde de quoi se lire, dessous sinon (grand texte, colonne étroite : #799).
+ * `geste` : le nom du bouton, quand réessayer ne suffit pas (« Ouvrir les réglages », #818).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun MessageErreur(texte: String, modifier: Modifier = Modifier, reessayer: (() -> Unit)? = null) {
+fun MessageErreur(texte: String, modifier: Modifier = Modifier, @StringRes geste: Int = R.string.reessayer, reessayer: (() -> Unit)? = null) {
     val couleurs = LocalCouleurs.current
     // En cadratins : à la taille du texte choisie, pas en points fixes.
     val lisible = with(LocalDensity.current) { MaterialTheme.typography.bodyMedium.fontSize.toDp() } * CADRATINS
@@ -84,7 +86,7 @@ fun MessageErreur(texte: String, modifier: Modifier = Modifier, reessayer: (() -
         }
         if (reessayer != null) {
             TextButton(onClick = reessayer, modifier = Modifier.heightIn(min = Mise.cible)) {
-                Text(stringResource(R.string.reessayer), fontWeight = FontWeight.SemiBold)
+                Text(stringResource(geste), fontWeight = FontWeight.SemiBold)
             }
         }
     }

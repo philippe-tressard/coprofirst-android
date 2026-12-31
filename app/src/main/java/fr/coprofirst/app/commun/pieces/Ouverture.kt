@@ -7,6 +7,7 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.res.Resources
 import android.webkit.MimeTypeMap
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -17,6 +18,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -29,7 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -37,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
+import fr.coprofirst.app.commun.AvisDuGeste
+import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.commun.phrase
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
@@ -84,6 +88,10 @@ class Ouverture internal constructor(
     var enCours by mutableStateOf<String?>(null)
         private set
     var echec by mutableStateOf<EchecOuverture?>(null)
+        private set
+
+    /** Combien ont échoué : le même échec, deux fois de suite, se redit (l'avis bref s'est effacé entre-temps). */
+    internal var echecs by mutableIntStateOf(0)
         private set
 
     /** Le document montré DANS l'app (`Visionneuse`) ; `null` : aucun. */
@@ -157,6 +165,7 @@ class Ouverture internal constructor(
             if (resultat != null && montre?.cle == cle) montre = null
             if (resultat == null) confirmer()
             echec = resultat
+            if (resultat != null) echecs += 1
             enCours = null
         }
     }
@@ -201,16 +210,24 @@ fun rememberOuverture(session: SessionOuverte): Ouverture {
     }
 }
 
+private fun EchecOuverture.phrase(ressources: Resources): String = when (this) {
+    is EchecOuverture.Service -> erreur.phrase(ressources)
+    EchecOuverture.AucuneApp -> ressources.getString(R.string.pieces_aucune_app)
+    EchecOuverture.Illisible -> ressources.getString(R.string.pieces_echec)
+}
+
+/** Le même, dans l'avis bref de l'écran : le document se demande d'une carte loin dans la liste, l'échec se lit sans remonter (#818). */
+@Composable
+fun AvisOuverture(ouverture: Ouverture, avis: AvisDuGeste) {
+    val phrase = ouverture.echec?.phrase(LocalResources.current)
+    LaunchedEffect(ouverture.echecs) { phrase?.let { avis.dire(it, TonAvis.Erreur) } }
+}
+
 /** Ce qui a empêché une pièce de s'ouvrir, en une phrase, annoncée au lecteur d'écran. */
 @Composable
 fun AvisOuverture(ouverture: Ouverture, modifier: Modifier = Modifier) {
-    val echec = ouverture.echec ?: return
+    val phrase = ouverture.echec?.phrase(LocalResources.current) ?: return
     val couleurs = LocalCouleurs.current
-    val phrase = when (echec) {
-        is EchecOuverture.Service -> echec.erreur.phrase()
-        EchecOuverture.AucuneApp -> stringResource(R.string.pieces_aucune_app)
-        EchecOuverture.Illisible -> stringResource(R.string.pieces_echec)
-    }
     Row(
         modifier = modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.spacedBy(6.dp),

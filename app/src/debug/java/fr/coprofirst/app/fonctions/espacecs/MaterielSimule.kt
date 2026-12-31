@@ -52,6 +52,12 @@ class MaterielSimule {
     @Synchronized
     fun prisAilleurs(objet: Int) = changer(objet) { it.avecSortie(detention("compte", "Sacha EXEMPLE", moi = false, retour = JsonPrimitive(RETOUR))) }
 
+    /** Un second compte actif porte le même nom que le premier. */
+    var homonyme = false
+
+    /** Le statut à rendre aux demandes d'étiquettes (`null` : le PDF). */
+    var etiquettesEnEchec: Int? = null
+
     /** Un autre membre du conseil a supprimé la fiche. */
     @Synchronized
     fun supprimeAilleurs(objet: Int) {
@@ -66,7 +72,7 @@ class MaterielSimule {
                 ?: (200 to """{"url": "/uploads/materiel/photo-${numero()}.jpg", "nom": "photo.jpg", "type": "image"}""")
         }
         when ("$methode $route") {
-            "GET /admin/utilisateurs" -> return 200 to "[$COMPTE_ACTIF, $COMPTE_FERME]"
+            "GET /admin/utilisateurs" -> return 200 to listOfNotNull(COMPTE_ACTIF, COMPTE_FERME, HOMONYME.takeIf { homonyme }).toString()
             "GET /prestataires" -> return 200 to FixturesMateriel.PRESTATAIRES
         }
         if (!route.startsWith("/materiel")) return null
@@ -83,7 +89,7 @@ class MaterielSimule {
         when ("$methode $route") {
             "GET " -> return 200 to servis(archives = false)
             "GET /archives" -> return 200 to servis(archives = true)
-            "GET /etiquettes.pdf" -> return 200 to "%PDF-1.4"
+            "GET /etiquettes.pdf" -> return etiquettesEnEchec?.let { it to "{}" } ?: (200 to "%PDF-1.4")
             "POST " -> return ajouter(envoye)
         }
         PRET.matchEntire(route)?.let { m -> return surPret(methode, m.groupValues[1].toInt(), m.groupValues[2], envoye) }
@@ -211,6 +217,7 @@ class MaterielSimule {
 
         private val COMPTE_ACTIF = FixturesUtilisateurs.CAMILLE
         private val COMPTE_FERME = COMPTE_ACTIF.replace("\"id\": 11", "\"id\": 12").replace("\"actif\": true", "\"actif\": false").replace("Camille EXEMPLE", "Marc FICTIF")
+        private val HOMONYME = COMPTE_ACTIF.replace("\"id\": 11", "\"id\": 13").replace("camille@", "camille.bis@")
         private val PRET = Regex("""/prets/(\d+)(/rendre)?""")
         private val OBJET = Regex("""/(\d+)(/[a-z]+)?""")
 
