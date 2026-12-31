@@ -67,6 +67,9 @@ class ListeEtFicheInterfaceTest {
     /** La taille du cadre : la tablette se tourne sans reconstruire l'écran (multi-fenêtre). */
     private var taille by mutableStateOf(DpSize(LARGE, PAYSAGE))
 
+    /** Le bord du cadre calé sur celui de l'écran : le début montre la barre latérale, la fin le reste de la page (320 dp à la CI). */
+    private var bord by mutableStateOf(Alignment.TopStart)
+
     private fun ouvrir(largeur: Dp, hauteur: Dp = PAYSAGE) {
         taille = DpSize(largeur, hauteur)
         serveur.flux = FilInterfaceTest.fil(Instant.now())
@@ -74,8 +77,8 @@ class ListeEtFicheInterfaceTest {
         ecran.setContent {
             reconstruction.Contenu {
                 ThemeCoproFirst(Palettes.pour(null), sombre = false) {
-                    // Calé en haut à gauche : plus large que l'écran du téléphone, il ne déborde qu'à droite.
-                    Box(Modifier.wrapContentSize(Alignment.TopStart, unbounded = true).requiredSize(taille)) {
+                    // Plus large que l'écran du téléphone, il ne déborde que du bord opposé.
+                    Box(Modifier.wrapContentSize(bord, unbounded = true).requiredSize(taille)) {
                         EcranResidence(session, sortie, serveur.apparence())
                     }
                 }
@@ -184,6 +187,7 @@ class ListeEtFicheInterfaceTest {
         serveur.fixes["/api/tickets/referentiels"] = REFERENTIELS
         ouvrir(LARGE)
         ecran.toucherTag(ReperesNavigation.barre("mes-demandes"))
+        bord = Alignment.TopEnd
         val carte = ReperesAffaires.carte("A-0007")
         ecran.toucherTag(carte)
         ecran.attendreDisparition(hasText("Aucune sélection"))
@@ -211,7 +215,7 @@ class ListeEtFicheInterfaceTest {
         ecran.toucherTag(ReperesAffaires.carteKanban("A-0007"))
         ecran.attendre(hasContentDescription("Retour"))
         ecran.attendreDisparitionTag(ReperesAffaires.colonne("cs"))
-        ecran.toucherDescription("Retour")
+        ecran.retourDuSysteme()
         ecran.attendreTag(ReperesNavigation.barre("mes-demandes"))
         ecran.attendreDisparition(hasContentDescription("Retour"))
     }
