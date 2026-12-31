@@ -184,7 +184,10 @@ internal fun ChampDeFiche(
     modifier = Modifier.fillMaxWidth().testTag(repere),
 )
 
-/** Des lieux de la copropriété, facultatifs et repliés, sans défaut imposé : où ça se range, et « Ce qu'elle ouvre » pour une clé. */
+/**
+ * Des lieux de la copropriété, facultatifs et repliés, sans défaut imposé : où ça se range, et « Ce qu'elle ouvre » pour une clé.
+ * Comme sur le site, retirer le dernier lieu rend « Toute la copropriété » (`ChoixDePerimetres.basculer`), pas « Non précisé ».
+ */
 @Composable
 private fun Perimetres(@StringRes titre: Int, repere: String, codes: Set<String>, service: ServicePerimetres, changer: (Set<String>) -> Unit) {
     var choix by remember { mutableStateOf(ChoixDePerimetres(codes)) }
