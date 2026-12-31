@@ -64,6 +64,9 @@ class ResidenceSimuleeCS {
     /** Le nombre de badges d'un grand parc à servir à la place des badges ordinaires (`0` : ceux-ci, #539). */
     var grandParc: Int = 0
 
+    /** Le statut à rendre au journal des courriels (`null` : il se lit). */
+    var courrielsEnEchec: Int? = null
+
     /** Ce qu'il advient du message de bienvenue au groupe, s'il est demandé (#795) ; `null` : le serveur ne sert pas `groupe`. */
     var groupe: String? = null
 
@@ -103,7 +106,8 @@ class ResidenceSimuleeCS {
             "GET /acces/admin/telecommandes" -> 200 to FixturesEspaceCS.TELECOMMANDES
             "GET /acces/admin/constats-badges" -> constats(FixturesEspaceCS.CONSTATS_BADGES)
             "GET /acces/admin/constats-telecommandes" -> constats(FixturesEspaceCS.CONSTATS_TELECOMMANDES)
-            "GET /courriels-affaires" -> 200 to FixturesAnnoncesCourriels.JOURNAL
+            "GET /courriels-affaires" ->
+                courrielsEnEchec?.let { it to "{}" } ?: (200 to FixturesAnnoncesCourriels.journal(chemin.substringAfter('?', "")))
             "GET /suivi-affaires" -> 200 to if (chemin.contains("mode=entretien")) FixturesReporting.ENTRETIEN else FixturesReporting.AFFAIRES
             "GET /reporting/renouvellements" -> 200 to FixturesReporting.RENOUVELLEMENTS
             "GET /perimetres" -> 200 to FixturesPerimetres.ARBRE

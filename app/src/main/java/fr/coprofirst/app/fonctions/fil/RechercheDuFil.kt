@@ -8,19 +8,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
+import fr.coprofirst.app.commun.BilanRecherche
 import fr.coprofirst.app.commun.ChampRecherche
 import fr.coprofirst.app.commun.EtatVide
 import fr.coprofirst.app.commun.MessageErreur
@@ -76,12 +71,7 @@ internal fun EnTeteDeRecherche(parcours: ParcoursFil, compte: Int, reessayer: ()
         when {
             reponse == null -> Unit
             reponse.echec != null -> MessageErreur(stringResource(R.string.fil_recherche_refusee, reponse.echec.phrase()), reessayer = reessayer)
-            else -> Text(
-                pluralStringResource(R.plurals.fil_recherche_compte, compte, compte),
-                style = MaterialTheme.typography.bodySmall,
-                color = LocalCouleurs.current.textMuted,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            )
+            else -> BilanRecherche(pluralStringResource(R.plurals.fil_recherche_compte, compte, compte))
         }
     }
 }
