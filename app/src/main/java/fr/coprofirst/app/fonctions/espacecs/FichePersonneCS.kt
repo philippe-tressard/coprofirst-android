@@ -4,21 +4,32 @@
 package fr.coprofirst.app.fonctions.espacecs
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import fr.coprofirst.api.modeles.CommandeFiche
 import fr.coprofirst.api.modeles.CompteFiche
 import fr.coprofirst.api.modeles.ElementParticipation
 import fr.coprofirst.api.modeles.FichePersonne
 import fr.coprofirst.api.modeles.MaFiche
 import fr.coprofirst.api.modeles.Participation
 import fr.coprofirst.app.R
+import fr.coprofirst.app.commun.BoutonDeCarte
+import fr.coprofirst.app.commun.FlowCapsules
 import fr.coprofirst.app.commun.LigneFiche
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.Roles
+import fr.coprofirst.app.commun.TexteCourant
 import fr.coprofirst.app.commun.TitreDeBloc
+import fr.coprofirst.app.commun.acces.etapeDite
 import fr.coprofirst.app.commun.annuaire.Coordonnees
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
@@ -86,7 +97,7 @@ private fun LazyListScope.corpsDeFiche(
     sectionParticipation(compte, fiche.participation, liens)
 
     titreDeSection("compte", R.string.admin_fiche_compte)
-    blocDOnglet("compte") { Compte(fiche) }
+    blocDOnglet("compte") { Compte(fiche, liens) }
 }
 
 @Composable
@@ -183,7 +194,7 @@ private fun accesALaCommunaute(compte: CompteFiche): String = when (compte.commu
 }
 
 @Composable
-private fun Compte(fiche: FicheDUnePersonne) = CarteDeFiche {
+private fun Compte(fiche: FicheDUnePersonne, liens: LiensDeFiche) = CarteDeFiche {
     val compte = fiche.compte
     LigneFiche(stringResource(R.string.fiches_cree_le), FormatsDuSite.date(compte.creeLe.toInstant()))
     LigneFiche(
@@ -193,15 +204,23 @@ private fun Compte(fiche: FicheDUnePersonne) = CarteDeFiche {
     LigneFiche(stringResource(R.string.fiches_adresse_verifiee), stringResource(if (compte.emailVerifie == true) R.string.avis_oui else R.string.avis_non))
     compte.compteFermeLe?.let { LigneFiche(stringResource(R.string.fiches_compte_ferme_le), FormatsDuSite.date(it.toInstant())) }
     fiche.commandes.takeIf { it.isNotEmpty() }?.let { commandes ->
-        LigneFiche(
-            stringResource(R.string.fiches_commandes_en_attente),
-            commandes.joinToString("\n") {
-                listOf(quantite(it.quantite, it.typeLibelle), it.lotNom).filterNot { m -> m.isNullOrBlank() }.joinToString(Separateur.tiret) +
-                    " (${FormatsDuSite.date(it.creeLe.toInstant())})"
-            },
-        )
+        LigneFiche(stringResource(R.string.demandes_de_badge)) { Column { commandes.forEach { DemandeEnAttente(it, liens) } } }
     }
     if (fiche.demandeProfilEnAttente) LigneFiche(stringResource(R.string.fiches_changement_de_profil), stringResource(R.string.fiches_demande_en_attente))
+}
+
+/** Sa demande de badge : quoi, pour quel lot, depuis quand, où elle en est et de quoi la traiter — le serveur dit l'étape depuis 4.49.0 (#812). */
+@Composable
+private fun DemandeEnAttente(demande: CommandeFiche, liens: LiensDeFiche) = FlowCapsules(espace = 8.dp) {
+    val etape = demande.etape?.let { etapeDite(demande.rang ?: return@let null, demande.total ?: return@let null) }
+    val objet = listOf(quantite(demande.quantite, demande.typeLibelle), demande.lotNom).filterNot { it.isNullOrBlank() }.joinToString(Separateur.tiret)
+    TexteCourant(
+        objet + " (${FormatsDuSite.date(demande.creeLe.toInstant())})" + etape?.let { Separateur.point + it }.orEmpty(),
+    )
+    val traiter = liens.traiter.takeIf { etape != null } ?: return@FlowCapsules
+    // Deux demandes, deux boutons : lu seul, chacun dit la sienne.
+    val dit = stringResource(R.string.demandes_traiter) + Separateur.tiret + objet
+    BoutonDeCarte(R.string.demandes_traiter, Modifier.semantics { contentDescription = dit }.testTag(ReperesFiches.traiter(demande.id))) { traiter(demande.id) }
 }
 
 /** La nature de la fiche d'un sondage, déclarée par la couche commune (`RegistreDesMenus.fiches`). */

@@ -75,6 +75,7 @@ object ReperesEspaceCS {
 
     const val BADGES_RECHERCHE = "cs.badges.recherche"
     const val BADGES_COMPTE = "cs.badges.compte"
+    const val BADGES_EN_STOCK = "cs.badges.en-stock"
     /** L'encart des écarts d'un type d'accès (`EcartsDuParc` de l'iOS) : `cs.badges.ecarts.vigik`, `….telecommande`. */
     fun badgesEcarts(type: TypeAcces) = "cs.badges.ecarts.${type.code}"
     fun badgesEcartsEntete(type: TypeAcces) = "${badgesEcarts(type)}.entete"

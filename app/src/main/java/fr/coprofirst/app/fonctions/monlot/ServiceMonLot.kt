@@ -49,6 +49,9 @@ interface ServiceMonLot {
     /** Les étages dessinés de MES lots (#660). */
     val plan: ServicePlan
 
+    /** Suivre ses demandes de badge, et ce qu'elles coûtent (#812). */
+    val demandes: ServiceMesDemandes
+
     /** GET /acces/mes-vigiks ou /acces/mes-telecommandes : ce que l'on détient. */
     suspend fun mesAcces(type: TypeAcces): List<AccesDetenu>
 
@@ -79,6 +82,7 @@ class ServiceMonLotApi(private val session: SessionOuverte) : ServiceMonLot {
     override val badgesDuBailleur: ServiceAccesBail = ServiceAccesBailApi(session, QuiConfie.Bailleur)
     override val maFiche: ServiceMaFiche = ServiceMaFiche(session)
     override val plan: ServicePlan = ServicePlanApi(session)
+    override val demandes: ServiceMesDemandes = ServiceMesDemandesApi(session)
 
     override suspend fun mesLots() = session.appeler { b, c -> LotsApi(b, c).getLotsMesLots().map { it.lu() } }
 
@@ -104,7 +108,7 @@ class ServiceMonLotApi(private val session: SessionOuverte) : ServiceMonLot {
         val lot = requireNotNull(demande.lotId) { "un lot est exigé (l'écran le vérifie)" }
         val motif = demande.motif.trim().ifEmpty { null }
         session.appeler { b, c ->
-            AccesApi(b, c).postAccesCommandes(CommandeAccesCreate(lot, demande.type.code, demande.quantite, motif))
+            AccesApi(b, c).postAccesCommandes(CommandeAccesCreate(lot, demande.type.code, demande.quantite, motif, demande.raison))
         }
     }
 

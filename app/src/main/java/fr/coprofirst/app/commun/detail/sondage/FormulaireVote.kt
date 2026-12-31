@@ -45,6 +45,7 @@ import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.BoutonPlein
+import fr.coprofirst.app.commun.EnteteRequis
 import fr.coprofirst.app.commun.Libelle
 
 /**
@@ -186,21 +187,5 @@ private fun CaseCharte(acceptee: Boolean, changer: (Boolean) -> Unit) {
             tint = if (acceptee) couleurs.primary else couleurs.warningTexte,
         )
         Text(stringResource(R.string.sondage_charte), style = MaterialTheme.typography.bodyMedium, color = couleurs.warningTexte)
-    }
-}
-
-/** L'en-tête d'un champ requis : l'étoile reste rouge tant que le champ est vide (`EtoileRequis` du site). */
-@Composable
-private fun EnteteRequis(texte: String, vide: Boolean) {
-    val couleurs = LocalCouleurs.current
-    val requis = stringResource(R.string.sondage_requis)
-    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        Libelle(texte)
-        Libelle(
-            "*",
-            Modifier.semantics { contentDescription = requis },
-            couleur = if (vide) couleurs.danger else couleurs.textMuted,
-            fort = true,
-        )
     }
 }

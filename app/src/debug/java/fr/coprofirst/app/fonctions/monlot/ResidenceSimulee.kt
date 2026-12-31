@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.monlot
 
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.acces.DemandesSimulees
 import fr.coprofirst.app.commun.plan.FixturesPlan
 import fr.coprofirst.app.fonctions.espacecs.LocatairesSimules
 import java.time.LocalDate
@@ -72,6 +73,9 @@ class ResidenceSimulee(
     /** Les locataires qui se sont suivis sur un lot (#788), aux Archives du conseil : aucun d'abord. */
     val locataires = LocatairesSimules()
 
+    /** Les demandes de badge et leur suivi (#812) ; `null` : l'installation ne les suit pas. */
+    var demandes: DemandesSimulees? = null
+
     internal fun lue(servie: String?) = servie?.let { 200 to it } ?: (500 to """{"detail": "Erreur interne"}""")
 
     /** Les requêtes reçues : « MÉTHODE /chemin corps ». */
@@ -88,6 +92,7 @@ class ResidenceSimulee(
             liste[i] = JsonObject(liste[i].jsonObject + ("statut" to JsonPrimitive("perdu")))
             return 200 to FixturesMonLot.PERDU
         }
+        demandes?.repondre(methode, route, chemin.substringAfter('?', ""), corps)?.let { return it }
         retours.repondre(methode, route, corps)?.let { return it }
         locataires.repondre(methode, route, corps)?.let { return it }
         if (historiqueDuBail.matches(route)) return lue(gestesDuBail)

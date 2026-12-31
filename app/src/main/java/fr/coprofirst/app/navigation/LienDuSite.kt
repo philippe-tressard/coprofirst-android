@@ -67,14 +67,26 @@ object LienDuSite {
         }
     }
 
-    /** L'objet que nomme l'ancre (`#objet-12`, #814) : l'onglet le reçoit à la place d'un sous-onglet, et le retrouve par `objetVise`. */
+    /**
+     * Ce que nomme l'ancre (`#objet-12`, #814 ; `#demande-acces-7`, #812) : l'onglet le reçoit à la place d'un sous-onglet, et le
+     * retrouve par `objetVise` ou `demandeVisee`.
+     */
     private fun Destination.Page.sur(lien: String): Destination.Page =
-        lien.substringAfter('#', "").takeIf { sous == null && objetVise(it) != null }?.let { copy(sous = it) } ?: this
+        lien.substringAfter('#', "").takeIf { sous == null && (objetVise(it) ?: demandeVisee(it)) != null }?.let { copy(sous = it) } ?: this
 
     /** L'identifiant de l'objet visé dans son onglet ; `null` : `sous` nomme autre chose, ou rien. */
-    fun objetVise(sous: String?): Int? = sous?.let(ANCRE_D_OBJET::matchEntire)?.groupValues?.get(1)?.toIntOrNull()
+    fun objetVise(sous: String?): Int? = numero(sous, "objet-")
 
-    private val ANCRE_D_OBJET = Regex("""objet-(\d+)""")
+    /** Celui de la demande de badge visée (#812). */
+    fun demandeVisee(sous: String?): Int? = numero(sous, ANCRE_D_UNE_DEMANDE)
+
+    /** L'ancre d'une demande de badge, celle du site. */
+    fun ancreDeDemande(demande: Int): String = ANCRE_D_UNE_DEMANDE + demande
+
+    private const val ANCRE_D_UNE_DEMANDE = "demande-acces-"
+
+    private fun numero(sous: String?, prefixe: String): Int? =
+        sous?.takeIf { it.startsWith(prefixe) }?.removePrefix(prefixe)?.takeIf { n -> n.all { it in '0'..'9' } }?.toIntOrNull()
 
     private fun segments(chemin: String): List<String> =
         chemin.substringBefore('#').substringBefore('?').split('/').filter { it.isNotEmpty() }

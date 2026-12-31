@@ -3,17 +3,20 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
+import fr.coprofirst.app.commun.acces.DemandesSimulees
 import fr.coprofirst.app.commun.arrivee.ArriveesSimulees
 import fr.coprofirst.app.commun.arrivee.LotsDuNomSimules
 import fr.coprofirst.app.commun.perimetres.FixturesPerimetres
 import fr.coprofirst.app.commun.plan.FixturesPlan
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Le côté SERVEUR de l'Espace CS pour les tests (JVM et d'interface) : chaque route sert sa
@@ -40,11 +43,17 @@ class ResidenceSimuleeCS {
     /** Les clés et le matériel de la copropriété (#814). */
     val materiel = MaterielSimule()
 
+    /** Les demandes de badge et le stock (#812). */
+    var demandes = DemandesSimulees()
+
+    /** La liste de tous les badges sert aussi ceux du stock. */
+    var stockDansLeParc = false
+
     /** Le statut de la personne 31, dont la fiche se lit (#737 : un locataire se voit proposer un bail). */
     var statutDeLaPersonne = "copropriétaire_bailleur"
 
     /** Les requêtes reçues : « MÉTHODE /chemin corps ». */
-    val recues = mutableListOf<String>()
+    val recues: MutableList<String> = CopyOnWriteArrayList()
 
     /** Le statut à rendre à la prochaine lecture du parc (`null` : la réponse servie). */
     var parcEnEchec: Int? = null
@@ -65,7 +74,7 @@ class ResidenceSimuleeCS {
     var planPlusRecent: Boolean = false
 
     fun repondre(methode: String, chemin: String, corps: String): Pair<Int, String> {
-        synchronized(this) { recues += "$methode $chemin $corps".trim() }
+        recues += "$methode $chemin $corps".trim()
         val route = chemin.substringBefore('?').removePrefix("/api")
         // Hors du verrou : une photo peut être retenue en route sans arrêter le reste.
         return materiel.repondre(methode, route, corps) ?: servir(methode, chemin, route, corps)
@@ -76,6 +85,7 @@ class ResidenceSimuleeCS {
         compteTraite.matchEntire(route)?.let { m -> return traiterCompte(m.groupValues[1].toInt(), corps) }
         commandeTraitee.matchEntire(route)?.let { m -> return traiterCommande(m.groupValues[1].toInt(), corps) }
         if (methode == "POST" && accueil.matches(route)) return 200 to FixturesEspaceCS.accueil(issueDuGroupe(corps))
+        demandes.repondre(methode, route, chemin.substringAfter('?', ""), corps)?.let { return it }
         annuaire.repondre(methode, route, corps, chemin.substringAfter('?', ""))?.let { return it }
         arrivees.repondre(methode, route, corps)?.let { return it }
         lotsDuNom.repondre(route, corps)?.let { return it }
@@ -89,7 +99,7 @@ class ResidenceSimuleeCS {
             "GET /admin/comptes-en-attente" -> 200 to JsonArray(comptes).toString()
             "GET /admin/commandes-acces" -> 200 to JsonArray(commandes).toString()
             "GET /acces/admin/vigiks" -> parcEnEchec?.let { it to """{"detail": "Accès réservé au conseil syndical"}""" }
-                ?: (200 to if (grandParc > 0) FixturesEspaceCS.grandParc(grandParc) else FixturesEspaceCS.VIGIKS)
+                ?: (200 to if (grandParc > 0) FixturesEspaceCS.grandParc(grandParc) else vigiks())
             "GET /acces/admin/telecommandes" -> 200 to FixturesEspaceCS.TELECOMMANDES
             "GET /acces/admin/constats-badges" -> constats(FixturesEspaceCS.CONSTATS_BADGES)
             "GET /acces/admin/constats-telecommandes" -> constats(FixturesEspaceCS.CONSTATS_TELECOMMANDES)
@@ -115,12 +125,20 @@ class ResidenceSimuleeCS {
                 chemin.contains("objet=lots") -> FixturesFiches.LOTS
                 else -> FixturesFiches.PERSONNES
             }
-            "GET /admin/fiches/personnes/31" -> 200 to FixturesFiches.PERSONNE.replaceFirst("copropriétaire_bailleur", statutDeLaPersonne)
+            "GET /admin/fiches/personnes/31" -> 200 to personne()
             "GET /admin/fiches/sans-compte/bail-5" -> 200 to FixturesFiches.SANS_COMPTE
             "GET /admin/fiches/lots/12" -> 200 to FixturesFiches.LOT
             else -> 404 to """{"detail": "Not Found"}"""
         }
     }
+
+    private fun personne(): String {
+        val servie = Json.parseToJsonElement(FixturesFiches.PERSONNE.replaceFirst("copropriétaire_bailleur", statutDeLaPersonne)).jsonObject
+        return JsonObject(servie + ("commandes" to JsonArray(servie.getValue("commandes").jsonArray + demandes.surLaFiche()))).toString()
+    }
+
+    private fun vigiks(): String =
+        if (stockDansLeParc) JsonArray(lire(FixturesEspaceCS.VIGIKS) + demandes.enStock()).toString() else FixturesEspaceCS.VIGIKS
 
     private fun issueDuGroupe(corps: String): String? =
         groupe?.let { if (Json.parseToJsonElement(corps).jsonObject["partager_whatsapp"]?.jsonPrimitive?.content == "true") it else "non_demande" }

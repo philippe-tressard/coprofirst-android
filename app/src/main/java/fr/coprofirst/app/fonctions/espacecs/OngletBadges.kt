@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Comment
 import androidx.compose.material.icons.outlined.Handyman
@@ -20,9 +21,11 @@ import androidx.compose.material.icons.outlined.VpnKeyOff
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -61,10 +64,19 @@ import fr.coprofirst.app.commun.constats.ListeDeConstats
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
 import fr.coprofirst.app.commun.onglets.ListeDOnglet
+import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
 import fr.coprofirst.app.commun.onglets.blocDOnglet
 import fr.coprofirst.app.commun.onglets.chargementDOnglet
 import fr.coprofirst.app.commun.onglets.lignesDOnglet
 import fr.coprofirst.app.commun.rememberChargement
+import fr.coprofirst.app.fonctions.espacecs.demandes.FeuillesDesDemandes
+import fr.coprofirst.app.fonctions.espacecs.demandes.SurDemande
+import fr.coprofirst.app.fonctions.espacecs.demandes.demandesATraiter
+import fr.coprofirst.app.fonctions.espacecs.demandes.rangs
+import fr.coprofirst.app.fonctions.espacecs.demandes.rememberDemandes
+import fr.coprofirst.app.fonctions.espacecs.demandes.stockDeBadges
+import fr.coprofirst.app.navigation.OngletsDuSite
+import kotlinx.coroutines.launch
 
 /**
  * « Badges & télécommandes » (onglet `badges`, `BadgesCopropriete.svelte`), comme l'iOS
@@ -72,9 +84,11 @@ import fr.coprofirst.app.commun.rememberChargement
  * (`ConstatsBadges.svelte`), puis la recherche (code, porteur, lot), le type dessous, et le parc,
  * rangé par porteur.
  *
- * Consultation seule, comme l'iOS : enregistrer, corriger, exporter et retirer un accès se
- * font sur le site. Le descriptif du site, qui promet de les tenir à jour et de les exporter,
- * se tait (`DescriptifsRelus`, #418).
+ * Au-dessus, les demandes à traiter et le stock (`fonctions/espacecs/demandes`, #812), que l'iOS n'a pas encore (coprofirst-ios#908).
+ *
+ * Divergence déclarée (d'étape, #821) : la liste elle-même se consulte seulement — le crayon du conseil et la corbeille de
+ * l'administrateur restent au site, comme l'ajout et l'export. Le descriptif du site, qui promet de les tenir à jour et de les
+ * exporter, se tait (`DescriptifsRelus`, #418).
  */
 @Composable
 fun OngletBadges(contexte: ContexteOnglet) {
@@ -91,10 +105,32 @@ fun OngletBadges(contexte: ContexteOnglet) {
     val ouverts = EncartsOuverts(badgesOuverts, telecommandesOuvertes)
     var recherche by rememberSaveable { mutableStateOf("") }
     var type by rememberSaveable { mutableStateOf<TypeAcces?>(null) }
+    var enStock by rememberSaveable { mutableStateOf(false) }
     val charge = (chargeur.etat as? EtatChargement.Pret)?.valeur
-    val filtres = remember(charge, type, recherche) { charge.orEmpty().filtrer(type, recherche) }
+    val filtres = remember(charge, type, recherche, enStock) { charge.orEmpty().filtrer(type, recherche, enStock) }
+    val demandes = rememberDemandes(contexte, registre = chargeur::relire)
+    val liste = rememberLazyListState()
+    val rangs = demandes?.rangs(entete = contexte.entete != null)
+    LaunchedEffect(demandes?.vue?.aMontrer, rangs?.stock) {
+        val rang = demandes?.vue?.aMontrer?.let { rangs?.de(it) } ?: return@LaunchedEffect
+        liste.scrollToItem(rang)
+        demandes.vue.aMontrer = null
+    }
+    val portee = rememberCoroutineScope()
+    val sur = SurDemande(contexte.session.installation.nom, contexte.idDuCompte, OngletsDuSite.routes[contexte.page.id]?.get(contexte.onglet.id)?.let { OngletsSurLeSite.lien(it, contexte.session.installation.url) })
     // Le parc croît avec la résidence (deux accès par lot occupé) : une liste paresseuse (#539).
-    ListeDOnglet(contexte, espacement = Mise.ecart) {
+    ListeDOnglet(contexte, espacement = Mise.ecart, etat = liste) {
+        if (demandes != null && rangs != null) {
+            demandesATraiter(demandes, sur)
+            // Une ligne du stock montre les siens dans la liste d'en dessous, seuls (`BadgesCopropriete.svelte`, « voirLeStock »).
+            stockDeBadges(demandes) { ligne ->
+                type = TypeAcces.entries.firstOrNull { it.code == ligne.type }
+                enStock = true
+                recherche = ""
+                portee.launch { liste.animateScrollToItem(rangs.stock + 1) }
+            }
+            blocDOnglet("parc") { TitreDeBloc(stringResource(R.string.stock_registre)) }
+        }
         chargementDOnglet(chargeur, squelette = { SqueletteParc() }) { parc ->
             if (parc.isEmpty()) {
                 blocDOnglet("vide") {
@@ -105,11 +141,19 @@ fun OngletBadges(contexte: ContexteOnglet) {
                     )
                 }
             } else {
-                parc(parc, constats, ouverts, { badgesOuverts = it.badges; telecommandesOuvertes = it.telecommandes }, filtres, recherche, { recherche = it }, type) { type = it }
+                val lieu = if (demandes == null) null else FiltreDuStock(enStock) { enStock = it }
+                parc(
+                    parc, constats, ouverts, { badgesOuverts = it.badges; telecommandesOuvertes = it.telecommandes }, filtres, recherche, { recherche = it },
+                    lieu, type,
+                ) { type = it }
             }
         }
     }
+    demandes?.let { FeuillesDesDemandes(it) }
 }
+
+/** Le filtre « Où » : partout, ou le stock seul ; `null` sur une installation qui ne le tient pas. */
+private class FiltreDuStock(val enStock: Boolean, val choisir: (Boolean) -> Unit)
 
 /** Les écarts du parc lus, ceux des badges puis ceux des télécommandes. */
 private data class Constats(val badges: List<ConstatServi>, val telecommandes: List<ConstatServi>)
@@ -128,6 +172,7 @@ private fun LazyListScope.parc(
     filtres: List<AccesDuParc>,
     recherche: String,
     chercher: (String) -> Unit,
+    lieu: FiltreDuStock?,
     type: TypeAcces?,
     choisirType: (TypeAcces?) -> Unit,
 ) {
@@ -155,6 +200,7 @@ private fun LazyListScope.parc(
         ChampRecherche(recherche, chercher, stringResource(R.string.espacecs_badges_recherche), ReperesEspaceCS.BADGES_RECHERCHE)
     }
     blocDOnglet("types") { FiltreTypes(type, choisirType) }
+    lieu?.let { blocDOnglet("lieux") { FiltreLieux(it) } }
     if (filtres.isEmpty()) {
         blocDOnglet("aucun") {
             Text(stringResource(R.string.espacecs_badges_aucun_resultat), style = MaterialTheme.typography.bodyMedium, color = LocalCouleurs.current.textMuted)
@@ -214,6 +260,18 @@ private fun FiltreTypes(type: TypeAcces?, choisir: (TypeAcces?) -> Unit) {
                     choisir(if (type == option) null else option)
                 }
             }
+        }
+    }
+}
+
+/** Le filtre « Où » du site : le stock est dans la liste, avec les badges remis. */
+@Composable
+private fun FiltreLieux(lieu: FiltreDuStock) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Libelle(stringResource(R.string.fiches_ou))
+        RangeeDefilante {
+            Pastille(stringResource(R.string.stock_partout), retenue = !lieu.enStock) { lieu.choisir(false) }
+            Pastille(stringResource(R.string.stock_en_stock), retenue = lieu.enStock, Modifier.testTag(ReperesEspaceCS.BADGES_EN_STOCK)) { lieu.choisir(!lieu.enStock) }
         }
     }
 }

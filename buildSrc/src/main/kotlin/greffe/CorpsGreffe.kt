@@ -35,8 +35,8 @@ fun corpsGreffe(chemin: String, basse: Map<*, *>?, haute: Map<*, *>?, schemas: M
 
 private fun corps(route: Map<*, *>, methode: Any?): Map<*, *>? = (route[methode] as? Map<*, *>)?.get("requestBody") as? Map<*, *>
 
-private const val REF = "\$ref"
-private const val SCHEMAS = "#/components/schemas/"
+internal const val REF = "\$ref"
+internal const val SCHEMAS = "#/components/schemas/"
 
 private fun nomDuSchema(chemin: String, corps: Map<*, *>): String {
     val contenu = corps["content"] as? Map<*, *>
@@ -44,7 +44,7 @@ private fun nomDuSchema(chemin: String, corps: Map<*, *>): String {
     return requireNotNull(cite) { "CORPS : le corps de $chemin ne cite pas un schéma" }.removePrefix(SCHEMAS)
 }
 
-private fun remplace(noeud: Any?, avant: String, apres: String): Any? = when (noeud) {
+internal fun remplace(noeud: Any?, avant: String, apres: String): Any? = when (noeud) {
     is Map<*, *> -> noeud.mapValues { (cle, valeur) -> if (cle == REF && valeur == SCHEMAS + avant) SCHEMAS + apres else remplace(valeur, avant, apres) }
     is List<*> -> noeud.map { remplace(it, avant, apres) }
     else -> noeud

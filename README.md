@@ -187,7 +187,8 @@ rédige reste dans sa langue.
   locataire, du bailleur, ou de tous les autres), nommés par leur porte ou leur place, puis leur
   numéro (« Place 50 (lot 490) », coprofirst#3975, #675), dont le nom courant du lot et sa désignation au
   règlement (coprofirst#3959, #672) ; ses badges Vigik et télécommandes,
-  « Signaler perdu », « Nouvel accès » (pour un de ses lots) et « Déclarer un accès » ; la
+  « Signaler perdu », « Nouvel accès » (pour un de ses lots : le motif, un commentaire, et ce que le syndic facturera, lu avant
+  d'envoyer) et « Déclarer un accès » ; « Mes demandes », où chacune en est, et « Ma liste est à jour » quand le conseil le demande (coprofirst#4370, #812) ; la
   personne extérieure qui a un badge en main (infirmière, proche, artisan : sa fonction, son nom,
   son téléphone et son courriel touchables), et, au copropriétaire du lot, « Confier », « Modifier
   la personne » et « Reprendre » (#632) ; confié avant une vente, « Confier » à un autre si la fiche ne lui est pas ouverte (#748) ; sous chaque badge, son lot, la date de
@@ -288,10 +289,12 @@ rédige reste dans sa langue.
   **Comptes & accès** — la file de travail du conseil : les comptes à valider, puis les
   demandes de badges et de télécommandes, chacune approuvée (un nouvel arrivant, les codes
   remis) ou rejetée ; ce que la personne a dit de son arrivée ou de son achat s'y lit et s'y complète, « J'emménage »
-  coche l'accueil, dont le message de bienvenue part aussi au groupe WhatsApp, sauf si le conseil le décoche (coprofirst#4342, #795), et les lots que le fichier du syndic met à sa société se rattachent d'une case (#737) ; « Départs », sous la file, ouvre la page du site (#740) ; entre les deux, deux locataires sur un même lot (coprofirst#4323, #788) — l'hypothèse du serveur, que le conseil confirme (« Même foyer »), ou le départ de celui qui est parti, ses lots rendus nommés avant de confirmer. **Badges & télécommandes** — qui détient quoi, en consultation : en
+  coche l'accueil, dont le message de bienvenue part aussi au groupe WhatsApp, sauf si le conseil le décoche (coprofirst#4342, #795), et les lots que le fichier du syndic met à sa société se rattachent d'une case (#737) ; « Départs », sous la file, ouvre la page du site (#740) ; entre les deux, deux locataires sur un même lot (coprofirst#4323, #788) — l'hypothèse du serveur, que le conseil confirme (« Même foyer »), ou le départ de celui qui est parti, ses lots rendus nommés avant de confirmer. Une demande de badge s'y ouvre par « Traiter » (#812).
+  **Badges & télécommandes** — les demandes à traiter, étape par étape, celles que le serveur dit et dans son ordre, jusqu'au courriel au
+  syndic, qui ne part qu'après lecture ; le stock par type et par bâtiment, l'entrée des badges reçus et son envoi au syndic (coprofirst#4370, #812) ; puis qui détient quoi, en consultation (#821) : en
   tête, les écarts des badges à leurs lots et ceux des télécommandes à leurs accès fixes,
   repliés sur leur nombre de constats, dépliés d'un toucher, chacun avec les lots qu'il cite et
-  les badges ou télécommandes sans lot ; puis la recherche par code, porteur ou lot, et le type. Un accès dit s'il est détenu par
+  les badges ou télécommandes sans lot ; puis la recherche par code, porteur ou lot, le type et le stock. Un accès dit s'il est détenu par
   un prestataire ou confié par son lot à une personne extérieure (#632), chez quel locataire il est (coprofirst#3958, #668), s'il est une exception décidée par le conseil, quand et par qui il a été modifié, et le commentaire du
   conseil, que le porteur ne voit pas ; enregistrer, corriger ou retirer un accès reste
   au site. **Reporting** — le suivi des dossiers en lecture (chiffres, répartitions
