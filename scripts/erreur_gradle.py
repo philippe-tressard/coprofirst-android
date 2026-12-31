@@ -9,17 +9,22 @@ Le dépôt est public : ni adresse, ni suite de caractères qui pourrait être u
 
 La lecture ne tient jamais le pas : un processus détaché (adb, le démon de Gradle) hérite de la sortie
 et la garde ouverte. On attend la fin de la COMMANDE, puis `RESTE` secondes au plus celle du texte (#315).
+Une `borne` la coupe, elle et tout ce qu'elle a lancé (#844) : Gradle laisse des JVM derrière lui, la commande
+a donc sa propre session, et c'est le groupe qu'on arrête. Le code rendu est alors `COUPEE`, celui de `timeout`.
 """
 
 from __future__ import annotations
 
+import os
 import re
+import signal
 import subprocess
 import sys
 import threading
 
 DEBUT, FIN = "* What went wrong:", "* Try:"
 RESTE = 5
+COUPEE, GRACE = 124, 5
 LIGNES_GARDEES = 200
 LONGUEUR = 160
 ADRESSE = re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s'\"]+|\b(?:[\w-]+\.)+(?:com|org|net|dev|fr)(?::\d+)?(?![\w.-])|\b\d{1,3}(?:\.\d{1,3}){3}\b", re.I)
@@ -44,8 +49,22 @@ def resumer(lignes: list[str]) -> str | None:
     return " — ".join(filter(None, (nettoyer(bloc[0]), nettoyer(profonde))))
 
 
-def jouer(commande: list[str]) -> tuple[int, str | None]:
-    """(code de la commande, erreur de Gradle résumée) ; la sortie va au journal, ligne à ligne."""
+def couper(processus: subprocess.Popen) -> None:
+    """Le groupe entier : SIGTERM, puis SIGKILL après `GRACE` — même si la commande a cédé, pas ses enfants."""
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        try:
+            os.killpg(processus.pid, sig)
+        except (ProcessLookupError, PermissionError):  # macOS rend EPERM sur un groupe de zombies
+            pass
+        try:
+            processus.wait(GRACE)
+        except subprocess.TimeoutExpired:
+            pass
+
+
+def jouer(commande: list[str], borne: float | None = None) -> tuple[int, str | None]:
+    """(code de la commande, erreur de Gradle résumée) ; la sortie va au journal, ligne à ligne.
+    `borne` : en secondes, au-delà desquelles la commande est coupée (`COUPEE`)."""
     bloc: list[str] = []
     dedans = False
 
@@ -60,9 +79,13 @@ def jouer(commande: list[str]) -> tuple[int, str | None]:
                 bloc.append(ligne)
 
     processus = subprocess.Popen(commande, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                 encoding="utf-8", errors="replace")
+                                 encoding="utf-8", errors="replace", start_new_session=True)
     lecteur = threading.Thread(target=lire, args=(processus.stdout,), daemon=True)
     lecteur.start()
-    code = processus.wait()
+    try:
+        code = processus.wait(borne)
+    except subprocess.TimeoutExpired:
+        couper(processus)
+        code = COUPEE
     lecteur.join(RESTE)
     return code, resumer(list(bloc)) if code else None

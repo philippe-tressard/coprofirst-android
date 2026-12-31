@@ -12,7 +12,7 @@ tests verts ont fini CANCELLED, 22 minutes plus tard.
 Ce script s'intercale dans le script de l'émulateur, en UNE ligne (l'action s'arrête à la
 première ligne en échec : une seconde ligne ne serait pas jouée sur des tests rouges) :
 
-    script: python3 -I scripts/arreter_emulateur.py -- ./gradlew … :app:connectedDebugAndroidTest
+    script: python3 -I scripts/arreter_emulateur.py --borne 36 -- ./gradlew … :app:connectedDebugAndroidTest
 
 Il joue la commande, garde son code, JUGE les rapports des tests (#477), puis arrête lui-même
 l'émulateur. Le juge (`bilan_tests_interface.juger`) lit les rapports JUnit de chaque tâche
@@ -30,6 +30,9 @@ un émulateur dont le script ne passe pas par ici.
 Un ou deux tests tombés se rejouent d'abord seuls, une fois, sur l'émulateur encore démarré
 (`rejeu_instable.py`, #755) : passés, ils sont consignés et le job est vert.
 
+Une suite qui dépasse sa borne (`--borne`, en minutes) est coupée ici, avant la limite du job : INCONNU (2),
+dit en toutes lettres, sans juge ni rejeu (`borne_ci.py`, #844).
+
 Sans rapport, l'annotation cite l'erreur que Gradle a donnée (`erreur_gradle.py`, #751).
 
 Il ne tue qu'en CI (`GITHUB_ACTIONS=true`) : au poste partagé, un émulateur d'une autre
@@ -38,7 +41,7 @@ session porte les mêmes noms. Hors CI, seuls des motifs nommés (`--motifs`) se
 Non couvert : un échec AVANT le script (démarrage trop long) ; l'action arrête alors
 l'émulateur elle-même, sans délai, et le `timeout-minutes` du job reste la borne.
 
-Usage : arreter_emulateur.py [--motifs a,b] [--delai S] -- COMMANDE…
+Usage : arreter_emulateur.py [--borne MIN] [--motifs a,b] [--delai S] -- COMMANDE…
         arreter_emulateur.py --autotest   (un arrêt qui pend, simulé, coupé en temps borné ;
                                            le juge des rapports branché)
 Sortie : celle de la commande, sinon celle du juge ; si un processus survit au SIGKILL, ou si
@@ -62,6 +65,7 @@ import time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # `python3 -I` ne l'y met pas
 import bilan_tests_interface as rapports  # noqa: E402
+import borne_ci  # noqa: E402
 import erreur_gradle  # noqa: E402
 import rejeu_instable  # noqa: E402
 
@@ -104,7 +108,7 @@ def rejeu_passe(commande: list[str], depuis: float, jeton: str) -> bool:
         return False
     try:
         return rejeu_instable.rejouer(commande, pathlib.Path(RAPPORTS.format(module=modules[0])), depuis,
-                                      lambda c: erreur_gradle.jouer(c)[0], {**os.environ, "GH_TOKEN": jeton})
+                                      lambda c: erreur_gradle.jouer(c, borne_ci.REJEU * 60)[0], {**os.environ, "GH_TOKEN": jeton})
     except OSError as e:  # l'arrêt de l'émulateur se joue quoi qu'il arrive
         print(f"rejeu du test tombé INCONNU ({e}) : le rouge reste")
         return False
@@ -164,30 +168,39 @@ def arreter(motifs, delai: float, grace: float, serie: str | None) -> tuple[list
 
 def principal(argv: list[str]) -> int:
     if "--" not in argv or argv.index("--") == len(argv) - 1:
-        print("usage : arreter_emulateur.py [--motifs a,b] [--delai S] -- COMMANDE… | --autotest", file=sys.stderr)
+        print("usage : arreter_emulateur.py [--borne MIN] [--motifs a,b] [--delai S] -- COMMANDE… | --autotest", file=sys.stderr)
         return 2
     options, commande = argv[:argv.index("--")], argv[argv.index("--") + 1:]
-    motifs, delai = None, DELAI
+    motifs, delai, borne = None, DELAI, None
     while options:
         nom, valeur, options = options[0], options[1] if len(options) > 1 else "", options[2:]
         if nom == "--motifs" and valeur:
             motifs = tuple(valeur.split(","))
         elif nom == "--delai" and valeur.replace(".", "", 1).isdigit():
             delai = float(valeur)
+        elif nom == "--borne" and valeur.replace(".", "", 1).isdigit():
+            borne = float(valeur)
         else:
             print(f"option inconnue : {nom}", file=sys.stderr)
             return 2
     jeton = os.environ.pop("GH_TOKEN", "")  # le registre des tests instables se lit ici : Gradle n'en hérite pas
     debut_commande = time.time() - 2  # la granularité de l'horodatage des fichiers
+    depart = time.monotonic()
     try:
-        code, erreur = erreur_gradle.jouer(commande)
+        code, erreur = erreur_gradle.jouer(commande, borne and borne * 60)
     except OSError as e:
         print(f"commande introuvable : {e}")
         code, erreur = 127, None
-    verdict = juger_tests(commande, debut_commande, erreur)  # rouge ou vert : le diagnostic au journal
-    if verdict == rapports.REFUS and rejeu_passe(commande, debut_commande, jeton):
-        code = verdict = 0
-    code = code or verdict
+    if borne and code == erreur_gradle.COUPEE:
+        borne_ci.dire_coupure(borne, dict(os.environ))
+        code = rapports.INCONNU
+    else:
+        if borne:
+            borne_ci.prevenir(borne, time.monotonic() - depart)
+        verdict = juger_tests(commande, debut_commande, erreur)  # rouge ou vert : le diagnostic au journal
+        if verdict == rapports.REFUS and rejeu_passe(commande, debut_commande, jeton):
+            code = verdict = 0
+        code = code or verdict
     if motifs is None and os.environ.get("GITHUB_ACTIONS") != "true":
         print("arrêt de l'émulateur non joué hors CI : un émulateur du poste peut être celui d'une autre session")
         return code
@@ -223,6 +236,39 @@ def sortie_liberee(parent: subprocess.Popen, secondes: float) -> bool:
     """La sortie héritée est-elle fermée (fin de fichier) ? C'est ce qu'attendait l'action."""
     prets, _, _ = select.select([parent.stdout], [], [], secondes)
     return bool(prets) and parent.stdout.read() == b""
+
+
+def essai_de_la_borne(cas, base: str, dossier: pathlib.Path, vert: str, tache: str) -> None:
+    """#844 : une suite figée qui ignore SIGTERM, avec un enfant qui tient la sortie, est coupée — INCONNU, même
+    si un rapport vert traîne ; une suite qui finit dans sa borne garde son verdict, et avertit si elle en approche."""
+    fige = (f"import signal,subprocess,sys,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); marque='{base}-fige';"
+            "subprocess.Popen([sys.executable, '-c', 'import signal,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(120)', marque]);"
+            "time.sleep(120)")
+    dossier.mkdir(parents=True, exist_ok=True)
+    (dossier / "TEST-x.xml").write_text(vert, encoding="utf-8")
+    gardees = {cle: os.environ.pop(cle, None) for cle in ("GITHUB_STEP_SUMMARY", "GITHUB_OUTPUT")}
+    os.environ.update({"GITHUB_STEP_SUMMARY": "resume.md", "GITHUB_OUTPUT": "sorties.txt"})
+    journal, debut = io.StringIO(), time.monotonic()
+    with contextlib.redirect_stdout(journal):
+        obtenu = principal(["--borne", "0.02", "--motifs", f"{base}-x", "--delai", "0", "--", sys.executable, "-c", fige, tache])
+    cas("suite figée : INCONNU, malgré un rapport vert", obtenu, rapports.INCONNU)
+    cas("suite figée : coupée en temps borné", time.monotonic() - debut < 40, True)
+    cas("suite figée : son enfant ne survit pas", vivants((f"{base}-fige",)), {})
+    for ou, texte in (("journal", journal.getvalue()), ("résumé", pathlib.Path("resume.md").read_text(encoding="utf-8"))):
+        cas(f"suite figée : dite au {ou}", "coupés à 0.02 min, verdict INCONNU" in texte, True)
+    cas("suite figée : la cause de l'alerte", pathlib.Path("sorties.txt").read_text(encoding="utf-8"), "cause=coupée à 0.02 min\n")
+    for nom, borne, averti in (("large", "5", False), ("proche", "0.02", True)):
+        ecriture = [sys.executable, "-c", "import os,sys,time; time.sleep(float(sys.argv[2])); os.utime(sys.argv[1])",
+                    str(dossier / "TEST-x.xml"), "1.05" if averti else "0"]
+        journal = io.StringIO()
+        with contextlib.redirect_stdout(journal):
+            obtenu = principal(["--borne", borne, "--motifs", f"{base}-x", "--delai", "0", "--", *ecriture, tache])
+        cas(f"borne {nom} : le verdict des tests", obtenu, 0)
+        cas(f"borne {nom} : avertissement", "::warning::la suite a pris" in journal.getvalue(), averti)
+    for cle, valeur in gardees.items():
+        os.environ.pop(cle, None)
+        if valeur is not None:
+            os.environ[cle] = valeur
 
 
 def autotest() -> int:
@@ -294,6 +340,7 @@ def autotest() -> int:
         cas("Gradle tombé avant les tests : son code", obtenu, 1)
         cas("Gradle tombé avant les tests : sa cause annotée", [li.split("avant : ")[-1] for li in journal.getvalue().splitlines()
                                                                if li.startswith("::error::tests")], ["Panne. — Refus 429"])
+        essai_de_la_borne(cas, base, dossier, vert, tache)
     print("✅ arreter_emulateur : autotest" if not rates else f"❌ arreter_emulateur : {len(rates)} cas en échec")
     return 0 if not rates else 1
 
