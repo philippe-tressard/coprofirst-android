@@ -94,11 +94,11 @@ internal fun FeuilleObjet(
     }
     val titre = stringResource(if (saisie.corrige == null) R.string.materiel_ajouter else R.string.materiel_corriger)
     FeuilleDeSaisie(envoi, rememberEtatDeFeuille(envoi.enCours, retenue = entamee), titre, annuler) {
-        ChampsObligatoires(saisie, objets, TypeDObjet.offerts(outils.session.installation, objets)) { saisie = it }
+        ChampsObligatoires(saisie, objets, outils) { saisie = it }
         PhotosObjet(saisie.photos, depot, outils.session, actif = !envoi.enCours) { url ->
             if (saisie.corrige == null) saisie = saisie.copy(photos = saisie.photos - url) else aRetirer = url
         }
-        if (saisie.cle) CeQuElleOuvre(saisie.ouvre, outils.perimetres) { saisie = saisie.copy(ouvre = it) }
+        if (saisie.cle) Perimetres(R.string.materiel_ouvre, ReperesMateriel.FICHE_OUVRE, saisie.ouvre, outils.perimetres) { saisie = saisie.copy(ouvre = it) }
         NoteLibre(saisie.note) { saisie = saisie.copy(note = it) }
         BoutonsFeuille(envoi.enCours, ReperesMateriel.FICHE_ENREGISTRER, annuler, actif = saisie.complete && !depot.enCours) {
             if (depot.photo != null) sansPhoto = true else enregistrer()
@@ -122,13 +122,13 @@ internal fun FeuilleObjet(
 
 /** Le nom, le type — il ne change plus ensuite —, où ça se range, combien, et le repère de l'étiquette. */
 @Composable
-private fun ChampsObligatoires(saisie: SaisieObjet, objets: List<ObjetRead>, types: List<TypeDObjet>, changer: (SaisieObjet) -> Unit) {
+private fun ChampsObligatoires(saisie: SaisieObjet, objets: List<ObjetRead>, outils: FeuillesDuMateriel, changer: (SaisieObjet) -> Unit) {
     val creation = saisie.corrige == null
     val mots = saisie.type ?: TypeDObjet.Materiel
     if (creation) {
         Libelle(stringResource(R.string.espacecs_badges_type))
         FlowCapsules(espace = 8.dp) {
-            types.forEach { type ->
+            TypeDObjet.offerts(outils.session.installation, objets).forEach { type ->
                 Pastille(stringResource(type.libelle), saisie.type == type, Modifier.testTag(ReperesMateriel.ficheNature(type.nature.value))) { changer(saisie.de(type)) }
             }
         }
@@ -138,6 +138,10 @@ private fun ChampsObligatoires(saisie: SaisieObjet, objets: List<ObjetRead>, typ
         exemple = stringResource(mots.exemple),
     )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (objets.perimetreDuRangement(outils.session.installation)) {
+            Libelle(stringResource(R.string.materiel_rangement))
+            Perimetres(R.string.espacecs_annonces_perimetre, ReperesMateriel.FICHE_PERIMETRE, saisie.lieux, outils.perimetres) { changer(saisie.copy(lieux = it)) }
+        }
         ChampDeFiche(
             saisie.rangement, { changer(saisie.copy(rangement = it.take(SaisieObjet.RANGEMENT_MAX))) }, R.string.materiel_lieu, ReperesMateriel.FICHE_LIEU,
             exemple = stringResource(R.string.materiel_lieu_exemple),
@@ -180,18 +184,18 @@ internal fun ChampDeFiche(
     modifier = Modifier.fillMaxWidth().testTag(repere),
 )
 
-/** « Ce qu'elle ouvre », facultatif et replié : les périmètres de la copropriété, sans défaut imposé. */
+/** Des lieux de la copropriété, facultatifs et repliés, sans défaut imposé : où ça se range, et « Ce qu'elle ouvre » pour une clé. */
 @Composable
-private fun CeQuElleOuvre(codes: Set<String>, service: ServicePerimetres, changer: (Set<String>) -> Unit) {
+private fun Perimetres(@StringRes titre: Int, repere: String, codes: Set<String>, service: ServicePerimetres, changer: (Set<String>) -> Unit) {
     var choix by remember { mutableStateOf(ChoixDePerimetres(codes)) }
     Repliee(
-        R.string.materiel_ouvre, ReperesMateriel.FICHE_OUVRE,
-        resume = { if (codes.isEmpty()) Note(stringResource(R.string.arrivee_non_precise)) else LieuDeLaSaisie(codes, service, ReperesMateriel.FICHE_OUVRE + ".lieu") },
+        titre, repere,
+        resume = { if (codes.isEmpty()) Note(stringResource(R.string.arrivee_non_precise)) else LieuDeLaSaisie(codes, service, "$repere.lieu") },
     ) {
         val lu = rememberChargement({ ArbreDesPerimetres(service.perimetres()) })
         when (val etat = lu.etat) {
             is EtatChargement.Pret -> ChoixPerimetres(
-                etat.valeur, choix, { choix = it; changer(it.codes) }, ReperesMateriel.FICHE_OUVRE + ".choix",
+                etat.valeur, choix, { choix = it; changer(it.codes) }, "$repere.choix",
             )
             is EtatChargement.Echec -> MessageErreur(etat.erreur, reessayer = lu::reessayer)
             EtatChargement.EnCours -> Note(stringResource(R.string.chargement))
