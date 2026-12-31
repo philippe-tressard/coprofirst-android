@@ -65,7 +65,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
              relisent d'une activité neuve (`LangueAppliquee`). -->
         <activity
             android:name=".ActiviteAccueil"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|fontScale|fontWeightAdjustment|uiMode|colorMode|keyboard|keyboardHidden|navigation|touchscreen"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|fontScale|fontWeightAdjustment|grammaticalGender|uiMode|colorMode|keyboard|keyboardHidden|navigation|touchscreen"
             android:exported="true"
             android:launchMode="singleTask">
             <intent-filter>
