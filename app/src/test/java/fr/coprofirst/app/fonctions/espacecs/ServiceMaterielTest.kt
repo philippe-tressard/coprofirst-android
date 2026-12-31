@@ -141,6 +141,19 @@ class ServiceMaterielTest {
         assertEquals(listOf("Alix DEMO"), service.historique(1).map { it.nom })
     }
 
+    /** #839 : qui a enregistré la fin d'un emprunt ne se dit que si c'est un autre, et si son compte existe encore. */
+    @Test
+    fun leRetourNeNommeQuUnAutreQueLEmprunteur() = runTest {
+        val mien = requireNotNull(service.prendre(1, null).lemien)
+        service.rendre(mien.id)
+        val rendu = service.historique(1).single()
+        assertNull("rendu par l'emprunteur", rendu.renduParUnAutre)
+        assertEquals("rendu par un autre", "Alix DEMO", rendu.copy(nom = "Camille EXEMPLE").renduParUnAutre)
+        assertNull("le compte n'existe plus", rendu.copy(nom = "Camille EXEMPLE", renduParNom = null).renduParUnAutre)
+        service.perdre(2, 51)
+        assertEquals("perdu, noté par un autre", listOf(true to "Alix DEMO"), service.historique(2).map { it.perdu to it.renduParUnAutre })
+    }
+
     @Test
     fun onConfieAUneSeuleDesTrois() = runTest {
         val retour = RetourSaisi(LocalDate.of(2027, 1, 9))

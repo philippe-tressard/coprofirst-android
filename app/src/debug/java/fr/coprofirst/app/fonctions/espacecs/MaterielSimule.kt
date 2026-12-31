@@ -139,7 +139,10 @@ class MaterielSimule {
             }
             "POST /vu" -> rendu(id) { JsonObject(it + mapOf("a_verifier" to JsonPrimitive(false), "vu_le" to JsonPrimitive(INSTANT), "vu_par_nom" to JsonPrimitive("Alix DEMO"))) }
             "POST /perdre" -> rendu(id) { o ->
-                val sans = envoye.entier("detention_id")?.let { o.sansSortie(it) } ?: o
+                val sans = envoye.entier("detention_id")?.let {
+                    finir(o, it, perdu = true)
+                    o.sansSortie(it)
+                } ?: o
                 sans.avec("perdus", JsonPrimitive((o.entier("perdus") ?: 0) + 1))
             }
             "POST /retrouver" -> rendu(id) { it.avec("perdus", JsonPrimitive((it.entier("perdus") ?: 0) - 1)) }
@@ -152,8 +155,7 @@ class MaterielSimule {
         val numero = requireNotNull(objet.entier("id"))
         return when ("$methode $geste") {
             "POST /rendre" -> {
-                val rendue = objet.sorties().first { it.entier("id") == id }
-                historique = historique + JsonObject(rendue + mapOf("objet" to JsonPrimitive(numero), "rendu_le" to JsonPrimitive(INSTANT)))
+                finir(objet, id, perdu = false)
                 rendu(numero) { it.sansSortie(id) }
             }
             "PATCH " -> rendu(numero) { o ->
@@ -163,6 +165,16 @@ class MaterielSimule {
             }
             else -> 404 to FixturesMateriel.INCONNU
         }
+    }
+
+    /** Un emprunt fini entre dans l'historique ; c'est toujours le compte de l'essai qui l'enregistre. */
+    private fun finir(objet: JsonObject, detention: Int, perdu: Boolean) {
+        val finie = objet.sorties().first { it.entier("id") == detention }
+        historique = historique + JsonObject(
+            finie + mapOf(
+                "objet" to objet.getValue("id"), "rendu_le" to JsonPrimitive(RENDU), "rendu_par_nom" to JsonPrimitive("Alix DEMO"), "perdu" to JsonPrimitive(perdu),
+            ),
+        )
     }
 
     private fun sortir(objet: JsonObject, envoye: JsonObject, nouvelle: () -> JsonObject): Pair<Int, String> {
@@ -209,7 +221,6 @@ class MaterielSimule {
 
     private fun JsonObject.disponibles() = (entier("quantite") ?: 1) - (entier("perdus") ?: 0) - sorties().size
 
-    /** L'objet tel que l'API le rend : `disponibles` et `etat` y sont calculés. */
     /** Sert le périmètre du rangement (contrat 4.56.0, #838) ; une installation plus ancienne n'en dit rien. */
     var perimetreDuRangement = false
 
@@ -224,6 +235,7 @@ class MaterielSimule {
         )
     }
 
+    /** L'objet tel que l'API le rend : `disponibles` et `etat` y sont calculés. */
     private fun JsonObject.servi() = JsonObject(
         this + rangementServi() + mapOf(
             "disponibles" to JsonPrimitive(disponibles()),
@@ -247,6 +259,7 @@ class MaterielSimule {
         /** Les gestes du prêt, qu'un stock n'a pas. */
         private val PRETS = setOf("/prendre", "/confier", "/perdre", "/retrouver")
         private const val INSTANT = "2026-12-20T09:00:00Z"
+        private const val RENDU = "2026-12-21T08:12:00Z"
 
         /** Ce que le serveur propose quand on prend sans date. */
         const val RETOUR = "2027-01-06"

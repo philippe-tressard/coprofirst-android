@@ -60,6 +60,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="materiel_retour_attendu">due back on %1$s</string>
     <string name="materiel_permanent">permanent custody</string>
     <string name="materiel_note_par">recorded by %1$s</string>
+    <string name="materiel_retour_par">return recorded by %1$s</string>
     <string name="materiel_vu_par">Seen on %1$s by %2$s</string>
     <string name="materiel_vu_le">Seen on %1$s</string>
     <string name="materiel_ajoute_le">Added on %1$s</string>

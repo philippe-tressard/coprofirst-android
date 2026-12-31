@@ -128,6 +128,9 @@ internal val Objet.ouSeRange: String get() = listOfNotNull(rangementLieu?.ifBlan
 internal fun List<Objet>.perimetreDuRangement(installation: Installation): Boolean =
     installation.sert(VersionContrat.PERIMETRE_DU_RANGEMENT) || any { it.rangementLieu != null }
 
+/** Qui a enregistré le retour ou la perte, si c'est un autre que l'emprunteur (#839) : il rend d'ordinaire lui-même, et cela ne se dit pas. */
+internal val DetentionRead.renduParUnAutre: String? get() = renduParNom?.takeIf { it.isNotBlank() && it != nom }
+
 /** Les rangements déjà saisis, pour ne pas les réécrire. */
 internal fun List<Objet>.rangements(): List<String> = map { it.rangement }.distinct().sortedBy(Recherche::replier)
 

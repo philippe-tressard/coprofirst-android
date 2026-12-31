@@ -154,6 +154,8 @@ class MaterielInterfaceTest {
         ecran.attendreTexte("C-09 est rendu : Tiroir du bureau")
         ecran.toucherTag(geste("historique", NEUVE))
         ecran.attendreTexte("Paul ESSAI")
+        // #839 : l'heure de Paris, et qui a enregistré le retour, puisque ce n'est pas lui.
+        ecran.attendreTexte("du 20 déc. 2026, 10:00 au 21 déc. 2026, 09:12${Separateur.point}retour enregistré par Alix DEMO")
     }
 
     /** Deux comptes du même nom : leur courriel les distingue, dans la liste et une fois choisi ; un nom seul au monde n'en montre pas. */
@@ -425,6 +427,8 @@ class MaterielInterfaceTest {
         ecran.attendreTexte("Ascenseurs du Parc (fictif) a perdu C-05 ? L’exemplaire ne compte plus parmi ceux qui restent.")
         ecran.toucherTag(ReperesMateriel.CONFIRMER)
         ecran.attendreTexte("1 exemplaire perdu")
+        ecran.toucherTag(geste("historique", 2))
+        ecran.attendreTexte("perdu${Separateur.point}noté par Alix DEMO")
         ecran.toucherTag(ReperesMateriel.bandeau("materiel"))
         ecran.toucherTag(ReperesMateriel.carte(3))
         ecran.toucherTag(geste("dossier", 3))
