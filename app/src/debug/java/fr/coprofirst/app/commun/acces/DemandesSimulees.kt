@@ -85,6 +85,17 @@ class DemandesSimulees {
         )
     }
 
+    /** Celles qui attendent, telles que la fiche de la personne les sert (`CommandeFiche`) ; l'étape depuis le contrat 4.49.0. */
+    @Synchronized
+    fun surLaFiche(): JsonArray = JsonArray(
+        demandes.filter { it.statut == "en_attente" }.map {
+            objet(
+                "id" to JsonPrimitive(it.id), "type_libelle" to texte("Badge Vigik"), "quantite" to JsonPrimitive(it.quantite), "lot_nom" to texte("Appartement 101"),
+                "cree_le" to texte(INSTANT), "etape" to texte(it.etape), "rang" to JsonPrimitive(it.faites.size + 1), "total" to JsonPrimitive(it.etapes.size),
+            )
+        },
+    )
+
     @Synchronized
     fun codesDe(demande: Int): List<String> = une(demande).codes
 

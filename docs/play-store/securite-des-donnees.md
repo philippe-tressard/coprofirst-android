@@ -136,7 +136,7 @@ sauf `ID appareil`, partagé avec Google pour l'acheminement des notifications e
 
 | Code (§4) | Case de la Play Console | Ce que c'est | Obligatoire ? | Finalités |
 |---|---|---|---|---|
-| `Nom` | Informations personnelles › Nom | nom et prénom du profil ; noms d'un annuaire tenu par le conseil ; nom de la personne extérieure à qui un badge du lot (#632), une clé ou un matériel de la copropriété (#814) est confié ; ancien copropriétaire et nom de l'interphone d'une arrivée déclarée (#737, facultatifs) | obligatoire | Fonctionnement de l'app, Gestion du compte |
+| `Nom` | Informations personnelles › Nom | nom et prénom du profil ; noms d'un annuaire tenu par le conseil ; nom de la personne extérieure à qui un badge du lot (#632), une clé ou un matériel de la copropriété (#814) est confié ; nom de qui a remis un badge demandé (#812) ; ancien copropriétaire et nom de l'interphone d'une arrivée déclarée (#737, facultatifs) | obligatoire | Fonctionnement de l'app, Gestion du compte |
 | `E-mail` | Informations personnelles › Adresse e-mail | le courriel de connexion ; celui d'un annuaire ou d'une personne extérieure (#632, #814, facultatif) | obligatoire | Fonctionnement de l'app, Gestion du compte |
 | `Téléphone` | Informations personnelles › Numéro de téléphone | le téléphone du profil ; celui d'un annuaire ou d'une personne extérieure (#632, #814) | facultatif | Fonctionnement de l'app |
 | `ID utilisateur` | Informations personnelles › ID utilisateur | le compte et sa session (cookies posés par la résidence) | obligatoire | Fonctionnement de l'app, Gestion du compte |
@@ -151,7 +151,8 @@ sauf `ID appareil`, partagé avec Google pour l'acheminement des notifications e
 fichiers, agenda, contacts, historique de navigation, applications installées, journaux de
 plantage, diagnostics. L'app n'en lit ni n'en envoie. Le terme d'une recherche part à la
 résidence pour y répondre, qui ne le garde pas : pas d'« Historique des recherches dans
-l'application » (même choix que l'iOS).
+l'application » (même choix que l'iOS). Le prix d'un badge que le conseil fait facturer par le syndic (#812) est classé
+`Contenu utilisateur`, pas « informations financières » : ni moyen de paiement, ni solde, ni achat de la personne. Lecture à valider par Philippe (#704).
 
 **Suppression** : l'utilisateur supprime son compte dans l'app (Profil › Supprimer mon compte, #21) :
 l'effacement est immédiat (#772). La raison et le commentaire, facultatifs, vont au gestionnaire du site, sans le nom.

@@ -3,9 +3,12 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
@@ -32,12 +35,16 @@ import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.commun.validations.ReperesValidations
 import fr.coprofirst.app.entree.ServeurDeTest
+import fr.coprofirst.app.fonctions.admin.EcranAdmin
 import fr.coprofirst.app.fonctions.espacecs.demandes.ReperesDemandes
 import fr.coprofirst.app.fonctions.monlot.MesLotsDEssai
 import fr.coprofirst.app.fonctions.monlot.ReperesMesDemandes
 import fr.coprofirst.app.fonctions.monlot.ReperesMonLot
 import fr.coprofirst.app.fonctions.monlot.ResidenceSimulee
+import fr.coprofirst.app.fonctions.profil.AccesSimules
+import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.OngletVise
+import fr.coprofirst.app.navigation.PagesParDefaut
 import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -277,6 +284,56 @@ class DemandesInterfaceTest {
         ouvrir(onglet = "validations")
         ecran.toucherTag(ReperesValidations.traiter(id))
         ecran.attendreTag(geste("codes.valider"))
+    }
+
+    /** La liste à relire : le conseil l'envoie, le demandeur répond, et la demande n'a pas attendu. */
+    @Test
+    fun leDemandeurRelitSaListe() {
+        val id = demandes.demander()
+        ouvrir()
+        ecran.toucherTag(ReperesDemandes.carte(id))
+        ecran.toucherTag(geste("liste"))
+        ecran.attendreTexte("Liste envoyée")
+        ecran.attendreTag(geste("codes.valider"))
+        ecran.runOnIdle { auConseil = false }
+        ecran.toucherTag(ReperesMonLot.onglet("badges"))
+        ecran.toucherTag(ReperesMesDemandes.listeAJour(id))
+        ecran.attendreDisparitionTag(ReperesMesDemandes.listeAJour(id))
+        ecran.runOnIdle { auConseil = true }
+        ecran.toucherTag(ReperesDemandes.carte(id))
+        ecran.attendreTexte("Relue par le demandeur le")
+    }
+
+    /** La fiche d'une personne dit où en est sa demande, et y mène. */
+    @Test
+    fun laFicheOuvreLaDemande() {
+        val id = demandes.demander()
+        ouvrir(onglet = "fiches")
+        ecran.toucherTag(ReperesFiches.trouvee(0))
+        ecran.toucherTag(ReperesFiches.traiter(id))
+        ecran.attendreTag(geste("codes.valider"))
+    }
+
+    /** Un administrateur sans l'Espace CS voit la demande dans « À traiter » ; elle se traite sur le site, à son ancre. */
+    @Test
+    fun lAdministrateurSansEspaceCSVaAuSite() {
+        val id = demandes.demander()
+        val ouvertes = mutableListOf<String>()
+        val navigateur = object : UriHandler {
+            override fun openUri(uri: String) {
+                ouvertes += uri
+            }
+        }
+        val installation = residenceSimulee("https://residence.test", "Les Glycines", contrat = VersionContrat.DEMANDES_DE_BADGE.toString())
+        val contexte = contexteEspaceCS(serveurCS.session(installation)).copy(
+            page = PagesParDefaut.toutes.first { it.id == "admin" },
+            ongletVise = OngletVise("a_traiter", null),
+            droits = DroitsOnglet.depuis(listOf("propriétaire", "admin"), null, "copropriétaire_résident", estModerateur = true, accesMenu = AccesSimules.ADMINISTRATEUR),
+        )
+        ecran.setContent { CompositionLocalProvider(LocalUriHandler provides navigateur) { ThemeCoproFirst { EcranAdmin(contexte) } } }
+        ecran.toucherTag(ReperesValidations.traiter(id))
+        assertEquals(1, ouvertes.size)
+        assertTrue(ouvertes.single(), ouvertes.single().endsWith("#demande-acces-$id"))
     }
 
     /** Sous la porte : le parc seul, comme avant, et la file qui accepte ou rejette. */

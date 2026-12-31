@@ -10,6 +10,7 @@ import fr.coprofirst.app.commun.perimetres.FixturesPerimetres
 import fr.coprofirst.app.commun.plan.FixturesPlan
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
@@ -123,11 +124,16 @@ class ResidenceSimuleeCS {
                 chemin.contains("objet=lots") -> FixturesFiches.LOTS
                 else -> FixturesFiches.PERSONNES
             }
-            "GET /admin/fiches/personnes/31" -> 200 to FixturesFiches.PERSONNE.replaceFirst("copropriétaire_bailleur", statutDeLaPersonne)
+            "GET /admin/fiches/personnes/31" -> 200 to personne()
             "GET /admin/fiches/sans-compte/bail-5" -> 200 to FixturesFiches.SANS_COMPTE
             "GET /admin/fiches/lots/12" -> 200 to FixturesFiches.LOT
             else -> 404 to """{"detail": "Not Found"}"""
         }
+    }
+
+    private fun personne(): String {
+        val servie = Json.parseToJsonElement(FixturesFiches.PERSONNE.replaceFirst("copropriétaire_bailleur", statutDeLaPersonne)).jsonObject
+        return JsonObject(servie + ("commandes" to JsonArray(servie.getValue("commandes").jsonArray + demandes.surLaFiche()))).toString()
     }
 
     private fun vigiks(): String =
