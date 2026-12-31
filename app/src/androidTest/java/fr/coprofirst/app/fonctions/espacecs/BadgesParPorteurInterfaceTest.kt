@@ -92,7 +92,10 @@ class BadgesParPorteurInterfaceTest {
         residence.clesDePorteur = true
         ouvrir()
         val homonyme = ReperesEspaceCS.badgesPorteur("vigik-9")
+        ecran.amenerTag(ALIX)
         ecran.attendreTag(ALIX, "2 accès")
+        // Sur un petit écran, la seconde ligne est sous le bord : la liste ne la compose qu'en y défilant.
+        ecran.amenerTag(homonyme)
         ecran.attendreTag(homonyme, "1 accès")
         ecran.toucherTag(homonyme)
         ecran.amenerTag(ReperesEspaceCS.badge("vigik-9")).assertIsDisplayed()
