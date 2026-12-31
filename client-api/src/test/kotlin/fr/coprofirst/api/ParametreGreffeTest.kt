@@ -26,6 +26,17 @@ class ParametreGreffeTest {
         assertEquals("une route sans paramètre", immediat, greffer(route(immediat), mapOf("get" to emptyMap<String, Any?>())).parametre)
     }
 
+    /** #831 : deux paramètres d'une même route se déclarent ensemble ; un seul des deux déclaré reste un écart. */
+    @Test
+    fun deuxParametresDUneRouteSeDeclarentEnsemble() {
+        val autre = immediat + ("name" to "autre")
+        val haute = mapOf("/r" to route(immediat, jeton, autre))
+        val basse = mapOf("/r" to route(jeton))
+        val declares = listOf("/r?immediat", "/r?autre")
+        assertEquals(listOf(immediat, autre), declares.map { parametreGreffe(it, basse, haute, declares).parametre })
+        assertThrows(IllegalArgumentException::class.java) { parametreGreffe("/r?immediat", basse, haute, listOf("/r?immediat", "/ailleurs?autre")) }
+    }
+
     @Test
     fun toutAutreEcartEstRefuse() {
         mapOf(

@@ -92,6 +92,7 @@ private fun ExemplaireEnMain(objet: ObjetRead, d: DetentionRead, sur: SurCarte) 
 private fun Place(objet: ObjetRead, sur: SurCarte) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         LieuDeRangement(objet.rangement)
+        if (objet.stock) Precision(stringResource(R.string.materiel_en_stock, FormatsDuSite.nombre(objet.quantite)))
         if (objet.plusieurs) Precision(stringResource(R.string.materiel_place, FormatsDuSite.nombre(objet.disponibles), FormatsDuSite.nombre(objet.quantite)))
         val vu = objet.vuLe?.let { FormatsDuSite.dateCourte(it.toInstant()) }
         val connu = listOfNotNull(
@@ -108,6 +109,10 @@ private fun Place(objet: ObjetRead, sur: SurCarte) {
     if (objet.archivee) return
     FlowCapsules(espace = 8.dp) {
         val aSaPlace = objet.disponibles > 0
+        if (objet.stock) {
+            if (objet.aPrendre) sur.Geste(R.string.materiel_jen_prends, "consommer", objet, principal = true) { sur.gestes.consommer(objet, it) }
+            sur.Geste(R.string.materiel_reapprovisionner, "reapprovisionner", objet, principal = !objet.aPrendre) { sur.ouvrir(FeuilleMateriel.Reapprovisionner(objet.id)) }
+        }
         if (aSaPlace && objet.sePrete) {
             sur.Geste(R.string.materiel_je_prends, "prendre", objet, principal = objet.enTete == null) { sur.gestes.prendre(objet, null, it) }
             sur.Geste(R.string.materiel_confier_a, "confier", objet) { sur.ouvrir(FeuilleMateriel.Confier(objet.id, null)) }

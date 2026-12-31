@@ -15,6 +15,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="materiel_type_cles">🔑 Clés</string>
     <string name="materiel_type_cle">🔑 Clé</string>
     <string name="materiel_type_materiel">🧰 Matériel</string>
+    <string name="materiel_type_consommables">💡 Consommables</string>
+    <string name="materiel_type_consommable">💡 Consommable</string>
     <string name="materiel_a_sa_place">À sa place</string>
     <string name="materiel_en_main">En main</string>
     <string name="materiel_en_panne">En panne</string>
@@ -22,9 +24,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="materiel_en_retard">En retard</string>
     <string name="materiel_a_regler">En panne ou introuvable</string>
     <string name="materiel_place">%1$s sur %2$s à sa place</string>
+    <string name="materiel_en_stock">%1$s en stock</string>
     <string name="materiel_je_prends">Je prends</string>
     <string name="materiel_je_rends">Je rends</string>
     <string name="materiel_je_le_prends">Je le prends</string>
+    <string name="materiel_jen_prends">J’en prends</string>
+    <string name="materiel_reapprovisionner">Réapprovisionner</string>
+    <string name="materiel_combien_ajouter">Combien en ajouter</string>
     <string name="materiel_confier_a">Confier à…</string>
     <string name="materiel_autre_date">Autre date</string>
     <string name="materiel_rendu">Rendu</string>
@@ -46,6 +52,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="materiel_fait_retrouve">%1$s est retrouvé</string>
     <string name="materiel_fait_panne">%1$s est noté en panne</string>
     <string name="materiel_fait_repare">%1$s fonctionne de nouveau</string>
+    <string name="materiel_fait_reste">%1$s : il en reste %2$s</string>
+    <string name="materiel_fait_epuise">%1$s : le stock est épuisé</string>
+    <string name="materiel_fait_stock">%1$s : %2$s en stock</string>
     <string name="materiel_vous_depuis">👤 Vous l’avez depuis le %1$s</string>
     <string name="materiel_nom_depuis">👤 %1$s, depuis le %2$s</string>
     <string name="materiel_retour_attendu">retour attendu le %1$s</string>
@@ -74,13 +83,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="materiel_corriger">Corriger la fiche</string>
     <string name="materiel_nom_cle_exemple">Toit du bâtiment 2, local technique…</string>
     <string name="materiel_nom_materiel_exemple">Tondeuse, échelle…</string>
+    <string name="materiel_nom_consommable_exemple">Ampoule E27, pile AA…</string>
     <string name="materiel_rangement">Rangement</string>
     <string name="materiel_lieu">Lieu exact</string>
     <string name="materiel_lieu_exemple">Boîte à clés du local vélos, crochet 4</string>
     <string name="materiel_quantite_aide">Les exemplaires identiques, sous un seul repère.</string>
+    <string name="materiel_stock_aide">Ce qu’il en reste, à la pièce.</string>
+    <string name="materiel_stock_recompter">Recomptez d’abord : ce total remplace le stock. Pour en ajouter, prenez « Réapprovisionner ».</string>
     <string name="materiel_repere">Repère sur l’étiquette</string>
     <string name="materiel_repere_cle_exemple" translatable="false">C-04</string>
     <string name="materiel_repere_materiel_exemple" translatable="false">M-02</string>
+    <string name="materiel_repere_consommable_exemple" translatable="false">S-03</string>
     <string name="materiel_repere_creation">Vide, le numéro suivant de la série.</string>
     <string name="materiel_repere_correction">Le changer oblige à réimprimer l’étiquette.</string>
     <string name="materiel_ouvre">Ce qu’elle ouvre</string>
@@ -104,6 +117,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="materiel_etiquettes_toutes">Toutes les étiquettes (PDF)</string>
     <string name="materiel_etiquettes_cles">Étiquettes des clés (PDF)</string>
     <string name="materiel_etiquettes_materiel">Étiquettes du matériel (PDF)</string>
+    <string name="materiel_etiquettes_consommables">Étiquettes des consommables (PDF)</string>
     <string name="materiel_archiver_question">%1$s rejoindra les Archives.</string>
     <string name="materiel_supprimer_question">%1$s « %2$s », son historique et ses photos\n\nCette action est irréversible.</string>
     <string name="materiel_photo_retirer_question">Cette photo\n\nCette action est irréversible.</string>

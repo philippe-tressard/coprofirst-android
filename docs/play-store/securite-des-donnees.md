@@ -271,6 +271,8 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `postMaterielObjetIdConfier` | `Nom` `E-mail` `Téléphone` `Autres infos` |
 | `patchMaterielPretsDetentionId` | — |
 | `postMaterielPretsDetentionIdRendre` | — |
+| `postMaterielObjetIdConsommer` | — |
+| `postMaterielObjetIdReapprovisionner` | — |
 | `postMaterielObjetIdVu` | — |
 | `postMaterielObjetIdPerdre` | — |
 | `postMaterielObjetIdRetrouver` | — |

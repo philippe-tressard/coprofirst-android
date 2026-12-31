@@ -135,8 +135,8 @@ val greffer by tasks.registering {
                 routes[chemin] = route + (methode to (route[methode] as Map<*, *>) + ("responses" to change.reponses))
                 aGreffer += change.schema
             }
-            aAjouter.forEach { cite ->
-                val ajoute = parametreGreffe(cite, routes, haut["paths"] as Map<*, *>)
+            // Tous jugés contre le plancher avant d'en poser un : deux paramètres d'une même route se déclarent ensemble.
+            aAjouter.map { cite -> cite to parametreGreffe(cite, routes, haut["paths"] as Map<*, *>, aAjouter) }.forEach { (cite, ajoute) ->
                 @Suppress("UNCHECKED_CAST")
                 val route = routes[cite.substringBefore('?')] as MutableMap<String, Any?>
                 route[ajoute.methode] = (route[ajoute.methode] as Map<*, *>) + ("parameters" to parametres(route, ajoute.methode) + ajoute.parametre)
