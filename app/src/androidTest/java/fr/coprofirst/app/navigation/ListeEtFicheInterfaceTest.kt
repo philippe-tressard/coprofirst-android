@@ -183,8 +183,8 @@ class ListeEtFicheInterfaceTest {
     @Test
     fun leKanbanGardeToutSonEcranApresLaFicheDUneListe() {
         serveur.fixes["/api/auth/me"] = FixturesProfil.MOI
-        serveur.fixes["/api/tickets"] = "[$AFFAIRE]"
-        serveur.fixes["/api/tickets/referentiels"] = REFERENTIELS
+        serveur.fixes["/api/tickets"] = "[${UneAffaireServie.AFFAIRE}]"
+        serveur.fixes["/api/tickets/referentiels"] = UneAffaireServie.REFERENTIELS
         ouvrir(LARGE)
         ecran.toucherTag(ReperesNavigation.barre("mes-demandes"))
         bord = Alignment.TopEnd
@@ -232,20 +232,23 @@ class ListeEtFicheInterfaceTest {
         val PAYSAGE = 600.dp
         val PORTRAIT = 1000.dp
 
-        /** Une affaire suivie, au Kanban du conseil (`GET /tickets`), et ses référentiels. */
-        const val AFFAIRE = """{"id": 7, "numero": "A-0007", "titre": "Fuite dans le local vélos", "description": "<p>Sous le compteur.</p>",
-            "categorie": "panne", "statut": "ouvert", "priorite": "normale", "cree_le": "2026-12-20T10:00:00Z", "urgente": false,
-            "categorie_libelle": "Panne", "statut_libelle": "Ouvert", "suivi_actualite_libelle": "", "close": false,
-            "colonne_kanban": "cs", "frequence_libelle": "", "nouveau": false, "nom_proprietaire": "", "perimetre_libelle": "",
-            "archivee": false, "suivi_kanban": true, "prestataires": [], "a_la_main": "CS"}"""
-        const val REFERENTIELS = """{"categories": [{"code": "panne", "libelle": "Panne", "emoji": "🛠️", "description": "",
-            "carnet": true, "intervenant": true, "reservee": false, "permise": true, "en_tete": false, "sections_essentielles": []}],
-            "statuts": [{"code": "ouvert", "libelle": "Ouvert", "clos": false, "proposable": true, "colonne_kanban": "cs"}],
-            "colonnes_kanban": [{"code": "cs", "libelle": "CS (en cours)", "libelle_court": "CS"},
-                                {"code": "termine", "libelle": "Terminé", "libelle_court": "Terminé"}],
-            "natures": [{"code": "activite", "libelle": "Affaire"}]}"""
-
         /** Profil, toujours dans la barre latérale (`barre.<id>`, le repère de l'iOS). */
         val BARRE_LATERALE = ReperesNavigation.barre("profil")
     }
+}
+
+/** Une affaire suivie, au Kanban du conseil, et les référentiels qui la rangent. */
+internal object UneAffaireServie {
+    /** Une affaire suivie, au Kanban du conseil (`GET /tickets`), et ses référentiels. */
+    const val AFFAIRE = """{"id": 7, "numero": "A-0007", "titre": "Fuite dans le local vélos", "description": "<p>Sous le compteur.</p>",
+        "categorie": "panne", "statut": "ouvert", "priorite": "normale", "cree_le": "2026-12-20T10:00:00Z", "urgente": false,
+        "categorie_libelle": "Panne", "statut_libelle": "Ouvert", "suivi_actualite_libelle": "", "close": false,
+        "colonne_kanban": "cs", "frequence_libelle": "", "nouveau": false, "nom_proprietaire": "", "perimetre_libelle": "",
+        "archivee": false, "suivi_kanban": true, "prestataires": [], "a_la_main": "CS"}"""
+    const val REFERENTIELS = """{"categories": [{"code": "panne", "libelle": "Panne", "emoji": "🛠️", "description": "",
+        "carnet": true, "intervenant": true, "reservee": false, "permise": true, "en_tete": false, "sections_essentielles": []}],
+        "statuts": [{"code": "ouvert", "libelle": "Ouvert", "clos": false, "proposable": true, "colonne_kanban": "cs"}],
+        "colonnes_kanban": [{"code": "cs", "libelle": "CS (en cours)", "libelle_court": "CS"},
+                            {"code": "termine", "libelle": "Terminé", "libelle_court": "Terminé"}],
+        "natures": [{"code": "activite", "libelle": "Affaire"}]}"""
 }
