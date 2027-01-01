@@ -82,7 +82,7 @@ class ServiceAnnuaireCSTest {
 
         val gardee = enregistrer(renommee)
         assertEquals(Triple(21, "Camille EXEMPLE", true), Triple(gardee.userId, gardee.inscrit, gardee.lienARevoir))
-        assertFalse("faux est le défaut : il ne part pas", banc.residence.recues.last().contains("lien_retire"))
+        assertTrue("rien n'est délié", banc.residence.recues.last().contains("\"lien_retire\":false"))
         val deliee = enregistrer(renommee.copy(identite = renommee.identite.copy(prenom = "Alix ", userId = null, lienRetire = true)))
         assertEquals(null to null, deliee.userId to deliee.inscrit)
         assertTrue(banc.residence.recues.last().contains("\"lien_retire\":true"))

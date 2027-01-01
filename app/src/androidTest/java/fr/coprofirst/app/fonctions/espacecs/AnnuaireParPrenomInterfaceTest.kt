@@ -79,10 +79,10 @@ class AnnuaireParPrenomInterfaceTest {
         saisir(ReperesEspaceCS.FEUILLE_NOM, "Exempl")
         ecran.attendreTag(ReperesEspaceCS.FEUILLE_INSCRIT_LIE)
         ecran.toucherTag(ReperesEspaceCS.FEUILLE_DELIER)
-        ecran.attendreTexte("Aucun inscrit lié : il en faut un seul à ce prénom et ce NOM")
+        ecran.attendre(hasTestTag(ReperesEspaceCS.FEUILLE_AUCUN_INSCRIT) and hasAnyDescendant(hasText("Aucun inscrit lié")))
         ecran.amenerTag(repereEnregistrer(ReperesEspaceCS.FEUILLE_MEMBRE_CONSEIL)).toucher()
         ecran.attendreDisparitionTag(ReperesEspaceCS.FEUILLE_MEMBRE_CONSEIL)
-        assertTrue(residence.recues.last { it.startsWith("PUT /api/admin/annuaire/cs") }.let { !it.contains("\"user_id\":21") })
+        assertTrue(residence.recues.last { it.startsWith("PUT /api/admin/annuaire/cs") }.let { "\"lien_retire\":true" in it && "\"user_id\":21" !in it })
     }
 
     private fun corriger(carte: String) {
