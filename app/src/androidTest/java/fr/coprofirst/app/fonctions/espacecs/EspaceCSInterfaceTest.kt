@@ -9,12 +9,14 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToKeyAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.ThemeCoproFirst
@@ -215,7 +217,11 @@ class EspaceCSInterfaceTest {
         ecran.amenerTag(ReperesEspaceCS.badgesEcartsEntete(TypeAcces.Telecommande))
         // Le premier porteur du parc : Basile Fictif, qui a le « 417D5927 ».
         ecran.amenerTag(ReperesEspaceCS.badgesPorteur("vigik-2"))
-        ecran.amenerTag(ReperesEspaceCS.badgesEcartsEntete(TypeAcces.Vigik)).assertIsDisplayed()
+        ecran.amenerTag(ReperesEspaceCS.badgesEcartsEntete(TypeAcces.Vigik))
+        // Le premier encart calé en haut de la liste : `amener` s'arrête où il peut, et le porteur pouvait rester sous le pli.
+        ecran.onNode(hasScrollToKeyAction() and hasAnyDescendant(hasTestTag(ReperesEspaceCS.badgesEcartsEntete(TypeAcces.Vigik)))).performScrollToKey("constats-badges")
+        ecran.onNodeWithTag(ReperesEspaceCS.badgesEcartsEntete(TypeAcces.Vigik)).assertIsDisplayed()
+        ecran.onNodeWithTag(ReperesEspaceCS.badgesEcartsEntete(TypeAcces.Telecommande)).assertIsDisplayed()
         ecran.onNodeWithTag(ReperesEspaceCS.badgesPorteur("vigik-2")).assertIsDisplayed()
     }
 
