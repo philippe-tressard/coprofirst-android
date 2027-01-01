@@ -12,14 +12,18 @@ import android.view.KeyboardShortcutGroup
 import android.view.KeyboardShortcutInfo
 import android.view.Menu
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.window.layout.WindowInfoTracker
+import fr.coprofirst.app.charte.Palettes
 import fr.coprofirst.app.commun.Apparence
 import fr.coprofirst.app.commun.LangueAppliquee
 import fr.coprofirst.app.commun.LangueDeLInterface
@@ -44,8 +48,11 @@ import fr.coprofirst.app.navigation.LocalMarquesPages
 import fr.coprofirst.app.navigation.LocalPosture
 import fr.coprofirst.app.navigation.MarquesPages
 import fr.coprofirst.app.navigation.Posture
+import fr.coprofirst.app.navigation.apresLesEnvois
 import fr.coprofirst.app.navigation.posture
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 /**
  * Point d'entrée de l'app : le parcours d'entrée (qui pose le thème de sa résidence), les
@@ -62,6 +69,9 @@ class ActiviteAccueil : ComponentActivity() {
     /** La page de la résidence dans le navigateur (#698) : créé avec l'activité, que le système a pu recréer pour rendre le retour. */
     private val navigateur = NavigateurDeLActivite(this) { parcours.navigateur.rendu(it) }
 
+    /** Le thème de l'appareil, lu une fois, ici, et partagé (Profil › Apparence). */
+    private val apparence by lazy { Apparence(ReglagesPreferences(applicationContext, "appareil").chaine(TablesCommunes.CLE_THEME)) }
+
     /** Les raccourcis du clavier matériel que l'écran affiché offre (#69). */
     private val raccourcis = RaccourcisClavier()
 
@@ -70,8 +80,7 @@ class ActiviteAccueil : ComponentActivity() {
         suivreLAppareil(resources.configuration)
         // Un lancement neuf (pas une activité recréée) : rien ne reste des pièces ouvertes avant.
         if (savedInstanceState == null) PiecesLocales.effacer(applicationContext)
-        // Le thème de l'appareil se lit une fois, ici, et se partage (Profil › Apparence).
-        val apparence = Apparence(ReglagesPreferences(applicationContext, "appareil").chaine(TablesCommunes.CLE_THEME))
+        lifecycleScope.launch { apparence.choix.collect { barresDuSysteme(resources.configuration) } }
         // La vitrine relue sur coprofirst.fr (#153), dans la langue appliquée (#475) : posée ici,
         // absente des tests d'interface. Une autre langue recrée l'activité, et donc la relit.
         val vitrine = VitrineDuSite.deLApp(this, LangueDeLInterface.langue)
@@ -97,19 +106,44 @@ class ActiviteAccueil : ComponentActivity() {
         if (savedInstanceState == null) suivre(intent)
     }
 
-    /** L'appareil change sans recréer l'activité (`configChanges` du manifeste, #817) : un envoi parti garde son écran. */
+    /** L'appareil change sans que le système recrée l'activité (`configChanges` du manifeste, #817) : un envoi parti garde son écran. */
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         suivreLAppareil(newConfig)
+        suivreLaLangue(newConfig)
+    }
+
+    /** L'activité à recréer dans la nouvelle langue, quand plus aucun envoi n'attend (#823). */
+    private var langueAChanger: Job? = null
+
+    /** La langue de l'appareil, ou de l'app dans ses réglages : seule une activité neuve relit ses ressources. */
+    private fun suivreLaLangue(configuration: Configuration) {
+        langueAChanger?.cancel()
+        if (!LangueAppliquee.change(this, configuration)) return
+        langueAChanger = lifecycleScope.launch {
+            apresLesEnvois(lifecycle)
+            recreate()
+        }
     }
 
     /**
      * Ce que l'activité décide de l'appareil, à sa création et à chaque changement : portrait au téléphone, libre sur grand
-     * écran — un pliable qu'on déplie en change (#69) ; les barres du système, claires ou sombres comme lui.
+     * écran — un pliable qu'on déplie en change (#69) ; les barres du système.
      */
     private fun suivreLAppareil(configuration: Configuration) {
         requestedOrientation = Orientation.voulue(configuration.smallestScreenWidthDp)
-        enableEdgeToEdge()
+        barresDuSysteme(configuration)
+    }
+
+    /**
+     * L'heure, la batterie et la navigation se lisent sur la page : claires ou sombres comme le thème CHOISI (Profil › Apparence), que celui de
+     * l'appareil ne dit pas (#823). Le voile, teinté de la page, ne se voit qu'avant Android 10, sous la barre de navigation.
+     */
+    private fun barresDuSysteme(configuration: Configuration) {
+        val sombre = apparence.sombre(apparence.choix.value, configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES)
+        val page = Palettes.pour(null).let { if (sombre) it.sombre else it.clair }.bg
+        fun style(opacite: Float) = page.copy(alpha = opacite).toArgb().let { voile -> SystemBarStyle.auto(voile, voile) { sombre } }
+        enableEdgeToEdge(statusBarStyle = style(0f), navigationBarStyle = style(VOILE))
     }
 
     /** Ctrl+touche que l'écran n'a pas prise (#69) : un raccourci qu'il offre. */
@@ -147,5 +181,10 @@ class ActiviteAccueil : ComponentActivity() {
         // Le retour du navigateur porte un code (#698) : il ne reste pas dans l'intention.
         if (DemandeNavigateur.estUnRetour(lien)) intent.data = null
         parcours.suivreLien(lien)
+    }
+
+    private companion object {
+        /** L'opacité du voile : celle d'Android (`DefaultLightScrim`). */
+        const val VOILE = 0.9f
     }
 }

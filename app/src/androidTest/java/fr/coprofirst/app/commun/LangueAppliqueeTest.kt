@@ -4,6 +4,7 @@
 package fr.coprofirst.app.commun
 
 import android.content.res.Configuration
+import android.os.LocaleList
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import fr.coprofirst.app.R
@@ -68,5 +69,17 @@ class LangueAppliqueeTest {
         assertEquals("en", LangueAppliquee.choixGarde(contexte))
         // Le français choisi sur un appareil français : rien ne change à l'écran.
         assertFalse(LangueAppliquee.garder(contexte, "fr"))
+    }
+
+    /** L'appareil change de langue, l'app ouverte (#823) : elle ne se refait que si ce qu'elle montre change. */
+    @Test
+    fun unAutreAppareilNeChangeLaLangueQueSiElleSeVoit() {
+        fun appareil(vararg langues: Locale) = Configuration(contexte.resources.configuration).apply { setLocales(LocaleList(*langues)) }
+        val francais = LangueAppliquee.envelopper(contexte, null)
+        assertTrue(LangueAppliquee.change(francais, appareil(Locale.UK)))
+        assertFalse(LangueAppliquee.change(francais, appareil(Locale.CANADA_FRENCH)))
+        assertFalse("une langue que l'app ne parle pas : le français", LangueAppliquee.change(francais, appareil(Locale.GERMANY)))
+        LangueAppliquee.garder(contexte, "fr")
+        assertFalse("le compte a choisi le français", LangueAppliquee.change(francais, appareil(Locale.UK)))
     }
 }

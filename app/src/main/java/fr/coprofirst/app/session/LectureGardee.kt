@@ -19,8 +19,8 @@ import fr.coprofirst.app.session.ListeDesLectures.Companion.muet
  * (`LectureGardee.operations`, #101), par leur chemin sous `/api` — le fil, les affaires
  * (liste, ce qu'il faut pour la lire, détail, évolutions, messages), le profil, l'annuaire
  * que tout résident lit, un document déjà ouvert —, et les fichiers protégés (`/uploads/`)
- * déjà ouverts. Aucune route de l'administration ni de l'Espace CS ; une route absente
- * d'ici n'est jamais écrite sur l'appareil.
+ * déjà ouverts. Aucune route de l'administration ni de l'Espace CS, ni aucun fichier de `/uploads/` qu'on y
+ * voit (`SessionOuverte.sansGarderLesFichiers`, #873) ; une route absente d'ici n'est jamais écrite sur l'appareil.
  */
 val LectureGardee = ListeDesLectures(
     routes = listOf(

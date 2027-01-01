@@ -103,8 +103,8 @@ private fun Tuile(
     Box(
         modifier
             .cliquable(stringResource(R.string.pieces_ouvrir_photo), ouvrir)
-            .clearAndSetSemantics { contentDescription = libelle }
-            .testTag(ReperesPieces.photo(rang)),
+            .testTag(ReperesPieces.photo(rang)) // avant : ce qui suit `clearAndSetSemantics` est effacé avec le reste
+            .clearAndSetSemantics { contentDescription = libelle },
         contentAlignment = Alignment.Center,
     ) {
         PhotoProtegee(chemins[rang], session, Modifier.fillMaxSize())

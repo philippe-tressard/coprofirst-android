@@ -91,7 +91,7 @@ internal val STOCK_GARDE = Saver<StockOut?, String>(
 /** Les feuilles qui s'ouvrent d'ici : la saisie d'une demande, l'envoi qu'on relit, et l'entrée en stock. */
 @Composable
 internal fun FeuillesDesDemandes(gestes: GestesDemandes) {
-    gestes.depart?.let { depart ->
+    gestes.vue.depart?.let { depart ->
         val canaux = rememberChargement({ gestes.canaux(depart) }, depart)
         val sansEnvoi = if (depart is Depart.Stock) R.string.mesure_fermer else R.string.demandes_terminer
         FeuilleApercu(canaux, gestes.envoiDApercu, sansEnvoi, ReperesDemandes.APERCU, gestes::fermerApercu) { gestes.envoyer(depart, it) }

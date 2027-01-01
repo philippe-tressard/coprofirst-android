@@ -72,6 +72,13 @@ object FichierProtege {
 }
 
 /**
+ * Ce qui distingue un fichier de `/uploads/` dans les caches d'un lancement (`PiecesLocales`, `PhotosEnMemoire`) : sa résidence,
+ * son chemin, et si sa lecture se garde hors ligne (#873). Sans elle, la photo vue d'abord à l'Espace CS se servirait du cache au
+ * dossier, qui ne la relirait pas — et ne la garderait donc pas.
+ */
+internal fun SessionOuverte.cleDuFichier(chemin: String): String = "${installation.url}\n$chemin" + if (garde) "" else "\nsans garder"
+
+/**
  * Un fichier de `/uploads/` (photo, pièce jointe), lu par la session de la résidence —
  * comme l'iOS (`fichierProtege`). Seul chemin d'un écran vers un fichier protégé.
  * @throws ErreurService toujours ce type.

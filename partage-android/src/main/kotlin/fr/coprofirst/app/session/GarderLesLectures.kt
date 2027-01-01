@@ -15,6 +15,14 @@ import java.io.IOException
 /** Une requête refusée avant de partir : la résidence est consultée hors ligne. */
 class HorsLigneException : IOException("hors ligne")
 
+/** Marque une requête : le fichier protégé qu'elle lit ne se garde pas (#873), un écran réservé le montre (`SessionOuverte.sansGarderLesFichiers`). */
+object FichierNonGarde {
+    /** Marque chaque requête du client où elle est posée, AVANT la porte des lectures. */
+    val marque = Interceptor { it.proceed(it.request().newBuilder().tag(FichierNonGarde::class.java, FichierNonGarde).build()) }
+
+    operator fun contains(requete: Request): Boolean = requete.tag(FichierNonGarde::class.java) != null
+}
+
 /** Le chemin lisible (non encodé) : celui que le client généré écrit. */
 private fun chemin(requete: Request) = requete.url.pathSegments.joinToString("/", prefix = "/")
 
@@ -46,10 +54,12 @@ class ListeDesLectures(
     /** La clé d'une lecture gardée — son chemin servi, requête comprise — ou `null` : jamais gardée. */
     fun cle(requete: Request): String? {
         if (requete.method != "GET") return null
-        val chemin = chemin(requete)
-        if (requete !in gardees && !(fichiers && FICHIER.matches(chemin))) return null
+        if (requete !in gardees && !(fichiers && estUnFichier(requete))) return null
         return requete.url.encodedPath + (requete.url.encodedQuery?.let { "?$it" } ?: "")
     }
+
+    /** Un fichier protégé (`/uploads/`) : photo, portrait, pièce jointe — pas un document servi par sa route. */
+    fun estUnFichier(requete: Request): Boolean = FICHIER.matches(chemin(requete))
 
     /** Ce qui part encore pendant la consultation : la session elle-même (la rouvrir, la fermer). */
     fun estLaSession(requete: Request): Boolean = session.any { chemin(requete).endsWith(it) }
@@ -74,7 +84,7 @@ class ListeDesLectures(
  *
  * - **En ligne** : une lecture de la liste blanche qui réussit est gardée (si la session de
  *   l'hôte l'est) ; un 403 ou un 404 retire la lecture que ce compte ne peut plus ouvrir.
- *   Une session refusée efface tout de l'hôte (`oublierLaSession`).
+ *   Une session refusée efface tout de l'hôte (`oublierLaSession`). Un fichier demandé `FichierNonGarde` se lit sans rien écrire (#873).
  * - **En consultation** (entré sans réseau) : une lecture gardée est servie telle que le
  *   serveur l'avait servie ; TOUT le reste — une écriture, une lecture non gardée — est
  *   refusé ICI, avant de partir (`HorsLigneException` → `ErreurService.HorsLigne`) : sans
@@ -104,7 +114,7 @@ class GarderLesLectures(
         }
         if (cle == null) return reponse
         return when (reponse.code) {
-            200 -> garder(reponse, cle)
+            200 -> if (requete in FichierNonGarde && liste.estUnFichier(requete)) reponse else garder(reponse, cle)
             403, 404 -> reponse.also { lectures.retirer(cle, hote) }
             else -> reponse
         }

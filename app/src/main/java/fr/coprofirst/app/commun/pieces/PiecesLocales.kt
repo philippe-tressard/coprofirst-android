@@ -45,7 +45,7 @@ class PiecesLocales(
      * @throws IOException si elle ne peut pas s'écrire.
      */
     suspend fun piece(chemin: String, session: SessionOuverte): File {
-        val cle = LecturesGardees.empreinte(session.installation.url + "\n" + chemin)
+        val cle = LecturesGardees.empreinte(session.cleDuFichier(chemin))
         lues[cle]?.takeIf { it.isFile }?.let { return it }
         val donnees = session.fichierProtege(chemin)
         val fichier = withContext(fond) {
