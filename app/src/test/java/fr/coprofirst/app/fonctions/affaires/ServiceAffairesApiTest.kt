@@ -454,7 +454,7 @@ class ServiceAffairesApiTest {
             "etat_propose_libelle": "", "nouveau_statut_libelle": "", "perimetre_precise_libelle": "", "ancien_statut": "ouvert", "nouveau_statut": "résolu"}"""
 
         const val REFERENTIELS = """{"categories": [{"code": "panne", "libelle": "Panne", "emoji": "🛠️", "description": "",
-            "carnet": true, "reservee": false, "permise": true, "en_tete": false, "sections_essentielles": []}],
+            "carnet": true, "intervenant": true, "reservee": false, "permise": true, "en_tete": false, "sections_essentielles": []}],
             "statuts": [{"code": "ouvert", "libelle": "Ouvert", "clos": false, "proposable": true, "colonne_kanban": "cs"},
                         {"code": "résolu", "libelle": "Résolu", "clos": true, "proposable": true, "colonne_kanban": "termine"}],
             "colonnes_kanban": [{"code": "cs", "libelle": "CS (en cours)", "libelle_court": "CS"},
