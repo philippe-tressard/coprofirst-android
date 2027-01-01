@@ -9,6 +9,8 @@
 # - une montée possible (sortie 3) est une information, jamais un rouge : elle ouvre UNE fois le
 #   ticket « a-monter », puis le tient à jour (#344, comme l'iOS) ; le job échoue si elle n'a ni
 #   produit ni trouvé ce ticket. Il se ferme à la main, quand le plancher monte ;
+# - une release au-dessus qui n'apporte rien à l'app (sortie 4, #863) n'en ouvre aucun, et ferme celui
+#   qui la tenait ;
 # - un INCONNU, ou tout autre rouge, échoue le job : l'alerte, son dernier pas (#345), ouvre ou
 #   complète « CI rouge : Concordance avec CoproFirst ». Un écart au plancher seul ne la
 #   déclenche pas : il a déjà son ticket.
@@ -110,15 +112,17 @@ jobs:
           # est une panne, la même où qu'elle frappe, un écart (1) ne se tait pas derrière elle.
           echo "cause=$codes" >> "$GITHUB_OUTPUT"
           for code in "$PLANCHER" "$MONTEE" "$JUMEAUX" "$VITRINE"; do
-            case "$code" in 0 | 3) ;; 1) echo "ecart=oui" >> "$GITHUB_OUTPUT" ;; *) echo "panne=oui" >> "$GITHUB_OUTPUT" ;; esac
+            case "$code" in 0 | 3 | 4) ;; 1) echo "ecart=oui" >> "$GITHUB_OUTPUT" ;; *) echo "panne=oui" >> "$GITHUB_OUTPUT" ;; esac
           done
+          # La montée n'est qu'une information : rien (0, 4) ou une possible (3).
+          case "$MONTEE" in 0 | 3 | 4) montee_lue=oui ;; *) montee_lue=non ;; esac
           # Un écart au plancher SEUL a déjà son ticket (le pas précédent) : l'alerte ne le double pas.
           # Des jumeaux qui divergent, une vitrine en retard n'en ont pas : l'alerte le porte (#534, #600).
-          if [ "$PLANCHER" = 1 ] && { [ "$MONTEE" = 0 ] || [ "$MONTEE" = 3 ]; } && [ "$JUMEAUX" = 0 ] && [ "$VITRINE" = 0 ]; then
+          if [ "$PLANCHER" = 1 ] && [ "$montee_lue" = oui ] && [ "$JUMEAUX" = 0 ] && [ "$VITRINE" = 0 ]; then
             echo "tenu=oui" >> "$GITHUB_OUTPUT"
           fi
-          # Un vert se prouve : plancher 0, montée 0 ou 3, jumeaux 0, vitrine 0 ; un code vide ou inattendu est INCONNU.
-          [ "$PLANCHER" = 0 ] && { [ "$MONTEE" = 0 ] || [ "$MONTEE" = 3 ]; } && [ "$JUMEAUX" = 0 ] && [ "$VITRINE" = 0 ]
+          # Un vert se prouve : plancher 0, montée 0, 3 ou 4, jumeaux 0, vitrine 0 ; un code vide ou inattendu est INCONNU.
+          [ "$PLANCHER" = 0 ] && [ "$montee_lue" = oui ] && [ "$JUMEAUX" = 0 ] && [ "$VITRINE" = 0 ]
       - name: Tickets attendus encore ouverts (une divergence d'étape, un « d'ici là » qui cite un ticket clos, #338)
         id: attendus
         if: success() || failure()
