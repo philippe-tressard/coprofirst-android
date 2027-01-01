@@ -96,26 +96,16 @@ class EspaceCSInterfaceTest {
     }
 
     @Test
-    fun approuverUnNouvelArrivantPuisAccepterUneCommande() {
+    fun approuverUnNouvelArrivant() {
         ecran.attendreTag(ReperesValidations.compte(501))
         ecran.attendreTag(ReperesValidations.COMPTEUR_COMPTES)
         ecran.toucherTag("${ReperesValidations.compte(501)}.approuver")
         ecran.toucherTag(ReperesValidations.NOUVEL_ARRIVANT)
         ecran.attendreTexte("Ancien résident")
-        // Une installation sous la porte du groupe (#795) : l'accueil d'avant, sans la case.
-        ecran.attendreDisparitionTag(ReperesValidations.GROUPE)
         ecran.toucherTag(ReperesValidations.VALIDATION_ENREGISTRER)
         ecran.attendreDisparitionTag(ReperesValidations.compte(501))
         ecran.attendreTexte("Compte activé — 1 lot rattaché.")
         assertTrue(residence.recues.any { it.startsWith("POST /api/admin/utilisateurs/501/accueil-arrivant") })
-
-        ecran.toucherTag("${ReperesValidations.commande(71)}.approuver")
-        ecran.toucherTag(ReperesValidations.COMMANDE_CODES)
-        ecran.onNodeWithTag(ReperesValidations.COMMANDE_CODES).performTextInput("4521")
-        ecran.toucherTag(ReperesValidations.COMMANDE_ACCEPTER)
-        ecran.attendreDisparitionTag(ReperesValidations.commande(71))
-        ecran.attendreTexte("Commande approuvée")
-        assertTrue(residence.recues.any { it.contains("/admin/commandes-acces/71/traiter") && it.contains("\"4521\"") })
     }
 
     /** #324 : un compte traité ailleurs entre-temps : la feuille dit la phrase du serveur et reste ouverte. */

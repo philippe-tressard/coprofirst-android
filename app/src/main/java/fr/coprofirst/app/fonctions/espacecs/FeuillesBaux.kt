@@ -155,13 +155,12 @@ fun FeuilleTerminerBail(bail: Bail, service: ServiceBauxCS, fermer: () -> Unit, 
 
 /**
  * « Message de bienvenue » (`BienvenueLocataire.svelte`, coprofirst#3935, #670) : au fil d'actualité, et au groupe WhatsApp
- * si la case reste cochée. Elle l'est d'avance (coprofirst#4342, #795), sauf sur une installation plus ancienne
- * (`ServiceBauxCS.groupeDAvance`), où elle part décochée comme avant. La feuille dit ce qu'il annonce et qu'il ne se publie
+ * si la case reste cochée. Elle l'est d'avance (coprofirst#4342, #795). La feuille dit ce qu'il annonce et qu'il ne se publie
  * qu'une fois ; `fait` reçoit l'avis, qui dit quand la diffusion au groupe est éteinte.
  */
 @Composable
 fun FeuilleBienvenue(bail: Bail, service: ServiceBauxCS, fermer: () -> Unit, fait: (Int, TonAvis) -> Unit) {
-    var auGroupe by remember { mutableStateOf(service.groupeDAvance) }
+    var auGroupe by remember { mutableStateOf(true) }
     Feuille(R.string.bauxcs_bienvenue_titre, fermer, libelle = R.string.bauxcs_publier, envoyer = {
         val parti = service.publierBienvenue(bail.id, auGroupe)
         if (auGroupe && !parti) fait(R.string.bauxcs_bienvenue_sans_groupe, TonAvis.Info) else fait(R.string.bauxcs_bienvenue_publiee, TonAvis.Succes)
@@ -172,7 +171,7 @@ fun FeuilleBienvenue(bail: Bail, service: ServiceBauxCS, fermer: () -> Unit, fai
             style = MaterialTheme.typography.bodyLarge, color = couleurs.text,
         )
         Text(stringResource(R.string.bauxcs_bienvenue_annonce), style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted)
-        BienvenueAuGroupe(auGroupe, service.groupeDAvance, ReperesEspaceCS.BIENVENUE_AU_GROUPE) { auGroupe = it }
+        BienvenueAuGroupe(auGroupe, ReperesEspaceCS.BIENVENUE_AU_GROUPE) { auGroupe = it }
     }
 }
 

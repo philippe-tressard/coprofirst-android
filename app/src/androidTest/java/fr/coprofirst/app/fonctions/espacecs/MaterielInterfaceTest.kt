@@ -92,7 +92,7 @@ class MaterielInterfaceTest {
 
     /** `type` : le bandeau à déplier, tous étant pliés à l'arrivée (#831) ; aucun quand le test ajoute une fiche ou en vise une. */
     private fun ouvrir(
-        type: String? = null, contrat: String = VersionContrat.MATERIEL_ET_CLES.toString(), sous: String? = null, onglet: String = "materiel",
+        type: String? = null, contrat: String = VersionContrat.PLANCHER.toString(), sous: String? = null, onglet: String = "materiel",
         administrateur: Boolean = false,
     ) {
         val base = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat)))

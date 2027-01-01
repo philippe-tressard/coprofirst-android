@@ -3,7 +3,8 @@
 
 package fr.coprofirst.api
 
-import fr.coprofirst.api.modeles.StatutTicket
+import fr.coprofirst.api.modeles.ObjetCree
+import fr.coprofirst.api.modeles.ObjetRead
 import greffe.memeSchema
 import greffe.valeursGreffees
 import org.junit.Assert.assertEquals
@@ -37,7 +38,24 @@ class ValeursGreffeesTest {
         ).forEach { (ecart, greffer) -> assertThrows(ecart, IllegalArgumentException::class.java) { greffer() } }
     }
 
-    /** Ce que la greffe donne au client : l'état s'envoie. */
+    /** L'énumération écrite dans un champ (#803) : elle seule change, et le même refus vaut pour elle. */
     @Test
-    fun leClientSaitEnvoyerLaValeurGreffee() = assertEquals("a_confirmer", StatutTicket.decode("a_confirmer")?.value)
+    fun uneEnumerationDeChampSeGreffeDeMeme() {
+        fun objet(etat: Map<String, Any?>) = mapOf("type" to "object", "properties" to mapOf("nom" to mapOf("type" to "string"), "etat" to etat))
+        fun champ(haute: Map<String, Any?>, cible: String = "Objet.etat") =
+            valeursGreffees(cible, listOf("neuf"), mapOf("Objet" to objet(etat("ouvert", "clos"))), mapOf("Objet" to objet(haute)))
+        assertTrue(memeSchema(champ(etat("neuf", "ouvert", "clos")), objet(etat("ouvert", "clos", "neuf"))))
+        mapOf(
+            "une autre valeur neuve" to { champ(etat("ouvert", "clos", "neuf", "autre")) },
+            "un champ absent" to { champ(etat("ouvert", "clos", "neuf"), "Objet.absent") },
+            "un champ sans valeurs" to { champ(etat("ouvert", "clos", "neuf"), "Objet.nom") },
+        ).forEach { (ecart, greffer) -> assertThrows(ecart, IllegalArgumentException::class.java) { greffer() } }
+    }
+
+    /** Ce que la greffe donne au client : la nature d'un consommable s'envoie, son état se lit. */
+    @Test
+    fun leClientSaitEnvoyerLaValeurGreffee() {
+        assertEquals("consommable", ObjetCree.Nature.CONSOMMABLE.value)
+        assertEquals("epuise", ObjetRead.Etat.EPUISE.value)
+    }
 }

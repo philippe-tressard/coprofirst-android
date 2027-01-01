@@ -75,8 +75,8 @@ class StockTest {
             TypeDObjet.offerts(Installation("https://residence.test", "Les Glycines", contrat.toString()), objets)
         val prets = listOf(TypeDObjet.Cle, TypeDObjet.Materiel)
         assertEquals("elle sert le contrat", TypeDObjet.entries, offerts(VersionContrat.CONSOMMABLES, sansStock))
-        assertEquals("plus ancienne, elle le refuserait", prets, offerts(VersionContrat.MATERIEL_ET_CLES, sansStock))
-        assertEquals("elle en sert déjà un", TypeDObjet.entries, offerts(VersionContrat.MATERIEL_ET_CLES, avecStock))
+        assertEquals("plus ancienne, elle le refuserait", prets, offerts(VersionContrat.PLANCHER, sansStock))
+        assertEquals("elle en sert déjà un", TypeDObjet.entries, offerts(VersionContrat.PLANCHER, avecStock))
     }
 
     /** Le stock bouge pendant la correction : la même quantité, même écrite « 012 », ne repart pas. */

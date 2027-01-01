@@ -230,9 +230,9 @@ data class DemandeAcces(
     val type: TypeAcces = TypeAcces.Vigik,
     val lotId: Int? = null,
     val quantite: Int = 1,
-    /** Le commentaire du demandeur ; avant les motifs à choisir (#812), son motif écrit. */
+    /** Le commentaire du demandeur. */
     val motif: String = "",
-    /** Pourquoi, choisi parmi trois ; `null` : l'installation ne le demande pas encore. */
+    /** Pourquoi, choisi parmi trois (#812) ; `null` : pas encore choisi, et la feuille ne l'envoie pas. */
     val raison: CommandeAccesCreate.Raison? = null,
 )
 

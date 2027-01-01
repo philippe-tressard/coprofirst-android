@@ -19,7 +19,7 @@ fun memeSchema(bas: Any?, haute: Any?): Boolean = sansAnnotations(bas) == sansAn
  * Le même schéma hors des champs `greffes`, que `haute` porte en plus ? La valeur par défaut d'un champ du plancher ne compte
  * pas (#757 : `UserRead.opt_out_telemetrie`, faux puis vrai en v4.60.0) : le serveur sert toujours le champ, et le plancher
  * garde la sienne. Les bornes d'un nombre non plus (#812 : `CommandeAccesCreate.quantite`, de 1 à 5 en v4.82.0) : le client généré
- * n'en a pas, et le serveur dit son refus. Elles seules : son type, sa présence et son caractère requis se jugent.
+ * n'en a pas, et le serveur dit son refus ; celles d'un nombre qui peut être nul sont dans son `anyOf` (#803 : `ObjetModifie.quantite`). Elles seules : son type, sa présence et son caractère requis se jugent.
  */
 fun memeSchemaHorsGreffes(bas: Map<*, *>, haute: Map<*, *>, greffes: Collection<String>): Boolean {
     val requis = (haute["required"] as? List<*>).orEmpty()
@@ -35,7 +35,12 @@ internal fun proprietes(schema: Map<*, *>): Map<*, *> = schema["properties"] as 
 private val REGLAGES = setOf("default", "minimum", "maximum")
 
 private fun sansReglages(schema: Map<*, *>): Map<*, *> =
-    schema + ("properties" to proprietes(schema).mapValues { (_, propriete) -> (propriete as Map<*, *>).filterKeys { it !in REGLAGES } })
+    schema + ("properties" to proprietes(schema).mapValues { (_, propriete) -> sansReglage(propriete as Map<*, *>) })
+
+private fun sansReglage(propriete: Map<*, *>): Map<*, *> =
+    propriete.filterKeys { it !in REGLAGES }.mapValues { (cle, valeur) ->
+        if (cle == "anyOf" && valeur is List<*>) valeur.map { (it as? Map<*, *>)?.let(::sansReglage) ?: it } else valeur
+    }
 
 private val ENSEMBLES = setOf("required", "enum")
 

@@ -172,6 +172,15 @@ class InstallationTest {
         assertTrue("le plancher ne sert plus « À confirmer » : lui remettre une porte et la greffe", plancher >= VersionContrat(4, 41, 0))
     }
 
+    /**
+     * #803 : du second locataire d'un lot (contrat 4.42.0, #788) aux demandes de badge (4.48.0, #812), tout ce qui était greffé
+     * jusqu'au contrat 4.49.0 est AU PLANCHER v4.82.4 — les six portes et les écrans d'avant sont retirés.
+     */
+    @Test
+    fun lesBadgesEtLeMaterielSontAuPlancher() {
+        assertTrue("le plancher ne les sert plus : leur remettre une porte et la greffe", plancher >= VersionContrat(4, 49, 0))
+    }
+
     /** #724 : un contrat gardé sous le plancher se relit ; non dit ou illisible, il ne dit rien de tel. */
     @Test
     fun unContratGardeSousLePlancherEstARelire() {

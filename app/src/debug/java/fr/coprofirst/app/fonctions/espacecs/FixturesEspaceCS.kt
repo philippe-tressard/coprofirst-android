@@ -27,18 +27,6 @@ object FixturesEspaceCS {
         compte(503, "Alix", "Modèle", "aidant", "externe", "2026-11-08T07:00:00Z", """, "prenom_aide": "Claude", "nom_aide": "Fictif"""", aide = "Claude FICTIF"),
     ).joinToString(",") + "]"
 
-    /** GET /admin/commandes-acces → `[CommandeAccesEnAttente]`. */
-    const val COMMANDES = """
-        [
-          {"id": 71, "user_id": 31, "lot_id": 12, "type": "vigik", "quantite": 2, "statut": "en_attente",
-           "demandeur_nom": "Sacha Exemple", "lot": "Lot 12 — appartement", "batiment": "Bâtiment A",
-           "cree_le": "2026-11-03T10:00:00Z"},
-          {"id": 72, "user_id": 32, "lot_id": 104, "type": "telecommande", "quantite": 1, "statut": "en_attente",
-           "demandeur_nom": "Morgan Fictif", "lot": "Lot 104 — parking", "batiment": null,
-           "cree_le": "2026-11-07T15:00:00Z"}
-        ]
-    """
-
     /**
      * POST /admin/comptes/{id}/traiter → `CompteTraiteResult`. Le 502 n'est pas dans
      * l'import : l'avertissement du serveur, que l'app montre tel quel.
@@ -55,9 +43,6 @@ object FixturesEspaceCS {
     /** POST /admin/utilisateurs/{id}/accueil-arrivant → `AccueilArrivantResultat`. `groupe` : `null`, une installation plus ancienne. */
     fun accueil(groupe: String?) = """{"ok": true, "notifications_envoyees": 2, "email_syndic": true, "ticket_suivi": null,
         "annonce_publiee": true, "consignes_transmises": true${groupe?.let { ""","groupe": "$it"""" }.orEmpty()}}"""
-
-    /** POST /admin/commandes-acces/{id}/traiter → `CommandeTraitee`. */
-    fun commandeTraitee(accepter: Boolean) = """{"statut": "${if (accepter) "acceptee" else "refusee"}"}"""
 
     /**
      * GET /acces/admin/vigiks → `[AccesAdminOut]`. Les rangs suivent le NOM : « Basile

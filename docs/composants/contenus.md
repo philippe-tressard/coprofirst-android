@@ -175,13 +175,13 @@ textes : `strings_validations.xml` (identifiants `espacecs_*` gardés).
 
 | API | Pendant iOS | Usage |
 |---|---|---|
-| `OngletComptesCS(contexte: ContexteOnglet)` | `OngletComptesCS` | La file, prête à poser dans une page à onglets : deux compteurs, les comptes, puis les demandes ; chaque ligne s'approuve ou se rejette. Signature STABLE : elle ne dépend que du contexte de l'onglet. |
+| `OngletComptesCS(contexte: ContexteOnglet)` | `OngletComptesCS` | La file, prête à poser dans une page à onglets : deux compteurs, les comptes, puis les demandes ; un compte s'approuve ou se rejette, une demande s'ouvre (« Traiter »). Signature STABLE : elle ne dépend que du contexte de l'onglet. |
 | `OngletComptesCS(service, arrivees, avis, actualisation)` | — | La même file sur un service donné (un test, un aperçu) ; `arrivees` : les réponses sur l'arrivée, lues à la validation (#737), `null` sans elles. |
-| `ServiceValidations`, `ServiceValidationsApi(session)` | `ServiceComptesCS` | `comptesEnAttente()`, `commandesEnAttente()`, `traiterCompte(id, valider)` (rend l'annonce du serveur, avec son ton), `accueillir(id, accueil)`, `traiterCommande(id, codes?)` (`null` : refuser) ; `demandesPasAPas()` (`null` : l'installation n'en a pas, la file garde ses deux gestes, #812) ; `file()` : les lectures ensemble (`FileDeTravail`). |
-| `CompteEnAttente`, `CommandeEnAttente`, `AccueilArrivant`, `codesSaisis(saisie)` | `CompteEnAttente`… | Le modèle (noms servis, jamais composés ici) ; la saisie des codes découpée comme le site (virgules, points-virgules, espaces). |
-| `EtatValidations(service, file)` | `EtatComptesCS` | La file et ses quatre gestes (`valider`, `rejeter`, `traiter`) ; `enCours` : l'élément dont le geste attend. Un refus garde la file. |
+| `ServiceValidations`, `ServiceValidationsApi(session)` | `ServiceComptesCS` | `comptesEnAttente()`, `demandes()` (celles qui attendent, #812), `traiterCompte(id, valider)` (rend l'annonce du serveur, avec son ton), `accueillir(id, accueil)` ; `file()` : les lectures ensemble (`FileDeTravail`). |
+| `CompteEnAttente`, `AccueilArrivant` | `CompteEnAttente`… | Le modèle (noms servis, jamais composés ici). |
+| `EtatValidations(service, file)` | `EtatComptesCS` | La file et ses gestes sur un compte (`valider`, `rejeter`) ; `enCours` : l'élément dont le geste attend. Un refus garde la file. |
 | `OuTraiter.depuis(contexte)`, `CarteDemandeEnAttente(demande, ou)` | — | Une demande de badge qui se traite pas à pas (#812) : un seul geste, « Traiter », qui l'ouvre dans « Badges & télécommandes » — par le site pour un compte sans Espace CS. |
-| `CarteDeFile(repere, enCours, approuver, rejeter) { contenu }` | `CarteDeFile` | La carte d'une ligne d'une file (comptes, commandes, demandes de profil du Paramétrage) : son contenu, puis « Approuver » et « Rejeter » ; repères `<repere>`, `<repere>.approuver`, `<repere>.rejeter`. ⚠️ Divergence déclarée : l'iOS teinte « Approuver » d'un aplat vert ; l'aplat s'écrit une fois (`BoutonPlein`) — ici, deux contours teintés. |
+| `CarteDeFile(repere, enCours, approuver, rejeter) { contenu }` | `CarteDeFile` | La carte d'une ligne d'une file (comptes, demandes de profil du Paramétrage) : son contenu, puis « Approuver » et « Rejeter » ; repères `<repere>`, `<repere>.approuver`, `<repere>.rejeter`. ⚠️ Divergence déclarée : l'iOS teinte « Approuver » d'un aplat vert ; l'aplat s'écrit une fois (`BoutonPlein`) — ici, deux contours teintés. |
 | `ReperesValidations` | identifiants d'accessibilité | Les repères de la file (`cs.compteur.comptes`, `cs.compte.<id>`, `cs.commande.<id>`, `cs.rejet.confirmer`…), ceux de l'iOS. |
 
 ## Arrivée ou achat déclaré — `fr.coprofirst.app.commun.arrivee`

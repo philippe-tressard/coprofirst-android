@@ -114,9 +114,9 @@ fun OngletBadges(contexte: ContexteOnglet) {
     val porteurs = remember(charge, etat.type, etat.recherche, etat.enStock) { charge.orEmpty().filtrer(etat.type, etat.recherche, etat.enStock).parPorteur() }
     val demandes = rememberDemandes(contexte, registre = chargeur::relire)
     val liste = rememberLazyListState()
-    val rangs = demandes?.rangs(entete = contexte.entete != null)
-    LaunchedEffect(demandes?.vue?.aMontrer, rangs?.stock) {
-        val rang = demandes?.vue?.aMontrer?.let { rangs?.de(it) } ?: return@LaunchedEffect
+    val rangs = demandes.rangs(entete = contexte.entete != null)
+    LaunchedEffect(demandes.vue.aMontrer, rangs.stock) {
+        val rang = demandes.vue.aMontrer?.let { rangs.de(it) } ?: return@LaunchedEffect
         liste.scrollToItem(rang)
         demandes.vue.aMontrer = null
     }
@@ -124,15 +124,13 @@ fun OngletBadges(contexte: ContexteOnglet) {
     val sur = SurDemande(contexte.session.installation.nom, contexte.idDuCompte, OngletsDuSite.routes[contexte.page.id]?.get(contexte.onglet.id)?.let { OngletsSurLeSite.lien(it, contexte.session.installation.url) })
     // Le parc croît avec la résidence (deux accès par lot occupé) : une liste paresseuse (#539).
     ListeDOnglet(contexte, espacement = Mise.ecart, etat = liste) {
-        if (demandes != null && rangs != null) {
-            demandesATraiter(demandes, sur)
-            // Une ligne du stock montre les siens dans la liste d'en dessous, seuls (`BadgesCopropriete.svelte`, « voirLeStock »).
-            stockDeBadges(demandes) { ligne ->
-                etat.montrerLeStock(TypeAcces.entries.firstOrNull { it.code == ligne.type })
-                portee.launch { liste.animateScrollToItem(rangs.stock + 1) }
-            }
-            blocDOnglet("parc") { TitreDeBloc(stringResource(R.string.stock_registre)) }
+        demandesATraiter(demandes, sur)
+        // Une ligne du stock montre les siens dans la liste d'en dessous, seuls (`BadgesCopropriete.svelte`, « voirLeStock »).
+        stockDeBadges(demandes) { ligne ->
+            etat.montrerLeStock(TypeAcces.entries.firstOrNull { it.code == ligne.type })
+            portee.launch { liste.animateScrollToItem(rangs.stock + 1) }
         }
+        blocDOnglet("parc") { TitreDeBloc(stringResource(R.string.stock_registre)) }
         chargementDOnglet(chargeur, squelette = { SqueletteParc() }) { parc ->
             if (parc.isEmpty()) {
                 blocDOnglet("vide") {
@@ -145,12 +143,12 @@ fun OngletBadges(contexte: ContexteOnglet) {
             } else {
                 parc(
                     parc.size, constats, ouverts, { badgesOuverts = it.badges; telecommandesOuvertes = it.telecommandes },
-                    etat, porteurs, liste, stockTenu = demandes != null,
+                    etat, porteurs, liste,
                 )
             }
         }
     }
-    demandes?.let { FeuillesDesDemandes(it) }
+    FeuillesDesDemandes(demandes)
 }
 
 /** Les écarts du parc lus, ceux des badges puis ceux des télécommandes. */
@@ -162,7 +160,7 @@ private data class EncartsOuverts(val badges: Boolean, val telecommandes: Boolea
 /** Ce qui se montre d'une lecture de constats : rien tant qu'elle n'a pas abouti — un échec ne se dit pas « aucun écart ». */
 private fun EtatChargement<List<ConstatServi>>.lus(): List<ConstatServi> = (this as? EtatChargement.Pret)?.valeur.orEmpty()
 
-/** `total` : tout le parc, filtré ou non ; `stockTenu` : l'installation tient un stock, et le filtre « Où » se propose. */
+/** `total` : tout le parc, filtré ou non. */
 private fun LazyListScope.parc(
     total: Int,
     constats: Constats,
@@ -171,7 +169,6 @@ private fun LazyListScope.parc(
     etat: EtatDuParc,
     porteurs: List<PorteurDuParc>,
     liste: LazyListState,
-    stockTenu: Boolean,
 ) {
     if (constats.badges.isNotEmpty()) {
         blocDOnglet("constats-badges") {
@@ -197,7 +194,7 @@ private fun LazyListScope.parc(
         ChampRecherche(etat.recherche, { etat.filtrer(recherche = it) }, stringResource(R.string.espacecs_badges_recherche), ReperesEspaceCS.BADGES_RECHERCHE)
     }
     blocDOnglet("types") { FiltreTypes(etat.type) { etat.filtrer(type = it) } }
-    if (stockTenu) blocDOnglet("lieux") { FiltreLieux(etat.enStock) { etat.filtrer(enStock = it) } }
+    blocDOnglet("lieux") { FiltreLieux(etat.enStock) { etat.filtrer(enStock = it) } }
     if (porteurs.isEmpty()) {
         blocDOnglet("aucun") {
             Text(stringResource(R.string.espacecs_badges_aucun_resultat), style = MaterialTheme.typography.bodyMedium, color = LocalCouleurs.current.textMuted)

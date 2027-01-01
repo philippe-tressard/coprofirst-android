@@ -37,12 +37,4 @@ ceux du site (ValidationCompte, #lib/comptes.ts, #lib/commandes-acces.ts), repri
     <string name="espacecs_accueil_envoye">Actions d\'accueil envoyées (bienvenue, consignes, demandes syndic/CS).</string>
     <string name="espacecs_rejeter_compte">Rejeter le compte de %1$s ?</string>
     <string name="espacecs_compte_rejete">Compte rejeté</string>
-    <string name="espacecs_accepter_commande">Accepter la commande</string>
-    <string name="espacecs_accepter_message">Les codes des badges remis seront posés sur le lot commandé. Laissez vide si vous ne les connaissez pas encore.</string>
-    <string name="espacecs_codes_libelle">Codes, séparés par des virgules</string>
-    <string name="espacecs_codes_indication">4521, 417D5927</string>
-    <string name="espacecs_accepter">Accepter</string>
-    <string name="espacecs_rejeter_commande">Rejeter la demande de %1$s ?</string>
-    <string name="espacecs_commande_approuvee">Commande approuvée</string>
-    <string name="espacecs_commande_rejetee">Commande rejetée</string>
 </resources>

@@ -42,7 +42,7 @@ val genere = layout.buildDirectory.dir("generated/openapi")
 // METHODES (#798) : une méthode qu'une route du plancher gagne au-dessus, écrite `/route:methode` (`methodeGreffee`).
 // REPONSES (#812) : la réponse d'une route du plancher sous un schéma neuf, celui du plancher plus des champs, `/route:methode` (`reponseGreffee`).
 // PARAMETRES (#772) : un paramètre de requête facultatif qu'une route du plancher prend au-dessus (`parametreGreffe`).
-// VALEURS (#779) : une valeur qu'une énumération du plancher gagne au-dessus (`valeursGreffees`).
+// VALEURS (#779) : une valeur qu'une énumération du plancher gagne au-dessus, seule ou dans un champ (`valeursGreffees`).
 // ECARTEES (#747) : les routes dépréciées du plancher que l'app n'appelle pas, laissées hors du client (`ecarter`).
 val greffe = layout.buildDirectory.file("generated/greffe/openapi.json")
 val greffer by tasks.registering {
@@ -81,8 +81,10 @@ val greffer by tasks.registering {
             val schemasHaut = (haut["components"] as Map<*, *>)["schemas"] as Map<*, *>
             val aGreffer = ArrayDeque<String>()
             // Avant tout le reste : un schéma cité plus bas se juge contre l'énumération complétée.
-            valeurs.groupBy({ it.substringBefore('.') }, { it.substringAfter('.') }).forEach { (nom, neuves) ->
-                schemas[nom] = valeursGreffees(nom, neuves, schemas, schemasHaut)
+            valeurs.groupBy({ it.substringBeforeLast('.') }, { it.substringAfterLast('.') }).forEach { (cible, neuves) ->
+                val nom = cible.substringBefore('.')
+                schemas[nom] = valeursGreffees(cible, neuves, schemas, schemasHaut)
+                aGreffer += nom // le reste du schéma se juge plus bas, hors de ses champs greffés
             }
             // Un champ facultatif AJOUTÉ à un schéma du plancher (#412) : le schéma d'en haut,
             // moins ses champs greffés, doit être celui du plancher, à l'octet près hors des

@@ -15,15 +15,14 @@ import fr.coprofirst.app.commun.gestesParElement
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 
-/** La file chargée : comptes à valider, demandes d'accès ; `demandes` : celles qui se traitent pas à pas (#812), à la place des `commandes`. */
-data class FileDeTravail(val comptes: List<CompteEnAttente>, val commandes: List<CommandeEnAttente>, val demandes: List<DemandeLigne>? = null)
+/** La file chargée : comptes à valider, demandes de badge, qui se traitent pas à pas (#812). */
+data class FileDeTravail(val comptes: List<CompteEnAttente>, val demandes: List<DemandeLigne>)
 
 /** Les deux lectures de la file, ensemble, comme l'iOS (`async let`). */
 suspend fun ServiceValidations.file(): FileDeTravail = coroutineScope {
     val comptes = async { comptesEnAttente() }
-    val demandes = async { demandesPasAPas() }
-    val pasAPas = demandes.await()
-    FileDeTravail(comptes.await(), if (pasAPas == null) commandesEnAttente() else emptyList(), pasAPas)
+    val demandes = async { demandes() }
+    FileDeTravail(comptes.await(), demandes.await())
 }
 
 /** Plusieurs annonces en une phrase : le premier ton qui n'est pas un succès l'emporte. */
@@ -32,7 +31,7 @@ private fun List<PhraseAvis>.reunies(): PhraseAvis? = takeIf { it.isNotEmpty() }
 }
 
 /**
- * La file de « Comptes & accès » et les quatre gestes du conseil, comme l'iOS
+ * La file de « Comptes & accès » et les gestes du conseil sur un compte, comme l'iOS
  * (`EtatComptesCS`). Un geste réussi retire l'élément de la file, comme le site ; un refus
  * (une `ErreurService` levée) garde la file, et l'écran dit la phrase du serveur.
  */
@@ -40,12 +39,8 @@ class EtatValidations(private val service: ServiceValidations, file: FileDeTrava
     GestesParElement<Int> by gestesParElement() {
     var comptes by mutableStateOf(file.comptes)
         private set
-    var commandes by mutableStateOf(file.commandes)
-        private set
 
-    val demandes: List<DemandeLigne>? = file.demandes
-
-    val groupeOffert: Boolean get() = service.groupeOffert
+    val demandes: List<DemandeLigne> = file.demandes
 
     /**
      * Valider, puis — case « Nouvel Arrivant » cochée — lancer l'accueil. Rend l'annonce du
@@ -74,12 +69,6 @@ class EtatValidations(private val service: ServiceValidations, file: FileDeTrava
     suspend fun rejeter(compte: CompteEnAttente) = geste(compte.id) {
         service.traiterCompte(compte.id, valider = false)
         sortir(compte)
-    }
-
-    /** Accepter (`codes` : ceux des badges remis, éventuellement aucun) ou refuser (`null`). */
-    suspend fun traiter(commande: CommandeEnAttente, codes: List<String>?) = geste(commande.id) {
-        service.traiterCommande(commande.id, codes)
-        commandes = commandes.filterNot { it.id == commande.id }
     }
 
     /** Il a quitté la file, même si la suite de sa validation échoue : ce qui en dépend se relit. */

@@ -35,7 +35,7 @@ import java.time.LocalDate
 
 /** « Matériel & clés » (coprofirst#4362, #814), par le client GÉNÉRÉ : ce qui se lit, ce que la carte en fait, et ce qui part au serveur. */
 class ServiceMaterielTest {
-    private val banc = ServeurCS(VersionContrat.MATERIEL_ET_CLES.toString())
+    private val banc = ServeurCS(VersionContrat.PLANCHER.toString())
     private val service = ServiceMaterielApi(banc.session)
 
     private suspend fun objet(id: Int) = service.tout().first { it.id == id }

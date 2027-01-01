@@ -22,12 +22,11 @@ import java.util.concurrent.CopyOnWriteArrayList
 /**
  * Le côté SERVEUR de l'Espace CS pour les tests (JVM et d'interface) : chaque route sert sa
  * réponse de `FixturesEspaceCS`, et les gestes la changent comme le serveur (un compte ou
- * une commande traités quittent la file ; traités deux fois, refusés). Les tests branchent
+ * une demande traités quittent la file ; traités deux fois, refusés). Les tests branchent
  * `repondre` sur leur serveur local ; l'app passe par son vrai client.
  */
 class ResidenceSimuleeCS {
     private val comptes = lire(FixturesEspaceCS.COMPTES)
-    private val commandes = lire(FixturesEspaceCS.COMMANDES)
 
     /** L'annuaire du conseil et du syndic, que les PUT réécrivent. */
     val annuaire = AnnuaireSimuleCS()
@@ -90,7 +89,6 @@ class ResidenceSimuleeCS {
     @Synchronized
     private fun servir(methode: String, chemin: String, route: String, corps: String): Pair<Int, String> {
         compteTraite.matchEntire(route)?.let { m -> return traiterCompte(m.groupValues[1].toInt(), corps) }
-        commandeTraitee.matchEntire(route)?.let { m -> return traiterCommande(m.groupValues[1].toInt(), corps) }
         if (methode == "POST" && accueil.matches(route)) return 200 to FixturesEspaceCS.accueil(issueDuGroupe(corps))
         demandes.repondre(methode, route, chemin.substringAfter('?', ""), corps)?.let { return it }
         annuaire.repondre(methode, route, corps, chemin.substringAfter('?', ""))?.let { return it }
@@ -104,7 +102,6 @@ class ResidenceSimuleeCS {
         annonceGeste.matchEntire(route)?.let { m -> return gesteAnnonce(methode, m.groupValues[1].toInt(), m.groupValues[2]) }
         return when ("$methode $route") {
             "GET /admin/comptes-en-attente" -> 200 to JsonArray(comptes).toString()
-            "GET /admin/commandes-acces" -> 200 to JsonArray(commandes).toString()
             "GET /acces/admin/vigiks" -> parcEnEchec?.let { it to """{"detail": "Accès réservé au conseil syndical"}""" }
                 ?: (200 to if (grandParc > 0) FixturesEspaceCS.grandParc(grandParc) else vigiks())
             "GET /acces/admin/telecommandes" -> 200 to avecCles(FixturesEspaceCS.TELECOMMANDES)
@@ -175,13 +172,6 @@ class ResidenceSimuleeCS {
         return 200 to FixturesEspaceCS.traite(id, valider)
     }
 
-    private fun traiterCommande(id: Int, corps: String): Pair<Int, String> {
-        if (commandes.none { it.id() == id }) return 409 to """{"detail": "Commande déjà traitée"}"""
-        commandes.removeAll { it.id() == id }
-        val accepter = Json.parseToJsonElement(corps).jsonObject["action"]?.jsonPrimitive?.content == "accepter"
-        return 200 to FixturesEspaceCS.commandeTraitee(accepter)
-    }
-
     /** PATCH (archiver), POST …/renvoyer-email, DELETE d'une affiche. */
     private fun gesteAnnonce(methode: String, id: Int, suite: String): Pair<Int, String> = when {
         methode == "PATCH" && suite.isEmpty() -> 200 to FixturesAnnoncesCourriels.creee("Affiche $id")
@@ -192,7 +182,6 @@ class ResidenceSimuleeCS {
 
     private companion object {
         val compteTraite = Regex("""/admin/comptes/(\d+)/traiter""")
-        val commandeTraitee = Regex("""/admin/commandes-acces/(\d+)/traiter""")
         val accueil = Regex("""/admin/utilisateurs/\d+/accueil-arrivant""")
         val annonceGeste = Regex("""/annonces-hall/(\d+)(/renvoyer-email)?""")
 

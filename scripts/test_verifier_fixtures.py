@@ -154,6 +154,18 @@ class JugeDesFixtures(unittest.TestCase):
         self.assertIn("cle", greffes[nom]["properties"])
         self.assertNotIn("cle", greffes[nom].get("required", []))
 
+    def test_une_valeur_greffee_se_sert_et_nulle_autre(self):
+        """#803 : `Lot.type` gagne « consommable » par `VALEURS`, comme au build ; les schémas du plancher restent les leurs."""
+        bas = {"Lot": {"type": "object", "properties": {"type": {"enum": ["cave"]}}}, "Etat": {"enum": ["clos"]}}
+        with tempfile.TemporaryDirectory() as d:
+            chemin = pathlib.Path(d, "openapi.json")
+            chemin.write_text(json.dumps({"paths": {}, "components": {"schemas": bas}}), encoding="utf-8")
+            greffes = v.greffer(bas, {"VALEURS": "Lot.type.consommable Etat.ouvert"}, chemin)
+        self.assertEqual(v.verifier(fichier("→ `Lot`", '{"type": "consommable"}'), greffes), [])
+        self.assertTrue(v.verifier(fichier("→ `Lot`", '{"type": "autre"}'), greffes), "la seule valeur nommée")
+        self.assertTrue(v.verifier(fichier("→ `Lot`", '{"type": "consommable"}'), bas), "sans la greffe, elle est refusée")
+        self.assertEqual(greffes["Etat"]["enum"], ["clos", "ouvert"])
+
     def test_le_depot_est_conforme(self):
         self.assertEqual(v.main(["x"]), 0)
 
