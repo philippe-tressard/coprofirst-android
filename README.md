@@ -307,7 +307,8 @@ rédige reste dans sa langue.
   celles en cours et archivées avec leurs gestes ; les photos, l'assistant, l'aperçu,
   WhatsApp et le PDF restent au site. **Annuaire CS & Syndic** — les fiches du conseil puis
   du syndic, à corriger, ajouter, retirer (et, pour le syndic, ordonner) ; une fiche se relie dès la
-  saisie au seul inscrit de ce prénom et de ce nom, « Délier » l'en détache (#811). **Courriels
+  saisie au seul inscrit de ce prénom et de ce nom, « Délier » l'en détache (#811) ; elle nomme l'inscrit
+  lié, et une fiche devenue celle d'un autre se confirme avant de garder ce lien (#825). **Courriels
   dossiers** — ce que la relève a fait de chaque message reçu à l'adresse des dossiers, et
   pourquoi, avec leur recherche et leur filtre par issue (#833) ; « Dossier #… » ouvre le dossier rejoint. **Baux** — tous les baux de la résidence,
   actifs et archives, une section pliable par personne (coprofirst#3936, coprofirst#4364, #664, #810), avec leur inventaire (coprofirst#3918, #656), qu'on cherche par
