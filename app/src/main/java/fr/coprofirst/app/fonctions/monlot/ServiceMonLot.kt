@@ -108,7 +108,7 @@ class ServiceMonLotApi(private val session: SessionOuverte) : ServiceMonLot {
         val lot = requireNotNull(demande.lotId) { "un lot est exigé (l'écran le vérifie)" }
         val motif = demande.motif.trim().ifEmpty { null }
         session.appeler { b, c ->
-            AccesApi(b, c).postAccesCommandes(CommandeAccesCreate(lot, demande.type.code, demande.quantite, motif, demande.raison))
+            AccesApi(b, c).postAccesCommandes(CommandeAccesCreate(lot, demande.type.code, demande.quantite, motif = motif, raison = demande.raison))
         }
     }
 

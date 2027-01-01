@@ -34,7 +34,6 @@ import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreQue
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
-import fr.coprofirst.app.commun.onglets.ReperesOnglets
 import fr.coprofirst.app.commun.perimetres.FixturesPerimetres
 import fr.coprofirst.app.commun.pieces.PhotoFictive
 import fr.coprofirst.app.commun.pieces.PiecesLocales
@@ -92,12 +91,12 @@ class MaterielInterfaceTest {
 
     /** `type` : le bandeau à déplier, tous étant pliés à l'arrivée (#831) ; aucun quand le test ajoute une fiche ou en vise une. */
     private fun ouvrir(
-        type: String? = null, contrat: String = VersionContrat.MATERIEL_ET_CLES.toString(), sous: String? = null, onglet: String = "materiel",
+        type: String? = null, contrat: String = VersionContrat.PLANCHER.toString(), sous: String? = null,
         administrateur: Boolean = false,
     ) {
         val base = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat)))
         val contexte = base.copy(
-            ongletVise = OngletVise(onglet, sous), ouvrir = { ouvertes += it; true }, droits = base.droits.copy(administrateur = administrateur),
+            ongletVise = OngletVise("materiel", sous), ouvrir = { ouvertes += it; true }, droits = base.droits.copy(administrateur = administrateur),
         )
         ecran.setContent {
             CompositionLocalProvider(LocalActivityResultRegistryOwner provides systeme) { ThemeCoproFirst { EcranEspaceCS(contexte) } }
@@ -110,14 +109,6 @@ class MaterielInterfaceTest {
     private fun recues(debut: String) = residence.recues.count { it.startsWith(debut) }
 
     private fun geste(nom: String, objet: Int, exemplaire: Int? = null) = ReperesMateriel.geste(nom, objet, exemplaire)
-
-    @Test
-    fun uneInstallationPlusAncienneNeLeMontrePas() {
-        ouvrir(contrat = VersionContrat(4, 46, 99).toString(), onglet = "badges")
-        ecran.attendreTag(ReperesOnglets.onglet("badges"))
-        assertTrue(ecran.onAllNodesWithTag(ReperesOnglets.onglet("materiel")).fetchSemanticsNodes().isEmpty())
-        assertEquals(0, recues("GET /api/materiel"))
-    }
 
     /** « Fait quand » du ticket : ajouter une clé, la prendre, la confier, la rendre. */
     @Test

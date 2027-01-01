@@ -134,7 +134,7 @@ internal fun OngletBauxCS(
             }
             ListeDeBaux(
                 donnees.baux, donnees.lots, service.historiqueDesBaux, avis, gestesDuBail, accueil, vise,
-                auConseil = { service.locatairesDuLot?.let { LocatairesSuccessifs(it, donnees.baux) } }, etat = liste,
+                auConseil = { LocatairesSuccessifs(service.locatairesDuLot, donnees.baux) }, etat = liste,
             ) { bail ->
                 // Un copropriétaire inscrit décide seul de ses badges : le conseil les lit (`peutConfier`).
                 BadgesDuBail(bail, donnees.badges, badges.surUnBadge.takeIf { service.decide(bail) })

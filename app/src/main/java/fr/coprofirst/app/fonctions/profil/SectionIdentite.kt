@@ -31,7 +31,7 @@ import fr.coprofirst.app.session.SessionOuverte
 /**
  * « Informations personnelles » : la photo (ou les initiales), le nom et l'adresse, puis « Changer la photo »
  * — que la photo elle-même ouvre aussi (#798) — et « Retirer la photo », les coordonnées et leur modification.
- * `retirerPhoto` : `null` sous une installation qui ne sait pas la retirer ; le geste ne paraît que s'il y a une photo.
+ * « Retirer la photo » ne paraît que s'il y en a une.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -39,7 +39,7 @@ internal fun SectionIdentite(
     compte: UserRead,
     session: SessionOuverte?,
     choisirPhoto: () -> Unit,
-    retirerPhoto: (() -> Unit)?,
+    retirerPhoto: () -> Unit,
     retraitEnCours: Boolean,
     modifier: () -> Unit,
 ) {
@@ -66,7 +66,7 @@ internal fun SectionIdentite(
             }
         }
         LigneAction(changer, ReperesProfil.PHOTO_CHANGER, actif = gestePhoto.actif, modifier = gestePhoto.modifier, onClick = choisirPhoto)
-        if (retirerPhoto != null && compte.photoUrl != null) {
+        if (compte.photoUrl != null) {
             LigneAction(stringResource(R.string.profil_photo_retirer), ReperesProfil.PHOTO_RETIRER, actif = gestePhoto.actif, modifier = gestePhoto.modifier, onClick = retirerPhoto)
         }
         compte.telephone?.let { LigneValeur(stringResource(R.string.profil_telephone), it) }

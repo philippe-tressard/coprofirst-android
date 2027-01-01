@@ -9,7 +9,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreDisparitionTag
-import fr.coprofirst.app.commun.attendreQue
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.repartiteur
@@ -18,7 +17,6 @@ import fr.coprofirst.app.commun.toucher
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.navigation.OngletVise
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -36,8 +34,8 @@ class AnnuaireParPrenomInterfaceTest {
     @After
     fun fermer() = serveur.close()
 
-    private fun ouvrir(contrat: String = VersionContrat.INSCRIT_PAR_PRENOM.toString()) {
-        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat))
+    private fun ouvrir() {
+        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
         ecran.setContent { ThemeCoproFirst { EcranEspaceCS(contexteEspaceCS(session).copy(ongletVise = OngletVise("annuaire"))) } }
         ecran.attendreTag(ReperesEspaceCS.annuaireConseil(0))
     }
@@ -79,18 +77,5 @@ class AnnuaireParPrenomInterfaceTest {
         ecran.amenerTag(repereEnregistrer(ReperesEspaceCS.FEUILLE_MEMBRE_CONSEIL)).toucher()
         ecran.attendreDisparitionTag(ReperesEspaceCS.FEUILLE_MEMBRE_CONSEIL)
         assertTrue(residence.recues.last { it.startsWith("PUT /api/admin/annuaire/cs") }.let { !it.contains("\"user_id\":21") })
-    }
-
-    /** Au contrat 4.47.0, une v4.79.0 ignorerait le prénom et relierait par le nom seul : il ne part pas, et l'écran n'en dit rien. */
-    @Test
-    fun avantLaPorteLePrenomNePartPas() {
-        ouvrir("4.47.0")
-        ecran.toucherTag(ReperesEspaceCS.ANNUAIRE_SYNDIC_AJOUTER)
-        saisir(ReperesEspaceCS.FEUILLE_PRENOM, "Sacha")
-        saisir(ReperesEspaceCS.FEUILLE_NOM, "Inventé")
-        ecran.attendreTag(ReperesEspaceCS.FEUILLE_NOM_AFFICHE)
-        ecran.attendreQue("la question du nom part") { residence.recues.any { it.startsWith("GET /api/admin/annuaire/rapprochement?") } }
-        assertTrue(residence.recues.none { it.contains("/rapprochement?") && it.contains("prenom=") })
-        ecran.attendreDisparitionTag(ReperesEspaceCS.FEUILLE_AUCUN_INSCRIT)
     }
 }

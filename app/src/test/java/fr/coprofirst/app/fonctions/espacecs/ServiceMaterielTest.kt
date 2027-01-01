@@ -35,7 +35,7 @@ import java.time.LocalDate
 
 /** « Matériel & clés » (coprofirst#4362, #814), par le client GÉNÉRÉ : ce qui se lit, ce que la carte en fait, et ce qui part au serveur. */
 class ServiceMaterielTest {
-    private val banc = ServeurCS(VersionContrat.MATERIEL_ET_CLES.toString())
+    private val banc = ServeurCS(VersionContrat.PLANCHER.toString())
     private val service = ServiceMaterielApi(banc.session)
 
     private suspend fun objet(id: Int) = service.tout().first { it.id == id }
@@ -308,7 +308,8 @@ class ServiceMaterielTest {
     /** Une release qui change une longueur se voit ici. */
     @Test
     fun lesLongueursSontCellesDuContrat() {
-        val champs = listOf("../contrat/openapi.json", "../contrat/au-dessus/openapi.json").map(::File).filter { it.exists() }
+        // Le contrat d'au-dessus d'abord, tant qu'il est là : la quantité y va jusqu'au stock d'un consommable (#831).
+        val champs = listOf("../contrat/au-dessus/openapi.json", "../contrat/openapi.json").map(::File).filter { it.exists() }
             .map { Json.parseToJsonElement(it.readText()).jsonObject["components"]!!.jsonObject["schemas"]!!.jsonObject }
             .firstNotNullOf { it["ObjetCree"]?.jsonObject }["properties"]!!.jsonObject
         fun borne(champ: String, cle: String): Int {

@@ -45,7 +45,6 @@ import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.entree.ServeurDeTest
-import fr.coprofirst.app.session.VersionContrat
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.RecordedRequest
@@ -128,8 +127,8 @@ class PhotoDuProfilInterfaceTest {
         }
     }
 
-    private fun ouvrir(consultation: Instant? = null, contrat: String = VersionContrat.RETRAIT_DE_PHOTO.toString()) {
-        val session = serveur.session(residenceSimulee(contrat = contrat))
+    private fun ouvrir(consultation: Instant? = null) {
+        val session = serveur.session(residenceSimulee())
         val sortie = object : GestesDeSortie {
             override fun deconnecter() = Unit
             override fun oublierTout() = Unit
@@ -332,19 +331,12 @@ class PhotoDuProfilInterfaceTest {
         assertEquals(2, retirees())
     }
 
-    /** Rien à retirer sans photo ; et une installation d'avant ne sait pas la retirer. */
+    /** Rien à retirer sans photo. */
     @Test
     fun sansPhotoRienARetirer() {
         servie = null
         ouvrir()
         ecran.onNodeWithTag(ReperesProfil.PHOTO_CHANGER).assertExists()
-        ecran.onNodeWithTag(ReperesProfil.PHOTO_RETIRER).assertDoesNotExist()
-    }
-
-    @Test
-    fun uneInstallationDAvantNeProposePasLeRetrait() {
-        ouvrir(contrat = "4.44.0")
-        ecran.onNodeWithText("Changer la photo").assertExists()
         ecran.onNodeWithTag(ReperesProfil.PHOTO_RETIRER).assertDoesNotExist()
     }
 

@@ -186,7 +186,7 @@ class StockInterfaceTest {
     /** Une installation d'avant le contrat 4.54.0 refuserait le type : ni l'ajout ni le filtre ne le proposent. */
     @Test
     fun uneInstallationPlusAncienneNeProposePasLeType() {
-        ouvrirTelQuel(VersionContrat.MATERIEL_ET_CLES)
+        ouvrirTelQuel(VersionContrat.PLANCHER)
         ecran.attendreTag(ReperesMateriel.nature("materiel"))
         sans(ReperesMateriel.nature("consommable"))
         ecran.toucherTag(ReperesMateriel.AJOUTER)

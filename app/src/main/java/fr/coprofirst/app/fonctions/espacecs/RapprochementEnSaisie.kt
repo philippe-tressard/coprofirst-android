@@ -44,14 +44,10 @@ data class QuestionRapprochement(val prenom: String?, val nom: String, val local
  *   à la frappe suivante, avant la question — « Jean » n'est pas « Jean-Baptiste », et le PUT garde
  *   le lien qu'on lui envoie ;
  * - le prénom ne dit rien du logement : il ne se redemande qu'à un nom saisi, jusqu'à sa réponse.
- *
- * [parPrenom] : la résidence relie par le prénom ET le nom. Avant, par le nom seul : le prénom n'y
- * demande rien, et l'écran ne dit pas qu'il en faut un.
  */
 internal data class RapprochementEnSaisie(
     val prenom: String,
     val nom: String,
-    val parPrenom: Boolean,
     private val enregistre: Int?,
     private val trouve: Int? = null,
     private val aLoger: Boolean = false,
@@ -61,15 +57,15 @@ internal data class RapprochementEnSaisie(
 
     /** La question que la saisie pose ; `null` à l'ouverture, une fois répondue, et sous deux lettres. */
     val question: QuestionRapprochement?
-        get() = if (enAttente) QuestionRapprochement(prenom.trim().takeIf { parPrenom && it.isNotEmpty() }, nom.trim(), aLoger) else null
+        get() = if (enAttente) QuestionRapprochement(prenom.trim().ifEmpty { null }, nom.trim(), aLoger) else null
 
     /** Aucun inscrit de ce prénom et de ce nom : ne se dit qu'une fois la réponse reçue. */
     val sansInscrit: Boolean
-        get() = parPrenom && lien == null && !enAttente && prenom.isNotBlank() && nom.trim().length >= NOM_MIN
+        get() = lien == null && !enAttente && prenom.isNotBlank() && nom.trim().length >= NOM_MIN
 
     fun saisir(prenom: String, nom: String): RapprochementEnSaisie {
         val nomChange = nom != this.nom
-        if (!nomChange && (!parPrenom || prenom == this.prenom)) return copy(prenom = prenom)
+        if (!nomChange && prenom == this.prenom) return this
         return copy(prenom = prenom, nom = nom, trouve = null, aLoger = aLoger || nomChange, enAttente = nom.trim().length >= NOM_MIN)
     }
 
