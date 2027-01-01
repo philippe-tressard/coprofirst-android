@@ -171,7 +171,12 @@ private fun Geste(libelle: Int, icone: ImageVector, teinte: Color, repere: Strin
     }
 }
 
-/** Ce que la liste entière offre, sous ses réglages (`BadgesCopropriete.svelte`) : y ajouter un accès, et l'exporter — un classeur par type. */
+/**
+ * Ce que le registre entier offre (`BadgesCopropriete.svelte`) : y ajouter un accès, et l'exporter — un classeur par type, sans ses réglages.
+ *
+ * Divergence déclarée : en tête, où le site les met sous les réglages de la liste. Trois boutons l'un sous l'autre y repousseraient le
+ * premier porteur hors d'un téléphone (coprofirst#3702).
+ */
 @Composable
 internal fun ActionsDuParc(gestes: GestesDuParc, ouverture: Ouverture) = Column(verticalArrangement = Arrangement.spacedBy(ESPACE)) {
     val geste = gesteEnLigne()

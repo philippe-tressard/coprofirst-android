@@ -99,7 +99,7 @@ import kotlinx.coroutines.launch
  *
  * Au-dessus, les demandes à traiter et le stock (`fonctions/espacecs/demandes`, #812), que l'iOS n'a pas encore (coprofirst-ios#908).
  *
- * Le conseil enregistre un accès et exporte le parc d'un type sous les réglages de la liste (#855), corrige un accès de sa carte, et
+ * Le conseil enregistre un accès et exporte le parc d'un type en tête du registre (#855), corrige un accès de sa carte, et
  * l'administrateur supprime celui qui fut saisi par erreur (`fonctions/espacecs/acces`, #821). L'iOS n'en a que la consultation.
  */
 @Composable
@@ -144,7 +144,7 @@ fun OngletBadges(contexte: ContexteOnglet) {
         // Une ligne du stock montre les siens dans la liste d'en dessous, seuls (`BadgesCopropriete.svelte`, « voirLeStock »).
         stockDeBadges(demandes) { ligne ->
             etat.montrerLeStock(TypeAcces.entries.firstOrNull { it.code == ligne.type })
-            portee.launch { liste.animateScrollToItem(rangs.stock + 1) }
+            portee.launch { liste.animateScrollToItem(rangs.stock + 1 + TETE_DU_REGISTRE) }
         }
         blocDOnglet("parc") { TitreDeBloc(stringResource(R.string.stock_registre)) }
         chargementDOnglet(chargeur, squelette = { SqueletteParc() }) { parc ->
@@ -169,6 +169,9 @@ fun OngletBadges(contexte: ContexteOnglet) {
     FeuillesDuParc(charge.orEmpty(), duParc)
 }
 
+/** Le titre du registre et ses actions : passés, ce sont les badges qu'on voit. */
+private const val TETE_DU_REGISTRE = 2
+
 /** Les écarts du parc lus, ceux des badges puis ceux des télécommandes. */
 private data class Constats(val badges: List<ConstatServi>, val telecommandes: List<ConstatServi>)
 
@@ -190,6 +193,7 @@ private fun LazyListScope.parc(
     duParc: GestesDuParc,
     actions: @Composable () -> Unit,
 ) {
+    blocDOnglet("actions") { actions() }
     if (constats.badges.isNotEmpty()) {
         blocDOnglet("constats-badges") {
             EncartDeConstats(
@@ -215,7 +219,6 @@ private fun LazyListScope.parc(
     }
     blocDOnglet("types") { FiltreTypes(etat.type) { etat.filtrer(type = it) } }
     blocDOnglet("lieux") { FiltreLieux(etat.enStock) { etat.filtrer(enStock = it) } }
-    blocDOnglet("actions") { actions() }
     if (porteurs.isEmpty()) {
         blocDOnglet("aucun") {
             Text(stringResource(R.string.espacecs_badges_aucun_resultat), style = MaterialTheme.typography.bodyMedium, color = LocalCouleurs.current.textMuted)
