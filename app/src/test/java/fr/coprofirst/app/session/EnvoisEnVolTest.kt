@@ -82,9 +82,9 @@ class EnvoisEnVolTest {
             Installation("https://residence.exemple.test", "Les Glycines"), SessionsParHote(OkHttpClient()), Dispatchers.Unconfined,
         ) { serveur.url("/api").toString() }
         expiree = true
-        session.appeler { base, client -> NotificationsApi(base, client).postNotificationsToutMarquerLu() }
+        session.appeler { base, client -> NotificationsApi(base, client).deleteNotificationsNotifId(3) }
         // Le rejeu compte aussi pour lui-même : ce qui importe est de ne jamais retomber à 0.
-        assertEquals(listOf("POST 1", "POST 1", "POST 2"), pendant)
+        assertEquals(listOf("DELETE 1", "POST 1", "DELETE 2"), pendant)
         pendant.clear()
         expiree = true
         session.appeler { base, client -> ConfigApi(base, client).getConfig() }
