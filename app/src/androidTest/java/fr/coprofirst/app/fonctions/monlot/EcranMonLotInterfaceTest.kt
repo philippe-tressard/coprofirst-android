@@ -23,6 +23,7 @@ import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.LangueAppliquee
 import fr.coprofirst.app.commun.LangueDeLInterface
 import fr.coprofirst.app.commun.acces.ReperesAcces
+import fr.coprofirst.app.commun.acces.ReperesDemandeAcces
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendre
 import fr.coprofirst.app.commun.attendreDisparition
@@ -137,7 +138,7 @@ class EcranMonLotInterfaceTest {
         ecran.toucherTag(ReperesMonLot.GESTES)
         ecran.toucherTag(ReperesMonLot.DEMANDER)
         ecran.attendreTexte("Nouvelle demande d'accès")
-        ecran.toucherTag(ReperesMesDemandes.raison("perte"))
+        ecran.toucherTag(ReperesDemandeAcces.raison("perte"))
         ecran.amenerTag(ReperesMonLot.ENREGISTRER).assertIsNotEnabled() // un lot est exigé
         ecran.attendreTexte("Bât. B / Place 5 & 6 (lot 450)")
         ecran.toucherTexte("Bât. A / Logement 21 (lot 15)")

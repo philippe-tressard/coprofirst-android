@@ -23,6 +23,7 @@ import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.ReperesApercu
 import fr.coprofirst.app.commun.Reconstruction
 import fr.coprofirst.app.commun.acces.DemandesSimulees
+import fr.coprofirst.app.commun.acces.ReperesDemandeAcces
 import fr.coprofirst.app.commun.amener
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendre
@@ -121,9 +122,9 @@ class DemandesInterfaceTest {
         ecran.toucherTag(ReperesMonLot.DEMANDER)
         ecran.toucherTexte("Bât. A / Logement 21 (lot 15)")
         ecran.amenerTag(ReperesMonLot.ENREGISTRER).assertIsNotEnabled()
-        ecran.toucherTag(ReperesMesDemandes.raison("perte"))
+        ecran.toucherTag(ReperesDemandeAcces.raison("perte"))
         ecran.attendreTexte("Le syndic vous facturera")
-        ecran.amenerTag(ReperesMesDemandes.COMMENTAIRE).performTextReplacement("Perdu au marché.")
+        ecran.amenerTag(ReperesDemandeAcces.COMMENTAIRE).performTextReplacement("Perdu au marché.")
         ecran.toucherTag(ReperesMonLot.ENREGISTRER)
         ecran.attendreTexte("Demande envoyée au conseil syndical")
         leResidentLit(PREMIERE, "Reçue", "Perdu au marché.")

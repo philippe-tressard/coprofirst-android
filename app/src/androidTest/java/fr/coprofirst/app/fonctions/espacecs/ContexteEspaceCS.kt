@@ -14,10 +14,10 @@ import fr.coprofirst.app.navigation.PagesParDefaut
 import fr.coprofirst.app.session.SessionOuverte
 
 /** L'Espace CS ouvert par un membre du conseil, sur la session du serveur simulé : le banc de ses tests d'interface. */
-internal fun contexteEspaceCS(session: SessionOuverte) = ContexteDeMenu(
+internal fun contexteEspaceCS(session: SessionOuverte, vararg roles: String = arrayOf("conseil_syndical")) = ContexteDeMenu(
     page = PagesParDefaut.toutes.first { it.id == "espace-cs" },
     session = session,
-    droits = DroitsOnglet.depuis(listOf("conseil_syndical"), null, "copropriétaire_résident", estModerateur = true, accesMenu = AccesSimules.CONSEIL),
+    droits = DroitsOnglet.depuis(roles.toList(), null, "copropriétaire_résident", estModerateur = true, accesMenu = AccesSimules.CONSEIL),
     sortie = object : GestesDeSortie {
         override fun deconnecter() = Unit
         override fun oublierTout() = Unit

@@ -234,6 +234,8 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `postAccesCommandes` | `Contenu utilisateur` |
 | `postAccesDeclarerBadge` | `Contenu utilisateur` |
 | `postAccesMesCommandesCommandeIdListeVerifiee` | — |
+| `postAccesDemandes` | `Contenu utilisateur` |
+| `deleteAccesDemandesDemandeId` | — |
 | `postAccesDemandesDemandeIdAncien` | — |
 | `postAccesDemandesDemandeIdCodes` | `Contenu utilisateur` |
 | `postAccesDemandesDemandeIdAffectation` | — |
@@ -262,6 +264,7 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `postBailleurArrivantsBailIdRendreAcces` | — |
 | `postBailleurArrivantsBailIdBienvenue` | — |
 | `putAccesTypeCleObjetIdPersonneExterieure` | `Nom` `E-mail` `Téléphone` `Autres infos` |
+| `patchAccesAdminTypeCleObjetId` | `Nom` `E-mail` `Téléphone` `Contenu utilisateur` `Autres infos` |
 | `postMateriel` | `Contenu utilisateur` |
 | `patchMaterielObjetId` | `Contenu utilisateur` |
 | `patchMaterielObjetIdArchivage` | — |
@@ -278,6 +281,7 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `postMaterielObjetIdRetrouver` | — |
 | `postUploadsFichier` | `Photos` |
 | `deleteAccesTypeCleObjetIdPersonneExterieure` | — |
+| `deleteAccesAdminTypeCleObjetId` | — |
 | `postDelegations` | `Contenu utilisateur` |
 | `postDelegationsDelegationIdAccepter` | — |
 | `postDelegationsDelegationIdRevoquer` | — |

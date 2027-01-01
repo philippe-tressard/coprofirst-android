@@ -8,31 +8,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import fr.coprofirst.api.modeles.CommandeAccesCreate.Raison
 import fr.coprofirst.api.modeles.CommandeSuivie
 import fr.coprofirst.api.modeles.CommandeSuivie.Suivi
-import fr.coprofirst.api.modeles.ConditionsCommande
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.AuxDeuxBords
@@ -40,20 +28,16 @@ import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.BoutonDeCarte
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.EncartAvertissement
-import fr.coprofirst.app.commun.EnteteRequis
 import fr.coprofirst.app.commun.EtatChargement
-import fr.coprofirst.app.commun.FlowCapsules
 import fr.coprofirst.app.commun.Intertitre
 import fr.coprofirst.app.commun.LocalHorsLigne
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.Nom
 import fr.coprofirst.app.commun.Note
-import fr.coprofirst.app.commun.Pastille
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.Precision
 import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.commun.acces.DemandesDeBadge
-import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.acces.raisonDite
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.gesteEnLigne
@@ -61,15 +45,11 @@ import fr.coprofirst.app.commun.phrase
 import fr.coprofirst.app.commun.rememberChargement
 import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.commun.texte.Separateur
-import fr.coprofirst.app.session.ErreurService
 
 /** Les repères du suivi d'une demande (#812) ; l'app iOS prend les mêmes (coprofirst-ios#908). */
 object ReperesMesDemandes {
     fun demande(id: Int) = "acces.demande.$id"
     fun listeAJour(id: Int) = "acces.demande.$id.liste"
-    fun raison(code: String) = "acces.demande.raison.$code"
-    const val COMMENTAIRE = "acces.demande.commentaire"
-    const val FACTURATION = "acces.demande.facturation"
 }
 
 /**
@@ -151,58 +131,5 @@ private fun LigneSuivie(demande: CommandeSuivie, enCours: Boolean, listeAJour: (
                 )
             }
         }
-    }
-}
-
-/** Pourquoi, et une précision (`FormulaireDemandeAcces.svelte`) : le motif est requis, le commentaire se lit par le demandeur et le conseil. */
-@Composable
-internal fun MotifEtCommentaire(raison: Raison?, choisir: (Raison) -> Unit, commentaire: String, ecrire: (String) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        EnteteRequis(stringResource(R.string.monlot_motif), vide = raison == null)
-        FlowCapsules(Modifier.selectableGroup(), espace = 8.dp) {
-            DemandesDeBadge.raisons.forEach { (valeur, libelle) ->
-                Pastille(stringResource(libelle), raison == valeur, Modifier.testTag(ReperesMesDemandes.raison(valeur.value)), role = Role.RadioButton) { choisir(valeur) }
-            }
-        }
-    }
-    OutlinedTextField(
-        value = commentaire,
-        onValueChange = { ecrire(it.take(DemandesDeBadge.COMMENTAIRE_MAX)) },
-        label = { Text(stringResource(R.string.espacecs_badges_commentaire)) },
-        placeholder = { Text(stringResource(R.string.demandes_commentaire_indication)) },
-        supportingText = { Text(stringResource(R.string.demandes_commentaire_aide)) },
-        minLines = 2,
-        maxLines = 6,
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-        modifier = Modifier.fillMaxWidth().testTag(ReperesMesDemandes.COMMENTAIRE),
-    )
-}
-
-/**
- * Ce que le syndic facturera, et à qui : lu avant d'envoyer. Illisible, l'encart se tait — il n'annonce pas « gratuit » —, et l'envoi
- * reste possible.
- */
-@Composable
-internal fun AnnonceDeFacturation(service: ServiceMesDemandes, lot: Int?, type: TypeAcces, quantite: Int) {
-    var conditions by remember { mutableStateOf<ConditionsCommande?>(null) }
-    LaunchedEffect(lot) {
-        conditions = null
-        conditions = try {
-            lot?.let { service.conditions(it) }
-        } catch (_: ErreurService) {
-            null
-        }
-    }
-    val annonce = conditions?.annonce(type, quantite) ?: return
-    val montant = annonce.centimes?.let { FormatsDuSite.montant(it / 100.0) }
-    EncartAvertissement(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }.testTag(ReperesMesDemandes.FACTURATION)) {
-        val couleur = LocalCouleurs.current.warningTexte
-        val titre = when {
-            !annonce.auBailleur -> stringResource(R.string.demandes_vous_facturera, montant.orEmpty())
-            montant == null -> stringResource(R.string.demandes_bailleur)
-            else -> stringResource(R.string.demandes_bailleur_montant, montant)
-        }
-        Note(titre, couleur = couleur, fort = true)
-        if (annonce.auBailleur) Note(stringResource(R.string.demandes_bailleur_suite), couleur = couleur)
     }
 }

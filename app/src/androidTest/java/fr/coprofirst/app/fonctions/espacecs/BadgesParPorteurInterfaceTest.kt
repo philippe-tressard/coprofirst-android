@@ -3,6 +3,9 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
@@ -11,6 +14,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.Reconstruction
@@ -43,9 +47,9 @@ class BadgesParPorteurInterfaceTest {
     @After
     fun fermer() = serveur.close()
 
-    private fun ouvrir() {
+    private fun ouvrir(cadre: Modifier = Modifier) {
         val contexte = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines")))
-        ecran.setContent { ThemeCoproFirst { reconstruction.Contenu { EcranEspaceCS(contexte) } } }
+        ecran.setContent { ThemeCoproFirst { reconstruction.Contenu { Box(cadre) { EcranEspaceCS(contexte) } } } }
         ecran.toucherLOnglet("badges")
         // Les demandes et le stock la précèdent : sur un petit écran, elle ne se compose qu'une fois amenée.
         ecran.amenerTag(ReperesEspaceCS.BADGES_RECHERCHE)
@@ -143,7 +147,8 @@ class BadgesParPorteurInterfaceTest {
     @Test
     fun ouvrirLeSuivantApresUnLongPorteurLeLaisseSousLeDoigt() {
         residence.grandParc = 200
-        ouvrir()
+        // Un petit téléphone, partout : plus haut que ce qui précède la ligne, l'écran n'aurait rien pour la retenir à sa place.
+        ouvrir(Modifier.requiredSize(320.dp, 640.dp))
         val long = ReperesEspaceCS.badgesPorteur("vigik-${FixturesEspaceCS.PREMIER_DU_GRAND_PARC}")
         ecran.toucherTag(long)
         ecran.amenerTag(ReperesEspaceCS.badge("vigik-${FixturesEspaceCS.PREMIER_DU_GRAND_PARC}")).assertIsDisplayed()

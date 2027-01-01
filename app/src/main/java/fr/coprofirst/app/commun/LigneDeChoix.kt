@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -33,3 +35,8 @@ fun LigneACocher(libelle: String, cochee: Boolean, modifier: Modifier = Modifier
     LigneDeChoix(libelle, Modifier.toggleable(cochee, role = Role.Checkbox, onValueChange = changer).then(modifier)) {
         Checkbox(checked = cochee, onCheckedChange = null)
     }
+
+/** Un choix parmi d'autres, d'une touche sur sa ligne. */
+@Composable
+fun Choix(libelle: String, retenu: Boolean, choisir: () -> Unit) =
+    LigneDeChoix(libelle, Modifier.selectable(retenu, role = Role.RadioButton, onClick = choisir)) { RadioButton(selected = retenu, onClick = null) }

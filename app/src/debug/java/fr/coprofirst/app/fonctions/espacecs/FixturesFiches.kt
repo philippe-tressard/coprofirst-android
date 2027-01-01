@@ -9,14 +9,14 @@ package fr.coprofirst.app.fonctions.espacecs
  * la liste, jamais `occupant`, dont le retrait est annoncé. Dans le build de débogage seulement.
  */
 object FixturesFiches {
-    /** GET /admin/fiches/recherche (personnes) → `ResultatRecherche`. La troisième n'a pas de compte : elle a sa fiche (#674). */
+    /** GET /admin/fiches/recherche (personnes) → `ResultatRecherche`. La deuxième n'a pas encore ouvert son compte ; la troisième n'en a pas : elle a sa fiche (#674, #826). */
     const val PERSONNES = """
         {"lignes": [
            {"type": "personne", "id": 31, "titre": "Sacha EXEMPLE", "sous_titre": "Copropriétaire bailleur",
-            "liens": ["Logement 31 (lot 12)", "Cave (lot 45)"], "sans_compte": false, "nb_a_verifier": 1,
+            "liens": ["Logement 31 (lot 12)", "Cave (lot 45)"], "sans_compte": false, "compte_ouvert": true, "nb_a_verifier": 1,
             "rang_coproprietaire": 0, "coproprietaire": ""},
            {"type": "personne", "id": 32, "titre": "Morgan FICTIF", "sous_titre": "Locataire",
-            "liens": ["Logement 31 (lot 12)"], "sans_compte": false, "nb_a_verifier": 0,
+            "liens": ["Logement 31 (lot 12)"], "sans_compte": false, "compte_ouvert": false, "nb_a_verifier": 0,
             "rang_coproprietaire": 1, "coproprietaire": "Sacha EXEMPLE"},
            {"type": "lot", "id": 12, "titre": "Céleste MODÈLE", "sous_titre": "Sans compte",
             "liens": ["Logement 31 (lot 12)"], "sans_compte": true, "fiche_sans_compte": "bail-5", "nb_a_verifier": 0,

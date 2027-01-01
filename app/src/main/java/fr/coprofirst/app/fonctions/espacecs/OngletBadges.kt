@@ -75,6 +75,10 @@ import fr.coprofirst.app.commun.onglets.accordeonDOnglet
 import fr.coprofirst.app.commun.onglets.blocDOnglet
 import fr.coprofirst.app.commun.onglets.chargementDOnglet
 import fr.coprofirst.app.commun.rememberChargement
+import fr.coprofirst.app.fonctions.espacecs.acces.FeuillesDuParc
+import fr.coprofirst.app.fonctions.espacecs.acces.GestesDUnAcces
+import fr.coprofirst.app.fonctions.espacecs.acces.GestesDuParc
+import fr.coprofirst.app.fonctions.espacecs.acces.rememberGestesDuParc
 import fr.coprofirst.app.fonctions.espacecs.demandes.FeuillesDesDemandes
 import fr.coprofirst.app.fonctions.espacecs.demandes.SurDemande
 import fr.coprofirst.app.fonctions.espacecs.demandes.demandesATraiter
@@ -92,10 +96,11 @@ import kotlinx.coroutines.launch
  *
  * Au-dessus, les demandes à traiter et le stock (`fonctions/espacecs/demandes`, #812), que l'iOS n'a pas encore (coprofirst-ios#908).
  *
+ * Le conseil corrige un accès de sa carte, et l'administrateur supprime celui qui fut saisi par erreur (`fonctions/espacecs/acces`, #821).
+ *
  * Le descriptif du site, qui promet de tenir les badges à jour et de les exporter, se tait (`DescriptifsRelus`, #418).
  *
- * Divergence déclarée (d'étape, #821) : la liste elle-même se consulte seulement — le crayon du conseil et la corbeille de
- * l'administrateur restent au site, comme l'ajout et l'export.
+ * Divergence déclarée (d'étape, #855) : l'ajout hors stock et l'export restent au site.
  */
 @Composable
 fun OngletBadges(contexte: ContexteOnglet) {
@@ -116,13 +121,21 @@ fun OngletBadges(contexte: ContexteOnglet) {
     val demandes = rememberDemandes(contexte, registre = chargeur::relire)
     val liste = rememberLazyListState()
     val rangs = demandes.rangs(entete = contexte.entete != null)
-    LaunchedEffect(demandes.vue.aMontrer, rangs.stock) {
-        val rang = demandes.vue.aMontrer?.let { rangs.de(it) } ?: return@LaunchedEffect
+    // Le rang de LA demande, pas celui du stock : la première d'une liste vide prend la place du « rien », et rien d'autre ne bouge.
+    val aMontrer = demandes.vue.aMontrer?.let { rangs.de(it) }
+    LaunchedEffect(aMontrer) {
+        val rang = aMontrer ?: return@LaunchedEffect
         liste.scrollToItem(rang)
         demandes.vue.aMontrer = null
     }
     val portee = rememberCoroutineScope()
-    val sur = SurDemande(contexte.session.installation.nom, contexte.idDuCompte, OngletsDuSite.routes[contexte.page.id]?.get(contexte.onglet.id)?.let { OngletsSurLeSite.lien(it, contexte.session.installation.url) })
+    val duParc = rememberGestesDuParc(contexte) { corrige ->
+        listOf(chargeur, constatsBadges, constatsTelecommandes).forEach { it.relire() }
+        demandes.lues.stock.relire()
+        // Celui qu'on vient de corriger reste sous les yeux, chez son nouveau porteur.
+        corrige?.let { etat.accordeon.ouvrir(listOf(it).parPorteur().first().cle) }
+    }
+    val sur = SurDemande(contexte.session.installation.nom, contexte.idDuCompte, contexte.droits.administrateur, OngletsDuSite.routes[contexte.page.id]?.get(contexte.onglet.id)?.let { OngletsSurLeSite.lien(it, contexte.session.installation.url) })
     // Le parc croît avec la résidence (deux accès par lot occupé) : une liste paresseuse (#539).
     ListeDOnglet(contexte, espacement = Mise.ecart, etat = liste) {
         demandesATraiter(demandes, sur)
@@ -144,12 +157,13 @@ fun OngletBadges(contexte: ContexteOnglet) {
             } else {
                 parc(
                     parc.size, constats, ouverts, { badgesOuverts = it.badges; telecommandesOuvertes = it.telecommandes },
-                    etat, porteurs, liste,
+                    etat, porteurs, liste, duParc,
                 )
             }
         }
     }
     FeuillesDesDemandes(demandes)
+    FeuillesDuParc(charge.orEmpty(), duParc)
 }
 
 /** Les écarts du parc lus, ceux des badges puis ceux des télécommandes. */
@@ -170,6 +184,7 @@ private fun LazyListScope.parc(
     etat: EtatDuParc,
     porteurs: List<PorteurDuParc>,
     liste: LazyListState,
+    duParc: GestesDuParc,
 ) {
     if (constats.badges.isNotEmpty()) {
         blocDOnglet("constats-badges") {
@@ -201,7 +216,7 @@ private fun LazyListScope.parc(
             Text(stringResource(R.string.espacecs_badges_aucun_resultat), style = MaterialTheme.typography.bodyMedium, color = LocalCouleurs.current.textMuted)
         }
     }
-    lesPorteurs(porteurs, etat, liste)
+    lesPorteurs(porteurs, etat, liste, duParc)
     blocDOnglet("compte") {
         val n = porteurs.sumOf { it.acces.size }
         Text(
@@ -223,11 +238,13 @@ private fun LazyListScope.parc(
  * Divergence déclarée : l'iOS met les accès DANS la carte de leur porteur ; ici chacun garde la sienne, en retrait dessous. Une carte est
  * un élément de la liste paresseuse, et le stock d'une résidence, tout entier sous « En stock », s'y composerait d'un bloc (#539).
  */
-private fun LazyListScope.lesPorteurs(porteurs: List<PorteurDuParc>, etat: EtatDuParc, liste: LazyListState) {
+private fun LazyListScope.lesPorteurs(porteurs: List<PorteurDuParc>, etat: EtatDuParc, liste: LazyListState, duParc: GestesDuParc) {
     val blocs = porteurs.map { porteur ->
         BlocPliable(porteur.cle, porteur.acces) { ouvert, basculer -> LigneDePorteur(porteur, ouvert, basculer) }
     }
-    accordeonDOnglet(blocs, etat.ouvert(porteurs)?.cle, etat.accordeon, liste, { it.id }) { Box(Modifier.padding(start = RETRAIT)) { CarteAccesDuParc(it) } }
+    accordeonDOnglet(blocs, etat.ouvert(porteurs)?.cle, etat.accordeon, liste, { it.id }) { acces ->
+        Box(Modifier.padding(start = RETRAIT)) { CarteAccesDuParc(acces) { GestesDUnAcces(acces, duParc) } }
+    }
 }
 
 /** Le retrait des accès sous leur porteur. */
@@ -304,13 +321,14 @@ private fun FiltreLieux(enStock: Boolean, choisir: (Boolean) -> Unit) {
  * Un accès du parc : son code, son type et son état, puis qui le porte (un prestataire se dit, une
  * personne extérieure aussi), pour quel lot, ce qu'il ouvre (une exception du conseil se dit), et le commentaire du conseil.
  * Une fiche du conseil (#661) montre la même carte, ses `porteurs` — un par un, chacun avec le geste qui ouvre sa fiche
- * (#666) — et son lot (`ouvrirLot`) y menant ; sans geste, le nom seul.
+ * (#666) — et son lot (`ouvrirLot`) y menant ; sans geste, le nom seul. `gestes` : ce que le conseil en fait, au pied de la carte.
  */
 @Composable
 internal fun CarteAccesDuParc(
     acces: AccesDuParc,
     porteurs: List<Pair<String, (() -> Unit)?>> = listOf(acces.porteurNom to null),
     ouvrirLot: (() -> Unit)? = null,
+    gestes: (@Composable () -> Unit)? = null,
 ) {
     val c = LocalCouleurs.current
     Carte(Modifier.testTag(ReperesEspaceCS.badge(acces.id))) {
@@ -341,8 +359,7 @@ internal fun CarteAccesDuParc(
                 }
             }
             if (acces.chezLocataire) {
-                // Nommé quand un bail le lui a confié, compte ou non (`PorteurAcces.svelte`, coprofirst#3958). Dire qui l'a « En main »
-                // reste au site, comme sur l'iOS : l'app n'a pas le formulaire d'un accès.
+                // Nommé quand un bail le lui a confié, compte ou non (`PorteurAcces.svelte`, coprofirst#3958).
                 val chezLui = acces.locataireNom?.let { stringResource(R.string.espacecs_badges_chez_le_locataire, it) } ?: stringResource(R.string.monlot_chez_locataire)
                 Text(chezLui, style = MaterialTheme.typography.bodySmall, color = c.textMuted)
             }
@@ -357,6 +374,7 @@ internal fun CarteAccesDuParc(
             }
             acces.noteOccupant?.let { NoteDuConseil(it) }
         }
+        gestes?.invoke()
     }
 }
 
