@@ -6,6 +6,7 @@ package fr.coprofirst.app.fonctions.espacecs
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -72,7 +73,7 @@ class CorrigerUnAccesInterfaceTest {
         partie("la correction", "PATCH", "/acces/admin/vigik/1", "\"code\":\"4522\"", "\"statut\":\"suspendu\"", "\"lot_id\":12", "\"porteur_id\":21")
         // Sous les yeux, chez son porteur, sans le rouvrir.
         ecran.amenerTag(ReperesEspaceCS.badge(ALIX)).assertIsDisplayed()
-        ecran.attendre(hasTestTag(ReperesEspaceCS.badge(ALIX)) and hasText("4522", substring = true))
+        ecran.attendre(hasTestTag(ReperesEspaceCS.badge(ALIX)) and hasAnyDescendant(hasText("4522", substring = true)))
     }
 
     /** Un badge rendu : remis en stock, il quitte le locataire, et se retrouve parmi ceux qui attendent. */

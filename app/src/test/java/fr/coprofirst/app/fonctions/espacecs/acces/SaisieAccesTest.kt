@@ -5,6 +5,7 @@ package fr.coprofirst.app.fonctions.espacecs.acces
 
 import fr.coprofirst.app.commun.acces.PersonneExterieure
 import fr.coprofirst.app.commun.acces.TypeAcces
+import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.fonctions.espacecs.ServeurCS
 import fr.coprofirst.app.fonctions.espacecs.ServiceBadgesApi
 import kotlinx.coroutines.test.runTest
@@ -116,7 +117,7 @@ class SaisieAccesTest {
         assertTrue(propositions.suitLeLot(TypeAcces.Vigik))
         assertFalse(propositions.suitLeLot(TypeAcces.Telecommande))
         // Les lots de la nature du badge d'abord, le copropriétaire devant.
-        assertEquals("Sacha EXEMPLE — Logement 31 (lot 12)", propositions.lotsPour(TypeAcces.Vigik).first().libelle)
+        assertEquals("Sacha EXEMPLE${Separateur.tiret}Logement 31 (lot 12)", propositions.lotsPour(TypeAcces.Vigik).first().libelle)
     }
 
     @Test

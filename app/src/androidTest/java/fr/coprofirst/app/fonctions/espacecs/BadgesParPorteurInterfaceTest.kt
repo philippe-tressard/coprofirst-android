@@ -6,6 +6,8 @@ package fr.coprofirst.app.fonctions.espacecs
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -155,7 +157,10 @@ class BadgesParPorteurInterfaceTest {
         ecran.attendre(hasTestTag(PERSONNE) and SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Déplié"))
         // Sans défiler : c'est ce que voit qui vient de toucher.
         val apres = ecran.onNodeWithTag(PERSONNE).assertIsDisplayed().fetchSemanticsNode().boundsInRoot.top
-        assertEquals("la ligne touchée n'a pas bougé", avant, apres, 1f)
+        // Au début de la liste, rien ne la tiendrait plus bas : un écran plus haut que ce qui la précède la laisse remonter jusque-là.
+        val auDebut = ecran.onNode(hasScrollToIndexAction() and hasAnyDescendant(hasTestTag(PERSONNE))).fetchSemanticsNode()
+            .config[SemanticsProperties.VerticalScrollAxisRange].value() == 0f
+        if (!auDebut || apres > avant) assertEquals("la ligne touchée n'a pas bougé", avant, apres, 1f)
         aucun(dernier)
         lireSurLaLigne(long, "Replié")
     }
