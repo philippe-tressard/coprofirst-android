@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import fr.coprofirst.app.session.EnvoisEnVol
 import fr.coprofirst.app.session.ErreurService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -56,6 +57,7 @@ class Envoi(private val portee: CoroutineScope) {
         if (enCours) return
         enCours = true
         if (effacer) erreur = null
+        EnvoisEnVol.parti()
         tache = portee.launch {
             try {
                 action()
@@ -66,7 +68,7 @@ class Envoi(private val portee: CoroutineScope) {
             } finally {
                 enCours = false
             }
-        }
+        }.also { it.invokeOnCompletion { EnvoisEnVol.rendu() } }
     }
 
     /** L'échec ne concerne plus ce qui s'affiche : la feuille s'est fermée, et son envoi, tenu par l'écran, lui survit (#812). Une feuille, un `Envoi`. */
@@ -134,8 +136,8 @@ fun rememberEtatDeFeuille(enCours: Boolean, retenue: Boolean = false): SheetStat
 
 /**
  * L'envoi d'un écran, lié à sa composition : il s'annule quand l'écran se quitte. Une rotation, un pli, un thème ou une taille de texte
- * qui change ne le quittent pas (#817) : l'activité ne se recrée pas (`configChanges` du manifeste). La langue, si. ⚠️ Limite (#823) : en fenêtre
- * large, tourner fait changer de place la fiche qu'une liste tient (`FicheOuFeuille`) et retire la liste d'à côté : leur envoi s'annule.
+ * qui change ne le quittent pas (#817) : l'activité ne se recrée pas (`configChanges` du manifeste). La langue, si. Ce que
+ * tourner déplacerait (la fiche qu'une liste tient, la liste d'à côté) attend la réponse à sa place (`dispositionTenue`, #823).
  */
 @Composable
 fun rememberEnvoi(): Envoi {

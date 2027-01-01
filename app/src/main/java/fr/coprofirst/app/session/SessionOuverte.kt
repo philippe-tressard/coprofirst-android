@@ -41,23 +41,29 @@ class SessionOuverte(
         val base = baseApi(adresse)
         try {
             val avant = sessions.renouvellement.releve(adresse.cleCoffre)
+            var envoi = false
+            val client = sessions.client(adresse).newBuilder()
+                .addInterceptor { envoi = envoi || EnvoisEnVol.compte(it.request()); it.proceed(it.request()) }.build()
             try {
-                requete(base, sessions.client(adresse))
+                requete(base, client)
             } catch (refus: Exception) {
                 // Comme `rejouerSurRefus` de l'iOS.
                 if (!estExpiree(refus)) throw refus
-                if (!renouveler(base, avant)) {
-                    sessions.signalerRefus(adresse)
-                    throw refus
-                }
-                try {
-                    requete(base, sessions.client(adresse))
-                } catch (encore: Exception) {
-                    if (estExpiree(encore)) {
-                        sessions.oublierLaSession(adresse)
+                // Un envoi refusé n'a pas encore sa réponse : il compte le temps du renouvellement et du rejeu (#823).
+                EnvoisEnVol.pendant(envoi) {
+                    if (!renouveler(base, avant)) {
                         sessions.signalerRefus(adresse)
+                        throw refus
                     }
-                    throw encore
+                    try {
+                        requete(base, sessions.client(adresse))
+                    } catch (encore: Exception) {
+                        if (estExpiree(encore)) {
+                            sessions.oublierLaSession(adresse)
+                            sessions.signalerRefus(adresse)
+                        }
+                        throw encore
+                    }
                 }
             }
         } catch (annulation: CancellationException) {

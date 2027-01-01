@@ -105,8 +105,9 @@ class SessionsParHote(
     }
 
     private fun pot(adresse: AdresseInstallation): Pot = parHote.getOrPut(cle(adresse)) {
-        // LA porte des lectures gardées, dans le client de l'hôte : toute requête y passe.
-        Pot(lectures?.let { base.newBuilder().addInterceptor(GarderLesLectures(adresse.cleCoffre, it, LectureGardee)).build() } ?: base)
+        // LA porte des lectures gardées et le compte des envois, dans le client de l'hôte : toute requête y passe.
+        val compte = base.newBuilder().addInterceptor(EnvoisEnVol).build()
+        Pot(lectures?.let { compte.newBuilder().addInterceptor(GarderLesLectures(adresse.cleCoffre, it, LectureGardee)).build() } ?: compte)
     }
 
     private fun cle(adresse: AdresseInstallation) = adresse.url

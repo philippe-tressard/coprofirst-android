@@ -305,11 +305,12 @@ private fun ResidenceOuverte(
     BoxWithConstraints {
         val presentation = PresentationNavigation.pour(maxWidth, posture)
         val laterale = presentation == PresentationNavigation.Laterale
-        val carnet = presentation == PresentationNavigation.Carnet
-        val large = laterale || carnet
-        // En paysage (et dans le carnet), la fiche d'une liste se tient à côté d'elle ; en portrait,
-        // elle se pousse par-dessus, la barre latérale gardée (#69, coprofirst-ios#308).
-        val aCote = presentation.ficheACote(maxWidth, maxHeight)
+        val intercalaires = presentation == PresentationNavigation.Carnet
+        // En paysage (et dans le carnet), la fiche d'une liste se tient à côté d'elle ; en portrait, elle se pousse par-dessus,
+        // la barre latérale gardée (#69, coprofirst-ios#308). Un envoi parti retient la disposition où il est né (#823).
+        val voulue = Disposition(laterale || intercalaires, presentation.ficheACote(maxWidth, maxHeight), intercalaires)
+        val pageMontree = remember { booleanArrayOf(true) }
+        val (large, aCote, carnet) = dispositionTenue(voulue, perdante = pageMontree[0])
         // Une liste occupe la colonne de fiche : sa page et la fiche qu'elle ouvre côte à côte (#69) ;
         // dans le carnet, la page de gauche et celle de droite, de part et d'autre du pli (#242).
         val enColonne = aCote && colonne.occupee && ouverte != null
@@ -318,7 +319,10 @@ private fun ResidenceOuverte(
         val pageAffichee = fiche == null || listeDeLaFiche == ListeDeLaFiche.Partie ||
             ouverte != null && aCote && (enColonne || colonne.retenueALaReconstruction || ficheDUneListe)
         val listeSuivie = listeDeLaFiche.suivante(fiche != null, pageAffichee, enColonne)
-        SideEffect { listeDeLaFiche = listeSuivie }
+        SideEffect {
+            listeDeLaFiche = listeSuivie
+            pageMontree[0] = pageAffichee
+        }
         val ficheVisible = fiche != null && listeSuivie != ListeDeLaFiche.Partie
         SideEffect { colonne.ouverte = if (enColonne && fiche != null) ficheNature.orEmpty() to ficheId.orEmpty() else null }
         // Une seule fiche dans la colonne : celle du registre (la porte) ou celle qu'une liste tient (#69).
@@ -349,7 +353,7 @@ private fun ResidenceOuverte(
                     BandeauMiseAJour(session)
                 },
                 laterale = if (laterale) ({ BarreLaterale(pages, ouverte?.id, choisirDansLaLaterale) }) else null,
-                tranche = if (carnet) ({ Intercalaires(pages, ouverte?.id, choisirDansLaLaterale) }) else null,
+                tranche = if (intercalaires) ({ Intercalaires(pages, ouverte?.id, choisirDansLaLaterale) }) else null,
                 barre = {
                     if (presentation == PresentationNavigation.Barre) NavigationBar {
                         barre.forEach { page ->
