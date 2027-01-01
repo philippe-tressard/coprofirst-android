@@ -4,28 +4,18 @@
 package fr.coprofirst.app.fonctions.espacecs
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Apartment
-import androidx.compose.material.icons.outlined.LinkOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
-import fr.coprofirst.app.R
-import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.session.ErreurService
 import kotlinx.coroutines.delay
 
@@ -35,15 +25,21 @@ private const val PAUSE_RAPPROCHEMENT_MS = 350L
 /** Le nom le plus court qui vaille une question : le serveur n'en cherche pas de plus court. */
 private const val NOM_MIN = 2
 
-/** Ce que l'écran demande : l'inscrit de ce prénom et de ce NOM et, s'il faut `localiser`, le logement du NOM. */
-data class QuestionRapprochement(val prenom: String?, val nom: String, val localiser: Boolean)
+/**
+ * Ce que l'écran demande : l'inscrit de ce prénom et de ce NOM et, s'il faut `localiser`, le logement du NOM ; et si `lie`,
+ * l'inscrit auquel la fiche est déjà liée, est encore cette personne.
+ */
+data class QuestionRapprochement(val prenom: String?, val nom: String, val localiser: Boolean, val lie: Int? = null)
 
 /**
  * Le lien d'une fiche de l'annuaire pendant sa saisie, comme le site et l'iOS (#811, coprofirst#4368) :
  * - le lien ENREGISTRÉ ne bouge pas, seul « Délier » l'ôte ; celui que la frappe a trouvé se retire
  *   à la frappe suivante, avant la question — « Jean » n'est pas « Jean-Baptiste », et le PUT garde
  *   le lien qu'on lui envoie ;
- * - le prénom ne dit rien du logement : il ne se redemande qu'à un nom saisi, jusqu'à sa réponse.
+ * - le prénom ne dit rien du logement : il ne se redemande qu'à un nom saisi, jusqu'à sa réponse ;
+ * - « Délier » vaut pour le nom affiché : retapé, il se cherche de nouveau — c'est ainsi qu'une fiche change de personne (#825) ;
+ * - une fiche liée qui ne ressemble plus à son inscrit garde le lien, donc sa photo : [aConfirmer], jusqu'au prochain changement
+ *   de nom. Un écart déjà enregistré ne se redemande pas à l'ouverture.
  */
 internal data class RapprochementEnSaisie(
     val prenom: String,
@@ -52,26 +48,55 @@ internal data class RapprochementEnSaisie(
     private val trouve: Int? = null,
     private val aLoger: Boolean = false,
     private val enAttente: Boolean = false,
+    /** « Prénom NOM » de l'inscrit lié, enregistré ou trouvé. */
+    val inscrit: String? = null,
+    /** Délié, et le nom n'a pas changé depuis : le serveur ne doit pas relier la fiche. */
+    val retire: Boolean = false,
+    private val aRevoir: Boolean = false,
+    private val garde: Boolean = false,
 ) {
     val lien: Int? get() = enregistre ?: trouve
 
+    /** La fiche reste liée à quelqu'un d'autre, et le conseil ne l'a pas encore choisi. */
+    val aConfirmer: Boolean get() = lien != null && aRevoir && !garde
+
     /** La question que la saisie pose ; `null` à l'ouverture, une fois répondue, et sous deux lettres. */
     val question: QuestionRapprochement?
-        get() = if (enAttente) QuestionRapprochement(prenom.trim().ifEmpty { null }, nom.trim(), aLoger) else null
+        get() = if (enAttente) QuestionRapprochement(prenom.trim().ifEmpty { null }, nom.trim(), aLoger, enregistre) else null
+
+    /** Ce qu'un enregistrement attend de savoir : la fiche LIÉE est-elle encore celle de son inscrit ? */
+    val questionDuLien: QuestionRapprochement? get() = question?.takeIf { it.lie != null }
 
     /** Aucun inscrit de ce prénom et de ce nom : ne se dit qu'une fois la réponse reçue. */
     val sansInscrit: Boolean
-        get() = lien == null && !enAttente && prenom.isNotBlank() && nom.trim().length >= NOM_MIN
+        get() = lien == null && (retire || !enAttente) && prenom.isNotBlank() && nom.trim().length >= NOM_MIN
 
     fun saisir(prenom: String, nom: String): RapprochementEnSaisie {
         val nomChange = nom != this.nom
         if (!nomChange && prenom == this.prenom) return this
-        return copy(prenom = prenom, nom = nom, trouve = null, aLoger = aLoger || nomChange, enAttente = nom.trim().length >= NOM_MIN)
+        return copy(
+            prenom = prenom, nom = nom, trouve = null, aLoger = aLoger || nomChange, enAttente = nom.trim().length >= NOM_MIN,
+            inscrit = inscrit.takeIf { enregistre != null }, retire = false, garde = false,
+        )
     }
 
-    fun repondre(reponse: Rapprochement) = copy(trouve = reponse.userId, aLoger = false, enAttente = false)
+    /** Un inscrit trouvé ne remplace pas le lien enregistré, et ne revient pas sur une fiche qu'on vient de délier. */
+    fun repondre(reponse: Rapprochement): RapprochementEnSaisie {
+        val neuf = reponse.userId.takeIf { enregistre == null && !retire }
+        return copy(trouve = neuf, inscrit = if (neuf != null) reponse.inscrit else inscrit, aRevoir = reponse.lienARevoir, aLoger = false, enAttente = false)
+    }
 
-    fun delier() = copy(enregistre = null, trouve = null)
+    fun delier() = copy(enregistre = null, trouve = null, inscrit = null, retire = true, aRevoir = false, garde = false)
+
+    fun garder() = copy(garde = true)
+
+    /** Le lien que le serveur vient d'enregistrer ; ce que le conseil a décidé en l'envoyant reste. */
+    fun enregistree(fiche: Identite) = copy(enregistre = fiche.userId, trouve = null, inscrit = fiche.inscrit, aRevoir = fiche.lienARevoir)
+
+    companion object {
+        /** Une fiche à son ouverture : le lien tel qu'enregistré, et son écart, s'il en a un, déjà connu. */
+        fun ouverte(fiche: Identite) = RapprochementEnSaisie(fiche.prenom.orEmpty(), fiche.nom.orEmpty(), enregistre = null).enregistree(fiche).garder()
+    }
 }
 
 /**
@@ -95,25 +120,6 @@ internal fun Rapprocher(
             return@LaunchedEffect
         }
         appliquer(trouve)
-    }
-}
-
-/** Ce que le serveur a rapproché de la saisie : l'inscrit lié et « Délier », ou qu'aucun ne l'est ; et le logement (conseil). */
-@Composable
-internal fun RapprochementServi(saisie: RapprochementEnSaisie, batiment: String?, delier: () -> Unit) {
-    if (saisie.lien != null) {
-        // Au très grand texte, « Délier » passe sous le lien.
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-            InscritLie(Modifier.testTag(ReperesEspaceCS.FEUILLE_INSCRIT_LIE))
-            TextButton(onClick = delier, modifier = Modifier.heightIn(min = Mise.cible).testTag(ReperesEspaceCS.FEUILLE_DELIER)) {
-                Text(stringResource(R.string.espacecs_annuaire_delier))
-            }
-        }
-    } else if (saisie.sansInscrit) {
-        LigneDeFiche(Icons.Outlined.LinkOff, stringResource(R.string.espacecs_annuaire_aucun_inscrit), Modifier.testTag(ReperesEspaceCS.FEUILLE_AUCUN_INSCRIT))
-    }
-    batiment?.takeIf { it.isNotBlank() }?.let {
-        LigneDeFiche(Icons.Outlined.Apartment, stringResource(R.string.annuaire_bat, it), Modifier.testTag(ReperesEspaceCS.FEUILLE_LOGEMENT))
     }
 }
 
