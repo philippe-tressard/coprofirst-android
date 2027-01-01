@@ -18,10 +18,10 @@ même sujet. Deux usages, éprouvés par `scripts/test_signaler_ci.py` :
   ticket se ferme à la main, avec le passage revenu au vert qui le prouve.
 - `--concordance PLANCHER MONTEE RAPPORT_PLANCHER RAPPORT_MONTEE` — les tickets de la
   concordance quotidienne, d'après les codes de `scripts/concordance.py` (0 rien, 1 écart,
-  2 INCONNU, 3 montée possible) : un écart au plancher ouvre ou complète le sien, un vert le
+  2 INCONNU, 3 montée possible, 4 une release au-dessus qui n'apporte rien) : un écart au plancher ouvre ou complète le sien, un vert le
   ferme ; une montée possible (#344, comme l'iOS) ouvre UNE fois le ticket `a-monter`, puis en
-  remplace le corps — une information tenue à jour, jamais un rouge ; il se ferme à la main
-  quand le plancher monte. Sortie 1 si la montée n'a ni produit ni trouvé son ticket. Un
+  remplace le corps — une information tenue à jour, jamais un rouge ; il se ferme seul quand la
+  dernière release n'apporte rien (#863), à la main quand le plancher monte. Sortie 1 si la montée n'a ni produit ni trouvé son ticket. Un
   INCONNU ne touche à aucun ticket : il rougit le job, et l'alerte de `--signaler` le porte.
 
 Deux jobs qui rougissent à la même seconde peuvent créer chacun le ticket : après une
@@ -91,6 +91,8 @@ def decider_concordance(plancher: str, montee: str) -> tuple[str, str]:
     """(geste du ticket d'écart, geste du ticket a-monter). Un INCONNU (2, ou un code vide) ne
     touche à rien : ce qui n'a pas pu être comparé n'est pas un vert, et ne ferme rien."""
     ecart = {"1": "tenir", "0": "fermer"}.get(plancher, "rien")
+    if montee == "4":   # rien à monter : une fermeture se prouve, un plancher INCONNU ne ferme rien (#863)
+        return ecart, "rien" if ecart == "rien" else "fermer"
     return ecart, "tenir" if montee == "3" else "rien"
 
 
@@ -176,10 +178,10 @@ def seul_ouvert(gh, depot: str, numero: int, titre: str, etiquette: str) -> bool
     return le_sien and not autres
 
 
-def fermer(gh, depot: str, titre: str, commentaire: str) -> None:
-    for t in les_siens(lister(gh, depot), titre):
+def fermer(gh, depot: str, titre: str, commentaire: str, filtre: str | None = None) -> None:
+    for t in les_siens(lister(gh, depot, filtre), titre, filtre):
         gh(["issue", "close", str(t["number"]), "-R", depot, "--reason", "completed", "--comment", commentaire])
-        print(f"ticket #{t['number']} fermé : retour au vert")
+        print(f"ticket #{t['number']} fermé")
 
 
 def assurer_etiquette(gh, depot: str, nom: str, couleur: str, description: str) -> None:
@@ -255,6 +257,8 @@ def concordance(env: dict, plancher: str, montee: str, rapport_plancher: pathlib
             if not seul_ouvert(gh, depot, numero, TITRE_A_MONTER, A_MONTER[0]):
                 print(f"::error::montée possible sans ticket « {A_MONTER[0]} » unique, relu après coup")
                 return 1
+        elif a_monter == "fermer":
+            fermer(gh, depot, TITRE_A_MONTER, rapport_montee.read_text(encoding="utf-8") + f"\nFermé par {passage(env)}\n", A_MONTER[0])
         return 0
     except (OSError, ValueError, Illisible, subprocess.SubprocessError) as e:
         print(f"::error::signaler_ci : tickets de la concordance non tenus ({e})")

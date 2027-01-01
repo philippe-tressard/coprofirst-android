@@ -22,7 +22,9 @@ Deux verdicts, jamais confondus :
    (que les générateurs liront quand il montera ; jusqu'à sa montée, ils tiennent leurs
    valeurs : la règle de #169) ;
    et si les installations connues servent déjà ce contrat. Sortie 0
-   si la dernière release EST le plancher.
+   si la dernière release EST le plancher ; sortie 4 si, au-dessus, elle n'apporte RIEN (#863) :
+   même contrat et les quatre listes vides — la prouver demande un contrat lisible, des générateurs
+   qui tournent et aucune installation muette, sinon INCONNU.
 
 3. `--branches` (#340) — les branches distantes de CE dépôt sans PR ouverte, hors `main` : une
    branche oubliée après sa fusion (la suppression à la fusion n'agit que depuis son réglage).
@@ -63,7 +65,7 @@ import jumeaux_ios  # noqa: E402
 import vitrine_servie  # noqa: E402
 DEPOT = "philippe-tressard/coprofirst"
 PIECES = ("openapi.json", "tables-clients.json", "constantes-clients.json", "glossaire.json")
-ROUGE, INCONNU, INFORMATION = 1, 2, 3
+ROUGE, INCONNU, INFORMATION, RIEN = 1, 2, 3, 4
 VERBES = ("get", "post", "patch", "put", "delete")
 
 
@@ -235,14 +237,25 @@ def telecharger(tag: str, dossier: pathlib.Path) -> None:
             raise Illisible(f"{piece} de {tag} illisible")
 
 
+EN_ECHEC = " en échec"
+
+
 def generes(tables: pathlib.Path, constantes: pathlib.Path, sortie: pathlib.Path) -> dict[str, str]:
-    """Ce que les générateurs de tables et de constantes produisent de ces pièces."""
-    for script in sorted((RACINE / "scripts").glob("generer_tables*.py")) + [RACINE / "scripts/generer_charte.py"]:
-        subprocess.run([sys.executable, "-I", str(script), str(tables), str(sortie)], capture_output=True)
-    subprocess.run([sys.executable, "-I", str(RACINE / "scripts/generer_constantes.py"), str(constantes), str(sortie)],
-                   capture_output=True)
-    return {str(f.relative_to(sortie)): f.read_text(encoding="utf-8").split("\n", 2)[-1]
-            for f in sorted(sortie.rglob("*.kt"))}
+    """Ce que les générateurs de tables et de constantes produisent de ces pièces. Un générateur qui les
+    refuse se nomme (`… en échec`) : deux silences égaux ne sont pas « aucun changement » (#863)."""
+    de_tables = sorted((RACINE / "scripts").glob("generer_tables*.py")) + [RACINE / "scripts/generer_charte.py"]
+    lances = [(s, tables) for s in de_tables] + [(RACINE / "scripts/generer_constantes.py", constantes)]
+    echecs = {f"{script.name}{EN_ECHEC}": "" for script, pieces in lances if subprocess.run(
+        [sys.executable, "-I", str(script), str(pieces), str(sortie)], capture_output=True).returncode != 0}
+    return echecs | {str(f.relative_to(sortie)): f.read_text(encoding="utf-8").split("\n", 2)[-1]
+                     for f in sorted(sortie.rglob("*.kt"))}
+
+
+def fichiers_changes(avant: dict[str, str], apres: dict[str, str]) -> list[str]:
+    """Les fichiers générés qui changeraient ; une comparaison qui ne prouverait rien est INCONNUE."""
+    if not avant or not apres or any(nom.endswith(EN_ECHEC) for nom in avant):
+        raise Illisible("les générateurs n'ont rien produit, ou refusent les pièces du plancher : la comparaison ne prouverait rien")
+    return sorted(f for f in set(avant) | set(apres) if avant.get(f) != apres.get(f))
 
 
 def cles_neuves(ancien: dict, neuf: dict, rubrique: str) -> list[str]:
@@ -269,6 +282,14 @@ def ce_que_monter_demande(ancien: dict, neuf: dict, source: str) -> list[str]:
         for nom in sorted(appels & set(apres)) if pa[nom] != pn[nom]]
 
 
+def ce_qu_elle_apporte(plancher: tuple | None, cible: tuple | None, listes, servis: dict[str, tuple | None]) -> int:
+    """Le code d'une release au-dessus du plancher (#863) : INFORMATION dès que le contrat bouge ou qu'une liste
+    n'est pas vide ; RIEN si tout est prouvé vide ; INCONNU si le contrat ou une installation ne se lit pas."""
+    if any(listes) or (cible is not None and cible != plancher):
+        return INFORMATION
+    return RIEN if cible is not None and servis and None not in servis.values() else INCONNU
+
+
 def verdict_montee(release: str | None = None) -> tuple[int, list[str]]:
     env = lire_env(RACINE / "contrat/plancher.env")
     if release is not None and not version(release):
@@ -290,10 +311,8 @@ def verdict_montee(release: str | None = None) -> tuple[int, list[str]]:
                                 json.loads((dossier / "glossaire.json").read_text(encoding="utf-8")))
         avant = generes(RACINE / "contrat/tables-clients.json", RACINE / "contrat/constantes-clients.json", dossier / "avant")
         apres = generes(dossier / "tables-clients.json", dossier / "constantes-clients.json", dossier / "apres")
-    if not avant or not apres:
-        raise Illisible("les générateurs n'ont rien produit : la comparaison ne prouverait rien")
     disparues = ce_que_monter_demande(ancien, neuf, source_de_l_app())
-    changes = sorted(f for f in set(avant) | set(apres) if avant.get(f) != apres.get(f))
+    changes = fichiers_changes(avant, apres)
     servis = {h: contrat_servi(h) for h in env.get("INSTALLATIONS", "").split()}
     lignes = [f"Release {tag} au-dessus du plancher {env.get('PLANCHER')} — contrat "
               f"{'.'.join(map(str, cible)) if cible else 'illisible'}.", "",
@@ -305,10 +324,16 @@ def verdict_montee(release: str | None = None) -> tuple[int, list[str]]:
               *(f"- {t}" for t in termes or ["aucun"]), "",
               "**Contrat servi par les installations connues** :"]
     lignes += [f"- {h} : {'.'.join(map(str, v)) if v else 'illisible'}" for h, v in servis.items()]
+    code = ce_qu_elle_apporte(version(ancien.get("info", {}).get("version")), cible, (disparues, changes, neuves, termes), servis)
+    if code == RIEN:
+        return RIEN, [*lignes, "", f"✅ Rien à monter : {tag} n'apporte rien à l'app (même contrat, les quatre listes vides). "
+                      "Le ticket « a-monter » se ferme ; il s'en ouvre un dès qu'une release bouge l'un ou l'autre (#863)."]
+    if code == INCONNU:
+        return INCONNU, [*lignes, "", "❓ INCONNU : les listes sont vides, mais le contrat de la release ou celui d'une installation ne se lit pas."]
     possible = cible is not None and all(v is not None and v >= cible for v in servis.values())
     lignes += ["", "➡️ Monter le plancher à cette release est possible (toutes les installations la servent)."
                if possible else "⏸ Pas encore : une installation connue sert un contrat plus ancien (ou illisible)."]
-    return INFORMATION, lignes
+    return code, lignes
 
 
 # ── Les branches sans PR (#340) ────────────────────────────────────────────────────
@@ -375,6 +400,29 @@ def autotest() -> int:
     assert version("v3.103.0") == (3, 103, 0) and version("x") is None
     assert cles_neuves({"tables": {"a": 1}}, {"tables": {"a": 1, "b": 2}}, "tables") == ["b"]
     assert cles_neuves({"tables": {"a": 1}}, {"tables": {"a": 1}}, "tables") == []
+    # Ce qu'une release au-dessus du plancher apporte (#863) : rien ne se dit que prouvé.
+    rien, sert = ([], [], [], []), {"a": (2, 0, 0)}
+    assert ce_qu_elle_apporte(plancher, plancher, rien, sert) == RIEN
+    assert ce_qu_elle_apporte(plancher, (2, 1, 0), rien, sert) == INFORMATION   # le contrat bouge
+    for i in range(4):   # une liste, n'importe laquelle, n'est plus vide
+        assert ce_qu_elle_apporte(plancher, plancher, [["x"] if j == i else [] for j in range(4)], sert) == INFORMATION
+    assert ce_qu_elle_apporte(plancher, plancher, rien, {"a": (2, 0, 0), "b": None}) == INCONNU   # une installation muette
+    assert ce_qu_elle_apporte(plancher, plancher, rien, {}) == INCONNU and ce_qu_elle_apporte(plancher, None, rien, sert) == INCONNU
+    assert ce_qu_elle_apporte(plancher, (2, 1, 0), rien, {"a": None}) == INFORMATION   # ce qu'elle apporte se dit quand même
+    with tempfile.TemporaryDirectory() as tmp:   # des pièces que les générateurs refusent : nommés, jamais un silence
+        vide = pathlib.Path(tmp, "vide.json")
+        vide.write_text("{}", encoding="utf-8")
+        refus = generes(vide, vide, pathlib.Path(tmp, "sortie"))
+    assert refus and all(nom.endswith(EN_ECHEC) for nom in refus)
+    bon = {"T.kt": "a"}
+    for avant, apres in ((refus, refus), (refus, bon), ({}, bon), (bon, {})):   # deux refus égaux ne disent pas « aucun changement »
+        try:
+            fichiers_changes(avant, apres)
+            raise AssertionError("une comparaison sans preuve doit être INCONNUE")
+        except Illisible:
+            pass
+    assert fichiers_changes(bon, bon) == [] and fichiers_changes(bon, {"T.kt": "b"}) == ["T.kt"]
+    assert fichiers_changes(bon, bon | refus) == sorted(refus)   # la release refusée par un générateur se dit, le ticket reste
     logiciel = (4, 5, 0)
     assert ecarts_logiciel(logiciel, {"a": (4, 3, 3)}, 0) == ([], [])   # aucune porte : aucun effet
     rouges, _ = ecarts_logiciel(logiciel, {"a": (4, 3, 3), "b": (4, 9, 1)}, 1)

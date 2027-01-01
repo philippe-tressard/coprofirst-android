@@ -307,7 +307,8 @@ rédige reste dans sa langue.
   celles en cours et archivées avec leurs gestes ; les photos, l'assistant, l'aperçu,
   WhatsApp et le PDF restent au site. **Annuaire CS & Syndic** — les fiches du conseil puis
   du syndic, à corriger, ajouter, retirer (et, pour le syndic, ordonner) ; une fiche se relie dès la
-  saisie au seul inscrit de ce prénom et de ce nom, « Délier » l'en détache (#811). **Courriels
+  saisie au seul inscrit de ce prénom et de ce nom, « Délier » l'en détache (#811) ; elle nomme l'inscrit
+  lié, et une fiche devenue celle d'un autre se confirme avant de garder ce lien (#825). **Courriels
   dossiers** — ce que la relève a fait de chaque message reçu à l'adresse des dossiers, et
   pourquoi, avec leur recherche et leur filtre par issue (#833) ; « Dossier #… » ouvre le dossier rejoint. **Baux** — tous les baux de la résidence,
   actifs et archives, une section pliable par personne (coprofirst#3936, coprofirst#4364, #664, #810), avec leur inventaire (coprofirst#3918, #656), qu'on cherche par
@@ -469,7 +470,8 @@ plancher — pièces identiques, contrat servi par chaque installation connue
 verdict a son ticket (`scripts/signaler_ci.py`) : un écart au plancher ouvre ou complète le
 sien, que le retour au vert ferme ; une montée possible est une information, jamais un rouge,
 tenue dans **un** ticket `a-monter` (comme l'iOS), qui se ferme à la main quand le plancher
-monte ; un INCONNU rougit le workflow. Le résumé compte aussi les branches distantes sans PR
+monte, et seul quand la dernière release n'apporte rien à l'app — même contrat, rien de généré,
+aucune clé ni aucun terme neufs (#863) ; un INCONNU rougit le workflow. Le résumé compte aussi les branches distantes sans PR
 ouverte.
 
 Un rouge de `main` ou d'un passage planifié, dans n'importe quel workflow, ouvre ou complète
