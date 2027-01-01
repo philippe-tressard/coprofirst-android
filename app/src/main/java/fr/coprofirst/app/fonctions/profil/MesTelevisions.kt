@@ -104,7 +104,10 @@ private fun FeuilleTelevision(service: ServiceTelevisions, fermer: () -> Unit, a
     var saisie by remember { mutableStateOf(SaisieTelevision()) }
     FeuilleAnnuaire(
         stringResource(R.string.televisions_appairer), ReperesTelevisions.FEUILLE, fermer,
-        envoyer = { appairee(service.appairer(saisie)) },
+        envoyer = {
+            appairee(service.appairer(saisie))
+            true
+        },
         complete = saisie.complete,
     ) {
         Champ(R.string.televisions_code, aide = R.string.televisions_aide_code) {

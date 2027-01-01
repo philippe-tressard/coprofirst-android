@@ -48,7 +48,8 @@ class CorrigerUnAccesInterfaceTest {
         val contexte = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines")), *roles)
         ecran.setContent { ThemeCoproFirst { EcranEspaceCS(contexte) } }
         ecran.toucherLOnglet("badges")
-        ecran.attendreTag(ReperesEspaceCS.BADGES_RECHERCHE)
+        // Les demandes et le stock la précèdent : sur un petit écran, elle ne se compose qu'une fois amenée.
+        ecran.amenerTag(ReperesEspaceCS.BADGES_RECHERCHE)
     }
 
     private fun corriger(acces: String) {

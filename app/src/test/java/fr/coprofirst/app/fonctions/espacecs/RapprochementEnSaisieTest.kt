@@ -56,4 +56,36 @@ class RapprochementEnSaisieTest {
         assertFalse("sans prénom", fiche(nom = "Inventé").sansInscrit)
         assertTrue("à l'ouverture d'une fiche sans lien", fiche("Basile", "Fictif").sansInscrit)
     }
+
+    private fun suivie(lien: Int? = 21, aRevoir: Boolean = false) =
+        RapprochementEnSaisie("Camille", "Exemple", enregistre = null)
+            .enregistree(Identite(userId = lien, inscrit = "Camille EXEMPLE", lienARevoir = aRevoir))
+
+    /** « Délier » vaut pour le nom affiché : le serveur ne relie pas la fiche, et une réponse en route non plus ; retapé, il se cherche. */
+    @Test
+    fun delierTientJusquAuProchainNom() {
+        val deliee = suivie().saisir("Alix", "Inventé").delier()
+        assertTrue(deliee.retire)
+        assertTrue("il se dit sans attendre la réponse", deliee.sansInscrit)
+        assertNull(deliee.repondre(Rapprochement(userId = 31, inscrit = "Alix INVENTÉ")).lien)
+        val retapee = deliee.saisir("Alix", "Inventée").saisir("Alix", "Inventé")
+        assertFalse(retapee.retire)
+        val trouvee = retapee.repondre(Rapprochement(userId = 31, inscrit = "Alix INVENTÉ"))
+        assertEquals(31 to "Alix INVENTÉ", trouvee.lien to trouvee.inscrit)
+        assertNull("le nom part avec le lien trouvé", trouvee.saisir("Alixe", "Inventé").inscrit)
+    }
+
+    /** La fiche liée demande si elle est encore celle de son inscrit ; « Garder » ne se redemande qu'au prochain changement de nom. */
+    @Test
+    fun uneFicheDevenueCelleDUnAutreSeConfirme() {
+        val changee = suivie().saisir("Alix", "Inventé")
+        assertEquals(QuestionRapprochement("Alix", "Inventé", localiser = true, lie = 21), changee.questionDuLien)
+        val aRevoir = changee.repondre(Rapprochement(userId = 31, inscrit = "Alix INVENTÉ", lienARevoir = true))
+        assertEquals("le lien enregistré ne bouge pas", 21 to "Camille EXEMPLE", aRevoir.lien to aRevoir.inscrit)
+        assertTrue(aRevoir.aConfirmer)
+        assertFalse(aRevoir.garder().aConfirmer)
+        assertTrue(aRevoir.garder().saisir("Alix", "Inventée").repondre(Rapprochement(lienARevoir = true)).aConfirmer)
+        assertFalse(aRevoir.delier().aConfirmer)
+        assertFalse("un écart déjà enregistré ne se redemande pas à l'ouverture", suivie(aRevoir = true).garder().aConfirmer)
+    }
 }

@@ -14,6 +14,7 @@ import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.LigneValeur
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.session.SessionOuverte
+import fr.coprofirst.app.session.appelerInterruptible
 
 /** Le « Prénom NOM » d'une saisie, rendu par le serveur (POST /noms/affiche) — jamais composé ici. */
 interface ServiceNoms {
@@ -22,7 +23,7 @@ interface ServiceNoms {
 
 class ServiceNomsApi(private val session: SessionOuverte) : ServiceNoms {
     override suspend fun nomAffiche(prenom: String?, nom: String?): String =
-        session.appeler { base, client -> NomsApi(base, client).postNomsAffiche(NomSaisi(prenom = prenom, nom = nom)).nomAffiche }
+        session.appelerInterruptible { base, client -> NomsApi(base, client).postNomsAffiche(NomSaisi(prenom = prenom, nom = nom)).nomAffiche }
 }
 
 /**

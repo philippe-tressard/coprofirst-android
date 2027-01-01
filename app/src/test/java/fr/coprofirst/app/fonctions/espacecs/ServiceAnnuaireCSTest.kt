@@ -42,7 +42,7 @@ class ServiceAnnuaireCSTest {
     @Test
     fun enregistrerRendLaCompositionRetenue() = runTest {
         val conseil = service.conseil()
-        val neuf = MembreConseil(prenom = "alix", nom = "nouveau")
+        val neuf = MembreConseil(Identite(prenom = "alix", nom = "nouveau"))
         val retenu = service.enregistrer(conseil.copy(membres = conseil.membres + neuf))
         assertEquals("alix NOUVEAU", retenue(retenu.membres, null)?.nomAffiche)
         assertEquals(100, retenu.membres.last().id)
@@ -65,9 +65,30 @@ class ServiceAnnuaireCSTest {
         val trouve = service.rapprochement(QuestionRapprochement("Alix", "Inventé", localiser = true))
         assertEquals(31, trouve.userId)
         assertEquals("A", trouve.batimentNom)
+        assertEquals("Alix INVENTÉ", trouve.inscrit)
+        assertTrue(service.rapprochement(QuestionRapprochement("Alix", "Inventé", localiser = false, lie = 21)).lienARevoir)
         val autre = service.rapprochement(QuestionRapprochement("Sacha", "Inventé", localiser = false))
         assertNull("un autre prénom du même nom", autre.userId)
         assertNull("sans `localiser`, aucun logement", autre.batimentId)
+    }
+
+    /** « Délier » tient à l'enregistrement, même d'un nom corrigé ; sans lui, une fiche renommée se relie (coprofirst#4386). */
+    @Test
+    fun delierPartEtTient() = runTest {
+        val conseil = service.conseil()
+        assertEquals("Camille EXEMPLE", conseil.membres[0].inscrit)
+        val renommee = conseil.membres[0].let { it.copy(identite = it.identite.copy(prenom = "Alix", nom = "Inventé")) }
+        suspend fun enregistrer(membre: MembreConseil) = service.enregistrer(conseil.copy(membres = listOf(membre, conseil.membres[1]))).membres[0]
+
+        val gardee = enregistrer(renommee)
+        assertEquals(Triple(21, "Camille EXEMPLE", true), Triple(gardee.userId, gardee.inscrit, gardee.lienARevoir))
+        assertTrue("rien n'est délié", banc.residence.recues.last().contains("\"lien_retire\":false"))
+        val deliee = enregistrer(renommee.copy(identite = renommee.identite.copy(prenom = "Alix ", userId = null, lienRetire = true)))
+        assertEquals(null to null, deliee.userId to deliee.inscrit)
+        assertTrue(banc.residence.recues.last().contains("\"lien_retire\":true"))
+        val syndic = service.syndic()
+        val relie = service.enregistrer(syndic.copy(membres = listOf(syndic.membres[0].copy(identite = Identite(11, prenom = "Alix", nom = "Inventé")))))
+        assertEquals(31 to "Alix INVENTÉ", relie.membres[0].userId to relie.membres[0].inscrit)
     }
 
     /** Sans prénom, il ne part pas : la question d'avant, au nom seul. */
@@ -83,7 +104,7 @@ class ServiceAnnuaireCSTest {
         val conseil = ConseilCS(membres = listOf(MembreConseil(estPresident = true), MembreConseil(), MembreConseil()))
         assertEquals(listOf(false, false, true), conseil.avecPresident(2).membres.map { it.estPresident })
         assertEquals(listOf(false, false, false), conseil.avecPresident(null).membres.map { it.estPresident })
-        val syndic = SyndicCS(membres = listOf(MembreSyndic(id = 1), MembreSyndic(id = 2), MembreSyndic(id = 3)))
+        val syndic = SyndicCS(membres = listOf(MembreSyndic(Identite(id = 1)), MembreSyndic(Identite(id = 2)), MembreSyndic(Identite(id = 3))))
         assertEquals(listOf(true, false, false), syndic.avecPrincipal(0).membres.map { it.estPrincipal })
         assertEquals(listOf(2, 1, 3), syndic.deplace(0, 1).membres.map { it.id })
         assertEquals(listOf(1, 3, 2), syndic.deplace(2, -1).membres.map { it.id })
