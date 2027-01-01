@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.ThemeCoproFirst
@@ -85,6 +86,24 @@ class StockInterfaceTest {
         ecran.attendreTexte("S-01 : 12 en stock")
         ecran.attendreDisparitionTag(ReperesMateriel.STOCK_AJOUTER)
         assertEquals("ce qu'on ajoute, pas le total", "{\"nombre\":12}", residence.materiel.dernierCorps)
+    }
+
+    /** Le bouton gris s'explique : combien on peut encore ajouter (#846) ; un champ vide et un « 0 » ne disent rien. */
+    @Test
+    fun uneSaisieTropGrandeDitCombienOnPeutEncoreAjouter() {
+        ouvrir(reste = 990)
+        deplier("consommable")
+        ecran.toucherTag(ReperesMateriel.carte(STOCK))
+        ecran.toucherTag(geste("reapprovisionner"))
+        ecran.amenerTag(ReperesMateriel.STOCK_NOMBRE).performTextReplacement("0")
+        ecran.amenerTag(ReperesMateriel.STOCK_AJOUTER).assertIsNotEnabled()
+        ecran.onNodeWithText(LIMITE).assertDoesNotExist()
+        ecran.amenerTag(ReperesMateriel.STOCK_NOMBRE).performTextReplacement("20")
+        ecran.attendreTexte(LIMITE)
+        ecran.amenerTag(ReperesMateriel.STOCK_AJOUTER).assertIsNotEnabled()
+        ecran.amenerTag(ReperesMateriel.STOCK_NOMBRE).performTextReplacement("9")
+        ecran.amenerTag(ReperesMateriel.STOCK_AJOUTER).assertIsEnabled()
+        ecran.onNodeWithText(LIMITE).assertDoesNotExist()
     }
 
     /** Un stock ne se prête, ne se perd ni ne tombe en panne, et n'a pas d'historique de prêts. */
@@ -217,5 +236,6 @@ class StockInterfaceTest {
 
     private companion object {
         const val STOCK = 6
+        const val LIMITE = "9 au plus : un stock ne dépasse pas 999 pièces."
     }
 }
