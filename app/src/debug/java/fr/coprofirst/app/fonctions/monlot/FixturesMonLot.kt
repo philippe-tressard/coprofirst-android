@@ -147,6 +147,9 @@ object FixturesMonLot {
          "mis_a_jour_le": "2026-12-01T10:00:00Z", "objets": []}
     """
 
+    /** GET /acces/commandes/conditions → `ConditionsCommande` : aucun prix réglé. */
+    const val CONDITIONS = """{"prix": [], "facture_au_bailleur": false}"""
+
     /** POST /acces/commandes → `CommandeAccesRead`. */
     const val COMMANDE = """{"id": 5, "user_id": 7, "lot_id": 15, "type": "vigik", "quantite": 1, "statut": "en_attente", "cree_le": "2026-11-15T10:00:00Z"}"""
 

@@ -5,14 +5,12 @@ package fr.coprofirst.app.commun.onglets
 
 import fr.coprofirst.app.fonctions.admin.OngletsAdmin
 import fr.coprofirst.app.fonctions.admin.ServiceAbsent
-import fr.coprofirst.app.fonctions.espacecs.PageEspaceCS
 import fr.coprofirst.app.fonctions.profil.AccesSimules
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.OngletDuSite
 import fr.coprofirst.app.navigation.OngletsDuSite
 import fr.coprofirst.app.navigation.PagesOuvertes
 import fr.coprofirst.app.navigation.ouverts
-import fr.coprofirst.app.session.Installation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -50,35 +48,6 @@ class OngletsDeLaPageTest {
         // Un onglet non inscrit reste dans la barre : il dira « Bientôt ».
         assertTrue(onglets.barre.size > 1)
         assertEquals(emptyList<OngletDuSite>(), onglets.ailleurs)
-    }
-
-    /** Un onglet que l'installation ne sert pas (`PageAOnglets.depuis`, #660, #814) n'est ni dans la barre, ni « Bientôt ». */
-    @Test
-    fun unOngletAbsentNEstPasDansLaBarre() {
-        val onglets = OngletsDeLaPage("espace-cs", setOf("badges", "materiel"), false, conseil, surLeSite, absents = setOf("materiel"))
-        assertEquals(OngletsDuSite.ouverts("espace-cs", conseil).map { it.id } - "materiel", onglets.barre.map { it.id })
-        assertTrue(onglets.ailleurs.isEmpty())
-    }
-
-    /** « Matériel & clés » (coprofirst#4362, #814) : une installation d'avant le contrat 4.47.0 n'en montre rien. */
-    @Test
-    fun leMaterielAttendSonContrat() {
-        fun absents(contrat: String) = PageEspaceCS.absents(Installation("https://residence.example.test", "Résidence", versionContrat = contrat))
-        assertEquals(setOf("materiel"), absents("4.46.9"))
-        assertEquals(emptySet<String>(), absents("4.47.0"))
-    }
-
-    /** Le réglage « Badges et télécommandes », resté au site : avant le contrat 4.48.0, son adresse y ouvrirait « À traiter » (#809). */
-    @Test
-    fun leReglageDesBadgesAttendSonContrat() {
-        fun ailleurs(contrat: String): List<String> {
-            val page = OngletsAdmin.page(ServiceAbsent)
-            val absents = page.absents(Installation("https://residence.example.test", "Résidence", versionContrat = contrat))
-            return OngletsDeLaPage(page.id, page.ecrans.keys, page.renvoieAuSite, admin, surLeSite, absents).ailleurs.map { it.id }
-        }
-        assertFalse("badges" in ailleurs("4.47.0"))
-        assertTrue("lots" in ailleurs("4.47.0"))
-        assertTrue("badges" in ailleurs("4.48.0"))
     }
 
     @Test

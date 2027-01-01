@@ -131,7 +131,7 @@ private fun ChampsObligatoires(saisie: SaisieObjet, objets: List<ObjetRead>, out
     if (creation) {
         Libelle(stringResource(R.string.espacecs_badges_type))
         FlowCapsules(espace = 8.dp) {
-            TypeDObjet.offerts(outils.session.installation, objets).forEach { type ->
+            TypeDObjet.entries.forEach { type ->
                 Pastille(stringResource(type.libelle), saisie.type == type, Modifier.testTag(ReperesMateriel.ficheNature(type.nature.value))) { changer(saisie.de(type)) }
             }
         }
@@ -141,10 +141,8 @@ private fun ChampsObligatoires(saisie: SaisieObjet, objets: List<ObjetRead>, out
         exemple = stringResource(mots.exemple),
     )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (objets.perimetreDuRangement(outils.session.installation)) {
-            Libelle(stringResource(R.string.materiel_rangement))
-            Perimetres(R.string.espacecs_annonces_perimetre, ReperesMateriel.FICHE_PERIMETRE, saisie.lieux, outils.perimetres) { changer(saisie.copy(lieux = it)) }
-        }
+        Libelle(stringResource(R.string.materiel_rangement))
+        Perimetres(R.string.espacecs_annonces_perimetre, ReperesMateriel.FICHE_PERIMETRE, saisie.lieux, outils.perimetres) { changer(saisie.copy(lieux = it)) }
         ChampDeFiche(
             saisie.rangement, { changer(saisie.copy(rangement = it.take(SaisieObjet.RANGEMENT_MAX))) }, R.string.materiel_lieu, ReperesMateriel.FICHE_LIEU,
             exemple = stringResource(R.string.materiel_lieu_exemple),

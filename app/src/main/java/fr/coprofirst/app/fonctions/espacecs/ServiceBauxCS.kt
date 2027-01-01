@@ -23,7 +23,6 @@ import fr.coprofirst.app.fonctions.monlot.ServiceAccesBail
 import fr.coprofirst.app.fonctions.monlot.ServiceAccesBailApi
 import fr.coprofirst.app.fonctions.monlot.lu
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 import java.time.LocalDate
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -41,8 +40,8 @@ interface ServiceBauxCS : ServiceAccesBail {
     /** Ce qui s'est fait sur chaque bail de la résidence, et les baux supprimés (#676). */
     val historiqueDesBaux: HistoriqueDesBaux
 
-    /** Les locataires qui se sont suivis sur un lot (#788) ; `null` : l'installation ne les sert pas encore. */
-    val locatairesDuLot: ServiceLocatairesDuLot?
+    /** Les locataires qui se sont suivis sur un lot (#788). */
+    val locatairesDuLot: ServiceLocatairesDuLot
 
     /** GET /lots/admin/tous : les lots de la résidence — nommer le lot d'un bail, choisir ceux d'un arrivant. */
     suspend fun tousLesLots(): List<LotDuCompte>
@@ -68,9 +67,6 @@ interface ServiceBauxCS : ServiceAccesBail {
      */
     suspend fun publierBienvenue(bail: Int, auGroupe: Boolean): Boolean
 
-    /** La case du groupe s'ouvre cochée (#795) : l'installation l'annonce ainsi à ses résidents. */
-    val groupeDAvance: Boolean
-
     /**
      * POST /bailleur/arrivants/{id}/terminer : terminer un bail (sortie réelle : aujourd'hui côté serveur si absente) ; rend le
      * bail, encore en cours si la sortie est à venir (#734).
@@ -84,7 +80,7 @@ interface ServiceBauxCS : ServiceAccesBail {
 /** L'onglet « Baux » par le client généré, à travers LA porte de la résidence. */
 class ServiceBauxCSApi(private val session: SessionOuverte) : ServiceBauxCS, ServiceAccesBail by ServiceAccesBailApi(session, QuiConfie.Conseil) {
     override val historiqueDesBaux = HistoriqueDesBaux(session, LecteurDeBaux.Conseil)
-    override val locatairesDuLot = ServiceLocatairesDuLotApi.de(session)
+    override val locatairesDuLot: ServiceLocatairesDuLot = ServiceLocatairesDuLotApi(session)
 
     override suspend fun baux(): List<Bail> = session.appeler { b, c ->
         BailleurApi(b, c).getBailleurBauxDuConseil().map { it.lu() }
@@ -134,8 +130,6 @@ class ServiceBauxCSApi(private val session: SessionOuverte) : ServiceBauxCS, Ser
         }
         session.appeler { b, c -> BailleurApi(b, NulsExplicites(c, champs)).patchBailleurArrivantsBailId(bail, identite.propre()) }
     }
-
-    override val groupeDAvance get() = session.installation.sert(VersionContrat.BIENVENUE_AU_GROUPE)
 
     override suspend fun publierBienvenue(bail: Int, auGroupe: Boolean): Boolean =
         session.appeler { b, c -> BailleurApi(b, c).postBailleurArrivantsBailIdBienvenue(bail, BienvenueIn(partagerWhatsapp = auGroupe)).whatsapp }

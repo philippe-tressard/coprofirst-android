@@ -17,7 +17,6 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.coprofirst.app.ThemeCoproFirst
@@ -31,7 +30,6 @@ import fr.coprofirst.app.commun.attendre
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
-import fr.coprofirst.app.commun.onglets.ReperesOnglets
 import fr.coprofirst.app.commun.repartiteur
 import fr.coprofirst.app.commun.residenceSimulee
 import fr.coprofirst.app.commun.toucherTag
@@ -48,7 +46,6 @@ import fr.coprofirst.app.fonctions.profil.AccesSimules
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.OngletVise
 import fr.coprofirst.app.navigation.PagesParDefaut
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -77,8 +74,8 @@ class DemandesInterfaceTest {
         serveurDuResident.close()
     }
 
-    private fun ouvrir(contrat: String = VersionContrat.DEMANDES_DE_BADGE.toString(), sous: String? = null, onglet: String = "badges") {
-        val installation = residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat)
+    private fun ouvrir(sous: String? = null, onglet: String = "badges") {
+        val installation = residenceSimulee("https://residence.test", "Les Glycines")
         val contexte = contexteEspaceCS(serveurCS.session(installation)).copy(ongletVise = OngletVise(onglet, sous))
         val session = serveurDuResident.session(installation)
         ecran.setContent {
@@ -333,7 +330,7 @@ class DemandesInterfaceTest {
                 ouvertes += uri
             }
         }
-        val installation = residenceSimulee("https://residence.test", "Les Glycines", contrat = VersionContrat.DEMANDES_DE_BADGE.toString())
+        val installation = residenceSimulee("https://residence.test", "Les Glycines")
         val contexte = contexteEspaceCS(serveurCS.session(installation)).copy(
             page = PagesParDefaut.toutes.first { it.id == "admin" },
             ongletVise = OngletVise("a_traiter", null),
@@ -343,23 +340,6 @@ class DemandesInterfaceTest {
         ecran.toucherTag(ReperesValidations.traiter(id))
         assertEquals(1, ouvertes.size)
         assertTrue(ouvertes.single(), ouvertes.single().endsWith("#demande-acces-$id"))
-    }
-
-    /** Sous la porte : le parc seul, comme avant, et la file qui accepte ou rejette. */
-    @Test
-    fun uneInstallationPlusAncienneGardeLeParcSeul() {
-        ouvrir(contrat = "4.44.0")
-        ecran.attendreTag(ReperesEspaceCS.BADGES_RECHERCHE)
-        listOf(ReperesDemandes.CLOSES, ReperesDemandes.STOCK, ReperesEspaceCS.BADGES_EN_STOCK).forEach {
-            assertEquals(it, 0, ecran.onAllNodesWithTag(it).fetchSemanticsNodes().size)
-        }
-        assertTrue(conseil.recues.none { "/acces/demandes" in it || "/acces/stock" in it })
-        // Toucher la rubrique ouvre son premier onglet, « Comptes & accès » (#809).
-        ecran.toucherTag(ReperesOnglets.rubrique("À traiter"))
-        ecran.attendreTag(ReperesValidations.COMPTEUR_COMMANDES)
-        assertTrue(conseil.recues.any { "/admin/commandes-acces" in it })
-        listOf("approuver", "rejeter").forEach { ecran.amenerTag("${ReperesValidations.commande(71)}.$it").assertIsEnabled() }
-        assertEquals(0, ecran.onAllNodesWithTag(ReperesValidations.traiter(71)).fetchSemanticsNodes().size)
     }
 
     private companion object {

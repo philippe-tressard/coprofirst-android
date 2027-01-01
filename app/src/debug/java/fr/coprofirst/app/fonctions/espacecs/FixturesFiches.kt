@@ -90,12 +90,12 @@ object FixturesFiches {
             "date_fin": null, "cree_le": "2026-04-01T09:00:00Z"}],
          "acces": [
            {"id": 1, "code": "V-0001", "statut": "actif", "chez_locataire": false, "cree_le": "2026-02-03T09:00:00Z",
-            "porteur_nom": "Claude FICTIF, Sacha EXEMPLE", "porteur_rang": 1, "porteur_id": 31,
+            "porteur_nom": "Claude FICTIF, Sacha EXEMPLE", "porteur_cle": "compte:33,compte:31", "porteur_rang": 1, "porteur_id": 31,
             "porteurs": [{"nom": "Claude FICTIF", "id": 33, "source": "compte"}, {"nom": "Sacha EXEMPLE", "id": 31, "source": "compte"}], "type_acces": "vigik", "type_libelle": "Vigik",
             "statut_libelle": "Actif", "perimetre_libelle": "Bât. A", "lot_id": 12, "lot_libelle": "Logement 31 (lot 12)",
             "commentaire": "Remis à la livraison."},
            {"id": 2, "code": "V-0002", "statut": "actif", "chez_locataire": false, "cree_le": "2026-02-03T09:00:00Z",
-            "porteur_nom": "Stock du conseil", "porteur_rang": 9, "porteurs": [], "type_acces": "vigik", "type_libelle": "Vigik",
+            "porteur_nom": "Stock du conseil", "porteur_cle": "stock", "porteur_rang": 9, "porteurs": [], "type_acces": "vigik", "type_libelle": "Vigik",
             "statut_libelle": "Actif", "perimetre_libelle": "Bât. A", "lot_id": 12, "lot_libelle": "Logement 31 (lot 12)"}],
          "affaires": [
            {"id": 12, "numero": "TK-012", "titre": "Fuite au 3ème étage", "statut": "ouvert", "etat_libelle": "Ouvert",

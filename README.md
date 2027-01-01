@@ -329,7 +329,7 @@ rédige reste dans sa langue.
   fiche, qui montre son étage à son tour. Le dessin et le dépôt des photos restent au site. **Matériel & clés** (coprofirst#4362, #814) — où est chaque clé et chaque matériel de la copropriété, et qui l'a : prendre et rendre d'un appui, confier à un compte, un prestataire ou une personne sans compte, changer la date de retour, la tournée (vu, introuvable, retrouvé), les fiches et leurs photos, l'historique, les étiquettes en PDF, les Archives ; le stock des consommables, dont on prend et qu'on réapprovisionne (coprofirst#4415, #831) ; un bandeau pliable par type ; le périmètre du rangement, à côté du lieu exact (coprofirst#4435, #838) ; l'alerte d'un retour attendu ouvre la fiche. Les écrans de hall sont coupés
   (v3.134.0) : une TV s'appaire depuis Profil › Mes TV.
 - **Paramétrage** (administration et opérateur de la plateforme), en partie :
-  **À traiter** (la file des comptes et des commandes d'accès, celle de l'Espace CS, puis
+  **À traiter** (la file des comptes et des demandes de badge, celle de l'Espace CS, puis
   les demandes de changement de profil : approuver, ou rejeter avec un motif facultatif),
   **Utilisateurs** (recherche, type, état du compte, compteurs ; la fiche d'un compte,
   ses rattachements, et les gestes que le serveur offre : interdire ou réautoriser la

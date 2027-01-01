@@ -41,7 +41,6 @@ import fr.coprofirst.app.fonctions.profil.FixturesProfil
 import fr.coprofirst.app.navigation.EcranResidence
 import fr.coprofirst.app.navigation.OngletVise
 import fr.coprofirst.app.navigation.ouvrirLaPageDePlus
-import fr.coprofirst.app.session.VersionContrat
 import java.time.Instant
 import java.util.Collections
 import java.util.concurrent.CountDownLatch
@@ -112,14 +111,14 @@ class EcranGardeInterfaceTest {
     }
 
     private fun ouvrirLeMateriel() {
-        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = VersionContrat.MATERIEL_ET_CLES.toString()))
+        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
         val contexte = contexteEspaceCS(session).copy(ongletVise = OngletVise("materiel", null))
         ouvrir { ThemeCoproFirst { EcranEspaceCS(contexte) } }
     }
 
     /** La résidence entière : la place d'une page y change avec la largeur (la barre du bas, puis la barre latérale). */
     private fun ouvrirLaResidence() {
-        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = VersionContrat.MATERIEL_ET_CLES.toString()))
+        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
         val sortie = object : GestesDeSortie {
             override fun deconnecter() = Unit
             override fun oublierTout() = Unit

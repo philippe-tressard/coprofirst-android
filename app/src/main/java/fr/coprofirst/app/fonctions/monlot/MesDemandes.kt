@@ -61,7 +61,7 @@ object ReperesMesDemandes {
  */
 @Composable
 internal fun MesDemandes(service: ServiceMesDemandes, version: Int, avis: AvisDuGeste) {
-    if (!service.offertes || LocalHorsLigne.current.consultation != null) return
+    if (LocalHorsLigne.current.consultation != null) return
     val chargeur = rememberChargement(service::lire, version)
     val envoi = rememberEnvoi()
     val ressources = LocalResources.current

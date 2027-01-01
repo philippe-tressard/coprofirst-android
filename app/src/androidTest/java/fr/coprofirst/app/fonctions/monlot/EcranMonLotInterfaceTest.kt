@@ -137,8 +137,8 @@ class EcranMonLotInterfaceTest {
         ecran.toucherTag(ReperesMonLot.GESTES)
         ecran.toucherTag(ReperesMonLot.DEMANDER)
         ecran.attendreTexte("Nouvelle demande d'accès")
-        ecran.toucherTag(ReperesMonLot.ENREGISTRER)
-        ecran.attendreTexte("Sélectionnez un lot") // un lot est exigé
+        ecran.toucherTag(ReperesMesDemandes.raison("perte"))
+        ecran.amenerTag(ReperesMonLot.ENREGISTRER).assertIsNotEnabled() // un lot est exigé
         ecran.attendreTexte("Bât. B / Place 5 & 6 (lot 450)")
         ecran.toucherTexte("Bât. A / Logement 21 (lot 15)")
         ecran.toucherTag(ReperesMonLot.ENREGISTRER)

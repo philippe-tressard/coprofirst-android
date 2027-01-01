@@ -98,8 +98,9 @@ import kotlinx.coroutines.launch
  *
  * Le conseil corrige un accès de sa carte, et l'administrateur supprime celui qui fut saisi par erreur (`fonctions/espacecs/acces`, #821).
  *
- * Divergence déclarée (d'étape, #855) : l'ajout hors stock et l'export restent au site. Le descriptif du site, qui promet d'exporter,
- * se tait (`DescriptifsRelus`, #418).
+ * Le descriptif du site, qui promet de tenir les badges à jour et de les exporter, se tait (`DescriptifsRelus`, #418).
+ *
+ * Divergence déclarée (d'étape, #855) : l'ajout hors stock et l'export restent au site.
  */
 @Composable
 fun OngletBadges(contexte: ContexteOnglet) {
@@ -119,33 +120,31 @@ fun OngletBadges(contexte: ContexteOnglet) {
     val porteurs = remember(charge, etat.type, etat.recherche, etat.enStock) { charge.orEmpty().filtrer(etat.type, etat.recherche, etat.enStock).parPorteur() }
     val demandes = rememberDemandes(contexte, registre = chargeur::relire)
     val liste = rememberLazyListState()
-    val rangs = demandes?.rangs(entete = contexte.entete != null)
+    val rangs = demandes.rangs(entete = contexte.entete != null)
     // Le rang de LA demande, pas celui du stock : la première d'une liste vide prend la place du « rien », et rien d'autre ne bouge.
-    val aMontrer = demandes?.vue?.aMontrer?.let { rangs?.de(it) }
+    val aMontrer = demandes.vue.aMontrer?.let { rangs.de(it) }
     LaunchedEffect(aMontrer) {
         val rang = aMontrer ?: return@LaunchedEffect
         liste.scrollToItem(rang)
-        demandes?.vue?.aMontrer = null
+        demandes.vue.aMontrer = null
     }
     val portee = rememberCoroutineScope()
     val duParc = rememberGestesDuParc(contexte) { corrige ->
         listOf(chargeur, constatsBadges, constatsTelecommandes).forEach { it.relire() }
-        demandes?.lues?.stock?.relire()
+        demandes.lues.stock.relire()
         // Celui qu'on vient de corriger reste sous les yeux, chez son nouveau porteur.
         corrige?.let { etat.accordeon.ouvrir(listOf(it).parPorteur().first().cle) }
     }
     val sur = SurDemande(contexte.session.installation.nom, contexte.idDuCompte, contexte.droits.administrateur, OngletsDuSite.routes[contexte.page.id]?.get(contexte.onglet.id)?.let { OngletsSurLeSite.lien(it, contexte.session.installation.url) })
     // Le parc croît avec la résidence (deux accès par lot occupé) : une liste paresseuse (#539).
     ListeDOnglet(contexte, espacement = Mise.ecart, etat = liste) {
-        if (demandes != null && rangs != null) {
-            demandesATraiter(demandes, sur)
-            // Une ligne du stock montre les siens dans la liste d'en dessous, seuls (`BadgesCopropriete.svelte`, « voirLeStock »).
-            stockDeBadges(demandes) { ligne ->
-                etat.montrerLeStock(TypeAcces.entries.firstOrNull { it.code == ligne.type })
-                portee.launch { liste.animateScrollToItem(rangs.stock + 1) }
-            }
-            blocDOnglet("parc") { TitreDeBloc(stringResource(R.string.stock_registre)) }
+        demandesATraiter(demandes, sur)
+        // Une ligne du stock montre les siens dans la liste d'en dessous, seuls (`BadgesCopropriete.svelte`, « voirLeStock »).
+        stockDeBadges(demandes) { ligne ->
+            etat.montrerLeStock(TypeAcces.entries.firstOrNull { it.code == ligne.type })
+            portee.launch { liste.animateScrollToItem(rangs.stock + 1) }
         }
+        blocDOnglet("parc") { TitreDeBloc(stringResource(R.string.stock_registre)) }
         chargementDOnglet(chargeur, squelette = { SqueletteParc() }) { parc ->
             if (parc.isEmpty()) {
                 blocDOnglet("vide") {
@@ -158,12 +157,12 @@ fun OngletBadges(contexte: ContexteOnglet) {
             } else {
                 parc(
                     parc.size, constats, ouverts, { badgesOuverts = it.badges; telecommandesOuvertes = it.telecommandes },
-                    etat, porteurs, liste, duParc, stockTenu = demandes != null,
+                    etat, porteurs, liste, duParc,
                 )
             }
         }
     }
-    demandes?.let { FeuillesDesDemandes(it) }
+    FeuillesDesDemandes(demandes)
     FeuillesDuParc(charge.orEmpty(), duParc)
 }
 
@@ -176,7 +175,7 @@ private data class EncartsOuverts(val badges: Boolean, val telecommandes: Boolea
 /** Ce qui se montre d'une lecture de constats : rien tant qu'elle n'a pas abouti — un échec ne se dit pas « aucun écart ». */
 private fun EtatChargement<List<ConstatServi>>.lus(): List<ConstatServi> = (this as? EtatChargement.Pret)?.valeur.orEmpty()
 
-/** `total` : tout le parc, filtré ou non ; `stockTenu` : l'installation tient un stock, et le filtre « Où » se propose. */
+/** `total` : tout le parc, filtré ou non. */
 private fun LazyListScope.parc(
     total: Int,
     constats: Constats,
@@ -186,7 +185,6 @@ private fun LazyListScope.parc(
     porteurs: List<PorteurDuParc>,
     liste: LazyListState,
     duParc: GestesDuParc,
-    stockTenu: Boolean,
 ) {
     if (constats.badges.isNotEmpty()) {
         blocDOnglet("constats-badges") {
@@ -212,7 +210,7 @@ private fun LazyListScope.parc(
         ChampRecherche(etat.recherche, { etat.filtrer(recherche = it) }, stringResource(R.string.espacecs_badges_recherche), ReperesEspaceCS.BADGES_RECHERCHE)
     }
     blocDOnglet("types") { FiltreTypes(etat.type) { etat.filtrer(type = it) } }
-    if (stockTenu) blocDOnglet("lieux") { FiltreLieux(etat.enStock) { etat.filtrer(enStock = it) } }
+    blocDOnglet("lieux") { FiltreLieux(etat.enStock) { etat.filtrer(enStock = it) } }
     if (porteurs.isEmpty()) {
         blocDOnglet("aucun") {
             Text(stringResource(R.string.espacecs_badges_aucun_resultat), style = MaterialTheme.typography.bodyMedium, color = LocalCouleurs.current.textMuted)
@@ -394,5 +392,5 @@ private fun SqueletteParc() {
         TypeAcces.Vigik, 0, "0000", stringResource(R.string.squelette_prenom_nom), 0,
         lotLibelle = stringResource(R.string.squelette_lot), statut = "actif",
     )
-    Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) { repeat(3) { LigneDePorteur(PorteurDuParc(exemple.porteurNom, listOf(exemple)), ouvert = false) {} } }
+    Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) { repeat(3) { LigneDePorteur(PorteurDuParc(exemple.porteurNom, listOf(exemple), exemple.porteurCle), ouvert = false) {} } }
 }

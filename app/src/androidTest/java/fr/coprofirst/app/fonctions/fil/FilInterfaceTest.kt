@@ -123,6 +123,16 @@ class FilInterfaceTest {
         ecran.amenerTag("fil.ticket_ouvert:41")
     }
 
+    /** #850 : sans date, l'endroit et l'auteur, jamais « Suite du — ». */
+    @Test
+    fun uneCorrespondanceSansDateNeDitPasDeDate() {
+        serveur.fixes["/api/tickets/recherche"] = TROUVES.replace("\"2026-11-12T09:00:00Z\"", "null")
+        ecran.amenerTag(REPERE_RECHERCHE_DU_FIL).performTextInput("ascenseur")
+        ecran.attendreTexte("2 éléments trouvés")
+        ecran.amenerTag("fil.ticket_mis_a_jour:44")
+        ecran.attendreDescription("Trouvé dans une suite, Conseil syndical, L'ascenseur frotte aussi")
+    }
+
     /** Un refus du serveur laisse le fil entier et le dit : jamais « rien trouvé ». */
     @Test
     fun uneRechercheRefuseeLaisseLeFilEntier() {

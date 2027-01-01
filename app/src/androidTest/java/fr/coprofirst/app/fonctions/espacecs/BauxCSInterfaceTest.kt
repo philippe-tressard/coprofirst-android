@@ -240,7 +240,7 @@ class BauxCSInterfaceTest {
         ecran.attendreDisparitionTag(ReperesMonLot.BAIL_TOUT_RECUPERER)
     }
 
-    /** Le message de bienvenue : jamais au groupe d'office sous la porte du groupe (#795), et le bouton disparaît une fois publié (#670). */
+    /** Le message de bienvenue : décochée, rien ne part au groupe (#795), et le bouton disparaît une fois publié (#670). */
     @Test
     fun leMessageDeBienvenueSePublieUneFois() {
         ouvrirAvecBadges()
@@ -252,6 +252,7 @@ class BauxCSInterfaceTest {
         ecran.attendreTag(ReperesEspaceCS.bienvenue(6))
         ecran.toucherTag(ReperesEspaceCS.bienvenue(6))
         ecran.attendreTexte("Il ne se publie qu'une fois.")
+        ecran.toucherTag(ReperesEspaceCS.BIENVENUE_AU_GROUPE)
         ecran.amenerTag(ReperesEspaceCS.BIENVENUE_AU_GROUPE).assertIsOff()
         ecran.toucherTag(ReperesMonLot.ENREGISTRER)
         ecran.attendreTexte("Message de bienvenue publié")
@@ -267,7 +268,7 @@ class BauxCSInterfaceTest {
         ouvrir(ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX).apply { diffusionAuGroupe = false })
         ecran.deplier(ReperesMonLot.personneDuBail(6))
         ecran.toucherTag(ReperesEspaceCS.bienvenue(6))
-        ecran.toucherTag(ReperesEspaceCS.BIENVENUE_AU_GROUPE)
+        ecran.amenerTag(ReperesEspaceCS.BIENVENUE_AU_GROUPE).assertIsOn()
         ecran.toucherTag(ReperesMonLot.ENREGISTRER)
         ecran.attendreTexte("La diffusion WhatsApp est désactivée")
     }

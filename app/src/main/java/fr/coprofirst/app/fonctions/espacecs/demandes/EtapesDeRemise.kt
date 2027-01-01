@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -52,7 +51,6 @@ import fr.coprofirst.app.commun.OptionDeListe
 import fr.coprofirst.app.commun.Precision
 import fr.coprofirst.app.commun.TexteCourant
 import fr.coprofirst.app.commun.acces.DemandesDeBadge
-import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.fonctions.espacecs.aujourdhui
 import kotlinx.coroutines.launch
