@@ -69,6 +69,7 @@ internal fun OngletContrats(donnees: DonneesPrestataires, service: ServicePresta
     // Un document de contrat s'ouvre dans l'app, à côté de la liste en fenêtre large (#274, coprofirst-ios#279).
     OccuperLaColonneDeFiche()
     Visionneuse(ouverture)
+    AvisOuverture(ouverture, onglet.avis)
     val courants = donnees.contrats
     val carte: @Composable (Contrat) -> Unit = { c ->
         CarteContrat(c, donnees.prestataire(c.prestataireId), service, ouverture, gestes, deplie == c.id) {
@@ -94,7 +95,6 @@ internal fun OngletContrats(donnees: DonneesPrestataires, service: ServicePresta
             contrats.forEach { carte(it) }
         }
         GroupeArchives(archives.size) { archives.forEach { carte(it) } }
-        AvisOuverture(ouverture)
     }
 }
 
