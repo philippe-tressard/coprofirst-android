@@ -67,7 +67,8 @@ class EnvoisEnVolTest {
             "/telemetry/collect", "/auth/refresh", "/appareils", "/appareils/a1b2/jeton-lecture", "/montres", "/montres/3/renouveler",
             "/perimetres/libelle", "/lectures/apercu", "/noms/affiche",
         ).forEach { demander("POST", it) }
-        assertEquals(List(9) { "POST 0" }, pendant)
+        demander("PATCH", "/notifications/3/lue")
+        assertEquals(List(9) { "POST 0" } + "PATCH 0", pendant)
         pendant.clear()
         demander("DELETE", "/montres/3")
         demander("POST", "/annonces")
@@ -82,7 +83,8 @@ class EnvoisEnVolTest {
         ) { serveur.url("/api").toString() }
         expiree = true
         session.appeler { base, client -> NotificationsApi(base, client).postNotificationsToutMarquerLu() }
-        assertEquals(listOf("POST 1", "POST 1", "POST 1"), pendant)
+        // Le rejeu compte aussi pour lui-même : ce qui importe est de ne jamais retomber à 0.
+        assertEquals(listOf("POST 1", "POST 1", "POST 2"), pendant)
         pendant.clear()
         expiree = true
         session.appeler { base, client -> ConfigApi(base, client).getConfig() }

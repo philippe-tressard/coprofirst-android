@@ -74,7 +74,7 @@ class DispositionTenueInterfaceTest {
     private val envois: MutableList<String> = Collections.synchronizedList(mutableListOf())
     private val retenue = CountDownLatch(1)
 
-    /** Les mesures d'audience reçues, leur réponse retenue elle aussi. */
+    /** Les mesures d'audience reçues, puis celles dont la réponse, retenue elle aussi, est partie. */
     private val mesures: MutableList<String> = Collections.synchronizedList(mutableListOf())
     private val portee = CoroutineScope(Dispatchers.IO)
     private lateinit var session: SessionOuverte
@@ -88,6 +88,7 @@ class DispositionTenueInterfaceTest {
             if (chemin == "/api/telemetry/collect") {
                 mesures += methode
                 retenue.await(20, TimeUnit.SECONDS)
+                mesures += "$methode rendue"
             }
             when ("$methode $chemin") {
                 "GET /api/auth/me" -> 200 to FixturesProfil.MOI
@@ -199,7 +200,7 @@ class DispositionTenueInterfaceTest {
         ecran.attendreQue("la mesure est partie") { mesures.size == 1 }
         taille = PORTRAIT
         ecran.attendreDisparitionTag(REPERE_COLONNE)
-        assertEquals("sa réponse est encore retenue", 1L, retenue.count)
+        assertEquals("sa réponse est encore retenue", listOf("POST"), mesures.toList())
     }
 
     private fun ouvrirLAnnonce() {

@@ -14,14 +14,15 @@ import fr.coprofirst.api.routes.AuthApi
 import fr.coprofirst.api.routes.LecturesApi
 import fr.coprofirst.api.routes.MontresApi
 import fr.coprofirst.api.routes.NomsApi
+import fr.coprofirst.api.routes.NotificationsApi
 import fr.coprofirst.api.routes.PerimetresApi
 import fr.coprofirst.api.routes.TelemetryApi
 import fr.coprofirst.app.session.ListeDesLectures.Companion.ID
 import fr.coprofirst.app.session.ListeDesLectures.Companion.muet
 
 /**
- * LA liste des écritures que l'app envoie d'elle-même (#823), par le chemin des routes générées : personne ne les a lancées, aucune
- * réponse ne s'en lit, et rien ne se perd si l'écran change de forme — `EnvoisEnVol` ne les compte pas. Toute autre écriture compte :
+ * LA liste des écritures que l'app envoie d'elle-même (#823), par le chemin des routes générées : personne n'en attend la réponse, et
+ * rien ne se perd si l'écran change de forme — `EnvoisEnVol` ne les compte pas. Toute autre écriture compte :
  * un geste nouveau n'a rien à déclarer, seule une requête automatique s'ajoute ici.
  */
 internal val EnvoisAutomatiques = RoutesNommees(
@@ -35,6 +36,8 @@ internal val EnvoisAutomatiques = RoutesNommees(
         AppareilsApi("", muet).postAppareilsAbonnementJetonLectureRequestConfig(ID.toString(), null).path,
         MontresApi("", muet).postMontresRequestConfig(MontreDemandee(MontreDemandee.Plateforme.WEAROS), null).path,
         MontresApi("", muet).postMontresMontreIdRenouvelerRequestConfig(ID, null).path,
+        // L'alerte qu'on ouvre se marque lue pendant que sa destination s'affiche ; son échec attend dans la cloche (`ParcoursNotifications`).
+        NotificationsApi("", muet).patchNotificationsNotifIdLueRequestConfig(ID, null).path,
         // Les aperçus d'une saisie (`ApercuServi`) : des lectures en POST, redemandées là où la saisie se recompose.
         PerimetresApi("", muet).postPerimetresLibelleRequestConfig(LibellePerimetreEntree(), null).path,
         LecturesApi("", muet).postLecturesApercuRequestConfig(ApercuLectureEntree(), null).path,
