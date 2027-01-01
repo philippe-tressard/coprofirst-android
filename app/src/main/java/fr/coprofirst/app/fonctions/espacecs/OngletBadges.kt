@@ -92,9 +92,10 @@ import kotlinx.coroutines.launch
  *
  * Au-dessus, les demandes à traiter et le stock (`fonctions/espacecs/demandes`, #812), que l'iOS n'a pas encore (coprofirst-ios#908).
  *
+ * Le descriptif du site, qui promet de tenir les badges à jour et de les exporter, se tait (`DescriptifsRelus`, #418).
+ *
  * Divergence déclarée (d'étape, #821) : la liste elle-même se consulte seulement — le crayon du conseil et la corbeille de
- * l'administrateur restent au site, comme l'ajout et l'export. Le descriptif du site, qui promet de les tenir à jour et de les
- * exporter, se tait (`DescriptifsRelus`, #418).
+ * l'administrateur restent au site, comme l'ajout et l'export.
  */
 @Composable
 fun OngletBadges(contexte: ContexteOnglet) {
