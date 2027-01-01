@@ -209,10 +209,12 @@ internal fun MembreSyndicAdmin.lu() = MembreSyndic(
 )
 
 private fun MembreConseil.entree() = MembreCSIn(
-    genre ?: AnnuaireCS.civiliteParDefaut, prenom.orEmpty(), nom.orEmpty(), id, batimentId, etage, estPresident, userId,
+    genre ?: AnnuaireCS.civiliteParDefaut, prenom.orEmpty(), nom.orEmpty(),
+    id = id, batimentId = batimentId, etage = etage, estPresident = estPresident, userId = userId,
 )
 
 private fun MembreSyndic.entree() = MembreSyndicIn(
-    genre ?: AnnuaireCS.civiliteParDefaut, prenom.orEmpty(), nom.orEmpty(), id, fonction.nonVide(), email.nonVide(),
-    AnnuaireCS.champTelephone(telephones), estPrincipal, userId,
+    genre ?: AnnuaireCS.civiliteParDefaut, prenom.orEmpty(), nom.orEmpty(),
+    id = id, fonction = fonction.nonVide(), email = email.nonVide(), telephone = AnnuaireCS.champTelephone(telephones),
+    estPrincipal = estPrincipal, userId = userId,
 )

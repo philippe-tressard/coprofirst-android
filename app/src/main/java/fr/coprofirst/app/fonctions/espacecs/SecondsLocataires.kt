@@ -13,7 +13,6 @@ import fr.coprofirst.app.commun.Chargeur
 import fr.coprofirst.app.commun.EtatChargement
 import fr.coprofirst.app.commun.relireSiRefuse
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 import java.time.Instant
 import java.time.LocalDate
 
@@ -83,7 +82,7 @@ interface ServiceLocatairesDuLot {
     suspend fun successifs(): List<LocatairesSuivis>
 }
 
-class ServiceLocatairesDuLotApi private constructor(private val session: SessionOuverte) : ServiceLocatairesDuLot {
+class ServiceLocatairesDuLotApi(private val session: SessionOuverte) : ServiceLocatairesDuLot {
     override suspend fun seconds() = lire { getAdminSecondsLocataires() }
 
     override suspend fun memeFoyer(cas: SecondLocataire) = lire {
@@ -102,12 +101,6 @@ class ServiceLocatairesDuLotApi private constructor(private val session: Session
 
     private suspend fun lire(appel: AdminApi.() -> List<SecondLocataireLu>) =
         session.appeler { b, c -> AdminApi(b, c).appel().map { it.lu() } }
-
-    companion object {
-        /** `null` : l'installation ne les sert pas encore, et l'écran n'en dit rien. */
-        fun de(session: SessionOuverte): ServiceLocatairesDuLot? =
-            ServiceLocatairesDuLotApi(session).takeIf { session.installation.sert(VersionContrat.LOCATAIRES_DU_LOT) }
-    }
 }
 
 private fun LocataireLu.lu() = LocataireDuLot(ref, nomAffiche, arriveLe, inscritLe, aValider == true, lots)

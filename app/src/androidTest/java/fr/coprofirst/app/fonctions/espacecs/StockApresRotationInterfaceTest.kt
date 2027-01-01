@@ -20,7 +20,6 @@ import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.fonctions.espacecs.demandes.ReperesDemandes
 import fr.coprofirst.app.navigation.OngletVise
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -34,7 +33,7 @@ class StockApresRotationInterfaceTest {
     private val demandes = DemandesSimulees()
     private val conseil = ResidenceSimuleeCS().also { it.demandes = demandes }
     private val serveur = ServeurDeTest().apply { serveur.dispatcher = repartiteur(requete = true, repondre = conseil::repondre) }
-    private val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = VersionContrat.DEMANDES_DE_BADGE.toString()))
+    private val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
 
     @After
     fun fermer() = serveur.close()

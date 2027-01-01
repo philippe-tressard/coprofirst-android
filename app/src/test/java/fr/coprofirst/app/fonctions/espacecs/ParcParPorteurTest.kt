@@ -10,7 +10,7 @@ import org.junit.Test
 
 /** Le parc plié par porteur (coprofirst#4423, `badges-par-porteur.spec.ts` du site) : les groupes, et celui qui s'ouvre. */
 class ParcParPorteurTest {
-    private fun acces(type: TypeAcces, numero: Int, nom: String, rang: Int, enStock: Boolean = false, cle: String? = null) =
+    private fun acces(type: TypeAcces, numero: Int, nom: String, rang: Int, enStock: Boolean = false, cle: String = nom.filter(Char::isLetter)) =
         AccesDuParc(type, numero, "C-$numero", nom, rang, cle, statut = "actif", enStock = enStock)
 
     /** Dans l'ordre servi : les Vigik, puis les télécommandes. */
@@ -58,19 +58,6 @@ class ParcParPorteurTest {
         val etat = EtatDuParc()
         etat.accordeon.basculer(lignes[1].cle, ouvert = false)
         assertEquals(lignes[1], etat.ouvert(lignes))
-    }
-
-    /** Une installation d'avant ne sert pas la clé : deux homonymes, à deux rangs, partagent une ligne, ses badges devant ses télécommandes. */
-    @Test
-    fun sansCleDeuxHomonymesPartagentUneLigne() {
-        val homonymes = listOf(
-            acces(TypeAcces.Vigik, 1, "Alix EXEMPLE", 1), acces(TypeAcces.Vigik, 2, "Alix EXEMPLE", 3), acces(TypeAcces.Vigik, 3, "Céleste ESSAI", 2),
-            acces(TypeAcces.Telecommande, 1, "Alix EXEMPLE", 1),
-        )
-        assertEquals(
-            listOf("Alix EXEMPLE" to listOf("vigik-1", "vigik-2", "telecommande-1"), "Céleste ESSAI" to listOf("vigik-3")),
-            lignes(de = homonymes).dits(),
-        )
     }
 
     @Test

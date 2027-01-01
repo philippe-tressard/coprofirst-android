@@ -8,7 +8,6 @@ import fr.coprofirst.api.modeles.DemandeDetail
 import fr.coprofirst.api.modeles.EntreeIn
 import fr.coprofirst.api.modeles.RemiseIn
 import fr.coprofirst.api.modeles.StatutCommande
-import fr.coprofirst.app.commun.acces.DemandesSimulees
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.validations.ServiceValidationsApi
 import fr.coprofirst.app.commun.validations.file
@@ -16,20 +15,17 @@ import fr.coprofirst.app.fonctions.espacecs.ServeurCS
 import fr.coprofirst.app.fonctions.espacecs.ServiceBadgesApi
 import fr.coprofirst.app.fonctions.espacecs.filtrer
 import fr.coprofirst.app.session.ErreurService
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import java.time.LocalDate
 
 /** Traiter une demande et tenir le stock (coprofirst#4370, #812), par le client GÉNÉRÉ : ce qui se lit et ce qui part. */
 class ServiceDemandesTest {
-    private val banc = ServeurCS(VersionContrat.DEMANDES_DE_BADGE.toString())
+    private val banc = ServeurCS()
     private val demandes = banc.residence.demandes
     private val service = ServiceDemandesApi(banc.session)
 
@@ -42,7 +38,6 @@ class ServiceDemandesTest {
     @Test
     fun chaqueGesteRendLaDemandeAvancee() = runTest {
         val id = demandes.demander(raison = "perte")
-        assertTrue(service.offertes)
         assertEquals("ancien", service.lire(id).etape?.value)
         assertEquals("stock", service.desactiver(id, listOf(7)).etape?.value)
         assertEquals("POST /api/acces/demandes/$id/ancien {\"desactive\":true,\"objet_ids\":[7]}", recue())
@@ -114,22 +109,9 @@ class ServiceDemandesTest {
     }
 
     @Test
-    fun laFileOuvreLesDemandesAuLieuDeLesAccepter() = runTest {
+    fun laFilePorteLesDemandes() = runTest {
         demandes.demander()
         val file = ServiceValidationsApi(banc.session).file()
-        assertEquals(1, file.demandes?.size)
-        assertEquals("les deux gestes d'avant ne se proposent plus", 0, file.commandes.size)
-    }
-
-    /** Sous la porte : ni demande pas à pas ni stock, et la file garde ses deux gestes. Aucune route neuve n'est appelée. */
-    @Test
-    fun uneInstallationPlusAncienneGardeLaFileDAvant() = runTest {
-        ServeurCS("4.44.0").use { ancien ->
-            assertFalse(ServiceDemandesApi(ancien.session).offertes)
-            val file = ServiceValidationsApi(ancien.session).file()
-            assertNull(file.demandes)
-            assertTrue(file.commandes.isNotEmpty())
-            assertFalse(ancien.residence.recues.any { "/acces/demandes" in it })
-        }
+        assertEquals(1, file.demandes.size)
     }
 }

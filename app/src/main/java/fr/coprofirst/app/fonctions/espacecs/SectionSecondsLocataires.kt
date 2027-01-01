@@ -51,8 +51,7 @@ import java.time.LocalDate
 /**
  * « Deux locataires sur un même lot » (`SecondsLocataires.svelte`, coprofirst#4323, #788), entre la file et « Départs » : une même
  * famille, ou un nouveau locataire dont le prédécesseur est resté enregistré. Le serveur dit son hypothèse, le conseil la
- * confirme (« Même foyer ») ou enregistre le départ de celui qui est parti. Se tait quand aucun lot n'a deux locataires, et sur
- * une installation qui ne les sert pas. Dans l'Espace CS seulement, comme le site. `traites` : les comptes traités dans la file
+ * confirme (« Même foyer ») ou enregistre le départ de celui qui est parti. Se tait quand aucun lot n'a deux locataires. Dans l'Espace CS seulement, comme le site. `traites` : les comptes traités dans la file
  * au-dessus — valider le sien ouvre les gestes d'une carte, qui se relit.
  *
  * ⚠️ Divergence déclarée : un refus de « Même foyer » se lit dans la section sur l'iOS ; ici par l'avis, comme les autres gestes d'une
@@ -60,7 +59,7 @@ import java.time.LocalDate
  */
 @Composable
 internal fun SectionSecondsLocataires(contexte: ContexteOnglet, traites: Int) {
-    val service = remember(contexte.session) { ServiceLocatairesDuLotApi.de(contexte.session) } ?: return
+    val service = remember(contexte.session) { ServiceLocatairesDuLotApi(contexte.session) }
     SectionSecondsLocataires(service, contexte.avis, contexte.actualisation, traites)
 }
 

@@ -27,18 +27,6 @@ object FixturesEspaceCS {
         compte(503, "Alix", "Modèle", "aidant", "externe", "2026-11-08T07:00:00Z", """, "prenom_aide": "Claude", "nom_aide": "Fictif"""", aide = "Claude FICTIF"),
     ).joinToString(",") + "]"
 
-    /** GET /admin/commandes-acces → `[CommandeAccesEnAttente]`. */
-    const val COMMANDES = """
-        [
-          {"id": 71, "user_id": 31, "lot_id": 12, "type": "vigik", "quantite": 2, "statut": "en_attente",
-           "demandeur_nom": "Sacha Exemple", "lot": "Lot 12 — appartement", "batiment": "Bâtiment A",
-           "cree_le": "2026-11-03T10:00:00Z"},
-          {"id": 72, "user_id": 32, "lot_id": 104, "type": "telecommande", "quantite": 1, "statut": "en_attente",
-           "demandeur_nom": "Morgan Fictif", "lot": "Lot 104 — parking", "batiment": null,
-           "cree_le": "2026-11-07T15:00:00Z"}
-        ]
-    """
-
     /**
      * POST /admin/comptes/{id}/traiter → `CompteTraiteResult`. Le 502 n'est pas dans
      * l'import : l'avertissement du serveur, que l'app montre tel quel.
@@ -56,9 +44,6 @@ object FixturesEspaceCS {
     fun accueil(groupe: String?) = """{"ok": true, "notifications_envoyees": 2, "email_syndic": true, "ticket_suivi": null,
         "annonce_publiee": true, "consignes_transmises": true${groupe?.let { ""","groupe": "$it"""" }.orEmpty()}}"""
 
-    /** POST /admin/commandes-acces/{id}/traiter → `CommandeTraitee`. */
-    fun commandeTraitee(accepter: Boolean) = """{"statut": "${if (accepter) "acceptee" else "refusee"}"}"""
-
     /**
      * GET /acces/admin/vigiks → `[AccesAdminOut]`. Les rangs suivent le NOM : « Basile
      * Fictif » (rang 1) passe avant « Alix Exemple » (rang 2) bien que son prénom vienne après.
@@ -69,21 +54,21 @@ object FixturesEspaceCS {
      */
     const val VIGIKS = """
         [
-          {"id": 1, "code": "4521", "porteur_id": 21, "porteur_nom": "Alix Exemple", "porteur_rang": 2,
+          {"id": 1, "code": "4521", "porteur_id": 21, "porteur_nom": "Alix Exemple", "porteur_cle": "compte:21", "porteur_rang": 2,
            "lot_id": 12, "lot_libelle": "Logement 12", "perimetre_cible": ["copropriete", "bat_a"],
            "perimetre_libelle": "Bât. A", "statut": "actif", "chez_locataire": false,
            "cree_le": "2026-02-10T09:00:00Z", "exception_cs": true,
            "modifie_le": "2026-12-18T10:30:00Z", "modifie_par_nom": "Céleste Inventé",
            "commentaire": "Ouvre aussi le bât. B : décision du conseil du 12 mars."},
-          {"id": 2, "code": "417D5927", "porteur_id": 22, "porteur_nom": "Basile Fictif", "porteur_rang": 1,
+          {"id": 2, "code": "417D5927", "porteur_id": 22, "porteur_nom": "Basile Fictif", "porteur_cle": "compte:22", "porteur_rang": 1,
            "lot_id": 21, "lot_libelle": "Logement 21", "perimetre_cible": ["copropriete", "bat_b"],
            "perimetre_libelle": "Bât. B", "statut": "perdu", "chez_locataire": true, "locataire_nom": "Camille EXEMPLE",
            "cree_le": "2026-03-02T09:00:00Z"},
-          {"id": 6, "code": "5806", "porteur_id": null, "porteur_nom": "Désiré Modèle", "porteur_rang": 3,
+          {"id": 6, "code": "5806", "porteur_id": null, "porteur_nom": "Désiré Modèle", "porteur_cle": "nom:modele-desire", "porteur_rang": 3,
            "porteur_sans_compte": true, "lot_id": 31, "lot_libelle": "Logement 31",
            "perimetre_cible": ["copropriete", "bat_a"], "perimetre_libelle": "Bât. A", "statut": "actif",
            "chez_locataire": false, "cree_le": "2026-06-11T09:00:00Z"},
-          {"id": 4, "code": "7731", "porteur_id": null, "porteur_nom": "Céleste Inventé", "porteur_rang": 4,
+          {"id": 4, "code": "7731", "porteur_id": null, "porteur_nom": "Céleste Inventé", "porteur_cle": "prestataire:7", "porteur_rang": 4,
            "prestataire_id": 7, "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "", "statut": "suspendu",
            "chez_locataire": false, "cree_le": "2025-12-01T09:00:00Z", "modifie_le": "2026-11-05T08:00:00Z", "modifie_par_nom": "  "}
         ]
@@ -91,7 +76,7 @@ object FixturesEspaceCS {
 
     /** GET /acces/admin/vigiks → `[AccesAdminOut]` : le badge d'une seconde « Alix Exemple », au même rang (coprofirst#4424, #841). */
     const val HOMONYME = """
-        [{"id": 9, "code": "9009", "porteur_id": 29, "porteur_nom": "Alix Exemple", "porteur_rang": 2,
+        [{"id": 9, "code": "9009", "porteur_id": 29, "porteur_nom": "Alix Exemple", "porteur_cle": "compte:29", "porteur_rang": 2,
           "lot_id": 41, "lot_libelle": "Logement 41", "perimetre_cible": [], "perimetre_libelle": "", "statut": "actif",
           "chez_locataire": false, "cree_le": "2026-07-01T09:00:00Z"}]
     """
@@ -102,11 +87,11 @@ object FixturesEspaceCS {
      */
     const val TELECOMMANDES = """
         [
-          {"id": 3, "code": "TC-0042", "porteur_id": 21, "porteur_nom": "Alix Exemple", "porteur_rang": 2,
+          {"id": 3, "code": "TC-0042", "porteur_id": 21, "porteur_nom": "Alix Exemple", "porteur_cle": "compte:21", "porteur_rang": 2,
            "lot_id": 104, "lot_libelle": "Place 104", "perimetre_cible": ["parking"],
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
            "cree_le": "2026-04-18T09:00:00Z", "exception_cs": false, "commentaire": "   "},
-          {"id": 5, "code": "TC-0007", "porteur_id": null, "porteur_nom": "—", "porteur_rang": 5,
+          {"id": 5, "code": "TC-0007", "porteur_id": null, "porteur_nom": "—", "porteur_cle": "inconnu", "porteur_rang": 5,
            "lot_id": 105, "lot_libelle": "Place 105", "perimetre_cible": ["parking"],
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
            "cree_le": "2026-05-09T09:00:00Z", "personne_exterieure": {"id": 2, "fonction": "Aide à domicile",
@@ -154,7 +139,7 @@ object FixturesEspaceCS {
     fun grandParc(n: Int): String = (0 until n + SUIVANTS).joinToString(",", "[", "]") { i ->
         val id = PREMIER_DU_GRAND_PARC + i
         val nom = if (i < n) "Alix Exemple" else "Basile Fictif ${i - n + 1}"
-        """{"id": $id, "code": "G$id", "porteur_id": $id, "porteur_nom": "$nom", "porteur_rang": $i,
+        """{"id": $id, "code": "G$id", "porteur_id": $id, "porteur_nom": "$nom", "porteur_cle": "$nom", "porteur_rang": $i,
            "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "", "statut": "actif",
            "chez_locataire": false, "cree_le": "2026-02-10T09:00:00Z"}"""
     }

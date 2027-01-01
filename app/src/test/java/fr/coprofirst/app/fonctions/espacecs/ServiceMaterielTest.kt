@@ -11,8 +11,6 @@ import fr.coprofirst.app.commun.acces.PersonneExterieure
 import fr.coprofirst.app.commun.relireSiRefuse
 import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.session.ErreurService
-import fr.coprofirst.app.session.Installation
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -35,7 +33,7 @@ import java.time.LocalDate
 
 /** « Matériel & clés » (coprofirst#4362, #814), par le client GÉNÉRÉ : ce qui se lit, ce que la carte en fait, et ce qui part au serveur. */
 class ServiceMaterielTest {
-    private val banc = ServeurCS(VersionContrat.MATERIEL_ET_CLES.toString())
+    private val banc = ServeurCS()
     private val service = ServiceMaterielApi(banc.session)
 
     private suspend fun objet(id: Int) = service.tout().first { it.id == id }
@@ -215,7 +213,6 @@ class ServiceMaterielTest {
     /** #838 : le périmètre s'ajoute au lieu exact, pour les trois types, et la recherche le lit. */
     @Test
     fun leRangementDitSonPerimetre() = runTest {
-        banc.residence.materiel.perimetreDuRangement = true
         assertEquals("non précisé, le lieu exact seul", "Tiroir", service.ajouter(SaisieObjet(libelle = "Cave", rangement = "Tiroir").aCreer()).ouSeRange)
         assertFalse(recue(), "rangement_perimetre" in recue())
         TypeDObjet.entries.forEach { type ->
@@ -231,19 +228,6 @@ class ServiceMaterielTest {
             assertEquals("une liste vide l'efface", "", service.corriger(range.id, fiche.copy(lieux = emptySet()).aCorriger()).rangementLieu)
             assertTrue(recue(), "\"rangement_perimetre\":[]" in recue())
         }
-    }
-
-    /** La porte 4.56.0 : une installation plus ancienne ne propose pas le champ, et ne reçoit rien d'elle qui le nomme. */
-    @Test
-    fun lePerimetreDuRangementSeProposeOuLInstallationLeTient() = runTest {
-        fun installation(contrat: VersionContrat) = Installation("https://residence.test", "Les Glycines", contrat.toString())
-        val anciennes = service.tout()
-        assertTrue(anciennes.perimetreDuRangement(installation(VersionContrat.PERIMETRE_DU_RANGEMENT)))
-        assertFalse(anciennes.perimetreDuRangement(installation(VersionContrat.CONSOMMABLES)))
-        service.corriger(1, SaisieObjet.de(objet(1)).copy(note = "x").aCorriger())
-        assertFalse(recue(), "rangement_perimetre" in recue())
-        banc.residence.materiel.perimetreDuRangement = true
-        assertTrue("le lieu servi, même vide, le prouve", service.tout().perimetreDuRangement(installation(VersionContrat.CONSOMMABLES)))
     }
 
     @Test
@@ -308,7 +292,8 @@ class ServiceMaterielTest {
     /** Une release qui change une longueur se voit ici. */
     @Test
     fun lesLongueursSontCellesDuContrat() {
-        val champs = listOf("../contrat/openapi.json", "../contrat/au-dessus/openapi.json").map(::File).filter { it.exists() }
+        // Le contrat d'au-dessus d'abord, tant qu'il est là : la quantité y va jusqu'au stock d'un consommable (#831).
+        val champs = listOf("../contrat/au-dessus/openapi.json", "../contrat/openapi.json").map(::File).filter { it.exists() }
             .map { Json.parseToJsonElement(it.readText()).jsonObject["components"]!!.jsonObject["schemas"]!!.jsonObject }
             .firstNotNullOf { it["ObjetCree"]?.jsonObject }["properties"]!!.jsonObject
         fun borne(champ: String, cle: String): Int {

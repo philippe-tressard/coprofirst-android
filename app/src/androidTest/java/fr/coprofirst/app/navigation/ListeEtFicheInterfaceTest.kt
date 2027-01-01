@@ -246,7 +246,7 @@ internal object UneAffaireServie {
         "colonne_kanban": "cs", "frequence_libelle": "", "nouveau": false, "nom_proprietaire": "", "perimetre_libelle": "",
         "archivee": false, "suivi_kanban": true, "prestataires": [], "a_la_main": "CS"}"""
     const val REFERENTIELS = """{"categories": [{"code": "panne", "libelle": "Panne", "emoji": "🛠️", "description": "",
-        "carnet": true, "reservee": false, "permise": true, "en_tete": false, "sections_essentielles": []}],
+        "carnet": true, "intervenant": true, "reservee": false, "permise": true, "en_tete": false, "sections_essentielles": []}],
         "statuts": [{"code": "ouvert", "libelle": "Ouvert", "clos": false, "proposable": true, "colonne_kanban": "cs"}],
         "colonnes_kanban": [{"code": "cs", "libelle": "CS (en cours)", "libelle_court": "CS"},
                             {"code": "termine", "libelle": "Terminé", "libelle_court": "Terminé"}],
