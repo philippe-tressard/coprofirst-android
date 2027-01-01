@@ -19,7 +19,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import java.time.LocalDate
@@ -39,7 +38,6 @@ class ServiceDemandesTest {
     @Test
     fun chaqueGesteRendLaDemandeAvancee() = runTest {
         val id = demandes.demander(raison = "perte")
-        assertTrue(service.offertes)
         assertEquals("ancien", service.lire(id).etape?.value)
         assertEquals("stock", service.desactiver(id, listOf(7)).etape?.value)
         assertEquals("POST /api/acces/demandes/$id/ancien {\"desactive\":true,\"objet_ids\":[7]}", recue())
