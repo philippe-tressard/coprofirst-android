@@ -229,5 +229,5 @@ internal fun EtapeFacturation(geste: GesteDEtape) {
     geste.Pied(
         "facturation.relire", stringResource(if (impossible == null) R.string.demandes_relire_envoyer else R.string.demandes_relire_terminer),
         actif = impossible != null || centimes != null,
-    ) { geste.gestes.depart = Depart.Facturation(demande.id, centimes, sansEnvoi = impossible != null) }
+    ) { geste.gestes.vue.depart = Depart.Facturation(demande.id, centimes, sansEnvoi = impossible != null) }
 }

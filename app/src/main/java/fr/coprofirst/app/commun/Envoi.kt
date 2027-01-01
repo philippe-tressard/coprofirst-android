@@ -136,7 +136,7 @@ fun rememberEtatDeFeuille(enCours: Boolean, retenue: Boolean = false): SheetStat
 
 /**
  * L'envoi d'un écran, lié à sa composition : il s'annule quand l'écran se quitte. Une rotation, un pli, un thème ou une taille de texte
- * qui change ne le quittent pas (#817) : l'activité ne se recrée pas (`configChanges` du manifeste). La langue, si. Ce que
+ * qui change ne le quittent pas (#817) : l'activité ne se recrée pas (`configChanges` du manifeste) ; la langue la recrée, mais attend la réponse (`apresLesEnvois`, #823). Ce que
  * tourner déplacerait (la fiche qu'une liste tient, la liste d'à côté) attend la réponse à sa place (`dispositionTenue`, #823).
  */
 @Composable

@@ -123,6 +123,6 @@ private fun GestesDuStock(stock: StockOut, gestes: GestesDemandes) = Column(vert
     } else {
         BoutonContour(R.string.stock_ajouter, ajouter, actif = enLigne.actif) { gestes.ouvrirAjout("") }
     }
-    BoutonContour(R.string.stock_envoyer, enLigne.modifier.testTag(ReperesDemandes.STOCK_ENVOYER), actif = enLigne.actif) { gestes.depart = Depart.Stock }
+    BoutonContour(R.string.stock_envoyer, enLigne.modifier.testTag(ReperesDemandes.STOCK_ENVOYER), actif = enLigne.actif) { gestes.vue.depart = Depart.Stock }
     stock.dernierEnvoiLe?.let { Note(stringResource(R.string.stock_envoye_le, FormatsDuSite.date(it.toInstant()))) }
 }

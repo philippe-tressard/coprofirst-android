@@ -56,6 +56,10 @@ object LangueAppliquee {
         return effective(propre, appareil) != LangueDeLInterface.langue
     }
 
+    /** L'appareil, tel que `configuration` le dit, change-t-il la langue que `affiche`, enveloppé, montre ? */
+    fun change(affiche: Context, configuration: Configuration): Boolean =
+        effective(choixGarde(affiche), deLAppareil(configuration)) != affiche.resources.configuration.locales[0].language
+
     /**
      * Le contexte de `base` dans la langue appliquée ; [LangueDeLInterface] la suit. Le lint de
      * ce module ne voit pas le bundle des apps : chacune y désactive le découpage par langue

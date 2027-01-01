@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 
 /** Ce que l'onglet retient d'une rotation à l'autre : la demande dépliée — une à la fois, ouvertes et closes ensemble — et ses replis. */
 @Stable
-internal class VueDemandes(ouverte: Int? = null, reprise: String? = null, closes: Boolean = false, closesLues: Boolean = false, ajout: String? = null, saisie: Boolean = false) {
+internal class VueDemandes(ouverte: Int? = null, reprise: String? = null, closes: Boolean = false, closesLues: Boolean = false, ajout: String? = null, saisie: Boolean = false, depart: Depart? = null) {
     var ouverte by mutableStateOf(ouverte)
         private set
 
@@ -47,6 +47,9 @@ internal class VueDemandes(ouverte: Int? = null, reprise: String? = null, closes
 
     /** Le conseil saisit une demande au nom de quelqu'un (#826). */
     var saisie by mutableStateOf(saisie)
+
+    /** L'envoi qu'on relit avant qu'il parte. */
+    var depart by mutableStateOf(depart)
 
     /** La demande à amener à l'écran, une fois dessinée. */
     var aMontrer by mutableStateOf<Int?>(null)
@@ -75,8 +78,8 @@ internal class VueDemandes(ouverte: Int? = null, reprise: String? = null, closes
 
     companion object {
         val Saver = listSaver<VueDemandes, Any?>(
-            save = { listOf(it.ouverte, it.reprise, it.closes, it.closesLues, it.ajout, it.saisie) },
-            restore = { VueDemandes(it[0] as Int?, it[1] as String?, it[2] as Boolean, it[3] as Boolean, it[4] as String?, it[5] as Boolean) },
+            save = { listOf(it.ouverte, it.reprise, it.closes, it.closesLues, it.ajout, it.saisie, it.depart?.garde()) },
+            restore = { VueDemandes(it[0] as Int?, it[1] as String?, it[2] as Boolean, it[3] as Boolean, it[4] as String?, it[5] as Boolean, Depart.relu(it.getOrNull(6))) },
         )
     }
 }
@@ -85,6 +88,16 @@ internal class VueDemandes(ouverte: Int? = null, reprise: String? = null, closes
 internal sealed interface Depart {
     data class Facturation(val demande: Int, val centimes: Int?, val sansEnvoi: Boolean) : Depart
     data object Stock : Depart
+
+    /** Ce qu'un écran recréé en retrouve (#823) : le stock, rien ; une facturation, ses trois valeurs. */
+    fun garde(): ArrayList<Any?> = when (this) {
+        Stock -> arrayListOf()
+        is Facturation -> arrayListOf(demande, centimes, sansEnvoi)
+    }
+
+    companion object {
+        fun relu(garde: Any?): Depart? = (garde as? List<*>)?.let { if (it.isEmpty()) Stock else Facturation(it[0] as Int, it[1] as Int?, it[2] as Boolean) }
+    }
 }
 
 /** Les quatre lectures de l'onglet : les demandes ouvertes, les closes, la demande dépliée, et le stock. */
@@ -123,9 +136,6 @@ internal class GestesDemandes(
 
     /** Le repère du bouton dont le geste est parti ; les autres attendent. */
     val enCours: String? get() = touche.takeIf { envoi.enCours }
-
-    /** L'envoi qu'on relit avant qu'il parte. */
-    var depart by mutableStateOf<Depart?>(null)
 
     val lues: LecturesDemandes get() = lectures()
 
@@ -215,7 +225,7 @@ internal class GestesDemandes(
     fun envoyer(depart: Depart, canaux: List<ApercuCanal>) {
         when (depart) {
             // L'aperçu a dit pourquoi rien ne peut partir : il n'y a rien à envoyer.
-            Depart.Stock -> if (canaux.none { it.actif }) this.depart = null else envoiDApercu.lancer(effacer = true) {
+            Depart.Stock -> if (canaux.none { it.actif }) vue.depart = null else envoiDApercu.lancer(effacer = true) {
                 lues.stock.etat = EtatChargement.Pret(service.envoyerStock())
                 fermerSur(R.string.stock_envoye)
             }
@@ -232,7 +242,7 @@ internal class GestesDemandes(
     }
 
     fun fermerApercu() {
-        depart = null
+        vue.depart = null
         envoiDApercu.oublier()
         avis.feuilleFermee()
     }
