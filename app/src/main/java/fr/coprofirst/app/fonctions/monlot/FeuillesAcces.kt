@@ -4,23 +4,12 @@
 package fr.coprofirst.app.fonctions.monlot
 
 import android.content.res.Resources
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,38 +19,43 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.modeles.CommandeAccesCreate.Raison
+import fr.coprofirst.api.modeles.ConditionsCommande
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.BoutonPlein
 import fr.coprofirst.app.commun.BoutonPleinDestructif
-import fr.coprofirst.app.commun.EnteteRequis
 import fr.coprofirst.app.commun.FeuilleDeSaisie
-import fr.coprofirst.app.commun.Libelle
-import fr.coprofirst.app.commun.LigneDeChoix
 import fr.coprofirst.app.commun.MessageErreur
+import fr.coprofirst.app.commun.acces.AnnonceDeFacturation
 import fr.coprofirst.app.commun.acces.ChampsPersonneExterieure
+import fr.coprofirst.app.commun.acces.ChoixTypeAcces
+import fr.coprofirst.app.commun.acces.CommentaireDeDemande
+import fr.coprofirst.app.commun.acces.Facturation
+import fr.coprofirst.app.commun.acces.MotifEtCommentaire
+import fr.coprofirst.app.commun.acces.ObjetDeLaDemande
+import fr.coprofirst.app.commun.acces.PhrasesDeFacturation
 import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.acces.rememberSaisieDePersonne
-import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.commun.rememberEtatDeFeuille
 import fr.coprofirst.app.session.ErreurService
 
-/** La quantité qu'une demande admet (le pas de l'iOS). */
-private val QUANTITES = 1..5
+/** Le commentaire du demandeur se lit par lui et par le conseil. */
+private val COMMENTAIRE = CommentaireDeDemande(R.string.espacecs_badges_commentaire, R.string.demandes_commentaire_aide, R.string.demandes_commentaire_indication)
+
+private val PHRASES = PhrasesDeFacturation(
+    R.string.demandes_vous_facturera, R.string.demandes_bailleur, R.string.demandes_bailleur_montant, R.string.demandes_bailleur_suite,
+)
 
 /**
  * « Nouvelle demande d'accès » (`FormulaireDemandeAcces.svelte`) : type, un de SES lots, quantité, motif à choisir et commentaire, et ce
@@ -81,29 +75,30 @@ fun FeuilleDemander(lots: List<LotDuCompte>, service: ServiceMonLot, fermer: () 
         service.demander(DemandeAcces(type, lot, quantite, motif, raison))
         fait()
     }) {
-        ChoixType(type) { type = it }
-        if (suivies) EnteteRequis(stringResource(R.string.monlot_lot_concerne), vide = lotId == null) else Libelle(stringResource(R.string.monlot_lot_concerne))
         // Seuls SES lots : `/lots/mes-lots` ne sert jamais celui d'un voisin.
-        Column(Modifier.selectableGroup().testTag(ReperesMonLot.DEMANDE_LOT)) {
-            lots.forEach { lot -> Choix(lot.designation(), lotId == lot.id) { lotId = lot.id } }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.monlot_quantite), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-            IconButton(onClick = { quantite-- }, enabled = quantite > QUANTITES.first) {
-                Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.monlot_moins))
-            }
-            Text(FormatsDuSite.nombre(quantite), style = MaterialTheme.typography.titleMedium)
-            IconButton(onClick = { quantite++ }, enabled = quantite < QUANTITES.last) {
-                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.monlot_plus))
-            }
-        }
+        ObjetDeLaDemande(type, { type = it }, lots.map { it.id to it.designation() }, lotId, { lotId = it }, quantite, { quantite = it }, requis = suivies)
         if (suivies) {
-            MotifEtCommentaire(raison, { raison = it }, motif) { motif = it }
-            AnnonceDeFacturation(service.demandes, lotId, type, quantite)
+            MotifEtCommentaire(raison, { raison = it }, COMMENTAIRE, motif) { motif = it }
+            AnnonceDeFacturation(conditions(service.demandes, lotId)?.let { Facturation.annoncee(it.prix, it.factureAuBailleur, type, quantite) }, PHRASES)
         } else {
             MotifEcrit(motif) { motif = it }
         }
     }
+}
+
+/** Ce qu'un badge coûtera pour ce lot ; illisible, l'annonce se tait et l'envoi reste possible. */
+@Composable
+private fun conditions(service: ServiceMesDemandes, lot: Int?): ConditionsCommande? {
+    var conditions by remember { mutableStateOf<ConditionsCommande?>(null) }
+    LaunchedEffect(lot) {
+        conditions = null
+        conditions = try {
+            lot?.let { service.conditions(it) }
+        } catch (_: ErreurService) {
+            null
+        }
+    }
+    return conditions
 }
 
 /** Le motif écrit d'une installation d'avant les motifs à choisir. */
@@ -130,7 +125,7 @@ fun FeuilleDeclarer(service: ServiceMonLot, fermer: () -> Unit, fait: (importRes
         val saisi = code.trim().ifEmpty { throw ErreurService.Refus(it.getString(R.string.monlot_saisir_un_code), 0) }
         fait(service.declarer(type, saisi))
     }) { envoyer ->
-        ChoixType(type) { type = it }
+        ChoixTypeAcces(type) { type = it }
         OutlinedTextField(
             value = code,
             onValueChange = { code = it },
@@ -206,16 +201,3 @@ internal fun Feuille(
         }
     }
 }
-
-@Composable
-private fun ChoixType(type: TypeAcces, choisir: (TypeAcces) -> Unit) {
-    Libelle(stringResource(R.string.monlot_type_d_acces))
-    Column(Modifier.selectableGroup()) {
-        TypeAcces.entries.forEach { t -> Choix(t.libelle, t == type) { choisir(t) } }
-    }
-}
-
-/** Un choix parmi d'autres, d'une touche sur sa ligne. */
-@Composable
-internal fun Choix(libelle: String, retenu: Boolean, choisir: () -> Unit) =
-    LigneDeChoix(libelle, Modifier.selectable(retenu, role = Role.RadioButton, onClick = choisir)) { RadioButton(selected = retenu, onClick = null) }

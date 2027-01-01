@@ -115,13 +115,15 @@ fun OngletBadges(contexte: ContexteOnglet) {
     val demandes = rememberDemandes(contexte, registre = chargeur::relire)
     val liste = rememberLazyListState()
     val rangs = demandes?.rangs(entete = contexte.entete != null)
-    LaunchedEffect(demandes?.vue?.aMontrer, rangs?.stock) {
-        val rang = demandes?.vue?.aMontrer?.let { rangs?.de(it) } ?: return@LaunchedEffect
+    // Le rang de LA demande, pas celui du stock : la première d'une liste vide prend la place du « rien », et rien d'autre ne bouge.
+    val aMontrer = demandes?.vue?.aMontrer?.let { rangs?.de(it) }
+    LaunchedEffect(aMontrer) {
+        val rang = aMontrer ?: return@LaunchedEffect
         liste.scrollToItem(rang)
-        demandes.vue.aMontrer = null
+        demandes?.vue?.aMontrer = null
     }
     val portee = rememberCoroutineScope()
-    val sur = SurDemande(contexte.session.installation.nom, contexte.idDuCompte, OngletsDuSite.routes[contexte.page.id]?.get(contexte.onglet.id)?.let { OngletsSurLeSite.lien(it, contexte.session.installation.url) })
+    val sur = SurDemande(contexte.session.installation.nom, contexte.idDuCompte, contexte.droits.administrateur, OngletsDuSite.routes[contexte.page.id]?.get(contexte.onglet.id)?.let { OngletsSurLeSite.lien(it, contexte.session.installation.url) })
     // Le parc croît avec la résidence (deux accès par lot occupé) : une liste paresseuse (#539).
     ListeDOnglet(contexte, espacement = Mise.ecart, etat = liste) {
         if (demandes != null && rangs != null) {

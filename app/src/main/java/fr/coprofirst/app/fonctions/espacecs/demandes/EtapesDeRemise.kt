@@ -162,7 +162,7 @@ internal fun EtapeRemise(geste: GesteDEtape, moi: Int?) {
             }
         }
     }
-    Precision(stringResource(R.string.demandes_prevenu))
+    Precision(ceQuIlApprend(demande.sansCompte, R.string.demandes_prevenu))
     val ou = RemiseIn.Lieu.entries.firstOrNull { it.value == lieu && it != RemiseIn.Lieu.UNKNOWN_DEFAULT_OPEN_API }
     val remisPar = par
     geste.Pied(
@@ -225,6 +225,7 @@ internal fun EtapeFacturation(geste: GesteDEtape) {
     val facture = demande.proprietaireNom.takeIf { demande.locataire && it.isNotBlank() }
     Precision(facture?.let { stringResource(R.string.demandes_facture_nom, it) } ?: stringResource(R.string.demandes_facture_proprietaire))
     if (demande.recapA.isNotEmpty()) Precision(stringResource(R.string.demandes_recap_a, demande.recapA.joinToString(", ")))
+    if (demande.sansCompte == true) Precision(stringResource(R.string.demandes_sans_compte_aide))
     // La date ou le lieu se corrigent tant que rien n'est parti.
     BoutonDeCarte(R.string.demandes_corriger_remise, Modifier.testTag(ReperesDemandes.geste("remise.reprendre"))) { geste.gestes.vue.reprise = Etape.Remise.code }
     geste.Pied(

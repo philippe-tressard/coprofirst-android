@@ -21,6 +21,7 @@ import fr.coprofirst.app.commun.BoutonDeCarte
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.FlowCapsules
 import fr.coprofirst.app.commun.Note
+import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.Precision
 import fr.coprofirst.app.commun.acces.DemandesDeBadge
 import fr.coprofirst.app.commun.acces.EtatDeDemande
@@ -73,6 +74,7 @@ internal fun CarteDemandeEnAttente(demande: DemandeLigne, ou: OuTraiter) = Carte
         FlowCapsules(espace = 8.dp) {
             Note(FormatsDuSite.dateCourte(demande.creeLe.toInstant()))
             EtatDeDemande(demande)
+            if (demande.sansCompte == true) PastilleTeinte(stringResource(R.string.espacecs_badges_sans_compte), "badge-gray", compacte = true)
         }
         val ouvrir = ou.ouvrir
         val repere = ReperesValidations.traiter(demande.id)

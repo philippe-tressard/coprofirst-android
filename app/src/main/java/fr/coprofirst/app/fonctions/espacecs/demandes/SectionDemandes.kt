@@ -51,10 +51,11 @@ private fun rememberDemandes(service: ServiceDemandes, contexte: ContexteOnglet,
     val envoi = rememberEnvoi()
     val envoiDApercu = rememberEnvoi()
     val envoiDAjout = rememberEnvoi()
+    val envoiDeSaisie = rememberEnvoi()
     val portee = rememberCoroutineScope()
     val ressources = LocalResources.current
-    val gestes = remember(service, vue, envoi, envoiDApercu, envoiDAjout, contexte.avis, ressources, portee) {
-        GestesDemandes(service, vue, envoi, envoiDApercu, envoiDAjout, contexte.avis, ressources, { lectures }, portee) { relireLeRegistre() }
+    val gestes = remember(service, vue, envoi, envoiDApercu, envoiDAjout, envoiDeSaisie, contexte.avis, ressources, portee) {
+        GestesDemandes(service, vue, envoi, envoiDApercu, envoiDAjout, envoiDeSaisie, contexte.avis, ressources, { lectures }, portee) { relireLeRegistre() }
     }
     MontrerLaDemandeVisee(contexte, gestes)
     return gestes
@@ -93,7 +94,7 @@ internal val STOCK_GARDE = Saver<StockOut?, String>(
     restore = { garde -> runCatching { Serializer.kotlinxSerializationJson.decodeFromString(StockOut.serializer(), garde) }.getOrNull() },
 )
 
-/** Les deux feuilles qui s'ouvrent d'ici : l'envoi qu'on relit, et l'entrée en stock. */
+/** Les feuilles qui s'ouvrent d'ici : la saisie d'une demande, l'envoi qu'on relit, et l'entrée en stock. */
 @Composable
 internal fun FeuillesDesDemandes(gestes: GestesDemandes) {
     gestes.depart?.let { depart ->
@@ -101,6 +102,7 @@ internal fun FeuillesDesDemandes(gestes: GestesDemandes) {
         val sansEnvoi = if (depart is Depart.Stock) R.string.mesure_fermer else R.string.demandes_terminer
         FeuilleApercu(canaux, gestes.envoiDApercu, sansEnvoi, ReperesDemandes.APERCU, gestes::fermerApercu) { gestes.envoyer(depart, it) }
     }
+    if (gestes.vue.saisie) FeuilleSaisieDemande(gestes)
     val ajout = gestes.vue.ajout ?: return
     // Un stock pas encore lu n'a pas de cases : la feuille s'ouvre avec lui, puis le garde, l'écran recréé
     // compris : ni une relecture, ni une panne après une rotation n'emportent les codes saisis.

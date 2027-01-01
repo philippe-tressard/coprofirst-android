@@ -26,6 +26,7 @@ import fr.coprofirst.api.modeles.MotifRetour
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.AvisDuGeste
+import fr.coprofirst.app.commun.Choix
 import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.texte.phraseEnGras

@@ -71,7 +71,6 @@ object ReperesMonLot {
     const val DEMANDER = "acces.geste.demander"
     const val DECLARER = "acces.geste.declarer"
     const val DECLARER_CODE = "acces.declarer.code"
-    const val DEMANDE_LOT = "acces.demande.lot"
     const val ENREGISTRER = "acces.feuille.enregistrer"
     const val SOUS_ONGLET_LOCATION = "acces.location.sousOnglet"
 

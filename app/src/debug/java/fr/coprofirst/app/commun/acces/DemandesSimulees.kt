@@ -25,6 +25,10 @@ class DemandesSimulees {
     private class Demande(val id: Int, val type: String, val quantite: Int, val raison: String?, val commentaire: String?, val etapes: List<String>) {
         val faites = mutableListOf<String>()
         var statut = "en_attente"
+        var demandeur = "Camille EXEMPLE"
+        var sansCompte = false
+        var lot = "Appartement 101"
+        var saisie = false
         var codes: List<String> = emptyList()
         var anciens: List<Int> = emptyList()
         var commentaireCs: String? = null
@@ -55,6 +59,9 @@ class DemandesSimulees {
 
     /** Pourquoi le courriel au syndic ne peut pas partir ; `null` : il le peut. */
     var envoiImpossible: String? = null
+
+    /** Le compte pour qui le conseil saisit n'a aucun lot. */
+    var sansLot = false
 
     /** Le lot demandé est loué : le bailleur sera facturé. */
     var locataire = false
@@ -118,7 +125,7 @@ class DemandesSimulees {
         }
         return when ("$methode $route") {
             "GET /acces/commandes/conditions" -> 200 to objet(
-                "prix" to JsonArray(listOf(VIGIK, "telecommande").map { objet("type" to texte(it), "prix_centimes" to nombre(prixCentimes)) }), "facture_au_bailleur" to JsonPrimitive(locataire),
+                "prix" to prix(), "facture_au_bailleur" to JsonPrimitive(locataire),
             ).toString()
             "POST /acces/commandes" -> {
                 val id = demander(envoye.mot("type") ?: VIGIK, envoye.entier("quantite") ?: 1, envoye.mot("raison"), envoye.mot("motif"))
@@ -126,6 +133,9 @@ class DemandesSimulees {
             }
             "GET /acces/mes-commandes" -> 200 to JsonArray(demandes.reversed().map(::suivie)).toString()
             "GET /acces/demandes" -> 200 to JsonArray(demandes.filter { (it.statut == "en_attente") != ("etat=closes" in requete) }.map { JsonObject(ligne(it)) }).toString()
+            "POST /acces/demandes" -> saisir(envoye)
+            "GET /acces/demandes/demandeurs/31" -> 200 to demandeur(if (sansLot) emptyList() else listOf(12 to "Logement 31 (lot 12)", 45 to "Cave (lot 45)"))
+            "GET /acces/demandes/demandeurs-sans-compte/bail-5" -> 200 to demandeur(listOf(12 to "Logement 31 (lot 12)"))
             "GET /acces/stock" -> 200 to stock().toString()
             "POST /acces/stock" -> ajouter(envoye)
             "GET /acces/stock/apercu" -> 200 to courriel("État du stock", STOCK_HTML).toString()
@@ -138,10 +148,37 @@ class DemandesSimulees {
         }
     }
 
+    /** Le conseil saisit : son compte OU sa fiche, sinon 422 ; ses lots, tels que `/demandeurs` les sert. */
+    private fun saisir(envoye: JsonObject): Pair<Int, String> {
+        val fiche = envoye.mot("fiche_sans_compte")
+        if ((fiche == null) == (envoye.entier("user_id") == null)) return 422 to """{"detail": "Un compte ou une fiche, pas les deux"}"""
+        val demande = une(demander(envoye.mot("type") ?: VIGIK, envoye.entier("quantite") ?: 1, envoye.mot("raison"))).apply {
+            sansCompte = fiche != null
+            demandeur = if (sansCompte) "Céleste MODÈLE" else "Sacha EXEMPLE"
+            lot = "Logement 31 (lot 12)"
+            saisie = true
+            commentaireCs = envoye.mot("commentaire_cs")
+        }
+        return 201 to detail(demande).toString()
+    }
+
+    /** Pour qui l'on saisit → `DemandeurOut`. `lots` : 12 et 45. */
+    private fun demandeur(lots: List<Pair<Int, String>>) = objet(
+        "prix" to prix(),
+        "lots" to JsonArray(lots.map { (id, nom) -> objet("id" to JsonPrimitive(id), "nom_du_lot" to texte(nom), "batiment_situation" to texte("Bâtiment A"), "facture_au_bailleur" to JsonPrimitive(locataire)) }),
+    ).toString()
+
+    private fun prix() = JsonArray(listOf(VIGIK, "telecommande").map { objet("type" to texte(it), "prix_centimes" to nombre(prixCentimes)) })
+
     private fun une(id: Int) = demandes.first { it.id == id }
 
     private fun surUne(methode: String, d: Demande, suite: String, requete: String, envoye: JsonObject): Pair<Int, String> {
         when ("$methode $suite") {
+            "DELETE " -> {
+                if (!d.sansCompte || d.codes.isNotEmpty()) return 409 to """{"detail": "Un badge est posé : terminez d'abord la demande"}"""
+                demandes.remove(d)
+                return 204 to ""
+            }
             "GET " -> return 200 to detail(d).toString()
             "PUT /commentaire" -> d.commentaireCs = envoye.mot("commentaire")
             "POST /liste" -> d.listeEnvoyee = true
@@ -190,7 +227,7 @@ class DemandesSimulees {
 
     private fun ligne(d: Demande): Map<String, JsonElement> = mapOf(
         "id" to JsonPrimitive(d.id), "type" to texte(d.type), "type_libelle" to texte(d.typeLibelle), "quantite" to JsonPrimitive(d.quantite), "statut" to texte(d.statut),
-        "cree_le" to texte(INSTANT), "demandeur_nom" to texte("Camille EXEMPLE"), "lot" to texte("Appartement 101"), "batiment_situation" to texte("Bâtiment A"),
+        "cree_le" to texte(INSTANT), "demandeur_nom" to texte(d.demandeur), "sans_compte" to JsonPrimitive(d.sansCompte), "lot" to texte(d.lot), "batiment_situation" to texte("Bâtiment A"),
         "rang" to JsonPrimitive(d.etape?.let { d.etapes.indexOf(it) + 1 } ?: d.etapes.size), "total" to JsonPrimitive(d.etapes.size), "raison" to texte(d.raison),
         "commentaire" to texte(d.commentaire), "etape" to texte(d.etape), "traite_le" to texte(INSTANT.takeIf { d.statut != "en_attente" }),
         "en_attente_de_stock" to JsonPrimitive(d.etape == "stock" && libres[d.type].isNullOrEmpty()),
@@ -200,7 +237,8 @@ class DemandesSimulees {
         val remplacables = if (d.raison == "supplementaire") emptyList() else listOf(badge(7, d, "V-1007"), badge(8, d, "V-1008"))
         return JsonObject(
             ligne(d) + mapOf(
-                "user_id" to JsonPrimitive(3), "lot_id" to JsonPrimitive(1), "peut_refuser" to JsonPrimitive(d.statut == "en_attente" && "remise" !in d.faites),
+                "saisie_le" to texte(INSTANT.takeIf { d.saisie }), "saisie_par" to texte("Alix DEMO".takeIf { d.saisie }), "peut_effacer" to JsonPrimitive(d.sansCompte),
+                "user_id" to JsonPrimitive(if (d.sansCompte) 0 else 3), "lot_id" to JsonPrimitive(1), "peut_refuser" to JsonPrimitive(d.statut == "en_attente" && "remise" !in d.faites),
                 "etapes" to JsonArray(d.etapes.map { objet("cle" to texte(it), "fait_le" to texte(INSTANT.takeIf { _ -> it in d.faites }), "fait_par" to texte("Alix DEMO".takeIf { _ -> it in d.faites })) }),
                 "badges" to JsonArray(listOf(badge(7, d, "V-1007"))), "remplacables" to JsonArray(remplacables), "disponibles" to textes(libres[d.type].orEmpty()),
                 "stock_libelle" to texte(LIBELLES[d.type]), "stock_compte" to JsonPrimitive(d.type in libres), "codes" to textes(d.codes), "ouvre" to texte("Hall et parking"),

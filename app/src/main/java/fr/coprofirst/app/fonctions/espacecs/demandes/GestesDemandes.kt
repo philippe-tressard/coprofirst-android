@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import fr.coprofirst.api.modeles.ApercuCanal
 import fr.coprofirst.api.modeles.DemandeDetail
 import fr.coprofirst.api.modeles.DemandeLigne
+import fr.coprofirst.api.modeles.DemandeSaisieIn
 import fr.coprofirst.api.modeles.EntreeIn
 import fr.coprofirst.api.modeles.StockOut
 import fr.coprofirst.app.R
@@ -29,7 +30,7 @@ import kotlinx.coroutines.launch
 
 /** Ce que l'onglet retient d'une rotation à l'autre : la demande dépliée — une à la fois, ouvertes et closes ensemble — et ses replis. */
 @Stable
-internal class VueDemandes(ouverte: Int? = null, reprise: String? = null, closes: Boolean = false, closesLues: Boolean = false, ajout: String? = null) {
+internal class VueDemandes(ouverte: Int? = null, reprise: String? = null, closes: Boolean = false, closesLues: Boolean = false, ajout: String? = null, saisie: Boolean = false) {
     var ouverte by mutableStateOf(ouverte)
         private set
 
@@ -44,12 +45,20 @@ internal class VueDemandes(ouverte: Int? = null, reprise: String? = null, closes
     /** Le type dont on ouvre l'entrée en stock ; `""` : tous ; `null` : refermée. */
     var ajout by mutableStateOf(ajout)
 
+    /** Le conseil saisit une demande au nom de quelqu'un (#826). */
+    var saisie by mutableStateOf(saisie)
+
     /** La demande à amener à l'écran, une fois dessinée. */
     var aMontrer by mutableStateOf<Int?>(null)
 
     fun basculer(demande: Int) {
         ouverte = if (ouverte == demande) null else demande
         reprise = null
+    }
+
+    /** Supprimée, il n'y a plus rien à déplier. */
+    fun refermer(demande: Int) {
+        if (ouverte == demande) basculer(demande)
     }
 
     fun basculerCloses() {
@@ -66,8 +75,8 @@ internal class VueDemandes(ouverte: Int? = null, reprise: String? = null, closes
 
     companion object {
         val Saver = listSaver<VueDemandes, Any?>(
-            save = { listOf(it.ouverte, it.reprise, it.closes, it.closesLues, it.ajout) },
-            restore = { VueDemandes(it[0] as Int?, it[1] as String?, it[2] as Boolean, it[3] as Boolean, it[4] as String?) },
+            save = { listOf(it.ouverte, it.reprise, it.closes, it.closesLues, it.ajout, it.saisie) },
+            restore = { VueDemandes(it[0] as Int?, it[1] as String?, it[2] as Boolean, it[3] as Boolean, it[4] as String?, it[5] as Boolean) },
         )
     }
 }
@@ -101,6 +110,7 @@ internal class GestesDemandes(
     /** Chaque feuille a le sien, qui garde son échec à l'écran : l'une ne retient ni n'accuse l'autre. */
     val envoiDApercu: Envoi,
     val envoiDAjout: Envoi,
+    val envoiDeSaisie: Envoi,
     private val avis: AvisDuGeste,
     private val r: Resources,
     private val lectures: () -> LecturesDemandes,
@@ -154,6 +164,39 @@ internal class GestesDemandes(
         lues.closes.lu()?.let { lues.closes.etat = EtatChargement.Pret(it.avec(maj)) }
         lues.stock.relire()
         registre()
+    }
+
+    /** Effacée au serveur, elle quitte les deux listes ; le code qu'elle retenait redevient libre. */
+    fun supprimer(repere: String, demande: Int) {
+        if (envoi.enCours) return
+        touche = repere
+        envoi.lancer(echec = { avis.dire(it.phrase(r), TonAvis.Erreur) }) {
+            relireSiEchec(demande) { service.supprimer(demande) }
+            vue.refermer(demande)
+            lues.ouvertes.lu()?.let { liste -> lues.ouvertes.etat = EtatChargement.Pret(liste.filter { it.id != demande }) }
+            lues.closes.lu()?.let { liste -> lues.closes.etat = EtatChargement.Pret(liste.filter { it.id != demande }) }
+            lues.stock.relire()
+            registre()
+            avis.dire(r.getString(R.string.demandes_supprimee))
+        }
+    }
+
+    /** Celle que le conseil vient de saisir s'ouvre : la traiter est ce qui suit (`DemandesATraiter.svelte`, « saisir »). */
+    suspend fun saisir(demande: DemandeSaisieIn) {
+        val saisie = service.saisir(demande)
+        avis.direApresFermeture(r.getString(R.string.demandes_saisie_enregistree))
+        fermerSaisie()
+        portee.launch {
+            relireLesOuvertes()
+            vue.montrer(saisie.id, close = false)
+            lues.stock.relire()
+        }
+    }
+
+    fun fermerSaisie() {
+        vue.saisie = false
+        envoiDeSaisie.oublier()
+        avis.feuilleFermee()
     }
 
     fun direCopie(libelle: String) = avis.dire(r.getString(R.string.demandes_copie, libelle))
@@ -210,7 +253,7 @@ internal class GestesDemandes(
         try {
             lues.ouvertes.etat = EtatChargement.Pret(service.lignes())
         } catch (_: ErreurService) {
-            // L'entrée est faite ; ce qui était montré reste jusqu'à la prochaine lecture.
+            // Le geste est fait ; ce qui était montré reste jusqu'à la prochaine lecture.
         }
     }
 
@@ -236,10 +279,10 @@ internal class GestesDemandes(
 /** Ce qui est lu ; `null` : pas encore, ou pas pu. */
 internal fun <T> Chargeur<T>.lu(): T? = (etat as? EtatChargement.Pret)?.valeur
 
-/** La ligne d'une demande suit son détail. */
+/** La ligne d'une demande suit son détail — qui la fait compris : une personne sans compte peut en ouvrir un entre-temps. */
 private fun List<DemandeLigne>.avec(maj: DemandeDetail) = map { if (it.id == maj.id) maj.enLigne(it) else it }
 
 private fun DemandeDetail.enLigne(avant: DemandeLigne) = avant.copy(
-    statut = statut, rang = rang, total = total, traiteLe = traiteLe, enAttenteDeStock = enAttenteDeStock,
+    demandeurNom = demandeurNom, sansCompte = sansCompte, statut = statut, rang = rang, total = total, traiteLe = traiteLe, enAttenteDeStock = enAttenteDeStock,
     etape = etape?.let { nouvelle -> DemandeLigne.Etape.entries.firstOrNull { it.value == nouvelle.value } },
 )

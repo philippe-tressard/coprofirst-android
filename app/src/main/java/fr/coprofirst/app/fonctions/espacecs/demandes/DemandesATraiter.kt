@@ -17,6 +17,7 @@ import fr.coprofirst.api.modeles.StatutCommande
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.AuxDeuxBords
+import fr.coprofirst.app.commun.BoutonContour
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.EnTeteDepliable
 import fr.coprofirst.app.commun.EnTeteQuiSeMontre
@@ -31,6 +32,7 @@ import fr.coprofirst.app.commun.acces.DemandesDeBadge
 import fr.coprofirst.app.commun.acces.EtatDeDemande
 import fr.coprofirst.app.commun.acces.raisonDite
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.commun.onglets.blocDOnglet
 import fr.coprofirst.app.commun.onglets.chargementDOnglet
@@ -40,6 +42,11 @@ import fr.coprofirst.app.commun.onglets.lignesDOnglet
 object ReperesDemandes {
     const val CLOSES = "cs.demandes.closes"
     const val VIDE = "cs.demandes.vide"
+    const val SAISIR = "cs.demandes.saisir"
+    const val SAISIR_DEMANDEUR = "cs.demandes.saisir.demandeur"
+    fun saisirPour(rang: Int) = "cs.demandes.saisir.demandeur.$rang"
+    const val SAISIR_ENREGISTRER = "cs.demandes.saisir.enregistrer"
+    const val SAISIR_ABANDONNER = "cs.demandes.saisir.abandonner"
     fun carte(demande: Int) = "cs.demande.$demande"
     fun etape(demande: Int, cle: String) = "cs.demande.$demande.etape.$cle"
 
@@ -67,7 +74,16 @@ object ReperesDemandes {
  */
 internal fun LazyListScope.demandesATraiter(gestes: GestesDemandes, sur: SurDemande) {
     val lues = gestes.lues
-    blocDOnglet("demandes") { TitreDeBloc(stringResource(R.string.demandes_a_traiter)) }
+    // Le titre et son geste en un seul bloc : les rangs de `RangsDesDemandes` n'en comptent qu'un.
+    blocDOnglet("demandes") {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            TitreDeBloc(stringResource(R.string.demandes_a_traiter))
+            if (gestes.service.saisissables) {
+                val enLigne = gesteEnLigne()
+                BoutonContour(R.string.demandes_saisir, enLigne.modifier.testTag(ReperesDemandes.SAISIR), actif = enLigne.actif) { gestes.vue.saisie = true }
+            }
+        }
+    }
     chargementDOnglet(lues.ouvertes, squelette = { SqueletteDemande() }, cle = "-demandes") { ouvertes ->
         lesDemandes(ouvertes, R.string.demandes_aucune, "ouvertes", gestes, sur)
         blocDOnglet("demandes-closes") {
@@ -124,6 +140,7 @@ private fun CarteDemande(demande: DemandeLigne, gestes: GestesDemandes, sur: Sur
                     Nom(DemandesDeBadge.objet(demande.quantite, demande.typeLibelle) + Separateur.tiret + demande.lot)
                     EtatDeDemande(demande)
                 }
+                if (demande.sansCompte == true) PastilleTeinte(stringResource(R.string.espacecs_badges_sans_compte), "badge-gray", compacte = true)
                 Note(listOf(demande.demandeurNom, stringResource(R.string.demandes_motif, raisonDite(demande.raison?.value))).joinToString(Separateur.point))
                 Note(FormatsDuSite.date(demande.creeLe.toInstant()))
                 demande.commentaire?.takeIf { !ouverte && it.isNotBlank() }?.let { Precision(it) }
@@ -152,6 +169,8 @@ internal class SurDemande(
     val nomIci: String,
     /** Le compte connecté : la remise le propose d'abord. */
     val moi: Int?,
+    /** Le rôle servi : effacer une demande est à l'administrateur seul. */
+    val administrateur: Boolean,
     /** L'onglet sur le site, pour une étape que l'app ne connaît pas. */
     val lienDuSite: String?,
 )

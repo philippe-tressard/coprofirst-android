@@ -3,6 +3,9 @@
 
 package fr.coprofirst.app.fonctions.espacecs.demandes
 
+import fr.coprofirst.api.modeles.DemandeSaisieIn
+import fr.coprofirst.api.modeles.DemandeurOut
+import fr.coprofirst.api.modeles.LigneRecherche
 import fr.coprofirst.api.routes.AccesApi
 import fr.coprofirst.api.modeles.AjoutStockIn
 import fr.coprofirst.api.modeles.AncienIn
@@ -18,6 +21,8 @@ import fr.coprofirst.api.modeles.RemiseIn
 import fr.coprofirst.api.modeles.StockAjoute
 import fr.coprofirst.api.modeles.StockOut
 import fr.coprofirst.api.NulsExplicites
+import fr.coprofirst.app.fonctions.espacecs.CriteresFiches
+import fr.coprofirst.app.fonctions.espacecs.ServiceFichesApi
 import fr.coprofirst.app.session.SessionOuverte
 import fr.coprofirst.app.session.VersionContrat
 
@@ -29,6 +34,19 @@ import fr.coprofirst.app.session.VersionContrat
 internal interface ServiceDemandes {
     /** L'installation traite une demande pas à pas ; sinon l'onglet garde le seul parc. */
     val offertes: Boolean
+
+    /** Le conseil saisit une demande au nom de quelqu'un (contrat 4.52.0, #826). */
+    val saisissables: Boolean
+
+    /** Pour qui l'on peut saisir : les comptes ouverts, et ceux qu'un bail ou le fichier des lots nomme sans qu'ils attendent leur entrée. */
+    suspend fun demandeurs(): List<LigneRecherche>
+
+    /** Ses lots, et ce qu'un badge coûtera. */
+    suspend fun demandeur(qui: LigneRecherche): DemandeurOut
+    suspend fun saisir(demande: DemandeSaisieIn): DemandeDetail
+
+    /** Efface la demande d'une personne sans compte : administrateur seul, et seulement si le serveur la dit effaçable. */
+    suspend fun supprimer(demande: Int)
 
     /** Les demandes à traiter, les plus anciennes d'abord ; ou celles qui sont closes. */
     suspend fun lignes(closes: Boolean = false): List<DemandeLigne>
@@ -62,6 +80,19 @@ internal interface ServiceDemandes {
 
 internal class ServiceDemandesApi(private val session: SessionOuverte) : ServiceDemandes {
     override val offertes get() = session.installation.sert(VersionContrat.DEMANDES_DE_BADGE)
+
+    override val saisissables get() = session.installation.sert(VersionContrat.SAISIE_DE_DEMANDE)
+
+    override suspend fun demandeurs() = ServiceFichesApi(session).chercher(CriteresFiches()).lignes
+        .filter { if (it.sansCompte == true) it.attendSonEntree != true else it.compteOuvert == true }
+
+    override suspend fun demandeur(qui: LigneRecherche) = route {
+        qui.ficheSansCompte?.let { getAccesDemandesDemandeursSansCompteReference(it) } ?: getAccesDemandesDemandeursCompteId(qui.id)
+    }
+
+    override suspend fun saisir(demande: DemandeSaisieIn) = route { postAccesDemandes(demande) }
+
+    override suspend fun supprimer(demande: Int) = route { deleteAccesDemandesDemandeId(demande) }
 
     private suspend fun <T> route(appel: AccesApi.() -> T): T = session.appeler { b, c -> AccesApi(b, c).appel() }
 

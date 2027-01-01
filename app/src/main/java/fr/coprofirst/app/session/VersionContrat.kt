@@ -69,6 +69,9 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
         /** Les demandes de badge pas à pas, le stock et leurs réglages (coprofirst#4370). */
         val DEMANDES_DE_BADGE = VersionContrat(4, 48, 0)
 
+        /** Le conseil saisit une demande de badge au nom de quelqu'un, avec ou sans compte (coprofirst#4370, #826). */
+        val SAISIE_DE_DEMANDE = VersionContrat(4, 52, 0)
+
         /** Le stock d'un consommable, parmi les clés et le matériel (coprofirst#4415, #831). */
         val CONSOMMABLES = VersionContrat(4, 54, 0)
 
