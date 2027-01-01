@@ -470,7 +470,8 @@ plancher — pièces identiques, contrat servi par chaque installation connue
 verdict a son ticket (`scripts/signaler_ci.py`) : un écart au plancher ouvre ou complète le
 sien, que le retour au vert ferme ; une montée possible est une information, jamais un rouge,
 tenue dans **un** ticket `a-monter` (comme l'iOS), qui se ferme à la main quand le plancher
-monte ; un INCONNU rougit le workflow. Le résumé compte aussi les branches distantes sans PR
+monte, et seul quand la dernière release n'apporte rien à l'app — même contrat, rien de généré,
+aucune clé ni aucun terme neufs (#863) ; un INCONNU rougit le workflow. Le résumé compte aussi les branches distantes sans PR
 ouverte.
 
 Un rouge de `main` ou d'un passage planifié, dans n'importe quel workflow, ouvre ou complète
