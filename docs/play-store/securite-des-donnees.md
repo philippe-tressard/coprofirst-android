@@ -264,6 +264,7 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `postBailleurArrivantsBailIdRendreAcces` | — |
 | `postBailleurArrivantsBailIdBienvenue` | — |
 | `putAccesTypeCleObjetIdPersonneExterieure` | `Nom` `E-mail` `Téléphone` `Autres infos` |
+| `postAccesAdminTypeCle` | `Nom` `E-mail` `Téléphone` `Contenu utilisateur` `Autres infos` |
 | `patchAccesAdminTypeCleObjetId` | `Nom` `E-mail` `Téléphone` `Contenu utilisateur` `Autres infos` |
 | `postMateriel` | `Contenu utilisateur` |
 | `patchMaterielObjetId` | `Contenu utilisateur` |

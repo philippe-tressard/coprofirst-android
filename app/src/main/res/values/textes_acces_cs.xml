@@ -7,6 +7,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
 <resources>
     <string name="acces_corriger">Corriger l’accès</string>
     <string name="acces_corriger_celui_ci">Corriger cet accès</string>
+    <string name="acces_enregistrer_un">Enregistrer un accès</string>
+    <string name="acces_enregistre">Accès enregistré</string>
+    <!-- « Exporter 🏷️ Badge Vigik » : le type, tel que la table du site le nomme. -->
+    <string name="acces_exporter">Exporter %1$s</string>
     <string name="acces_supprime">Accès supprimé</string>
     <string name="acces_code_exemple">4521, 417D5927…</string>
     <string name="acces_code_aide">La référence gravée sur l’objet, telle qu’elle s’y lit.</string>

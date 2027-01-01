@@ -17,12 +17,12 @@ import java.io.Serializable
 /** Qui détient un badge : un lot ou un résident, une personne extérieure, un prestataire — ou personne, il est en stock (coprofirst#4370). */
 internal enum class Detenteur { Lot, Personne, Prestataire, Stock }
 
-/** Ce qui délie, à la correction : absent, le serveur ne changerait rien. */
+/** Ce qui délie, à la correction : absent, le serveur ne changerait rien. À l'enregistrement, « aucun » est une clé absente. */
 private const val DELIE = 0
 
 /**
- * La correction d'un accès du parc (`saisie-acces.ts`, #821) : reprise de ce que le serveur sert, puis rendue en corps de requête. Le
- * détenteur choisi écarte les autres : un badge de prestataire part sans lot ni porteur, un badge de lot délie le prestataire.
+ * La saisie d'un accès du parc (`saisie-acces.ts`, #821) : vierge ([nouvelle], #855), ou reprise de ce que le serveur sert, puis rendue en
+ * corps de requête. Le détenteur choisi écarte les autres : un badge de prestataire part sans lot ni porteur, un badge de lot délie le prestataire.
  */
 internal data class SaisieAcces(
     val code: String,
@@ -45,7 +45,12 @@ internal data class SaisieAcces(
     val noteOccupant: String,
     /** Le numéro du dossier (TK-…) dont le geste relève. */
     val dossier: String = "",
+    /** Un accès que le parc n'a pas encore : rien à délier, et aucun stock où le remettre — on y entre par « Ajouter au stock ». */
+    val nouvel: Boolean = false,
 ) : Serializable {
+    /** Qui peut le détenir. */
+    val detenteurs: List<Detenteur> get() = Detenteur.entries.filterNot { nouvel && it == Detenteur.Stock }
+
     /** Un code, et un détenteur selon le choix. */
     val incomplete: Boolean
         get() = code.isBlank() || when (detenteur) {
@@ -82,19 +87,20 @@ internal data class SaisieAcces(
         return copy(perimetres = ChoixDePerimetres(perimetres).basculer(porte, arbre).codes.takeUnless { it == setOfNotNull(defaut) }.orEmpty())
     }
 
-    /** Le corps envoyé : `0` délie, un texte vide efface, une liste vide de périmètres se dit. */
+    /** Le corps envoyé : `0` délie à la correction, un texte vide efface, une liste vide de périmètres se dit. */
     fun corps(): AccesAdminBody {
         val chez = bail.takeIf { detenteur == Detenteur.Lot }
+        val delie = DELIE.takeUnless { nouvel }
         return AccesAdminBody(
             code = code.trim(),
             porteurId = when {
-                detenteur == Detenteur.Stock -> DELIE
+                detenteur == Detenteur.Stock -> delie
                 detenteur != Detenteur.Lot || chez != null -> null
-                else -> porteur ?: DELIE
+                else -> porteur ?: delie
             },
             bailId = chez ?: DELIE.takeIf { avaitBail },
-            lotId = lot.takeIf { detenteur == Detenteur.Lot || detenteur == Detenteur.Personne } ?: DELIE,
-            prestataireId = prestataire.takeIf { detenteur == Detenteur.Prestataire } ?: DELIE,
+            lotId = lot.takeIf { detenteur == Detenteur.Lot || detenteur == Detenteur.Personne } ?: delie,
+            prestataireId = prestataire.takeIf { detenteur == Detenteur.Prestataire } ?: delie,
             personneExterieure = personne.takeIf { detenteur == Detenteur.Personne }?.saisie()
                 ?.let { PersonneExterieureBody(it.fonction, it.nom, it.telephone, it.courriel) },
             sansPersonneExterieure = avaitPersonne && detenteur != Detenteur.Personne,
@@ -111,6 +117,13 @@ internal data class SaisieAcces(
     companion object {
         /** La longueur du commentaire et de la note, au serveur (`maxLength` d'`AccesAdminBody`) : `SaisieAccesTest` l'y relit. */
         const val TEXTE_MAX = 1000
+
+        /** « Enregistrer un accès » : actif, à un lot ou à un résident qui restent à dire (`saisieVierge`). */
+        fun nouvelle() = SaisieAcces(
+            code = "", detenteur = Detenteur.Lot, lot = null, porteur = null, bail = null, avaitBail = false, prestataire = null,
+            personne = PersonneExterieure("", ""), avaitPersonne = false, perimetres = emptySet(), statut = StatutAcces.ACTIF.value,
+            exceptionCs = false, commentaire = "", noteOccupant = "", nouvel = true,
+        )
 
         fun de(servi: AccesAdminOut, baux: List<Bail>): SaisieAcces {
             val bail = servi.bailDuBadge(baux)

@@ -294,8 +294,8 @@ rédige reste dans sa langue.
   remis) ou rejetée ; ce que la personne a dit de son arrivée ou de son achat s'y lit et s'y complète, « J'emménage »
   coche l'accueil, dont le message de bienvenue part aussi au groupe WhatsApp, sauf si le conseil le décoche (coprofirst#4342, #795), et les lots que le fichier du syndic met à sa société se rattachent d'une case (#737) ; « Départs », sous la file, ouvre la page du site (#740) ; entre les deux, deux locataires sur un même lot (coprofirst#4323, #788) — l'hypothèse du serveur, que le conseil confirme (« Même foyer »), ou le départ de celui qui est parti, ses lots rendus nommés avant de confirmer. Une demande de badge s'y ouvre par « Traiter » (#812).
   **Badges & télécommandes** — les demandes à traiter, étape par étape, celles que le serveur dit et dans son ordre, jusqu'au courriel au
-  syndic, qui ne part qu'après lecture ; le stock par type et par bâtiment, l'entrée des badges reçus et son envoi au syndic (coprofirst#4370, #812) ; puis qui détient quoi, chaque accès se corrigeant
-  de sa carte — code, état, accès, lot et porteur, ou remis en stock —, et un administrateur y supprime une ligne saisie par erreur (#821 ; l'ajout à la main et l'export : #855) : en
+  syndic, qui ne part qu'après lecture ; le stock par type et par bâtiment, l'entrée des badges reçus et son envoi au syndic (coprofirst#4370, #812) ; puis qui détient quoi : un badge ou une télécommande remis en main propre s'y enregistre, chaque type s'exporte en classeur (#855), chaque accès se corrige
+  de sa carte — code, état, accès, lot et porteur, ou remis en stock —, et un administrateur y supprime une ligne saisie par erreur (#821) : en
   tête, les écarts des badges à leurs lots et ceux des télécommandes à leurs accès fixes,
   repliés sur leur nombre de constats, dépliés d'un toucher, chacun avec les lots qu'il cite et
   les badges ou télécommandes sans lot ; puis la recherche par code, porteur ou lot, le type et le stock ; une ligne par porteur, avec ce qu'il

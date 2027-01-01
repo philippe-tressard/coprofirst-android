@@ -142,6 +142,45 @@ class SaisieAccesTest {
         }
     }
 
+    /** Ce qui part à l'enregistrement d'un accès (#855). */
+    private suspend fun enregistre(type: TypeAcces, saisir: SaisieAcces.(PropositionsAcces) -> SaisieAcces): JsonObject {
+        service.enregistrer(type, SaisieAcces.nouvelle().saisir(service.propositions()))
+        return Json.parseToJsonElement(serveur.residence.recues.last { it.startsWith("POST /api/acces/admin/${type.code} ") }.substringAfter("/${type.code} ")).jsonObject
+    }
+
+    /** Rien à délier : « aucun » est une clé absente — un `0` y nommerait un lot, un compte ou un prestataire qui n'existe pas. */
+    @Test
+    fun unAccesNeufNeDelieRien() = runTest {
+        val auLot = enregistre(TypeAcces.Vigik) { copy(code = " 9001 ", lot = 12) }
+        auLot.dit(
+            "code" to "9001", "lot_id" to 12, "porteur_id" to null, "bail_id" to null, "prestataire_id" to null, "personne_exterieure" to null,
+            "sans_personne_exterieure" to false, "perimetre_cible" to codes(), "statut" to "actif", "exception_cs" to false, "ticket_numero" to null,
+        )
+        enregistre(TypeAcces.Telecommande) { copy(code = "TC 88", porteur = 21) }.dit("porteur_id" to 21, "lot_id" to null, "prestataire_id" to null)
+        enregistre(TypeAcces.Vigik) { p -> copy(code = "9002").confierAuLocataire(p.baux.single { it.id == 31 }) }.dit("bail_id" to 31, "porteur_id" to null, "lot_id" to 21)
+        enregistre(TypeAcces.Vigik) { copy(code = "9003", lot = 12, detenteur = Detenteur.Prestataire, prestataire = 7) }
+            .dit("prestataire_id" to 7, "lot_id" to null, "porteur_id" to null)
+        enregistre(TypeAcces.Vigik) { copy(code = "9004", lot = 12, detenteur = Detenteur.Personne, personne = PersonneExterieure("Infirmière", "Lucie EXEMPLE")) }
+            .dit("lot_id" to 12, "porteur_id" to null, "prestataire_id" to null)
+        assertEquals(listOf("TC 88"), ServiceBadgesApi(serveur.session).parc().filter { it.type == TypeAcces.Telecommande && it.numero >= 1000 }.map { it.code })
+    }
+
+    /** On entre au stock par « Ajouter au stock », pas d'ici ; un badge déjà connu, lui, peut y retourner. */
+    @Test
+    fun unAccesNeufADetenteur() = runTest {
+        assertEquals(listOf(Detenteur.Lot, Detenteur.Personne, Detenteur.Prestataire), SaisieAcces.nouvelle().detenteurs)
+        assertEquals(Detenteur.entries.toList(), SaisieAcces.de(servi(TypeAcces.Vigik, 1), emptyList()).detenteurs)
+        assertTrue(SaisieAcces.nouvelle().copy(code = "9001").incomplete)
+    }
+
+    @Test
+    fun lExportEstCeluiDUnType() = runTest {
+        val classeur = serveur.session.appeler { base, client -> service.classeur(base, client, TypeAcces.Telecommande) }
+        assertEquals("PK", classeur.readText().trim())
+        classeur.delete()
+        assertTrue(serveur.residence.recues.any { it.startsWith("GET /api/acces/admin/telecommande/export.xlsx") })
+    }
+
     @Test
     fun supprimerNommeLAcces() = runTest {
         service.supprimer(TypeAcces.Telecommande, 3)

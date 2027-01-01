@@ -74,7 +74,10 @@ import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
 import fr.coprofirst.app.commun.onglets.accordeonDOnglet
 import fr.coprofirst.app.commun.onglets.blocDOnglet
 import fr.coprofirst.app.commun.onglets.chargementDOnglet
+import fr.coprofirst.app.commun.pieces.AvisOuverture
+import fr.coprofirst.app.commun.pieces.rememberOuverture
 import fr.coprofirst.app.commun.rememberChargement
+import fr.coprofirst.app.fonctions.espacecs.acces.ActionsDuParc
 import fr.coprofirst.app.fonctions.espacecs.acces.FeuillesDuParc
 import fr.coprofirst.app.fonctions.espacecs.acces.GestesDUnAcces
 import fr.coprofirst.app.fonctions.espacecs.acces.GestesDuParc
@@ -96,11 +99,8 @@ import kotlinx.coroutines.launch
  *
  * Au-dessus, les demandes à traiter et le stock (`fonctions/espacecs/demandes`, #812), que l'iOS n'a pas encore (coprofirst-ios#908).
  *
- * Le conseil corrige un accès de sa carte, et l'administrateur supprime celui qui fut saisi par erreur (`fonctions/espacecs/acces`, #821).
- *
- * Le descriptif du site, qui promet de tenir les badges à jour et de les exporter, se tait (`DescriptifsRelus`, #418).
- *
- * Divergence déclarée (d'étape, #855) : l'ajout hors stock et l'export restent au site.
+ * Le conseil enregistre un accès et exporte le parc d'un type en tête du registre (#855), corrige un accès de sa carte, et
+ * l'administrateur supprime celui qui fut saisi par erreur (`fonctions/espacecs/acces`, #821). L'iOS n'en a que la consultation.
  */
 @Composable
 fun OngletBadges(contexte: ContexteOnglet) {
@@ -129,11 +129,13 @@ fun OngletBadges(contexte: ContexteOnglet) {
         demandes.vue.aMontrer = null
     }
     val portee = rememberCoroutineScope()
-    val duParc = rememberGestesDuParc(contexte) { corrige ->
+    val ouverture = rememberOuverture(contexte.session)
+    AvisOuverture(ouverture, contexte.avis)
+    val duParc = rememberGestesDuParc(contexte) { ecrit ->
         listOf(chargeur, constatsBadges, constatsTelecommandes).forEach { it.relire() }
         demandes.lues.stock.relire()
-        // Celui qu'on vient de corriger reste sous les yeux, chez son nouveau porteur.
-        corrige?.let { etat.accordeon.ouvrir(listOf(it).parPorteur().first().cle) }
+        // Celui qu'on vient d'écrire se retrouve chez son porteur, déplié.
+        ecrit?.let { etat.accordeon.ouvrir(listOf(it).parPorteur().first().cle) }
     }
     val sur = SurDemande(contexte.session.installation.nom, contexte.idDuCompte, contexte.droits.administrateur, OngletsDuSite.routes[contexte.page.id]?.get(contexte.onglet.id)?.let { OngletsSurLeSite.lien(it, contexte.session.installation.url) })
     // Le parc croît avec la résidence (deux accès par lot occupé) : une liste paresseuse (#539).
@@ -142,7 +144,7 @@ fun OngletBadges(contexte: ContexteOnglet) {
         // Une ligne du stock montre les siens dans la liste d'en dessous, seuls (`BadgesCopropriete.svelte`, « voirLeStock »).
         stockDeBadges(demandes) { ligne ->
             etat.montrerLeStock(TypeAcces.entries.firstOrNull { it.code == ligne.type })
-            portee.launch { liste.animateScrollToItem(rangs.stock + 1) }
+            portee.launch { liste.animateScrollToItem(rangs.stock + 1 + TETE_DU_REGISTRE) }
         }
         blocDOnglet("parc") { TitreDeBloc(stringResource(R.string.stock_registre)) }
         chargementDOnglet(chargeur, squelette = { SqueletteParc() }) { parc ->
@@ -154,17 +156,21 @@ fun OngletBadges(contexte: ContexteOnglet) {
                         explication = stringResource(R.string.espacecs_badges_vide_message),
                     )
                 }
+                blocDOnglet("actions") { ActionsDuParc(duParc, ouverture) }
             } else {
                 parc(
                     parc.size, constats, ouverts, { badgesOuverts = it.badges; telecommandesOuvertes = it.telecommandes },
                     etat, porteurs, liste, duParc,
-                )
+                ) { ActionsDuParc(duParc, ouverture) }
             }
         }
     }
     FeuillesDesDemandes(demandes)
     FeuillesDuParc(charge.orEmpty(), duParc)
 }
+
+/** Le titre du registre et ses actions : passés, la liste et ce qui la règle prennent l'écran. */
+private const val TETE_DU_REGISTRE = 2
 
 /** Les écarts du parc lus, ceux des badges puis ceux des télécommandes. */
 private data class Constats(val badges: List<ConstatServi>, val telecommandes: List<ConstatServi>)
@@ -185,7 +191,9 @@ private fun LazyListScope.parc(
     porteurs: List<PorteurDuParc>,
     liste: LazyListState,
     duParc: GestesDuParc,
+    actions: @Composable () -> Unit,
 ) {
+    blocDOnglet("actions") { actions() }
     if (constats.badges.isNotEmpty()) {
         blocDOnglet("constats-badges") {
             EncartDeConstats(

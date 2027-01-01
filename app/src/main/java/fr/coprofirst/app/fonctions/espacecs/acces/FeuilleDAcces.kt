@@ -17,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import fr.coprofirst.api.modeles.AccesAdminOut
 import fr.coprofirst.app.R
 import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.BoutonsFeuille
@@ -43,23 +42,24 @@ import fr.coprofirst.app.fonctions.espacecs.AccesDuParc
 
 /**
  * « Corriger l'accès » (`FormulaireAcces.svelte`, #821) : le badge ou la télécommande tels que le serveur les sert, tous leurs champs —
- * le type, lui, identifie l'objet et ne se change pas. Rien ne se corrige avant d'avoir lu les baux : sans eux, un badge remis au
+ * le type, lui, identifie l'objet et ne se change pas. Sans accès, « Enregistrer un accès » (#855) : la même feuille, vierge, où le type se dit. Rien ne se corrige avant d'avoir lu les baux : sans eux, un badge remis au
  * locataire se lirait « personne de connu », et l'enregistrer le lui reprendrait.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun FeuilleCorrigerAcces(acces: AccesDuParc, gestes: GestesDuParc) {
-    val servi = acces.servi ?: return
+internal fun FeuilleDAcces(acces: AccesDuParc?, gestes: GestesDuParc) {
+    if (acces != null && acces.servi == null) return
+    val titre = stringResource(if (acces == null) R.string.acces_enregistrer_un else R.string.acces_corriger)
     val lues = rememberChargement({ gestes.service.propositions() })
     var entamee by rememberSaveable { mutableStateOf(false) }
     var abandon by rememberSaveable { mutableStateOf(false) }
     val annuler = { if (entamee) abandon = true else gestes.fermer() }
-    FeuilleDeSaisie(gestes.envoi, rememberEtatDeFeuille(gestes.envoi.enCours, retenue = entamee), stringResource(R.string.acces_corriger), annuler) {
-        Note(acces.typeLu)
+    FeuilleDeSaisie(gestes.envoi, rememberEtatDeFeuille(gestes.envoi.enCours, retenue = entamee), titre, annuler) {
+        acces?.let { Note(it.typeLu) }
         when (val etat = lues.etat) {
             EtatChargement.EnCours -> CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
             is EtatChargement.Echec -> MessageErreur(etat.erreur, reessayer = lues::reessayer)
-            is EtatChargement.Pret -> Formulaire(acces, servi, etat.valeur, gestes, { entamee = it }, annuler)
+            is EtatChargement.Pret -> Formulaire(acces, etat.valeur, gestes, { entamee = it }, annuler)
         }
     }
     if (abandon) {
@@ -69,27 +69,43 @@ internal fun FeuilleCorrigerAcces(acces: AccesDuParc, gestes: GestesDuParc) {
 
 @Composable
 private fun Formulaire(
-    acces: AccesDuParc,
-    servi: AccesAdminOut,
+    acces: AccesDuParc?,
     propositions: PropositionsAcces,
     gestes: GestesDuParc,
     entamer: (Boolean) -> Unit,
     annuler: () -> Unit,
 ) {
-    val depart = remember { SaisieAcces.de(servi, propositions.baux) }
+    val depart = remember { acces?.servi?.let { SaisieAcces.de(it, propositions.baux) } ?: SaisieAcces.nouvelle() }
+    val typeDeDepart = acces?.type ?: TypeAcces.Vigik
     var saisie by rememberSaveable { mutableStateOf(depart) }
+    var type by rememberSaveable { mutableStateOf(typeDeDepart) }
     val changer = { suite: SaisieAcces ->
         saisie = suite
-        entamer(suite != depart)
+        entamer(suite != depart || type != typeDeDepart)
     }
     Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
         ChampDUneLigne(saisie.code, { changer(saisie.copy(code = it)) }, R.string.demandes_ligne_code, R.string.acces_code_exemple, R.string.acces_code_aide, ReperesDuParc.CODE)
+        if (acces == null) {
+            TypeDAcces(type) {
+                type = it
+                changer(saisie)
+            }
+        }
         Etat(saisie, changer)
-        SectionPortes(acces.type, saisie, propositions, gestes.service, changer)
+        SectionPortes(type, saisie, propositions, gestes.service, changer)
         SectionTextes(saisie, changer)
         SectionDossier(saisie, changer)
-        LotEtPorteur(acces.type, saisie, propositions, changer)
-        BoutonsFeuille(gestes.envoi.enCours, ReperesDuParc.ENREGISTRER, annuler, actif = !saisie.incomplete) { gestes.enregistrer(acces, saisie) }
+        LotEtPorteur(type, saisie, propositions, changer)
+        BoutonsFeuille(gestes.envoi.enCours, ReperesDuParc.ENREGISTRER, annuler, actif = !saisie.incomplete) { gestes.enregistrer(acces, type, saisie) }
+    }
+}
+
+/** Ce qu'on remet : il décide des portes proposées et des lots qui viennent en tête, et ne se change plus une fois enregistré. */
+@Composable
+private fun TypeDAcces(choisi: TypeAcces, choisir: (TypeAcces) -> Unit) {
+    TitreDeBloc(stringResource(R.string.espacecs_badges_type))
+    FlowCapsules(espace = ESPACE) {
+        TypeAcces.entries.forEach { type -> Pastille(type.libelle, choisi == type, Modifier.testTag(ReperesDuParc.type(type.code))) { choisir(type) } }
     }
 }
 
@@ -117,7 +133,7 @@ private fun LotEtPorteur(type: TypeAcces, saisie: SaisieAcces, propositions: Pro
     TitreDeBloc(stringResource(R.string.acces_lot_et_porteur))
     Libelle(stringResource(R.string.acces_detenu_par))
     FlowCapsules(espace = ESPACE) {
-        Detenteur.entries.forEach { qui ->
+        saisie.detenteurs.forEach { qui ->
             Pastille(stringResource(qui.libelle), saisie.detenteur == qui, Modifier.testTag(ReperesDuParc.detenteur(qui.name))) { changer(saisie.copy(detenteur = qui)) }
         }
     }

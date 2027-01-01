@@ -5,6 +5,7 @@ package fr.coprofirst.app.fonctions.espacecs.acces
 
 import android.content.res.Resources
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
@@ -30,18 +31,25 @@ import androidx.compose.ui.res.stringResource
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.AvisDuGeste
+import fr.coprofirst.app.commun.BoutonContour
+import fr.coprofirst.app.commun.BoutonPlein
 import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.Envoi
 import fr.coprofirst.app.commun.TonAvis
+import fr.coprofirst.app.commun.acces.TypeAcces
 import fr.coprofirst.app.commun.gesteEnLigne
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
 import fr.coprofirst.app.commun.phrase
+import fr.coprofirst.app.commun.pieces.Ouverture
 import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.fonctions.espacecs.AccesDuParc
 import fr.coprofirst.app.fonctions.espacecs.lu
 
-/** Les repères de la correction d'un accès (#821). */
+/** Les repères du parc : ajouter, exporter (#855), corriger et supprimer un accès (#821). */
 object ReperesDuParc {
+    const val AJOUTER = "cs.acces.ajouter"
+    fun exporter(type: String) = "cs.acces.exporter.$type"
+    fun type(code: String) = "cs.acces.type.$code"
     fun corriger(acces: String) = "cs.badge.$acces.corriger"
     fun supprimer(acces: String) = "cs.badge.$acces.supprimer"
     const val SUPPRIMER_CONFIRMER = "cs.acces.supprimer.confirmer"
@@ -66,25 +74,32 @@ object ReperesDuParc {
     const val ABANDONNER = "cs.acces.abandonner"
 }
 
-/** Ce que le conseil corrige dans le parc, et ce que l'administrateur y supprime (`BadgesCopropriete.svelte`) : un accès à la fois. */
+/** Ce que le conseil enregistre et corrige dans le parc, et ce que l'administrateur y supprime (`BadgesCopropriete.svelte`) : un accès à la fois. */
 @Stable
 internal class GestesDuParc(
     val service: ServiceDuParc,
     /** Une ligne saisie par erreur : l'administrateur seul la retire, comme le serveur l'exige. */
     val administrateur: Boolean,
-    /** La correction garde son échec sous les yeux ; la suppression dit le sien. */
+    /** La saisie garde son échec sous les yeux ; la suppression dit le sien. */
     val envoi: Envoi,
     private val suppression: Envoi,
     private val avis: AvisDuGeste,
     private val r: Resources,
     private val ouvert: MutableState<String?>,
-    /** Le parc a changé : il se relit ; l'accès corrigé, tel que le serveur le rend, ou `null` s'il n'est plus. */
+    /** Le parc a changé : il se relit ; l'accès écrit, tel que le serveur le rend, ou `null` s'il n'est plus. */
     private val ecrit: (AccesDuParc?) -> Unit,
 ) {
     private var connu: AccesDuParc? = null
 
     /** Celui dont on demande s'il faut le supprimer. */
     var aSupprimer by mutableStateOf<AccesDuParc?>(null)
+
+    /** « Enregistrer un accès » est ouvert. */
+    val ajout: Boolean get() = ouvert.value == NOUVEL
+
+    fun ajouter() {
+        ouvert.value = NOUVEL
+    }
 
     fun corriger(acces: AccesDuParc) {
         connu = acces
@@ -101,10 +116,12 @@ internal class GestesDuParc(
         envoi.oublier()
     }
 
-    fun enregistrer(acces: AccesDuParc, saisie: SaisieAcces) = envoi.lancer(effacer = true) {
-        val corrige = service.corriger(acces.type, acces.numero, saisie)
+    /** `acces` : celui qu'on corrige ; `null` : il s'ajoute au parc, et se dit — sa ligne peut être loin dans la liste. */
+    fun enregistrer(acces: AccesDuParc?, type: TypeAcces, saisie: SaisieAcces) = envoi.lancer(effacer = true) {
+        val servi = if (acces == null) service.enregistrer(type, saisie) else service.corriger(type, acces.numero, saisie)
         fermer()
-        ecrit(corrige.lu(acces.type))
+        if (acces == null) avis.dire(r.getString(R.string.acces_enregistre))
+        ecrit(servi.lu(type))
     }
 
     fun supprimer(acces: AccesDuParc) = suppression.lancer(echec = { avis.dire(it.phrase(r), TonAvis.Erreur) }) {
@@ -115,6 +132,11 @@ internal class GestesDuParc(
 
     /** Une suppression est partie : pas d'autre en attendant. */
     val enSuppression: Boolean get() = suppression.enCours
+
+    private companion object {
+        /** Aucun accès ne porte cet identifiant : les leurs sont « type-numéro ». */
+        const val NOUVEL = "nouvel"
+    }
 }
 
 @Composable
@@ -149,10 +171,30 @@ private fun Geste(libelle: Int, icone: ImageVector, teinte: Color, repere: Strin
     }
 }
 
-/** La feuille de correction et la question de la suppression, au-dessus de la liste. */
+/**
+ * Ce que le registre entier offre (`BadgesCopropriete.svelte`) : y ajouter un accès, et l'exporter — un classeur par type, sans ses réglages.
+ *
+ * Divergence déclarée : en tête, où le site les met sous les réglages de la liste. Trois boutons l'un sous l'autre y repousseraient le
+ * premier porteur hors d'un téléphone (coprofirst#3702).
+ */
+@Composable
+internal fun ActionsDuParc(gestes: GestesDuParc, ouverture: Ouverture) = Column(verticalArrangement = Arrangement.spacedBy(ESPACE)) {
+    val geste = gesteEnLigne()
+    BoutonPlein(R.string.acces_enregistrer_un, geste.modifier.testTag(ReperesDuParc.AJOUTER), actif = geste.actif, onClick = gestes::ajouter)
+    TypeAcces.entries.forEach { type ->
+        val libelle = stringResource(R.string.acces_exporter, type.libelle)
+        BoutonContour(
+            libelle, geste.modifier.testTag(ReperesDuParc.exporter(type.code)), actif = geste.actif && ouverture.enCours == null,
+            enCours = ouverture.enCours == ServiceDuParcApi.cleDExport(type),
+        ) { gestes.service.exporter(ouverture, type, libelle) }
+    }
+}
+
+/** La feuille de saisie et la question de la suppression, au-dessus de la liste. */
 @Composable
 internal fun FeuillesDuParc(parc: List<AccesDuParc>, gestes: GestesDuParc) {
-    gestes.aCorriger(parc)?.let { FeuilleCorrigerAcces(it, gestes) }
+    if (gestes.ajout) FeuilleDAcces(null, gestes)
+    gestes.aCorriger(parc)?.let { FeuilleDAcces(it, gestes) }
     gestes.aSupprimer?.let { acces ->
         ConfirmationDeGeste(
             stringResource(R.string.acces_supprimer_titre, acces.typeLu, acces.code), stringResource(R.string.acces_supprimer_texte),

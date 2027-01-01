@@ -25,7 +25,6 @@ object DescriptifsRelus {
         "mon-lot.badges" to "décrit la page web (« bouton … en haut à droite », un lien de la FAQ)",
         "mon-lot.telecommandes" to "décrit la page web (« bouton … en haut à droite », un lien de la FAQ)",
         "espace-cs.reporting" to "promet l'export ; l'onglet dit sous la liste ce qui reste au site",
-        "espace-cs.badges" to "« à tenir à jour et à exporter » ; l'app n'en est que la consultation",
         "espace-cs.baux" to "promet la correction des accès du locataire, qui reste au site (#656)",
         "espace-cs.annonces-hall" to "promet le PDF à la charte, qui reste au site ; l'onglet le dit",
         "admin.utilisateurs" to "promet la modification d'un compte, qui reste au site ; l'onglet le dit",
@@ -42,6 +41,8 @@ object DescriptifsRelus {
         "espace-cs.courriels" to "9b5e203a",
         "espace-cs.fiches" to "5ada45b9",
         "espace-cs.plan-lots" to "dc8ccd73",
+        // « à tenir à jour et à exporter » : l'app le fait depuis #855 ; l'iOS, qui n'en a que la consultation, le tait.
+        "espace-cs.badges" to "247fb9b5",
         "espace-cs.materiel" to "9a98ae9c",
         "admin.a_traiter" to "4166b969",
         "admin.telemetry" to "d6000b57",
