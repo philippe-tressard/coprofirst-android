@@ -231,7 +231,7 @@ class EspaceCSInterfaceTest {
     @Test
     fun unCourrielSeDeplie() {
         ecran.toucherLOnglet("courriels")
-        ecran.attendreTexte("Les 50 derniers messages")
+        ecran.attendreTexte("tous ceux qui restent à classer")
         ecran.toucherTag(ReperesEspaceCS.courriel(40))
         ecran.attendreTexte("Aucun dossier ne porte le numéro TK-E000066")
         ecran.attendreTexte("Camille Essai ·\u00A0envoyé le")
