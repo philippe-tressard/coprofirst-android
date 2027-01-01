@@ -3,8 +3,10 @@
 
 package fr.coprofirst.app.fonctions.espacecs
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
@@ -25,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -38,7 +39,6 @@ import fr.coprofirst.app.commun.Pastille
 import fr.coprofirst.app.commun.apercu.NomDeLaSaisie
 import fr.coprofirst.app.commun.apercu.ServiceNomsApi
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 
 /**
  * Un membre du conseil, comme l'iOS (`FeuilleMembreConseil`) : sa civilité, son prénom, son
@@ -52,29 +52,19 @@ internal fun FeuilleMembreConseil(
     rapprocher: suspend (QuestionRapprochement) -> Rapprochement,
     session: SessionOuverte,
     fermer: () -> Unit,
-    enregistrer: suspend (MembreConseil) -> Unit,
+    enregistrer: suspend (MembreConseil) -> MembreConseil,
 ) {
     var fiche by remember { mutableStateOf(membre) }
-    var saisie by remember { mutableStateOf(membre.rapprochement(session)) }
-    FeuilleAnnuaire(
-        stringResource(if (membre.id == null) R.string.espacecs_annuaire_nouveau_membre_cs else R.string.espacecs_annuaire_fiche),
-        ReperesEspaceCS.FEUILLE_MEMBRE_CONSEIL,
-        fermer,
-        envoyer = { enregistrer(fiche.copy(userId = saisie.lien)) },
-        complete = AnnuaireCS.nomme(fiche.prenom, fiche.nom),
-    ) {
-        ChampsIdentite(fiche.genre, fiche.prenom, fiche.nom, Origine(membre.prenom, membre.nom, membre.nomServi), session, { fiche = fiche.copy(genre = it) }) { prenom, nom ->
-            fiche = fiche.copy(prenom = prenom, nom = nom, nomServi = null)
-            saisie = saisie.saisir(prenom.orEmpty(), nom.orEmpty())
-        }
-        RapprochementServi(saisie, fiche.batimentNom) { saisie = saisie.delier() }
-    }
-    Rapprocher(saisie, rapprocher) { trouve ->
-        saisie = saisie.repondre(trouve)
-        if (trouve.batimentId != null || trouve.etage != null) {
-            fiche = fiche.copy(batimentId = trouve.batimentId, batimentNom = trouve.batimentNom, etage = trouve.etage, etageLibelle = trouve.etageLibelle)
-        }
-    }
+    FeuilleMembre(
+        R.string.espacecs_annuaire_nouveau_membre_cs, ReperesEspaceCS.FEUILLE_MEMBRE_CONSEIL, membre.identite, rapprocher, session, fermer,
+        enregistrer = { enregistrer(fiche.copy(identite = it)).identite },
+        batiment = fiche.batimentNom,
+        loger = { trouve ->
+            if (trouve.batimentId != null || trouve.etage != null) {
+                fiche = fiche.copy(batimentId = trouve.batimentId, batimentNom = trouve.batimentNom, etage = trouve.etage, etageLibelle = trouve.etageLibelle)
+            }
+        },
+    )
 }
 
 /**
@@ -87,23 +77,14 @@ internal fun FeuilleMembreSyndic(
     rapprocher: suspend (QuestionRapprochement) -> Rapprochement,
     session: SessionOuverte,
     fermer: () -> Unit,
-    enregistrer: suspend (MembreSyndic) -> Unit,
+    enregistrer: suspend (MembreSyndic) -> MembreSyndic,
 ) {
     var fiche by remember { mutableStateOf(membre) }
-    var saisie by remember { mutableStateOf(membre.rapprochement(session)) }
     val telephones = remember { mutableStateListOf(*AnnuaireCS.champsTelephone(membre.telephones).toTypedArray()) }
-    FeuilleAnnuaire(
-        stringResource(if (membre.id == null) R.string.espacecs_annuaire_nouveau_membre_syndic else R.string.espacecs_annuaire_fiche),
-        ReperesEspaceCS.FEUILLE_MEMBRE_SYNDIC,
-        fermer,
-        envoyer = { enregistrer(fiche.copy(userId = saisie.lien, telephones = telephones.map { it.trim() }.filter { it.isNotEmpty() })) },
-        complete = AnnuaireCS.nomme(fiche.prenom, fiche.nom),
+    FeuilleMembre(
+        R.string.espacecs_annuaire_nouveau_membre_syndic, ReperesEspaceCS.FEUILLE_MEMBRE_SYNDIC, membre.identite, rapprocher, session, fermer,
+        enregistrer = { enregistrer(fiche.copy(identite = it).copy(telephones = telephones.map(String::trim).filter(String::isNotEmpty))).identite },
     ) {
-        ChampsIdentite(fiche.genre, fiche.prenom, fiche.nom, Origine(membre.prenom, membre.nom, membre.nomServi), session, { fiche = fiche.copy(genre = it) }) { prenom, nom ->
-            fiche = fiche.copy(prenom = prenom, nom = nom, nomServi = null)
-            saisie = saisie.saisir(prenom.orEmpty(), nom.orEmpty())
-        }
-        RapprochementServi(saisie, null) { saisie = saisie.delier() }
         Champ(fiche.fonction.orEmpty(), { fiche = fiche.copy(fonction = it) }, R.string.espacecs_annuaire_fonction, R.string.espacecs_annuaire_fonction_indication)
         Champ(fiche.email.orEmpty(), { fiche = fiche.copy(email = it.trim()) }, R.string.espacecs_annuaire_email, R.string.espacecs_annuaire_email, KeyboardType.Email)
         Libelle(stringResource(if (telephones.size > 1) R.string.espacecs_annuaire_telephones else R.string.espacecs_annuaire_telephone))
@@ -129,14 +110,53 @@ internal fun FeuilleMembreSyndic(
             Text(stringResource(R.string.espacecs_annuaire_ajouter_telephone))
         }
     }
-    Rapprocher(saisie, rapprocher) { saisie = saisie.repondre(it) }
 }
 
-/** Le lien d'une fiche à son ouverture : tel qu'enregistré. */
-private fun MembreConseil.rapprochement(session: SessionOuverte) = rapprochement(prenom, nom, userId, session)
-private fun MembreSyndic.rapprochement(session: SessionOuverte) = rapprochement(prenom, nom, userId, session)
-private fun rapprochement(prenom: String?, nom: String?, lien: Int?, session: SessionOuverte) =
-    RapprochementEnSaisie(prenom.orEmpty(), nom.orEmpty(), session.installation.sert(VersionContrat.INSCRIT_PAR_PRENOM), lien)
+/**
+ * Ce que toute fiche a en commun : la civilité, le prénom et le nom, le lien à un inscrit — demandé à la frappe, confirmé s'il ne
+ * ressemble plus à la fiche (#825) — puis ses champs propres. `loger` : ce que le NOM saisi dit du logement (conseil).
+ */
+@Composable
+private fun FeuilleMembre(
+    @StringRes nouveau: Int,
+    repere: String,
+    membre: Identite,
+    rapprocher: suspend (QuestionRapprochement) -> Rapprochement,
+    session: SessionOuverte,
+    fermer: () -> Unit,
+    enregistrer: suspend (Identite) -> Identite,
+    batiment: String? = null,
+    loger: (Rapprochement) -> Unit = {},
+    champs: @Composable ColumnScope.() -> Unit = {},
+) {
+    // Une fiche neuve qui reste ouverte après son enregistrement ne change pas de titre sous les yeux.
+    val titre = remember { if (membre.id == null) nouveau else R.string.espacecs_annuaire_fiche }
+    var fiche by remember { mutableStateOf(membre) }
+    val lien = remember { LienDeLaFiche(RapprochementEnSaisie.ouverte(membre, session), rapprocher, ServiceNomsApi(session)) }
+    FeuilleAnnuaire(
+        stringResource(titre), repere, fermer,
+        envoyer = {
+            lien.envoyer(fiche.nomServi) { envoyee ->
+                val retenue = enregistrer(fiche.copy(userId = envoyee.lien, lienRetire = envoyee.retire))
+                fiche = fiche.copy(id = retenue.id)
+                envoyee.enregistree(retenue)
+            }
+        },
+        complete = AnnuaireCS.nomme(fiche.prenom, fiche.nom),
+    ) { enCours ->
+        ChampsIdentite(fiche.genre, fiche.prenom, fiche.nom, Origine(membre.prenom, membre.nom, membre.nomServi), session, { fiche = fiche.copy(genre = it) }) { prenom, nom ->
+            fiche = fiche.copy(prenom = prenom, nom = nom, nomServi = null)
+            lien.saisir(prenom.orEmpty(), nom.orEmpty())
+        }
+        LienEtLogement(lien, batiment, enCours)
+        champs()
+    }
+    ConfirmationDuLien(lien)
+    Rapprocher(lien.saisie, rapprocher) { trouve ->
+        lien.repondre(trouve)
+        loger(trouve)
+    }
+}
 
 /** Le prénom et le nom d'une fiche à son ouverture, et le nom affiché que le serveur en a servi. */
 private data class Origine(val prenom: String?, val nom: String?, val nomServi: String?)

@@ -165,6 +165,14 @@ La traduction anglaise de values/textes_espace_cs.xml (#470) : mêmes noms, mêm
     <string name="espacecs_annuaire_inscrit_lie">Linked account</string>
     <string name="espacecs_annuaire_delier">Unlink</string>
     <string name="espacecs_annuaire_aucun_inscrit">No linked account: exactly one must have this first name and SURNAME</string>
+    <string name="espacecs_annuaire_inscrit_lie_a">Linked account: %1$s</string>
+    <string name="espacecs_annuaire_delie">No linked account</string>
+    <string name="espacecs_annuaire_lien_titre">Record linked to another account</string>
+    <string name="espacecs_annuaire_lien_texte">%1$s: this record is still linked to another account, %2$s. Residents will see that account’s photo on it.\n\nIf this is no longer the same person, go back to the record and click “Unlink”.</string>
+    <string name="espacecs_annuaire_lien_garder">Keep the link</string>
+    <string name="espacecs_annuaire_lien_revenir">Back to the record</string>
+    <string name="espacecs_annuaire_reste_liee">The record is saved, and is still linked to %1$s. To remove this link, click “Unlink”, then save.</string>
+    <string name="espacecs_annuaire_ordre_refuse">The new position is not saved. %1$s</string>
     <string name="espacecs_annuaire_nouveau_membre_cs">New co-owners\' council member</string>
     <string name="espacecs_annuaire_nouveau_membre_syndic">New managing agent contact</string>
     <string name="espacecs_annuaire_fiche">Record</string>

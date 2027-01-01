@@ -14,6 +14,7 @@ import fr.coprofirst.api.routes.AdminApi
 import fr.coprofirst.app.commun.annuaire.Annuaire
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.session.SessionOuverte
+import fr.coprofirst.app.session.appelerInterruptible
 
 /**
  * Ce que l'onglet « Annuaire CS & Syndic » demande, comme l'iOS (`ServiceAnnuaireCS`) : la
@@ -63,9 +64,12 @@ class ServiceAnnuaireCSApi(private val session: SessionOuverte) : ServiceAnnuair
         }
     }
 
-    override suspend fun rapprochement(question: QuestionRapprochement) = session.appeler { b, c ->
-        AdminApi(b, c).getAdminAnnuaireRapprochement(question.nom, localiser = question.localiser, prenom = question.prenom).let {
-            Rapprochement(it.userId, it.batimentId, it.batimentNom, it.etage, it.etageLibelle.nonVide())
+    // Interruptible : une aide trop lente ne retient pas l'enregistrement (#825).
+    override suspend fun rapprochement(question: QuestionRapprochement) = session.appelerInterruptible { b, c ->
+        AdminApi(b, c).getAdminAnnuaireRapprochement(question.nom, localiser = question.localiser, prenom = question.prenom, userId = question.lie).let {
+            Rapprochement(
+                it.userId, it.batimentId, it.batimentNom, it.etage, it.etageLibelle.nonVide(), it.inscritNomAffiche.nonVide(), it.lienARevoir == true,
+            )
         }
     }
 }
@@ -81,12 +85,49 @@ data class ConseilCS(
     fun avecPresident(rang: Int?) = copy(membres = membres.mapIndexed { i, m -> m.copy(estPresident = i == rang) })
 }
 
-/** Un membre du conseil. `id` est nul tant que le serveur ne l'a pas enregistré. */
+/**
+ * Qui une fiche nomme, et l'inscrit auquel elle est liée : ce que le conseil et le syndic ont en commun, et que leur feuille corrige.
+ * `id` est nul tant que le serveur ne l'a pas enregistrée.
+ */
+interface FicheNommee {
+    val id: Int?
+    val genre: String?
+    val prenom: String?
+    val nom: String?
+
+    /** « Prénom NOM » servi ; `null` pour une fiche neuve. */
+    val nomServi: String?
+
+    /** L'inscrit auquel la fiche est liée — conservé tel quel à chaque envoi. */
+    val userId: Int?
+
+    /** « Prénom NOM » de cet inscrit : la fiche peut en porter un autre. */
+    val inscrit: String?
+
+    /** La fiche ne porte plus ni le prénom ni le nom de l'inscrit lié, jugé par le SERVEUR. */
+    val lienARevoir: Boolean
+
+    /** « Délier » : le serveur ne cherche pas d'inscrit à l'enregistrement. */
+    val lienRetire: Boolean
+
+    val nomAffiche: String get() = FormatsDuSite.nom(nomServi, prenom, nom)
+}
+
+data class Identite(
+    override val id: Int? = null,
+    override val genre: String? = null,
+    override val prenom: String? = null,
+    override val nom: String? = null,
+    override val nomServi: String? = null,
+    override val userId: Int? = null,
+    override val inscrit: String? = null,
+    override val lienARevoir: Boolean = false,
+    override val lienRetire: Boolean = false,
+) : FicheNommee
+
+/** Un membre du conseil. */
 data class MembreConseil(
-    val id: Int? = null,
-    val genre: String? = null,
-    val prenom: String? = null,
-    val nom: String? = null,
+    val identite: Identite = Identite(),
     val batimentId: Int? = null,
     val batimentNom: String? = null,
     val etage: Int? = null,
@@ -95,13 +136,7 @@ data class MembreConseil(
     val estGestionnaireSite: Boolean = false,
     val estPresident: Boolean = false,
     val photoUrl: String? = null,
-    /** L'inscrit auquel la fiche est liée — conservé tel quel à chaque envoi. */
-    val userId: Int? = null,
-    /** « Prénom NOM » servi ; `null` pour une fiche neuve. */
-    val nomServi: String? = null,
-) {
-    val nomAffiche: String get() = FormatsDuSite.nom(nomServi, prenom, nom)
-
+) : FicheNommee by identite {
     /** La fiche telle que l'annuaire la rend (`CarteContact`). */
     val enCarte: Annuaire.Membre
         get() = Annuaire.Membre(
@@ -144,21 +179,14 @@ data class SyndicCS(
 
 /** Un interlocuteur du syndic. */
 data class MembreSyndic(
-    val id: Int? = null,
-    val genre: String? = null,
-    val prenom: String? = null,
-    val nom: String? = null,
+    val identite: Identite = Identite(),
     val fonction: String? = null,
     val email: String? = null,
     /** Les numéros tels que le serveur les SERT ; il en REÇOIT un seul champ, séparé par des virgules. */
     val telephones: List<String> = emptyList(),
     val estPrincipal: Boolean = false,
     val photoUrl: String? = null,
-    val userId: Int? = null,
-    val nomServi: String? = null,
-) {
-    val nomAffiche: String get() = FormatsDuSite.nom(nomServi, prenom, nom)
-
+) : FicheNommee by identite {
     val enCarte: Annuaire.Membre
         get() = Annuaire.Membre(
             id ?: 0, genre, prenom, nom, nomServi, photoUrl = photoUrl, fonction = fonction, email = email,
@@ -175,6 +203,10 @@ data class Rapprochement(
     val etage: Int? = null,
     /** L'étage en clair, servi ; `null` sans logement. */
     val etageLibelle: String? = null,
+    /** « Prénom NOM » de l'inscrit trouvé. */
+    val inscrit: String? = null,
+    /** L'inscrit déjà LIÉ à la fiche n'a plus ni ce prénom ni ce nom. */
+    val lienARevoir: Boolean = false,
 )
 
 /** Ce que l'annuaire du conseil partage entre ses écrans. */
@@ -199,20 +231,23 @@ internal fun InfoSyndicAdmin.lu() =
     SyndicCS(nomSyndic.nonVide(), nomSyndicSource.value, adresse.nonVide(), siteWeb, membres.map { m -> m.lu() })
 
 internal fun MembreConseilAdmin.lu() = MembreConseil(
-    id, genre.nonVide(), prenom, nom, batimentId, batimentNom.nonVide(), etage, etageLibelle.nonVide(), estGestionnaireSite,
-    estPresident, photoUrl.nonVide(), userId, nomAffiche,
+    Identite(id, genre.nonVide(), prenom, nom, nomAffiche, userId, inscritNomAffiche.nonVide(), lienARevoir == true),
+    batimentId, batimentNom.nonVide(), etage, etageLibelle.nonVide(), estGestionnaireSite, estPresident, photoUrl.nonVide(),
 )
 
 internal fun MembreSyndicAdmin.lu() = MembreSyndic(
-    id, genre.nonVide(), prenom, nom, fonction.nonVide(), email.nonVide(), telephones.mapNotNull { it.nonVide() }, estPrincipal,
-    photoUrl.nonVide(), userId, nomAffiche,
+    Identite(id, genre.nonVide(), prenom, nom, nomAffiche, userId, inscritNomAffiche.nonVide(), lienARevoir == true),
+    fonction.nonVide(), email.nonVide(), telephones.mapNotNull { it.nonVide() }, estPrincipal, photoUrl.nonVide(),
 )
 
 private fun MembreConseil.entree() = MembreCSIn(
-    genre ?: AnnuaireCS.civiliteParDefaut, prenom.orEmpty(), nom.orEmpty(), id, batimentId, etage, estPresident, userId,
+    genre ?: AnnuaireCS.civiliteParDefaut, prenom.orEmpty(), nom.orEmpty(), id, batimentId, etage, estPresident, userId, lienRetire.siVrai(),
 )
 
 private fun MembreSyndic.entree() = MembreSyndicIn(
     genre ?: AnnuaireCS.civiliteParDefaut, prenom.orEmpty(), nom.orEmpty(), id, fonction.nonVide(), email.nonVide(),
-    AnnuaireCS.champTelephone(telephones), estPrincipal, userId,
+    AnnuaireCS.champTelephone(telephones), estPrincipal, userId, lienRetire.siVrai(),
 )
+
+/** Faux est le défaut du serveur : il ne part pas, une installation d'avant ne le connaît pas. */
+private fun Boolean.siVrai(): Boolean? = takeIf { it }

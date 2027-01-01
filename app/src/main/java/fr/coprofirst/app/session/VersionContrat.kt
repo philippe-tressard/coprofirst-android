@@ -69,6 +69,9 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
         /** Les demandes de badge pas à pas, le stock et leurs réglages (coprofirst#4370). */
         val DEMANDES_DE_BADGE = VersionContrat(4, 48, 0)
 
+        /** « Délier » une fiche de l'annuaire tient à l'enregistrement, et la fiche nomme l'inscrit lié (coprofirst#4386, #825). */
+        val LIEN_RETIRE = VersionContrat(4, 51, 0)
+
         /** Le stock d'un consommable, parmi les clés et le matériel (coprofirst#4415, #831). */
         val CONSOMMABLES = VersionContrat(4, 54, 0)
 

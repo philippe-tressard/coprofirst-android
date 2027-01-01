@@ -196,6 +196,14 @@ strings_validations.xml.
     <string name="espacecs_annuaire_inscrit_lie">Inscrit lié</string>
     <string name="espacecs_annuaire_delier">Délier</string>
     <string name="espacecs_annuaire_aucun_inscrit">Aucun inscrit lié : il en faut un seul à ce prénom et ce NOM</string>
+    <string name="espacecs_annuaire_inscrit_lie_a">Inscrit lié : %1$s</string>
+    <string name="espacecs_annuaire_delie">Aucun inscrit lié</string>
+    <string name="espacecs_annuaire_lien_titre">Fiche liée à un autre inscrit</string>
+    <string name="espacecs_annuaire_lien_texte">%1$s : cette fiche reste liée à un autre inscrit, %2$s. Les résidents y verront la photo de ce compte.\n\nSi ce n’est plus la même personne, revenez à la fiche et cliquez sur « Délier ».</string>
+    <string name="espacecs_annuaire_lien_garder">Garder le lien</string>
+    <string name="espacecs_annuaire_lien_revenir">Revenir à la fiche</string>
+    <string name="espacecs_annuaire_reste_liee">La fiche est enregistrée, et reste liée à %1$s. Pour retirer ce lien, cliquez sur « Délier », puis enregistrez.</string>
+    <string name="espacecs_annuaire_ordre_refuse">Le nouvel ordre n’est pas enregistré. %1$s</string>
     <string name="espacecs_annuaire_nouveau_membre_cs">Nouveau membre CS</string>
     <string name="espacecs_annuaire_nouveau_membre_syndic">Nouveau membre Syndic</string>
     <string name="espacecs_annuaire_fiche">Fiche</string>

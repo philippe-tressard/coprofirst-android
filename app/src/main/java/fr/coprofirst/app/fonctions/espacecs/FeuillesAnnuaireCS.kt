@@ -52,7 +52,8 @@ import java.time.Instant
 /**
  * Une feuille de l'annuaire, comme l'iOS (`FeuilleAnnuaire`) : son titre, la phrase du
  * serveur si l'enregistrement est refusé, ses champs, puis « Enregistrer » et « Annuler ».
- * Sur un succès, elle se ferme ; `complete` : faux tant que la fiche ne se nomme pas.
+ * Sur un succès, elle se ferme, sauf si `envoyer` rend faux : il reste à faire dans la fiche. `complete` : faux tant que la
+ * fiche ne se nomme pas ; `champs` reçoit l'envoi en cours.
  */
 /** Le repère du bouton « Enregistrer » de la feuille [feuille] : le code et les tests le lisent (#540). */
 internal fun repereEnregistrer(feuille: String) = "$feuille.enregistrer"
@@ -63,19 +64,20 @@ internal fun FeuilleAnnuaire(
     titre: String,
     repere: String,
     fermer: () -> Unit,
-    envoyer: suspend () -> Unit,
+    envoyer: suspend () -> Boolean,
     complete: Boolean = true,
-    champs: @Composable ColumnScope.() -> Unit,
+    champs: @Composable ColumnScope.(enCours: Boolean) -> Unit,
 ) {
     val envoi = rememberEnvoi()
     val etat = rememberEtatDeFeuille(envoi.enCours)
     FeuilleDeSaisie(envoi, etat, titre, fermer, Modifier.testTag(repere)) {
-        champs()
+        champs(envoi.enCours)
         BoutonsFeuille(envoi = envoi.enCours, repere = repereEnregistrer(repere), annuler = fermer, actif = complete) {
             envoi.lancer {
-                envoyer()
-                etat.hide()
-                fermer()
+                if (envoyer()) {
+                    etat.hide()
+                    fermer()
+                }
             }
         }
     }
@@ -101,6 +103,7 @@ internal fun FeuilleEnteteConseil(conseil: ConseilCS, fermer: () -> Unit, enregi
                 whatsappUrl = whatsapp.trim().ifEmpty { null },
             ),
         )
+        true
     }) {
         Champ(annee, { annee = it.filter(Char::isDigit).take(4) }, R.string.espacecs_annuaire_vote_en_ag, R.string.espacecs_annuaire_annee_indication, KeyboardType.Number)
         Interrupteur(R.string.espacecs_annuaire_date_ag, date != null) { date = if (it) date ?: System.currentTimeMillis() else null }
@@ -141,6 +144,7 @@ internal fun FeuilleEnteteSyndic(syndic: SyndicCS, fermer: () -> Unit, enregistr
     var principal by rememberSaveable { mutableStateOf(syndic.membres.indexOfFirst { it.estPrincipal }.takeIf { it >= 0 }) }
     FeuilleAnnuaire(stringResource(R.string.annuaire_syndic), ReperesEspaceCS.FEUILLE_ENTETE_SYNDIC, fermer, envoyer = {
         enregistrer(syndic.avecPrincipal(principal).copy(nomSyndic = nom.trim(), adresse = adresse.trim(), siteWeb = site.trim().ifEmpty { null }))
+        true
     }) {
         Champ(nom, { nom = it }, R.string.espacecs_annuaire_nom_syndic, R.string.espacecs_annuaire_nom_syndic_indication, actif = syndic.nomSaisissable)
         Text(

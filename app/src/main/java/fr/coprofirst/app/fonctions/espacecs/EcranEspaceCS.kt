@@ -137,6 +137,8 @@ object ReperesEspaceCS {
     const val FEUILLE_INSCRIT_LIE = "cs.feuille.inscrit-lie"
     const val FEUILLE_DELIER = "cs.feuille.delier"
     const val FEUILLE_AUCUN_INSCRIT = "cs.feuille.aucun-inscrit"
+    const val FEUILLE_GARDER_LIEN = "cs.feuille.garder-lien"
+    const val FEUILLE_RESTE_LIEE = "cs.feuille.reste-liee"
 
     // Espace CS › Baux (#656) : les repères de l'iOS, nés dans Mes lots (`acces.…`, #636), gardés tels quels.
     const val NOUVEL_ARRIVANT = "acces.location.arrivant"
