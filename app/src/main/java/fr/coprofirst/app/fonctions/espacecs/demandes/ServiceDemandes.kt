@@ -3,6 +3,9 @@
 
 package fr.coprofirst.app.fonctions.espacecs.demandes
 
+import fr.coprofirst.api.modeles.DemandeSaisieIn
+import fr.coprofirst.api.modeles.DemandeurOut
+import fr.coprofirst.api.modeles.LigneRecherche
 import fr.coprofirst.api.routes.AccesApi
 import fr.coprofirst.api.modeles.AjoutStockIn
 import fr.coprofirst.api.modeles.AncienIn
@@ -18,6 +21,8 @@ import fr.coprofirst.api.modeles.RemiseIn
 import fr.coprofirst.api.modeles.StockAjoute
 import fr.coprofirst.api.modeles.StockOut
 import fr.coprofirst.api.NulsExplicites
+import fr.coprofirst.app.fonctions.espacecs.CriteresFiches
+import fr.coprofirst.app.fonctions.espacecs.ServiceFichesApi
 import fr.coprofirst.app.session.SessionOuverte
 
 /**
@@ -26,6 +31,16 @@ import fr.coprofirst.app.session.SessionOuverte
  * devenue, et refuse (409) ce qu'un autre membre du conseil a déjà fait.
  */
 internal interface ServiceDemandes {
+    /** Pour qui le conseil peut saisir une demande (#826) : les comptes ouverts, et ceux qu'un bail ou le fichier des lots nomme sans qu'ils attendent leur entrée. */
+    suspend fun demandeurs(): List<LigneRecherche>
+
+    /** Ses lots, et ce qu'un badge coûtera. */
+    suspend fun demandeur(qui: LigneRecherche): DemandeurOut
+    suspend fun saisir(demande: DemandeSaisieIn): DemandeDetail
+
+    /** Efface la demande d'une personne sans compte : administrateur seul, et seulement si le serveur la dit effaçable. */
+    suspend fun supprimer(demande: Int)
+
     /** Les demandes à traiter, les plus anciennes d'abord ; ou celles qui sont closes. */
     suspend fun lignes(closes: Boolean = false): List<DemandeLigne>
     suspend fun lire(demande: Int): DemandeDetail
@@ -57,6 +72,17 @@ internal interface ServiceDemandes {
 }
 
 internal class ServiceDemandesApi(private val session: SessionOuverte) : ServiceDemandes {
+    override suspend fun demandeurs() = ServiceFichesApi(session).chercher(CriteresFiches()).lignes.orEmpty()
+        .filter { if (it.sansCompte == true) it.attendSonEntree != true else it.compteOuvert == true }
+
+    override suspend fun demandeur(qui: LigneRecherche) = route {
+        qui.ficheSansCompte?.let { getAccesDemandesDemandeursSansCompteReference(it) } ?: getAccesDemandesDemandeursCompteId(qui.id)
+    }
+
+    override suspend fun saisir(demande: DemandeSaisieIn) = route { postAccesDemandes(demande) }
+
+    override suspend fun supprimer(demande: Int) = route { deleteAccesDemandesDemandeId(demande) }
+
     private suspend fun <T> route(appel: AccesApi.() -> T): T = session.appeler { b, c -> AccesApi(b, c).appel() }
 
     override suspend fun lignes(closes: Boolean) =

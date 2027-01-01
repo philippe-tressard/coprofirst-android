@@ -29,6 +29,7 @@ import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.ChampDate
+import fr.coprofirst.app.commun.Choix
 import fr.coprofirst.app.commun.EtatChargement
 import fr.coprofirst.app.commun.Intertitre
 import fr.coprofirst.app.commun.Libelle
@@ -42,7 +43,6 @@ import fr.coprofirst.app.commun.rememberChargement
 import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.commun.texte.ReplisServis
 import fr.coprofirst.app.commun.texte.Separateur
-import fr.coprofirst.app.fonctions.monlot.Choix
 import fr.coprofirst.app.fonctions.monlot.Feuille
 import fr.coprofirst.app.fonctions.monlot.SectionPliee
 import fr.coprofirst.app.session.ErreurService

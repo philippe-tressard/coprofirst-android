@@ -27,6 +27,7 @@ import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.AuxDeuxBords
 import fr.coprofirst.app.commun.BoutonDeCarte
+import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.EncartAvertissement
 import fr.coprofirst.app.commun.EnTeteDepliable
 import fr.coprofirst.app.commun.EtatChargement
@@ -58,6 +59,10 @@ internal fun CorpsDemande(demande: Int, gestes: GestesDemandes, sur: SurDemande)
 
 @Composable
 private fun Corps(demande: DemandeDetail, gestes: GestesDemandes, sur: SurDemande) {
+    demande.saisieLe?.let {
+        val quand = FormatsDuSite.date(it.toInstant())
+        Note(demande.saisiePar?.takeIf { nom -> nom.isNotBlank() }?.let { nom -> stringResource(R.string.demandes_saisie_par, nom, quand) } ?: stringResource(R.string.demandes_saisie_conseil, quand))
+    }
     demande.commentaire?.takeIf { it.isNotBlank() }?.let {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Note(stringResource(R.string.demandes_commentaire_demandeur))
@@ -66,6 +71,15 @@ private fun Corps(demande: DemandeDetail, gestes: GestesDemandes, sur: SurDemand
     }
     CommentaireDuConseil(demande, gestes)
     BadgesDuDemandeur(demande, gestes)
+    // Le motif d'un refus qu'on écrit ; `null` : pas en train de refuser.
+    var motif by rememberSaveable(demande.id) { mutableStateOf<String?>(null) }
+    Issue(demande, gestes, sur, motif) { motif = it }
+    if (sur.administrateur && demande.peutEffacer == true && motif == null) Suppression(demande, gestes)
+}
+
+/** Refusée, ou ses étapes et ce qui suit. */
+@Composable
+private fun Issue(demande: DemandeDetail, gestes: GestesDemandes, sur: SurDemande, motif: String?, ecrire: (String?) -> Unit) {
     if (demande.statut == StatutCommande.REFUSEE) {
         EncartAvertissement {
             val couleur = LocalCouleurs.current.warningTexte
@@ -80,9 +94,31 @@ private fun Corps(demande: DemandeDetail, gestes: GestesDemandes, sur: SurDemand
             TexteCourant(stringResource(R.string.demandes_est_terminee))
             demande.montantCentimes?.let { Note(stringResource(R.string.demandes_facture, FormatsDuSite.montant(it / 100.0))) }
         }
-        demande.peutRefuser -> Refus(demande, gestes)
+        demande.peutRefuser -> Refus(demande, gestes, motif, ecrire)
     }
 }
+
+/** Sans compte à supprimer, sa demande est tout ce qui nomme la personne ici : l'administrateur l'efface si le serveur la dit effaçable (#826). */
+@Composable
+private fun Suppression(demande: DemandeDetail, gestes: GestesDemandes) {
+    var question by rememberSaveable(demande.id) { mutableStateOf(false) }
+    val enLigne = gesteEnLigne()
+    val repere = ReperesDemandes.geste("supprimer")
+    BoutonDeCarte(
+        R.string.demandes_supprimer, enLigne.modifier.testTag(repere), actif = enLigne.actif && gestes.enCours == null, enCours = gestes.enCours == repere,
+    ) { question = true }
+    if (question) {
+        ConfirmationDeGeste(
+            stringResource(R.string.demandes_supprimer_titre), stringResource(R.string.demandes_supprimer_texte, demande.demandeurNom),
+            stringResource(R.string.espacecs_supprimer), ReperesDemandes.geste("supprimer.confirmer"), { question = false },
+        ) { gestes.supprimer(repere, demande.id) }
+    }
+}
+
+/** Ce que le demandeur apprend : `siCompte`, ou rien — le site n'écrit pas à qui n'a pas de compte, au conseil de le prévenir. */
+@Composable
+internal fun ceQuIlApprend(sansCompte: Boolean?, @StringRes siCompte: Int): String =
+    stringResource(if (sansCompte == true) R.string.demandes_sans_compte_aide else siCompte)
 
 /** Lu par le conseil seul, modifiable à tout moment, demande close comprise ; il ne part dans aucun courriel. */
 @Composable
@@ -134,7 +170,8 @@ private fun BadgesDuDemandeur(demande: DemandeDetail, gestes: GestesDemandes) {
     if (!ouverts) return
     if (demande.badges.isEmpty()) Precision(stringResource(R.string.demandes_aucun_enregistre))
     demande.badges.forEach { BadgeDejaDonne(it) }
-    if (demande.etape == null) return
+    // Sa liste part dans son compte : sans compte, elle n'irait nulle part.
+    if (demande.etape == null || demande.sansCompte == true) return
     val enLigne = gesteEnLigne()
     val repere = ReperesDemandes.geste("liste")
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -162,19 +199,17 @@ private fun BadgeDejaDonne(badge: BadgeConnu) = AuxDeuxBords(ecart = 4.dp) {
 
 /** Refuser : possible tant que le serveur le dit, avec un motif facultatif que le demandeur lira. */
 @Composable
-private fun Refus(demande: DemandeDetail, gestes: GestesDemandes) {
-    var motif by rememberSaveable(demande.id) { mutableStateOf<String?>(null) }
-    val texte = motif
+private fun Refus(demande: DemandeDetail, gestes: GestesDemandes, texte: String?, ecrire: (String?) -> Unit) {
     if (texte == null) {
         val enLigne = gesteEnLigne()
-        BoutonDeCarte(R.string.demandes_refuser, enLigne.modifier.testTag(ReperesDemandes.geste("refuser")), actif = enLigne.actif) { motif = "" }
+        BoutonDeCarte(R.string.demandes_refuser, enLigne.modifier.testTag(ReperesDemandes.geste("refuser")), actif = enLigne.actif) { ecrire("") }
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         TexteCourant(stringResource(R.string.demandes_refuser_de, demande.demandeurNom))
-        ChampLong(texte, { motif = it }, R.string.monlot_motif, stringResource(R.string.demandes_envoye_au_demandeur), "refuser.motif")
-        PiedDeGeste(gestes, "refuser.confirmer", stringResource(R.string.demandes_refuser), plusTard = { motif = null }, danger = true) { repere ->
-            gestes.jouer(repere, demande.id, { getString(R.string.demandes_fait_refusee) }, fait = { motif = null }) {
+        ChampLong(texte, ecrire, R.string.monlot_motif, ceQuIlApprend(demande.sansCompte, R.string.demandes_envoye_au_demandeur), "refuser.motif")
+        PiedDeGeste(gestes, "refuser.confirmer", stringResource(R.string.demandes_refuser), plusTard = { ecrire(null) }, danger = true) { repere ->
+            gestes.jouer(repere, demande.id, { getString(R.string.demandes_fait_refusee) }, fait = { ecrire(null) }) {
                 refuser(demande.id, texte.trim().ifEmpty { null })
             }
         }

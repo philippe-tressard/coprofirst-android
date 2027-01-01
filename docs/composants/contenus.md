@@ -164,6 +164,8 @@ L'iOS ne les a pas encore (coprofirst-ios#908).
 | API | Pendant iOS | Usage |
 |---|---|---|
 | `DemandesDeBadge.objet(quantite, type)`, `.raisons`, `raisonDite(code)` | — | « 2 badges Vigik », les motifs proposés, et celui qu'on relit. |
+| `ObjetDeLaDemande(type, choisirType, lots, lot, choisirLot, quantite, changerQuantite)`, `MotifEtCommentaire(raison, choisir, champ, commentaire, ecrire)`, `ChoixTypeAcces(type, choisir)` | — | Les champs d'une demande de badge (`ChampsDemandeAcces.svelte`, #826), les mêmes pour le résident qui la fait et pour le conseil qui la saisit en son nom ; `champ` (`CommentaireDeDemande`) dit qui lit le commentaire. Repères `ReperesDemandeAcces`. |
+| `AnnonceDeFacturation(annonce, phrases)`, `Facturation.annoncee(prix, auBailleur, type, quantite)` | — | Ce que le syndic facturera, et à qui, avant d'envoyer ; `phrases` (`PhrasesDeFacturation`) parle au demandeur ou au conseil. Rien à annoncer : l'encart se tait. |
 | `EtatDeDemande(demande)`, `etapeDite(rang, total)` | — | Où en est une demande, en pastille (« Étape 3 sur 6 ») ; un statut inconnu se dit par `ReplisServis`. |
 
 ## File des validations — `fr.coprofirst.app.commun.validations`

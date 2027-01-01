@@ -234,6 +234,8 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `postAccesCommandes` | `Contenu utilisateur` |
 | `postAccesDeclarerBadge` | `Contenu utilisateur` |
 | `postAccesMesCommandesCommandeIdListeVerifiee` | — |
+| `postAccesDemandes` | `Contenu utilisateur` |
+| `deleteAccesDemandesDemandeId` | — |
 | `postAccesDemandesDemandeIdAncien` | — |
 | `postAccesDemandesDemandeIdCodes` | `Contenu utilisateur` |
 | `postAccesDemandesDemandeIdAffectation` | — |

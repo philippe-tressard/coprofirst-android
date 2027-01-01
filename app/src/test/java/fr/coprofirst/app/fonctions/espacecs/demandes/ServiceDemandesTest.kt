@@ -4,6 +4,7 @@
 package fr.coprofirst.app.fonctions.espacecs.demandes
 
 import fr.coprofirst.api.modeles.CodeEcarteOut
+import fr.coprofirst.api.modeles.CommandeAccesCreate
 import fr.coprofirst.api.modeles.DemandeDetail
 import fr.coprofirst.api.modeles.EntreeIn
 import fr.coprofirst.api.modeles.RemiseIn
@@ -113,5 +114,23 @@ class ServiceDemandesTest {
         demandes.demander()
         val file = ServiceValidationsApi(banc.session).file()
         assertEquals(1, file.demandes.size)
+    }
+
+    /** Pour un compte ouvert, ou pour quelqu'un sans compte qui n'attend pas son entrée : jamais un compte qui n'a pas été ouvert (#826). */
+    @Test
+    fun leConseilSaisitPourUnCompteOuPourUneFiche() = runTest {
+        val (sacha, celeste) = service.demandeurs().also { assertEquals(listOf("Sacha EXEMPLE", "Céleste MODÈLE"), it.map { qui -> qui.titre }) }
+        assertEquals(listOf(12, 45), service.demandeur(sacha).lots.map { it.id })
+        assertEquals("GET /api/acces/demandes/demandeurs/31", recue().trim())
+        val lot = service.demandeur(celeste).lots.single()
+        assertEquals("GET /api/acces/demandes/demandeurs-sans-compte/bail-5", recue().trim())
+        val raison = CommandeAccesCreate.Raison.PERTE
+        val sienne = demandeSaisie(sacha, lot, TypeAcces.Vigik, 2, raison, "  ")
+        assertEquals(listOf(31, null, null), listOf(sienne.userId, sienne.ficheSansCompte, sienne.commentaireCs))
+        val saisie = service.saisir(demandeSaisie(celeste, lot, TypeAcces.Vigik, 1, raison, " Vu "))
+        assertEquals(listOf(true, "Céleste MODÈLE", "Vu", true), listOf(saisie.sansCompte, saisie.demandeurNom, saisie.commentaireCs, saisie.peutEffacer))
+        assertEquals(listOf(true), service.lignes().map { it.sansCompte })
+        service.supprimer(saisie.id)
+        assertEquals(emptyList<Int>(), service.lignes().map { it.id })
     }
 }
