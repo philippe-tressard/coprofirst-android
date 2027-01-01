@@ -35,6 +35,7 @@ import fr.coprofirst.app.commun.toucher
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.validations.ReperesValidations
 import fr.coprofirst.app.entree.ServeurDeTest
+import fr.coprofirst.app.fonctions.espacecs.acces.ReperesDuParc
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -224,8 +225,9 @@ class EspaceCSInterfaceTest {
         residence.constatsEnEchec = 500
         ecran.toucherLOnglet("badges")
         ecran.amenerTag(ReperesEspaceCS.badgesPorteur("vigik-1"))
-        // L'encart suivrait ce titre : la liste paresseuse le composerait avec lui.
+        // L'encart suivrait les actions du registre, sous ce titre : la liste paresseuse le composerait avec elles.
         ecran.amener(hasText("Tous les badges de la copropriété"))
+        ecran.amenerTag(ReperesDuParc.exporter(TypeAcces.entries.last().code))
         assertTrue("aucun encart", ecran.onAllNodesWithTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Vigik)).fetchSemanticsNodes().isEmpty())
     }
 

@@ -169,7 +169,7 @@ fun OngletBadges(contexte: ContexteOnglet) {
     FeuillesDuParc(charge.orEmpty(), duParc)
 }
 
-/** Le titre du registre et ses actions : passés, ce sont les badges qu'on voit. */
+/** Le titre du registre et ses actions : passés, la liste et ce qui la règle prennent l'écran. */
 private const val TETE_DU_REGISTRE = 2
 
 /** Les écarts du parc lus, ceux des badges puis ceux des télécommandes. */

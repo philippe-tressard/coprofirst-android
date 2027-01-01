@@ -108,6 +108,8 @@ class AjouterUnAccesInterfaceTest {
         residence.stockDansLeParc = true
         ouvrir(Modifier.requiredSize(320.dp, 640.dp))
         ecran.toucherTag(ReperesDemandes.stockLigne("vigik-tous"))
+        // Composée d'abord : `isDisplayed` lève sur une ligne que la liste n'a pas encore composée.
+        ecran.attendreTag(ReperesEspaceCS.badgesPorteur("vigik-900"))
         ecran.attendreQue("le stock est sous les yeux") { ecran.onNodeWithTag(ReperesEspaceCS.badgesPorteur("vigik-900")).isDisplayed() }
     }
 
