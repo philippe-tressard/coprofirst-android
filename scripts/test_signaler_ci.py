@@ -92,6 +92,8 @@ class DepotSimule:
             ticket["body"] = option("--body")
         elif args[:2] == ["issue", "close"]:
             ticket["state"] = "closed"
+            if option("--comment"):
+                self.ecrire(ticket, option("--comment"), "github-actions")
         return ""
 
     def ouverts(self, titre: str) -> list[dict]:
@@ -229,6 +231,10 @@ def autotest() -> int:
     cas("bon titre, sans l'étiquette", les_siens([dict(ancien, title=TITRE_A_MONTER)], TITRE_A_MONTER, "a-monter"), [])
     cas("concordance : écart", decider_concordance("1", "0"), ("tenir", "rien"))
     cas("concordance : vert et montée", decider_concordance("0", "3"), ("fermer", "tenir"))
+    cas("concordance : une release au-dessus qui n'apporte rien", decider_concordance("0", "4"), ("fermer", "fermer"))
+    cas("concordance : écart, et une release qui n'apporte rien", decider_concordance("1", "4"), ("tenir", "fermer"))
+    for inconnu in ("2", ""):   # le plancher INCONNU ne ferme rien, a-monter compris (#863)
+        cas(f"concordance : plancher « {inconnu} », rien à monter : rien ne se ferme", decider_concordance(inconnu, "4"), ("rien", "rien"))
     cas("concordance : INCONNU ne touche à rien", decider_concordance("2", "2"), ("rien", "rien"))
     cas("concordance : un pas sans code est INCONNU", decider_concordance("", ""), ("rien", "rien"))
 
@@ -285,6 +291,22 @@ def autotest() -> int:
         cas("vert : l'écart se ferme, a-monter reste",
             (concordance(env, "0", "0", rp, rm, d), len(d.ouverts(TITRE_PLANCHER)), len(d.ouverts(TITRE_A_MONTER))),
             (0, 0, 1))
+        # Une release au-dessus qui n'apporte rien (#863) : aucun ticket ne la tient, et seul le sien se ferme.
+        d = DepotSimule([dict(ancien, number=3, title=TITRE_A_MONTER, labels=[{"name": "a-monter"}]),
+                         dict(ancien, number=4, title=TITRE_A_MONTER),
+                         dict(ancien, number=5, title="Le stock d'un consommable", labels=[{"name": "a-monter"}])],
+                        etiquettes=("a-monter",))
+        cas("montée INCONNUE : a-monter reste", (concordance(env, "0", "2", rp, rm, d), d.tickets[0]["state"]), (0, "open"))
+        rm.write_text("## Montée possible\nRelease v9.9.11 : rien à monter.\n", encoding="utf-8")
+        cas("rien à monter : a-monter se ferme, lui seul, en disant pourquoi",
+            (concordance(env, "0", "4", rp, rm, d), [x["number"] for x in d.tickets if x["state"] == "open"],
+             ["v9.9.11 : rien à monter" in c["body"] and "/runs/42" in c["body"] for c in d.tickets[0]["commentaires"]]),
+            (0, [4, 5], [True]))
+        cas("rien à monter, aucun ticket (cas zéro) : rien ne s'ouvre", (concordance(env, "0", "4", rp, rm, d), len(d.tickets)), (0, 3))
+        cas("la release suivante apporte : un ticket se rouvre",
+            (concordance(env, "0", "3", rp, rm, d), [x["number"] for x in les_siens([x for x in d.tickets if x["state"] == "open"],
+                                                                                   TITRE_A_MONTER, "a-monter")]), (0, [6]))
+        cas("rien à monter, gh en panne : sortie 1", concordance(env, "0", "4", rp, rm, DepotSimule(panne=True)), 1)
         d = DepotSimule(etiquettes=("a-monter",), liste_en_retard=True)
         cas("montée, liste en retard sur la création : le ticket se prouve par son numéro (#396)",
             (concordance(env, "0", "3", rp, rm, d), len(d.ouverts(TITRE_A_MONTER))), (0, 1))

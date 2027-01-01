@@ -43,6 +43,7 @@ import fr.coprofirst.app.commun.annuaire.Medaille
 import fr.coprofirst.app.commun.annuaire.medaillonsDuConseil
 import fr.coprofirst.app.commun.annuaire.medaillonsDuSyndic
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.commun.phrase
 import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
@@ -56,6 +57,8 @@ internal class GestesAnnuaire(
     /** Une phrase d'avis ; `apresFeuille` : dite par une feuille, elle attend sa fermeture. */
     val dire: (String, apresFeuille: Boolean) -> Unit,
     val feuilleFermee: () -> Unit,
+    /** Un geste sans feuille n'a pas été enregistré : sa phrase, qui porte le motif du serveur. */
+    val avertir: (String) -> Unit,
 )
 
 /** Ce qu'une section ouvre : son en-tête, une fiche (son rang ; `null` pour une neuve). */
@@ -70,8 +73,12 @@ private class SectionOuverte<S>(
     val ouvrirEntete: () -> Unit,
     val ouvrirFiche: (rang: Int?) -> Unit,
     val retirer: (rang: Int) -> Unit,
-    /** Enregistrer une composition changée sans feuille (déplacer une fiche), et le dire. */
-    val geste: (S) -> Unit,
+    /**
+     * Enregistrer un ordre changé : réussi, il ne se dit pas ; sinon, l'ordre affiché reste celui du serveur, et cela se dit
+     * (coprofirst#4408, #825). Divergence déclarée : « il le sera avec la fiche » n'a pas d'objet ici — une fiche se saisit dans sa
+     * feuille, aucune n'attend d'être confirmée quand on déplace.
+     */
+    val ordonner: (S) -> Unit,
 )
 
 /**
@@ -93,7 +100,7 @@ private fun <S, M> SectionEditable(
     avecMembres: (S, List<M>) -> S,
     nomAffiche: (M) -> String,
     feuilleEntete: @Composable (S, fermer: () -> Unit, enregistrer: suspend (S) -> Unit) -> Unit,
-    feuilleFiche: @Composable (M?, fermer: () -> Unit, enregistrer: suspend (M) -> Unit) -> Unit,
+    feuilleFiche: @Composable (M?, fermer: () -> Unit, enregistrer: suspend (M) -> M) -> Unit,
     contenu: @Composable (SectionOuverte<S>) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
@@ -114,8 +121,15 @@ private fun <S, M> SectionEditable(
                     gestes.echouer(e)
                 }
             }
+            fun ordonner(nouvelle: S) = portee.launch {
+                try {
+                    enregistrer(nouvelle)
+                } catch (e: ErreurService) {
+                    gestes.avertir(ressources.getString(R.string.espacecs_annuaire_ordre_refuse, e.phrase(ressources)))
+                }
+            }
             Column(Modifier.testTag(repere), verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
-                contenu(SectionOuverte(section, { ouverte = Ouverte.Entete }, { ouverte = Ouverte.Fiche(it) }, { aRetirer = it }, ::geste))
+                contenu(SectionOuverte(section, { ouverte = Ouverte.Entete }, { ouverte = Ouverte.Fiche(it) }, { aRetirer = it }, ::ordonner))
             }
             val fermer = {
                 ouverte = null
@@ -129,7 +143,10 @@ private fun <S, M> SectionEditable(
                 is Ouverte.Fiche -> feuilleFiche(o.rang?.let { membres(section)[it] }, fermer) { membre ->
                     val liste = membres(section).toMutableList().apply { if (o.rang != null) set(o.rang, membre) else add(membre) }
                     val retenu = retenue(membres(enregistrer(avecMembres(section, liste))), o.rang) ?: membre
+                    // Une fiche neuve a pris sa place : si elle reste ouverte, l'enregistrer encore ne la recrée pas.
+                    if (o.rang == null) ouverte = Ouverte.Fiche(membres(section).lastIndex)
                     gestes.dire(ressources.getString(R.string.espacecs_annuaire_enregistre, nomAffiche(retenu)), true)
+                    retenu
                 }
                 null -> Unit
             }
@@ -228,8 +245,8 @@ internal fun SectionSyndicCS(gestes: GestesAnnuaire, actualisation: Int) = Secti
     syndic.membres.forEachIndexed { rang, membre ->
         val gestesFiche = buildList {
             add(GesteFiche(R.string.espacecs_modifier, Icons.Outlined.Edit) { s.ouvrirFiche(rang) })
-            if (rang > 0) add(GesteFiche(R.string.espacecs_annuaire_monter, Icons.Outlined.ArrowUpward) { s.geste(syndic.deplace(rang, -1)) })
-            if (rang < total - 1) add(GesteFiche(R.string.espacecs_annuaire_descendre, Icons.Outlined.ArrowDownward) { s.geste(syndic.deplace(rang, 1)) })
+            if (rang > 0) add(GesteFiche(R.string.espacecs_annuaire_monter, Icons.Outlined.ArrowUpward) { s.ordonner(syndic.deplace(rang, -1)) })
+            if (rang < total - 1) add(GesteFiche(R.string.espacecs_annuaire_descendre, Icons.Outlined.ArrowDownward) { s.ordonner(syndic.deplace(rang, 1)) })
             add(GesteFiche(R.string.espacecs_supprimer, Icons.Outlined.Delete, destructif = true) { s.retirer(rang) })
         }
         FicheAnnuaireCS(

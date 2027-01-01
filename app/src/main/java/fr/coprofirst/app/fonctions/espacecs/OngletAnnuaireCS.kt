@@ -38,6 +38,7 @@ import fr.coprofirst.app.charte.Mise
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.ConfirmationDeGeste
 import fr.coprofirst.app.commun.MessageErreur
+import fr.coprofirst.app.commun.TonAvis
 import fr.coprofirst.app.commun.cliquable
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.onglets.ContexteOnglet
@@ -67,6 +68,10 @@ fun OngletAnnuaireCS(contexte: ContexteOnglet) {
             if (apresFeuille) contexte.avis.direApresFermeture(texte) else contexte.avis.dire(texte)
         },
         feuilleFermee = contexte.avis::feuilleFermee,
+        avertir = { texte ->
+            echec = null
+            contexte.avis.dire(texte, TonAvis.Erreur)
+        },
     )
     Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(28.dp)) {
         echec?.let { MessageErreur(it) }
@@ -113,10 +118,11 @@ internal fun LienSortant(libelle: String, adresse: String?) {
     }
 }
 
-/** « Inscrit lié » : la fiche est rattachée à un compte de la résidence. */
+/** « Inscrit lié » : la fiche est rattachée à un compte de la résidence — `nom`, celui de ce compte : la fiche peut en porter un autre. */
 @Composable
-internal fun InscritLie(modifier: Modifier = Modifier) =
-    LigneDeFiche(Icons.Outlined.Link, stringResource(R.string.espacecs_annuaire_inscrit_lie), modifier)
+internal fun InscritLie(modifier: Modifier = Modifier, nom: String? = null) = LigneDeFiche(
+    Icons.Outlined.Link, nom?.let { stringResource(R.string.espacecs_annuaire_inscrit_lie_a, it) } ?: stringResource(R.string.espacecs_annuaire_inscrit_lie), modifier,
+)
 
 /** « Nouveau membre… » : le bouton d'ajout d'une section. */
 @Composable

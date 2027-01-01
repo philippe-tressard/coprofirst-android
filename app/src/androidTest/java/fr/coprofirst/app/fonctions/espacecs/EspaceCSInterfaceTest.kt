@@ -23,6 +23,7 @@ import fr.coprofirst.app.commun.amener
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendre
 import fr.coprofirst.app.commun.attendreDisparitionTag
+import fr.coprofirst.app.commun.attendreQue
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.onglets.ReperesOnglets
@@ -300,7 +301,7 @@ class EspaceCSInterfaceTest {
 
         ecran.toucherTag("${ReperesEspaceCS.annuaireSyndic(1)}.gestes")
         ecran.toucherTag("${ReperesEspaceCS.annuaireSyndic(1)}.monter")
-        ecran.attendreTexte("Syndic enregistré")
+        ecran.attendreQue("l'ordre part") { residence.recues.any { it.startsWith("PUT /api/admin/annuaire/syndic") } }
         assertTrue(residence.recues.any { it.startsWith("PUT /api/admin/annuaire/syndic") && it.indexOf("Sacha") < it.indexOf("Dominique") })
     }
 
