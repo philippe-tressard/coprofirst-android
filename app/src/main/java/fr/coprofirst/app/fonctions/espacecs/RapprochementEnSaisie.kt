@@ -17,8 +17,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
 import fr.coprofirst.app.session.ErreurService
-import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.delay
 
 /** Le délai avant de demander au serveur ce qu'une saisie désigne (celui de l'iOS). */
@@ -42,20 +40,15 @@ data class QuestionRapprochement(val prenom: String?, val nom: String, val local
  * - « Délier » vaut pour le nom affiché : retapé, il se cherche de nouveau — c'est ainsi qu'une fiche change de personne (#825) ;
  * - une fiche liée qui ne ressemble plus à son inscrit garde le lien, donc sa photo : [aConfirmer], jusqu'au prochain changement
  *   de nom. Un écart déjà enregistré ne se redemande pas à l'ouverture.
- *
- * [parPrenom] : la résidence relie par le prénom ET le nom. Avant, par le nom seul : le prénom n'y
- * demande rien, et l'écran ne dit pas qu'il en faut un. [suivi] : elle sait qu'on a délié, et dit à qui la fiche est liée.
  */
 internal data class RapprochementEnSaisie(
     val prenom: String,
     val nom: String,
-    val parPrenom: Boolean,
     private val enregistre: Int?,
     private val trouve: Int? = null,
     private val aLoger: Boolean = false,
     private val enAttente: Boolean = false,
-    val suivi: Boolean = false,
-    /** « Prénom NOM » de l'inscrit lié, enregistré ou trouvé ; `null` d'une installation qui ne le nomme pas. */
+    /** « Prénom NOM » de l'inscrit lié, enregistré ou trouvé. */
     val inscrit: String? = null,
     /** Délié, et le nom n'a pas changé depuis : le serveur ne doit pas relier la fiche. */
     val retire: Boolean = false,
@@ -65,22 +58,22 @@ internal data class RapprochementEnSaisie(
     val lien: Int? get() = enregistre ?: trouve
 
     /** La fiche reste liée à quelqu'un d'autre, et le conseil ne l'a pas encore choisi. */
-    val aConfirmer: Boolean get() = suivi && lien != null && aRevoir && !garde
+    val aConfirmer: Boolean get() = lien != null && aRevoir && !garde
 
     /** La question que la saisie pose ; `null` à l'ouverture, une fois répondue, et sous deux lettres. */
     val question: QuestionRapprochement?
-        get() = if (enAttente) QuestionRapprochement(prenom.trim().takeIf { parPrenom && it.isNotEmpty() }, nom.trim(), aLoger, enregistre.takeIf { suivi }) else null
+        get() = if (enAttente) QuestionRapprochement(prenom.trim().ifEmpty { null }, nom.trim(), aLoger, enregistre) else null
 
     /** Ce qu'un enregistrement attend de savoir : la fiche LIÉE est-elle encore celle de son inscrit ? */
     val questionDuLien: QuestionRapprochement? get() = question?.takeIf { it.lie != null }
 
     /** Aucun inscrit de ce prénom et de ce nom : ne se dit qu'une fois la réponse reçue. */
     val sansInscrit: Boolean
-        get() = parPrenom && lien == null && (retire || !enAttente) && prenom.isNotBlank() && nom.trim().length >= NOM_MIN
+        get() = lien == null && (retire || !enAttente) && prenom.isNotBlank() && nom.trim().length >= NOM_MIN
 
     fun saisir(prenom: String, nom: String): RapprochementEnSaisie {
         val nomChange = nom != this.nom
-        if (!nomChange && (!parPrenom || prenom == this.prenom)) return copy(prenom = prenom)
+        if (!nomChange && prenom == this.prenom) return this
         return copy(
             prenom = prenom, nom = nom, trouve = null, aLoger = aLoger || nomChange, enAttente = nom.trim().length >= NOM_MIN,
             inscrit = inscrit.takeIf { enregistre != null }, retire = false, garde = false,
@@ -93,8 +86,7 @@ internal data class RapprochementEnSaisie(
         return copy(trouve = neuf, inscrit = if (neuf != null) reponse.inscrit else inscrit, aRevoir = reponse.lienARevoir, aLoger = false, enAttente = false)
     }
 
-    /** Une installation qui ne sait pas qu'on a délié garde l'affichage d'avant. */
-    fun delier() = copy(enregistre = null, trouve = null, inscrit = null, retire = suivi, aRevoir = false, garde = false)
+    fun delier() = copy(enregistre = null, trouve = null, inscrit = null, retire = true, aRevoir = false, garde = false)
 
     fun garder() = copy(garde = true)
 
@@ -103,10 +95,7 @@ internal data class RapprochementEnSaisie(
 
     companion object {
         /** Une fiche à son ouverture : le lien tel qu'enregistré, et son écart, s'il en a un, déjà connu. */
-        fun ouverte(fiche: Identite, session: SessionOuverte) = RapprochementEnSaisie(
-            fiche.prenom.orEmpty(), fiche.nom.orEmpty(), session.installation.sert(VersionContrat.INSCRIT_PAR_PRENOM), enregistre = null,
-            suivi = session.installation.sert(VersionContrat.LIEN_RETIRE),
-        ).enregistree(fiche).garder()
+        fun ouverte(fiche: Identite) = RapprochementEnSaisie(fiche.prenom.orEmpty(), fiche.nom.orEmpty(), enregistre = null).enregistree(fiche).garder()
     }
 }
 

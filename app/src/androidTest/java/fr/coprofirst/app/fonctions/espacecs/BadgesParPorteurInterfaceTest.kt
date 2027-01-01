@@ -47,7 +47,8 @@ class BadgesParPorteurInterfaceTest {
         val contexte = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines")))
         ecran.setContent { ThemeCoproFirst { reconstruction.Contenu { EcranEspaceCS(contexte) } } }
         ecran.toucherLOnglet("badges")
-        ecran.attendreTag(ReperesEspaceCS.BADGES_RECHERCHE)
+        // Les demandes et le stock la précèdent : sur un petit écran, elle ne se compose qu'une fois amenée.
+        ecran.amenerTag(ReperesEspaceCS.BADGES_RECHERCHE)
     }
 
     /** L'état que TalkBack lit sur la ligne d'un porteur. */
@@ -89,7 +90,7 @@ class BadgesParPorteurInterfaceTest {
     /** #841 : la clé servie sépare deux homonymes ; l'un n'emporte ni les accès ni l'ouverture de l'autre. */
     @Test
     fun deuxHomonymesOntChacunLeurLigne() {
-        residence.clesDePorteur = true
+        residence.homonymeAuParc = true
         ouvrir()
         val homonyme = ReperesEspaceCS.badgesPorteur("vigik-9")
         ecran.amenerTag(ALIX)

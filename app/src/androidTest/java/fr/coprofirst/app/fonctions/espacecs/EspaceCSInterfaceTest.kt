@@ -79,14 +79,14 @@ class EspaceCSInterfaceTest {
 
     @Test
     fun lesOngletsDuSite() {
-        // Les rubriques du site (#809, coprofirst#4363) : une seule montre ses onglets. « Matériel & clés » attend son contrat (#814).
+        // Les rubriques du site (#809, coprofirst#4363) : une seule montre ses onglets.
         val rubriques = mapOf(
             "À traiter" to listOf("validations", "courriels"),
             "Lots & occupants" to listOf("fiches", "baux", "plan-lots"),
-            "Accès & matériel" to listOf("badges"),
+            "Accès & matériel" to listOf("badges", "materiel"),
             "Conseil" to listOf("reporting", "annonces-hall", "annuaire"),
         )
-        val tous = rubriques.values.flatten() + listOf("materiel", "ecrans")
+        val tous = rubriques.values.flatten() + "ecrans"
         rubriques.forEach { (rubrique, onglets) ->
             ecran.toucherTag(ReperesOnglets.rubrique(rubrique))
             // Toucher une rubrique ouvre son premier onglet, comme le site.
@@ -97,26 +97,16 @@ class EspaceCSInterfaceTest {
     }
 
     @Test
-    fun approuverUnNouvelArrivantPuisAccepterUneCommande() {
+    fun approuverUnNouvelArrivant() {
         ecran.attendreTag(ReperesValidations.compte(501))
         ecran.attendreTag(ReperesValidations.COMPTEUR_COMPTES)
         ecran.toucherTag("${ReperesValidations.compte(501)}.approuver")
         ecran.toucherTag(ReperesValidations.NOUVEL_ARRIVANT)
         ecran.attendreTexte("Ancien résident")
-        // Une installation sous la porte du groupe (#795) : l'accueil d'avant, sans la case.
-        ecran.attendreDisparitionTag(ReperesValidations.GROUPE)
         ecran.toucherTag(ReperesValidations.VALIDATION_ENREGISTRER)
         ecran.attendreDisparitionTag(ReperesValidations.compte(501))
         ecran.attendreTexte("Compte activé — 1 lot rattaché.")
         assertTrue(residence.recues.any { it.startsWith("POST /api/admin/utilisateurs/501/accueil-arrivant") })
-
-        ecran.toucherTag("${ReperesValidations.commande(71)}.approuver")
-        ecran.toucherTag(ReperesValidations.COMMANDE_CODES)
-        ecran.onNodeWithTag(ReperesValidations.COMMANDE_CODES).performTextInput("4521")
-        ecran.toucherTag(ReperesValidations.COMMANDE_ACCEPTER)
-        ecran.attendreDisparitionTag(ReperesValidations.commande(71))
-        ecran.attendreTexte("Commande approuvée")
-        assertTrue(residence.recues.any { it.contains("/admin/commandes-acces/71/traiter") && it.contains("\"4521\"") })
     }
 
     /** #324 : un compte traité ailleurs entre-temps : la feuille dit la phrase du serveur et reste ouverte. */
@@ -215,15 +205,16 @@ class EspaceCSInterfaceTest {
     }
 
     /**
-     * coprofirst#3702 : les deux encarts d'écarts, repliés, laissent voir le premier porteur sans
-     * défiler, même sur le petit écran de la CI (320 × 640) — dépliés d'office, ils le cachaient.
+     * coprofirst#3702 : les deux encarts d'écarts, repliés, tiennent à l'écran avec le premier porteur,
+     * même sur le petit écran de la CI (320 × 640) — dépliés d'office, ils le cachaient.
      */
     @Test
     fun lesEcartsNeCachentPasLeParc() {
         ecran.toucherLOnglet("badges")
-        ecran.attendreTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Telecommande))
+        ecran.amenerTag(ReperesEspaceCS.badgesEcartsEntete(TypeAcces.Telecommande))
         // Le premier porteur du parc : Basile Fictif, qui a le « 417D5927 ».
-        ecran.attendreTag(ReperesEspaceCS.badgesPorteur("vigik-2"))
+        ecran.amenerTag(ReperesEspaceCS.badgesPorteur("vigik-2"))
+        ecran.amenerTag(ReperesEspaceCS.badgesEcartsEntete(TypeAcces.Vigik)).assertIsDisplayed()
         ecran.onNodeWithTag(ReperesEspaceCS.badgesPorteur("vigik-2")).assertIsDisplayed()
     }
 
@@ -232,14 +223,16 @@ class EspaceCSInterfaceTest {
     fun unConstatIllisibleSeTait() {
         residence.constatsEnEchec = 500
         ecran.toucherLOnglet("badges")
-        ecran.attendreTag(ReperesEspaceCS.badgesPorteur("vigik-1"))
+        ecran.amenerTag(ReperesEspaceCS.badgesPorteur("vigik-1"))
+        // L'encart suivrait ce titre : la liste paresseuse le composerait avec lui.
+        ecran.amener(hasText("Tous les badges de la copropriété"))
         assertTrue("aucun encart", ecran.onAllNodesWithTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Vigik)).fetchSemanticsNodes().isEmpty())
     }
 
     @Test
     fun unCourrielSeDeplie() {
         ecran.toucherLOnglet("courriels")
-        ecran.attendreTexte("Les 50 derniers messages")
+        ecran.attendreTexte("tous ceux qui restent à classer")
         ecran.toucherTag(ReperesEspaceCS.courriel(40))
         ecran.attendreTexte("Aucun dossier ne porte le numéro TK-E000066")
         ecran.attendreTexte("Camille Essai ·\u00A0envoyé le")

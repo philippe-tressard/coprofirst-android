@@ -11,8 +11,7 @@ import org.junit.Test
 
 /** Le lien d'une fiche de l'annuaire à la frappe (#811, coprofirst#4368) : ce qui se demande, ce qui se garde, ce qui se dit. */
 class RapprochementEnSaisieTest {
-    private fun fiche(prenom: String = "", nom: String = "", lien: Int? = null, parPrenom: Boolean = true) =
-        RapprochementEnSaisie(prenom, nom, parPrenom, lien)
+    private fun fiche(prenom: String = "", nom: String = "", lien: Int? = null) = RapprochementEnSaisie(prenom, nom, lien)
 
     @Test
     fun lOuvertureNeDemandeRien() {
@@ -59,7 +58,7 @@ class RapprochementEnSaisieTest {
     }
 
     private fun suivie(lien: Int? = 21, aRevoir: Boolean = false) =
-        RapprochementEnSaisie("Camille", "Exemple", parPrenom = true, enregistre = null, suivi = true)
+        RapprochementEnSaisie("Camille", "Exemple", enregistre = null)
             .enregistree(Identite(userId = lien, inscrit = "Camille EXEMPLE", lienARevoir = aRevoir))
 
     /** « Délier » vaut pour le nom affiché : le serveur ne relie pas la fiche, et une réponse en route non plus ; retapé, il se cherche. */
@@ -88,26 +87,5 @@ class RapprochementEnSaisieTest {
         assertTrue(aRevoir.garder().saisir("Alix", "Inventée").repondre(Rapprochement(lienARevoir = true)).aConfirmer)
         assertFalse(aRevoir.delier().aConfirmer)
         assertFalse("un écart déjà enregistré ne se redemande pas à l'ouverture", suivie(aRevoir = true).garder().aConfirmer)
-    }
-
-    /** Une installation d'avant ne sait pas qu'on a délié : la phrase et la question restent celles d'avant. */
-    @Test
-    fun avantLaPorteDuLienRienNeChange() {
-        val changee = fiche("Camille", "Exemple", lien = 21).saisir("Alix", "Inventé")
-        assertNull(changee.question?.lie)
-        assertNull(changee.questionDuLien)
-        assertFalse(changee.repondre(Rapprochement(lienARevoir = true)).aConfirmer)
-        assertFalse(changee.delier().retire)
-    }
-
-    /** Une résidence qui relie par le nom seul : le prénom ne demande rien, et rien ne se dit de lui. */
-    @Test
-    fun avantLaPorteLeNomSeul() {
-        val nommee = fiche(parPrenom = false).saisir("Alix", "Inventé")
-        assertEquals(QuestionRapprochement(null, "Inventé", localiser = true), nommee.question)
-        val liee = nommee.repondre(Rapprochement(userId = 31)).saisir("Sacha", "Inventé")
-        assertNull(liee.question)
-        assertEquals(31, liee.lien)
-        assertFalse(liee.delier().sansInscrit)
     }
 }

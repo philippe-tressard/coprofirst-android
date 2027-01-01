@@ -6,12 +6,10 @@ package fr.coprofirst.app.fonctions.espacecs
 import fr.coprofirst.app.commun.Chargeur
 import fr.coprofirst.app.commun.EtatChargement
 import fr.coprofirst.app.session.ErreurService
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,9 +17,9 @@ import java.time.LocalDate
 
 /** Deux locataires sur un même lot (coprofirst#4323, #788), par le client GÉNÉRÉ : ce que le conseil lit, ce qu'il peut faire, et ce qui part au serveur. */
 class ServiceLocatairesDuLotTest {
-    private val banc = ServeurCS(VersionContrat.LOCATAIRES_DU_LOT.toString())
+    private val banc = ServeurCS()
     private val servis = banc.residence.locataires
-    private val service = requireNotNull(ServiceLocatairesDuLotApi.de(banc.session))
+    private val service = ServiceLocatairesDuLotApi(banc.session)
     private val chargeur = Chargeur<List<SecondLocataire>>()
     private val liste = SecondsLocataires(service, chargeur)
 
@@ -35,15 +33,6 @@ class ServiceLocatairesDuLotTest {
 
     @After
     fun arreter() = banc.close()
-
-    @Test
-    fun uneInstallationPlusAncienneNeLesOffrePas() {
-        val porte = VersionContrat.LOCATAIRES_DU_LOT
-        listOf(null, VersionContrat(porte.majeure, porte.mineure - 1, 99).toString()).forEach { contrat ->
-            ServeurCS(contrat).use { assertNull("$contrat", ServiceLocatairesDuLotApi.de(it.session)) }
-        }
-        ServeurCS(VersionContrat(porte.majeure, porte.mineure + 1, 0).toString()).use { assertNotNull(ServiceLocatairesDuLotApi.de(it.session)) }
-    }
 
     @Test
     fun lAncienEstRetenuDAbordEtJamaisAutrui() = runTest {

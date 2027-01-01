@@ -19,7 +19,6 @@ import fr.coprofirst.api.modeles.StockAjoute
 import fr.coprofirst.api.modeles.StockOut
 import fr.coprofirst.api.NulsExplicites
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 
 /**
  * Ce que le conseil demande au serveur pour traiter une demande de badge et tenir le stock (`/acces/demandes`, `/acces/stock`, contrat
@@ -27,9 +26,6 @@ import fr.coprofirst.app.session.VersionContrat
  * devenue, et refuse (409) ce qu'un autre membre du conseil a déjà fait.
  */
 internal interface ServiceDemandes {
-    /** L'installation traite une demande pas à pas ; sinon l'onglet garde le seul parc. */
-    val offertes: Boolean
-
     /** Les demandes à traiter, les plus anciennes d'abord ; ou celles qui sont closes. */
     suspend fun lignes(closes: Boolean = false): List<DemandeLigne>
     suspend fun lire(demande: Int): DemandeDetail
@@ -61,8 +57,6 @@ internal interface ServiceDemandes {
 }
 
 internal class ServiceDemandesApi(private val session: SessionOuverte) : ServiceDemandes {
-    override val offertes get() = session.installation.sert(VersionContrat.DEMANDES_DE_BADGE)
-
     private suspend fun <T> route(appel: AccesApi.() -> T): T = session.appeler { b, c -> AccesApi(b, c).appel() }
 
     override suspend fun lignes(closes: Boolean) =

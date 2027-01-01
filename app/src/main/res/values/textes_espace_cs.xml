@@ -62,7 +62,6 @@ strings_validations.xml.
     <string name="espacecs_courriels_aide">Les derniers messages reçus à l\'adresse des dossiers, du plus récent au plus ancien, et tous ceux qui restent à classer. Un message refusé n\'est pas perdu : corrigez ce que le motif indique (le plus souvent le numéro de dossier dans l\'objet), puis transférez-le de nouveau.</string>
     <string name="espacecs_courriels_trop">Seuls les %1$s plus récents s’affichent : précisez la recherche.</string>
     <string name="espacecs_courriels_introuvable">Aucun message ne correspond.</string>
-    <string name="espacecs_courriels_aide_limite">Les %1$s derniers messages reçus à l\'adresse des dossiers, du plus récent au plus ancien. Un message refusé n\'est pas perdu : corrigez ce que le motif indique (le plus souvent le numéro de dossier dans l\'objet), puis transférez-le de nouveau.</string>
     <string name="espacecs_courriels_envoye">%1$s ·\u00A0envoyé le %2$s</string>
     <string name="espacecs_courriels_affaire">Dossier #%1$s</string>
 

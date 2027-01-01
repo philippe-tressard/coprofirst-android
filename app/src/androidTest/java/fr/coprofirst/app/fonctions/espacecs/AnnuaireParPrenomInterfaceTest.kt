@@ -13,7 +13,6 @@ import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendre
 import fr.coprofirst.app.commun.attendreDisparitionTag
-import fr.coprofirst.app.commun.attendreQue
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.repartiteur
@@ -23,7 +22,6 @@ import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.navigation.OngletVise
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -42,8 +40,8 @@ class AnnuaireParPrenomInterfaceTest {
     @After
     fun fermer() = serveur.close()
 
-    private fun ouvrir(contrat: String = VersionContrat.INSCRIT_PAR_PRENOM.toString()) {
-        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat))
+    private fun ouvrir() {
+        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
         ecran.setContent { ThemeCoproFirst { EcranEspaceCS(contexteEspaceCS(session).copy(ongletVise = OngletVise("annuaire"))) } }
         ecran.attendreTag(ReperesEspaceCS.annuaireConseil(0))
     }
@@ -98,7 +96,7 @@ class AnnuaireParPrenomInterfaceTest {
     /** « Fait quand » : la fiche dit à qui elle est liée ; renommée, le conseil confirme ou revient ; « Délier » tient (coprofirst#4386, #825). */
     @Test
     fun uneFicheRenommeeSeConfirmeOuSeDelie() {
-        ouvrir(VersionContrat.LIEN_RETIRE.toString())
+        ouvrir()
         corriger(ReperesEspaceCS.annuaireConseil(0))
         ecran.attendreTexte("Inscrit lié : Camille EXEMPLE")
         saisir(ReperesEspaceCS.FEUILLE_PRENOM, "Alix")
@@ -121,7 +119,7 @@ class AnnuaireParPrenomInterfaceTest {
     /** « Garder le lien » enregistre, et ne se redemande pas à l'ouverture suivante. */
     @Test
     fun garderLeLienEnregistre() {
-        ouvrir(VersionContrat.LIEN_RETIRE.toString())
+        ouvrir()
         corriger(ReperesEspaceCS.annuaireConseil(0))
         saisir(ReperesEspaceCS.FEUILLE_PRENOM, "Alix")
         saisir(ReperesEspaceCS.FEUILLE_NOM, "Inventé")
@@ -139,7 +137,7 @@ class AnnuaireParPrenomInterfaceTest {
     @Test
     fun unEcartReveleParLEnregistrementLeDit() {
         residence.annuaire.aideEnPanne = true
-        ouvrir(VersionContrat.LIEN_RETIRE.toString())
+        ouvrir()
         corriger(ReperesEspaceCS.annuaireConseil(0))
         saisir(ReperesEspaceCS.FEUILLE_PRENOM, "Alix")
         saisir(ReperesEspaceCS.FEUILLE_NOM, "Inventé")
@@ -158,7 +156,7 @@ class AnnuaireParPrenomInterfaceTest {
     /** Un ordre refusé se dit, avec le motif du serveur ; un refus d'une fiche s'affiche tel quel. */
     @Test
     fun unRefusSeDitAvecSonMotif() {
-        ouvrir(VersionContrat.LIEN_RETIRE.toString())
+        ouvrir()
         residence.annuaire.refus = "Annuaire verrouillé."
         ecran.toucherTag("${ReperesEspaceCS.annuaireSyndic(1)}.gestes")
         ecran.toucherTag("${ReperesEspaceCS.annuaireSyndic(1)}.monter")
@@ -169,18 +167,5 @@ class AnnuaireParPrenomInterfaceTest {
         enregistrer(ReperesEspaceCS.FEUILLE_MEMBRE_CONSEIL)
         ecran.attendreTexte("Déliez-la, puis enregistrez.")
         ecran.amenerTag(ReperesEspaceCS.FEUILLE_DELIER)
-    }
-
-    /** Au contrat 4.47.0, une v4.79.0 ignorerait le prénom et relierait par le nom seul : il ne part pas, et l'écran n'en dit rien. */
-    @Test
-    fun avantLaPorteLePrenomNePartPas() {
-        ouvrir("4.47.0")
-        ecran.toucherTag(ReperesEspaceCS.ANNUAIRE_SYNDIC_AJOUTER)
-        saisir(ReperesEspaceCS.FEUILLE_PRENOM, "Sacha")
-        saisir(ReperesEspaceCS.FEUILLE_NOM, "Inventé")
-        ecran.attendreTag(ReperesEspaceCS.FEUILLE_NOM_AFFICHE)
-        ecran.attendreQue("la question du nom part") { residence.recues.any { it.startsWith("GET /api/admin/annuaire/rapprochement?") } }
-        assertTrue(residence.recues.none { it.contains("/rapprochement?") && it.contains("prenom=") })
-        ecran.attendreDisparitionTag(ReperesEspaceCS.FEUILLE_AUCUN_INSCRIT)
     }
 }

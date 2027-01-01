@@ -21,7 +21,7 @@ import org.junit.Test
 /** Une fiche liée devenue celle d'un autre se confirme, avant l'envoi ou après lui (coprofirst#4386, coprofirst#4408, #825). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LienDeLaFicheTest {
-    private val ouverte = RapprochementEnSaisie("Camille", "Exemple", parPrenom = true, enregistre = null, suivi = true)
+    private val ouverte = RapprochementEnSaisie("Camille", "Exemple", enregistre = null)
         .enregistree(Identite(userId = 21, inscrit = "Camille EXEMPLE"))
     private val noms = object : ServiceNoms {
         override suspend fun nomAffiche(prenom: String?, nom: String?) = "$prenom ${nom?.uppercase()}"

@@ -26,7 +26,6 @@ import fr.coprofirst.app.fonctions.monlot.FixturesBauxCS
 import fr.coprofirst.app.fonctions.monlot.ReperesMonLot
 import fr.coprofirst.app.fonctions.monlot.ResidenceSimulee
 import fr.coprofirst.app.fonctions.monlot.deplier
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -52,8 +51,7 @@ class BienvenueAuGroupeInterfaceTest {
 
     private fun ouvrir(groupe: String?) {
         residence.groupe = groupe
-        val contrat = VersionContrat.BIENVENUE_AU_GROUPE.toString()
-        val contexte = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat)))
+        val contexte = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines")))
         ecran.setContent { ThemeCoproFirst { EcranEspaceCS(contexte) } }
     }
 

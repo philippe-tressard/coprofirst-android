@@ -26,7 +26,6 @@ import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.navigation.OngletVise
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -46,13 +45,13 @@ class StockInterfaceTest {
     @After
     fun fermer() = serveur.close()
 
-    private fun ouvrir(reste: Int = 2, contrat: VersionContrat = VersionContrat.CONSOMMABLES, sous: String? = null) {
+    private fun ouvrir(reste: Int = 2, sous: String? = null) {
         residence.materiel.poser(FixturesMateriel.avecUnStock(reste))
-        ouvrirTelQuel(contrat, sous)
+        ouvrirTelQuel(sous)
     }
 
-    private fun ouvrirTelQuel(contrat: VersionContrat, sous: String? = null) {
-        val contexte = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat.toString())))
+    private fun ouvrirTelQuel(sous: String? = null) {
+        val contexte = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines")))
             .copy(ongletVise = OngletVise("materiel", sous))
         ecran.setContent { ThemeCoproFirst { reconstruction.Contenu { EcranEspaceCS(contexte) } } }
     }
@@ -163,7 +162,7 @@ class StockInterfaceTest {
 
     @Test
     fun unConsommableSAjouteAvecSonStock() {
-        ouvrirTelQuel(VersionContrat.CONSOMMABLES)
+        ouvrirTelQuel()
         ecran.toucherTag(ReperesMateriel.AJOUTER)
         ecran.toucherTag(ReperesMateriel.ficheNature("consommable"))
         ecran.amenerTag(ReperesMateriel.FICHE_NOM).performTextReplacement("Pile AA")
@@ -181,17 +180,6 @@ class StockInterfaceTest {
         ecran.attendreTexte("S-09${Separateur.tiret}Pile AA")
         ecran.attendreTexte("200 en stock")
         assertTrue(residence.materiel.dernierCorps, "\"nature\":\"consommable\"" in residence.materiel.dernierCorps)
-    }
-
-    /** Une installation d'avant le contrat 4.54.0 refuserait le type : ni l'ajout ni le filtre ne le proposent. */
-    @Test
-    fun uneInstallationPlusAncienneNeProposePasLeType() {
-        ouvrirTelQuel(VersionContrat.MATERIEL_ET_CLES)
-        ecran.attendreTag(ReperesMateriel.nature("materiel"))
-        sans(ReperesMateriel.nature("consommable"))
-        ecran.toucherTag(ReperesMateriel.AJOUTER)
-        ecran.amenerTag(ReperesMateriel.ficheNature("materiel"))
-        sans(ReperesMateriel.ficheNature("consommable"))
     }
 
     /** Tous pliés à l'arrivée ; en ouvrir un replie l'autre, les Archives comprises. */

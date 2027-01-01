@@ -83,7 +83,6 @@ La traduction anglaise de values/textes_mon_lot.xml (#470) : mêmes noms, même 
     <string name="monlot_moins">One fewer</string>
     <string name="monlot_plus">One more</string>
     <string name="monlot_motif">Reason</string>
-    <string name="monlot_motif_indication">Reason for the request…</string>
     <string name="monlot_choisir_un_lot">Select a unit</string>
     <string name="monlot_demande_envoyee">Request sent to the co-owners\' council</string>
     <string name="monlot_declarer_existant">Declare existing access</string>

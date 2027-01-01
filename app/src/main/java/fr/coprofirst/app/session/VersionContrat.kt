@@ -38,7 +38,10 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * d'un dossier (3.17.0) au plan des lots (4.12.0) et à « Ma fiche » (4.14.0), depuis v4.38.0 (#639) ;
          * de l'alerte détaillée (4.17.0) à l'arrivée déclarée (4.28.0), depuis v4.52.1 (#724) ;
          * les départs (4.30.0) et l'accord à la mesure d'audience (4.32.0), depuis v4.60.1 (#747) ;
-         * des lots du nom (4.33.0) au stand-by d'un dossier (4.40.0) et à « À confirmer » (4.41.0), depuis v4.69.3 (#782).
+         * des lots du nom (4.33.0) au stand-by d'un dossier (4.40.0) et à « À confirmer » (4.41.0), depuis v4.69.3 (#782) ;
+         * du second locataire d'un lot (4.42.0) aux demandes de badge (4.48.0), depuis v4.82.4 (#803) ;
+         * le stock d'un consommable (4.54.0), la recherche des courriels (4.55.0) et le périmètre du rangement (4.56.0), depuis v4.92.3 (#863) :
+         * aucune porte ne reste.
          * Une nouveauté que le contrat ne date pas
          * (un fichier du site) a sa porte LOGICIELLE (`Installation.sertLeLogiciel`, #485), qui se lit
          * comme celles-ci : trois nombres ; elle ne meurt PAS quand `PLANCHER` l'atteint (il se mesure sur le
@@ -47,38 +50,5 @@ data class VersionContrat(val majeure: Int, val mineure: Int, val correctif: Int
          * aucune porte logicielle ne reste.
          */
         val PLANCHER: VersionContrat = requireNotNull(lire(VERSION_CONTRAT_PLANCHER))
-
-        /** Deux locataires sur un même lot et les locataires successifs, lus par le conseil (coprofirst#4323, #788). */
-        val LOCATAIRES_DU_LOT = VersionContrat(4, 42, 0)
-
-        /** Le message de bienvenue d'un compte au groupe, coché d'avance pour le conseil (coprofirst#4342, #795). */
-        val BIENVENUE_AU_GROUPE = VersionContrat(4, 43, 0)
-
-        /** Retirer sa photo de profil : DELETE /uploads/avatar (coprofirst#4351, #798). */
-        val RETRAIT_DE_PHOTO = VersionContrat(4, 45, 0)
-
-        /** Les clés et le matériel de la copropriété, tenus par le conseil (coprofirst#4362, #814). */
-        val MATERIEL_ET_CLES = VersionContrat(4, 47, 0)
-
-        /**
-         * Une fiche de l'annuaire du conseil reliée à l'inscrit de ce prénom ET de ce nom (coprofirst#4368, #811). Servi depuis la v4.80.0
-         * sans que le contrat change de numéro ; la v4.79.0 déclare le même (4.47.0) et relie par le nom seul : la porte attend le suivant.
-         */
-        val INSCRIT_PAR_PRENOM = VersionContrat(4, 48, 0)
-
-        /** Les demandes de badge pas à pas, le stock et leurs réglages (coprofirst#4370). */
-        val DEMANDES_DE_BADGE = VersionContrat(4, 48, 0)
-
-        /** « Délier » une fiche de l'annuaire tient à l'enregistrement, et la fiche nomme l'inscrit lié (coprofirst#4386, #825). */
-        val LIEN_RETIRE = VersionContrat(4, 51, 0)
-
-        /** Le stock d'un consommable, parmi les clés et le matériel (coprofirst#4415, #831). */
-        val CONSOMMABLES = VersionContrat(4, 54, 0)
-
-        /** La recherche et le filtre des Courriels dossiers, sur les 90 jours conservés (coprofirst#4428, #833). */
-        val RECHERCHE_DES_COURRIELS = VersionContrat(4, 55, 0)
-
-        /** Le périmètre où se range une clé, un matériel ou un consommable (coprofirst#4435, #838). */
-        val PERIMETRE_DU_RANGEMENT = VersionContrat(4, 56, 0)
     }
 }

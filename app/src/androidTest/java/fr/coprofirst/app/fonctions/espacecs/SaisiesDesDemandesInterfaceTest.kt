@@ -32,7 +32,6 @@ import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.fonctions.espacecs.demandes.ReperesDemandes
 import fr.coprofirst.app.navigation.OngletVise
-import fr.coprofirst.app.session.VersionContrat
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.After
@@ -74,7 +73,7 @@ class SaisiesDesDemandesInterfaceTest {
     }
 
     private fun ouvrir(sous: String? = null) {
-        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = VersionContrat.DEMANDES_DE_BADGE.toString()))
+        val session = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
         ecran.setContent { ThemeCoproFirst { EcranEspaceCS(contexteEspaceCS(session).copy(ongletVise = OngletVise("badges", sous))) } }
     }
 

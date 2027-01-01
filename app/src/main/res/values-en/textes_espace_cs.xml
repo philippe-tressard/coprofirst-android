@@ -49,7 +49,6 @@ La traduction anglaise de values/textes_espace_cs.xml (#470) : mêmes noms, mêm
     <string name="espacecs_courriels_aide">The latest messages received at the cases address, newest first, and all those still to sort. A rejected message is not lost: correct what the reason indicates (most often the case number in the subject), then forward it again.</string>
     <string name="espacecs_courriels_trop">Only the %1$s most recent are shown: refine your search.</string>
     <string name="espacecs_courriels_introuvable">No messages match.</string>
-    <string name="espacecs_courriels_aide_limite">The last %1$s messages received at the cases address, from newest to oldest. A rejected message is not lost: fix what the reason says (most often the case number in the subject), then forward it again.</string>
     <string name="espacecs_courriels_envoye">%1$s · sent on %2$s</string>
     <string name="espacecs_courriels_affaire">Case #%1$s</string>
     <string name="espacecs_annonces_nouvelle">New notice</string>

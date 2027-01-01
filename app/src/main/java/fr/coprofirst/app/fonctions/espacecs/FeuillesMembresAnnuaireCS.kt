@@ -132,7 +132,7 @@ private fun FeuilleMembre(
     // Une fiche neuve qui reste ouverte après son enregistrement ne change pas de titre sous les yeux.
     val titre = remember { if (membre.id == null) nouveau else R.string.espacecs_annuaire_fiche }
     var fiche by remember { mutableStateOf(membre) }
-    val lien = remember { LienDeLaFiche(RapprochementEnSaisie.ouverte(membre, session), rapprocher, ServiceNomsApi(session)) }
+    val lien = remember { LienDeLaFiche(RapprochementEnSaisie.ouverte(membre), rapprocher, ServiceNomsApi(session)) }
     FeuilleAnnuaire(
         stringResource(titre), repere, fermer,
         envoyer = {
