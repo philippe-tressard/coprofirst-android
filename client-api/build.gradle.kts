@@ -15,6 +15,7 @@ import greffe.parametreGreffe
 import greffe.parametres
 import greffe.reponseGreffee
 import greffe.schemasCites
+import greffe.valeursDuParametre
 import greffe.valeursGreffees
 
 plugins {
@@ -42,7 +43,7 @@ val genere = layout.buildDirectory.dir("generated/openapi")
 // METHODES (#798) : une méthode qu'une route du plancher gagne au-dessus, écrite `/route:methode` (`methodeGreffee`).
 // REPONSES (#812) : la réponse d'une route du plancher sous un schéma neuf, celui du plancher plus des champs, `/route:methode` (`reponseGreffee`).
 // PARAMETRES (#772) : un paramètre de requête facultatif qu'une route du plancher prend au-dessus (`parametreGreffe`).
-// VALEURS (#779) : une valeur qu'une énumération du plancher gagne au-dessus, seule ou dans un champ (`valeursGreffees`).
+// VALEURS (#779) : une valeur qu'une énumération du plancher gagne au-dessus, seule, dans un champ (`valeursGreffees`) ou dans un paramètre de requête (`valeursDuParametre`).
 // ECARTEES (#747) : les routes dépréciées du plancher que l'app n'appelle pas, laissées hors du client (`ecarter`).
 val greffe = layout.buildDirectory.file("generated/greffe/openapi.json")
 val greffer by tasks.registering {
@@ -82,6 +83,13 @@ val greffer by tasks.registering {
             val aGreffer = ArrayDeque<String>()
             // Avant tout le reste : un schéma cité plus bas se juge contre l'énumération complétée.
             valeurs.groupBy({ it.substringBeforeLast('.') }, { it.substringAfterLast('.') }).forEach { (cible, neuves) ->
+                if (cible.startsWith('/')) {
+                    val (methode, completes) = valeursDuParametre(cible, neuves, routes, haut["paths"] as Map<*, *>)
+                    val chemin = cible.substringBefore('?')
+                    val route = routes[chemin] as Map<*, *>
+                    routes[chemin] = route + (methode to (route[methode] as Map<*, *>) + ("parameters" to completes))
+                    return@forEach
+                }
                 val nom = cible.substringBefore('.')
                 schemas[nom] = valeursGreffees(cible, neuves, schemas, schemasHaut)
                 aGreffer += nom // le reste du schéma se juge plus bas, hors de ses champs greffés

@@ -22,6 +22,33 @@ fun valeursGreffees(cible: String, neuves: List<String>, schemas: Map<*, *>, sch
     return bas + ("properties" to proprietes(bas) + (champ to enumerationGreffee(cible, neuves, basse, servie)))
 }
 
+/**
+ * La même greffe, pour l'énumération d'un paramètre de requête (#803 : `/materiel/etiquettes.pdf?nature.consommable`), [cible]
+ * valant `/route?parametre` ; il peut être nul : l'énumération est alors dans son `anyOf`. Rend la méthode et tous ses paramètres.
+ */
+fun valeursDuParametre(cible: String, neuves: List<String>, routes: Map<*, *>, routesHaut: Map<*, *>): Pair<String, List<Map<*, *>>> {
+    val (chemin, nom) = cible.split('?')
+    val basse = requireNotNull(routes[chemin] as? Map<*, *>) { "VALEURS : $chemin absent du plancher" }
+    val haute = requireNotNull(routesHaut[chemin] as? Map<*, *>) { "VALEURS : $chemin absent de contrat/au-dessus/openapi.json" }
+    val methode = requireNotNull(basse.keys.filter { m -> parametres(basse, m).any { it["name"] == nom } }.singleOrNull() as? String) {
+        "VALEURS : $cible absent du plancher, ou pris par plusieurs méthodes"
+    }
+    val servis = parametres(haute, methode)
+    val servi = requireNotNull(servis.singleOrNull { it["name"] == nom }) { "VALEURS : $cible absent de contrat/au-dessus/openapi.json" }
+    val greffes = parametres(basse, methode).map { parametre ->
+        if (parametre["name"] != nom) return@map parametre
+        val bas = parametre["schema"] as Map<*, *>
+        val enumeration = enumerationGreffee(cible, neuves, enumeree(bas), enumeree(servi["schema"] as Map<*, *>))
+        parametre + ("schema" to if ("enum" in bas) enumeration else bas + ("anyOf" to choix(bas).map { if ("enum" in it) enumeration else it }))
+    }
+    require(memeSchema(greffes, servis)) { "VALEURS : $chemin change d'autres paramètres" }
+    return methode to greffes
+}
+
+private fun choix(schema: Map<*, *>): List<Map<*, *>> = (schema["anyOf"] as? List<*>).orEmpty().map { it as Map<*, *> }
+
+private fun enumeree(schema: Map<*, *>): Map<*, *> = choix(schema).singleOrNull { "enum" in it } ?: schema
+
 private fun enumerationGreffee(cible: String, neuves: List<String>, bas: Map<*, *>, haute: Map<*, *>): Map<*, *> {
     val valeurs = requireNotNull(bas["enum"] as? List<*>) { "VALEURS : $cible n'est pas une énumération" }
     val hautes = (haute["enum"] as? List<*>).orEmpty()

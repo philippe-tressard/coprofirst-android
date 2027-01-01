@@ -160,7 +160,7 @@ class JugeDesFixtures(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             chemin = pathlib.Path(d, "openapi.json")
             chemin.write_text(json.dumps({"paths": {}, "components": {"schemas": bas}}), encoding="utf-8")
-            greffes = v.greffer(bas, {"VALEURS": "Lot.type.consommable Etat.ouvert"}, chemin)
+            greffes = v.greffer(bas, {"VALEURS": "Lot.type.consommable Etat.ouvert /lots?type.consommable"}, chemin)
         self.assertEqual(v.verifier(fichier("→ `Lot`", '{"type": "consommable"}'), greffes), [])
         self.assertTrue(v.verifier(fichier("→ `Lot`", '{"type": "autre"}'), greffes), "la seule valeur nommée")
         self.assertTrue(v.verifier(fichier("→ `Lot`", '{"type": "consommable"}'), bas), "sans la greffe, elle est refusée")
