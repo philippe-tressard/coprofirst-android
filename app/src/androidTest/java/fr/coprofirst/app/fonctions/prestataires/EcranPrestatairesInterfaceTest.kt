@@ -5,27 +5,36 @@ package fr.coprofirst.app.fonctions.prestataires
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import fr.coprofirst.app.R
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.Apparence
 import fr.coprofirst.app.commun.ChaineGardee
 import fr.coprofirst.app.commun.GestesDeSortie
 import fr.coprofirst.app.commun.LangueDeLInterface
 import fr.coprofirst.app.commun.attendreDescription
+import fr.coprofirst.app.commun.attendreDisparition
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.attendreTexteOuDescription
 import fr.coprofirst.app.commun.reponseJson
 import fr.coprofirst.app.commun.residenceSimulee
+import fr.coprofirst.app.commun.toucher
 import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.fonctions.profil.AccesSimules
@@ -33,10 +42,18 @@ import fr.coprofirst.app.navigation.BarreDuHaut
 import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.PagesParDefaut
+import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.RecordedRequest
@@ -160,6 +177,52 @@ class EcranPrestatairesInterfaceTest {
         ecran.toucherTag(ReperesPrestataires.contrat(1))
         ecran.attendreTexteOuDescription("contrat-ascenseurs")
         assertEquals(listOf("GET /api/documents?contrat_id=1"), lectures())
+    }
+
+    /** #828 : le document d'un contrat en tête d'une longue liste ne vient pas : on le lit là où l'on est, pas sous la dernière carte. */
+    @Test
+    fun unDocumentDeContratEnEchecSeLitSurPlace() {
+        remplacees["GET /api/prestataires/contrats"] = 200 to allongee(FixturesPrestataires.CONTRATS)
+        remplacees["GET /api/documents/41/t%C3%A9l%C3%A9charger"] = 503 to "{}"
+        afficher()
+        ecran.toucherTag("onglet.contrats")
+        ecran.toucherTag(ReperesPrestataires.contrat(1))
+        echecLuSurPlace(hasContentDescription("contrat-ascenseurs", substring = true))
+    }
+
+    /** #828, la photo d'un relevé : de même. */
+    @Test
+    fun unePhotoDeReleveEnEchecSeLitSurPlace() {
+        val photo = "/uploads/releves/exemple.jpg"
+        remplacees["GET /api/prestataires/releves?type_compteur=eau_froide"] =
+            200 to allongee(FixturesPrestataires.RELEVES_EAU_FROIDE, "photo_url" to JsonPrimitive(photo))
+        remplacees["GET $photo"] = 503 to "{}"
+        afficher()
+        ecran.toucherTag("onglet.consommations")
+        val action = texte(R.string.prestataires_photo_releve)
+        echecLuSurPlace(SemanticsMatcher("ouvre « $action »") { it.config.getOrNull(SemanticsActions.OnClick)?.label == action })
+    }
+
+    private fun texte(cle: Int) = InstrumentationRegistry.getInstrumentation().targetContext.getString(cle)
+
+    /** La liste servie, plus trente copies de sa dernière ligne ; [enTete] s'ajoute à la première. */
+    private fun allongee(servie: String, vararg enTete: Pair<String, JsonElement>): String {
+        val lignes = Json.parseToJsonElement(servie).jsonArray.map { it.jsonObject }
+        val copies = (100..130).map { JsonObject(lignes.last() + ("id" to JsonPrimitive(it))) }
+        return JsonArray(listOf(JsonObject(lignes.first() + enTete)) + lignes.drop(1) + copies).toString()
+    }
+
+    /** Touche [piece], qui ne vient pas : la phrase se lit à l'écran, la pièce toujours sous les yeux ; et le même échec se redit. */
+    private fun echecLuSurPlace(piece: SemanticsMatcher) {
+        // Le corps du refus d'un fichier ne se lit pas (`FichierProtege`) : la phrase est celle du statut.
+        val phrase = texte(ErreurService.Inattendue.phraseRes)
+        ecran.toucher(piece)
+        ecran.attendreTexte(phrase)
+        ecran.onNodeWithText(phrase).assertIsDisplayed()
+        ecran.onNode(piece).assertIsDisplayed()
+        ecran.attendreDisparition(hasText(phrase))
+        ecran.toucher(piece)
+        ecran.attendreTexte(phrase)
     }
 
     /** Le récapitulatif servi : l'exercice le plus récent ouvert, un badge qui déplie l'avis. */
