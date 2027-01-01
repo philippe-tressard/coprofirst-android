@@ -119,6 +119,8 @@ class ResidenceSimulee(
             "GET /lots/admin/tous" -> 200 to mesLots
             "POST /bailleur/arrivants" -> enregistrerArrivant(corps)
             "POST /acces/commandes" -> commander(corps)
+            "GET /acces/commandes/conditions" -> 200 to FixturesMonLot.CONDITIONS
+            "GET /acces/mes-commandes" -> 200 to "[]"
             "POST /acces/declarer-badge" -> declarer(corps)
             else -> 404 to """{"detail": "Not Found"}"""
         }

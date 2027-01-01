@@ -166,7 +166,7 @@ fun OngletMateriel(contexte: ContexteOnglet) {
                     }
                 }
             }
-            blocDOnglet("reglages") { Reglages(etat.filtres, TypeDObjet.offerts(contexte.session.installation, tous), etat::filtrer) }
+            blocDOnglet("reglages") { Reglages(etat.filtres, etat::filtrer) }
             lesBandeaux(sections, archives, etat, liste, surCarte)
         }
     }
@@ -205,19 +205,19 @@ private fun MontrerLaFicheVisee(contexte: ContexteOnglet, objets: List<ObjetRead
 
 /** La recherche, puis « Type » et « Suivi », qui se cumulent. */
 @Composable
-private fun Reglages(filtres: FiltresMateriel, types: List<TypeDObjet>, changer: (FiltresMateriel) -> Unit) {
+private fun Reglages(filtres: FiltresMateriel, changer: (FiltresMateriel) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ChampRecherche(filtres.recherche, { changer(filtres.copy(recherche = it)) }, stringResource(R.string.materiel_recherche), ReperesMateriel.RECHERCHE)
         Libelle(stringResource(R.string.espacecs_badges_type))
         RangeeDefilante {
-            (listOf(null) + types).forEach { type ->
+            (listOf(null) + TypeDObjet.entries).forEach { type ->
                 val libelle = stringResource(type?.pluriel ?: R.string.espacecs_badges_tous)
                 Pastille(libelle, filtres.nature == type?.nature, Modifier.testTag(ReperesMateriel.nature(type?.nature?.value))) { changer(filtres.copy(nature = type?.nature)) }
             }
         }
         Libelle(stringResource(R.string.affaires_suivi))
         RangeeDefilante {
-            (listOf(null) + SuiviObjet.offerts(types)).forEach { suivi ->
+            (listOf(null) + SuiviObjet.entries).forEach { suivi ->
                 Pastille(stringResource(suivi?.libelle ?: R.string.espacecs_badges_tous), filtres.suivi == suivi, Modifier.testTag(ReperesMateriel.suivi(suivi?.name))) {
                     changer(filtres.copy(suivi = suivi))
                 }

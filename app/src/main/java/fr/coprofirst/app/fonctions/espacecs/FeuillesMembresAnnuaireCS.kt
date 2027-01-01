@@ -25,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -38,7 +37,6 @@ import fr.coprofirst.app.commun.Pastille
 import fr.coprofirst.app.commun.apercu.NomDeLaSaisie
 import fr.coprofirst.app.commun.apercu.ServiceNomsApi
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 
 /**
  * Un membre du conseil, comme l'iOS (`FeuilleMembreConseil`) : sa civilité, son prénom, son
@@ -55,7 +53,7 @@ internal fun FeuilleMembreConseil(
     enregistrer: suspend (MembreConseil) -> Unit,
 ) {
     var fiche by remember { mutableStateOf(membre) }
-    var saisie by remember { mutableStateOf(membre.rapprochement(session)) }
+    var saisie by remember { mutableStateOf(membre.rapprochement()) }
     FeuilleAnnuaire(
         stringResource(if (membre.id == null) R.string.espacecs_annuaire_nouveau_membre_cs else R.string.espacecs_annuaire_fiche),
         ReperesEspaceCS.FEUILLE_MEMBRE_CONSEIL,
@@ -90,7 +88,7 @@ internal fun FeuilleMembreSyndic(
     enregistrer: suspend (MembreSyndic) -> Unit,
 ) {
     var fiche by remember { mutableStateOf(membre) }
-    var saisie by remember { mutableStateOf(membre.rapprochement(session)) }
+    var saisie by remember { mutableStateOf(membre.rapprochement()) }
     val telephones = remember { mutableStateListOf(*AnnuaireCS.champsTelephone(membre.telephones).toTypedArray()) }
     FeuilleAnnuaire(
         stringResource(if (membre.id == null) R.string.espacecs_annuaire_nouveau_membre_syndic else R.string.espacecs_annuaire_fiche),
@@ -133,10 +131,8 @@ internal fun FeuilleMembreSyndic(
 }
 
 /** Le lien d'une fiche à son ouverture : tel qu'enregistré. */
-private fun MembreConseil.rapprochement(session: SessionOuverte) = rapprochement(prenom, nom, userId, session)
-private fun MembreSyndic.rapprochement(session: SessionOuverte) = rapprochement(prenom, nom, userId, session)
-private fun rapprochement(prenom: String?, nom: String?, lien: Int?, session: SessionOuverte) =
-    RapprochementEnSaisie(prenom.orEmpty(), nom.orEmpty(), session.installation.sert(VersionContrat.INSCRIT_PAR_PRENOM), lien)
+private fun MembreConseil.rapprochement() = RapprochementEnSaisie(prenom.orEmpty(), nom.orEmpty(), userId)
+private fun MembreSyndic.rapprochement() = RapprochementEnSaisie(prenom.orEmpty(), nom.orEmpty(), userId)
 
 /** Le prénom et le nom d'une fiche à son ouverture, et le nom affiché que le serveur en a servi. */
 private data class Origine(val prenom: String?, val nom: String?, val nomServi: String?)

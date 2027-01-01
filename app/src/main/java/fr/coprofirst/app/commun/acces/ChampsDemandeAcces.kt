@@ -64,7 +64,7 @@ fun ChoixTypeAcces(type: TypeAcces, choisir: (TypeAcces) -> Unit) {
 
 /**
  * Quoi, pour quel lot, combien (`ChampsDemandeAcces.svelte`) : les mêmes champs pour le résident qui demande et pour le conseil qui
- * saisit en son nom (#826). `lots` : ceux du demandeur, et leur nom ; `requis` : le lot se marque tant qu'il manque.
+ * saisit en son nom (#826). `lots` : ceux du demandeur, et leur nom.
  */
 @Composable
 fun ObjetDeLaDemande(
@@ -75,10 +75,9 @@ fun ObjetDeLaDemande(
     choisirLot: (Int) -> Unit,
     quantite: Int,
     changerQuantite: (Int) -> Unit,
-    requis: Boolean = true,
 ) {
     ChoixTypeAcces(type, choisirType)
-    if (requis) EnteteRequis(stringResource(R.string.monlot_lot_concerne), vide = lot == null) else Libelle(stringResource(R.string.monlot_lot_concerne))
+    EnteteRequis(stringResource(R.string.monlot_lot_concerne), vide = lot == null)
     Column(Modifier.selectableGroup().testTag(ReperesDemandeAcces.LOT)) {
         lots.forEach { (id, nom) -> Choix(nom, lot == id) { choisirLot(id) } }
     }

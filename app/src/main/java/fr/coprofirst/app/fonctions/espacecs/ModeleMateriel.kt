@@ -12,8 +12,6 @@ import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.texte.Recherche
 import fr.coprofirst.app.commun.texte.ReplisServis
 import fr.coprofirst.app.commun.texte.Separateur
-import fr.coprofirst.app.session.Installation
-import fr.coprofirst.app.session.VersionContrat
 import java.io.Serializable
 
 /**
@@ -37,11 +35,6 @@ internal enum class SuiviObjet(@param:StringRes val libelle: Int) {
         AVerifier -> objet.aVerifier
         ARegler -> objet.enPanne || objet.perdus > 0
         Epuise -> objet.etat == ObjetRead.Etat.EPUISE
-    }
-
-    companion object {
-        /** « Épuisé » ne se dit que d'un stock : sans le type, il ne retiendrait jamais rien. */
-        fun offerts(types: List<TypeDObjet>) = entries.filter { it != Epuise || TypeDObjet.Consommable in types }
     }
 }
 
@@ -119,14 +112,7 @@ internal fun Objet.pastilles(): List<PastilleObjet> = buildList {
 }
 
 /** Où il se range, en entier : « Bât. 2 › Caves — Local eau », le périmètre tel que le serveur le nomme. */
-internal val Objet.ouSeRange: String get() = listOfNotNull(rangementLieu?.ifBlank { null }, rangement).joinToString(Separateur.tiret)
-
-/**
- * L'installation tient-elle le périmètre du rangement (#838) ? Le lieu servi, même vide, le prouve aussi : la version retenue d'une
- * résidence peut dater d'avant sa mise à jour.
- */
-internal fun List<Objet>.perimetreDuRangement(installation: Installation): Boolean =
-    installation.sert(VersionContrat.PERIMETRE_DU_RANGEMENT) || any { it.rangementLieu != null }
+internal val Objet.ouSeRange: String get() = listOf(rangementLieu, rangement).filter(String::isNotBlank).joinToString(Separateur.tiret)
 
 /** Qui a enregistré le retour ou la perte, si c'est un autre que l'emprunteur (#839) : il rend d'ordinaire lui-même, et cela ne se dit pas. */
 internal val DetentionRead.renduParUnAutre: String? get() = renduParNom?.takeIf { it.isNotBlank() && it != nom }
@@ -149,7 +135,7 @@ internal data class SaisieObjet(
     val corrige: Int? = null,
     /** La quantité à l'ouverture d'une correction : inchangée, elle ne repart pas. */
     val lue: Int? = null,
-    /** De même le périmètre du rangement, qu'une installation plus ancienne ne connaît pas. */
+    /** De même le périmètre du rangement. */
     val lieuxLus: Set<String> = emptySet(),
 ) : Serializable {
     val cle: Boolean get() = nature == ObjetRead.Nature.CLE

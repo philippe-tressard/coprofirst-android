@@ -13,7 +13,6 @@ import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.validations.AccueilArrivant
 import fr.coprofirst.app.commun.validations.EtatValidations
 import fr.coprofirst.app.commun.validations.ServiceValidationsApi
-import fr.coprofirst.app.commun.validations.codesSaisis
 import fr.coprofirst.app.commun.validations.file
 import fr.coprofirst.app.session.ErreurService
 import kotlinx.coroutines.test.runTest
@@ -41,15 +40,14 @@ class ServiceEspaceCSTest {
 
     @Test
     fun laFileSeLitParLesTypesGeneres() = runTest {
+        val demande = residence.demandes.demander()
         val file = validations.file()
         assertEquals(listOf(501, 502, 503), file.comptes.map { it.id })
         assertEquals("Camille EXEMPLE", file.comptes[0].nomAffiche)
         assertEquals("Bâtiment A", file.comptes[0].batimentNom)
         assertNull(file.comptes[0].nomAideAffiche)
         assertEquals("Claude FICTIF", file.comptes[2].nomAideAffiche)
-        assertEquals(listOf(71, 72), file.commandes.map { it.id })
-        assertEquals("Lot 104 — parking", file.commandes[1].lot)
-        assertNull(file.commandes[1].batiment)
+        assertEquals(listOf(demande), file.demandes.map { it.id })
     }
 
     /** L'annonce du serveur passe telle quelle, avec son ton : l'avertissement reste un avertissement. */
@@ -77,16 +75,11 @@ class ServiceEspaceCSTest {
     }
 
     @Test
-    fun rejeterEtTraiterRetirentDeLaFile() = runTest {
+    fun rejeterRetireDeLaFile() = runTest {
         val etat = EtatValidations(validations, validations.file())
         etat.rejeter(etat.comptes.first { it.id == 503 })
         assertTrue(residence.recues.any { it.startsWith("POST /api/admin/comptes/503/traiter") && it.contains("\"refuser\"") })
-        etat.traiter(etat.commandes.first { it.id == 71 }, codesSaisis("4521, 417D5927"))
-        assertTrue(residence.recues.any { it.contains("/admin/commandes-acces/71/traiter") && it.contains("\"codes\":[\"4521\",\"417D5927\"]") && it.contains("\"accepter\"") })
-        etat.traiter(etat.commandes.first { it.id == 72 }, null)
-        assertTrue(residence.recues.any { it.contains("/admin/commandes-acces/72/traiter") && it.contains("\"refuser\"") })
         assertEquals(listOf(501, 502), etat.comptes.map { it.id })
-        assertTrue(etat.commandes.isEmpty())
     }
 
     /** Un refus du serveur garde la file et rend sa phrase. */
@@ -103,12 +96,6 @@ class ServiceEspaceCSTest {
         }
         assertEquals(3, etat.comptes.size)
         assertNull(etat.enCours)
-    }
-
-    @Test
-    fun lesCodesSeDecoupentCommeLeSite() {
-        assertEquals(listOf("4521", "417D5927", "TC-1"), codesSaisis(" 4521,417D5927 ; TC-1 "))
-        assertEquals(emptyList<String>(), codesSaisis("  "))
     }
 
     @Test

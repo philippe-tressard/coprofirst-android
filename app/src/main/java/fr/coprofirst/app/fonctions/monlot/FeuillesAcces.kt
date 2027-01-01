@@ -59,7 +59,7 @@ private val PHRASES = PhrasesDeFacturation(
 
 /**
  * « Nouvelle demande d'accès » (`FormulaireDemandeAcces.svelte`) : type, un de SES lots, quantité, motif à choisir et commentaire, et ce
- * que le syndic facturera (#812). Une installation plus ancienne garde le motif écrit.
+ * que le syndic facturera (#812).
  */
 @Composable
 fun FeuilleDemander(lots: List<LotDuCompte>, service: ServiceMonLot, fermer: () -> Unit, fait: () -> Unit) {
@@ -69,20 +69,15 @@ fun FeuilleDemander(lots: List<LotDuCompte>, service: ServiceMonLot, fermer: () 
     var quantite by rememberSaveable { mutableIntStateOf(1) }
     var motif by rememberSaveable { mutableStateOf("") }
     var raison by rememberSaveable { mutableStateOf<Raison?>(null) }
-    val suivies = service.demandes.offertes
-    Feuille(R.string.monlot_nouvelle_demande, fermer, actif = !suivies || (lotId != null && raison != null), envoyer = {
+    Feuille(R.string.monlot_nouvelle_demande, fermer, actif = lotId != null && raison != null, envoyer = {
         val lot = lotId ?: throw ErreurService.Refus(it.getString(R.string.monlot_choisir_un_lot), 0)
         service.demander(DemandeAcces(type, lot, quantite, motif, raison))
         fait()
     }) {
         // Seuls SES lots : `/lots/mes-lots` ne sert jamais celui d'un voisin.
-        ObjetDeLaDemande(type, { type = it }, lots.map { it.id to it.designation() }, lotId, { lotId = it }, quantite, { quantite = it }, requis = suivies)
-        if (suivies) {
-            MotifEtCommentaire(raison, { raison = it }, COMMENTAIRE, motif) { motif = it }
-            AnnonceDeFacturation(conditions(service.demandes, lotId)?.let { Facturation.annoncee(it.prix, it.factureAuBailleur, type, quantite) }, PHRASES)
-        } else {
-            MotifEcrit(motif) { motif = it }
-        }
+        ObjetDeLaDemande(type, { type = it }, lots.map { it.id to it.designation() }, lotId, { lotId = it }, quantite, { quantite = it })
+        MotifEtCommentaire(raison, { raison = it }, COMMENTAIRE, motif) { motif = it }
+        AnnonceDeFacturation(conditions(service.demandes, lotId)?.let { Facturation.annoncee(it.prix, it.factureAuBailleur, type, quantite) }, PHRASES)
     }
 }
 
@@ -99,20 +94,6 @@ private fun conditions(service: ServiceMesDemandes, lot: Int?): ConditionsComman
         }
     }
     return conditions
-}
-
-/** Le motif écrit d'une installation d'avant les motifs à choisir. */
-@Composable
-private fun MotifEcrit(motif: String, ecrire: (String) -> Unit) {
-    OutlinedTextField(
-        value = motif,
-        onValueChange = ecrire,
-        label = { Text(stringResource(R.string.monlot_motif)) },
-        placeholder = { Text(stringResource(R.string.monlot_motif_indication)) },
-        minLines = 2,
-        maxLines = 6,
-        modifier = Modifier.fillMaxWidth(),
-    )
 }
 
 /** « Déclarer un accès existant » : type (télécommande par défaut, comme le site) et code. */
