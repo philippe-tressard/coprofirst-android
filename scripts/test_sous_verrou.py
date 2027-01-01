@@ -62,6 +62,14 @@ class SousVerrou(unittest.TestCase):
         r = subprocess.run(["bash", str(ENVELOPPE), "essai", "--", "bash", "-c", "exit 7"], env=self.env, cwd=RACINE)
         self.assertEqual(r.returncode, 7)
 
+    def test_la_commande_recoit_ctrl_c_comme_sans_le_verrou(self):
+        """#853 : lancée par `&`, elle ignorait SIGINT et SIGQUIT, et tout ce qu'elle lance avec elle : les contrôles rejoués sous
+        le verrou (`pipeline.sh`) tombaient, et un Ctrl-C n'atteignait plus Gradle."""
+        r = subprocess.run(["bash", str(ENVELOPPE), "essai", "--", sys.executable, "-c",
+                            "import signal as s; print(s.SIG_IGN in map(s.getsignal, (s.SIGINT, s.SIGQUIT)))"],
+                           env=self.env, cwd=RACINE, capture_output=True, text=True, timeout=20)
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, "False"))
+
     def arreter_par_son_pid(self, tache: str, envoi: int, **env) -> tuple[int, list[int]]:
         """La tâche lancée, ses deux fils nés, puis le signal à son seul pid : son code, et les fils encore là à sa sortie."""
         pids = pathlib.Path(self.dossier) / f"pids-{envoi}"

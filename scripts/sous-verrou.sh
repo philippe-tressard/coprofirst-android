@@ -34,6 +34,7 @@ restants() {
 }
 emporter() {  # <code de sortie>
   trap '' TERM INT HUP
+  COMMANDE=${COMMANDE:-$(jobs -p)}  # un signal reçu entre son lancement et `COMMANDE=$!`
   DESCENDANTS=(${COMMANDE:+"$COMMANDE"})
   [ -z "$COMMANDE" ] || descendants "$COMMANDE"
   local p fin=$((SECONDS + ${ATTENTE_DESCENDANTS:-90}))
@@ -54,8 +55,12 @@ if [ "${1:-}" = "--tenir" ]; then  # la commande, une fois le verrou pris
   trap 'emporter 143' TERM
   trap 'emporter 130' INT
   trap 'emporter 129' HUP
-  # En arrière-plan : bash ne répond à un signal qu'à la fin d'une commande de premier plan.
-  "$@" <&0 &
+  # En arrière-plan : bash ne répond à un signal qu'à la fin d'une commande de premier plan. Mais `&` fait ignorer
+  # SIGINT et SIGQUIT à la commande et à tout ce qu'elle lance (#853) : rendus avant de la lancer, sous le même pid.
+  python3 -I -c 'import os, signal, sys
+for s in (signal.SIGINT, signal.SIGQUIT): signal.signal(s, signal.SIG_DFL)
+try: os.execvp(sys.argv[1], sys.argv[1:])
+except OSError as e: sys.exit(print(f"{sys.argv[1]} : {e.strerror}", file=sys.stderr) or 127)' "$@" <&0 &
   COMMANDE=$!
   wait "$COMMANDE"
   exit $?
