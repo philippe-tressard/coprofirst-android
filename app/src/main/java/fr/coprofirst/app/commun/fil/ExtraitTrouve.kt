@@ -61,11 +61,12 @@ internal fun ExtraitTrouve(trouve: DossierTrouve) {
     }
 }
 
-/** « Suite du 12 nov. 2026 · … » ; `null` quand l'endroit ne se date pas. */
+/** « Suite du 12 nov. 2026 · … » ; `null` quand l'endroit ne se date pas. Sans date servie, l'auteur seul : l'endroit est déjà dit (#850). */
 @Composable
 private fun origine(trouve: DossierTrouve): String? {
     val source = trouve.ou?.source ?: return null
-    return listOfNotNull(stringResource(source, FormatsDuSite.date(trouve.date)), trouve.auteur).joinToString(Separateur.point)
+    return listOfNotNull(trouve.date?.let { stringResource(source, FormatsDuSite.date(it)) }, trouve.auteur)
+        .takeIf { it.isNotEmpty() }?.joinToString(Separateur.point)
 }
 
 /** Le même, en une phrase, pour le lecteur d'écran. */

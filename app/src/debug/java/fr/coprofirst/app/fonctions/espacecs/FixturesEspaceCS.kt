@@ -89,6 +89,13 @@ object FixturesEspaceCS {
         ]
     """
 
+    /** GET /acces/admin/vigiks → `[AccesAdminOut]` : le badge d'une seconde « Alix Exemple », au même rang (coprofirst#4424, #841). */
+    const val HOMONYME = """
+        [{"id": 9, "code": "9009", "porteur_id": 29, "porteur_nom": "Alix Exemple", "porteur_rang": 2,
+          "lot_id": 41, "lot_libelle": "Logement 41", "perimetre_cible": [], "perimetre_libelle": "", "statut": "actif",
+          "chez_locataire": false, "cree_le": "2026-07-01T09:00:00Z"}]
+    """
+
     /**
      * GET /acces/admin/telecommandes → `[AccesAdminOut]` ; la 5 n'a pas de porteur nommé (le serveur sert un tiret) : son lot l'a
      * confiée à une personne extérieure (contrat 3.18.0, coprofirst#3777), ni compte ni fiche du carnet.

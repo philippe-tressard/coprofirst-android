@@ -13,20 +13,19 @@ import fr.coprofirst.app.commun.acces.TypeAcces
 
 /**
  * Un porteur et ce qu'il détient (`GroupeParc`, `parc-acces.ts`, coprofirst#4423) : ses badges Vigik, puis ses télécommandes. `nom` : le
- * nom servi, « En stock » compris ; `null`, le serveur n'en connaît pas.
+ * nom servi, « En stock » compris ; `null`, le serveur n'en connaît pas. Le nom se lit, la clé reconnaît : elle ne s'affiche pas.
  */
-data class PorteurDuParc(val nom: String?, val acces: List<AccesDuParc>) {
-    val cle: String get() = nom.orEmpty()
-}
+data class PorteurDuParc(val nom: String?, val acces: List<AccesDuParc>, val cle: String = nom.orEmpty())
 
 /**
- * Les accès DÉJÀ RANGÉS (`filtrer`, au rang servi : sans personne, à la fin), sous leur porteur. Le nom AFFICHÉ fait le groupe : deux
- * conjoints sur un lot et l'un d'eux seul sur un autre sont deux porteurs ; deux homonymes n'en font qu'un, limite acceptée comme au site.
- * Un nom sans lettre ni chiffre — le tiret que le serveur sert faute de personne — n'en est pas un.
+ * Les accès DÉJÀ RANGÉS (`filtrer`, au rang servi : sans personne, à la fin), sous leur porteur : celui de la clé servie
+ * (coprofirst#4424), et deux homonymes ont chacun leur ligne. Une installation qui ne la sert pas groupe sur le nom affiché. Un nom sans lettre ni chiffre — le tiret que le serveur sert faute de personne — n'en est pas un.
  */
 fun List<AccesDuParc>.parPorteur(): List<PorteurDuParc> =
-    groupBy { acces -> acces.porteurNom.takeIf { nom -> nom.any(Char::isLetterOrDigit) } }
-        .map { (nom, siens) -> PorteurDuParc(nom, siens.sortedBy { it.type }) }
+    groupBy { it.porteurCle ?: it.nomDuPorteur.orEmpty() }
+        .map { (cle, siens) -> PorteurDuParc(siens.first().nomDuPorteur, siens.sortedBy { it.type }, cle) }
+
+private val AccesDuParc.nomDuPorteur: String? get() = porteurNom.takeIf { it.any(Char::isLetterOrDigit) }
 
 /** Ce que la liste des badges retient d'une relecture à l'autre : ses filtres, et le porteur déplié, un à la fois. */
 @Stable
