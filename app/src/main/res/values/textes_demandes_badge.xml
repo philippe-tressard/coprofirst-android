@@ -183,8 +183,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="demandes_demandeur_aide">Avec ou sans compte : un nom inscrit à un bail ou au fichier des lots suffit.</string>
     <string name="demandes_demandeur_prevenu">Le demandeur sera prévenu.</string>
     <string name="demandes_demandeur_sans_lot">Ce compte n’est rattaché à aucun lot : la demande ne peut pas être enregistrée.</string>
-    <string name="demandes_comptes_non_lus">Les comptes n’ont pas pu être lus.</string>
-    <string name="demandes_lots_non_lus">Ses lots n’ont pas pu être lus.</string>
     <string name="demandes_sans_compte_aide">Le demandeur n’a pas de compte : le site ne lui envoie rien, prévenez-le vous-même.</string>
     <string name="demandes_commentaire_cs_seul">Lu par le conseil syndical seul.</string>
     <string name="demandes_le_facturera">Le demandeur sera facturé %1$s.</string>
