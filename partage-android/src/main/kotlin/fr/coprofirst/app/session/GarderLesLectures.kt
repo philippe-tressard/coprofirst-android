@@ -15,6 +15,18 @@ import java.io.IOException
 /** Une requête refusée avant de partir : la résidence est consultée hors ligne. */
 class HorsLigneException : IOException("hors ligne")
 
+/** Le chemin lisible (non encodé) : celui que le client généré écrit. */
+private fun chemin(requete: Request) = requete.url.pathSegments.joinToString("/", prefix = "/")
+
+/** Des routes du client GÉNÉRÉ, par leur chemin — un identifiant s'y écrit `ListeDesLectures.ID` ; une route renommée ne compile plus. */
+class RoutesNommees(chemins: List<String>) {
+    private val motifs = chemins.map { chemin ->
+        Regex("^.*" + Regex.escape(chemin).replace(ListeDesLectures.ID.toString(), "\\E[^/]+\\Q") + "$")
+    }
+
+    operator fun contains(requete: Request): Boolean = chemin(requete).let { lu -> motifs.any { it.matches(lu) } }
+}
+
 /**
  * CE QU'UNE APP GARDE pour la consultation hors ligne, et rien d'autre (#28) : la liste
  * blanche de SES lectures, par le chemin des routes du client GÉNÉRÉ (une route renommée ne
@@ -29,15 +41,13 @@ class ListeDesLectures(
     private val session: List<String> = emptyList(),
     private val deconnexion: String? = null,
 ) {
-    private val motifs = routes.map { chemin ->
-        Regex("^.*" + Regex.escape(chemin).replace(ID.toString(), "\\E[^/]+\\Q") + "$")
-    }
+    private val gardees = RoutesNommees(routes)
 
     /** La clé d'une lecture gardée — son chemin servi, requête comprise — ou `null` : jamais gardée. */
     fun cle(requete: Request): String? {
         if (requete.method != "GET") return null
         val chemin = chemin(requete)
-        if (motifs.none { it.matches(chemin) } && !(fichiers && FICHIER.matches(chemin))) return null
+        if (requete !in gardees && !(fichiers && FICHIER.matches(chemin))) return null
         return requete.url.encodedPath + (requete.url.encodedQuery?.let { "?$it" } ?: "")
     }
 
@@ -45,9 +55,6 @@ class ListeDesLectures(
     fun estLaSession(requete: Request): Boolean = session.any { chemin(requete).endsWith(it) }
 
     fun estLaDeconnexion(requete: Request): Boolean = deconnexion != null && chemin(requete).endsWith(deconnexion)
-
-    /** Le chemin lisible (non encodé) : celui que le client généré écrit. */
-    private fun chemin(requete: Request) = requete.url.pathSegments.joinToString("/", prefix = "/")
 
     companion object {
         /** L'identifiant à donner au client généré pour une route qui en prend un. */

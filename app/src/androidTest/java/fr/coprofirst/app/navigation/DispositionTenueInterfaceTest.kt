@@ -45,9 +45,16 @@ import fr.coprofirst.app.fonctions.affaires.ReperesAffaires
 import fr.coprofirst.app.fonctions.communaute.ReperesCommunaute
 import fr.coprofirst.app.fonctions.profil.FixturesProfil
 import fr.coprofirst.app.fonctions.residence.ReperesResidence
+import fr.coprofirst.app.session.SessionOuverte
+import fr.coprofirst.app.session.audience.AppareilAudience
+import fr.coprofirst.app.session.audience.ServiceAudienceApi
 import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -67,10 +74,19 @@ class DispositionTenueInterfaceTest {
     private val envois: MutableList<String> = Collections.synchronizedList(mutableListOf())
     private val retenue = CountDownLatch(1)
 
+    /** Les mesures d'audience reçues, leur réponse retenue elle aussi. */
+    private val mesures: MutableList<String> = Collections.synchronizedList(mutableListOf())
+    private val portee = CoroutineScope(Dispatchers.IO)
+    private lateinit var session: SessionOuverte
+
     private val serveur = ServeurDeTest().apply {
         serveur.dispatcher = repartiteur { methode, chemin, _ ->
             if (methode != "GET" && SUIVIS.any { it in chemin }) {
                 envois += "$methode $chemin"
+                retenue.await(20, TimeUnit.SECONDS)
+            }
+            if (chemin == "/api/telemetry/collect") {
+                mesures += methode
                 retenue.await(20, TimeUnit.SECONDS)
             }
             when ("$methode $chemin") {
@@ -101,7 +117,7 @@ class DispositionTenueInterfaceTest {
     private var posture by mutableStateOf(Posture())
 
     private fun ouvrir() {
-        val session = serveur.session(residenceSimulee("https://residence.exemple.test", "Les Glycines"))
+        session = serveur.session(residenceSimulee("https://residence.exemple.test", "Les Glycines"))
         ecran.setContent {
             CompositionLocalProvider(LocalPosture provides posture) {
                 ThemeCoproFirst(Palettes.pour(null), sombre = false) {
@@ -116,6 +132,7 @@ class DispositionTenueInterfaceTest {
     @After
     fun fermer() {
         retenue.countDown()
+        portee.cancel()
         serveur.close()
     }
 
@@ -172,11 +189,28 @@ class DispositionTenueInterfaceTest {
         ecran.attendreDisparitionTag(REPERE_COLONNE)
     }
 
-    private fun repondreALAnnonce() {
+    /** Personne ne l'a lancée, rien ne s'en lit : la mesure d'audience, sans réponse, ne retient pas l'écran. */
+    @Test
+    fun laMesureDAudienceNeRetientRien() {
+        ouvrir()
+        ouvrirLAnnonce()
+        ecran.attendreTag(REPERE_COLONNE)
+        portee.launch { runCatching { ServiceAudienceApi { AppareilAudience.TELEPHONE }.envoyer(listOf("/communaute"), session) } }
+        ecran.attendreQue("la mesure est partie") { mesures.size == 1 }
+        taille = PORTRAIT
+        ecran.attendreDisparitionTag(REPERE_COLONNE)
+        assertEquals("sa réponse est encore retenue", 1L, retenue.count)
+    }
+
+    private fun ouvrirLAnnonce() {
         ecran.toucherTag(ReperesNavigation.barre("communaute"))
         bord = Alignment.TopEnd
         ecran.toucherLOnglet("annonces", page = "communaute")
         ecran.toucherTag(ReperesCommunaute.annonce(21))
+    }
+
+    private fun repondreALAnnonce() {
+        ouvrirLAnnonce()
         ecran.amenerTag(ReperesReponses.SAISIE).performTextInput("Je suis preneur")
         ecran.toucherTag(ReperesReponses.ENVOYER)
         ecran.attendreQue("la réponse est partie") { envois.size == 1 }
