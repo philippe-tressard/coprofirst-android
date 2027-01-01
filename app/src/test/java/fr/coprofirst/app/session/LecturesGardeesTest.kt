@@ -3,13 +3,17 @@
 
 package fr.coprofirst.app.session
 
+import fr.coprofirst.app.commun.pieces.fichierProtege
 import fr.coprofirst.app.commun.repondre
 import fr.coprofirst.api.routes.ConfigApi
+import fr.coprofirst.api.routes.DocumentsApi
 import fr.coprofirst.api.routes.FluxApi
+import fr.coprofirst.app.navigation.PagesParDefaut
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -104,6 +108,45 @@ class LecturesGardeesTest {
         session.appeler { b, c -> ConfigApi(b, c).getConfig() }
         assertNotNull(lectures.lire("/api/flux", hote))
         assertNull(lectures.lire("/api/config", hote))
+    }
+
+    /** #873 : les pages réservées, par leur public, jamais celles que tout résident voit. */
+    @Test
+    fun lesPagesReserveesSontCellesQueToutResidentNeVoitPas() =
+        assertEquals(setOf("prestataires", "espace-cs", "admin", "delegations"), PagesParDefaut.toutes.filter { it.reservee }.map { it.id }.toSet())
+
+    /** #873 : la photo qu'une page réservée montre ne s'écrit pas, même rejouée après un renouvellement ; ce qu'un autre écran a gardé reste. */
+    @Test
+    fun laPhotoDUnePageReserveeNeSEcritPasEtNEffaceRien() = runTest {
+        gardees.garder(hote, "r1")
+        val photo = "/uploads/essai/cave.jpg"
+        serveur.repondre(200, "image")
+        session.sansGarderLesFichiers.fichierProtege(photo)
+        assertNull(lectures.lire(photo, hote))
+        serveur.repondre(401)
+        serveur.repondre(200) // POST /auth/refresh
+        serveur.repondre(200, "image")
+        session.sansGarderLesFichiers.fichierProtege(photo)
+        assertNull("gardée par la requête rejouée", lectures.lire(photo, hote))
+        serveur.repondre(200, "image")
+        session.fichierProtege(photo)
+        serveur.repondre(200, "image relue")
+        session.sansGarderLesFichiers.fichierProtege(photo)
+        assertEquals("image", String(requireNotNull(lectures.lire(photo, hote)).corps))
+        // Le compte ne peut plus l'ouvrir : elle se retire, d'où qu'on l'ait demandée.
+        serveur.repondre(404)
+        runCatching { session.sansGarderLesFichiers.fichierProtege(photo) }
+        assertNull(lectures.lire(photo, hote))
+    }
+
+    /** #873 : un document servi par sa route — un contrat, chez Prestataires — se garde comme avant. */
+    @Test
+    fun leDocumentOuvertDUnePageReserveeSeGarde() = runTest {
+        gardees.garder(hote, "r1")
+        serveur.repondre(200, "contrat", "Content-Type" to "application/octet-stream")
+        session.sansGarderLesFichiers.appeler { b, c -> DocumentsApi(b, c).getDocumentsDocIdTlcharger(7) }.delete()
+        val cle = requireNotNull(LectureGardee.cle(Request.Builder().url(serveur.takeRequest().url).build()))
+        assertEquals("contrat", String(requireNotNull(lectures.lire(cle, hote)).corps))
     }
 
     @Test

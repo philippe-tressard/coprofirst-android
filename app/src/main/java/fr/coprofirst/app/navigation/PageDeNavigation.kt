@@ -26,7 +26,18 @@ data class PageDeNavigation(
      */
     val libelleSource: String = libelle,
     val titreSource: String = titre,
-)
+) {
+    /**
+     * Réservée à une partie des comptes (conseil syndical, administration, aidants) : aucune ne se relit hors ligne, aucun
+     * fichier de `/uploads/` qu'elle montre ne se garde (#873, la règle de l'iOS). Hors du menu, rien n'est réservé : la fiche d'un
+     * dossier garde ses photos.
+     */
+    val reservee: Boolean get() = acces != null && acces !in PUBLICS_QUI_GARDENT
+
+    private companion object {
+        val PUBLICS_QUI_GARDENT = setOf("tous", "resident")
+    }
+}
 
 /** Ce que l'administration a écrit pour une page (`page_config_<id>` de GET /config). */
 @Serializable

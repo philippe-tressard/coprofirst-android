@@ -99,8 +99,9 @@ rédige reste dans sa langue.
   gardée ; « Oublier toutes les résidences » ferme celle de chacune et efface tout — une
   résidence qui ne répond pas est dite sur l'écran de connexion.
 - **Hors ligne** : pour une résidence dont la session est gardée, la dernière lecture du
-  fil, des dossiers, du profil, de l'annuaire et des documents ou photos déjà ouverts est
-  gardée sur l'appareil, chiffrée, sept jours au plus. Sans réseau, la biométrie passée,
+  fil, des dossiers, du profil, de l'annuaire et des documents ou photos qu'on y a ouverts est
+  gardée sur l'appareil, chiffrée, sept jours au plus (aucune photo des pages réservées :
+  Espace CS, Prestataires, Délégations, Paramétrage). Sans réseau, la biométrie passée,
   elle s'ouvre en consultation : « Hors ligne — à jour au… » sous la barre de chaque page
   (Fil, Dossiers, Annuaire, Profil, Ma résidence, fiche d'un dossier), et les gestes qui
   ont besoin du serveur restent en place, grisés — le lecteur d'écran dit pourquoi ; rien

@@ -9,6 +9,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Call
+import okhttp3.OkHttpClient
 
 /**
  * La résidence où une session est ouverte, et LA porte de ses requêtes : le service de
@@ -28,13 +29,33 @@ import okhttp3.Call
  * résidence (#201, `SessionsRefusees` de l'iOS). Sans réponse du serveur, rien ne se
  * signale. Aucun service n'a à s'en soucier.
  */
-class SessionOuverte(
+class SessionOuverte private constructor(
     val installation: Installation,
     private val sessions: SessionsParHote,
-    private val fond: CoroutineDispatcher = Dispatchers.IO,
-    private val baseApi: (AdresseInstallation) -> String = { it.baseApi },
+    private val fond: CoroutineDispatcher,
+    /** Les fichiers de `/uploads/` qu'elle lit se gardent-ils pour la consultation hors ligne ? `sansGarderLesFichiers` : non. */
+    val garde: Boolean,
+    private val baseApi: (AdresseInstallation) -> String,
 ) {
+    constructor(
+        installation: Installation,
+        sessions: SessionsParHote,
+        fond: CoroutineDispatcher = Dispatchers.IO,
+        baseApi: (AdresseInstallation) -> String = { it.baseApi },
+    ) : this(installation, sessions, fond, garde = true, baseApi)
+
     private val adresse: AdresseInstallation = requireNotNull(installation.adresse) { "adresse non normalisée" }
+
+    /**
+     * La même session, dont aucun fichier de `/uploads/`, ne serait-ce qu'affiché, ne se garde sur l'appareil (#873) : celle des
+     * pages réservées (`PageDeNavigation.reservee`, posée par `RegistreDesMenus.Ecran`), qui ne se consultent pas hors ligne. Un
+     * document servi par sa route se garde comme avant. Une seule : un écran s'en souvient par elle.
+     */
+    val sansGarderLesFichiers: SessionOuverte by lazy { if (garde) SessionOuverte(installation, sessions, fond, garde = false, baseApi) else this }
+
+    /** Le client de l'hôte ; sans garder les fichiers, chaque requête le dit à la porte des lectures, avant elle. */
+    private fun client(): OkHttpClient =
+        sessions.client(adresse).let { if (garde) it else it.newBuilder().apply { interceptors().add(0, FichierNonGarde.marque) }.build() }
 
     /** @throws ErreurService toujours ce type : chaque échec a sa phrase. */
     suspend fun <R> appeler(requete: (base: String, client: Call.Factory) -> R): R = withContext(fond) {
@@ -42,7 +63,7 @@ class SessionOuverte(
         try {
             val avant = sessions.renouvellement.releve(adresse.cleCoffre)
             var envoi = false
-            val client = sessions.client(adresse).newBuilder()
+            val client = client().newBuilder()
                 .addInterceptor { envoi = envoi || EnvoisEnVol.compte(it.request()); it.proceed(it.request()) }.build()
             try {
                 requete(base, client)
@@ -56,7 +77,7 @@ class SessionOuverte(
                         throw refus
                     }
                     try {
-                        requete(base, sessions.client(adresse))
+                        requete(base, client())
                     } catch (encore: Exception) {
                         if (estExpiree(encore)) {
                             sessions.oublierLaSession(adresse)

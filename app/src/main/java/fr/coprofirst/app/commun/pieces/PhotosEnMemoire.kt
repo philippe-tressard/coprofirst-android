@@ -45,7 +45,7 @@ object PhotosEnMemoire {
         return (plus + PAS - 1) / PAS * PAS
     }
 
-    fun cle(session: SessionOuverte, chemin: String, cote: Int): String = "${session.installation.url}\n$chemin\n$cote"
+    fun cle(session: SessionOuverte, chemin: String, cote: Int): String = "${session.cleDuFichier(chemin)}\n$cote"
 
     fun lire(cle: String): Bitmap? = cache.lire(cle)
 

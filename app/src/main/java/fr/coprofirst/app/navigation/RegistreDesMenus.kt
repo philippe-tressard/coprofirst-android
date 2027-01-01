@@ -102,10 +102,14 @@ object RegistreDesMenus {
         return tout
     }
 
-    /** L'écran de cette page, ou « Bientôt ». */
+    /**
+     * L'écran de cette page, ou « Bientôt ». Une page réservée reçoit la session qui ne garde pas les fichiers (#873) ; la fiche qu'elle ouvre
+     * par la porte est un écran à elle, qui garde ce qu'il lit.
+     */
     @Composable
     fun Ecran(contexte: ContexteDeMenu) {
-        val ecran = ecrans[contexte.page.id]
-        if (ecran != null) ecran(contexte) else Bientot(contexte.page)
+        val recu = if (contexte.page.reservee) contexte.copy(session = contexte.session.sansGarderLesFichiers) else contexte
+        val ecran = ecrans[recu.page.id]
+        if (ecran != null) ecran(recu) else Bientot(recu.page)
     }
 }

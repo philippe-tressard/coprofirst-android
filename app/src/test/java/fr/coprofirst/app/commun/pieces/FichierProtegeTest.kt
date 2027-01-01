@@ -143,6 +143,21 @@ class FichierProtegeTest {
         assertEquals(4, serveur.requestCount)
     }
 
+    /** #873 : lue d'abord sans se garder, une pièce se relit pour l'écran qui la garde — puis, pour chacun, une seule fois. */
+    @Test
+    fun uneLectureQuiNeSeGardePasNeTientPasLieuDeCelleQuiSeGarde() = runTest {
+        val locales = PiecesLocales(dossier.root, Dispatchers.Unconfined)
+        servir(200, "JPEG")
+        servir(200, "JPEG")
+        locales.piece("/uploads/tickets/41-1.jpg", session.sansGarderLesFichiers)
+        locales.piece("/uploads/tickets/41-1.jpg", session)
+        assertEquals(2, serveur.requestCount)
+        locales.piece("/uploads/tickets/41-1.jpg", session.sansGarderLesFichiers)
+        locales.piece("/uploads/tickets/41-1.jpg", session)
+        assertEquals(2, serveur.requestCount)
+        assertNotEquals(PhotosEnMemoire.cle(session, "/uploads/tickets/41-1.jpg", 256), PhotosEnMemoire.cle(session.sansGarderLesFichiers, "/uploads/tickets/41-1.jpg", 256))
+    }
+
     @Test
     fun unDocumentDuFilPasseParLeClientGenere() = runTest {
         val locales = PiecesLocales(dossier.root, Dispatchers.Unconfined)
