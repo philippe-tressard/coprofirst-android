@@ -20,6 +20,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -173,12 +176,19 @@ internal fun ChampDeFiche(
     @StringRes aide: Int? = null,
     clavier: KeyboardType = KeyboardType.Text,
     majuscules: KeyboardCapitalization = KeyboardCapitalization.Sentences,
+    erreur: String? = null,
 ) = OutlinedTextField(
     value = valeur,
     onValueChange = changer,
     label = { Text(stringResource(libelle)) },
     placeholder = exemple?.let { { Text(it) } },
-    supportingText = aide?.let { { Text(stringResource(it)) } },
+    supportingText = when {
+        // Annoncée quand elle paraît : ce que la saisie a de trop, et le bouton gris (#846).
+        erreur != null -> { { Text(erreur, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) } }
+        aide != null -> { { Text(stringResource(aide)) } }
+        else -> null
+    },
+    isError = erreur != null,
     singleLine = true,
     keyboardOptions = KeyboardOptions(capitalization = majuscules, keyboardType = clavier, imeAction = ImeAction.Next),
     modifier = Modifier.fillMaxWidth().testTag(repere),

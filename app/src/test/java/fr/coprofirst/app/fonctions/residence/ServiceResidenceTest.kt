@@ -43,7 +43,7 @@ class ServiceResidenceTest {
                 val route = request.url.encodedPath.removePrefix("/api")
                 val requete = request.url.encodedQuery?.let { "$route?$it" } ?: route
                 recues += "${request.method} $requete ${request.body?.utf8().orEmpty()}".trim()
-                val (code, corps) = if (route in enEchec) 500 to """{"detail": "Erreur"}""" else repondre(request.method, route, request.url.queryParameter("categorie"), request.url.queryParameter("annexes_de"))
+                val (code, corps) = if (route in enEchec || requete in enEchec) 500 to """{"detail": "Erreur"}""" else repondre(request.method, route, request.url.queryParameter("categorie"), request.url.queryParameter("annexes_de"))
                 return reponseJson(code, corps)
             }
         }
@@ -108,6 +108,30 @@ class ServiceResidenceTest {
         val contenu = service.fiche()
         assertTrue(contenu.batiments.isEmpty() && contenu.regles.isEmpty() && contenu.diagnostics.isEmpty())
         assertEquals(1, contenu.plans.size)
+        assertEquals("une rubrique qui n'a pas pu se lire ne compte pas « 0 »", setOf(RubriqueFiche.Regles, RubriqueFiche.Diagnostics), contenu.enEchec.keys)
+        assertEquals(listOf(null, null, 1, 0, 1, null), RubriqueFiche.entries.map(contenu::compte))
+    }
+
+    /** #840 : des documents ou des annexes en échec laissent, eux aussi, le reste de la Fiche. */
+    @Test
+    fun desDocumentsEnEchecLeDisentSurLeurRubriqueSeule() = runTest {
+        enEchec += setOf("/documents?categorie=pv_ag", "/documents?annexes_de=regle")
+        val contenu = service.fiche()
+        assertEquals(setOf(RubriqueFiche.ComptesRendus), contenu.enEchec.keys)
+        assertEquals(listOf(null, 1, 1, 0, null, 1), RubriqueFiche.entries.map(contenu::compte))
+        assertTrue(contenu.annexesDeRegle(3).isEmpty())
+    }
+
+    /** #840 : un lien vers un document ou un rapport nomme la rubrique qui le porte. */
+    @Test
+    fun laRubriqueQuiPorteCeQuUnLienVise() = runTest {
+        val contenu = service.fiche()
+        fun visee(ancre: String?) = CibleDeLaFiche.deLAncre(ancre)?.let(contenu::rubriqueVisee)
+        assertEquals(RubriqueFiche.Plans, visee("doc-10"))
+        assertEquals(RubriqueFiche.ComptesRendus, visee("doc-30"))
+        assertEquals(RubriqueFiche.Diagnostics, visee("diag-5"))
+        listOf("doc-99", "diag-10", "objet-10", null).forEach { assertNull(it, visee(it)) }
+        assertEquals(RubriqueFiche.Reglement, contenu.rubriqueVisee(CibleDeLaFiche.Rubrique(RubriqueFiche.Reglement)))
     }
 
     @Test
@@ -130,6 +154,10 @@ class ServiceResidenceTest {
         assertNull("une chaîne vide servie n'est pas un détail", carnet.entrees[1].detail)
         // #220 : « À venir » est servi, jamais recalculé ; absent, rien.
         assertEquals(listOf(false, true, false, false), carnet.entrees.map { it.aVenir })
+        // #840 : le plus récent est le dernier fait passé — un contrat à venir seul n'en a pas.
+        assertEquals(listOf("28 oct. 2026", null, "3 déc. 2025"), carnet.groupes.map { g -> g.plusRecent?.let(fr.coprofirst.app.commun.formats.FormatsDuSite::date) })
+        assertEquals(listOf(0, 1, 0), carnet.groupes.map { it.visitesAttendues })
+        assertEquals(listOf("chaufferie", "ascenseur", ""), carnet.groupes.map { it.cle })
         // Le modèle commun (#83), lu par `Perimetre.lus` : actifs seulement.
         assertEquals(listOf("bat-a" to "Bâtiment A"), service.perimetres().map { it.code to it.libelle })
     }

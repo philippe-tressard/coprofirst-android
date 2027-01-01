@@ -24,6 +24,7 @@ def tables(**remplace):
     base = {
         "catalogueAnglais": RECOPIE,
         "verdictsReleve": t({"accepte": {"libelle": "Ajouté au fil", "ton": "succes"}}),
+        "classesReleve": t({"cree": {"libelle": "Dossier créé", "ton": "succes"}}),
         "teinteDuTon": t({"succes": "badge-green"}),
         "formatsAffiche": t([{"val": "a4", "label": "A4"}]),
         "civilites": t(["Mme", "Mr"]),
@@ -47,6 +48,7 @@ class TablesEspaceCS(unittest.TestCase):
     def test_les_tables(self):
         texte = g.kotlin(tables(), "test.json")
         self.assertIn('"accepte" to LibelleTeinte("Ajouté au fil", "badge-green"),', texte)
+        self.assertIn('"cree" to LibelleTeinte("Dossier créé", "badge-green"),', texte)
         self.assertIn('"a4" to "A4",', texte)
         self.assertIn('listOf("Mme", "Mr")', texte)
         self.assertIn('"bailleur" to "Copropriétaire bailleur",', texte)
@@ -61,6 +63,7 @@ class TablesEspaceCS(unittest.TestCase):
     def test_ce_qui_change_de_forme_arrete(self):
         for casse in (
             {"verdictsReleve": t({"accepte": {"libelle": "x", "ton": "inconnu"}})},
+            {"classesReleve": t({"cree": {"libelle": "x", "ton": "inconnu"}})},
             {"formatsAffiche": t([])},
             {"civilites": t(None)},
             {"typesLien": t([{"value": "bailleur"}])},

@@ -28,7 +28,7 @@ import fr.coprofirst.app.navigation.OngletDuSite
 
 /**
  * Les rubriques de la Fiche, dans l'ordre du site, comme `RubriqueFiche` de l'iOS : l'onglet les
- * montre à la suite, le sommaire du carnet une par page (#287). La réserve du locataire s'écrit
+ * plie en bandeaux (#840), le sommaire du carnet en montre une par page (#287). La réserve du locataire s'écrit
  * ICI, une fois : ni comptes-rendus d'AG ni diagnostics, comme sur le site.
  */
 enum class RubriqueFiche(val id: String, @param:StringRes val titre: Int) {

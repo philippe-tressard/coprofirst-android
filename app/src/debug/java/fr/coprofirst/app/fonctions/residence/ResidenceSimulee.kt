@@ -14,10 +14,13 @@ import fr.coprofirst.app.session.ErreurService
  * éprouvé par les tests JVM contre les réponses JSON du serveur.
  */
 class ResidenceSimulee(private val acces: Boolean = true, private val avertissement: String? = null) : ServiceResidence {
+    /** Les rubriques de la Fiche dont la lecture échoue. */
+    var enEchec: Set<RubriqueFiche> = emptySet()
+
     /** Les questions reçues par `poser`. */
     val posees = mutableListOf<String>()
 
-    override suspend fun fiche() = FICHE
+    override suspend fun fiche() = FICHE.copy(enEchec = enEchec.associateWith { ErreurService.Refus("Le serveur ne répond pas.", 503) })
     override suspend fun carnet(perimetre: String?) =
         ContenuCarnet(if (perimetre == "bat-a") CARNET.filter { it.equipement == "ascenseur" } else CARNET, EQUIPEMENTS)
     override suspend fun perimetres() = listOf(Perimetre("bat-a", "Bâtiment A"), Perimetre("bat-b", "Bâtiment B"))

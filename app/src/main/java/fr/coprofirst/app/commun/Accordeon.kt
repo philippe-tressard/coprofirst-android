@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 
 /**
@@ -35,9 +36,16 @@ class EtatAccordeon(choisi: String? = null, replie: Boolean = false) {
         choisi = cle.takeIf { !ouvert }
     }
 
+    /** Un lien, un renvoi mène à cet élément : il s'ouvre, et l'autre se replie. */
+    fun ouvrir(cle: String) = basculer(cle, ouvert = false)
+
     /** Une autre recherche, un autre filtre : le seul à répondre s'ouvre de nouveau. */
     fun autreListe() {
         replie = false
+    }
+
+    companion object {
+        val Saver = listSaver<EtatAccordeon, Any?>(save = { listOf(it.choisi, it.replie) }, restore = { EtatAccordeon(it[0] as String?, it[1] as Boolean) })
     }
 }
 

@@ -15,6 +15,7 @@ import fr.coprofirst.api.routes.RglesRsidenceApi
 import fr.coprofirst.app.commun.perimetres.Perimetre
 import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.SessionOuverte
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.async
 import okhttp3.Call
 import java.io.File
@@ -47,27 +48,29 @@ interface ServiceResidence {
 /** « Ma résidence » par le client généré, à travers LA porte de la résidence. */
 class ServiceResidenceApi(private val session: SessionOuverte) : ServiceResidence {
     override suspend fun fiche(): ContenuFiche = coroutineScope {
-        fun documents(categorie: String? = null, annexes: String? = null) = async {
+        val enEchec = ConcurrentHashMap<RubriqueFiche, ErreurService>()
+        suspend fun documents(categorie: String? = null, annexes: String? = null) =
             session.appeler { b, c -> DocumentsApi(b, c).getDocuments(categorie = categorie, annexesDe = annexes).map { it.lu() } }
-        }
+        /** Une rubrique qui échoue ne vide pas les autres (#522 du site) : elle le dit sur son bandeau (#840). */
+        fun <T> rubrique(laquelle: RubriqueFiche, lire: suspend () -> List<T>) = async { tolere({ enEchec[laquelle] = it }, lire) }
         val copropriete = async { session.appeler { b, c -> CopropritApi(b, c).getCopropriete().lue() } }
         val batiments = async { tolere { session.appeler { b, c -> CopropritApi(b, c).getCoproprieteBatiments().map { it.lu() } } } }
-        val regles = async { tolere { session.appeler { b, c -> RglesRsidenceApi(b, c).getReglesResidence().map { it.lue() } } } }
-        val diagnostics = async { tolere { session.appeler { b, c -> DiagnosticsApi(b, c).getDiagnosticsTypes().map { it.lu() } } } }
-        val plans = documents(CATEGORIE_PLAN)
-        val reglements = documents(CATEGORIE_REGLEMENT)
-        val comptesRendus = documents(CATEGORIE_PV_AG)
-        val annexes = ANNEXES.map { de -> async { tolere { documents(annexes = de).await() } } }
+        val regles = rubrique(RubriqueFiche.Regles) { session.appeler { b, c -> RglesRsidenceApi(b, c).getReglesResidence().map { it.lue() } } }
+        val diagnostics = rubrique(RubriqueFiche.Diagnostics) { session.appeler { b, c -> DiagnosticsApi(b, c).getDiagnosticsTypes().map { it.lu() } } }
+        val plans = rubrique(RubriqueFiche.Plans) { documents(CATEGORIE_PLAN) }
+        val reglements = rubrique(RubriqueFiche.Reglement) { documents(CATEGORIE_REGLEMENT) }
+        val comptesRendus = rubrique(RubriqueFiche.ComptesRendus) { documents(CATEGORIE_PV_AG) }
+        val annexes = ANNEXES.map { de -> async { tolere { documents(annexes = de) } } }
         ContenuFiche(
             fiche = copropriete.await(),
             plans = plans.await(),
             reglements = reglements.await(),
             comptesRendus = comptesRendus.await(),
-            // Une rubrique qui échoue ne vide pas les autres (#522 du site) : elle est vide.
             batiments = batiments.await(),
             regles = regles.await(),
             diagnostics = diagnostics.await(),
             annexes = annexes.flatMap { it.await() },
+            enEchec = enEchec.toMap(),
         )
     }
 
@@ -94,10 +97,11 @@ class ServiceResidenceApi(private val session: SessionOuverte) : ServiceResidenc
     override suspend fun poser(question: String) =
         session.appeler { b, c -> ReglementApi(b, c).postReglementQuestions(QuestionCreate(question)).lue() }
 
-    /** Une rubrique secondaire : son échec la laisse vide, sans masquer le reste. */
-    private suspend fun <T> tolere(lire: suspend () -> List<T>): List<T> = try {
+    /** Une lecture secondaire : son échec la laisse vide, sans masquer le reste. */
+    private suspend fun <T> tolere(echec: (ErreurService) -> Unit = {}, lire: suspend () -> List<T>): List<T> = try {
         lire()
-    } catch (_: ErreurService) {
+    } catch (erreur: ErreurService) {
+        echec(erreur)
         emptyList()
     }
 

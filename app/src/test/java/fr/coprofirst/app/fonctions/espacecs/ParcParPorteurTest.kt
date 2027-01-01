@@ -10,8 +10,8 @@ import org.junit.Test
 
 /** Le parc plié par porteur (coprofirst#4423, `badges-par-porteur.spec.ts` du site) : les groupes, et celui qui s'ouvre. */
 class ParcParPorteurTest {
-    private fun acces(type: TypeAcces, numero: Int, nom: String, rang: Int, enStock: Boolean = false) =
-        AccesDuParc(type, numero, "C-$numero", nom, rang, statut = "actif", enStock = enStock)
+    private fun acces(type: TypeAcces, numero: Int, nom: String, rang: Int, enStock: Boolean = false, cle: String? = null) =
+        AccesDuParc(type, numero, "C-$numero", nom, rang, cle, statut = "actif", enStock = enStock)
 
     /** Dans l'ordre servi : les Vigik, puis les télécommandes. */
     private val parc = listOf(
@@ -44,9 +44,25 @@ class ParcParPorteurTest {
         assertEquals(emptyList<PorteurDuParc>(), emptyList<AccesDuParc>().parPorteur())
     }
 
-    /** La limite acceptée : deux homonymes, à deux rangs, partagent une ligne — ses badges restent devant ses télécommandes. */
+    /** #841 : la clé fait le groupe — deux homonymes, deux lignes, chacune dépliable seule ; une même clé, une seule ligne. */
     @Test
-    fun deuxHomonymesPartagentUneLigne() {
+    fun laCleServieSepareDeuxHomonymes() {
+        val homonymes = listOf(
+            acces(TypeAcces.Vigik, 1, "Alix EXEMPLE", 1, cle = "k1"), acces(TypeAcces.Vigik, 2, "Alix EXEMPLE", 1, cle = "k2"),
+            acces(TypeAcces.Vigik, 5, "—", 9, cle = "k9"), acces(TypeAcces.Telecommande, 1, "Alix EXEMPLE", 1, cle = "k1"),
+        )
+        val lignes = lignes(de = homonymes)
+        assertEquals(
+            listOf("Alix EXEMPLE" to listOf("vigik-1", "telecommande-1"), "Alix EXEMPLE" to listOf("vigik-2"), null to listOf("vigik-5")), lignes.dits(),
+        )
+        val etat = EtatDuParc()
+        etat.accordeon.basculer(lignes[1].cle, ouvert = false)
+        assertEquals(lignes[1], etat.ouvert(lignes))
+    }
+
+    /** Une installation d'avant ne sert pas la clé : deux homonymes, à deux rangs, partagent une ligne, ses badges devant ses télécommandes. */
+    @Test
+    fun sansCleDeuxHomonymesPartagentUneLigne() {
         val homonymes = listOf(
             acces(TypeAcces.Vigik, 1, "Alix EXEMPLE", 1), acces(TypeAcces.Vigik, 2, "Alix EXEMPLE", 3), acces(TypeAcces.Vigik, 3, "Céleste ESSAI", 2),
             acces(TypeAcces.Telecommande, 1, "Alix EXEMPLE", 1),

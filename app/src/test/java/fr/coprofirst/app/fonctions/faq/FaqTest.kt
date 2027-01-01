@@ -54,6 +54,20 @@ class FaqTest {
         assertTrue(lue.peutRediger)
     }
 
+    /** #833 : tous les mots, sans accents ni casse, dans la question, la réponse sans ses balises et la catégorie. */
+    @Test
+    fun laRechercheLitLaQuestionLaReponseEtLaCategorie() {
+        val categories = listOf(
+            CategorieFaq("🔑 Accès", listOf(QuestionFaq(1, "", "Commander un badge", "<p>Par <strong>Mes accès</strong>.</p>"), QuestionFaq(2, "", "Perdu ?", "<p>Déclarez-le.</p>"))),
+            CategorieFaq("🏠 Vie en résidence", listOf(QuestionFaq(3, "", "Où déposer les encombrants ?", "<p>Au local, près des accès.</p>"))),
+        )
+        fun trouvees(recherche: String) = ReglesFaq.chercher(categories, recherche).map { c -> c.nom to c.questions.map { it.id } }
+        assertEquals("la catégorie compte pour chacune de ses questions", listOf("🔑 Accès" to listOf(1, 2), "🏠 Vie en résidence" to listOf(3)), trouvees("ACCES"))
+        assertEquals("tous les mots, dans n'importe quel ordre", listOf("🏠 Vie en résidence" to listOf(3)), trouvees("local encombrants"))
+        assertEquals("une balise n'est pas du texte", emptyList<Any>(), trouvees("strong"))
+        assertEquals(categories, ReglesFaq.chercher(categories, "  "))
+    }
+
     @Test
     fun unDroitIllisibleVautNonEtLaFaqSeLitQuandMeme() = runTest {
         serveur.repondre(200, "[${question(1, "vie", "Vie")}]")

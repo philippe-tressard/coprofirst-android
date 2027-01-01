@@ -10,7 +10,10 @@ import fr.coprofirst.api.modeles.DocumentRead
 import fr.coprofirst.api.modeles.EntreeCarnetLue
 import fr.coprofirst.api.modeles.RegleResidenceLue
 import fr.coprofirst.app.commun.formats.FormatsDuSite
+import fr.coprofirst.app.navigation.LienDuSite
+import fr.coprofirst.app.session.ErreurService
 import fr.coprofirst.app.session.audience.CheminDuSite
+import java.io.Serializable
 import java.time.Instant
 
 // Les modèles de « Ma résidence », comme l'iOS (`ModelesResidence`, `LectureResidence`) :
@@ -83,6 +86,8 @@ data class ContenuFiche(
     val comptesRendus: List<DocumentResidence> = emptyList(),
     val diagnostics: List<TypeDiagnostic> = emptyList(),
     val annexes: List<DocumentResidence> = emptyList(),
+    /** Les rubriques qui n'ont pas pu se lire (#840) : vides, elles ne le sont pas pour autant. */
+    val enEchec: Map<RubriqueFiche, ErreurService> = emptyMap(),
 ) {
     fun annexesDeRegle(id: Int) = annexes.filter { it.regle == id }
     fun annexesDeDocument(id: Int) = annexes.filter { it.parent == id }
@@ -90,6 +95,28 @@ data class ContenuFiche(
 
     /** Les types non applicables ne se montrent qu'au conseil syndical, sur le site. */
     val diagnosticsApplicables: List<TypeDiagnostic> get() = diagnostics.filter { !it.nonApplicable }
+
+    /** Combien de cartes porte une rubrique, dit sur son bandeau ; `null` : elle n'a pas pu se lire, et cela n'est pas « 0 ». */
+    fun compte(rubrique: RubriqueFiche): Int? = if (rubrique in enEchec) null else when (rubrique) {
+        RubriqueFiche.Identite -> null
+        RubriqueFiche.Regles -> regles.size
+        RubriqueFiche.Plans, RubriqueFiche.Reglement, RubriqueFiche.ComptesRendus -> documents(rubrique).size
+        RubriqueFiche.Diagnostics -> diagnosticsApplicables.size
+    }
+
+    fun documents(rubrique: RubriqueFiche): List<DocumentResidence> = when (rubrique) {
+        RubriqueFiche.Plans -> plans
+        RubriqueFiche.Reglement -> reglements
+        RubriqueFiche.ComptesRendus -> comptesRendus
+        else -> emptyList()
+    }
+
+    /** La rubrique qui porte ce qu'un lien vise (`#doc-12`, `#diag-3`), ou celle qu'il nomme ; `null` : la Fiche ne l'a pas. */
+    fun rubriqueVisee(cible: CibleDeLaFiche): RubriqueFiche? = when (cible) {
+        is CibleDeLaFiche.Rubrique -> cible.rubrique
+        is CibleDeLaFiche.Document -> RubriqueFiche.entries.firstOrNull { r -> documents(r).any { it.id == cible.id } }
+        is CibleDeLaFiche.Rapport -> RubriqueFiche.Diagnostics.takeIf { diagnosticsApplicables.any { type -> type.rapports.any { it.id == cible.id } } }
+    }
 
     /** Le numéro du bâtiment (« A ») que le site met dans « Bât. A » ; `null` : la copropriété. */
     fun numeroBatiment(id: Int?): NumeroBatiment = when (id) {
@@ -107,6 +134,19 @@ data class ContenuFiche(
 
     companion object {
         const val COLONNES = 4
+    }
+}
+
+/** Ce qu'un lien ou un renvoi vise dans la Fiche. */
+sealed interface CibleDeLaFiche : Serializable {
+    data class Rubrique(val rubrique: RubriqueFiche) : CibleDeLaFiche
+    data class Document(val id: Int) : CibleDeLaFiche
+    data class Rapport(val id: Int) : CibleDeLaFiche
+
+    companion object {
+        /** L'ancre d'un lien du site, déjà lue par `LienDuSite`. */
+        fun deLAncre(sous: String?): CibleDeLaFiche? =
+            LienDuSite.documentVise(sous)?.let(::Document) ?: LienDuSite.rapportVise(sous)?.let(::Rapport)
     }
 }
 
@@ -142,10 +182,19 @@ data class EntreeCarnet(
                 ?.removePrefix(prefixe)?.takeWhile { it.isDigit() }?.takeIf { it.isNotEmpty() }
         }
     val jour: Instant? get() = FormatsDuSite.lire(date)
+    val enAlerte: Boolean get() = !alerte.isNullOrEmpty()
 }
 
 /** Un groupe du carnet : l'équipement (`null` : sans équipement rattaché) et ses entrées. */
-data class GroupeCarnet(val equipement: String?, val titre: String?, val entrees: List<EntreeCarnet>)
+data class GroupeCarnet(val equipement: String?, val titre: String?, val entrees: List<EntreeCarnet>) {
+    /** Le bandeau du groupe (#840) ; sans équipement, `""` : `null` y dirait « aucun bandeau choisi ». */
+    val cle: String get() = equipement.orEmpty()
+
+    /** Le dernier fait PASSÉ : les entrées arrivent rangées, un contrat à venir en tête. */
+    val plusRecent: Instant? get() = entrees.firstOrNull { !it.aVenir }?.jour
+
+    val visitesAttendues: Int get() = entrees.count { it.enAlerte }
+}
 
 /** Le carnet et les libellés des équipements qui rangent ses entrées. */
 data class ContenuCarnet(val entrees: List<EntreeCarnet>, val libellesEquipements: Map<String, String> = emptyMap()) {
@@ -155,7 +204,7 @@ data class ContenuCarnet(val entrees: List<EntreeCarnet>, val libellesEquipement
             GroupeCarnet(code, code?.let { libellesEquipements[it] ?: it }, liste)
         }
 
-    val enAlerte: List<EntreeCarnet> get() = entrees.filter { !it.alerte.isNullOrEmpty() }
+    val enAlerte: List<EntreeCarnet> get() = entrees.filter { it.enAlerte }
 }
 
 // Les réponses du client généré → les modèles. Aucune règle n'y est ajoutée.

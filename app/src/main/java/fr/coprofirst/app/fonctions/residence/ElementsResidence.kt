@@ -3,6 +3,8 @@
 
 package fr.coprofirst.app.fonctions.residence
 
+import androidx.compose.material3.HorizontalDivider
+import fr.coprofirst.app.commun.EnTeteQuiSeMontre
 import fr.coprofirst.app.commun.pieces.Ouverture
 import fr.coprofirst.app.commun.pieces.documentChoisi
 import androidx.annotation.StringRes
@@ -148,15 +150,40 @@ fun CarteAGouttiere(
     }
 }
 
-/** L'en-tête d'une rubrique, en serif de la charte, dit comme un en-tête ; le compte à droite. */
+/** L'en-tête d'une rubrique, en serif de la charte, dit comme un en-tête. */
 @Composable
-fun EnTeteRubrique(titre: String, modifier: Modifier = Modifier, compte: Int? = null) {
+fun EnTeteRubrique(titre: String, modifier: Modifier = Modifier) =
+    Text(titre, modifier.fillMaxWidth().semantics { heading() }, style = Typo.titre(MaterialTheme.typography.titleLarge), color = LocalCouleurs.current.text)
+
+/**
+ * Le bandeau d'une rubrique (#840, `SectionRepliee.svelte`) : son titre et son compte, puis ce qui se lit sans déplier —
+ * `precision` (« Le plus récent : … », « Chargement impossible ») et `alerte`. Ouvert, son contenu dessous. L'écran n'en ouvre
+ * qu'un (`EtatAccordeon`). `compte` à `null` : la rubrique n'a pas pu se lire, le bandeau ne dit pas « 0 ».
+ */
+@Composable
+fun RubriquePliable(
+    titre: String,
+    compte: Int?,
+    ouvert: Boolean,
+    basculer: () -> Unit,
+    repere: String,
+    modifier: Modifier = Modifier,
+    precision: String? = null,
+    alerte: String? = null,
+    contenu: @Composable () -> Unit,
+) {
     val couleurs = LocalCouleurs.current
-    Row(modifier.fillMaxWidth().semantics(mergeDescendants = true) { heading() }, verticalAlignment = Alignment.Bottom) {
-        Text(titre, style = Typo.titre(MaterialTheme.typography.titleLarge), color = couleurs.text, modifier = Modifier.weight(1f))
-        if (compte != null && compte > 0) {
-            Text(FormatsDuSite.nombre(compte), style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        EnTeteQuiSeMontre(ouvert, stringResource(if (ouvert) R.string.avis_replier else R.string.avis_deplier), basculer, repere) {
+            Row(Modifier.padding(end = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                EnTeteRubrique(titre, Modifier.weight(1f).alignByBaseline())
+                compte?.let { Text(FormatsDuSite.nombre(it), Modifier.alignByBaseline(), style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted) }
+            }
+            precision?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = couleurs.textMuted) }
+            alerte?.let { PastilleTeinte("⚠️ $it", BADGE_ALERTE, compacte = true) }
         }
+        if (ouvert) contenu()
+        HorizontalDivider(color = couleurs.border)
     }
 }
 
@@ -170,8 +197,9 @@ fun RubriqueVide(texte: String) {
 @Composable
 fun PastilleNeutre(libelle: String) = PastilleTeinte(libelle, BADGE_NEUTRE, compacte = true)
 
-/** La classe neutre du site. */
+/** La classe neutre du site, et celle de l'alerte. */
 const val BADGE_NEUTRE = "badge-gray"
+const val BADGE_ALERTE = "badge-orange"
 
 /** Les annexes d'une fiche : chacune s'ouvre dans la visionneuse de l'écran (#274). */
 @Composable
