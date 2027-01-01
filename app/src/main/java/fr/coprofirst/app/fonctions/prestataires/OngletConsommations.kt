@@ -59,6 +59,7 @@ import fr.coprofirst.app.session.SessionOuverte
 @Composable
 internal fun OngletConsommations(donnees: DonneesPrestataires, service: ServicePrestataires, onglet: ContexteOnglet, conseil: Boolean) {
     val ouverture = rememberOuverture(onglet.session)
+    AvisOuverture(ouverture, onglet.avis)
     Chargement(
         charger = { service.compteurs().sortedBy { it.ordre } },
         cle = onglet.actualisation,
@@ -93,7 +94,6 @@ internal fun OngletConsommations(donnees: DonneesPrestataires, service: ServiceP
                     }
                 }
             }
-            AvisOuverture(ouverture)
         }
     }
 }
