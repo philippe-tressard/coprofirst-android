@@ -63,6 +63,7 @@ ACCENT = re.compile(r"[àâäçéèêëîïôöùûüÿœæÀÂÇÉÈÊËÎÏÔ�
 
 #: Nom de ressource → raison : la traduction est le texte français, voulu.
 IDENTIQUES: dict[str, str] = {
+    "acces_dossier_exemple": "le numéro d'un dossier, pareil dans les deux langues",
     "admin_demandes_type": "le mot est le même en anglais",
     "admin_fiche_type": "le mot est le même en anglais",
     "affaire_messages": "le mot est le même en anglais",
@@ -135,6 +136,7 @@ _SUBJECT = "l'objet d'un courriel (« subject »)"
 _ANNONCE = "l'objet d'une annonce (« item ») : une autre notion (#492)"
 _PERDU = "un accès déclaré perdu (« Report lost », comme le site) : pas la modération"
 HORS_GLOSSAIRE: dict[tuple[str, str], str] = {
+    ("acces_code_aide", "objet_remis"): "l'objet qu'on tient, un badge ou une télécommande : l'anglais du site (« item », #821)",
     ("annonces_description_indication", "objet_remis"): _ANNONCE,
     ("annonces_objet", "objet_remis"): _ANNONCE,
     ("espacecs_courriels_aide", "objet_remis"): _SUBJECT,
@@ -167,6 +169,7 @@ HOMONYMES_ADMIS: dict[str, str] = {
     "Location": "le lieu d'un dossier et la situation d'un lot : synonymes, l'anglais du site pour chacun (#661)",
     "It is loading.": "accord (« Il se charge », « Elle se charge ») : l'anglais n'a pas de genre",
     "No rules added.": "synonymes (« Aucun règlement ajouté. », « Aucune règle ajoutée. »), comme le serveur",
+    "Status": "synonymes (« Statut » d'une personne, « État » d'un accès), comme le site (#821)",
     "Title": "la civilité et le titre d'une affaire ou d'une contribution, que #492 garde « title » "
              "(coprofirst#3362, hors périmètre) ; le titre d'une affiche de hall dit « Heading »",
     "Units": "synonymes (« Loti », le compte qui a des lots, et « Lots »), comme le serveur (#661)",

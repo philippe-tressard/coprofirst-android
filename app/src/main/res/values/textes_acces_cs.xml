@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2027 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+-->
+<!-- « Corriger l’accès » et la suppression d’un accès du parc (#821) : les phrases du site, à la lettre. -->
+<resources>
+    <string name="acces_corriger">Corriger l’accès</string>
+    <string name="acces_corriger_celui_ci">Corriger cet accès</string>
+    <string name="acces_supprime">Accès supprimé</string>
+    <string name="acces_code_exemple">4521, 417D5927…</string>
+    <string name="acces_code_aide">La référence gravée sur l’objet, telle qu’elle s’y lit.</string>
+    <string name="acces_etat">État</string>
+    <string name="acces_etat_aide">Un badge perdu ou suspendu reste dans le parc\u00A0: c’est ce qui permet de savoir qu’il circule. Seul un administrateur peut retirer une ligne saisie par erreur.</string>
+    <string name="acces_portes">Accès</string>
+    <string name="acces_portes_a_choisir">à choisir</string>
+    <string name="acces_portes_deduites">déduit du lot</string>
+    <string name="acces_portes_fixes">ses accès fixes</string>
+    <string name="acces_portes_aide">Ce que le badge ouvre. Laissé vide à la création, il est déduit\u00A0: le ou les bâtiments des lots du porteur. Actif, il reçoit aussi d’office les accès fixes des badges, réglés dans Admin › Copropriété › Périmètres, et la copropriété entière s’enregistre bâtiment par bâtiment. La proposition ne coche rien d’elle-même\u00A0: reprise, elle se retranche dans la liste avant d’enregistrer.</string>
+    <string name="acces_portes_aide_prestataire">Ce que le badge du prestataire ouvre, choisi par le conseil : rien ne se déduit, il n’a pas de lot. Un Vigik actif qui ouvre un bâtiment reçoit aussi d’office les accès fixes des badges, réglés dans Admin › Copropriété › Périmètres.</string>
+    <string name="acces_portes_aide_fixes">Ce que la télécommande ouvre. Laissé vide, elle reçoit les accès fixes des télécommandes, réglés dans Admin › Copropriété › Périmètres.</string>
+    <string name="acces_justifiees">Ce que ses lots justifient</string>
+    <string name="acces_reprendre">Reprendre la proposition</string>
+    <string name="acces_proposition_reprise">Proposition reprise</string>
+    <string name="acces_exception">Exception décidée par le conseil syndical</string>
+    <string name="acces_exception_aide">Ce qu’il ouvre n’est alors ni complété ni jugé sur la règle de la copropriété. Le motif se note dans le commentaire.</string>
+    <string name="acces_renseigne">renseigné</string>
+    <string name="acces_aucun">aucun</string>
+    <string name="acces_note">Note pour l’occupant</string>
+    <string name="acces_note_exemple">Ce qu’il ouvre depuis sa reprogrammation, où le rapporter…</string>
+    <string name="acces_note_aide">Lue dans « Mes lots &amp; accès » par les copropriétaires du lot et, s’il lui est remis, par le locataire. Elle parle du badge : elle reste quand il change de mains.</string>
+    <string name="acces_commentaire_exemple">Le motif d’une exception, une difficulté…</string>
+    <string name="acces_commentaire_aide">Lu par le conseil syndical seul\u00A0: le porteur ne le voit pas.</string>
+    <string name="acces_dossier">Dossier lié</string>
+    <string name="acces_dossier_exemple">TK-241422</string>
+    <string name="acces_dossier_aide">Le geste s’inscrit alors dans le fil de ce dossier. Un numéro inconnu refuse l’enregistrement plutôt que de perdre le lien en silence.</string>
+    <string name="acces_lot_et_porteur">Lot et porteur</string>
+    <string name="acces_detenu_par">Détenu par</string>
+    <string name="acces_detenteur_lot">Un lot ou un résident</string>
+    <string name="acces_detenteur_personne">Une personne extérieure</string>
+    <string name="acces_detenteur_stock">Personne : il est en stock</string>
+    <string name="acces_stock_aide">Il attend en réserve : ni lot, ni personne en main. Pour un Vigik, son bâtiment est celui qu’il ouvre, dans « Accès ».</string>
+    <string name="acces_prestataire_aide">Le ménage, l’ascensoriste : ni lot ni compte. La fiche se crée dans le carnet d’entretien, onglet Prestataires ; personne n’est prévenu dans l’application.</string>
+    <string name="acces_aucun_lot">— aucun lot —</string>
+    <string name="acces_lot_aide">Le badge appartient au lot : tous ses copropriétaires en sont porteurs, conjoint compris.</string>
+    <string name="acces_en_main">En main</string>
+    <string name="acces_personne_de_connu">— personne de connu —</string>
+    <string name="acces_en_main_aide">Qui l’a en main, si on le sait. Les locataires viennent de l’onglet Baux, inscrits ou non.</string>
+    <string name="acces_supprimer_titre">Supprimer définitivement %1$s %2$s ?</string>
+    <string name="acces_supprimer_texte">Pour un badge perdu ou rendu, préférer le statut : il garde la trace que ce badge a existé, et donc qu’il circule.</string>
+    <plurals name="acces_lieux">
+        <item quantity="one">%1$s lieu</item>
+        <item quantity="many">%1$s lieux</item>
+        <item quantity="other">%1$s lieux</item>
+    </plurals>
+</resources>

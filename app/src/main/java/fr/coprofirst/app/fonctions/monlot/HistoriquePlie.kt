@@ -6,7 +6,6 @@ package fr.coprofirst.app.fonctions.monlot
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,19 +29,26 @@ import fr.coprofirst.app.commun.EtatChargement
 import fr.coprofirst.app.commun.LigneFiche
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.MotsCites
+import fr.coprofirst.app.commun.Note
 import fr.coprofirst.app.commun.TitreDeBloc
 import fr.coprofirst.app.commun.formats.FormatsDuSite
 import fr.coprofirst.app.commun.rememberChargement
 import fr.coprofirst.app.commun.texte.Separateur
 
-/** Une section repliée d'abord (`SectionRepliee.svelte`) : l'écran s'ouvre pour agir, pas pour relire. Une `revision` nouvelle l'ouvre. */
+/**
+ * Une section repliée d'abord (`SectionRepliee.svelte`) : l'écran s'ouvre pour agir, pas pour relire. Une `revision` nouvelle l'ouvre.
+ * `ouverte` : dépliée d'emblée, elle porte déjà une valeur ; `resume` : ce qu'elle contient, dit tant qu'elle est repliée.
+ */
 @Composable
-fun SectionPliee(titre: String, repere: String, revision: Int = 0, contenu: @Composable () -> Unit) {
-    var ouvert by rememberSaveable { mutableStateOf(false) }
+fun SectionPliee(titre: String, repere: String, revision: Int = 0, ouverte: Boolean = false, resume: String? = null, contenu: @Composable () -> Unit) {
+    var ouvert by rememberSaveable { mutableStateOf(ouverte) }
     LaunchedEffect(revision) { if (revision > 0) ouvert = true }
     Column {
         EnTeteDepliable(ouvert, titre, { ouvert = !ouvert }, Modifier.testTag(repere)) {
-            Row(Modifier.weight(1f)) { TitreDeBloc(titre) }
+            Column(Modifier.weight(1f)) {
+                TitreDeBloc(titre)
+                resume?.takeUnless { ouvert }?.let { Note(it) }
+            }
         }
         AnimatedVisibility(ouvert) { contenu() }
     }

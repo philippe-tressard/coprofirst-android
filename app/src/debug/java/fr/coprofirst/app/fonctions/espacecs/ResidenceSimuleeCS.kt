@@ -47,6 +47,9 @@ class ResidenceSimuleeCS {
     /** Les demandes de badge et le stock (#812). */
     var demandes = DemandesSimulees()
 
+    /** La correction des badges et des télécommandes (#821). */
+    val parc = ParcSimule()
+
     /** La liste de tous les badges sert aussi ceux du stock. */
     var stockDansLeParc = false
 
@@ -93,6 +96,7 @@ class ResidenceSimuleeCS {
         commandeTraitee.matchEntire(route)?.let { m -> return traiterCommande(m.groupValues[1].toInt(), corps) }
         if (methode == "POST" && accueil.matches(route)) return 200 to FixturesEspaceCS.accueil(issueDuGroupe(corps))
         demandes.repondre(methode, route, chemin.substringAfter('?', ""), corps)?.let { return it }
+        parc.repondre(methode, route, chemin.substringAfter('?', ""), corps) { if (it == "vigik") vigiks() else telecommandes() }?.let { return it }
         annuaire.repondre(methode, route, corps, chemin.substringAfter('?', ""))?.let { return it }
         arrivees.repondre(methode, route, corps)?.let { return it }
         lotsDuNom.repondre(route, corps)?.let { return it }
@@ -107,7 +111,7 @@ class ResidenceSimuleeCS {
             "GET /admin/commandes-acces" -> 200 to JsonArray(commandes).toString()
             "GET /acces/admin/vigiks" -> parcEnEchec?.let { it to """{"detail": "Accès réservé au conseil syndical"}""" }
                 ?: (200 to if (grandParc > 0) FixturesEspaceCS.grandParc(grandParc) else vigiks())
-            "GET /acces/admin/telecommandes" -> 200 to avecCles(FixturesEspaceCS.TELECOMMANDES)
+            "GET /acces/admin/telecommandes" -> 200 to telecommandes()
             "GET /acces/admin/constats-badges" -> constats(FixturesEspaceCS.CONSTATS_BADGES)
             "GET /acces/admin/constats-telecommandes" -> constats(FixturesEspaceCS.CONSTATS_TELECOMMANDES)
             "GET /courriels-affaires" ->
@@ -145,7 +149,11 @@ class ResidenceSimuleeCS {
         return JsonObject(servie + ("commandes" to JsonArray(servie.getValue("commandes").jsonArray + demandes.surLaFiche()))).toString()
     }
 
-    private fun vigiks(): String = when {
+    private fun telecommandes() = parc.tel("telecommande", avecCles(FixturesEspaceCS.TELECOMMANDES))
+
+    private fun vigiks(): String = parc.tel("vigik", vigiksServis())
+
+    private fun vigiksServis(): String = when {
         stockDansLeParc -> JsonArray(lire(FixturesEspaceCS.VIGIKS) + demandes.enStock()).toString()
         clesDePorteur -> avecCles(JsonArray(lire(FixturesEspaceCS.VIGIKS) + lire(FixturesEspaceCS.HOMONYME)).toString())
         else -> FixturesEspaceCS.VIGIKS

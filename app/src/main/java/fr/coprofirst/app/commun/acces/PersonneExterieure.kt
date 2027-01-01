@@ -20,6 +20,7 @@ import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.PastilleTeinte
 import fr.coprofirst.app.commun.annuaire.Coordonnees
 import fr.coprofirst.app.commun.texte.Separateur
+import java.io.Serializable
 
 /**
  * La personne extérieure qui a en main un badge du lot (coprofirst#3777, contrat 3.18.0) —
@@ -37,7 +38,7 @@ data class PersonneExterieure(
      * et le nom servis sont un libellé, à afficher tel quel et à ne jamais reprendre dans une saisie.
      */
     val masquee: Boolean = false,
-) {
+) : Serializable {
     /** La fiche que le lecteur peut corriger (`saisieDePersonne` du site) ; `null` : masquée, il ne peut que confier à un autre. */
     val aCorriger: PersonneExterieure? get() = takeUnless { masquee }
 
