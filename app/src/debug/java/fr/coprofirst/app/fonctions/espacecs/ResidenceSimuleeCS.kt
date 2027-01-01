@@ -12,7 +12,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -49,8 +48,8 @@ class ResidenceSimuleeCS {
     /** La liste de tous les badges sert aussi ceux du stock. */
     var stockDansLeParc = false
 
-    /** Le contrat 4.55.0 (#841) : chaque accès du parc porte la clé de son porteur, et le badge 9 est à un homonyme d'« Alix Exemple ». */
-    var clesDePorteur = false
+    /** Le badge 9 du parc (#841) est à un homonyme d'« Alix Exemple ». */
+    var homonymeAuParc = false
 
     /** Le statut de la personne 31, dont la fiche se lit (#737 : un locataire se voit proposer un bail). */
     var statutDeLaPersonne = "copropriétaire_bailleur"
@@ -104,7 +103,7 @@ class ResidenceSimuleeCS {
             "GET /admin/comptes-en-attente" -> 200 to JsonArray(comptes).toString()
             "GET /acces/admin/vigiks" -> parcEnEchec?.let { it to """{"detail": "Accès réservé au conseil syndical"}""" }
                 ?: (200 to if (grandParc > 0) FixturesEspaceCS.grandParc(grandParc) else vigiks())
-            "GET /acces/admin/telecommandes" -> 200 to avecCles(FixturesEspaceCS.TELECOMMANDES)
+            "GET /acces/admin/telecommandes" -> 200 to FixturesEspaceCS.TELECOMMANDES
             "GET /acces/admin/constats-badges" -> constats(FixturesEspaceCS.CONSTATS_BADGES)
             "GET /acces/admin/constats-telecommandes" -> constats(FixturesEspaceCS.CONSTATS_TELECOMMANDES)
             "GET /courriels-affaires" ->
@@ -144,13 +143,9 @@ class ResidenceSimuleeCS {
 
     private fun vigiks(): String = when {
         stockDansLeParc -> JsonArray(lire(FixturesEspaceCS.VIGIKS) + demandes.enStock()).toString()
-        clesDePorteur -> avecCles(JsonArray(lire(FixturesEspaceCS.VIGIKS) + lire(FixturesEspaceCS.HOMONYME)).toString())
+        homonymeAuParc -> JsonArray(lire(FixturesEspaceCS.VIGIKS) + lire(FixturesEspaceCS.HOMONYME)).toString()
         else -> FixturesEspaceCS.VIGIKS
     }
-
-    private fun avecCles(servis: String): String = if (!clesDePorteur) servis else JsonArray(
-        lire(servis).map { it.jsonObject }.map { JsonObject(it + ("porteur_cle" to JsonPrimitive("cle-${it.getValue("porteur_id")}-${it["prestataire_id"]}-${it["porteur_sans_compte"]}"))) },
-    ).toString()
 
     private fun issueDuGroupe(corps: String): String? =
         groupe?.let { if (Json.parseToJsonElement(corps).jsonObject["partager_whatsapp"]?.jsonPrimitive?.content == "true") it else "non_demande" }

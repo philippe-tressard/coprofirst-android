@@ -90,7 +90,7 @@ class BadgesParPorteurInterfaceTest {
     /** #841 : la clé servie sépare deux homonymes ; l'un n'emporte ni les accès ni l'ouverture de l'autre. */
     @Test
     fun deuxHomonymesOntChacunLeurLigne() {
-        residence.clesDePorteur = true
+        residence.homonymeAuParc = true
         ouvrir()
         val homonyme = ReperesEspaceCS.badgesPorteur("vigik-9")
         ecran.amenerTag(ALIX)

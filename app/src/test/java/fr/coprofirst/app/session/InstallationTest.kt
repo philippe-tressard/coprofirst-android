@@ -181,6 +181,15 @@ class InstallationTest {
         assertTrue("le plancher ne les sert plus : leur remettre une porte et la greffe", plancher >= VersionContrat(4, 49, 0))
     }
 
+    /**
+     * #863 : le stock d'un consommable (contrat 4.54.0, #831), la recherche des courriels (4.55.0, #833) et le périmètre du rangement
+     * (4.56.0, #838) sont AU PLANCHER v4.92.3 : aucune porte ne reste.
+     */
+    @Test
+    fun duStockAuPerimetreDuRangementToutEstAuPlancher() {
+        assertTrue("le plancher ne les sert plus : leur remettre une porte et la greffe", plancher >= VersionContrat(4, 56, 0))
+    }
+
     /** #724 : un contrat gardé sous le plancher se relit ; non dit ou illisible, il ne dit rien de tel. */
     @Test
     fun unContratGardeSousLePlancherEstARelire() {

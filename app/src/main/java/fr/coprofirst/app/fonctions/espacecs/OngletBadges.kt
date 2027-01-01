@@ -374,5 +374,5 @@ private fun SqueletteParc() {
         TypeAcces.Vigik, 0, "0000", stringResource(R.string.squelette_prenom_nom), 0,
         lotLibelle = stringResource(R.string.squelette_lot), statut = "actif",
     )
-    Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) { repeat(3) { LigneDePorteur(PorteurDuParc(exemple.porteurNom, listOf(exemple)), ouvert = false) {} } }
+    Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) { repeat(3) { LigneDePorteur(PorteurDuParc(exemple.porteurNom, listOf(exemple), exemple.porteurCle), ouvert = false) {} } }
 }

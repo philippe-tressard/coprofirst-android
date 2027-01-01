@@ -221,13 +221,9 @@ class MaterielSimule {
 
     private fun JsonObject.disponibles() = (entier("quantite") ?: 1) - (entier("perdus") ?: 0) - sorties().size
 
-    /** Sert le périmètre du rangement (contrat 4.56.0, #838) ; une installation plus ancienne n'en dit rien. */
-    var perimetreDuRangement = false
-
     private fun lieu(codes: List<String>) = Json.parseToJsonElement(FixturesPerimetres.libelle(codes)).jsonObject.getValue("badge")
 
     private fun JsonObject.rangementServi(): Map<String, JsonElement> {
-        if (!perimetreDuRangement) return emptyMap()
         val codes = liste("rangement_perimetre")
         return mapOf(
             "rangement_perimetre" to JsonArray(codes),
