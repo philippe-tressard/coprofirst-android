@@ -104,6 +104,8 @@ data class AccesDuParc(
     val noteOccupant: String? = null,
     /** Libre, au conseil (`lot_id`, `porteur_id` et `prestataire_id` vides, en service) : il compte dans le stock (`BadgesCopropriete.svelte`, #812). */
     val enStock: Boolean = false,
+    /** L'accès tel que le serveur le sert : sa correction en part (#821). `null` : lu d'une fiche, il se corrige dans le parc. */
+    val servi: AccesAdminOut? = null,
 ) {
     /** Le type à montrer. */
     val typeLu: String get() = libelleType?.takeIf { it.isNotBlank() } ?: type.libelle
@@ -129,7 +131,7 @@ internal fun AccesAdminOut.lu(type: TypeAcces) = AccesDuParc(
     prestataire = prestataireId != null, exceptionCs = exceptionCs == true, commentaire = commentaire?.nulSiVide(),
     personneExterieure = personneExterieure?.lue(), locataireNom = locataireNom,
     modifieLe = modifieLe?.toString(), modifiePar = modifieParNom?.nulSiVide(),
-    enStock = lotId == null && porteurId == null && prestataireId == null && statut == StatutAcces.ACTIF,
+    enStock = lotId == null && porteurId == null && prestataireId == null && statut == StatutAcces.ACTIF, servi = this,
 )
 
 /**

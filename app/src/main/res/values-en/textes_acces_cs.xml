@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2027 Philippe TRESSARD
+SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
+-->
+<resources>
+    <string name="acces_corriger">Correct the access</string>
+    <string name="acces_corriger_celui_ci">Correct this access</string>
+    <string name="acces_supprime">Access deleted</string>
+    <string name="acces_code_exemple">4521, 417D5927…</string>
+    <string name="acces_code_aide">The reference engraved on the item, as it reads.</string>
+    <string name="acces_etat">Status</string>
+    <string name="acces_etat_aide">A lost or suspended access fob stays in the inventory: that is how we know it is in circulation. Only an administrator can remove a line entered by mistake.</string>
+    <string name="acces_portes">Access</string>
+    <string name="acces_portes_a_choisir">to be chosen</string>
+    <string name="acces_portes_deduites">deduced from the unit</string>
+    <string name="acces_portes_fixes">its fixed access</string>
+    <string name="acces_portes_aide">What the access fob opens. Left empty on creation, it is deduced: the block or blocks of the holder’s units. When active, it also gets the fixed access of access fobs by default, set in Admin › Co-owned building › Scopes, and the whole co-owned building is saved block by block. The suggestion ticks nothing by itself: once taken up, it can be trimmed in the list before saving.</string>
+    <string name="acces_portes_aide_prestataire">What the contractor’s access fob opens, chosen by the co-owners’ council: nothing is deduced, it has no unit. An active Vigik access fob that opens a block also automatically receives the fixed accesses of access fobs, set in Admin › Co-owned building › Scopes.</string>
+    <string name="acces_portes_aide_fixes">What the remote opens. Left empty, it gets the fixed access of remote controls, set in Admin › Co-owned building › Scopes.</string>
+    <string name="acces_justifiees">What their units justify</string>
+    <string name="acces_reprendre">Take up the suggestion</string>
+    <string name="acces_proposition_reprise">Suggestion taken up</string>
+    <string name="acces_exception">Exception decided by the co-owners’ council</string>
+    <string name="acces_exception_aide">What it opens is then neither completed nor assessed against the co-owned building’s rule. The reason goes in the comment.</string>
+    <string name="acces_renseigne">filled in</string>
+    <string name="acces_aucun">none</string>
+    <string name="acces_note">Note for the occupant</string>
+    <string name="acces_note_exemple">What it opens since it was reprogrammed, where to return it…</string>
+    <string name="acces_note_aide">Read in “My units &amp; access” by the co-owners of the unit and, if it is handed over to them, by the tenant. It is about the access fob: it stays when it changes hands.</string>
+    <string name="acces_commentaire_exemple">The reason for an exception, a difficulty…</string>
+    <string name="acces_commentaire_aide">Read by the co-owners’ council only: the holder does not see it.</string>
+    <string name="acces_dossier">Linked case</string>
+    <string name="acces_dossier_exemple">TK-241422</string>
+    <string name="acces_dossier_aide">The action is then recorded in this case’s thread. An unknown number blocks saving rather than silently losing the link.</string>
+    <string name="acces_lot_et_porteur">Unit and holder</string>
+    <string name="acces_detenu_par">Held by</string>
+    <string name="acces_detenteur_lot">A unit or a resident</string>
+    <string name="acces_detenteur_personne">An outside person</string>
+    <string name="acces_detenteur_stock">Nobody: it is in stock</string>
+    <string name="acces_stock_aide">It is held in reserve: no unit, nobody holding it. A Vigik’s block is the one it opens, under “Access”.</string>
+    <string name="acces_prestataire_aide">The cleaning company, the lift contractor: neither a unit nor an account. The record is created in the maintenance log, Contractors tab; no one is notified in the app.</string>
+    <string name="acces_aucun_lot">— no unit —</string>
+    <string name="acces_lot_aide">The access fob belongs to the unit: all its co-owners hold it, spouse included.</string>
+    <string name="acces_en_main">In hand</string>
+    <string name="acces_personne_de_connu">— nobody known —</string>
+    <string name="acces_en_main_aide">Who has it in hand, if known. Tenants come from the Leases tab, with or without an account.</string>
+    <string name="acces_supprimer_titre">Permanently delete %1$s %2$s?</string>
+    <string name="acces_supprimer_texte">For a lost or returned access fob, prefer the status: it keeps a record that this access fob existed, and so that it is in circulation.</string>
+    <plurals name="acces_lieux">
+        <item quantity="one">%1$s place</item>
+        <item quantity="other">%1$s places</item>
+    </plurals>
+</resources>

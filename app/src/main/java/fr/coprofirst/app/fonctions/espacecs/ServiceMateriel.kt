@@ -34,6 +34,17 @@ import java.time.LocalDate
 /** À qui l'on peut confier : les comptes actifs et les prestataires du carnet. */
 internal data class DetenteursPossibles(val comptes: List<OptionDeListe>, val prestataires: List<OptionDeListe>)
 
+/** Par nom de famille. `anciens` : les comptes désactivés et les prestataires archivés aussi — un badge peut être resté chez l'un d'eux. */
+internal suspend fun SessionOuverte.detenteursPossibles(anciens: Boolean = false): DetenteursPossibles = coroutineScope {
+    val comptes = async { appeler { b, c -> AdminApi(b, c).getAdminUtilisateurs() } }
+    val prestataires = async { appeler { b, c -> PrestatairesApi(b, c).getPrestataires() } }
+    DetenteursPossibles(
+        comptes.await().filter { anciens || it.actif }.sortedWith(compareBy({ Recherche.replier(it.nom) }, { Recherche.replier(it.prenom) }))
+            .map { OptionDeListe(it.id, it.nomAffiche, it.email) },
+        prestataires.await().filter { anciens || it.archivee != true }.map { OptionDeListe(it.id, it.nom) },
+    )
+}
+
 /**
  * Ce que « Matériel & clés » demande au serveur (`/materiel`, contrat 4.47.0, #814). Il décide des droits et de tout état ; chaque
  * geste rend l'objet tel qu'il est devenu, sauf l'archivage et la suppression.
@@ -84,15 +95,7 @@ internal class ServiceMaterielApi(private val session: SessionOuverte) : Service
 
     override suspend fun historique(objet: Int) = route { getMaterielObjetIdHistorique(objet) }
 
-    override suspend fun detenteurs(): DetenteursPossibles = coroutineScope {
-        val comptes = async { session.appeler { b, c -> AdminApi(b, c).getAdminUtilisateurs() } }
-        val prestataires = async { session.appeler { b, c -> PrestatairesApi(b, c).getPrestataires() } }
-        DetenteursPossibles(
-            comptes.await().filter { it.actif }.sortedWith(compareBy({ Recherche.replier(it.nom) }, { Recherche.replier(it.prenom) }))
-                .map { OptionDeListe(it.id, it.nomAffiche, it.email) },
-            prestataires.await().filterNot { it.archivee == true }.map { OptionDeListe(it.id, it.nom) },
-        )
-    }
+    override suspend fun detenteurs() = session.detenteursPossibles()
 
     override suspend fun ajouter(fiche: ObjetCree) = route { postMateriel(fiche) }
 
