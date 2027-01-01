@@ -46,7 +46,6 @@ import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.navigation.Destination
 import fr.coprofirst.app.navigation.OngletVise
 import fr.coprofirst.app.session.ErreurService
-import fr.coprofirst.app.session.VersionContrat
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import org.junit.After
@@ -91,10 +90,9 @@ class MaterielInterfaceTest {
 
     /** `type` : le bandeau à déplier, tous étant pliés à l'arrivée (#831) ; aucun quand le test ajoute une fiche ou en vise une. */
     private fun ouvrir(
-        type: String? = null, contrat: String = VersionContrat.PLANCHER.toString(), sous: String? = null,
-        administrateur: Boolean = false,
+        type: String? = null, sous: String? = null, administrateur: Boolean = false,
     ) {
-        val base = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat)))
+        val base = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines")))
         val contexte = base.copy(
             ongletVise = OngletVise("materiel", sous), ouvrir = { ouvertes += it; true }, droits = base.droits.copy(administrateur = administrateur),
         )
@@ -348,8 +346,7 @@ class MaterielInterfaceTest {
     /** #838 : le périmètre du rangement se choisit à côté du lieu exact, se lit sur la carte, et passe à la fiche suivante. */
     @Test
     fun lePerimetreDuRangementSeSaisitEtSeLitSurLaCarte() {
-        residence.materiel.perimetreDuRangement = true
-        ouvrir(contrat = VersionContrat.PERIMETRE_DU_RANGEMENT.toString())
+        ouvrir()
         ecran.toucherTag(ReperesMateriel.AJOUTER)
         saisir(ReperesMateriel.FICHE_NOM, "Portail")
         saisir(ReperesMateriel.FICHE_LIEU, "Local eau")
@@ -366,8 +363,7 @@ class MaterielInterfaceTest {
     /** #838 : corrigé, le nouveau lieu part ; le dernier retiré, c'est « Toute la copropriété », comme le site — jamais une liste vide. */
     @Test
     fun corrigerPuisRetirerLePerimetreDuRangement() {
-        residence.materiel.perimetreDuRangement = true
-        ouvrir("cle", contrat = VersionContrat.PERIMETRE_DU_RANGEMENT.toString())
+        ouvrir("cle")
         ecran.toucherTag(ReperesMateriel.carte(1))
         fun toucherLeLieu(code: String, envoye: String) {
             ecran.toucherTag(geste("corriger", 1))
@@ -379,14 +375,6 @@ class MaterielInterfaceTest {
         }
         toucherLeLieu("bat_a", envoye = "bat_a")
         toucherLeLieu("bat_a", envoye = FixturesPerimetres.CODE_PAR_DEFAUT)
-    }
-
-    @Test
-    fun uneInstallationPlusAncienneNeProposePasLePerimetreDuRangement() {
-        ouvrir()
-        ecran.toucherTag(ReperesMateriel.AJOUTER)
-        ecran.amenerTag(ReperesMateriel.FICHE_LIEU)
-        ecran.onNodeWithTag(ReperesMateriel.FICHE_PERIMETRE).assertDoesNotExist()
     }
 
     /** Une photo ajoutée à une fiche qui existe est déjà gardée : il n'y a rien à abandonner. */

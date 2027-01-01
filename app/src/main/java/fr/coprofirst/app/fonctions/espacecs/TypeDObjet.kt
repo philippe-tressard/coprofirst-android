@@ -6,8 +6,6 @@ package fr.coprofirst.app.fonctions.espacecs
 import androidx.annotation.StringRes
 import fr.coprofirst.api.modeles.ObjetRead
 import fr.coprofirst.app.R
-import fr.coprofirst.app.session.Installation
-import fr.coprofirst.app.session.VersionContrat
 
 /** Le plus grand nombre d'exemplaires d'une fiche, et de pièces d'un stock (`gestes._exiger_quantite` du serveur). */
 internal const val EXEMPLAIRES_MAX = 99
@@ -50,13 +48,6 @@ internal enum class TypeDObjet(
 
     companion object {
         fun de(nature: ObjetRead.Nature?): TypeDObjet? = entries.firstOrNull { it.nature == nature }
-
-        /**
-         * Ceux que l'installation tient : à l'ajout et dans le filtre « Type ». Un consommable déjà servi le prouve aussi — la version
-         * retenue d'une résidence peut dater d'avant sa mise à jour.
-         */
-        fun offerts(installation: Installation, objets: List<Objet>): List<TypeDObjet> =
-            entries.filter { it != Consommable || installation.sert(VersionContrat.CONSOMMABLES) || objets.any(Objet::stock) }
     }
 }
 

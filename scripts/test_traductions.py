@@ -138,7 +138,6 @@ HORS_GLOSSAIRE: dict[tuple[str, str], str] = {
     ("annonces_description_indication", "objet_remis"): _ANNONCE,
     ("annonces_objet", "objet_remis"): _ANNONCE,
     ("espacecs_courriels_aide", "objet_remis"): _SUBJECT,
-    ("espacecs_courriels_aide_limite", "objet_remis"): _SUBJECT,
     ("squelette_courriel_objet", "objet_remis"): _SUBJECT,
     ("apercu_objet", "objet_remis"): _SUBJECT,
     ("espacecs_courriels_sans_objet", "sans_objet"): "l'objet vide d'un courriel (« no subject »), comme le note le glossaire",

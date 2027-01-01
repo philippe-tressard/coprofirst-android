@@ -11,8 +11,6 @@ import fr.coprofirst.app.commun.acces.PersonneExterieure
 import fr.coprofirst.app.commun.relireSiRefuse
 import fr.coprofirst.app.commun.texte.Separateur
 import fr.coprofirst.app.session.ErreurService
-import fr.coprofirst.app.session.Installation
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -35,7 +33,7 @@ import java.time.LocalDate
 
 /** « Matériel & clés » (coprofirst#4362, #814), par le client GÉNÉRÉ : ce qui se lit, ce que la carte en fait, et ce qui part au serveur. */
 class ServiceMaterielTest {
-    private val banc = ServeurCS(VersionContrat.PLANCHER.toString())
+    private val banc = ServeurCS()
     private val service = ServiceMaterielApi(banc.session)
 
     private suspend fun objet(id: Int) = service.tout().first { it.id == id }
@@ -215,7 +213,6 @@ class ServiceMaterielTest {
     /** #838 : le périmètre s'ajoute au lieu exact, pour les trois types, et la recherche le lit. */
     @Test
     fun leRangementDitSonPerimetre() = runTest {
-        banc.residence.materiel.perimetreDuRangement = true
         assertEquals("non précisé, le lieu exact seul", "Tiroir", service.ajouter(SaisieObjet(libelle = "Cave", rangement = "Tiroir").aCreer()).ouSeRange)
         assertFalse(recue(), "rangement_perimetre" in recue())
         TypeDObjet.entries.forEach { type ->
@@ -231,19 +228,6 @@ class ServiceMaterielTest {
             assertEquals("une liste vide l'efface", "", service.corriger(range.id, fiche.copy(lieux = emptySet()).aCorriger()).rangementLieu)
             assertTrue(recue(), "\"rangement_perimetre\":[]" in recue())
         }
-    }
-
-    /** La porte 4.56.0 : une installation plus ancienne ne propose pas le champ, et ne reçoit rien d'elle qui le nomme. */
-    @Test
-    fun lePerimetreDuRangementSeProposeOuLInstallationLeTient() = runTest {
-        fun installation(contrat: VersionContrat) = Installation("https://residence.test", "Les Glycines", contrat.toString())
-        val anciennes = service.tout()
-        assertTrue(anciennes.perimetreDuRangement(installation(VersionContrat.PERIMETRE_DU_RANGEMENT)))
-        assertFalse(anciennes.perimetreDuRangement(installation(VersionContrat.CONSOMMABLES)))
-        service.corriger(1, SaisieObjet.de(objet(1)).copy(note = "x").aCorriger())
-        assertFalse(recue(), "rangement_perimetre" in recue())
-        banc.residence.materiel.perimetreDuRangement = true
-        assertTrue("le lieu servi, même vide, le prouve", service.tout().perimetreDuRangement(installation(VersionContrat.CONSOMMABLES)))
     }
 
     @Test
