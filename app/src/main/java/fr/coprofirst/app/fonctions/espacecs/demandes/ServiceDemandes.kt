@@ -83,7 +83,7 @@ internal class ServiceDemandesApi(private val session: SessionOuverte) : Service
 
     override val saisissables get() = session.installation.sert(VersionContrat.SAISIE_DE_DEMANDE)
 
-    override suspend fun demandeurs() = ServiceFichesApi(session).chercher(CriteresFiches()).lignes
+    override suspend fun demandeurs() = ServiceFichesApi(session).chercher(CriteresFiches()).lignes.orEmpty()
         .filter { if (it.sansCompte == true) it.attendSonEntree != true else it.compteOuvert == true }
 
     override suspend fun demandeur(qui: LigneRecherche) = route {
