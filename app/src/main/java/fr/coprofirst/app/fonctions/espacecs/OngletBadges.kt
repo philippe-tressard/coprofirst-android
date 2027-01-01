@@ -74,7 +74,10 @@ import fr.coprofirst.app.commun.onglets.OngletsSurLeSite
 import fr.coprofirst.app.commun.onglets.accordeonDOnglet
 import fr.coprofirst.app.commun.onglets.blocDOnglet
 import fr.coprofirst.app.commun.onglets.chargementDOnglet
+import fr.coprofirst.app.commun.pieces.AvisOuverture
+import fr.coprofirst.app.commun.pieces.rememberOuverture
 import fr.coprofirst.app.commun.rememberChargement
+import fr.coprofirst.app.fonctions.espacecs.acces.ActionsDuParc
 import fr.coprofirst.app.fonctions.espacecs.acces.FeuillesDuParc
 import fr.coprofirst.app.fonctions.espacecs.acces.GestesDUnAcces
 import fr.coprofirst.app.fonctions.espacecs.acces.GestesDuParc
@@ -96,10 +99,8 @@ import kotlinx.coroutines.launch
  *
  * Au-dessus, les demandes à traiter et le stock (`fonctions/espacecs/demandes`, #812), que l'iOS n'a pas encore (coprofirst-ios#908).
  *
- * Le conseil corrige un accès de sa carte, et l'administrateur supprime celui qui fut saisi par erreur (`fonctions/espacecs/acces`, #821).
- *
- * Divergence déclarée (d'étape, #855) : l'ajout hors stock et l'export restent au site. Le descriptif du site, qui promet d'exporter,
- * se tait (`DescriptifsRelus`, #418).
+ * Le conseil enregistre un accès et exporte le parc d'un type sous les réglages de la liste (#855), corrige un accès de sa carte, et
+ * l'administrateur supprime celui qui fut saisi par erreur (`fonctions/espacecs/acces`, #821). L'iOS n'en a que la consultation.
  */
 @Composable
 fun OngletBadges(contexte: ContexteOnglet) {
@@ -128,11 +129,13 @@ fun OngletBadges(contexte: ContexteOnglet) {
         demandes?.vue?.aMontrer = null
     }
     val portee = rememberCoroutineScope()
-    val duParc = rememberGestesDuParc(contexte) { corrige ->
+    val ouverture = rememberOuverture(contexte.session)
+    AvisOuverture(ouverture, contexte.avis)
+    val duParc = rememberGestesDuParc(contexte) { ecrit ->
         listOf(chargeur, constatsBadges, constatsTelecommandes).forEach { it.relire() }
         demandes?.lues?.stock?.relire()
-        // Celui qu'on vient de corriger reste sous les yeux, chez son nouveau porteur.
-        corrige?.let { etat.accordeon.ouvrir(listOf(it).parPorteur().first().cle) }
+        // Celui qu'on vient d'écrire se retrouve chez son porteur, déplié.
+        ecrit?.let { etat.accordeon.ouvrir(listOf(it).parPorteur().first().cle) }
     }
     val sur = SurDemande(contexte.session.installation.nom, contexte.idDuCompte, contexte.droits.administrateur, OngletsDuSite.routes[contexte.page.id]?.get(contexte.onglet.id)?.let { OngletsSurLeSite.lien(it, contexte.session.installation.url) })
     // Le parc croît avec la résidence (deux accès par lot occupé) : une liste paresseuse (#539).
@@ -155,11 +158,12 @@ fun OngletBadges(contexte: ContexteOnglet) {
                         explication = stringResource(R.string.espacecs_badges_vide_message),
                     )
                 }
+                blocDOnglet("actions") { ActionsDuParc(duParc, ouverture) }
             } else {
                 parc(
                     parc.size, constats, ouverts, { badgesOuverts = it.badges; telecommandesOuvertes = it.telecommandes },
                     etat, porteurs, liste, duParc, stockTenu = demandes != null,
-                )
+                ) { ActionsDuParc(duParc, ouverture) }
             }
         }
     }
@@ -187,6 +191,7 @@ private fun LazyListScope.parc(
     liste: LazyListState,
     duParc: GestesDuParc,
     stockTenu: Boolean,
+    actions: @Composable () -> Unit,
 ) {
     if (constats.badges.isNotEmpty()) {
         blocDOnglet("constats-badges") {
@@ -213,6 +218,7 @@ private fun LazyListScope.parc(
     }
     blocDOnglet("types") { FiltreTypes(etat.type) { etat.filtrer(type = it) } }
     if (stockTenu) blocDOnglet("lieux") { FiltreLieux(etat.enStock) { etat.filtrer(enStock = it) } }
+    blocDOnglet("actions") { actions() }
     if (porteurs.isEmpty()) {
         blocDOnglet("aucun") {
             Text(stringResource(R.string.espacecs_badges_aucun_resultat), style = MaterialTheme.typography.bodyMedium, color = LocalCouleurs.current.textMuted)

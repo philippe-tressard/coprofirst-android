@@ -14,10 +14,17 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 
-/** La correction du parc simulée comme le serveur la tient (#821) : ce qu'un PATCH change se relit dans la liste, un accès supprimé la quitte. */
+/** Le parc simulé comme le serveur le tient (#821, #855) : un accès enregistré s'y ajoute, ce qu'un PATCH change s'y relit, un accès supprimé le quitte. */
 class ParcSimule {
     private val corriges = mutableMapOf<String, JsonObject>()
     private val supprimes = mutableSetOf<String>()
+    private val ajoutes = mutableMapOf<String, List<JsonObject>>()
+
+    /** Une résidence dont aucun accès n'est enregistré. */
+    var vide = false
+
+    /** Le statut à rendre à l'export (`null` : le classeur). */
+    var exportEnEchec: Int? = null
 
     /** La prochaine écriture est refusée, avec cette phrase. */
     var refus: String? = null
@@ -27,7 +34,7 @@ class ParcSimule {
 
     /** La liste servie d'un type, telle que les corrections l'ont laissée. */
     fun tel(type: String, servis: String): String = JsonArray(
-        Json.parseToJsonElement(servis).jsonArray.map { it.jsonObject }.filterNot { cle(type, it) in supprimes }.map { corriges[cle(type, it)] ?: it },
+        (Json.parseToJsonElement(servis).jsonArray.map { it.jsonObject }.filterNot { vide } + ajoutes[type].orEmpty()).filterNot { cle(type, it) in supprimes }.map { corriges[cle(type, it)] ?: it },
     ).toString()
 
     fun repondre(methode: String, route: String, requete: String, corps: String, lire: (type: String) -> String): Pair<Int, String>? {
@@ -36,6 +43,11 @@ class ParcSimule {
             "GET /acces/admin/portes-proposees" -> return 200 to if ("lot_id=12" in requete) PORTES else "[]"
             "GET /lots/admin/tous" -> return 200 to LOTS
             "GET /bailleur/baux-du-conseil" -> return bauxEnEchec?.let { it to "{}" } ?: (200 to BAUX)
+        }
+        EXPORT.matchEntire(route)?.let { return exportEnEchec?.let { statut -> statut to "{}" } ?: (200 to "PK") }
+        PARC.matchEntire(route)?.takeIf { methode == "POST" }?.let { m ->
+            val type = m.groupValues[1]
+            return 201 to ajouter(type, Json.parseToJsonElement(corps).jsonObject).also { ajoutes[type] = ajoutes[type].orEmpty() + it }.toString()
         }
         val (type, id) = ACCES.matchEntire(route)?.destructured ?: return null
         refus?.let {
@@ -49,6 +61,12 @@ class ParcSimule {
             "PATCH" -> 200 to corriger(acces, Json.parseToJsonElement(corps).jsonObject).also { corriges[cle(type, acces)] = it }.toString()
             else -> null
         }
+    }
+
+    /** Un accès né de ce qui part : sans détenteur tant que le corps n'en dit pas un. */
+    private fun ajouter(type: String, envoye: JsonObject): JsonObject {
+        val rang = 1000 + ajoutes[type].orEmpty().size
+        return corriger(JsonObject(Json.parseToJsonElement(NOUVEL).jsonObject + ("id" to JsonPrimitive(rang))), envoye)
     }
 
     /** `0` délie, une clé absente ne change rien ; le porteur affiché suit : le locataire du bail, le compte, ou « En stock ». */
@@ -69,8 +87,14 @@ class ParcSimule {
     private fun JsonObject.entier(cle: String) = (get(cle) as? JsonPrimitive)?.intOrNull
 
     private companion object {
+        val PARC = Regex("""/acces/admin/(vigik|telecommande)""")
+        val EXPORT = Regex("""/acces/admin/(vigik|telecommande)/export\.xlsx""")
         val ACCES = Regex("""/acces/admin/(vigik|telecommande)/(\d+)""")
         val NON_SERVIS = setOf("ticket_numero", "sans_personne_exterieure", "personne_exterieure")
+
+        /** POST /acces/admin/{type} → `AccesAdminOut` : le socle d'un accès ajouté, au copropriétaire que le fichier des lots nomme. */
+        const val NOUVEL = """{"id": 0, "code": "", "porteur_id": null, "porteur_nom": "Dominique DEMO", "porteur_rang": 9, "porteur_sans_compte": true,
+            "lot_id": null, "perimetre_cible": [], "perimetre_libelle": "", "statut": "actif", "chez_locataire": false, "cree_le": "2026-12-31T09:00:00Z"}"""
 
         /** GET /acces/admin/choix-acces, sous `vigik` → `ChoixAccesOut` : il suit son lot. */
         const val CHOIX_VIGIK = """{"codes": ["bat_b", "bat_a", "jardin"], "suit_le_lot": true}"""

@@ -133,6 +133,17 @@ fun BoutonContour(
     enCours: Boolean = false,
     retenu: Boolean = false,
     onClick: () -> Unit,
+) = BoutonContour(stringResource(libelle), modifier, actif, enCours, retenu, onClick)
+
+/** Le même, d'un libellé composé (« Exporter 🏷️ Badge Vigik ») : une ressource à paramètre, déjà lue. */
+@Composable
+fun BoutonContour(
+    libelle: String,
+    modifier: Modifier = Modifier,
+    actif: Boolean = true,
+    enCours: Boolean = false,
+    retenu: Boolean = false,
+    onClick: () -> Unit,
 ) {
     OutlinedButton(
         onClick = onClick,
@@ -142,7 +153,7 @@ fun BoutonContour(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (enCours) MarqueAttente(LocalCouleurs.current.primary)
             if (retenu) Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(20.dp))
-            Text(stringResource(libelle), fontWeight = if (retenu) FontWeight.Bold else null)
+            Text(libelle, fontWeight = if (retenu) FontWeight.Bold else null)
         }
     }
 }
