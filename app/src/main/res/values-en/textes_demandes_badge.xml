@@ -183,8 +183,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-Magasins
     <string name="demandes_demandeur_aide">With or without an account: a name on a lease or in the unit register is enough.</string>
     <string name="demandes_demandeur_prevenu">The requester will be notified.</string>
     <string name="demandes_demandeur_sans_lot">This account is not linked to any unit: the request cannot be saved.</string>
-    <string name="demandes_comptes_non_lus">The accounts could not be read.</string>
-    <string name="demandes_lots_non_lus">Their units could not be read.</string>
     <string name="demandes_sans_compte_aide">The requester has no account: the site sends them nothing, so let them know yourself.</string>
     <string name="demandes_commentaire_cs_seul">Read by the co-owners’ council only.</string>
     <string name="demandes_le_facturera">The requester will be billed %1$s.</string>
