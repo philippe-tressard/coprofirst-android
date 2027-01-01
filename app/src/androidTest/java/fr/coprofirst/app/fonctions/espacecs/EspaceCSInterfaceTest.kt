@@ -78,14 +78,14 @@ class EspaceCSInterfaceTest {
 
     @Test
     fun lesOngletsDuSite() {
-        // Les rubriques du site (#809, coprofirst#4363) : une seule montre ses onglets. « Matériel & clés » attend son contrat (#814).
+        // Les rubriques du site (#809, coprofirst#4363) : une seule montre ses onglets.
         val rubriques = mapOf(
             "À traiter" to listOf("validations", "courriels"),
             "Lots & occupants" to listOf("fiches", "baux", "plan-lots"),
-            "Accès & matériel" to listOf("badges"),
+            "Accès & matériel" to listOf("badges", "materiel"),
             "Conseil" to listOf("reporting", "annonces-hall", "annuaire"),
         )
-        val tous = rubriques.values.flatten() + listOf("materiel", "ecrans")
+        val tous = rubriques.values.flatten() + "ecrans"
         rubriques.forEach { (rubrique, onglets) ->
             ecran.toucherTag(ReperesOnglets.rubrique(rubrique))
             // Toucher une rubrique ouvre son premier onglet, comme le site.
@@ -204,15 +204,16 @@ class EspaceCSInterfaceTest {
     }
 
     /**
-     * coprofirst#3702 : les deux encarts d'écarts, repliés, laissent voir le premier porteur sans
-     * défiler, même sur le petit écran de la CI (320 × 640) — dépliés d'office, ils le cachaient.
+     * coprofirst#3702 : les deux encarts d'écarts, repliés, tiennent à l'écran avec le premier porteur,
+     * même sur le petit écran de la CI (320 × 640) — dépliés d'office, ils le cachaient.
      */
     @Test
     fun lesEcartsNeCachentPasLeParc() {
         ecran.toucherLOnglet("badges")
-        ecran.attendreTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Telecommande))
+        ecran.amenerTag(ReperesEspaceCS.badgesEcartsEntete(TypeAcces.Telecommande))
         // Le premier porteur du parc : Basile Fictif, qui a le « 417D5927 ».
-        ecran.attendreTag(ReperesEspaceCS.badgesPorteur("vigik-2"))
+        ecran.amenerTag(ReperesEspaceCS.badgesPorteur("vigik-2"))
+        ecran.amenerTag(ReperesEspaceCS.badgesEcartsEntete(TypeAcces.Vigik)).assertIsDisplayed()
         ecran.onNodeWithTag(ReperesEspaceCS.badgesPorteur("vigik-2")).assertIsDisplayed()
     }
 
@@ -221,7 +222,9 @@ class EspaceCSInterfaceTest {
     fun unConstatIllisibleSeTait() {
         residence.constatsEnEchec = 500
         ecran.toucherLOnglet("badges")
-        ecran.attendreTag(ReperesEspaceCS.badgesPorteur("vigik-1"))
+        ecran.amenerTag(ReperesEspaceCS.badgesPorteur("vigik-1"))
+        // L'encart suivrait ce titre : la liste paresseuse le composerait avec lui.
+        ecran.amener(hasText("Tous les badges de la copropriété"))
         assertTrue("aucun encart", ecran.onAllNodesWithTag(ReperesEspaceCS.badgesEcarts(TypeAcces.Vigik)).fetchSemanticsNodes().isEmpty())
     }
 
