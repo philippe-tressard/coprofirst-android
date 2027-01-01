@@ -19,7 +19,6 @@ import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import fr.coprofirst.api.VERSION_CONTRAT_PLANCHER
 import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.AvisDuGeste
 import fr.coprofirst.app.commun.AvisEphemere
@@ -29,7 +28,6 @@ import fr.coprofirst.app.commun.amener
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreDisparition
 import fr.coprofirst.app.commun.attendreDisparitionTag
-import fr.coprofirst.app.commun.attendreQue
 import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.repartiteur
@@ -43,7 +41,6 @@ import fr.coprofirst.app.fonctions.monlot.FixturesBauxCS
 import fr.coprofirst.app.fonctions.monlot.FixturesHistorique
 import fr.coprofirst.app.fonctions.monlot.ReperesMonLot
 import fr.coprofirst.app.fonctions.monlot.ResidenceSimulee
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -57,7 +54,7 @@ class SecondsLocatairesInterfaceTest {
     val ecran = createComposeRule()
     private val residence = ResidenceSimuleeCS()
     private val serveur = ServeurDeTest().apply { serveur.dispatcher = repartiteur(requete = true, repondre = residence::repondre) }
-    private val servis = VersionContrat.LOCATAIRES_DU_LOT.toString()
+
 
     @After
     fun fermer() {
@@ -65,11 +62,11 @@ class SecondsLocatairesInterfaceTest {
         serveur.close()
     }
 
-    private fun session(contrat: String) = serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat))
+    private fun session() = serveur.session(residenceSimulee("https://residence.test", "Les Glycines"))
 
-    private fun espaceCS(cas: String, contrat: String = servis, langue: String = LangueDeLInterface.FRANCAIS) {
+    private fun espaceCS(cas: String, langue: String = LangueDeLInterface.FRANCAIS) {
         residence.locataires.poser(cas)
-        val contexte = contexteEspaceCS(session(contrat))
+        val contexte = contexteEspaceCS(session())
         val android = LangueAppliquee.envelopper(InstrumentationRegistry.getInstrumentation().targetContext, langue)
         ecran.setContent { CompositionLocalProvider(LocalContext provides android) { ThemeCoproFirst { EcranEspaceCS(contexte) } } }
         ecran.attendreTag(ReperesValidations.compte(501)) // la file est lue : ce qui manque manque vraiment
@@ -170,14 +167,6 @@ class SecondsLocatairesInterfaceTest {
     }
 
     @Test
-    fun uneInstallationPlusAncienneNEnDitRien() {
-        espaceCS(LocatairesSimules.REMPLACEMENT, contrat = VERSION_CONTRAT_PLANCHER)
-        ecran.amenerTag(ReperesEspaceCS.DEPARTS_SITE)
-        ecran.attendreDisparition(hasText("Deux locataires sur un même lot"))
-        assertEquals(emptyList<String>(), residence.recues.filter { "locataires" in it })
-    }
-
-    @Test
     fun enAnglais() {
         espaceCS(LocatairesSimules.REMPLACEMENT, langue = LangueDeLInterface.ANGLAIS)
         ecran.attendreTexte("Two tenants in the same unit")
@@ -186,13 +175,13 @@ class SecondsLocatairesInterfaceTest {
         ecran.attendreTexte("Same household")
     }
 
-    private fun baux(contrat: String): ResidenceSimulee {
+    private fun baux() {
         val servie = ResidenceSimulee(bauxDuConseil = FixturesBauxCS.BAUX).apply {
             bauxSupprimes = FixturesHistorique.SUPPRIMES
             locataires.successifs = LocatairesSimules.SUCCESSIFS
         }
         serveur.serveur.dispatcher = repartiteur(repondre = servie::repondre)
-        val service = ServiceBauxCSApi(session(contrat))
+        val service = ServiceBauxCSApi(session())
         ecran.setContent {
             ThemeCoproFirst {
                 val avis = remember { AvisDuGeste() }
@@ -203,27 +192,17 @@ class SecondsLocatairesInterfaceTest {
         }
         ecran.toucherTexte("Archives (", substring = true)
         ecran.attendreTag(ReperesMonLot.BAUX_SUPPRIMES)
-        return servie
     }
 
     @Test
     fun lesArchivesRangentLesLocatairesSuccessifs() {
-        baux(servis)
+        baux()
         ecran.attendreTexte("👥 Locataires successifs, par lot (2)")
         ecran.toucherTag(ReperesLocataires.SUCCESSIFS)
         listOf(
             "Alix EXEMPLE ·\u00A0depuis le 01/12/2026", "Dominique FICTIF ·\u00A0du 01/03/2022 au 30/11/2026", "Sacha FICTIF ·\u00A0jusqu’au 15/02/2022",
             "Morgan FICTIF ·\u00A0parti, date inconnue", "Lucie ESSAI ·\u00A0en place",
         ).forEach(ecran::attendreTexte)
-    }
-
-    @Test
-    fun lesArchivesSeTaisentSurUneInstallationPlusAncienne() {
-        val servie = baux(VERSION_CONTRAT_PLANCHER)
-        ecran.attendreDisparitionTag(ReperesLocataires.SUCCESSIFS)
-        ecran.attendreQue("aucune lecture des locataires successifs", contexte = { servie.recues.joinToString("\n") }) {
-            servie.recues.none { "locataires-successifs" in it }
-        }
     }
 
     private companion object {

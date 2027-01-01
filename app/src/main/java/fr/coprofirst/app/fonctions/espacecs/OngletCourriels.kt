@@ -56,7 +56,6 @@ import fr.coprofirst.app.commun.rememberChargement
 import fr.coprofirst.app.commun.retenueDansLaRangee
 import fr.coprofirst.app.commun.texte.Recherche
 import fr.coprofirst.app.navigation.Destination
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.delay
 
 /**
@@ -66,12 +65,11 @@ import kotlinx.coroutines.delay
  * « Affaire #… » ouvre l'affaire rejointe (`lienAffaire`). Classer un message se fait sur le site, comme à l'iOS.
  *
  * La recherche et le filtre partent au SERVEUR (#833, coprofirst#4428) : l'écran ne reçoit que les derniers messages. La liste
- * reste pendant qu'on cherche ; une installation qui ne sait pas chercher ne montre ni le champ ni le filtre.
+ * reste pendant qu'on cherche.
  */
 @Composable
 fun OngletCourriels(contexte: ContexteOnglet) {
     val service = remember(contexte.session) { ServiceCourrielsApi(contexte.session) }
-    val cherchable = contexte.session.installation.sert(VersionContrat.RECHERCHE_DES_COURRIELS)
     var saisie by rememberSaveable { mutableStateOf("") }
     var verdict by rememberSaveable { mutableStateOf<VerdictCherche?>(null) }
     val voulue = DemandeCourriels(saisie.trim(), verdict)
@@ -85,9 +83,9 @@ fun OngletCourriels(contexte: ContexteOnglet) {
         chargeur.relire()
     }
     Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
-        if (cherchable) RechercheDesCourriels(saisie, { saisie = it }, verdict) { verdict = it }
-        Chargement(chargeur, squelette = { Journal(DemandeCourriels(), squelette(), cherchable, contexte.ouvrir) {} }) { (jugee, journal), recharger ->
-            Journal(jugee, journal, cherchable, contexte.ouvrir, recharger)
+        RechercheDesCourriels(saisie, { saisie = it }, verdict) { verdict = it }
+        Chargement(chargeur, squelette = { Journal(DemandeCourriels(), squelette(), contexte.ouvrir) {} }) { (jugee, journal), recharger ->
+            Journal(jugee, journal, contexte.ouvrir, recharger)
         }
     }
 }
@@ -108,14 +106,14 @@ private fun RechercheDesCourriels(saisie: String, saisir: (String) -> Unit, verd
 }
 
 @Composable
-private fun Journal(demande: DemandeCourriels, journal: JournalDeReleve, cherchable: Boolean, ouvrir: (Destination) -> Boolean, recharger: () -> Unit) {
+private fun Journal(demande: DemandeCourriels, journal: JournalDeReleve, ouvrir: (Destination) -> Boolean, recharger: () -> Unit) {
     val c = LocalCouleurs.current
     // En fenêtre large, l'affaire rejointe s'ouvre à côté du journal (#69, coprofirst-ios#279).
     OccuperLaColonneDeFiche()
     Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                if (cherchable) stringResource(R.string.espacecs_courriels_aide) else stringResource(R.string.espacecs_courriels_aide_limite, FormatsDuSite.nombre(journal.limite)),
+                stringResource(R.string.espacecs_courriels_aide),
                 style = MaterialTheme.typography.bodySmall,
                 color = c.textMuted,
                 modifier = Modifier.weight(1f),

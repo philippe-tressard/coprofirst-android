@@ -60,7 +60,6 @@ import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.navigation.ContexteDeMenu
 import fr.coprofirst.app.session.Installation
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 import fr.coprofirst.app.session.audience.CheminDuSite
 
 /** Plus › Profil : l'écran du registre (`RegistreDesMenus`). */
@@ -136,8 +135,7 @@ fun EcranProfil(
                             if (arrivee != null) SectionArrivee(arrivee, compte.statut) { phrase = Phrase.Texte(it) }
                             SectionIdentite(
                                 compte, session, photo.ouvrir,
-                                retirerPhoto = { retrait.retirerLaPhoto(service, avis, ressources) { compte = compte.copy(photoUrl = null) } }
-                                    .takeIf { installation.sert(VersionContrat.RETRAIT_DE_PHOTO) },
+                                retirerPhoto = { retrait.retirerLaPhoto(service, avis, ressources) { compte = compte.copy(photoUrl = null) } },
                                 retraitEnCours = retrait.enCours,
                             ) { feuille = Feuille.Identite }
                             SectionSecurite(installation) { feuille = Feuille.MotDePasse }

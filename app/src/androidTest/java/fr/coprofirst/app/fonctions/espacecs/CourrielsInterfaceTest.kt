@@ -12,7 +12,6 @@ import fr.coprofirst.app.ThemeCoproFirst
 import fr.coprofirst.app.commun.amenerTag
 import fr.coprofirst.app.commun.attendreDisparitionTag
 import fr.coprofirst.app.commun.attendreQue
-import fr.coprofirst.app.commun.attendreTag
 import fr.coprofirst.app.commun.attendreTexte
 import fr.coprofirst.app.commun.repartiteur
 import fr.coprofirst.app.commun.residenceSimulee
@@ -20,7 +19,6 @@ import fr.coprofirst.app.commun.toucherTag
 import fr.coprofirst.app.commun.toucherTexte
 import fr.coprofirst.app.entree.ServeurDeTest
 import fr.coprofirst.app.navigation.OngletVise
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -37,8 +35,8 @@ class CourrielsInterfaceTest {
     @After
     fun fermer() = serveur.close()
 
-    private fun ouvrir(contrat: VersionContrat) {
-        val contexte = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat.toString())))
+    private fun ouvrir() {
+        val contexte = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines")))
             .copy(ongletVise = OngletVise("courriels"))
         ecran.setContent { ThemeCoproFirst { EcranEspaceCS(contexte) } }
         ecran.amenerTag(ReperesEspaceCS.courriel(41))
@@ -48,7 +46,7 @@ class CourrielsInterfaceTest {
 
     @Test
     fun laRechercheEtLeVerdictSeCombinent() {
-        ouvrir(VersionContrat.RECHERCHE_DES_COURRIELS)
+        ouvrir()
         ecran.amenerTag(ReperesEspaceCS.COURRIELS_RECHERCHE).performTextInput("syndic")
         ecran.attendreTexte("Seuls les 2 plus récents s’affichent")
         ecran.attendreDisparitionTag(ReperesEspaceCS.courriel(40))
@@ -67,7 +65,7 @@ class CourrielsInterfaceTest {
     /** Un refus se dit à la place de la liste, et se réessaie sur la même demande. */
     @Test
     fun unRefusSeDitEtSeReessaie() {
-        ouvrir(VersionContrat.RECHERCHE_DES_COURRIELS)
+        ouvrir()
         residence.courrielsEnEchec = 500
         ecran.toucherTag(ReperesEspaceCS.courrielsVerdict("refuse"))
         ecran.attendreDisparitionTag(ReperesEspaceCS.courriel(41))
@@ -77,13 +75,4 @@ class CourrielsInterfaceTest {
         ecran.attendreQue("la même demande repart") { residence.recues.last { "courriels-affaires" in it }.endsWith("?verdict=refuse") }
     }
 
-    /** Une installation plus ancienne ignorerait la recherche : ni champ ni filtre, et la phrase d'avant. */
-    @Test
-    fun uneInstallationPlusAncienneNeCherchePas() {
-        ouvrir(VersionContrat.CONSOMMABLES)
-        ecran.attendreTexte("Les 50 derniers messages")
-        ecran.attendreDisparitionTag(ReperesEspaceCS.COURRIELS_RECHERCHE)
-        ecran.attendreDisparitionTag(ReperesEspaceCS.courrielsVerdict("refuse"))
-        ecran.attendreTag(ReperesEspaceCS.courriel(38))
-    }
 }

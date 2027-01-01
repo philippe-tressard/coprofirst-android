@@ -43,7 +43,7 @@ interface ServiceProfil : ServiceNoms {
      */
     suspend fun changerPhoto(jpeg: ByteArray): String?
 
-    /** DELETE /uploads/avatar, derrière `VersionContrat.RETRAIT_DE_PHOTO` ; sans photo, le serveur répond de même. */
+    /** DELETE /uploads/avatar ; sans photo, le serveur répond de même. */
     suspend fun retirerPhoto()
 
     /** POST /auth/change-password : un refus porte la phrase du serveur. */

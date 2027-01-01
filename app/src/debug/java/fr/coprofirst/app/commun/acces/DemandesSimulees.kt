@@ -83,7 +83,7 @@ class DemandesSimulees {
     @Synchronized
     fun enStock(): List<JsonElement> = libres[VIGIK].orEmpty().mapIndexed { rang, code ->
         objet(
-            "id" to JsonPrimitive(900 + rang), "code" to texte(code), "porteur_nom" to texte("En stock"), "porteur_rang" to JsonPrimitive(99), "statut" to texte("actif"),
+            "id" to JsonPrimitive(900 + rang), "code" to texte(code), "porteur_nom" to texte("En stock"), "porteur_cle" to texte("stock"), "porteur_rang" to JsonPrimitive(99), "statut" to texte("actif"),
             "chez_locataire" to JsonPrimitive(false), "perimetre_cible" to textes(emptyList()), "perimetre_libelle" to texte(""),
             "cree_le" to texte("2026-12-20T09:00:00Z"),
         )
@@ -200,7 +200,7 @@ class DemandesSimulees {
         val remplacables = if (d.raison == "supplementaire") emptyList() else listOf(badge(7, d, "V-1007"), badge(8, d, "V-1008"))
         return JsonObject(
             ligne(d) + mapOf(
-                "user_id" to JsonPrimitive(3), "lot_id" to JsonPrimitive(1), "peut_refuser" to JsonPrimitive(d.statut == "en_attente" && "remise" !in d.faites),
+                "user_id" to JsonPrimitive(3), "lot_id" to JsonPrimitive(1), "peut_effacer" to JsonPrimitive(false), "peut_refuser" to JsonPrimitive(d.statut == "en_attente" && "remise" !in d.faites),
                 "etapes" to JsonArray(d.etapes.map { objet("cle" to texte(it), "fait_le" to texte(INSTANT.takeIf { _ -> it in d.faites }), "fait_par" to texte("Alix DEMO".takeIf { _ -> it in d.faites })) }),
                 "badges" to JsonArray(listOf(badge(7, d, "V-1007"))), "remplacables" to JsonArray(remplacables), "disponibles" to textes(libres[d.type].orEmpty()),
                 "stock_libelle" to texte(LIBELLES[d.type]), "stock_compte" to JsonPrimitive(d.type in libres), "codes" to textes(d.codes), "ouvre" to texte("Hall et parking"),

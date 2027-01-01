@@ -33,6 +33,11 @@ class MemeSchemaTest {
         assertTrue("le champ greffé seul", passe(mapOf("nom" to nom, "refus" to refus, greffe)))
         assertTrue("un défaut changé", passe(mapOf("nom" to nom, "refus" to refus + ("default" to true), greffe)))
         assertTrue("les bornes d'un nombre", passe(mapOf("nom" to nom, "refus" to refus + mapOf("minimum" to 1, "maximum" to 5), greffe)))
+        val nombre = { borne: Int -> mapOf("anyOf" to listOf(mapOf("type" to "integer", "maximum" to borne), mapOf("type" to "null"))) }
+        assertTrue(
+            "les bornes d'un nombre qui peut être nul",
+            memeSchemaHorsGreffes(schema(mapOf("combien" to nombre(99)), emptyList()), schema(mapOf("combien" to nombre(999), greffe), emptyList()), listOf(greffe.first)),
+        )
         assertTrue("un défaut retiré", passe(mapOf("nom" to nom, "refus" to refus - "default", greffe)))
         assertTrue("un champ greffé requis", passe(mapOf("nom" to nom, "refus" to refus, greffe), listOf("id", greffe.first, "nom")))
     }

@@ -42,7 +42,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.unit.dp
 import fr.coprofirst.api.modeles.CommandeAccesCreate.Raison
 import fr.coprofirst.app.R
 import fr.coprofirst.app.commun.BoutonPlein
@@ -65,7 +64,7 @@ private val QUANTITES = 1..5
 
 /**
  * « Nouvelle demande d'accès » (`FormulaireDemandeAcces.svelte`) : type, un de SES lots, quantité, motif à choisir et commentaire, et ce
- * que le syndic facturera (#812). Une installation plus ancienne garde le motif écrit.
+ * que le syndic facturera (#812).
  */
 @Composable
 fun FeuilleDemander(lots: List<LotDuCompte>, service: ServiceMonLot, fermer: () -> Unit, fait: () -> Unit) {
@@ -75,14 +74,13 @@ fun FeuilleDemander(lots: List<LotDuCompte>, service: ServiceMonLot, fermer: () 
     var quantite by rememberSaveable { mutableIntStateOf(1) }
     var motif by rememberSaveable { mutableStateOf("") }
     var raison by rememberSaveable { mutableStateOf<Raison?>(null) }
-    val suivies = service.demandes.offertes
-    Feuille(R.string.monlot_nouvelle_demande, fermer, actif = !suivies || (lotId != null && raison != null), envoyer = {
+    Feuille(R.string.monlot_nouvelle_demande, fermer, actif = lotId != null && raison != null, envoyer = {
         val lot = lotId ?: throw ErreurService.Refus(it.getString(R.string.monlot_choisir_un_lot), 0)
         service.demander(DemandeAcces(type, lot, quantite, motif, raison))
         fait()
     }) {
         ChoixType(type) { type = it }
-        if (suivies) EnteteRequis(stringResource(R.string.monlot_lot_concerne), vide = lotId == null) else Libelle(stringResource(R.string.monlot_lot_concerne))
+        EnteteRequis(stringResource(R.string.monlot_lot_concerne), vide = lotId == null)
         // Seuls SES lots : `/lots/mes-lots` ne sert jamais celui d'un voisin.
         Column(Modifier.selectableGroup().testTag(ReperesMonLot.DEMANDE_LOT)) {
             lots.forEach { lot -> Choix(lot.designation(), lotId == lot.id) { lotId = lot.id } }
@@ -97,27 +95,9 @@ fun FeuilleDemander(lots: List<LotDuCompte>, service: ServiceMonLot, fermer: () 
                 Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.monlot_plus))
             }
         }
-        if (suivies) {
-            MotifEtCommentaire(raison, { raison = it }, motif) { motif = it }
-            AnnonceDeFacturation(service.demandes, lotId, type, quantite)
-        } else {
-            MotifEcrit(motif) { motif = it }
-        }
+        MotifEtCommentaire(raison, { raison = it }, motif) { motif = it }
+        AnnonceDeFacturation(service.demandes, lotId, type, quantite)
     }
-}
-
-/** Le motif écrit d'une installation d'avant les motifs à choisir. */
-@Composable
-private fun MotifEcrit(motif: String, ecrire: (String) -> Unit) {
-    OutlinedTextField(
-        value = motif,
-        onValueChange = ecrire,
-        label = { Text(stringResource(R.string.monlot_motif)) },
-        placeholder = { Text(stringResource(R.string.monlot_motif_indication)) },
-        minLines = 2,
-        maxLines = 6,
-        modifier = Modifier.fillMaxWidth(),
-    )
 }
 
 /** « Déclarer un accès existant » : type (télécommande par défaut, comme le site) et code. */

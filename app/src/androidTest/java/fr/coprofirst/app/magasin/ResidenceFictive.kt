@@ -28,6 +28,7 @@ class ResidenceFictive : Dispatcher() {
         "/lots/mes-lots" to FixturesMonLot.MES_LOTS,
         "/acces/mes-vigiks" to FixturesMonLot.MES_VIGIKS,
         "/acces/mes-telecommandes" to FixturesMonLot.MES_TELECOMMANDES,
+        "/acces/mes-commandes" to "[]",
         "/bailleur/mes-acces-recus" to FixturesMonLot.ACCES_RECUS,
         "/bailleur/mes-baux" to FixturesMonLot.BAUX,
         "/bailleur/tous-les-baux" to FixturesMonLot.BAUX,
