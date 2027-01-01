@@ -29,7 +29,6 @@ import fr.coprofirst.app.fonctions.espacecs.demandes.ReperesDemandes
 import fr.coprofirst.app.fonctions.profil.AccesSimules
 import fr.coprofirst.app.navigation.DroitsOnglet
 import fr.coprofirst.app.navigation.OngletVise
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -48,8 +47,8 @@ class SaisieDUneDemandeInterfaceTest {
     @After
     fun fermer() = serveur.close()
 
-    private fun ouvrir(contrat: String = VersionContrat.SAISIE_DE_DEMANDE.toString(), administrateur: Boolean = false, sous: String? = null) {
-        val conseiller = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines", contrat = contrat)))
+    private fun ouvrir(administrateur: Boolean = false, sous: String? = null) {
+        val conseiller = contexteEspaceCS(serveur.session(residenceSimulee("https://residence.test", "Les Glycines")))
         val droits = if (administrateur) {
             DroitsOnglet.depuis(listOf("conseil_syndical", "admin"), null, "copropriétaire_résident", estModerateur = true, accesMenu = AccesSimules.CONSEIL)
         } else {
@@ -199,13 +198,6 @@ class SaisieDUneDemandeInterfaceTest {
         ecran.toucherTag(geste("supprimer.confirmer"))
         ecran.attendreTexte("Un badge est posé")
         ecran.attendreTag(geste("affectation.valider"))
-    }
-
-    @Test
-    fun uneInstallationPlusAncienneNeProposePasLaSaisie() {
-        ouvrir(contrat = "4.51.0")
-        ecran.attendreTag(ReperesDemandes.CLOSES)
-        assertEquals(0, compter(ReperesDemandes.SAISIR))
     }
 
     private companion object {

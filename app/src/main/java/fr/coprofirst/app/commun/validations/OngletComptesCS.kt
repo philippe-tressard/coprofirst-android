@@ -21,7 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
@@ -36,7 +35,6 @@ import fr.coprofirst.app.commun.Intertitre
 import fr.coprofirst.app.commun.MessageErreur
 import fr.coprofirst.app.commun.RangeeDeChiffres
 import fr.coprofirst.app.commun.Roles
-import fr.coprofirst.app.commun.acces.LibellesAcces
 import fr.coprofirst.app.commun.arrivee.ServiceArrivees
 import fr.coprofirst.app.commun.arrivee.ServiceArriveesApi
 import fr.coprofirst.app.commun.arrivee.ServiceLotsDuNom
@@ -50,9 +48,8 @@ import kotlinx.coroutines.launch
 /**
  * LA FILE DE TRAVAIL du conseil, comme l'iOS (`Commun/Validations`, `OngletComptesCS`) :
  * deux compteurs, les comptes à valider, puis les demandes de badges et de télécommandes.
- * Chaque ligne s'approuve ou se rejette ; l'approbation d'un compte demande s'il s'agit
- * d'un nouvel arrivant (feuille), celle d'une commande les codes remis — sauf là où une demande se traite pas à pas (#812) :
- * « Traiter » l'ouvre dans « Badges & télécommandes ».
+ * Un compte s'approuve ou se rejette ; l'approbation d'un compte demande s'il s'agit
+ * d'un nouvel arrivant (feuille). Une demande se traite pas à pas (#812) : « Traiter » l'ouvre dans « Badges & télécommandes ».
  *
  * Prête à poser dans n'importe quelle page à onglets : « Comptes & accès » (onglet
  * `validations`) de l'Espace CS et « À traiter » du Paramétrage (#26) l'ouvrent toutes
@@ -84,12 +81,10 @@ fun OngletComptesCS(
     }
 }
 
-/** Ce qui attend un geste : le compte à approuver (feuille), à rejeter, la commande à accepter, à refuser. */
+/** Ce qui attend un geste : le compte à approuver (feuille), à rejeter. */
 private sealed interface Demande {
     data class Approuver(val compte: CompteEnAttente) : Demande
     data class RejeterCompte(val compte: CompteEnAttente) : Demande
-    data class Accepter(val commande: CommandeEnAttente) : Demande
-    data class RejeterCommande(val commande: CommandeEnAttente) : Demande
 }
 
 @Composable
@@ -113,7 +108,7 @@ private fun FileValidations(etat: EtatValidations, avis: AvisDuGeste, arrivees: 
     }
 
     Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        Compteurs(etat.comptes.size, etat.demandes?.size ?: etat.commandes.size)
+        Compteurs(etat.comptes.size, etat.demandes.size)
         echec?.let { MessageErreur(it) }
         Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
             Intertitre(stringResource(R.string.espacecs_titre_comptes), ecartAuDessus = 0.dp)
@@ -124,11 +119,8 @@ private fun FileValidations(etat: EtatValidations, avis: AvisDuGeste, arrivees: 
         }
         Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
             Intertitre(stringResource(R.string.espacecs_titre_commandes), ecartAuDessus = 0.dp)
-            if (etat.demandes.orEmpty().isEmpty() && etat.commandes.isEmpty()) Vide(R.string.espacecs_aucune_commande)
-            etat.demandes.orEmpty().forEach { CarteDemandeEnAttente(it, ou) }
-            etat.commandes.forEach { commande ->
-                CarteCommande(commande, etat.enCours == commande.id, { demande = Demande.Accepter(commande) }, { demande = Demande.RejeterCommande(commande) })
-            }
+            if (etat.demandes.isEmpty()) Vide(R.string.espacecs_aucune_commande)
+            etat.demandes.forEach { CarteDemandeEnAttente(it, ou) }
         }
     }
 
@@ -137,7 +129,6 @@ private fun FileValidations(etat: EtatValidations, avis: AvisDuGeste, arrivees: 
             d.compte,
             arrivees,
             lotsDuNom,
-            groupeOffert = etat.groupeOffert,
             valider = { accueil, lots, rattacher -> etat.valider(d.compte, accueil, ressources::getString, lots, rattacher) },
             fermer = {
                 demande = null
@@ -149,18 +140,6 @@ private fun FileValidations(etat: EtatValidations, avis: AvisDuGeste, arrivees: 
             geste {
                 etat.rejeter(d.compte)
                 ressources.getString(R.string.espacecs_compte_rejete)
-            }
-        }
-        is Demande.RejeterCommande -> ConfirmationRejet(stringResource(R.string.espacecs_rejeter_commande, d.commande.demandeurNom), { demande = null }) {
-            geste {
-                etat.traiter(d.commande, codes = null)
-                ressources.getString(R.string.espacecs_commande_rejetee)
-            }
-        }
-        is Demande.Accepter -> AccepterCommande({ demande = null }) { saisie ->
-            geste {
-                etat.traiter(d.commande, codesSaisis(saisie))
-                ressources.getString(R.string.espacecs_commande_approuvee)
             }
         }
         null -> Unit
@@ -205,22 +184,6 @@ private fun CarteCompte(compte: CompteEnAttente, enCours: Boolean, approuver: ()
     }
 }
 
-/** Une demande de badge ou de télécommande : le demandeur, le lot, le type, la quantité. */
-@Composable
-private fun CarteCommande(commande: CommandeEnAttente, enCours: Boolean, approuver: () -> Unit, rejeter: () -> Unit) {
-    val c = LocalCouleurs.current
-    CarteDeFile(ReperesValidations.commande(commande.id), enCours, approuver, rejeter) {
-        Text(commande.demandeurNom, style = MaterialTheme.typography.titleMedium, color = c.text)
-        Text(
-            listOfNotNull(commande.batiment, commande.lot, LibellesAcces.typeAcces(commande.type), FormatsDuSite.nombre(commande.quantite))
-                .joinToString(Separateur.point),
-            style = MaterialTheme.typography.bodyMedium,
-            color = c.textMuted,
-        )
-        Text(FormatsDuSite.dateCourte(commande.creeLe), style = MaterialTheme.typography.bodySmall, color = c.textMuted)
-    }
-}
-
 /** Le rendu factice de la file, le temps du chargement. */
 @Composable
 private fun SqueletteFile() {
@@ -246,8 +209,6 @@ object ReperesValidations {
     fun commande(id: Int) = "cs.commande.$id"
     fun traiter(id: Int) = "cs.commande.$id.traiter"
     const val REJET_CONFIRMER = "cs.rejet.confirmer"
-    const val COMMANDE_CODES = "cs.commande.codes"
-    const val COMMANDE_ACCEPTER = "cs.commande.accepter"
     const val NOUVEL_ARRIVANT = "cs.validation.nouvel-arrivant"
     const val GROUPE = "cs.validation.groupe"
     const val VALIDATION_ENREGISTRER = "cs.validation.enregistrer"

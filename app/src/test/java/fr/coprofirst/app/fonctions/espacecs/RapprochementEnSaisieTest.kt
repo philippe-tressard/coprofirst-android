@@ -11,8 +11,7 @@ import org.junit.Test
 
 /** Le lien d'une fiche de l'annuaire à la frappe (#811, coprofirst#4368) : ce qui se demande, ce qui se garde, ce qui se dit. */
 class RapprochementEnSaisieTest {
-    private fun fiche(prenom: String = "", nom: String = "", lien: Int? = null, parPrenom: Boolean = true) =
-        RapprochementEnSaisie(prenom, nom, parPrenom, lien)
+    private fun fiche(prenom: String = "", nom: String = "", lien: Int? = null) = RapprochementEnSaisie(prenom, nom, lien)
 
     @Test
     fun lOuvertureNeDemandeRien() {
@@ -56,16 +55,5 @@ class RapprochementEnSaisieTest {
         assertFalse(posee.repondre(Rapprochement(userId = 31)).sansInscrit)
         assertFalse("sans prénom", fiche(nom = "Inventé").sansInscrit)
         assertTrue("à l'ouverture d'une fiche sans lien", fiche("Basile", "Fictif").sansInscrit)
-    }
-
-    /** Une résidence qui relie par le nom seul : le prénom ne demande rien, et rien ne se dit de lui. */
-    @Test
-    fun avantLaPorteLeNomSeul() {
-        val nommee = fiche(parPrenom = false).saisir("Alix", "Inventé")
-        assertEquals(QuestionRapprochement(null, "Inventé", localiser = true), nommee.question)
-        val liee = nommee.repondre(Rapprochement(userId = 31)).saisir("Sacha", "Inventé")
-        assertNull(liee.question)
-        assertEquals(31, liee.lien)
-        assertFalse(liee.delier().sansInscrit)
     }
 }

@@ -50,7 +50,7 @@ import kotlinx.coroutines.launch
 
 /**
  * « À traiter » (onglet `a_traiter`), comme l'iOS (`OngletATraiter`) : ce qui attend un
- * geste de l'administrateur — la file des comptes et des commandes d'accès, la MÊME que
+ * geste de l'administrateur — la file des comptes et des demandes de badge, la MÊME que
  * celle du conseil (`OngletComptesCS` de l'Espace CS, mêmes routes, réemployée), puis
  * les demandes de modification de profil.
  */

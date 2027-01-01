@@ -24,7 +24,6 @@ import fr.coprofirst.api.NulsExplicites
 import fr.coprofirst.app.fonctions.espacecs.CriteresFiches
 import fr.coprofirst.app.fonctions.espacecs.ServiceFichesApi
 import fr.coprofirst.app.session.SessionOuverte
-import fr.coprofirst.app.session.VersionContrat
 
 /**
  * Ce que le conseil demande au serveur pour traiter une demande de badge et tenir le stock (`/acces/demandes`, `/acces/stock`, contrat
@@ -32,13 +31,7 @@ import fr.coprofirst.app.session.VersionContrat
  * devenue, et refuse (409) ce qu'un autre membre du conseil a déjà fait.
  */
 internal interface ServiceDemandes {
-    /** L'installation traite une demande pas à pas ; sinon l'onglet garde le seul parc. */
-    val offertes: Boolean
-
-    /** Le conseil saisit une demande au nom de quelqu'un (contrat 4.52.0, #826). */
-    val saisissables: Boolean
-
-    /** Pour qui l'on peut saisir : les comptes ouverts, et ceux qu'un bail ou le fichier des lots nomme sans qu'ils attendent leur entrée. */
+    /** Pour qui le conseil peut saisir une demande (#826) : les comptes ouverts, et ceux qu'un bail ou le fichier des lots nomme sans qu'ils attendent leur entrée. */
     suspend fun demandeurs(): List<LigneRecherche>
 
     /** Ses lots, et ce qu'un badge coûtera. */
@@ -79,10 +72,6 @@ internal interface ServiceDemandes {
 }
 
 internal class ServiceDemandesApi(private val session: SessionOuverte) : ServiceDemandes {
-    override val offertes get() = session.installation.sert(VersionContrat.DEMANDES_DE_BADGE)
-
-    override val saisissables get() = session.installation.sert(VersionContrat.SAISIE_DE_DEMANDE)
-
     override suspend fun demandeurs() = ServiceFichesApi(session).chercher(CriteresFiches()).lignes.orEmpty()
         .filter { if (it.sansCompte == true) it.attendSonEntree != true else it.compteOuvert == true }
 

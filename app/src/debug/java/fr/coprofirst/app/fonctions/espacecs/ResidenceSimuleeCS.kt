@@ -12,7 +12,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -22,12 +21,11 @@ import java.util.concurrent.CopyOnWriteArrayList
 /**
  * Le côté SERVEUR de l'Espace CS pour les tests (JVM et d'interface) : chaque route sert sa
  * réponse de `FixturesEspaceCS`, et les gestes la changent comme le serveur (un compte ou
- * une commande traités quittent la file ; traités deux fois, refusés). Les tests branchent
+ * une demande traités quittent la file ; traités deux fois, refusés). Les tests branchent
  * `repondre` sur leur serveur local ; l'app passe par son vrai client.
  */
 class ResidenceSimuleeCS {
     private val comptes = lire(FixturesEspaceCS.COMPTES)
-    private val commandes = lire(FixturesEspaceCS.COMMANDES)
 
     /** L'annuaire du conseil et du syndic, que les PUT réécrivent. */
     val annuaire = AnnuaireSimuleCS()
@@ -53,8 +51,8 @@ class ResidenceSimuleeCS {
     /** La liste de tous les badges sert aussi ceux du stock. */
     var stockDansLeParc = false
 
-    /** Le contrat 4.55.0 (#841) : chaque accès du parc porte la clé de son porteur, et le badge 9 est à un homonyme d'« Alix Exemple ». */
-    var clesDePorteur = false
+    /** Le badge 9 du parc (#841) est à un homonyme d'« Alix Exemple ». */
+    var homonymeAuParc = false
 
     /** Le statut de la personne 31, dont la fiche se lit (#737 : un locataire se voit proposer un bail). */
     var statutDeLaPersonne = "copropriétaire_bailleur"
@@ -93,7 +91,6 @@ class ResidenceSimuleeCS {
     @Synchronized
     private fun servir(methode: String, chemin: String, route: String, corps: String): Pair<Int, String> {
         compteTraite.matchEntire(route)?.let { m -> return traiterCompte(m.groupValues[1].toInt(), corps) }
-        commandeTraitee.matchEntire(route)?.let { m -> return traiterCommande(m.groupValues[1].toInt(), corps) }
         if (methode == "POST" && accueil.matches(route)) return 200 to FixturesEspaceCS.accueil(issueDuGroupe(corps))
         demandes.repondre(methode, route, chemin.substringAfter('?', ""), corps)?.let { return it }
         parc.repondre(methode, route, chemin.substringAfter('?', ""), corps) { if (it == "vigik") vigiks() else telecommandes() }?.let { return it }
@@ -108,7 +105,6 @@ class ResidenceSimuleeCS {
         annonceGeste.matchEntire(route)?.let { m -> return gesteAnnonce(methode, m.groupValues[1].toInt(), m.groupValues[2]) }
         return when ("$methode $route") {
             "GET /admin/comptes-en-attente" -> 200 to JsonArray(comptes).toString()
-            "GET /admin/commandes-acces" -> 200 to JsonArray(commandes).toString()
             "GET /acces/admin/vigiks" -> parcEnEchec?.let { it to """{"detail": "Accès réservé au conseil syndical"}""" }
                 ?: (200 to if (grandParc > 0) FixturesEspaceCS.grandParc(grandParc) else vigiks())
             "GET /acces/admin/telecommandes" -> 200 to telecommandes()
@@ -149,19 +145,15 @@ class ResidenceSimuleeCS {
         return JsonObject(servie + ("commandes" to JsonArray(servie.getValue("commandes").jsonArray + demandes.surLaFiche()))).toString()
     }
 
-    private fun telecommandes() = parc.tel("telecommande", avecCles(FixturesEspaceCS.TELECOMMANDES))
+    private fun telecommandes() = parc.tel("telecommande", FixturesEspaceCS.TELECOMMANDES)
 
     private fun vigiks(): String = parc.tel("vigik", vigiksServis())
 
     private fun vigiksServis(): String = when {
         stockDansLeParc -> JsonArray(lire(FixturesEspaceCS.VIGIKS) + demandes.enStock()).toString()
-        clesDePorteur -> avecCles(JsonArray(lire(FixturesEspaceCS.VIGIKS) + lire(FixturesEspaceCS.HOMONYME)).toString())
+        homonymeAuParc -> JsonArray(lire(FixturesEspaceCS.VIGIKS) + lire(FixturesEspaceCS.HOMONYME)).toString()
         else -> FixturesEspaceCS.VIGIKS
     }
-
-    private fun avecCles(servis: String): String = if (!clesDePorteur) servis else JsonArray(
-        lire(servis).map { it.jsonObject }.map { JsonObject(it + ("porteur_cle" to JsonPrimitive("cle-${it.getValue("porteur_id")}-${it["prestataire_id"]}-${it["porteur_sans_compte"]}"))) },
-    ).toString()
 
     private fun issueDuGroupe(corps: String): String? =
         groupe?.let { if (Json.parseToJsonElement(corps).jsonObject["partager_whatsapp"]?.jsonPrimitive?.content == "true") it else "non_demande" }
@@ -183,13 +175,6 @@ class ResidenceSimuleeCS {
         return 200 to FixturesEspaceCS.traite(id, valider)
     }
 
-    private fun traiterCommande(id: Int, corps: String): Pair<Int, String> {
-        if (commandes.none { it.id() == id }) return 409 to """{"detail": "Commande déjà traitée"}"""
-        commandes.removeAll { it.id() == id }
-        val accepter = Json.parseToJsonElement(corps).jsonObject["action"]?.jsonPrimitive?.content == "accepter"
-        return 200 to FixturesEspaceCS.commandeTraitee(accepter)
-    }
-
     /** PATCH (archiver), POST …/renvoyer-email, DELETE d'une affiche. */
     private fun gesteAnnonce(methode: String, id: Int, suite: String): Pair<Int, String> = when {
         methode == "PATCH" && suite.isEmpty() -> 200 to FixturesAnnoncesCourriels.creee("Affiche $id")
@@ -200,7 +185,6 @@ class ResidenceSimuleeCS {
 
     private companion object {
         val compteTraite = Regex("""/admin/comptes/(\d+)/traiter""")
-        val commandeTraitee = Regex("""/admin/commandes-acces/(\d+)/traiter""")
         val accueil = Regex("""/admin/utilisateurs/\d+/accueil-arrivant""")
         val annonceGeste = Regex("""/annonces-hall/(\d+)(/renvoyer-email)?""")
 

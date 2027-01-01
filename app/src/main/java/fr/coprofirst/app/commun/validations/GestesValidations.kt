@@ -10,10 +10,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -21,7 +19,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,7 +34,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import fr.coprofirst.app.LocalCouleurs
@@ -59,50 +55,16 @@ import fr.coprofirst.app.commun.arrivee.rememberLotsDuNom
 import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.commun.rememberEtatDeFeuille
 
-/** Rejeter un compte ou une demande : la question, puis « Rejeter » (en rouge) ou « Annuler ». */
+/** Rejeter un compte : la question, puis « Rejeter » (en rouge) ou « Annuler ». */
 @Composable
 internal fun ConfirmationRejet(question: String, fermer: () -> Unit, rejeter: () -> Unit) {
     ConfirmationDeGeste(question, null, stringResource(R.string.espacecs_rejeter), ReperesValidations.REJET_CONFIRMER, fermer, confirmer = rejeter)
 }
 
-/** Accepter une commande : les codes des badges remis, s'ils sont connus (le champ peut rester vide). */
-@Composable
-internal fun AccepterCommande(fermer: () -> Unit, accepter: (String) -> Unit) {
-    var codes by rememberSaveable { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = fermer,
-        title = { Text(stringResource(R.string.espacecs_accepter_commande)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
-                Text(stringResource(R.string.espacecs_accepter_message))
-                OutlinedTextField(
-                    value = codes,
-                    onValueChange = { codes = it },
-                    label = { Text(stringResource(R.string.espacecs_codes_libelle)) },
-                    placeholder = { Text(stringResource(R.string.espacecs_codes_indication)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false),
-                    modifier = Modifier.fillMaxWidth().testTag(ReperesValidations.COMMANDE_CODES),
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    fermer()
-                    accepter(codes)
-                },
-                modifier = Modifier.testTag(ReperesValidations.COMMANDE_ACCEPTER),
-            ) { Text(stringResource(R.string.espacecs_accepter)) }
-        },
-        dismissButton = { TextButton(onClick = fermer) { Text(stringResource(R.string.espacecs_annuler)) } },
-    )
-}
-
 /**
  * Approuver un compte (`ValidationCompte.svelte`), comme l'iOS (`ValidationCompteFeuille`) :
  * la case « Nouvel Arrivant », qui ouvre deux champs et déclenche l'accueil ; puis
- * « Approuver ». `groupeOffert` : l'accueil propose aussi le message au groupe, coché d'avance (#795). `arrivees` : ce que la personne a dit de son arrivée ou de son achat s'y lit et s'y complète (#737).
+ * « Approuver ». L'accueil propose aussi le message au groupe, coché d'avance (#795). `arrivees` : ce que la personne a dit de son arrivée ou de son achat s'y lit et s'y complète (#737).
  * `lotsDuNom` : les lots que son nom ne suffit pas à lui attribuer s'y cochent (#771).
  * Sur un succès, la feuille se ferme et `fait` reçoit l'annonce du serveur ;
  * sur un refus, elle reste ouverte et dit la phrase du serveur.
@@ -113,7 +75,6 @@ internal fun FeuilleValidationCompte(
     compte: CompteEnAttente,
     arrivees: ServiceArrivees,
     lotsDuNom: ServiceLotsDuNom,
-    groupeOffert: Boolean,
     valider: suspend (AccueilArrivant?, lots: Set<Int>?, rattacher: (suspend () -> PhraseAvis)?) -> PhraseAvis?,
     fermer: () -> Unit,
     fait: (PhraseAvis?) -> Unit,
@@ -183,7 +144,7 @@ internal fun FeuilleValidationCompte(
             Column(verticalArrangement = Arrangement.spacedBy(Mise.ecart)) {
                 Champ(batiment, { batiment = it }, R.string.espacecs_batiment_logement, R.string.espacecs_batiment_indication)
                 Champ(ancien, { ancien = it }, R.string.espacecs_ancien_resident, R.string.espacecs_ancien_resident_indication)
-                if (groupeOffert) BienvenueAuGroupe(auGroupe, dAvance = true, ReperesValidations.GROUPE) { auGroupe = it }
+                BienvenueAuGroupe(auGroupe, ReperesValidations.GROUPE) { auGroupe = it }
             }
         }
         BoutonsFeuille(

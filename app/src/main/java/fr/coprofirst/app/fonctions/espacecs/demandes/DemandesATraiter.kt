@@ -21,7 +21,6 @@ import fr.coprofirst.app.commun.BoutonContour
 import fr.coprofirst.app.commun.Carte
 import fr.coprofirst.app.commun.EnTeteDepliable
 import fr.coprofirst.app.commun.EnTeteQuiSeMontre
-import fr.coprofirst.app.commun.EtatChargement
 import fr.coprofirst.app.commun.Libelle
 import fr.coprofirst.app.commun.Nom
 import fr.coprofirst.app.commun.Note
@@ -78,10 +77,8 @@ internal fun LazyListScope.demandesATraiter(gestes: GestesDemandes, sur: SurDema
     blocDOnglet("demandes") {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             TitreDeBloc(stringResource(R.string.demandes_a_traiter))
-            if (gestes.service.saisissables) {
-                val enLigne = gesteEnLigne()
-                BoutonContour(R.string.demandes_saisir, enLigne.modifier.testTag(ReperesDemandes.SAISIR), actif = enLigne.actif) { gestes.vue.saisie = true }
-            }
+            val enLigne = gesteEnLigne()
+            BoutonContour(R.string.demandes_saisir, enLigne.modifier.testTag(ReperesDemandes.SAISIR), actif = enLigne.actif) { gestes.vue.saisie = true }
         }
     }
     chargementDOnglet(lues.ouvertes, squelette = { SqueletteDemande() }, cle = "-demandes") { ouvertes ->

@@ -69,22 +69,23 @@ class ParcSimule {
         return corriger(JsonObject(Json.parseToJsonElement(NOUVEL).jsonObject + ("id" to JsonPrimitive(rang))), envoye)
     }
 
-    /** `0` délie, une clé absente ne change rien ; le porteur affiché suit : le locataire du bail, le compte, ou « En stock ». */
+    /** `0` délie, une clé absente ne change rien ; le porteur affiché et sa clé suivent : le locataire du bail, le compte, ou « En stock ». */
     private fun corriger(acces: JsonObject, envoye: JsonObject): JsonObject {
         val change = envoye.filterKeys { it !in NON_SERVIS }.mapValues { (cle, valeur) -> if (cle.endsWith("_id") && envoye.entier(cle) == 0) JsonNull else valeur }
         val corrige = JsonObject(acces + change + if (envoye["sans_personne_exterieure"] == JsonPrimitive(true)) mapOf("personne_exterieure" to JsonNull) else emptyMap())
         val bail = corrige.entier("bail_id")
-        val nom = when {
-            bail != null -> "Basile FICTIF"
-            corrige.entier("lot_id") == null && corrige.entier("porteur_id") == null && corrige.entier("prestataire_id") == null -> "En stock"
-            corrige.entier("porteur_id") != acces.entier("porteur_id") -> "Camille EXEMPLE"
-            else -> (acces["porteur_nom"] as? JsonPrimitive)?.contentOrNull.orEmpty()
+        val (nom, porteur) = when {
+            bail != null -> "Basile FICTIF" to "compte:22"
+            corrige.entier("lot_id") == null && corrige.entier("porteur_id") == null && corrige.entier("prestataire_id") == null -> "En stock" to "stock"
+            corrige.entier("porteur_id") != acces.entier("porteur_id") -> "Camille EXEMPLE" to "compte:${corrige.entier("porteur_id")}"
+            else -> acces.texte("porteur_nom") to acces.texte("porteur_cle")
         }
-        return JsonObject(corrige + mapOf("porteur_nom" to JsonPrimitive(nom), "chez_locataire" to JsonPrimitive(bail != null)))
+        return JsonObject(corrige + mapOf("porteur_nom" to JsonPrimitive(nom), "porteur_cle" to JsonPrimitive(porteur), "chez_locataire" to JsonPrimitive(bail != null)))
     }
 
     private fun cle(type: String, acces: JsonObject) = "$type-${acces.entier("id")}"
     private fun JsonObject.entier(cle: String) = (get(cle) as? JsonPrimitive)?.intOrNull
+    private fun JsonObject.texte(cle: String) = (get(cle) as? JsonPrimitive)?.contentOrNull.orEmpty()
 
     private companion object {
         val PARC = Regex("""/acces/admin/(vigik|telecommande)""")
@@ -93,8 +94,8 @@ class ParcSimule {
         val NON_SERVIS = setOf("ticket_numero", "sans_personne_exterieure", "personne_exterieure")
 
         /** POST /acces/admin/{type} → `AccesAdminOut` : le socle d'un accès ajouté, au copropriétaire que le fichier des lots nomme. */
-        const val NOUVEL = """{"id": 0, "code": "", "porteur_id": null, "porteur_nom": "Dominique DEMO", "porteur_rang": 9, "porteur_sans_compte": true,
-            "lot_id": null, "perimetre_cible": [], "perimetre_libelle": "", "statut": "actif", "chez_locataire": false, "cree_le": "2026-12-31T09:00:00Z"}"""
+        const val NOUVEL = """{"id": 0, "code": "", "porteur_id": null, "porteur_nom": "Dominique DEMO", "porteur_cle": "nom:demo-dominique", "porteur_rang": 9,
+            "porteur_sans_compte": true, "lot_id": null, "perimetre_cible": [], "perimetre_libelle": "", "statut": "actif", "chez_locataire": false, "cree_le": "2026-12-31T09:00:00Z"}"""
 
         /** GET /acces/admin/choix-acces, sous `vigik` → `ChoixAccesOut` : il suit son lot. */
         const val CHOIX_VIGIK = """{"codes": ["bat_b", "bat_a", "jardin"], "suit_le_lot": true}"""

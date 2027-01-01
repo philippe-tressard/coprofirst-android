@@ -27,18 +27,12 @@ import fr.coprofirst.app.commun.rememberEnvoi
 import fr.coprofirst.app.navigation.LienDuSite
 
 /**
- * Les demandes et le stock de l'onglet, au-dessus de la liste des badges (`DemandesEtStock.svelte`, #812) ; `null` sur une installation
- * qui ne traite pas une demande pas à pas. Tout vit ici, au-dessus de la liste paresseuse : une carte qui sort de l'écran ne perd ni sa
+ * Les demandes et le stock de l'onglet, au-dessus de la liste des badges (`DemandesEtStock.svelte`, #812). Tout vit ici, au-dessus de la liste paresseuse : une carte qui sort de l'écran ne perd ni sa
  * demande, ni un geste parti. `registre` relit la liste des badges.
  */
 @Composable
-internal fun rememberDemandes(contexte: ContexteOnglet, registre: () -> Unit): GestesDemandes? {
+internal fun rememberDemandes(contexte: ContexteOnglet, registre: () -> Unit): GestesDemandes {
     val service = remember(contexte.session) { ServiceDemandesApi(contexte.session) }
-    return if (service.offertes) rememberDemandes(service, contexte, registre) else null
-}
-
-@Composable
-private fun rememberDemandes(service: ServiceDemandes, contexte: ContexteOnglet, registre: () -> Unit): GestesDemandes {
     val vue = rememberSaveable(saver = VueDemandes.Saver) { VueDemandes() }
     val relecture = contexte.actualisation
     val ouvertes = rememberChargement({ service.lignes() }, relecture)

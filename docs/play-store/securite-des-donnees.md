@@ -293,7 +293,6 @@ contrôle le refuse dès que l'envoi existe — la PR qui l'apporte retire la ma
 | `postNotificationsSupprimerSelection` | — |
 | `postAdminComptesUserIdTraiter` | `Autres infos` |
 | `postAdminDemandesProfilDemandeIdTraiter` | `Autres infos` |
-| `postAdminCommandesAccesCmdIdTraiter` | — |
 | `patchAdminUtilisateursUserId` | — |
 | `postAdminUtilisateursUserIdAjouterRole` | `Autres infos` |
 | `postAdminUtilisateursUserIdRetirerRole` | `Autres infos` |

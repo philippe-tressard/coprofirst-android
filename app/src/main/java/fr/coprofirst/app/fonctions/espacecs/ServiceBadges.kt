@@ -64,8 +64,8 @@ data class AccesDuParc(
      * parmi toutes les personnes connues, et seul le stock reste en fin (coprofirst#3607, #593).
      */
     val porteurRang: Int,
-    /** À qui est la ligne (`porteur_cle`, contrat 4.55.0) : opaque, elle ne sert qu'à grouper ; `null` : l'installation ne la sert pas. */
-    val porteurCle: String? = null,
+    /** À qui est la ligne (`porteur_cle`) : opaque, elle ne sert qu'à grouper le parc ; vide hors de lui, où rien ne se groupe. */
+    val porteurCle: String = "",
     val lotLibelle: String? = null,
     val statut: String,
     val chezLocataire: Boolean = false,
@@ -126,7 +126,7 @@ fun List<AccesDuParc>.filtrer(type: TypeAcces?, recherche: String, enStock: Bool
         .sortedBy { it.porteurRang }
 
 internal fun AccesAdminOut.lu(type: TypeAcces) = AccesDuParc(
-    type, id, code, porteurNom, porteurRang, porteurCle?.nulSiVide(), lotLibelle = lotLibelle, statut = statut.value, chezLocataire = chezLocataire,
+    type, id, code, porteurNom, porteurRang, porteurCle, lotLibelle = lotLibelle, statut = statut.value, chezLocataire = chezLocataire,
     perimetreLibelle = perimetreLibelle, porteurSansCompte = porteurSansCompte == true,
     prestataire = prestataireId != null, exceptionCs = exceptionCs == true, commentaire = commentaire?.nulSiVide(),
     personneExterieure = personneExterieure?.lue(), locataireNom = locataireNom,

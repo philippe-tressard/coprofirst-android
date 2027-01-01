@@ -34,7 +34,6 @@ import fr.coprofirst.app.fonctions.affaires.nouvelleAffaire
 import fr.coprofirst.app.fonctions.espacecs.FixturesMateriel
 import fr.coprofirst.app.fonctions.espacecs.ReperesMateriel
 import fr.coprofirst.app.fonctions.profil.FixturesProfil
-import fr.coprofirst.app.session.VersionContrat
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -107,7 +106,7 @@ class LienInterfaceTest {
         serveur.fixes["/api/materiel"] = FixturesMateriel.OBJETS
         serveur.fixes["/api/materiel/archives"] = "[]"
         lien = LienDuSite.destination("/espace-cs/materiel#objet-4")
-        ouvrir(VersionContrat.MATERIEL_ET_CLES.toString())
+        ouvrir()
         ecran.attendreTag(ReperesMateriel.geste("etiquette", 4))
         ecran.toucherLOnglet("validations")
         ecran.attendreDisparitionTag(ReperesMateriel.geste("etiquette", 4))

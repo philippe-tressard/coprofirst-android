@@ -91,7 +91,6 @@ OngletGestionLocative, InventaireBail), repris de l'iOS (TextesAcces).
     <string name="monlot_moins">Un de moins</string>
     <string name="monlot_plus">Un de plus</string>
     <string name="monlot_motif">Motif</string>
-    <string name="monlot_motif_indication">Raison de la demande…</string>
     <string name="monlot_choisir_un_lot">Sélectionnez un lot</string>
     <string name="monlot_demande_envoyee">Demande envoyée au conseil syndical</string>
     <string name="monlot_declarer_existant">Déclarer un accès existant</string>

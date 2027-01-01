@@ -20,15 +20,14 @@ import fr.coprofirst.app.commun.TonAvis
 
 /**
  * Le message de bienvenue part aussi au groupe WhatsApp (`BienvenueAuGroupe.svelte`, coprofirst#4342, #795) : la case des
- * gestes où le conseil accueille un arrivant, la validation d'un compte et les Baux. `dAvance` : elle s'ouvre cochée, et
- * le conseil confirme en validant ou la décoche ; l'aide dit alors ce que le groupe lit. Une installation sous
- * `VersionContrat.BIENVENUE_AU_GROUPE` ne le sert pas ainsi : rien n'y change.
+ * gestes où le conseil accueille un arrivant, la validation d'un compte et les Baux. Elle s'ouvre cochée, et
+ * le conseil confirme en validant ou la décoche ; l'aide dit ce que le groupe lit.
  */
 @Composable
-fun BienvenueAuGroupe(cochee: Boolean, dAvance: Boolean, repere: String, changer: (Boolean) -> Unit) {
+fun BienvenueAuGroupe(cochee: Boolean, repere: String, changer: (Boolean) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         LigneACocher(stringResource(R.string.arrivee_partager_au_groupe), cochee, Modifier.testTag(repere), changer)
-        listOfNotNull(R.string.arrivee_partager_au_groupe_aide, R.string.arrivee_bienvenue_au_groupe.takeIf { dAvance }).forEach {
+        listOf(R.string.arrivee_partager_au_groupe_aide, R.string.arrivee_bienvenue_au_groupe).forEach {
             Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = LocalCouleurs.current.textMuted)
         }
     }
@@ -46,7 +45,7 @@ enum class IssueDuGroupe(val phrase: Int, val ton: TonAvis) {
     ;
 
     companion object {
-        /** `null`, rien à dire : pas demandé, non servi par une installation plus ancienne, ou une issue que l'app ne connaît pas. */
+        /** `null`, rien à dire : pas demandé, pas dit par le serveur, ou une issue que l'app ne connaît pas. */
         fun de(servie: AccueilArrivantResultat.Groupe?): IssueDuGroupe? = when (servie) {
             AccueilArrivantResultat.Groupe.PROGRAMME -> Programme
             AccueilArrivantResultat.Groupe.DEJA_ENVOYE -> DejaEnvoye

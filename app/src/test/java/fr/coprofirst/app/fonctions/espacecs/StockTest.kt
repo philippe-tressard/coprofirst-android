@@ -7,8 +7,6 @@ import fr.coprofirst.api.modeles.ObjetCree
 import fr.coprofirst.api.modeles.ObjetRead
 import fr.coprofirst.app.R
 import fr.coprofirst.app.session.ErreurService
-import fr.coprofirst.app.session.Installation
-import fr.coprofirst.app.session.VersionContrat
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -20,7 +18,7 @@ import org.junit.Test
 
 /** Le stock d'un consommable (coprofirst#4415, #831), par le client GÉNÉRÉ, et les bandeaux de la liste. */
 class StockTest {
-    private val banc = ServeurCS(VersionContrat.CONSOMMABLES.toString())
+    private val banc = ServeurCS()
     private val service = ServiceMaterielApi(banc.session)
 
     private suspend fun stock(reste: Int): Objet {
@@ -58,25 +56,6 @@ class StockTest {
         val stock = stock(12).copy(aVerifier = false)
         assertEquals(listOf(PastilleObjet.Stock(12, "badge-green")), stock.pastilles())
         assertEquals(listOf(PastilleObjet.Etat(R.string.stock_epuise, "badge-red")), stock.copy(quantite = 0, etat = ObjetRead.Etat.EPUISE).pastilles())
-    }
-
-    @Test
-    fun lEpuiseNeSeFiltreQueLaOuUnStockExiste() {
-        assertEquals(SuiviObjet.entries, SuiviObjet.offerts(TypeDObjet.entries))
-        assertFalse(SuiviObjet.Epuise in SuiviObjet.offerts(listOf(TypeDObjet.Cle, TypeDObjet.Materiel)))
-    }
-
-    /** La porte 4.54.0 ; un consommable déjà servi la prouve ouverte, la version retenue pouvant dater d'avant la mise à jour. */
-    @Test
-    fun leConsommableSeProposeOuLInstallationLeTient() = runTest {
-        val sansStock = service.tout()
-        val avecStock = sansStock + stock(2)
-        fun offerts(contrat: VersionContrat, objets: List<Objet>) =
-            TypeDObjet.offerts(Installation("https://residence.test", "Les Glycines", contrat.toString()), objets)
-        val prets = listOf(TypeDObjet.Cle, TypeDObjet.Materiel)
-        assertEquals("elle sert le contrat", TypeDObjet.entries, offerts(VersionContrat.CONSOMMABLES, sansStock))
-        assertEquals("plus ancienne, elle le refuserait", prets, offerts(VersionContrat.MATERIEL_ET_CLES, sansStock))
-        assertEquals("elle en sert déjà un", TypeDObjet.entries, offerts(VersionContrat.MATERIEL_ET_CLES, avecStock))
     }
 
     /** Le stock bouge pendant la correction : la même quantité, même écrite « 012 », ne repart pas. */
